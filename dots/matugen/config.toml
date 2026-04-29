@@ -1,0 +1,123 @@
+################## Matugen Configuration ##################
+
+[config]
+# mode = "dark"
+# base16_backend = "wal"
+#
+# # Check for updates on startup
+# version_check = false
+caching = true
+smart_caching = true
+mode = "smart"
+type = "SchemeSmart"
+
+
+################## TEMPLATES ##################
+
+# Matushell
+[templates.matushell]
+input_path = "~/.config/matugen/templates/matushell.json"
+output_path = "~/.config/quickshell/Matushell/matushell.json"
+
+# Matushell Hyprland
+[templates.hyprland]
+input_path = "~/.config/matugen/templates/hypr-colors.conf"
+output_path = "~/.config/hypr/conf/colors.conf"
+
+# Universal Terminal
+[templates.term-colors]
+input_path = "~/.config/matugen/templates/term-colors.json"
+output_path = "~/.cache/matugen/term-colors.json"
+post_hook = "python ~/.config/matugen/scripts/generate-term-colors.py ~/.cache/matugen/term-colors.json"
+
+# Neopywal
+[templates.neopywal]
+input_path = '~/.config/matugen/templates/term-colors.json'
+output_path = '~/.cache/matugen/neopywal-colors.json'
+post_hook = 'python ~/.config/matugen/scripts/generate-neopywal-colors.py ~/.cache/matugen/neopywal-colors.json'
+
+# # VS Code wallust extension
+# [templates.vscode]
+# input_path = '~/.config/matugen/templates/vscode.json'
+# output_path = '~/.cache/wallust/colors.json'
+#
+# [templates.vscode-raw]
+# input_path = '~/.config/matugen/templates/vscode'
+# output_path = '~/.cache/wallust/colors'
+
+# VS Code matugen extension
+[templates.vscode-raw]
+input_path = '~/.config/matugen/templates/vscode-colors'
+output_path = '~/.cache/matugen/vscode-colors'
+
+[templates.vscode-json]
+input_path = '~/.config/matugen/templates/vscode-colors.json'
+output_path = '~/.cache/matugen/vscode-colors.json'
+
+# Pywalfox
+[templates.pywalfox]
+input_path = '~/.config/matugen/templates/pywalfox-colors.json'
+output_path = '~/.cache/wal/colors.json'
+post_hook = 'pywalfox update'
+
+# Matugens colors
+[templates.colors-json]
+input_path = '~/.config/matugen/templates/matugen.colors'
+output_path = '~/.cache/matugen/matugen.colors'
+
+[templates.colors-raw]
+input_path = '~/.config/matugen/templates/colors'
+output_path = '~/.cache/matugen/colors'
+
+# Opencode
+[templates.opencode]
+input_path = '~/.config/matugen/templates/opencode.json'
+output_path = '~/.config/opencode/themes/matugen.json'
+
+# Opencode (transparent)
+[templates.opencode-transparent]
+input_path = '~/.config/matugen/templates/opencode-transparent.json'
+output_path = '~/.config/opencode/themes/matugen-transparent.json'
+
+# Kilocode
+[templates.kilocode]
+input_path = '~/.config/matugen/templates/opencode.json'
+output_path = '~/.config/kilo/themes/matugen.json'
+
+# Kilocode (transparent)
+[templates.kilocode-transparent]
+input_path = '~/.config/matugen/templates/opencode-transparent.json'
+output_path = '~/.config/kilo/themes/matugen-transparent.json'
+
+# # Discord/vesktop
+# [templates.discord]
+# input_path = '~/.config/matugen/templates/discord.css'
+# output_path = '~/.config/vesktop/themes/matugen-discord.css'
+#
+# [templates.spotify]
+# input_path = '~/.config/matugen/templates/spicetify.ini'
+# output_path = '~/.config/spicetify/Themes/Sleek/color.ini'
+#
+# # Obsidian
+# [templates.obsidian]
+# input_path = '~/.config/matugen/templates/obsidian.css'
+# output_path = '~/Documents/Obsidian/The-Vault/.obsidian/snippets/matugen.css'
+#
+# # Hyprland
+# [templates.hyprland-current]
+# input_path = '~/.config/matugen/templates/hyprland-current.conf'
+# output_path = '~/.config/hypr/scheme/current.conf'
+#
+# [templates.hyprland-default]
+# input_path = '~/.config/matugen/templates/hyprland-default.conf'
+# output_path = '~/.config/hypr/scheme/default.conf'
+
+# [templates.cava]
+# input_path = '~/.config/matugen/templates/cava'
+# output_path = '~/.config/cava/config'
+
+# # Nvim
+# [templates.nvim]
+# input_path = '~/.config/matugen/templates/nvim-colors.vim'
+# output_path = '~/.config/nvim/colors/matugen.vim'
+# post_hook = 'pkill -SIGUSR1 nvim'
