@@ -1,1 +1,40 @@
+# Personal configuration
 matushell.json
+
+# Quickshell runtime files
+*.state
+*.cache
+*.log
+quickshell.log
+
+# QML compilation
+*.qmlc
+*.jsc
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Node.js (if using npm for tooling)
+node_modules/
+package-lock.json
+
+# Build artifacts
+build/
+dist/
+*.o
+*.so
