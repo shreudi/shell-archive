@@ -1,3 +1,4 @@
 module qs.Widgets
 MatusIcon 1.0 MatusIcon.qml
 StyledRect 1.0 StyledRect.qml
+ThemeToggle 1.0 ThemeToggle.qml

@@ -13,14 +13,36 @@ Item {
         anchors.fill: parent
         visible: !barWindow.isVertical
 
-        WorkspaceSwitcher {
-            id: wsSwitcher
+        Item {
+            id: leftSection
             anchors {
                 left: parent.left
                 verticalCenter: parent.verticalCenter
             }
-            screenName: barWindow.modelData.name
-            widgetHeight: Theme.widgetHeight
+            height: widgetHeight
+            width: childrenRect.width
+
+            property real widgetHeight: Theme.widgetHeight
+
+            WorkspaceSwitcher {
+                id: wsSwitcher
+                anchors {
+                    left: parent.left
+                    verticalCenter: parent.verticalCenter
+                }
+                screenName: barWindow.modelData.name
+                widgetHeight: parent.widgetHeight
+            }
+
+            ThemeToggle {
+                id: themeToggle
+                anchors {
+                    left: wsSwitcher.right
+                    leftMargin: Theme.spacingM
+                    verticalCenter: parent.verticalCenter
+                }
+                widgetHeight: parent.widgetHeight
+            }
         }
 
         Item {
@@ -67,13 +89,26 @@ Item {
         anchors.fill: parent
         visible: barWindow.isVertical
 
-        WorkspaceSwitcher {
+        Column {
+            id: verticalLeftSection
             anchors {
                 top: parent.top
                 horizontalCenter: parent.horizontalCenter
             }
-            screenName: barWindow.modelData.name
-            widgetHeight: Theme.widgetHeight
+            spacing: Theme.spacingS
+
+            property real widgetHeight: Theme.widgetHeight
+
+            WorkspaceSwitcher {
+                anchors.horizontalCenter: parent.horizontalCenter
+                screenName: barWindow.modelData.name
+                widgetHeight: parent.widgetHeight
+            }
+
+            ThemeToggle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                widgetHeight: parent.widgetHeight
+            }
         }
 
         Column {

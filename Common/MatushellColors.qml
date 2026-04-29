@@ -8,7 +8,8 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property string currentTheme: "dark"
+    property bool useAutoTheme: true
+    property string currentTheme: "dark"
 
     FileView {
         id: configFile
@@ -20,8 +21,13 @@ Singleton {
 
     readonly property var config: JSON.parse(configFile.text())
 
-    readonly property var colors: config.colors.dark
+    readonly property var darkColors: config.colors.dark
+    readonly property var lightColors: config.colors.light
     readonly property var base16: config.base16
+
+    readonly property color baseColor: config.base
+
+    readonly property var colors: currentTheme === "dark" ? darkColors : lightColors
 
     readonly property color primary: colors.primary
     readonly property color primaryOn: colors.on_primary
@@ -66,4 +72,21 @@ Singleton {
 
     readonly property color success: "#B8E6C4"
     readonly property color warning: "#FFD8B8"
+
+    Component.onCompleted: updateAutoTheme()
+
+    onUseAutoThemeChanged: updateAutoTheme()
+
+    onBaseColorChanged: updateAutoTheme()
+
+    function updateAutoTheme() {
+        if (!useAutoTheme) return
+        const baseStr = Qt.colorEqual(baseColor, darkColors.background)
+        const baseLight = Qt.colorEqual(baseColor, lightColors.background)
+        currentTheme = baseLight ? "light" : "dark"
+    }
+
+    function toggleTheme() {
+        currentTheme = currentTheme === "dark" ? "light" : "dark"
+    }
 }
