@@ -38,7 +38,7 @@ Item {
                 id: themeToggle
                 anchors {
                     left: wsSwitcher.right
-                    leftMargin: Theme.spacingM
+                    leftMargin: Theme.spacingXS
                     verticalCenter: parent.verticalCenter
                 }
                 widgetHeight: parent.widgetHeight
@@ -78,6 +78,7 @@ Item {
                 text: Clock.dateString
                 font.family: Theme.defaultFontFamily
                 font.pixelSize: Theme.fontSizeBody
+                font.weight: Font.Medium
                 color: Theme.textSecondary
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -128,7 +129,8 @@ Item {
             Text {
                 text: Clock.dateString
                 font.family: Theme.defaultFontFamily
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: Theme.fontSizeBody
+                font.weight: Font.Medium
                 color: Theme.textSecondary
             }
         }

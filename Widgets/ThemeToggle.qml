@@ -13,7 +13,7 @@ Item {
     MatusIcon {
         id: toggleIcon
         anchors.centerIn: parent
-        iconSize: widgetHeight * 0.7
+        iconSize: widgetHeight * 0.6
         color: Theme.textPrimary
         iconName: MatushellColors.currentTheme === "dark" ? "light_mode" : "dark_mode"
         filled: false
