@@ -1,0 +1,5 @@
+module qs.Modules.Bar
+MatusBar 1.0 MatusBar.qml
+MatusBarWindow 1.0 MatusBarWindow.qml
+MatusBarContent 1.0 MatusBarContent.qml
+WorkspaceSwitcher 1.0 WorkspaceSwitcher.qml
