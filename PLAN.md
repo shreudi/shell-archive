@@ -32,8 +32,8 @@ Each service is a singleton that abstracts data. Designed with a clean API so sw
 Reusable UI primitives. Adapt DMS patterns with `Matus*` naming and own visual flavor.
 
 - [x] **2.1** `Widgets/MatusButton.qml` — MD3 filled/tonal/text button variants + `MatusActionButton.qml` (icon-only)
-- [ ] **2.2** `Widgets/MatusToggle.qml` — MD3 switch with animation
-- [ ] **2.3** `Widgets/MatusSlider.qml` — styled slider (for volume, brightness)
+- [x] **2.2** `Widgets/MatusToggle.qml` — MD3 switch with animation (dual-mode: switch + text/description)
+- [x] **2.3** `Widgets/MatusSlider.qml` — styled slider (bar-handle, value tooltip, left/right icons, wheel support)
 - [x] **2.4** `Widgets/MatusTooltip.qml` — hover tooltip (Popup-based, smart positioning)
 - [x] **2.5** `Widgets/MatusRipple.qml` — Material ripple touch feedback (GPU shader-based)
 - [ ] **2.6** `Widgets/MatusScrollbar.qml` — styled scrollbar

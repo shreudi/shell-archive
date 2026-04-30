@@ -7,3 +7,5 @@ MatusTooltip 1.0 MatusTooltip.qml
 MatusStateLayer 1.0 MatusStateLayer.qml
 MatusButton 1.0 MatusButton.qml
 MatusActionButton 1.0 MatusActionButton.qml
+MatusToggle 1.0 MatusToggle.qml
+MatusSlider 1.0 MatusSlider.qml
