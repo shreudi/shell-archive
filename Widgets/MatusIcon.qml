@@ -19,7 +19,7 @@ Item {
         anchors.fill: parent
 
         text: root.iconName
-        font.family: "Material Symbols Rounded"
+        font.family: Theme.iconFontFamily
         font.pixelSize: 20
         font.weight: root.weight
         color: Theme.textPrimary

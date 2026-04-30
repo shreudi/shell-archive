@@ -42,7 +42,7 @@ Reusable UI primitives. Adapt DMS patterns with `Matus*` naming and own visual f
 - [x] **2.9** `Widgets/MatusBackdrop.qml` — dimmed backdrop for modals
 - [x] **2.10** `Widgets/MatusCircularImage.qml` — circular avatar/image with fallback
 - [x] **2.11** `Widgets/MatusElevation.qml` — shadow/elevation system (Material elevation levels)
-- [ ] **2.12** Update existing widgets (MatusIcon, StyledRect, ThemeToggle) to use consistent patterns
+- [x] **2.12** Update existing widgets (MatusIcon, StyledRect, ThemeToggle) to use consistent patterns
 
 ### Phase 2 Infrastructure (completed)
 
