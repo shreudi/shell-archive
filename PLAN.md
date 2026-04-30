@@ -36,12 +36,12 @@ Reusable UI primitives. Adapt DMS patterns with `Matus*` naming and own visual f
 - [x] **2.3** `Widgets/MatusSlider.qml` — styled slider (bar-handle, value tooltip, left/right icons, wheel support)
 - [x] **2.4** `Widgets/MatusTooltip.qml` — hover tooltip (Popup-based, smart positioning)
 - [x] **2.5** `Widgets/MatusRipple.qml` — Material ripple touch feedback (GPU shader-based)
-- [ ] **2.6** `Widgets/MatusScrollbar.qml` — styled scrollbar
-- [ ] **2.7** `Widgets/MatusPopout.qml` — base popout/overlay panel (reusable for control center, calendar, etc.)
-- [ ] **2.8** `Widgets/MatusTextField.qml` — MD3 text input
-- [ ] **2.9** `Widgets/MatusBackdrop.qml` — dimmed backdrop for modals
-- [ ] **2.10** `Widgets/MatusCircularImage.qml` — circular avatar/image
-- [ ] **2.11** `Widgets/MatusElevation.qml` — shadow/elevation system (Material elevation levels)
+- [x] **2.6** `Widgets/MatusScrollbar.qml` — styled scrollbar (fade-on-hover)
+- [x] **2.7** `Widgets/MatusPopout.qml` — base popout/overlay panel (dual-PanelWindow, elevation shadow, animated)
+- [x] **2.8** `Widgets/MatusTextField.qml` — MD3 text input (icon, clear, password toggle)
+- [x] **2.9** `Widgets/MatusBackdrop.qml` — dimmed backdrop for modals
+- [x] **2.10** `Widgets/MatusCircularImage.qml` — circular avatar/image with fallback
+- [x] **2.11** `Widgets/MatusElevation.qml` — shadow/elevation system (Material elevation levels)
 - [ ] **2.12** Update existing widgets (MatusIcon, StyledRect, ThemeToggle) to use consistent patterns
 
 ### Phase 2 Infrastructure (completed)
