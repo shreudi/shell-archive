@@ -34,13 +34,18 @@ Singleton {
                     const parts = lines[0].split(",")
                     if (parts.length >= 4) {
                         root.deviceName = parts[0].trim()
-                        const maxStr = parts[3].trim()
-                        const maxVal = parseInt(maxStr)
+                        const maxVal = parseInt(parts[3].trim())
                         if (!isNaN(maxVal))
                             root.maxBrightness = maxVal
                     }
+                    if (parts.length >= 3) {
+                        const current = parseInt(parts[2].trim())
+                        if (!isNaN(current)) {
+                            root.brightness = Math.round(current / root.maxBrightness * 100)
+                            root.brightnessChanged(root.brightness)
+                        }
+                    }
                 }
-                getProc.running = true
             }
         }
     }

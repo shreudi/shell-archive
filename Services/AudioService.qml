@@ -23,6 +23,10 @@ Singleton {
 
     readonly property bool ready: Pipewire.ready
 
+    PwObjectTracker {
+        objects: [sink, source].filter(n => n !== null)
+    }
+
     readonly property var availableSinks: {
         if (!Pipewire.nodes) return []
         const hidden = SessionData.hiddenOutputDeviceNames || []
@@ -82,6 +86,10 @@ Singleton {
 
     function sinkIcon(node) {
         if (!node) return "volume_up"
+        if (node.audio?.muted) return "volume_off"
+        const vol = node.audio?.volume ?? 0
+        if (vol <= 0) return "volume_mute"
+        if (vol < 0.5) return "volume_down"
         return "volume_up"
     }
 }

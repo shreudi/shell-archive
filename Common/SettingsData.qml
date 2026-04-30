@@ -56,6 +56,7 @@ Singleton {
         onAdapterUpdated: writeAdapter()
 
         JsonAdapter {
+            id: jsonAdapter
             property int barPosition: 0
             property real barSpacing: 4
             property bool gothCornersEnabled: true
@@ -93,7 +94,7 @@ Singleton {
     }
 
     function _save() {
-        const adapter = fileView.JsonAdapter
+        const adapter = jsonAdapter
         if (!adapter) return
         adapter.barPosition = root.barPosition
         adapter.barSpacing = root.barSpacing

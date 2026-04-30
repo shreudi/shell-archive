@@ -23,7 +23,7 @@ Each service is a singleton that abstracts data. Designed with a clean API so sw
 - [x] **1.7** `Services/NotificationService.qml` — Quickshell.Notifications daemon. Expose: notifications list, actions, dismiss.
 - [x] **1.8** `Services/ClipboardService.qml` — `cliphist`/`wl-clipboard` process wrapper. Expose: clipboard history, copy, clear.
 - [x] **1.9** `Common/SettingsData.qml` — persistent user config via Quickshell's `PersistedJson` or a JSON file watcher. Expose: bar layout, widget preferences, keybinds.
-- [x] **1.10** `Common/SessionData.qml` — runtime state (current workspace, volume, etc.) that doesn't persist across sessions.
+- [x] **1.10** `Common/SessionData.qml` — session state (last player, device volumes, etc.) persisted across sessions.
 
 ---
 

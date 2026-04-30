@@ -53,6 +53,7 @@ Singleton {
     }
 
     function copy(entryId) {
+        if (!/^\d+$/.test(entryId)) return
         copyProc.command = ["sh", "-c", "cliphist decode " + entryId + " | wl-copy"]
         copyProc.running = true
     }

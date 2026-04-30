@@ -45,6 +45,7 @@ Singleton {
         onAdapterUpdated: writeAdapter()
 
         JsonAdapter {
+            id: jsonAdapter
             property string lastPlayerIdentity: ""
             property var deviceMaxVolumes: ({})
             property var hiddenOutputDeviceNames: []
@@ -56,7 +57,7 @@ Singleton {
     }
 
     function _save() {
-        const adapter = fileView.JsonAdapter
+        const adapter = jsonAdapter
         if (!adapter) return
         adapter.lastPlayerIdentity = root.lastPlayerIdentity
         adapter.deviceMaxVolumes = root.deviceMaxVolumes
