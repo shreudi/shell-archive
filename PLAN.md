@@ -31,18 +31,27 @@ Each service is a singleton that abstracts data. Designed with a clean API so sw
 
 Reusable UI primitives. Adapt DMS patterns with `Matus*` naming and own visual flavor.
 
-- [ ] **2.1** `Widgets/MatusButton.qml` — MD3 filled/tonal/outlined/text button variants
-- [ ] **2.2** `Widgets/MatusToggle.qml` — MD3 switch with animation
-- [ ] **2.3** `Widgets/MatusSlider.qml` — styled slider (for volume, brightness)
-- [ ] **2.4** `Widgets/MatusTooltip.qml` — hover tooltip
-- [ ] **2.5** `Widgets/MatusRipple.qml` — Material ripple touch feedback
-- [ ] **2.6** `Widgets/MatusScrollbar.qml` — styled scrollbar
-- [ ] **2.7** `Widgets/MatusPopout.qml` — base popout/overlay panel (reusable for control center, calendar, etc.)
-- [ ] **2.8** `Widgets/MatusTextField.qml` — MD3 text input
-- [ ] **2.9** `Widgets/MatusBackdrop.qml` — dimmed backdrop for modals
-- [ ] **2.10** `Widgets/MatusCircularImage.qml` — circular avatar/image
-- [ ] **2.11** `Widgets/MatusElevation.qml` — shadow/elevation system (Material elevation levels)
-- [ ] **2.12** Update existing widgets (MatusIcon, StyledRect, ThemeToggle) to use consistent patterns
+- [x] **2.1** `Widgets/MatusButton.qml` — MD3 filled/tonal/text button variants + `MatusActionButton.qml` (icon-only)
+- [x] **2.2** `Widgets/MatusToggle.qml` — MD3 switch with animation (dual-mode: switch + text/description)
+- [x] **2.3** `Widgets/MatusSlider.qml` — styled slider (bar-handle, value tooltip, left/right icons, wheel support)
+- [x] **2.4** `Widgets/MatusTooltip.qml` — hover tooltip (Popup-based, smart positioning)
+- [x] **2.5** `Widgets/MatusRipple.qml` — Material ripple touch feedback (GPU shader-based)
+- [x] **2.6** `Widgets/MatusScrollbar.qml` — styled scrollbar (fade-on-hover)
+- [x] **2.7** `Widgets/MatusPopout.qml` — base popout/overlay panel (dual-PanelWindow, elevation shadow, animated)
+- [x] **2.8** `Widgets/MatusTextField.qml` — MD3 text input (icon, clear, password toggle)
+- [x] **2.9** `Widgets/MatusBackdrop.qml` — dimmed backdrop for modals
+- [x] **2.10** `Widgets/MatusCircularImage.qml` — circular avatar/image with fallback
+- [x] **2.11** `Widgets/MatusElevation.qml` — shadow/elevation system (Material elevation levels)
+- [x] **2.12** Update existing widgets (MatusIcon, StyledRect, ThemeToggle) to use consistent patterns
+
+### Phase 2 Infrastructure (completed)
+
+- [x] `Common/MatusAnim.qml` — NumberAnimation wrapper with MD3 expressive bezier curves
+- [x] `Common/MatusColorAnim.qml` — ColorAnimation wrapper with MD3 expressive bezier curves
+- [x] `Theme.qml` — added `expressiveCurves` and `expressiveDurations` properties
+- [x] `Shaders/frag/ripple.frag` → `Shaders/qsb/ripple.frag.qsb` — compiled GLSL ripple shader
+- [x] `scripts/compile-shaders.sh` — shader compilation pipeline
+- [x] `Widgets/MatusStateLayer.qml` — shared hover/press/ripple/tooltip interaction primitive
 
 ---
 

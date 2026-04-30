@@ -2,3 +2,16 @@ module qs.Widgets
 MatusIcon 1.0 MatusIcon.qml
 StyledRect 1.0 StyledRect.qml
 ThemeToggle 1.0 ThemeToggle.qml
+MatusRipple 1.0 MatusRipple.qml
+MatusTooltip 1.0 MatusTooltip.qml
+MatusStateLayer 1.0 MatusStateLayer.qml
+MatusButton 1.0 MatusButton.qml
+MatusActionButton 1.0 MatusActionButton.qml
+MatusToggle 1.0 MatusToggle.qml
+MatusSlider 1.0 MatusSlider.qml
+MatusElevation 1.0 MatusElevation.qml
+MatusBackdrop 1.0 MatusBackdrop.qml
+MatusCircularImage 1.0 MatusCircularImage.qml
+MatusScrollbar 1.0 MatusScrollbar.qml
+MatusTextField 1.0 MatusTextField.qml
+MatusPopout 1.0 MatusPopout.qml

@@ -2,13 +2,14 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 
-Item {
+StyledRect {
     id: root
 
     property real widgetHeight: Theme.widgetHeight
 
-    width: childrenRect.width
+    width: widgetHeight
     height: widgetHeight
+    radius: width / 2
 
     MatusIcon {
         id: toggleIcon
@@ -19,16 +20,16 @@ Item {
         filled: false
 
         Behavior on color {
-            ColorAnimation {
+            MatusColorAnim {
                 duration: Theme.mediumDuration
-                easing.type: Easing.OutCubic
             }
         }
     }
 
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
+    MatusStateLayer {
+        stateColor: Theme.textPrimary
+        cornerRadius: root.radius
+        enableRipple: false
         onClicked: MatushellColors.toggleTheme()
     }
 }
