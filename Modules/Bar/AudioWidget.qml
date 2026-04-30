@@ -116,7 +116,6 @@ Item {
                 close()
             } else {
                 const pos = root.mapToItem(null, 0, root.height)
-                console.log("AudioWidget toggle - pos:", pos.x, pos.y, "parentScreen:", root.parentScreen, "panelWindow:", root.panelWindow)
                 setTriggerPosition(pos.x, pos.y, root.width, root.section, root.parentScreen)
                 open()
             }

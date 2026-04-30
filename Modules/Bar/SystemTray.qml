@@ -73,7 +73,6 @@ Item {
                         if (mouse.button === Qt.LeftButton) {
                             if (trayIconItem.modelData.onlyMenu || trayIconItem.modelData.hasMenu) {
                                 const pos = trayIconItem.mapToItem(null, 0, trayIconItem.height)
-                                console.log("Tray display - window:", displayWindow, "pos:", pos.x, pos.y)
                                 trayIconItem.modelData.display(displayWindow, pos.x, pos.y)
                             } else {
                                 trayIconItem.modelData.activate()
@@ -81,7 +80,6 @@ Item {
                         } else if (mouse.button === Qt.RightButton) {
                             if (trayIconItem.modelData.hasMenu) {
                                 const pos = trayIconItem.mapToItem(null, 0, trayIconItem.height)
-                                console.log("Tray display right - window:", displayWindow, "pos:", pos.x, pos.y)
                                 trayIconItem.modelData.display(displayWindow, pos.x, pos.y)
                             }
                         } else if (mouse.button === Qt.MiddleButton) {

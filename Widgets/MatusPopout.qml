@@ -218,10 +218,7 @@ Item {
         WlrLayershell.namespace: "matushell:popout"
         WlrLayershell.layer: WlrLayershell.Top
         WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: {
-            if (!shouldBeVisible) return WlrKeyboardFocus.None
-            return WlrKeyboardFocus.Exclusive
-        }
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
         anchors {
             left: true
