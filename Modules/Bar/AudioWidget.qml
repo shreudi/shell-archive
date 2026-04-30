@@ -9,13 +9,14 @@ Item {
 
     property string section: ""
     property var parentScreen: null
+    property var panelWindow: null
 
     readonly property string volumeIcon: {
         if (AudioService.isMuted) return "volume_off"
         const v = AudioService.volumePercent
         if (v <= 0) return "volume_mute"
         if (v <= 33) return "volume_down"
-        if (v <= 66) return "volume_down"
+        if (v <= 66) return "volume_up"
         return "volume_up"
     }
 
@@ -114,8 +115,9 @@ Item {
             if (shouldBeVisible) {
                 close()
             } else {
-                const globalPos = root.mapToGlobal(root.width / 2, root.height)
-                setTriggerPosition(globalPos.x - root.width / 2, globalPos.y, root.width, root.section, root.parentScreen)
+                const pos = root.mapToItem(null, 0, root.height)
+                console.log("AudioWidget toggle - pos:", pos.x, pos.y, "parentScreen:", root.parentScreen, "panelWindow:", root.panelWindow)
+                setTriggerPosition(pos.x, pos.y, root.width, root.section, root.parentScreen)
                 open()
             }
         }

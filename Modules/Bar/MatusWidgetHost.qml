@@ -8,6 +8,7 @@ Loader {
     property string widgetId: ""
     property var parentScreen: null
     property string section: ""
+    property var panelWindow: null
 
     asynchronous: false
     active: getWidgetVisible(widgetId)
@@ -33,6 +34,7 @@ Loader {
 
     onLoaded: {
         if (!item) return
+        if ("panelWindow" in item) item.panelWindow = root.panelWindow
         contentItemReady(item)
     }
 

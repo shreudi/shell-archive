@@ -36,8 +36,8 @@ StyledRect {
         cornerRadius: root.radius
         tooltipText: root.tooltipText
         tooltipSide: root.tooltipSide
-        onClicked: root.clicked()
-        onEntered: root.entered()
-        onExited: root.exited()
+        onActionClicked: root.clicked()
+        onActionEntered: root.entered()
+        onActionExited: root.exited()
     }
 }

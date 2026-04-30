@@ -11,7 +11,6 @@ Item {
 
     readonly property string brightnessIcon: {
         const b = BrightnessService.brightness
-        if (b <= 0) return "brightness_low"
         if (b <= 33) return "brightness_low"
         if (b <= 66) return "brightness_medium"
         if (b <= 99) return "brightness_high"

@@ -18,9 +18,9 @@ MouseArea {
     cursorShape: disabled ? undefined : Qt.PointingHandCursor
     hoverEnabled: true
 
-    signal clicked
-    signal entered
-    signal exited
+    signal actionClicked
+    signal actionEntered
+    signal actionExited
 
     onPressed: mouse => {
         if (!disabled && enableRipple) {
@@ -61,10 +61,10 @@ MouseArea {
 
     onContainsMouseChanged: {
         if (containsMouse) {
-            root.entered()
+            root.actionEntered()
             if (tooltipText) hoverDelay.restart()
         } else {
-            root.exited()
+            root.actionExited()
             if (tooltipText) {
                 hoverDelay.stop()
                 tooltip.hide()
@@ -73,7 +73,7 @@ MouseArea {
     }
 
     onClicked: mouse => {
-        root.clicked()
+        root.actionClicked()
     }
 
     MatusTooltip {

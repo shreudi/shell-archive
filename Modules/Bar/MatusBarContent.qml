@@ -30,6 +30,7 @@ Item {
                     MatusWidgetHost {
                         widgetId: modelData
                         parentScreen: barWindow.modelData
+                        panelWindow: barWindow
                         section: "left"
                         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                     }
@@ -249,6 +250,7 @@ Item {
                         id: centerLoader
                         widgetId: centerWrapper.widgetId
                         parentScreen: barWindow.modelData
+                        panelWindow: barWindow
                         section: "center"
                         anchors.verticalCenter: parent.verticalCenter
 
@@ -287,6 +289,7 @@ Item {
                     MatusWidgetHost {
                         widgetId: modelData
                         parentScreen: barWindow.modelData
+                        panelWindow: barWindow
                         section: "right"
                         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                     }
@@ -312,6 +315,7 @@ Item {
                 MatusWidgetHost {
                     widgetId: modelData
                     parentScreen: barWindow.modelData
+                    panelWindow: barWindow
                     section: "left"
                     anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
                 }
@@ -454,6 +458,7 @@ Item {
                         id: vCenterLoader
                         widgetId: vCenterWrapper.widgetId
                         parentScreen: barWindow.modelData
+                        panelWindow: barWindow
                         section: "center"
                         anchors.horizontalCenter: parent.horizontalCenter
 
@@ -486,6 +491,7 @@ Item {
                 MatusWidgetHost {
                     widgetId: modelData
                     parentScreen: barWindow.modelData
+                    panelWindow: barWindow
                     section: "right"
                     anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
                 }

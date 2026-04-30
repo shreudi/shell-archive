@@ -11,6 +11,7 @@ Item {
 
     property string section: ""
     property var parentScreen: null
+    property var panelWindow: null
 
     implicitWidth: trayRow.implicitWidth + Theme.spacingXS
     implicitHeight: Theme.widgetHeight
@@ -68,15 +69,20 @@ Item {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 
                     onClicked: mouse => {
+                        const displayWindow = root.panelWindow
                         if (mouse.button === Qt.LeftButton) {
                             if (trayIconItem.modelData.onlyMenu || trayIconItem.modelData.hasMenu) {
-                                trayIconItem.modelData.display(root.Window.window, trayIconItem.x, trayIconItem.y + trayIconItem.height)
+                                const pos = trayIconItem.mapToItem(null, 0, trayIconItem.height)
+                                console.log("Tray display - window:", displayWindow, "pos:", pos.x, pos.y)
+                                trayIconItem.modelData.display(displayWindow, pos.x, pos.y)
                             } else {
                                 trayIconItem.modelData.activate()
                             }
                         } else if (mouse.button === Qt.RightButton) {
                             if (trayIconItem.modelData.hasMenu) {
-                                trayIconItem.modelData.display(root.Window.window, trayIconItem.x, trayIconItem.y + trayIconItem.height)
+                                const pos = trayIconItem.mapToItem(null, 0, trayIconItem.height)
+                                console.log("Tray display right - window:", displayWindow, "pos:", pos.x, pos.y)
+                                trayIconItem.modelData.display(displayWindow, pos.x, pos.y)
                             }
                         } else if (mouse.button === Qt.MiddleButton) {
                             trayIconItem.modelData.secondaryActivate()

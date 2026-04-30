@@ -117,7 +117,7 @@ Singleton {
             else if (wifiSignalStrength >= 25) networkIcon = "wifi_1_bar"
             else networkIcon = "wifi_off"
         } else if (isWifiEnabled) {
-            networkIcon = "wifi_off"
+            networkIcon = "wifi_1_bar"
         } else {
             networkIcon = "wifi_off"
         }
