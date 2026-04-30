@@ -3,5 +3,7 @@ singleton Colors 1.0 Colors.qml
 singleton Theme 1.0 Theme.qml
 singleton Clock 1.0 Clock.qml
 singleton MatushellColors 1.0 MatushellColors.qml
+singleton SettingsData 1.0 SettingsData.qml
+singleton SessionData 1.0 SessionData.qml
 MatusAnim 1.0 MatusAnim.qml
 MatusColorAnim 1.0 MatusColorAnim.qml

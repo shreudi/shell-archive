@@ -14,16 +14,16 @@
 
 Each service is a singleton that abstracts data. Designed with a clean API so swapping to Go/Rust IPC later is just replacing internals.
 
-- [ ] **1.1** `Services/HyprlandService.qml` — wrap Quickshell.Hyprland (workspaces, active window, monitors, dispatch). Centralize what WorkspaceSwitcher currently does directly.
-- [ ] **1.2** `Services/AudioService.qml` — PipeWire via Quickshell's built-in PulseAudio bindings or `wpctl`/`pactl`. Expose: volume, mute, sinks, sources.
-- [ ] **1.3** `Services/BatteryService.qml` — read `/sys/class/power_supply/` or UPower via D-Bus. Expose: percentage, charging state, icon hint.
-- [ ] **1.4** `Services/NetworkService.qml` — NetworkManager D-Bus via Quickshell.Io. Expose: wifi name, signal strength, wired status.
-- [ ] **1.5** `Services/BrightnessService.qml` — `brightnessctl` or D-Bus. Expose: brightness level.
-- [ ] **1.6** `Services/MprisService.qml` — Quickshell's MPRIS bindings. Expose: title, artist, album art, play/pause/next/prev.
-- [ ] **1.7** `Services/NotificationService.qml` — Quickshell.Notifications daemon. Expose: notifications list, actions, dismiss.
-- [ ] **1.8** `Services/ClipboardService.qml` — `cliphist`/`wl-clipboard` process wrapper. Expose: clipboard history, copy, clear.
-- [ ] **1.9** `Common/SettingsData.qml` — persistent user config via Quickshell's `PersistedJson` or a JSON file watcher. Expose: bar layout, widget preferences, keybinds.
-- [ ] **1.10** `Common/SessionData.qml` — runtime state (current workspace, volume, etc.) that doesn't persist across sessions.
+- [x] **1.1** `Services/HyprlandService.qml` — wrap Quickshell.Hyprland (workspaces, active window, monitors, dispatch). Centralize what WorkspaceSwitcher currently does directly.
+- [x] **1.2** `Services/AudioService.qml` — PipeWire via Quickshell's built-in PulseAudio bindings or `wpctl`/`pactl`. Expose: volume, mute, sinks, sources.
+- [x] **1.3** `Services/BatteryService.qml` — read `/sys/class/power_supply/` or UPower via D-Bus. Expose: percentage, charging state, icon hint.
+- [x] **1.4** `Services/NetworkService.qml` — NetworkManager D-Bus via Quickshell.Io. Expose: wifi name, signal strength, wired status.
+- [x] **1.5** `Services/BrightnessService.qml` — `brightnessctl` or D-Bus. Expose: brightness level.
+- [x] **1.6** `Services/MprisService.qml` — Quickshell's MPRIS bindings. Expose: title, artist, album art, play/pause/next/prev.
+- [x] **1.7** `Services/NotificationService.qml` — Quickshell.Notifications daemon. Expose: notifications list, actions, dismiss.
+- [x] **1.8** `Services/ClipboardService.qml` — `cliphist`/`wl-clipboard` process wrapper. Expose: clipboard history, copy, clear.
+- [x] **1.9** `Common/SettingsData.qml` — persistent user config via Quickshell's `PersistedJson` or a JSON file watcher. Expose: bar layout, widget preferences, keybinds.
+- [x] **1.10** `Common/SessionData.qml` — runtime state (current workspace, volume, etc.) that doesn't persist across sessions.
 
 ---
 
