@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import qs.Common
 
 Item {
@@ -19,23 +20,30 @@ Item {
         visible: image.status !== Image.Ready
     }
 
+    Item {
+        id: mask
+        anchors.fill: parent
+        visible: false
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: "white"
+        }
+    }
+
     Image {
         id: image
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
         sourceSize.width: root.imageSize
         sourceSize.height: root.imageSize
+        visible: status === Image.Ready
         layer.enabled: true
         layer.smooth: true
-        layer.effect: Item {
-            Rectangle {
-                anchors.fill: parent
-                radius: width / 2
-                color: "white"
-                visible: false
-            }
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: mask
         }
-        visible: status === Image.Ready
     }
 
     Rectangle {

@@ -4,6 +4,8 @@ import qs.Common
 Rectangle {
     id: root
 
+    signal clicked
+
     property real targetOpacity: 0.4
     property color scrimColor: Theme.scrim
 
@@ -21,6 +23,6 @@ Rectangle {
 
     MouseArea {
         anchors.fill: parent
-        onClicked: root.MouseArea.clicked
+        onClicked: root.clicked()
     }
 }
