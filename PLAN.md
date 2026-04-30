@@ -65,10 +65,11 @@ Fill the bar with useful widgets, building on services from Phase 1.
 - [x] **3.4** `Modules/Bar/NetworkWidget.qml` — wifi/ethernet icon + name
 - [x] **3.5** `Modules/Bar/BrightnessWidget.qml` — brightness icon
 - [x] **3.6** `Modules/Bar/MediaWidget.qml` — now playing mini-widget
-- [x] **3.7** `Modules/Bar/SystemTray.qml` — system tray via Quickshell.SystemTray
+- [x] **3.7** `Modules/Bar/SystemTray.qml` — system tray via Quickshell.SystemTray (uses `IconImage` from `Quickshell.Widgets` for freedesktop icon theme resolution + text fallback)
 - [x] **3.8** `Modules/Bar/ActiveWindow.qml` — focused app name in bar center
 - [x] **3.9** Refactor `MatusBarContent.qml` to have configurable left/center/right sections
 - [x] **3.10** `Common/SettingsData.qml` integration — let users configure which bar widgets appear and in which section
+- [x] **3.11** Fix bar widget issues — icon name ligatures (Material Symbols naming), font.variableAxes for MatusIcon, right section layout, SystemTray IconImage, Theme.shadow exposure
 
 ---
 
