@@ -112,15 +112,14 @@ Singleton {
         if (isWired) {
             networkIcon = "lan"
         } else if (isWifiConnected) {
-            if (wifiSignalStrength >= 80) networkIcon = "signal_wifi_4_bar"
-            else if (wifiSignalStrength >= 60) networkIcon = "network_wifi_3_bar"
-            else if (wifiSignalStrength >= 40) networkIcon = "network_wifi_2_bar"
-            else if (wifiSignalStrength >= 20) networkIcon = "network_wifi_1_bar"
-            else networkIcon = "network_wifi_0_bar"
+            if (wifiSignalStrength >= 75) networkIcon = "wifi"
+            else if (wifiSignalStrength >= 50) networkIcon = "wifi_2_bar"
+            else if (wifiSignalStrength >= 25) networkIcon = "wifi_1_bar"
+            else networkIcon = "wifi_off"
         } else if (isWifiEnabled) {
-            networkIcon = "network_wifi_0_bar"
+            networkIcon = "wifi_off"
         } else {
-            networkIcon = "network_off"
+            networkIcon = "wifi_off"
         }
     }
 

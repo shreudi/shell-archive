@@ -20,8 +20,8 @@ Common/                → Singletons + animation helpers
   MatusAnim.qml        → NumberAnimation wrapper with MD3 expressive bezier curves
   MatusColorAnim.qml   → ColorAnimation wrapper with MD3 expressive bezier curves
 Widgets/               → Reusable UI primitives (15 components)
-Modules/               → Feature modules
-  Bar/                 → Panel bar (MatusBar, MatusBarWindow, MatusBarContent, WorkspaceSwitcher)
+  Modules/               → Feature modules
+  Bar/                 → Panel bar (MatusBar, MatusBarWindow, MatusBarContent, MatusWidgetHost, 8 bar widgets, WorkspaceSwitcher)
 Services/              → Data/service singletons (8 services)
 Shaders/               → GLSL shaders (ripple effect)
   frag/                → Source .frag files
@@ -29,7 +29,7 @@ Shaders/               → GLSL shaders (ripple effect)
 scripts/               → Build/lint scripts
 ```
 
-## Current State (as of Phase 2 complete)
+## Current State (as of Phase 3 complete)
 
 **Working:**
 - Bar with workspace switcher on all monitors
@@ -39,9 +39,11 @@ scripts/               → Build/lint scripts
 - All 8 services functional (Hyprland, Audio, Battery, Network, Brightness, MPRIS, Notifications, Clipboard)
 - Settings persistence (SettingsData + SessionData)
 - Full MD3 widget library (16 widgets)
+- Dynamic bar with 8 bar widgets (clock, active window, battery, network, brightness, media, audio with popout, system tray)
+- Configurable bar layout via SettingsData.barWidgets (left/center/right sections)
+- DMS-style dual centering for center section (geometric + index modes)
 
 **Not yet built:**
-- Bar widgets (clock, audio, battery, network, etc.) — Phase 3
 - Core modules (Notifications UI, Control Center, OSD, Launcher, Power Menu) — Phase 4
 - Advanced modules (Lock, Clipboard UI, Calendar, Settings UI, Dashboard, Dock) — Phase 5
 - Backend migration (Go/Rust IPC) — Phase 6
@@ -55,7 +57,7 @@ Each directory has a `qmldir` registering its QML types:
 | `qs.Common` | Singletons: Colors, Theme, Clock, MatushellColors, SettingsData, SessionData. Instantiable: MatusAnim, MatusColorAnim |
 | `qs.Widgets` | MatusIcon, StyledRect, ThemeToggle, MatusRipple, MatusTooltip, MatusStateLayer, MatusButton, MatusActionButton, MatusToggle, MatusSlider, MatusElevation, MatusBackdrop, MatusCircularImage, MatusScrollbar, MatusTextField, MatusPopout |
 | `qs.Modules` | MatusBar |
-| `qs.Modules.Bar` | (internal bar components) |
+| `qs.Modules.Bar` | MatusBar, MatusBarWindow, MatusBarContent, MatusWidgetHost, WorkspaceSwitcher, ClockWidget, ActiveWindow, BatteryWidget, NetworkWidget, BrightnessWidget, MediaWidget, AudioWidget, SystemTray |
 | `qs.Services` | HyprlandService, AudioService, BatteryService, NetworkService, BrightnessService, MprisService, NotificationService, ClipboardService |
 
 ## Design Decisions (important context)
@@ -204,4 +206,5 @@ See `PLAN.md` for the full task list. Current status:
 - Phase 0: Complete
 - Phase 1: Complete (all 8 services + SettingsData + SessionData)
 - Phase 2: Complete (all 16 widgets + infrastructure)
-- Phase 3-7: Not started (next: Phase 3 Bar Expansion)
+- Phase 3: Complete (8 bar widgets + dynamic layout + centering + SettingsData integration)
+- Phase 4-7: Not started (next: Phase 4 Core Modules)

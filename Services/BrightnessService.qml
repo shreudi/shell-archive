@@ -12,7 +12,7 @@ Singleton {
     property int maxBrightness: 100
     property string deviceName: ""
 
-    signal brightnessChanged(int value)
+    signal brightnessUpdated(int value)
 
     Component.onCompleted: {
         _detectDevice()
@@ -42,7 +42,7 @@ Singleton {
                         const current = parseInt(parts[2].trim())
                         if (!isNaN(current)) {
                             root.brightness = Math.round(current / root.maxBrightness * 100)
-                            root.brightnessChanged(root.brightness)
+                            root.brightnessUpdated(root.brightness)
                         }
                     }
                 }
@@ -64,7 +64,7 @@ Singleton {
                         const current = parseInt(parts[2].trim())
                         if (!isNaN(current)) {
                             root.brightness = Math.round(current / root.maxBrightness * 100)
-                            root.brightnessChanged(root.brightness)
+                            root.brightnessUpdated(root.brightness)
                         }
                     }
                 }

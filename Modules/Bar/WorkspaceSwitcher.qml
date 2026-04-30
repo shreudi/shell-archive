@@ -7,7 +7,8 @@ import qs.Common
 Item {
     id: root
 
-    property string screenName: ""
+    property var parentScreen: null
+    property string screenName: parentScreen ? parentScreen.name : ""
     property real widgetHeight: Theme.widgetHeight
 
     readonly property var workspaces: {

@@ -104,11 +104,16 @@ Singleton {
     readonly property color textPrimary: Colors.textPrimary
     readonly property color textSecondary: Colors.textSecondary
     readonly property color textHint: Colors.textHint
+    readonly property color shadow: Colors.shadow
 
     readonly property color surfaceText: Colors.surfaceVariantOn
     readonly property color barBackground: Colors.withAlpha(Colors.surfaceContainer, 0.92)
 
     function snap(value, scale) {
         return Math.round(value * scale) / scale
+    }
+
+    function withAlpha(baseColor, alpha) {
+        return Colors.withAlpha(baseColor, alpha)
     }
 }
