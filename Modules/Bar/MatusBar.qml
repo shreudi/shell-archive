@@ -11,7 +11,6 @@ Item {
 
         delegate: MatusBarWindow {
             modelData: item
-            barPosition: Theme.barPosition
         }
     }
 }

@@ -60,10 +60,10 @@ Singleton {
     readonly property int widgetHeight: 26
     readonly property int innerPadding: 4
 
-    property real barSpacing: 4
-    property bool gothCornersEnabled: true
-    property real gothCornerRadius: 12
-    property int barPosition: 0
+    property real barSpacing: SettingsData.barSpacing
+    property bool gothCornersEnabled: SettingsData.gothCornersEnabled
+    property real gothCornerRadius: SettingsData.gothCornerRadius
+    property int barPosition: SettingsData.barPosition
 
     enum Position {
         Top,

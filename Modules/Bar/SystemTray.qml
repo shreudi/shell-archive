@@ -61,11 +61,13 @@ Item {
                     color: Theme.textPrimary
                 }
 
-                MouseArea {
-                    id: trayMouseArea
+                MatusStateLayer {
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    stateColor: Theme.textPrimary
+                    cornerRadius: Theme.cornerRadiusSmall
+                    enableRipple: false
+                    tooltipText: trayIconItem.modelData.title || trayIconItem.modelData.id || ""
+                    tooltipSide: "bottom"
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 
                     onClicked: mouse => {
@@ -87,8 +89,12 @@ Item {
                         }
                     }
 
-                    onWheel: wheel => {
-                        trayIconItem.modelData.scroll(Math.sign(wheel.angleDelta.y) * 120, false)
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.NoButton
+                        onWheel: wheel => {
+                            trayIconItem.modelData.scroll(Math.sign(wheel.angleDelta.y) * 120, false)
+                        }
                     }
                 }
             }

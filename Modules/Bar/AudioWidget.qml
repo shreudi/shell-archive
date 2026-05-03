@@ -16,7 +16,6 @@ Item {
         const v = AudioService.volumePercent
         if (v <= 0) return "volume_mute"
         if (v <= 33) return "volume_down"
-        if (v <= 66) return "volume_up"
         return "volume_up"
     }
 
@@ -54,7 +53,7 @@ Item {
         popupWidth: 280
         popupHeight: 120
         screen: root.parentScreen
-        barPosition: SettingsData.barPosition
+        barPosition: Theme.barPosition
         storedBarThickness: Theme.barHeight
         storedBarSpacing: Theme.barSpacing
         backgroundInteractive: true
@@ -76,6 +75,7 @@ Item {
                         spacing: Theme.spacingS
 
                         MatusActionButton {
+                            id: muteBtn
                             iconName: AudioService.isMuted ? "volume_off" : "volume_up"
                             iconSize: 20
                             iconColor: Theme.textPrimary
@@ -91,7 +91,7 @@ Item {
                             leftIcon: ""
                             rightIcon: ""
                             showValue: true
-                            width: parent.width - 40 - Theme.spacingS
+                            width: parent.width - muteBtn.buttonSize - Theme.spacingS
                             height: 48
                             onSliderValueChanged: function(newValue) {
                                 AudioService.setVolume(newValue)

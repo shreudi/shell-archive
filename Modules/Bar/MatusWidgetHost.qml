@@ -32,9 +32,16 @@ Loader {
         restoreMode: Binding.RestoreNone
     }
 
+    Binding {
+        target: root.item
+        when: root.item && "panelWindow" in root.item
+        property: "panelWindow"
+        value: root.panelWindow
+        restoreMode: Binding.RestoreNone
+    }
+
     onLoaded: {
         if (!item) return
-        if ("panelWindow" in item) item.panelWindow = root.panelWindow
         contentItemReady(item)
     }
 

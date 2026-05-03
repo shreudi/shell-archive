@@ -114,7 +114,7 @@ All notable changes to the Matushell project, with design decisions and implemen
 - **Center section centering**: Two modes adapted from DMS — geometric (center total width) and index (pin middle widget, spread outward). Controlled by `SettingsData.centeringMode`. Deferred layout via Timer for proper sizing.
 - **Audio popout**: Uses MatusPopout (dual PanelWindow) with MatusSlider. Sets the pattern for future popouts in Phase 4.
 - **SystemTray monochrome tinting**: Uses MultiEffect with saturation=-1 + colorization to make tray icons match the theme. Falls back to original icon if MultiEffect unavailable.
-- **Right section RTL layout**: Uses `layoutDirection: Qt.RightToLeft` so widgets flow naturally from the right edge.
+- **Right section layout**: Right section anchors to the right edge with `width: rightRow.implicitWidth` on the wrapper Item (no `layoutDirection: Qt.RightToLeft` — causes items to stack at x=0).
 - **Configurable bar layout**: Users can modify `SettingsData.barWidgets` to rearrange/add/remove widgets from any section. Changes apply live.
 
 ---

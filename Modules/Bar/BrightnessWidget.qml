@@ -13,7 +13,6 @@ Item {
         const b = BrightnessService.brightness
         if (b <= 33) return "brightness_low"
         if (b <= 66) return "brightness_medium"
-        if (b <= 99) return "brightness_high"
         return "brightness_high"
     }
 
