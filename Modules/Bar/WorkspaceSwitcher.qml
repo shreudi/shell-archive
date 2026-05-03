@@ -3,11 +3,13 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Common
+import qs.Widgets
 
 Item {
     id: root
 
-    property string screenName: ""
+    property var parentScreen: null
+    property string screenName: parentScreen ? parentScreen.name : ""
     property real widgetHeight: Theme.widgetHeight
 
     readonly property var workspaces: {
@@ -112,16 +114,16 @@ Item {
                         : Theme.surfaceContainerHigh
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: Theme.mediumDuration
-                        easing.type: Easing.OutCubic
+                    MatusColorAnim {
+                        duration: Theme.expressiveDurations.fast
+                        easing.bezierCurve: Theme.expressiveCurves.standardDecel
                     }
                 }
 
                 Behavior on width {
-                    NumberAnimation {
-                        duration: Theme.mediumDuration
-                        easing.type: Easing.OutCubic
+                    MatusAnim {
+                        duration: Theme.expressiveDurations.fast
+                        easing.bezierCurve: Theme.expressiveCurves.standardDecel
                     }
                 }
 
@@ -134,16 +136,18 @@ Item {
                     color: pill.isActive ? Theme.primaryOn : Theme.textSecondary
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: Theme.mediumDuration
-                            easing.type: Easing.OutCubic
+                        MatusColorAnim {
+                            duration: Theme.expressiveDurations.fast
+                            easing.bezierCurve: Theme.expressiveCurves.standardDecel
                         }
                     }
                 }
 
-                MouseArea {
+                MatusStateLayer {
                     anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
+                    stateColor: pill.isActive ? Theme.primaryOn : Theme.textSecondary
+                    cornerRadius: root.pillRadius
+                    enableRipple: true
                     onClicked: modelData.activate()
                 }
             }

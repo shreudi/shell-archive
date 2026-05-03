@@ -19,6 +19,8 @@ Item {
     readonly property bool containsMouse: sliderMouseArea.containsMouse
 
     signal sliderValueChanged(int newValue)
+    readonly property int _fillGap: sliderHandle.width / 2 + 1
+
     signal sliderDragFinished(int finalValue)
 
     height: 48
@@ -72,7 +74,7 @@ Item {
                     const ratio = slider.centerMinimum ? (0.5 + rawRatio * 0.5) : rawRatio
                     const travel = sliderTrack.width - sliderHandle.width
                     const handleLeft = travel * ratio
-                    const endPoint = handleLeft - 3
+                    const endPoint = handleLeft - slider._fillGap
                     return Math.max(0, Math.min(sliderTrack.width, endPoint))
                 }
                 color: slider.enabled ? Theme.primary : Theme.withAlpha(Theme.textPrimary, 0.12)
@@ -122,17 +124,19 @@ Item {
 
                     SequentialAnimation {
                         id: rippleAnimation
-                        NumberAnimation {
+                        MatusAnim {
                             target: ripple
                             properties: "width,height"
                             to: 28
-                            duration: 180
+                            duration: Theme.expressiveDurations.expressiveEffects
+                            easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
                         }
-                        NumberAnimation {
+                        MatusAnim {
                             target: ripple
                             property: "opacity"
                             to: 0
-                            duration: 150
+                            duration: Theme.expressiveDurations.fast
+                            easing.bezierCurve: Theme.expressiveCurves.standardDecel
                         }
                     }
                 }

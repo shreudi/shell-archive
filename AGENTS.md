@@ -20,8 +20,8 @@ Common/                → Singletons + animation helpers
   MatusAnim.qml        → NumberAnimation wrapper with MD3 expressive bezier curves
   MatusColorAnim.qml   → ColorAnimation wrapper with MD3 expressive bezier curves
 Widgets/               → Reusable UI primitives (15 components)
-Modules/               → Feature modules
-  Bar/                 → Panel bar (MatusBar, MatusBarWindow, MatusBarContent, WorkspaceSwitcher)
+  Modules/               → Feature modules
+  Bar/                 → Panel bar (MatusBar, MatusBarWindow, MatusBarContent, MatusWidgetHost, 8 bar widgets, WorkspaceSwitcher)
 Services/              → Data/service singletons (8 services)
 Shaders/               → GLSL shaders (ripple effect)
   frag/                → Source .frag files
@@ -29,7 +29,7 @@ Shaders/               → GLSL shaders (ripple effect)
 scripts/               → Build/lint scripts
 ```
 
-## Current State (as of Phase 2 complete)
+## Current State (as of Phase 3 complete)
 
 **Working:**
 - Bar with workspace switcher on all monitors
@@ -39,9 +39,11 @@ scripts/               → Build/lint scripts
 - All 8 services functional (Hyprland, Audio, Battery, Network, Brightness, MPRIS, Notifications, Clipboard)
 - Settings persistence (SettingsData + SessionData)
 - Full MD3 widget library (16 widgets)
+- Dynamic bar with 8 bar widgets (clock, active window, battery, network, brightness, media, audio with popout, system tray)
+- Configurable bar layout via SettingsData.barWidgets (left/center/right sections)
+- DMS-style dual centering for center section (geometric + index modes)
 
 **Not yet built:**
-- Bar widgets (clock, audio, battery, network, etc.) — Phase 3
 - Core modules (Notifications UI, Control Center, OSD, Launcher, Power Menu) — Phase 4
 - Advanced modules (Lock, Clipboard UI, Calendar, Settings UI, Dashboard, Dock) — Phase 5
 - Backend migration (Go/Rust IPC) — Phase 6
@@ -55,7 +57,7 @@ Each directory has a `qmldir` registering its QML types:
 | `qs.Common` | Singletons: Colors, Theme, Clock, MatushellColors, SettingsData, SessionData. Instantiable: MatusAnim, MatusColorAnim |
 | `qs.Widgets` | MatusIcon, StyledRect, ThemeToggle, MatusRipple, MatusTooltip, MatusStateLayer, MatusButton, MatusActionButton, MatusToggle, MatusSlider, MatusElevation, MatusBackdrop, MatusCircularImage, MatusScrollbar, MatusTextField, MatusPopout |
 | `qs.Modules` | MatusBar |
-| `qs.Modules.Bar` | (internal bar components) |
+| `qs.Modules.Bar` | MatusBar, MatusBarWindow, MatusBarContent, MatusWidgetHost, WorkspaceSwitcher, ClockWidget, ActiveWindow, BatteryWidget, NetworkWidget, BrightnessWidget, MediaWidget, AudioWidget, SystemTray |
 | `qs.Services` | HyprlandService, AudioService, BatteryService, NetworkService, BrightnessService, MprisService, NotificationService, ClipboardService |
 
 ## Design Decisions (important context)
@@ -71,7 +73,7 @@ Each directory has a `qmldir` registering its QML types:
 - **Slider**: DMS-style bar handle (not circular thumb), value tooltip on hover/drag, left/right icon slots, mouse wheel support
 - **Popout**: Dual-PanelWindow architecture (background window for click-outside + content window with shadow). Has elevation shadow, animated scale/opacity/offset, Escape to close.
 - **Elevation**: Uses Qt's `MultiEffect` for shadow rendering (not custom shaders)
-- **Icon font**: Material Symbols Rounded (`Theme.iconFontFamily`)
+- **Icon font**: Material Symbols Outlined (`Theme.iconFontFamily`). Uses `font.variableAxes` for FILL, GRAD, opsz, wght axes. Icon names must use **Material Symbols** ligature names (e.g. `wifi`, `wifi_2_bar`, `wifi_off`), NOT old Material Icons names (e.g. `signal_wifi_4_bar`, `network_wifi_3_bar`).
 - **Animation curves**: MD3 expressive bezier curves via `Theme.expressiveCurves.*` (emphasized, standard, etc.)
 - **Animation durations**: MD3 expressive durations via `Theme.expressiveDurations.*` (fast, normal, large, etc.)
 - **Scale on press**: Buttons scale to 0.97 on press
@@ -114,12 +116,28 @@ SessionData ← runtime state → persists across shell restarts
 - Use `MatusStateLayer` for all interactive surfaces (buttons, cards, tiles) — it handles hover/press/ripple/tooltip consistently
 - Use `MatusRipple` directly only when building custom interaction patterns (MatusStateLayer already composes it)
 
+## Known Patterns & Pitfalls
+
+### Bar Layout (Left/Center/Right Sections)
+- Right section uses `width: rightRow.implicitWidth` on the wrapper Item — do NOT use `layoutDirection: Qt.RightToLeft` on the Row (causes all items to stack at x=0)
+- Center section uses `width: parent.width` for geometric centering calculations — this is intentional, center widgets are positioned via absolute x coordinates
+
+### MatusIcon
+- Always set `font.variableAxes` with FILL, GRAD, opsz, wght for proper variable font rendering
+- Material Symbols icon names differ from old Material Icons — use the new naming convention (see icon font note above)
+
+### System Tray
+- Use `IconImage` (from `Quickshell.Widgets`, NOT plain `Image`) for tray icons — it resolves freedesktop icon theme names natively
+- `IconImage` uses `width`/`height` directly, not `sourceSize`
+- Always add a text fallback (first char of `trayItem.id`) for icons that fail to load (`visible: status === Image.Ready`)
+- Requires `QS_ICON_THEME` env var to be set for icon theme resolution
+
 ## Theming
 - Colors are generated by matugen from wallpaper, output to `matushell.json`
 - Never hardcode colors — always use `Theme.primary`, `Colors.surface`, etc.
 - Use `Colors.withAlpha(color, alpha)` or `Theme.withAlpha(color, alpha)` for transparency
 - Dark/light mode toggled via `MatushellColors.toggleTheme()`
-- Full color palette: primary, secondary, tertiary (each with on/container variants), surface (multiple levels), outline, error, success, warning, text (primary/secondary/hint)
+- Full color palette: primary, secondary, tertiary (each with on/container variants), surface (multiple levels), outline, error, success, warning, shadow, text (primary/secondary/hint)
 
 ## Widget Usage Patterns
 
@@ -188,7 +206,7 @@ MatusPopout {
 ./scripts/compile-shaders.sh  # Compile GLSL shaders to .qsb
 ```
 
-Quickshell runs with: `quickshell -p shell.qml` from the Matushell directory.
+Quickshell runs with: `quickshell -p shell.qml` from the Matushell directory. Requires `QS_ICON_THEME` env var for `IconImage` theme icon resolution (e.g. `QS_ICON_THEME=Adwaita`).
 
 ## Reference Project
 DankMaterialShell at `../DankMaterialShell/` is the reference architecture. Key patterns to follow:
@@ -204,4 +222,5 @@ See `PLAN.md` for the full task list. Current status:
 - Phase 0: Complete
 - Phase 1: Complete (all 8 services + SettingsData + SessionData)
 - Phase 2: Complete (all 16 widgets + infrastructure)
-- Phase 3-7: Not started (next: Phase 3 Bar Expansion)
+- Phase 3: Complete (8 bar widgets + dynamic layout + centering + SettingsData integration)
+- Phase 4-7: Not started (next: Phase 4 Core Modules)

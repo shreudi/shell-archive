@@ -13,8 +13,6 @@ Item {
     property real triggerX: 0
     property real triggerY: 0
     property real triggerWidth: 40
-    property string triggerSection: ""
-    property string positioning: "center"
     property int animationDuration: Theme.expressiveDurations.expressiveDefaultSpatial
     property real animationScaleCollapsed: 0.96
     property real animationOffset: Theme.spacingL
@@ -22,7 +20,6 @@ Item {
     property list<real> animationExitCurve: Theme.expressiveCurves.emphasized
     property bool shouldBeVisible: false
     property bool backgroundInteractive: true
-    property bool fullHeightSurface: false
     property bool _primeContent: false
     property real _surfaceMarginLeft: 0
     property real _surfaceW: 0
@@ -82,7 +79,6 @@ Item {
         triggerX = x
         triggerY = y
         triggerWidth = width
-        triggerSection = section
         screen = targetScreen
     }
 
@@ -218,10 +214,7 @@ Item {
         WlrLayershell.namespace: "matushell:popout"
         WlrLayershell.layer: WlrLayershell.Top
         WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: {
-            if (!shouldBeVisible) return WlrKeyboardFocus.None
-            return WlrKeyboardFocus.Exclusive
-        }
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
         anchors {
             left: true

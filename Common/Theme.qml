@@ -60,10 +60,10 @@ Singleton {
     readonly property int widgetHeight: 26
     readonly property int innerPadding: 4
 
-    property real barSpacing: 4
-    property bool gothCornersEnabled: true
-    property real gothCornerRadius: 12
-    property int barPosition: 0
+    property real barSpacing: SettingsData.barSpacing
+    property bool gothCornersEnabled: SettingsData.gothCornersEnabled
+    property real gothCornerRadius: SettingsData.gothCornerRadius
+    property int barPosition: SettingsData.barPosition
 
     enum Position {
         Top,
@@ -104,11 +104,16 @@ Singleton {
     readonly property color textPrimary: Colors.textPrimary
     readonly property color textSecondary: Colors.textSecondary
     readonly property color textHint: Colors.textHint
+    readonly property color shadow: Colors.shadow
 
     readonly property color surfaceText: Colors.surfaceVariantOn
     readonly property color barBackground: Colors.withAlpha(Colors.surfaceContainer, 0.92)
 
     function snap(value, scale) {
         return Math.round(value * scale) / scale
+    }
+
+    function withAlpha(baseColor, alpha) {
+        return Colors.withAlpha(baseColor, alpha)
     }
 }

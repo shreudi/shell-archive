@@ -9,8 +9,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property string _configUrl: StandardPaths.writableLocation(StandardPaths.ConfigLocation)
-    readonly property string _configDir: Quickshell.path(_configUrl)
+    readonly property string _configDir: StandardPaths.writableLocation(StandardPaths.ConfigLocation)
 
     property int barPosition: 0
     property real barSpacing: 4
@@ -25,10 +24,12 @@ Singleton {
     property int notificationMaxVisible: 4
     property int notificationMaxQueued: 32
     property var hiddenOutputDeviceNames: []
+    property string centeringMode: "index"
+    property real widgetSpacing: 4
     property var barWidgets: {
         "left": ["workspaces", "themeToggle"],
         "center": ["clock"],
-        "right": ["date", "audio", "battery", "network"]
+        "right": ["activeWindow", "systemTray", "media", "audio", "brightness", "network", "battery"]
     }
 
     signal settingsChanged(string key, var value)
@@ -70,10 +71,12 @@ Singleton {
             property int notificationMaxVisible: 4
             property int notificationMaxQueued: 32
             property var hiddenOutputDeviceNames: []
+            property string centeringMode: "index"
+            property real widgetSpacing: 4
             property var barWidgets: {
                 "left": ["workspaces", "themeToggle"],
                 "center": ["clock"],
-                "right": ["date", "audio", "battery", "network"]
+                "right": ["activeWindow", "systemTray", "media", "audio", "brightness", "network", "battery"]
             }
 
             onBarPositionChanged: root.barPosition = barPosition
@@ -89,6 +92,8 @@ Singleton {
             onNotificationMaxVisibleChanged: root.notificationMaxVisible = notificationMaxVisible
             onNotificationMaxQueuedChanged: root.notificationMaxQueued = notificationMaxQueued
             onHiddenOutputDeviceNamesChanged: root.hiddenOutputDeviceNames = hiddenOutputDeviceNames
+            onCenteringModeChanged: root.centeringMode = centeringMode
+            onWidgetSpacingChanged: root.widgetSpacing = widgetSpacing
             onBarWidgetsChanged: root.barWidgets = barWidgets
         }
     }
@@ -109,6 +114,8 @@ Singleton {
         adapter.notificationMaxVisible = root.notificationMaxVisible
         adapter.notificationMaxQueued = root.notificationMaxQueued
         adapter.hiddenOutputDeviceNames = root.hiddenOutputDeviceNames
+        adapter.centeringMode = root.centeringMode
+        adapter.widgetSpacing = root.widgetSpacing
         adapter.barWidgets = root.barWidgets
         fileView.writeAdapter()
     }

@@ -9,8 +9,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property string _stateUrl: StandardPaths.writableLocation(StandardPaths.GenericStateLocation)
-    readonly property string _stateDir: Quickshell.path(_stateUrl)
+    readonly property string _stateDir: StandardPaths.writableLocation(StandardPaths.GenericStateLocation)
 
     property string lastPlayerIdentity: ""
     property var deviceMaxVolumes: ({})

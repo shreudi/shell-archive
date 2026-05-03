@@ -86,15 +86,36 @@ All notable changes to the Matushell project, with design decisions and implemen
 
 ---
 
-## Phase 3: Bar Expansion (upcoming)
+## Phase 3: Bar Expansion
 
-### Plan
-Bar widgets consume services from Phase 1 and use widgets from Phase 2. MatusBarContent will be refactored to have configurable left/center/right sections driven by SettingsData.barWidgets.
+### Infrastructure
+- `Common/SettingsData.qml` — added `centeringMode` ("geometric" | "index"), `widgetSpacing` (4px default). Updated `barWidgets` default layout with all new widget IDs.
+- `Modules/Bar/MatusWidgetHost.qml` — dynamic widget loader/bridge. Maps widget ID strings to Component instances. Injects `parentScreen` and `section` via Binding elements. Feature-gated visibility (battery hidden when unavailable, media hidden when no player).
+- `Modules/Bar/MatusBarContent.qml` — fully refactored from hardcoded layout to dynamic 3-section system driven by `SettingsData.barWidgets`. Horizontal and vertical bar orientations. Center section uses DMS-style dual centering (geometric + index modes) with deferred layout via Timer.
+- `Modules/Bar/qmldir` — registered 9 new types (MatusWidgetHost, ClockWidget, ActiveWindow, BatteryWidget, NetworkWidget, BrightnessWidget, MediaWidget, AudioWidget, SystemTray).
 
-### Key files to create
-- ClockWidget, AudioWidget, BatteryWidget, NetworkWidget, BrightnessWidget, MediaWidget
-- SystemTray (via Quickshell.SystemTray), ActiveWindow
-- Refactor MatusBarContent for 3-section layout
+### Bar Widgets
+- `Modules/Bar/ClockWidget.qml` — time display using Clock singleton. `Theme.fontSizeLarge`, `Theme.textPrimary`.
+- `Modules/Bar/ActiveWindow.qml` — focused window title from HyprlandService.activeToplevel. Elided to 250px max. Falls back to window class.
+- `Modules/Bar/BatteryWidget.qml` — battery icon via `BatteryService.getBatteryIcon()` + percentage text. Color-coded: red (low), primary (charging), textSecondary (normal). Tooltip with status + time remaining.
+- `Modules/Bar/NetworkWidget.qml` — network icon via `NetworkService.networkIcon` + name (WiFi SSID, ethernet device name, or "Disconnected"). Color changes based on connection state.
+- `Modules/Bar/BrightnessWidget.qml` — brightness icon with 4-step range (low/medium/high/max). Mouse wheel adjusts brightness via BrightnessService. Tooltip shows current percentage.
+- `Modules/Bar/MediaWidget.qml` — now playing mini widget. Shows play/pause icon + "Title — Artist". Click toggles play/pause. Mouse wheel skips tracks (up=next, down=previous/rewind). Elided to 200px max. Hidden when no MPRIS player.
+- `Modules/Bar/AudioWidget.qml` — volume icon (4-step: mute/low/down/up) + MatusPopout with MatusSlider. Click opens popout with volume slider, mute toggle, and output device name. Mouse wheel adjusts volume by 5% increments. Tooltip shows volume + mute state.
+- `Modules/Bar/SystemTray.qml` — system tray via `Quickshell.Services.SystemTray`. Row of tray item icons with monochrome tinting (MultiEffect). Left-click activates or opens menu. Right-click opens menu. Middle-click secondary activate. Mouse wheel sends scroll events to tray items. Uses `SystemTrayItem.display()` for context menu positioning.
+
+### Updated
+- `Modules/Bar/WorkspaceSwitcher.qml` — added `parentScreen` property. `screenName` now derives from `parentScreen.name` when available, supporting both direct and MatusWidgetHost usage patterns.
+- `Common/SettingsData.qml` — added `centeringMode`, `widgetSpacing`, expanded `barWidgets` default to include all 10 widget types across 3 sections.
+
+### Design Decisions
+- **Flat widget pattern**: No base pill class (unlike DMS BasePill). Each widget is a self-contained Item using MatusIcon, Text, MatusStateLayer, StyledRect directly. Simpler, more flexible.
+- **Dynamic loading**: MatusWidgetHost maps string IDs to Components. Visibility is feature-gated per widget (battery=available, media=player exists).
+- **Center section centering**: Two modes adapted from DMS — geometric (center total width) and index (pin middle widget, spread outward). Controlled by `SettingsData.centeringMode`. Deferred layout via Timer for proper sizing.
+- **Audio popout**: Uses MatusPopout (dual PanelWindow) with MatusSlider. Sets the pattern for future popouts in Phase 4.
+- **SystemTray monochrome tinting**: Uses MultiEffect with saturation=-1 + colorization to make tray icons match the theme. Falls back to original icon if MultiEffect unavailable.
+- **Right section layout**: Right section anchors to the right edge with `width: rightRow.implicitWidth` on the wrapper Item (no `layoutDirection: Qt.RightToLeft` — causes items to stack at x=0).
+- **Configurable bar layout**: Users can modify `SettingsData.barWidgets` to rearrange/add/remove widgets from any section. Changes apply live.
 
 ---
 

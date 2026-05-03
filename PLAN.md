@@ -59,16 +59,17 @@ Reusable UI primitives. Adapt DMS patterns with `Matus*` naming and own visual f
 
 Fill the bar with useful widgets, building on services from Phase 1.
 
-- [ ] **3.1** `Modules/Bar/ClockWidget.qml` — time/date display (use existing Clock.qml singleton)
-- [ ] **3.2** `Modules/Bar/AudioWidget.qml` — volume icon + slider popup
-- [ ] **3.3** `Modules/Bar/BatteryWidget.qml` — battery icon + percentage
-- [ ] **3.4** `Modules/Bar/NetworkWidget.qml` — wifi/ethernet icon + name
-- [ ] **3.5** `Modules/Bar/BrightnessWidget.qml` — brightness icon
-- [ ] **3.6** `Modules/Bar/MediaWidget.qml` — now playing mini-widget
-- [ ] **3.7** `Modules/Bar/SystemTray.qml` — system tray via Quickshell.SystemTray
-- [ ] **3.8** `Modules/Bar/ActiveWindow.qml` — focused app name in bar center
-- [ ] **3.9** Refactor `MatusBarContent.qml` to have configurable left/center/right sections
-- [ ] **3.10** `Common/SettingsData.qml` integration — let users configure which bar widgets appear and in which section
+- [x] **3.1** `Modules/Bar/ClockWidget.qml` — time/date display (use existing Clock.qml singleton)
+- [x] **3.2** `Modules/Bar/AudioWidget.qml` — volume icon + slider popup
+- [x] **3.3** `Modules/Bar/BatteryWidget.qml` — battery icon + percentage
+- [x] **3.4** `Modules/Bar/NetworkWidget.qml` — wifi/ethernet icon + name
+- [x] **3.5** `Modules/Bar/BrightnessWidget.qml` — brightness icon
+- [x] **3.6** `Modules/Bar/MediaWidget.qml` — now playing mini-widget
+- [x] **3.7** `Modules/Bar/SystemTray.qml` — system tray via Quickshell.SystemTray (uses `IconImage` from `Quickshell.Widgets` for freedesktop icon theme resolution + text fallback)
+- [x] **3.8** `Modules/Bar/ActiveWindow.qml` — focused app name in bar center
+- [x] **3.9** Refactor `MatusBarContent.qml` to have configurable left/center/right sections
+- [x] **3.10** `Common/SettingsData.qml` integration — let users configure which bar widgets appear and in which section
+- [x] **3.11** Fix bar widget issues — icon name ligatures (Material Symbols naming), font.variableAxes for MatusIcon, right section layout, SystemTray IconImage, Theme.shadow exposure
 
 ---
 
