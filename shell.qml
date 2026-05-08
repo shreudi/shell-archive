@@ -1,8 +1,4 @@
-//@ pragma UseQApplication
 import Quickshell
+import "modules/Bar"
 
-ShellRoot {
-    id: entrypoint
-
-    Matushell {}
-}
+Bar {}

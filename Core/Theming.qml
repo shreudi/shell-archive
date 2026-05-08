@@ -2,32 +2,35 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
+import QtCore
 import Quickshell.Io
 
-Singleton {
+Item {
     id: root
 
-    property bool useAutoTheme: true
     property string currentTheme: "dark"
 
     FileView {
-        id: configFile
-        path: Qt.resolvedUrl("../matushell.json")
+        id: colorFile
+        path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matugen/quickshell.json"
         blockLoading: true
         watchChanges: true
         onFileChanged: reload()
     }
 
-    readonly property var config: JSON.parse(configFile.text())
-
+    readonly property var config: JSON.parse(colorFile.text())
     readonly property var darkColors: config.colors.dark
     readonly property var lightColors: config.colors.light
-    readonly property var base16: config.base16
-
-    readonly property color baseColor: config.base
-
     readonly property var colors: currentTheme === "dark" ? darkColors : lightColors
+
+    readonly property color currentColor: config.current
+
+    Component.onCompleted: updateAutoTheme()
+    onCurrentColorChanged: updateAutoTheme()
+
+    function updateAutoTheme() {
+        currentTheme = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark"
+    }
 
     readonly property color primary: colors.primary
     readonly property color primaryOn: colors.on_primary
@@ -68,25 +71,30 @@ Singleton {
     readonly property color shadow: colors.shadow
 
     readonly property color background: colors.background
-    readonly property color onBackground: colors.on_background
+    readonly property color backgroundOn: colors.on_background
 
-    readonly property color success: "#B8E6C4"
-    readonly property color warning: "#FFD8B8"
+    readonly property string fontFamily: "Google Sans"
+    readonly property string fontFamilyMono: "JetBrainsMono Nerd Font"
 
-    Component.onCompleted: updateAutoTheme()
+    readonly property int fontSizeSm: 12
+    readonly property int fontSize: 14
+    readonly property int fontSizeLg: 16
 
-    onUseAutoThemeChanged: updateAutoTheme()
+    readonly property int spacingSm: 4
+    readonly property int spacing: 8
+    readonly property int spacingMd: 12
 
-    onBaseColorChanged: updateAutoTheme()
+    readonly property int radiusSm: 6
+    readonly property int radius: 12
+    readonly property int radiusLg: 20
+    readonly property int radiusPill: 999
 
-    function updateAutoTheme() {
-        if (!useAutoTheme) return
-        const baseStr = Qt.colorEqual(baseColor, darkColors.background)
-        const baseLight = Qt.colorEqual(baseColor, lightColors.background)
-        currentTheme = baseLight ? "light" : "dark"
-    }
+    readonly property int barHeight: 35
+    readonly property int barPadding: 8
+    readonly property int barMargin: 10
+    readonly property int barMarginSide: 20
 
-    function toggleTheme() {
-        currentTheme = currentTheme === "dark" ? "light" : "dark"
+    function withAlpha(baseColor, alpha) {
+        return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha)
     }
 }
