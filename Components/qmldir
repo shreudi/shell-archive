@@ -1,0 +1,7 @@
+module qs.Components
+MatusIconButton 1.0 MatusIconButton.qml
+MatusTooltip 1.0 MatusTooltip.qml
+MatusSliderRow 1.0 MatusSliderRow.qml
+MatusControlRow 1.0 MatusControlRow.qml
+MatusOsd 1.0 MatusOsd.qml
+MatusPanelAnimation 1.0 MatusPanelAnimation.qml

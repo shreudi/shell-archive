@@ -1,8 +1,12 @@
-//@ pragma UseQApplication
+import "Modules/Bar"
+import "Modules/Osd"
 import Quickshell
 
 ShellRoot {
-    id: entrypoint
+    Bar {
+    }
 
-    Matushell {}
+    Osd {
+    }
+
 }

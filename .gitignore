@@ -6,13 +6,13 @@ matushell.json
 *.cache
 *.log
 quickshell.log
+/.qmlls.ini
 
 # QML compilation
 *.qmlc
 *.jsc
 
 # Editor and IDE files
-.vscode/
 .idea/
 *.swp
 *.swo
