@@ -1,8 +1,11 @@
 import "../ControlCenter"
+import "../Settings"
 import "Widgets"
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
+import qs.Components
 import qs.Core
 
 PanelWindow {
@@ -18,6 +21,13 @@ PanelWindow {
 
     ControlCenter {
         id: controlCenter
+
+        barWindow: root
+        settingsRef: settingsPanel
+    }
+
+    Settings {
+        id: settingsPanel
 
         barWindow: root
     }
@@ -69,12 +79,40 @@ PanelWindow {
             SystemMonitor {
             }
 
+            MatusIconButton {
+                iconName: "settings"
+                buttonSize: 26
+                iconSize: 14
+                onClicked: settingsPanel.toggle()
+            }
+
             ControlCenterToggle {
                 controlCenter: controlCenter
             }
 
         }
 
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "settings"
+        description: "Toggle settings panel"
+        onPressed: settingsPanel.toggle()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "controlCenter"
+        description: "Toggle control center"
+        onPressed: controlCenter.toggle()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "themeToggle"
+        description: "Toggle light/dark theme"
+        onPressed: Theming.toggleTheme()
     }
 
 }

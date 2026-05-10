@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import qs.Core
 
 Item {
@@ -9,17 +10,50 @@ Item {
     property int showDelay: 400
     property real horizontalPadding: Theming.spacingMd
     property real verticalPadding: Theming.spacingSm
-    property var anchorEdges: Edges.Bottom
-    property var anchorGravity: Edges.Bottom
-    readonly property bool _shouldShow: parent && parent.containsMouse !== undefined ? parent.containsMouse : false
+    property bool _clickToggled: false
+    readonly property bool _shouldShow: {
+        if (MatusConfig.tooltipClickToShow)
+            return root._clickToggled;
+
+        return parent && parent.containsMouse !== undefined ? parent.containsMouse : false;
+    }
 
     on_ShouldShowChanged: {
+        if (MatusConfig.tooltipClickToShow)
+            return ;
+
         if (_shouldShow) {
             showTimer.start();
         } else {
             showTimer.stop();
             tooltipLoader.active = false;
         }
+    }
+
+    Connections {
+        function onClicked() {
+            if (!MatusConfig.tooltipClickToShow)
+                return ;
+
+            root._clickToggled = !root._clickToggled;
+            if (root._clickToggled)
+                tooltipLoader.active = true;
+            else
+                tooltipLoader.active = false;
+        }
+
+        function onContainsMouseChanged() {
+            if (!MatusConfig.tooltipClickToShow)
+                return ;
+
+            if (!root.parent.containsMouse && root._clickToggled) {
+                root._clickToggled = false;
+                tooltipLoader.active = false;
+            }
+        }
+
+        target: root.parent
+        ignoreUnknownSignals: true
     }
 
     Timer {
@@ -38,19 +72,35 @@ Item {
 
         active: false
 
-        sourceComponent: PopupWindow {
+        sourceComponent: PanelWindow {
+            id: tooltipWindow
+
             visible: true
             color: "transparent"
+            screen: root.QsWindow.screen
+            exclusionMode: ExclusionMode.Ignore
+            exclusiveZone: 0
+            WlrLayershell.namespace: "matushell:tooltip"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             width: tooltipContent.implicitWidth + root.horizontalPadding * 2
             height: tooltipContent.implicitHeight + root.verticalPadding * 2
+            anchors.top: true
+            anchors.left: true
+            WlrLayershell.margins.left: {
+                if (!root.parent || !root.QsWindow)
+                    return 0;
 
-            anchor {
-                window: root.QsWindow.window
-                item: root.parent
-                edges: root.anchorEdges
-                gravity: root.anchorGravity
-                margins.bottom: 6
-                margins.top: 6
+                var pos = root.QsWindow.mapFromItem(root.parent, 0, 0);
+                var x = pos.x + (root.parent.width - width) / 2;
+                return Math.max(6, Math.min(x, screen.width - width - 6));
+            }
+            WlrLayershell.margins.top: {
+                if (!root.parent || !root.QsWindow)
+                    return 0;
+
+                var pos = root.QsWindow.mapFromItem(root.parent, 0, root.parent.height);
+                return pos.y + 6;
             }
 
             Rectangle {

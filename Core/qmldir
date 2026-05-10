@@ -1,3 +1,4 @@
 module qs.Core
-singleton Theming 1.0 Theming.qml
+singleton MatusConfig 1.0 MatusConfig.qml
 singleton MatusLogger 1.0 MatusLogger.qml
+singleton Theming 1.0 Theming.qml

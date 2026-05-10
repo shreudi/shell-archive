@@ -10,6 +10,7 @@ Item {
     id: root
 
     property var barWindow: null
+    property var settingsRef: null
     property bool isOpen: false
     readonly property int popupWidth: 340
     readonly property int popupPadding: 14
@@ -222,6 +223,66 @@ Item {
                             unit: "%"
                             onSliderValueChanged: function(v) {
                                 MatusServices.MatusDisplayService.setBrightness(v);
+                            }
+                        }
+
+                    }
+
+                    Rectangle {
+                        width: parent.width
+                        height: 1
+                        color: Theming.outlineVariant
+                    }
+
+                    Rectangle {
+                        width: parent.width
+                        height: 40
+                        radius: Theming.radius
+                        color: Theming.surfaceContainerHigh
+                        border.color: Theming.outlineVariant
+                        border.width: 1
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: Theming.spacingMd
+                            anchors.rightMargin: Theming.spacingMd
+                            spacing: Theming.spacingMd
+
+                            Text {
+                                text: "settings"
+                                color: Theming.surfaceVariantOn
+                                font.family: Theming.fontFamilyIcon
+                                font.pixelSize: 16
+                                Layout.alignment: Qt.AlignVCenter
+                            }
+
+                            Text {
+                                text: "Settings"
+                                color: Theming.surfaceOn
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSize
+                                font.bold: true
+                                Layout.fillWidth: true
+                            }
+
+                            Text {
+                                text: "chevron_right"
+                                color: Theming.surfaceVariantOn
+                                font.family: Theming.fontFamilyIcon
+                                font.pixelSize: 16
+                                Layout.alignment: Qt.AlignVCenter
+                            }
+
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                root.close();
+                                if (root.settingsRef)
+                                    root.settingsRef.toggle();
+
                             }
                         }
 

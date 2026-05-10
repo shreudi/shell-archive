@@ -1,0 +1,262 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import qs.Core
+
+Item {
+    id: root
+
+    property var barWindow: null
+    property bool isOpen: false
+
+    function open() {
+        if (!barWindow)
+            return ;
+
+        const screen = barWindow.screen;
+        if (!screen)
+            return ;
+
+        MatusLogger.log("Set", "Opening settings");
+        panelWindow.screen = screen;
+        panelWindow.visible = true;
+        isOpen = true;
+    }
+
+    function close() {
+        MatusLogger.log("Set", "Closing settings");
+        panelWindow.visible = false;
+        isOpen = false;
+    }
+
+    function toggle() {
+        isOpen ? close() : open();
+    }
+
+    PanelWindow {
+        id: panelWindow
+
+        visible: false
+        color: "transparent"
+        exclusiveZone: 0
+        WlrLayershell.namespace: "matushell:settings"
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: panelWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Theming.withAlpha(Theming.scrim, 0.5)
+            opacity: root.isOpen ? 1 : 0
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.close()
+            }
+
+            Rectangle {
+                id: settingsPanel
+
+                anchors.centerIn: parent
+                width: Math.min(parent.width - 80, 1000)
+                height: Math.min(parent.height - 80, 660)
+                color: Theming.surfaceContainer
+                border.color: Theming.outlineVariant
+                border.width: 1
+                radius: Theming.radiusLg
+                opacity: root.isOpen ? 1 : 0
+                scale: root.isOpen ? 1 : 0.95
+                Keys.onPressed: function(event) {
+                    if (event.key === Qt.Key_Escape) {
+                        root.close();
+                        event.accepted = true;
+                    }
+                }
+
+                Column {
+                    id: contentColumn
+
+                    anchors.fill: parent
+                    anchors.margins: 24
+                    spacing: Theming.spacingMd
+
+                    Column {
+                        width: parent.width
+                        spacing: Theming.spacingSm
+
+                        Text {
+                            text: "Settings"
+                            color: Theming.surfaceOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeLg
+                            font.bold: true
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theming.outlineVariant
+                        }
+
+                    }
+
+                    Column {
+                        width: parent.width
+                        spacing: Theming.spacing
+
+                        Text {
+                            text: "Tooltips"
+                            color: Theming.primary
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSize
+                            font.bold: true
+                        }
+
+                        Rectangle {
+                            id: tooltipToggle
+
+                            width: parent.width
+                            height: 48
+                            radius: Theming.radius
+                            color: Theming.surfaceContainerHigh
+                            border.color: Theming.outlineVariant
+                            border.width: 1
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: Theming.spacingMd
+                                anchors.rightMargin: Theming.spacingMd
+                                spacing: Theming.spacingMd
+
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    width: 32
+                                    height: 32
+                                    radius: 16
+                                    color: MatusConfig.tooltipClickToShow ? Theming.primaryContainer : Theming.surfaceContainerHighest
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "ads_click"
+                                        color: MatusConfig.tooltipClickToShow ? Theming.primaryContainerOn : Theming.surfaceVariantOn
+                                        font.family: Theming.fontFamilyIcon
+                                        font.pixelSize: 16
+                                    }
+
+                                }
+
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignVCenter
+                                    spacing: 1
+
+                                    Text {
+                                        text: "Click to show"
+                                        color: Theming.surfaceOn
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSize
+                                        font.bold: true
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                    }
+
+                                    Text {
+                                        text: "Show tooltips on click instead of hover"
+                                        color: Theming.surfaceVariantOn
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSizeSm
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                    }
+
+                                }
+
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    width: 44
+                                    height: 24
+                                    radius: 12
+                                    color: MatusConfig.tooltipClickToShow ? Theming.primary : Theming.outlineVariant
+
+                                    Rectangle {
+                                        width: 18
+                                        height: 18
+                                        radius: 9
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        x: MatusConfig.tooltipClickToShow ? (parent.width - width - 3) : 3
+                                        color: MatusConfig.tooltipClickToShow ? Theming.primaryOn : Theming.surfaceOn
+
+                                        Behavior on x {
+                                            NumberAnimation {
+                                                duration: 120
+                                            }
+
+                                        }
+
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        onClicked: {
+                                            MatusConfig.tooltipClickToShow = !MatusConfig.tooltipClickToShow;
+                                            MatusLogger.log("Set", "Tooltip click mode: " + MatusConfig.tooltipClickToShow);
+                                        }
+                                    }
+
+                                }
+
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                z: -1
+                                onClicked: {
+                                    MatusConfig.tooltipClickToShow = !MatusConfig.tooltipClickToShow;
+                                    MatusLogger.log("Set", "Tooltip click mode: " + MatusConfig.tooltipClickToShow);
+                                }
+                            }
+
+                        }
+
+                    }
+
+                }
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+
+                }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+
+                }
+
+            }
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 200
+                    easing.type: Easing.OutCubic
+                }
+
+            }
+
+        }
+
+    }
+
+}
