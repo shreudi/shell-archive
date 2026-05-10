@@ -2,4 +2,4 @@ module ControlCenter
 ControlCenter 1.0 ControlCenter.qml
 MatusControlRow 1.0 MatusControlRow.qml
 MatusSliderRow 1.0 MatusSliderRow.qml
-MatusTestButton 1.0 MatusTestButton.qml
+MatusIconButton 1.0 MatusIconButton.qml

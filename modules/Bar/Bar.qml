@@ -1,4 +1,5 @@
 import "../ControlCenter"
+import "../../Core"
 import "Widgets"
 import QtQuick
 import QtQuick.Layouts
@@ -39,6 +40,11 @@ PanelWindow {
             Workspaces {
             }
 
+            MatusIconButton {
+                iconName: Theming.currentTheme === "dark" ? "light_mode" : "dark_mode"
+                onClicked: Theming.toggleTheme()
+            }
+
         }
 
         RowLayout {
@@ -66,7 +72,8 @@ PanelWindow {
             Systemvitals {
             }
 
-            ControlCenterButton {
+            MatusIconButton {
+                iconName: "settings"
                 active: controlCenter.isOpen
                 onClicked: controlCenter.toggle()
             }

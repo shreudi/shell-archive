@@ -9,6 +9,7 @@ Item {
     id: root
 
     property string currentTheme: "dark"
+    property bool manualTheme: false
 
     readonly property var config: JSON.parse(colorFile.text())
     readonly property var darkColors: config.colors.dark
@@ -81,7 +82,15 @@ Item {
     readonly property int barMarginSide: 20
 
     function updateAutoTheme() {
-        currentTheme = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark"
+        if (manualTheme)
+            return;
+        currentTheme = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark";
+    }
+
+    function toggleTheme() {
+        manualTheme = true;
+        currentTheme = currentTheme === "dark" ? "light" : "dark";
+        MatusLogger.log("Theme", "Switched to " + currentTheme);
     }
 
     function withAlpha(baseColor, alpha) {
