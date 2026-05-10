@@ -76,6 +76,14 @@ Item {
     readonly property int radiusLg: 20
     readonly property int radiusPill: 999
 
+    readonly property int animDurationShort: 150
+    readonly property int animDurationMedium: 250
+    readonly property int animDurationLong: 350
+
+    readonly property var animEasingStandard: [0.2, 0, 0, 1, 1, 1]
+    readonly property var animEasingEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
+    readonly property var animEasingEmphasizedAccel: [0.3, 0, 0.8, 0.15, 1, 1]
+
     readonly property int barHeight: 35
     readonly property int barPadding: 8
     readonly property int barMargin: 10

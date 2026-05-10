@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import qs.Components
 import qs.Core
 import qs.Services
 
@@ -27,12 +28,18 @@ Item {
 
     function close() {
         MatusLogger.log("Set", "Closing settings");
-        panelWindow.visible = false;
         isOpen = false;
     }
 
     function toggle() {
         isOpen ? close() : open();
+    }
+
+    MatusPanelAnimation {
+        id: panelAnim
+
+        isOpen: root.isOpen
+        onCloseFinished: panelWindow.visible = false
     }
 
     PanelWindow {
@@ -66,14 +73,16 @@ Item {
                 id: settingsPanel
 
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: panelAnim.panelOffsetY
                 width: Math.min(parent.width - 80, 1000)
                 height: Math.min(parent.height - 80, 660)
                 color: Theming.surfaceContainer
                 border.color: Theming.outlineVariant
                 border.width: 1
                 radius: Theming.radiusLg
-                opacity: root.isOpen ? 1 : 0
-                scale: root.isOpen ? 1 : 0.95
+                opacity: panelAnim.panelOpacity
+                scale: panelAnim.panelScale
+                transformOrigin: Item.Center
                 Keys.onPressed: function(event) {
                     if (event.key === Qt.Key_Escape) {
                         root.close();
@@ -476,28 +485,13 @@ Item {
 
                 }
 
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
-
-                }
-
-                Behavior on scale {
-                    NumberAnimation {
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
-
-                }
-
             }
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: 200
-                    easing.type: Easing.OutCubic
+                    duration: Theming.animDurationMedium
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: root.isOpen ? Theming.animEasingEmphasizedDecel : Theming.animEasingEmphasizedAccel
                 }
 
             }

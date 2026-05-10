@@ -79,8 +79,6 @@ Item {
 
     function close() {
         MatusLogger.log("CC", "Closing control center");
-        contentWindow.visible = false;
-        bgWindow.visible = false;
         isOpen = false;
         expandedSection = "";
         networkExpanded = false;
@@ -89,6 +87,16 @@ Item {
 
     function toggle() {
         isOpen ? close() : open();
+    }
+
+    MatusPanelAnimation {
+        id: panelAnim
+
+        isOpen: root.isOpen
+        onCloseFinished: {
+            contentWindow.visible = false;
+            bgWindow.visible = false;
+        }
     }
 
     PanelWindow {
@@ -147,6 +155,10 @@ Item {
                 border.color: Theming.outlineVariant
                 border.width: 1
                 clip: true
+                opacity: panelAnim.panelOpacity
+                scale: panelAnim.panelScale
+                transformOrigin: Item.TopRight
+                y: panelAnim.panelOffsetY
                 Keys.onPressed: function(event) {
                     if (event.key === Qt.Key_Escape) {
                         if (root.expandedSection !== "")
