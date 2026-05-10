@@ -19,6 +19,12 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The structure
 - Keep modules scoped to a single feature; compose them at higher levels.
 - Prefer explicit imports over implicit globals.
 
+### Logging
+- Always use `MatusLogger` (imported via `qs.Core`) for all logging — never use raw `console.log/warn/error`.
+- `MatusLogger.log(tag, msg)` for debug info, `warn(tag, msg)` for warnings, `error(tag, msg)` for errors.
+- Use a short uppercase tag identifying the module (e.g. `"Aud"`, `"Net"`, `"CC"`, `"Bri"`).
+- Log meaningful state transitions: service refreshes, user actions, errors, and config changes.
+
 ### Linting and formatting
 - Run `./scripts/check.sh` after meaningful QML changes and address warnings.
 - Auto-fix formatting and convention violations with `./scripts/fix.sh`.
