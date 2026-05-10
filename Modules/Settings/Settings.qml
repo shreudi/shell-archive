@@ -348,6 +348,132 @@ Item {
 
                     }
 
+                    Column {
+                        width: parent.width
+                        spacing: Theming.spacing
+
+                        Text {
+                            text: "Weather"
+                            color: Theming.primary
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSize
+                            font.bold: true
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 48
+                            radius: Theming.radius
+                            color: Theming.surfaceContainerHigh
+                            border.color: Theming.outlineVariant
+                            border.width: 1
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: Theming.spacingMd
+                                anchors.rightMargin: Theming.spacingMd
+                                spacing: Theming.spacingMd
+
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    width: 32
+                                    height: 32
+                                    radius: 16
+                                    color: Theming.primaryContainer
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "location_on"
+                                        color: Theming.primaryContainerOn
+                                        font.family: Theming.fontFamilyIcon
+                                        font.pixelSize: 16
+                                    }
+
+                                }
+
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignVCenter
+                                    spacing: 1
+
+                                    Text {
+                                        text: "Weather location"
+                                        color: Theming.surfaceOn
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSize
+                                        font.bold: true
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                    }
+
+                                    Text {
+                                        text: MatusConfig.weatherLocation.length > 0 ? MatusConfig.weatherLocation : "Auto-detect by IP"
+                                        color: Theming.surfaceVariantOn
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSizeSm
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                    }
+
+                                }
+
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    Layout.fillWidth: false
+                                    implicitWidth: 140
+                                    height: 28
+                                    radius: Theming.radiusSm
+                                    color: Theming.surfaceContainerHighest
+                                    border.color: Theming.outlineVariant
+                                    border.width: 1
+
+                                    TextInput {
+                                        id: locationInput
+
+                                        anchors.fill: parent
+                                        anchors.leftMargin: Theming.spacingSm
+                                        anchors.rightMargin: Theming.spacingSm
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: Theming.surfaceOn
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSizeSm
+                                        verticalAlignment: Text.AlignVCenter
+                                        clip: true
+                                        text: MatusConfig.weatherLocation
+                                        onAccepted: {
+                                            MatusConfig.weatherLocation = text.trim();
+                                            MatusWeatherService._fetchWeather();
+                                            MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);
+                                        }
+                                        onActiveFocusChanged: {
+                                            if (!activeFocus && text !== MatusConfig.weatherLocation) {
+                                                MatusConfig.weatherLocation = text.trim();
+                                                MatusWeatherService._fetchWeather();
+                                                MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);
+                                            }
+                                        }
+                                        Keys.onReturnPressed: {
+                                            MatusConfig.weatherLocation = text.trim();
+                                            MatusWeatherService._fetchWeather();
+                                            locationInput.focus = false;
+                                            MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);
+                                        }
+                                        Keys.onEnterPressed: {
+                                            MatusConfig.weatherLocation = text.trim();
+                                            MatusWeatherService._fetchWeather();
+                                            locationInput.focus = false;
+                                            MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);
+                                        }
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
                 }
 
                 Behavior on opacity {
@@ -362,132 +488,6 @@ Item {
                     NumberAnimation {
                         duration: 200
                         easing.type: Easing.OutCubic
-                    }
-
-                }
-
-            }
-
-            Column {
-                width: parent.width
-                spacing: Theming.spacing
-
-                Text {
-                    text: "Weather"
-                    color: Theming.primary
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSize
-                    font.bold: true
-                }
-
-                Rectangle {
-                    width: parent.width
-                    height: 48
-                    radius: Theming.radius
-                    color: Theming.surfaceContainerHigh
-                    border.color: Theming.outlineVariant
-                    border.width: 1
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: Theming.spacingMd
-                        anchors.rightMargin: Theming.spacingMd
-                        spacing: Theming.spacingMd
-
-                        Rectangle {
-                            Layout.alignment: Qt.AlignVCenter
-                            width: 32
-                            height: 32
-                            radius: 16
-                            color: Theming.primaryContainer
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "location_on"
-                                color: Theming.primaryContainerOn
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: 16
-                            }
-
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: 1
-
-                            Text {
-                                text: "Weather location"
-                                color: Theming.surfaceOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSize
-                                font.bold: true
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                            }
-
-                            Text {
-                                text: MatusConfig.weatherLocation.length > 0 ? MatusConfig.weatherLocation : "Auto-detect by IP"
-                                color: Theming.surfaceVariantOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                            }
-
-                        }
-
-                        Rectangle {
-                            Layout.alignment: Qt.AlignVCenter
-                            Layout.fillWidth: false
-                            implicitWidth: 140
-                            height: 28
-                            radius: Theming.radiusSm
-                            color: Theming.surfaceContainerHighest
-                            border.color: Theming.outlineVariant
-                            border.width: 1
-
-                            TextInput {
-                                id: locationInput
-
-                                anchors.fill: parent
-                                anchors.leftMargin: Theming.spacingSm
-                                anchors.rightMargin: Theming.spacingSm
-                                anchors.verticalCenter: parent.verticalCenter
-                                color: Theming.surfaceOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
-                                verticalAlignment: Text.AlignVCenter
-                                clip: true
-                                text: MatusConfig.weatherLocation
-                                onAccepted: {
-                                    MatusConfig.weatherLocation = text.trim();
-                                    MatusWeatherService._fetchWeather();
-                                    MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);
-                                }
-                                onActiveFocusChanged: {
-                                    if (!activeFocus && text !== MatusConfig.weatherLocation) {
-                                        MatusConfig.weatherLocation = text.trim();
-                                        MatusWeatherService._fetchWeather();
-                                        MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);
-                                    }
-                                }
-                                Keys.onReturnPressed: {
-                                    MatusConfig.weatherLocation = text.trim();
-                                    MatusWeatherService._fetchWeather();
-                                    locationInput.focus = false;
-                                    MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);
-                                }
-                                Keys.onEnterPressed: {
-                                    MatusConfig.weatherLocation = text.trim();
-                                    MatusWeatherService._fetchWeather();
-                                    locationInput.focus = false;
-                                    MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);
-                                }
-                            }
-
-                        }
-
                     }
 
                 }
