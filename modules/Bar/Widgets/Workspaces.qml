@@ -8,6 +8,14 @@ Item {
     implicitWidth: pillBg.implicitWidth
     implicitHeight: pillBg.implicitHeight
 
+    readonly property var visibleWorkspaces: {
+        const allWs = Hyprland.workspaces?.values || []
+        if (allWs.length === 0) return []
+
+        const numericWs = allWs.filter(ws => ws.id > -1)
+        return numericWs.filter(ws => ws.active || (ws.toplevels?.values?.length ?? 0) > 0)
+    }
+
     Rectangle {
         id: pillBg
 
@@ -25,14 +33,14 @@ Item {
         spacing: Theming.spacingSm
 
         Repeater {
-            model: 9
+            model: visibleWorkspaces
 
             Rectangle {
                 id: wsDot
 
-                required property int index
-                property var ws: Hyprland.workspaces.values.find(w => w.id === wsDot.index + 1)
-                property bool isActive: Hyprland.focusedWorkspace?.id === (wsDot.index + 1)
+                required property var modelData
+                property var ws: wsDot.modelData
+                property bool isActive: wsDot.ws?.active ?? false
 
                 width: 20
                 height: 20
@@ -41,7 +49,7 @@ Item {
 
                 Text {
                     anchors.centerIn: parent
-                    text: wsDot.index + 1
+                    text: wsDot.ws?.id ?? ""
                     color: wsDot.isActive ? Theming.primaryOn : Theming.outline
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSize
@@ -50,7 +58,7 @@ Item {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: Hyprland.dispatch("workspace " + (wsDot.index + 1))
+                    onClicked: Hyprland.dispatch("workspace " + wsDot.ws?.id)
                 }
             }
         }
