@@ -7,6 +7,7 @@ Item {
     id: root
 
     property string text: ""
+    property Component contentComponent: null
     property int showDelay: 400
     property real horizontalPadding: Theming.spacingMd
     property real verticalPadding: Theming.spacingSm
@@ -82,8 +83,8 @@ Item {
             WlrLayershell.namespace: "matushell:tooltip"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            implicitWidth: tooltipContent.implicitWidth + root.horizontalPadding * 2
-            implicitHeight: tooltipContent.implicitHeight + root.verticalPadding * 2
+            implicitWidth: tooltipBackground.implicitWidth
+            implicitHeight: tooltipBackground.implicitHeight
             anchors.top: true
             anchors.left: true
             WlrLayershell.margins.left: {
@@ -110,32 +111,44 @@ Item {
             }
 
             Rectangle {
-                anchors.fill: parent
+                id: tooltipBackground
+
                 radius: Theming.radiusSm
                 color: Theming.surfaceDim
                 border.color: Theming.outlineVariant
                 border.width: 1
-                opacity: tooltipContent.opacity
+                opacity: tooltipContentLoader.item ? tooltipContentLoader.item.opacity : 0
+                implicitWidth: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitWidth : 0) + root.horizontalPadding * 2
+                implicitHeight: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitHeight : 0) + root.verticalPadding * 2
 
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 150
+                Loader {
+                    id: tooltipContentLoader
+
+                    anchors.centerIn: parent
+                    sourceComponent: root.contentComponent ? root.contentComponent : defaultTextComponent
+                }
+
+                Component {
+                    id: defaultTextComponent
+
+                    Text {
+                        text: root.text
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSm
+                        opacity: 0
+                        Component.onCompleted: opacity = 1
+
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: 150
+                            }
+
+                        }
+
                     }
 
                 }
-
-            }
-
-            Text {
-                id: tooltipContent
-
-                anchors.centerIn: parent
-                text: root.text
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-                opacity: 0
-                Component.onCompleted: opacity = 1
 
                 Behavior on opacity {
                     NumberAnimation {

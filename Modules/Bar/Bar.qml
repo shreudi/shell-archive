@@ -67,6 +67,9 @@ PanelWindow {
             Date {
             }
 
+            Weather {
+            }
+
         }
 
         RowLayout {

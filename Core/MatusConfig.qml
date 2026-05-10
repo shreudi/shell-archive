@@ -12,6 +12,7 @@ Item {
 
     property alias tooltipClickToShow: adapter.tooltipClickToShow
     property alias ccSimultaneousExpand: adapter.ccSimultaneousExpand
+    property alias weatherLocation: adapter.weatherLocation
 
     FileView {
         path: root.configPath
@@ -29,6 +30,7 @@ Item {
 
             property bool tooltipClickToShow: true
             property bool ccSimultaneousExpand: true
+            property string weatherLocation: ""
         }
     }
 }
