@@ -227,6 +227,126 @@ Item {
 
                     }
 
+                    Column {
+                        width: parent.width
+                        spacing: Theming.spacing
+
+                        Text {
+                            text: "Control Center"
+                            color: Theming.primary
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSize
+                            font.bold: true
+                        }
+
+                        Rectangle {
+                            id: simultaneousExpandToggle
+
+                            width: parent.width
+                            height: 48
+                            radius: Theming.radius
+                            color: Theming.surfaceContainerHigh
+                            border.color: Theming.outlineVariant
+                            border.width: 1
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: Theming.spacingMd
+                                anchors.rightMargin: Theming.spacingMd
+                                spacing: Theming.spacingMd
+
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    width: 32
+                                    height: 32
+                                    radius: 16
+                                    color: MatusConfig.ccSimultaneousExpand ? Theming.primaryContainer : Theming.surfaceContainerHighest
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "expand"
+                                        color: MatusConfig.ccSimultaneousExpand ? Theming.primaryContainerOn : Theming.surfaceVariantOn
+                                        font.family: Theming.fontFamilyIcon
+                                        font.pixelSize: 16
+                                    }
+
+                                }
+
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignVCenter
+                                    spacing: 1
+
+                                    Text {
+                                        text: "Expand multiple panels"
+                                        color: Theming.surfaceOn
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSize
+                                        font.bold: true
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                    }
+
+                                    Text {
+                                        text: "Allow network and bluetooth details open at the same time"
+                                        color: Theming.surfaceVariantOn
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSizeSm
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                    }
+
+                                }
+
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    width: 44
+                                    height: 24
+                                    radius: 12
+                                    color: MatusConfig.ccSimultaneousExpand ? Theming.primary : Theming.outlineVariant
+
+                                    Rectangle {
+                                        width: 18
+                                        height: 18
+                                        radius: 9
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        x: MatusConfig.ccSimultaneousExpand ? (parent.width - width - 3) : 3
+                                        color: MatusConfig.ccSimultaneousExpand ? Theming.primaryOn : Theming.surfaceOn
+
+                                        Behavior on x {
+                                            NumberAnimation {
+                                                duration: 120
+                                            }
+
+                                        }
+
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        onClicked: {
+                                            MatusConfig.ccSimultaneousExpand = !MatusConfig.ccSimultaneousExpand;
+                                            MatusLogger.log("Set", "Simultaneous expand: " + MatusConfig.ccSimultaneousExpand);
+                                        }
+                                    }
+
+                                }
+
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                z: -1
+                                onClicked: {
+                                    MatusConfig.ccSimultaneousExpand = !MatusConfig.ccSimultaneousExpand;
+                                    MatusLogger.log("Set", "Simultaneous expand: " + MatusConfig.ccSimultaneousExpand);
+                                }
+                            }
+
+                        }
+
+                    }
+
                 }
 
                 Behavior on opacity {

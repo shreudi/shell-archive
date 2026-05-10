@@ -17,6 +17,22 @@ Item {
     readonly property int popupMaxMargin: 80
     property real computedHeight: 400
     property string expandedSection: ""
+    property bool networkExpanded: false
+    property bool bluetoothExpanded: false
+
+    function _toggleExpand(section) {
+        if (MatusConfig.ccSimultaneousExpand) {
+            if (section === "network")
+                networkExpanded = !networkExpanded;
+            else if (section === "bluetooth")
+                bluetoothExpanded = !bluetoothExpanded;
+        } else {
+            if (expandedSection === section)
+                expandedSection = "";
+            else
+                expandedSection = section;
+        }
+    }
 
     function open() {
         if (!barWindow)
@@ -62,6 +78,8 @@ Item {
         bgWindow.visible = false;
         isOpen = false;
         expandedSection = "";
+        networkExpanded = false;
+        bluetoothExpanded = false;
     }
 
     function toggle() {
@@ -128,6 +146,10 @@ Item {
                     if (event.key === Qt.Key_Escape) {
                         if (root.expandedSection !== "")
                             root.expandedSection = "";
+                        else if (root.networkExpanded)
+                            root.networkExpanded = false;
+                        else if (root.bluetoothExpanded)
+                            root.bluetoothExpanded = false;
                         else
                             root.close();
                         event.accepted = true;
@@ -180,35 +202,25 @@ Item {
                                 iconName: MatusServices.MatusNetworkService.connected === true ? "network_wifi" : "signal_wifi_off"
                                 active: MatusServices.MatusNetworkService.wifiEnabled === true
                                 expandable: true
-                                expanded: root.expandedSection === "network"
+                                expanded: MatusConfig.ccSimultaneousExpand ? root.networkExpanded : root.expandedSection === "network"
                                 onToggleClicked: MatusServices.MatusNetworkService.toggleWifi()
-                                onExpandClicked: {
-                                    root.expandedSection = root.expandedSection === "network" ? "" : "network";
-                                }
+                                onExpandClicked: root._toggleExpand("network")
                             }
 
                             Loader {
                                 id: networkLoader
 
                                 width: parent.width
-                                active: root.expandedSection === "network"
-                                asynchronous: true
+                                active: MatusConfig.ccSimultaneousExpand ? root.networkExpanded : root.expandedSection === "network"
                                 source: "Widgets/MatusNetworkDetail.qml"
                                 clip: true
-                                visible: root.expandedSection === "network" || collapseAnimNetwork.running
-                                height: {
-                                    if (root.expandedSection === "network" && item)
-                                        return item.implicitHeight;
+                                visible: active
+                                height: active && item ? item.implicitHeight : 0
+                                opacity: active ? 1 : 0
 
-                                    return 0;
-                                }
-
-                                Behavior on height {
-                                    id: collapseAnimNetwork
-
+                                Behavior on opacity {
                                     NumberAnimation {
-                                        duration: 200
-                                        easing.type: Easing.OutQuad
+                                        duration: 150
                                     }
 
                                 }
@@ -222,35 +234,25 @@ Item {
                                 iconName: "bluetooth"
                                 active: MatusServices.MatusBluetoothService.enabled === true
                                 expandable: true
-                                expanded: root.expandedSection === "bluetooth"
+                                expanded: MatusConfig.ccSimultaneousExpand ? root.bluetoothExpanded : root.expandedSection === "bluetooth"
                                 onToggleClicked: MatusServices.MatusBluetoothService.toggle()
-                                onExpandClicked: {
-                                    root.expandedSection = root.expandedSection === "bluetooth" ? "" : "bluetooth";
-                                }
+                                onExpandClicked: root._toggleExpand("bluetooth")
                             }
 
                             Loader {
                                 id: bluetoothLoader
 
                                 width: parent.width
-                                active: root.expandedSection === "bluetooth"
-                                asynchronous: true
+                                active: MatusConfig.ccSimultaneousExpand ? root.bluetoothExpanded : root.expandedSection === "bluetooth"
                                 source: "Widgets/MatusBluetoothDetail.qml"
                                 clip: true
-                                visible: root.expandedSection === "bluetooth" || collapseAnimBluetooth.running
-                                height: {
-                                    if (root.expandedSection === "bluetooth" && item)
-                                        return item.implicitHeight;
+                                visible: active
+                                height: active && item ? item.implicitHeight : 0
+                                opacity: active ? 1 : 0
 
-                                    return 0;
-                                }
-
-                                Behavior on height {
-                                    id: collapseAnimBluetooth
-
+                                Behavior on opacity {
                                     NumberAnimation {
-                                        duration: 200
-                                        easing.type: Easing.OutQuad
+                                        duration: 150
                                     }
 
                                 }
@@ -383,22 +385,6 @@ Item {
 
             target: contentLoader.item
             ignoreUnknownSignals: true
-        }
-
-        Connections {
-            function onExpandedSectionChanged() {
-                root.recalcSize();
-                recollapseTimer.start();
-            }
-
-            target: root
-        }
-
-        Timer {
-            id: recollapseTimer
-
-            interval: 250
-            onTriggered: root.recalcSize()
         }
 
     }
