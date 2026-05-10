@@ -7,7 +7,7 @@
 # # Check for updates on startup
 # version_check = false
 caching = true
-smart_caching = true
+#smart_caching = true
 mode = "smart"
 type = "SchemeSmart"
 
@@ -19,6 +19,11 @@ type = "SchemeSmart"
 input_path = "~/.config/matugen/templates/matushell.json"
 output_path = "~/.config/quickshell/Matushell/matushell.json"
 
+# quickshell
+[templates.quickshell]
+input_path = "~/.config/matugen/templates/matushell.json"
+output_path = "~/.cache/matugen/quickshell.json"
+
 # Matushell Hyprland
 [templates.hyprland]
 input_path = "~/.config/matugen/templates/hypr-colors.conf"
@@ -28,7 +33,7 @@ output_path = "~/.config/hypr/conf/colors.conf"
 [templates.term-colors]
 input_path = "~/.config/matugen/templates/term-colors.json"
 output_path = "~/.cache/matugen/term-colors.json"
-post_hook = "python ~/.config/matugen/scripts/generate-term-colors.py ~/.cache/matugen/term-colors.json"
+post_hook = "python ~/.config/matugen/scripts/generate-term-colors.py ~/.cache/matugen/term-colors.json --strength 0.90"
 
 # Neopywal
 [templates.neopywal]
