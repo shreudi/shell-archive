@@ -12,6 +12,26 @@ Item {
     property bool available: false
     property bool updating: false
 
+    function refresh() {
+        if (updating)
+            return;
+        MatusLogger.log("Bri", "Refreshing");
+        updating = true;
+        brightnessReadProc.running = true;
+        Qt.callLater(() => {
+            updating = false;
+        });
+    }
+
+    function setBrightness(percent) {
+        const clamped = Math.max(1, Math.min(100, percent));
+        MatusLogger.log("Bri", "Setting brightness to " + clamped + "%");
+        brightnessSetProc.command = ["sh", "-c", "brightnessctl set " + clamped + "% 2>/dev/null"];
+        brightnessSetProc.running = true;
+    }
+
+    Component.onCompleted: refresh()
+
     Process {
         id: brightnessReadProc
 
@@ -46,24 +66,4 @@ Item {
         repeat: true
         onTriggered: root.refresh()
     }
-
-    function refresh() {
-        if (updating)
-            return;
-        MatusLogger.log("Bri", "Refreshing");
-        updating = true;
-        brightnessReadProc.running = true;
-        Qt.callLater(() => {
-            updating = false;
-        });
-    }
-
-    function setBrightness(percent) {
-        const clamped = Math.max(1, Math.min(100, percent));
-        MatusLogger.log("Bri", "Setting brightness to " + clamped + "%");
-        brightnessSetProc.command = ["sh", "-c", "brightnessctl set " + clamped + "% 2>/dev/null"];
-        brightnessSetProc.running = true;
-    }
-
-    Component.onCompleted: refresh()
 }

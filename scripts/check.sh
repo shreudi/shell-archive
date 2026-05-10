@@ -23,7 +23,7 @@ echo -e "${BOLD}=== Checking QML formatting (qmlformat) ===${RESET}"
 format_failed=0
 for file in "${qml_files[@]}"; do
     rel="${file#$ROOT_DIR/}"
-    formatted=$(qmlformat "$file" 2>/dev/null || true)
+    formatted=$(qmlformat -n "$file" 2>/dev/null || true)
     if [ -z "$formatted" ]; then
         echo -e "  ${YELLOW}SKIPPED${RESET}: $rel (qmlformat produced no output)"
         continue

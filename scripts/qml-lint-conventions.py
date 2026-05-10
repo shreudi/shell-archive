@@ -54,8 +54,6 @@ RULE_COLOURS = {
     "import-order": GREEN,
     "section-order": YELLOW,
     "missing-section-separator": CYAN,
-    "blank-after-open-brace": MAGENTA,
-    "blank-before-close-brace": MAGENTA,
 }
 
 IMPORT_RE = re.compile(r"^import\s+(\S+)")
@@ -485,16 +483,6 @@ def check_file(filepath: Path) -> list[Violation]:
 
         # Track blank lines per indent
         if not stripped:
-            # Check: blank line right after opening brace of a QML object
-            if i > 0 and func_skip_depth == 0 and not in_block_comment and lines[i - 1].strip().endswith("{"):
-                violations.append(
-                    Violation(
-                        rel,
-                        lineno,
-                        "blank-after-open-brace",
-                        "no blank line expected after opening brace",
-                    )
-                )
             for key in prev_blank:
                 prev_blank[key] = True
             continue
@@ -512,16 +500,6 @@ def check_file(filepath: Path) -> list[Violation]:
 
         # Closing brace: pop all scopes deeper than this indent
         if stripped == "}":
-            # Check: blank line right before closing brace
-            if i > 0 and not lines[i - 1].strip():
-                violations.append(
-                    Violation(
-                        rel,
-                        lineno,
-                        "blank-before-close-brace",
-                        "no blank line expected before closing brace",
-                    )
-                )
             to_remove = [k for k in scopes if len(k) > len(indent)]
             for k in to_remove:
                 del scopes[k]

@@ -18,6 +18,35 @@ Item {
     property string _lastSsid: ""
     property string _lastSignal: ""
 
+    function refresh() {
+        if (updating)
+            return;
+        MatusLogger.log("Net", "Refreshing");
+        updating = true;
+        wifiStateProc.running = true;
+        wifiInfoProc.running = true;
+        Qt.callLater(() => {
+            updating = false;
+        });
+    }
+
+    function toggleWifi() {
+        MatusLogger.log("Net", "Toggling wifi " + (!root.wifiEnabled ? "on" : "off"));
+        if (!root.wifiEnabled) {
+            setWifi(true);
+            return;
+        }
+        setWifi(false);
+    }
+
+    function setWifi(enabled) {
+        const value = enabled ? "on" : "off";
+        toggleProc.command = ["sh", "-c", "nmcli radio wifi " + value + " 2>/dev/null"];
+        toggleProc.running = true;
+    }
+
+    Component.onCompleted: refresh()
+
     Process {
         id: wifiStateProc
 
@@ -84,33 +113,4 @@ Item {
         }
         onExited: root.refresh()
     }
-
-    function refresh() {
-        if (updating)
-            return;
-        MatusLogger.log("Net", "Refreshing");
-        updating = true;
-        wifiStateProc.running = true;
-        wifiInfoProc.running = true;
-        Qt.callLater(() => {
-            updating = false;
-        });
-    }
-
-    function toggleWifi() {
-        MatusLogger.log("Net", "Toggling wifi " + (!root.wifiEnabled ? "on" : "off"));
-        if (!root.wifiEnabled) {
-            setWifi(true);
-            return;
-        }
-        setWifi(false);
-    }
-
-    function setWifi(enabled) {
-        const value = enabled ? "on" : "off";
-        toggleProc.command = ["sh", "-c", "nmcli radio wifi " + value + " 2>/dev/null"];
-        toggleProc.running = true;
-    }
-
-    Component.onCompleted: refresh()
 }

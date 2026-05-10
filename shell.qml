@@ -1,7 +1,8 @@
-import Quickshell
 import "modules/Bar"
+import Quickshell
 
 ShellRoot {
     Bar {
     }
+
 }

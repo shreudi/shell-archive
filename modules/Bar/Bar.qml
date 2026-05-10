@@ -1,8 +1,8 @@
 import "../ControlCenter"
+import "Widgets"
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import "Widgets"
 import qs.Core
 
 PanelWindow {

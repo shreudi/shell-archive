@@ -16,6 +16,48 @@ Item {
     property bool inputMuted: false
     property bool updating: false
 
+    function refresh() {
+        if (updating)
+            return;
+        MatusLogger.log("Aud", "Refreshing");
+        updating = true;
+        sinkVolProc.running = true;
+        sourceVolProc.running = true;
+        Qt.callLater(() => {
+            updating = false;
+        });
+    }
+
+    function setOutputVolume(percent) {
+        const clamped = Math.max(0, Math.min(150, percent));
+        MatusLogger.log("Aud", "Setting output volume to " + clamped + "%");
+        const vol = (clamped / 100).toFixed(2);
+        setSinkVolProc.command = ["sh", "-c", "wpctl set-volume @DEFAULT_AUDIO_SINK@ " + vol + " 2>/dev/null"];
+        setSinkVolProc.running = true;
+    }
+
+    function toggleOutputMute() {
+        MatusLogger.log("Aud", "Toggling output mute");
+        setSinkVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle 2>/dev/null"];
+        setSinkVolProc.running = true;
+    }
+
+    function setInputVolume(percent) {
+        const clamped = Math.max(0, Math.min(100, percent));
+        MatusLogger.log("Aud", "Setting input volume to " + clamped + "%");
+        const vol = (clamped / 100).toFixed(2);
+        setSourceVolProc.command = ["sh", "-c", "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ " + vol + " 2>/dev/null"];
+        setSourceVolProc.running = true;
+    }
+
+    function toggleInputMute() {
+        MatusLogger.log("Aud", "Toggling input mute");
+        setSourceVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle 2>/dev/null"];
+        setSourceVolProc.running = true;
+    }
+
+    Component.onCompleted: refresh()
+
     Process {
         id: sinkVolProc
 
@@ -74,46 +116,4 @@ Item {
         repeat: true
         onTriggered: root.refresh()
     }
-
-    function refresh() {
-        if (updating)
-            return;
-        MatusLogger.log("Aud", "Refreshing");
-        updating = true;
-        sinkVolProc.running = true;
-        sourceVolProc.running = true;
-        Qt.callLater(() => {
-            updating = false;
-        });
-    }
-
-    function setOutputVolume(percent) {
-        const clamped = Math.max(0, Math.min(150, percent));
-        MatusLogger.log("Aud", "Setting output volume to " + clamped + "%");
-        const vol = (clamped / 100).toFixed(2);
-        setSinkVolProc.command = ["sh", "-c", "wpctl set-volume @DEFAULT_AUDIO_SINK@ " + vol + " 2>/dev/null"];
-        setSinkVolProc.running = true;
-    }
-
-    function toggleOutputMute() {
-        MatusLogger.log("Aud", "Toggling output mute");
-        setSinkVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle 2>/dev/null"];
-        setSinkVolProc.running = true;
-    }
-
-    function setInputVolume(percent) {
-        const clamped = Math.max(0, Math.min(100, percent));
-        MatusLogger.log("Aud", "Setting input volume to " + clamped + "%");
-        const vol = (clamped / 100).toFixed(2);
-        setSourceVolProc.command = ["sh", "-c", "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ " + vol + " 2>/dev/null"];
-        setSourceVolProc.running = true;
-    }
-
-    function toggleInputMute() {
-        MatusLogger.log("Aud", "Toggling input mute");
-        setSourceVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle 2>/dev/null"];
-        setSourceVolProc.running = true;
-    }
-
-    Component.onCompleted: refresh()
 }
