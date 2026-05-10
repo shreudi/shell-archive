@@ -1,0 +1,5 @@
+module Services
+MatusAudioService 1.0 MatusAudioService.qml
+MatusNetworkService 1.0 MatusNetworkService.qml
+MatusBluetoothService 1.0 MatusBluetoothService.qml
+MatusDisplayService 1.0 MatusDisplayService.qml
