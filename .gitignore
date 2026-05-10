@@ -13,7 +13,6 @@ quickshell.log
 *.jsc
 
 # Editor and IDE files
-.vscode/
 .idea/
 *.swp
 *.swo
