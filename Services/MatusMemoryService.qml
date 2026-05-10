@@ -11,7 +11,6 @@ Item {
 	property int memUsage: 0
 
 	function refresh() {
-		MatusLogger.log("Mem", "Refreshing");
 		memProc.running = true;
 	}
 

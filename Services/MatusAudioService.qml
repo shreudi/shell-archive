@@ -19,7 +19,6 @@ Item {
     function refresh() {
         if (updating)
             return;
-        MatusLogger.log("Aud", "Refreshing");
         updating = true;
         sinkVolProc.running = true;
         sourceVolProc.running = true;

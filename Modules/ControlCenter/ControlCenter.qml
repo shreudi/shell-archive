@@ -22,15 +22,21 @@ Item {
 
     function _toggleExpand(section) {
         if (MatusConfig.ccSimultaneousExpand) {
-            if (section === "network")
+            if (section === "network") {
                 networkExpanded = !networkExpanded;
-            else if (section === "bluetooth")
+                MatusLogger.log("CC", "Network detail " + (networkExpanded ? "expanded" : "collapsed"));
+            } else if (section === "bluetooth") {
                 bluetoothExpanded = !bluetoothExpanded;
+                MatusLogger.log("CC", "Bluetooth detail " + (bluetoothExpanded ? "expanded" : "collapsed"));
+            }
         } else {
-            if (expandedSection === section)
+            if (expandedSection === section) {
                 expandedSection = "";
-            else
+                MatusLogger.log("CC", section + " detail collapsed");
+            } else {
                 expandedSection = section;
+                MatusLogger.log("CC", section + " detail expanded");
+            }
         }
     }
 
@@ -69,7 +75,6 @@ Item {
         contentWindow.implicitWidth = popupWidth;
         contentWindow.implicitHeight = pH;
         computedHeight = pH;
-        MatusLogger.log("CC", "Recalc size: " + popupWidth + "x" + pH);
     }
 
     function close() {

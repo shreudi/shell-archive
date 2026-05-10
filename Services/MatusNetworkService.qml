@@ -25,7 +25,6 @@ Item {
     function refresh() {
         if (updating)
             return;
-        MatusLogger.log("Net", "Refreshing");
         updating = true;
         wifiStateProc.running = true;
         wifiInfoProc.running = true;
@@ -123,7 +122,6 @@ Item {
                     root.signal = isNaN(signalVal) ? 0 : signalVal;
                     root._lastSsid = ssidVal;
                     root._lastSignal = parts[2] || "0";
-                    MatusLogger.log("Net", "Updated: ssid=" + ssidVal + " signal=" + root.signal + "%");
                 } else {
                     root.ssid = "";
                     root.signal = 0;

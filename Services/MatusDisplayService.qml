@@ -15,7 +15,6 @@ Item {
     function refresh() {
         if (updating)
             return;
-        MatusLogger.log("Bri", "Refreshing");
         updating = true;
         brightnessReadProc.running = true;
         Qt.callLater(() => {
@@ -43,7 +42,6 @@ Item {
                 if (!isNaN(value)) {
                     root.brightness = value;
                     root.available = true;
-                    MatusLogger.log("Bri", "Refreshed: brightness=" + value + "%");
                 } else {
                     root.available = false;
                 }

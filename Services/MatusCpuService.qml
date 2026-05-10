@@ -11,7 +11,6 @@ Item {
 	property int cpuUsage: 0
 
 	function refresh() {
-		MatusLogger.log("Cpu", "Refreshing");
 		cpuProc.running = true;
 	}
 
