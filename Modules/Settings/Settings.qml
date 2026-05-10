@@ -407,7 +407,7 @@ Item {
                                     }
 
                                     Text {
-                                        text: MatusConfig.weatherLocation.length > 0 ? MatusConfig.weatherLocation : "Auto-detect by IP"
+                                        text: "Leave empty to auto-detect, or enter a city name"
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSm
