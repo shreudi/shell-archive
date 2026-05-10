@@ -23,6 +23,7 @@ Item {
         if (!screen)
             return ;
 
+        MatusLogger.log("CC", "Opening control center");
         contentWindow.screen = screen;
         bgWindow.screen = screen;
         bgWindow.visible = true;
@@ -49,9 +50,11 @@ Item {
         contentWindow.implicitWidth = popupWidth;
         contentWindow.implicitHeight = pH;
         computedHeight = pH;
+        MatusLogger.log("CC", "Recalc size: " + popupWidth + "x" + pH);
     }
 
     function close() {
+        MatusLogger.log("CC", "Closing control center");
         contentWindow.visible = false;
         bgWindow.visible = false;
         isOpen = false;

@@ -8,6 +8,8 @@ import qs.Core
 PanelWindow {
     id: root
 
+    property bool debugEnabled: true
+
     color: Theming.surface
     anchors.top: true
     anchors.left: true

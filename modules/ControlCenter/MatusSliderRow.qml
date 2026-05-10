@@ -18,6 +18,7 @@ Rectangle {
         const newValue = Math.round(ratio * 100);
         if (newValue !== root.value) {
             root.value = newValue;
+            MatusLogger.log("Sld", root.title + " value changed to " + newValue + "%");
             root.sliderValueChanged(newValue);
         }
     }

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Io
+import qs.Core
 
 Item {
     id: root
@@ -57,6 +58,7 @@ Item {
                     root.signal = isNaN(signal) ? 0 : signal;
                     root._lastSsid = ssid;
                     root._lastSignal = parts[2] || "0";
+                    MatusLogger.log("Net", "Updated: ssid=" + ssid + " signal=" + root.signal + "%");
                 } else {
                     root.ssid = "";
                     root.signal = 0;
@@ -86,6 +88,7 @@ Item {
     function refresh() {
         if (updating)
             return;
+        MatusLogger.log("Net", "Refreshing");
         updating = true;
         wifiStateProc.running = true;
         wifiInfoProc.running = true;
@@ -95,6 +98,7 @@ Item {
     }
 
     function toggleWifi() {
+        MatusLogger.log("Net", "Toggling wifi " + (!root.wifiEnabled ? "on" : "off"));
         if (!root.wifiEnabled) {
             setWifi(true);
             return;

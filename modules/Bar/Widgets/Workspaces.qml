@@ -58,7 +58,10 @@ Item {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: Hyprland.dispatch("workspace " + wsDot.ws?.id)
+                    onClicked: {
+                        MatusLogger.log("WS", "Switching to workspace " + (wsDot.ws?.id ?? "?"));
+                        Hyprland.dispatch("workspace " + wsDot.ws?.id);
+                    }
                 }
             }
         }

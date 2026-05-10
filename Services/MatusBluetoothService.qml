@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Bluetooth
+import qs.Core
 
 Item {
     id: root
@@ -27,12 +28,14 @@ Item {
     function toggle() {
         if (!adapter)
             return;
+        MatusLogger.log("BT", "Toggling enabled");
         adapter.enabled = !adapter.enabled;
     }
 
     function toggleDiscovery() {
         if (!adapter)
             return;
+        MatusLogger.log("BT", "Toggling discovery");
         adapter.discovering = !adapter.discovering;
     }
 }

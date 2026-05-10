@@ -97,7 +97,10 @@ Rectangle {
 
             MouseArea {
                 anchors.fill: parent
-                onClicked: root.toggleClicked()
+                onClicked: {
+                    MatusLogger.log("Row", root.title + " toggle clicked");
+                    root.toggleClicked();
+                }
             }
 
         }
@@ -107,7 +110,10 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         z: -1
-        onClicked: root.mainClicked()
+        onClicked: {
+            MatusLogger.log("Row", root.title + " main clicked");
+            root.mainClicked();
+        }
     }
 
 }
