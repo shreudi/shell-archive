@@ -66,7 +66,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theming.spacing
 
-            Systemvitals {
+            SystemMonitor {
             }
 
             ControlCenterToggle {
