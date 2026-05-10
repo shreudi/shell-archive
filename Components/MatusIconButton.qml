@@ -54,7 +54,7 @@ Rectangle {
 		property real parentHeight: root.height
 		property vector4d rippleCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 1.0)
 
-		fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/ripple.frag.qsb")
+		fragmentShader: Qt.resolvedUrl("../Shaders/qsb/ripple.frag.qsb")
 	}
 
 	function triggerRipple(px, py) {
