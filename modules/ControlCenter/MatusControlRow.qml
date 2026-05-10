@@ -13,6 +13,13 @@ Rectangle {
     signal toggleClicked
     signal mainClicked
 
+    function isOverToggle(mouse) {
+        if (!togglePill)
+            return false
+        const local = mapToItem(togglePill, mouse.x, mouse.y)
+        return local.x >= 0 && local.y >= 0 && local.x <= togglePill.width && local.y <= togglePill.height
+    }
+
     height: 44
     implicitHeight: height
     radius: Theming.radius
@@ -36,7 +43,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: root.iconName
                 color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
-                font.family: Theming.fontFamilyMono
+                font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.fontSizeSm
             }
         }
@@ -62,12 +69,12 @@ Rectangle {
             }
         }
 
-        Rectangle {
-            id: togglePill
-            width: 48
-            height: 26
-            radius: 13
-            color: root.active ? Theming.primary : Theming.outlineVariant
+            Rectangle {
+                id: togglePill
+                width: 48
+                height: 26
+                radius: 13
+                color: root.active ? Theming.primary : Theming.outlineVariant
 
             Rectangle {
                 width: 20
@@ -81,6 +88,7 @@ Rectangle {
 
             MouseArea {
                 anchors.fill: parent
+                propagateComposedEvents: true
                 onClicked: root.toggleClicked()
             }
         }
@@ -88,6 +96,16 @@ Rectangle {
 
     MouseArea {
         anchors.fill: parent
-        onClicked: root.mainClicked()
+        acceptedButtons: Qt.LeftButton
+        propagateComposedEvents: true
+        onPressed: {
+            if (root.isOverToggle(mouse))
+                mouse.accepted = false
+        }
+        onClicked: {
+            if (root.isOverToggle(mouse))
+                return
+            root.mainClicked()
+        }
     }
 }

@@ -60,6 +60,7 @@ Item {
 
     readonly property string fontFamily: "Google Sans"
     readonly property string fontFamilyMono: "JetBrainsMono Nerd Font"
+    readonly property string fontFamilyIcon: "Material Symbols Rounded"
 
     readonly property int fontSizeSm: 12
     readonly property int fontSize: 14

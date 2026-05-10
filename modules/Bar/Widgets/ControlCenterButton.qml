@@ -17,10 +17,10 @@ Rectangle {
 
     Text {
         anchors.centerIn: parent
-        text: "cc"
+        text: "settings"
         color: active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
-        font.family: Theming.fontFamilyMono
-        font.pixelSize: Theming.fontSizeSm
+        font.family: Theming.fontFamilyIcon
+        font.pixelSize: Theming.fontSize
         font.bold: true
     }
 

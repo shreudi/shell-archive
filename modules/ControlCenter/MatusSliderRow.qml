@@ -36,7 +36,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: root.iconName
                 color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamilyMono
+                font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.fontSizeSm
             }
         }
@@ -69,6 +69,7 @@ Rectangle {
 
                 MouseArea {
                     anchors.fill: parent
+                    propagateComposedEvents: true
                     enabled: root.sliderEnabled
                     onClicked: {
                         const ratio = mouse.x / width
