@@ -6,6 +6,7 @@ matushell.json
 *.cache
 *.log
 quickshell.log
+/.qmlls.ini
 
 # QML compilation
 *.qmlc
