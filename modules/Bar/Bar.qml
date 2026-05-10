@@ -42,6 +42,8 @@ PanelWindow {
 
             MatusIconButton {
                 iconName: Theming.currentTheme === "dark" ? "light_mode" : "dark_mode"
+                buttonSize: 26
+                iconSize: 14
                 onClicked: Theming.toggleTheme()
             }
 
@@ -75,6 +77,8 @@ PanelWindow {
             MatusIconButton {
                 iconName: "settings"
                 active: controlCenter.isOpen
+                buttonSize: 26
+                iconSize: 14
                 onClicked: controlCenter.toggle()
             }
 

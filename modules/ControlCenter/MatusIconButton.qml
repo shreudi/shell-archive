@@ -6,12 +6,14 @@ Rectangle {
 
 	property string iconName: ""
 	property bool active: true
+	property int buttonSize: 32
+	property int iconSize: 16
 	property alias hovered: ma.containsMouse
 
 	signal clicked()
 
-	width: 32
-	height: 32
+	width: buttonSize
+	height: buttonSize
 	implicitWidth: width
 	implicitHeight: height
 	radius: width / 2
@@ -106,7 +108,7 @@ Rectangle {
 		text: root.iconName
 		color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
 		font.family: Theming.fontFamilyIcon
-		font.pixelSize: 16
+		font.pixelSize: root.iconSize
 		z: 1
 	}
 
