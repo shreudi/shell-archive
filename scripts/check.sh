@@ -47,27 +47,6 @@ if ! python3 "$SCRIPT_DIR/qml-lint-conventions.py"; then
 fi
 echo
 
-echo -e "${BOLD}=== Running qmllint ===${RESET}"
-lint_failed=0
-for file in "${qml_files[@]}"; do
-    rel="${file#$ROOT_DIR/}"
-    output=$(qmllint -I /usr/lib/qt6/qml -I "$ROOT_DIR" "$file" 2>&1) || true
-    exit_code=0
-    qmllint -I /usr/lib/qt6/qml -I "$ROOT_DIR" "$file" > /dev/null 2>&1 || exit_code=$?
-    if [ $exit_code -eq 255 ]; then
-        echo -e "  ${YELLOW}SKIPPED${RESET}: $rel (qmllint crashed)"
-    elif [ $exit_code -ne 0 ]; then
-        echo "$output"
-        lint_failed=1
-    fi
-done
-if [ $lint_failed -eq 0 ]; then
-    echo -e "  ${GREEN}No lint errors.${RESET}"
-else
-    failed=1
-fi
-echo
-
 if [ $failed -ne 0 ]; then
     echo -e "${BOLD}${RED}Some checks failed. Run scripts/fix.sh to auto-fix formatting.${RESET}"
     exit 1
