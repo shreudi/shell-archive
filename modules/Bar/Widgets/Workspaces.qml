@@ -4,10 +4,6 @@ import Quickshell.Hyprland
 import qs.Core
 
 Item {
-    Layout.alignment: Qt.AlignVCenter
-    implicitWidth: pillBg.implicitWidth
-    implicitHeight: pillBg.implicitHeight
-
     readonly property var visibleWorkspaces: {
         const allWs = Hyprland.workspaces?.values || []
         if (allWs.length === 0) return []
@@ -15,6 +11,10 @@ Item {
         const numericWs = allWs.filter(ws => ws.id > -1)
         return numericWs.filter(ws => ws.active || (ws.toplevels?.values?.length ?? 0) > 0)
     }
+
+    Layout.alignment: Qt.AlignVCenter
+    implicitWidth: pillBg.implicitWidth
+    implicitHeight: pillBg.implicitHeight
 
     Rectangle {
         id: pillBg

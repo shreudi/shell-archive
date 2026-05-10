@@ -22,33 +22,43 @@ PanelWindow {
 
         RowLayout {
             id: leftSection
+
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theming.spacing
 
             Workspaces {
             }
+
         }
 
         RowLayout {
             id: middleSection
+
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theming.spacing
 
             Clock {
             }
+
+            Date {
+            }
+
         }
 
         RowLayout {
             id: rightSection
+
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theming.spacing
 
             Systemvitals {
             }
+
         }
+
     }
 
 }
