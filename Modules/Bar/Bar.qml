@@ -79,15 +79,15 @@ PanelWindow {
             SystemMonitor {
             }
 
+            ControlCenterToggle {
+                controlCenter: controlCenter
+            }
+
             MatusIconButton {
                 iconName: "settings"
                 buttonSize: 26
                 iconSize: 14
                 onClicked: settingsPanel.toggle()
-            }
-
-            ControlCenterToggle {
-                controlCenter: controlCenter
             }
 
         }
