@@ -98,7 +98,10 @@ Item {
     }
 
     Component.onCompleted: updateAutoTheme()
-    onCurrentColorChanged: updateAutoTheme()
+    onCurrentColorChanged: {
+        manualTheme = false;
+        updateAutoTheme();
+    }
 
     FileView {
         id: colorFile
