@@ -79,15 +79,7 @@ Rectangle {
             font.family: Theming.fontFamilyIcon
             font.pixelSize: 16
             Layout.alignment: Qt.AlignVCenter
-
             rotation: root.expanded ? 180 : 0
-
-            Behavior on rotation {
-                NumberAnimation {
-                    duration: 150
-                }
-
-            }
 
             MouseArea {
                 anchors.fill: parent
@@ -97,6 +89,13 @@ Rectangle {
                     MatusLogger.log("Row", root.title + " expand clicked");
                     root.expandClicked();
                 }
+            }
+
+            Behavior on rotation {
+                NumberAnimation {
+                    duration: 150
+                }
+
             }
 
         }
@@ -146,7 +145,7 @@ Rectangle {
             if (root.expandable) {
                 MatusLogger.log("Row", root.title + " expand clicked");
                 root.expandClicked();
-                return;
+                return ;
             }
             MatusLogger.log("Row", root.title + " main clicked");
             root.mainClicked();

@@ -54,16 +54,12 @@ Item {
         MatusLogger.log("Net", "addRef -> " + _refCount);
         if (_refCount === 1) {
             scanWifi();
-            scanTimer.running = true;
         }
     }
 
     function removeRef() {
         _refCount = Math.max(0, _refCount - 1);
         MatusLogger.log("Net", "removeRef -> " + _refCount);
-        if (_refCount === 0) {
-            scanTimer.running = false;
-        }
     }
 
     function scanWifi() {
@@ -229,8 +225,10 @@ Item {
 
     Timer {
         id: scanTimer
+
         interval: 10000
         repeat: true
+        running: root._refCount > 0
         onTriggered: root.scanWifi()
     }
 
