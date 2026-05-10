@@ -1,40 +1,45 @@
-import "../../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 
 RowLayout {
-    spacing: Theming.spacingMd
-    Layout.alignment: Qt.AlignVCenter
+	spacing: Theming.spacingMd
+	Layout.alignment: Qt.AlignVCenter
 
-    MatusServices.CpuProcess {
-        id: cpu
-    }
+	Text {
+		text: "developer_board"
+		color: Theming.primary
+		font.family: Theming.fontFamilyIcon
+		font.pixelSize: Theming.fontSize
+	}
 
-    MatusServices.MemProcess {
-        id: mem
-    }
+	Text {
+		text: MatusCpuService.cpuUsage + "%"
+		color: Theming.primary
+		font.family: Theming.fontFamily
+		font.pixelSize: Theming.fontSize
+		font.bold: true
+	}
 
-    Text {
-        text: "CPU: " + cpu.cpuUsage + "%"
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
-    }
+	Rectangle {
+		Layout.preferredWidth: 1
+		Layout.preferredHeight: 14
+		color: Theming.outlineVariant
+	}
 
-    Rectangle {
-        Layout.preferredWidth: 1
-        Layout.preferredHeight: 14
-        color: Theming.outlineVariant
-    }
+	Text {
+		text: "memory"
+		color: Theming.tertiary
+		font.family: Theming.fontFamilyIcon
+		font.pixelSize: Theming.fontSize
+	}
 
-    Text {
-        text: "Mem: " + mem.memUsage + "%"
-        color: Theming.tertiary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
-    }
-
+	Text {
+		text: MatusMemoryService.memUsage + "%"
+		color: Theming.tertiary
+		font.family: Theming.fontFamily
+		font.pixelSize: Theming.fontSize
+		font.bold: true
+	}
 }

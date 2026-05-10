@@ -3,3 +3,5 @@ singleton MatusAudioService 1.0 MatusAudioService.qml
 singleton MatusNetworkService 1.0 MatusNetworkService.qml
 singleton MatusBluetoothService 1.0 MatusBluetoothService.qml
 singleton MatusDisplayService 1.0 MatusDisplayService.qml
+singleton MatusCpuService 1.0 MatusCpuService.qml
+singleton MatusMemoryService 1.0 MatusMemoryService.qml
