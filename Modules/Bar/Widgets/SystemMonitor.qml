@@ -1,45 +1,63 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.Components
 import qs.Core
 import qs.Services
 
-RowLayout {
-	spacing: Theming.spacingMd
-	Layout.alignment: Qt.AlignVCenter
+MouseArea {
+    id: root
 
-	Text {
-		text: "developer_board"
-		color: Theming.primary
-		font.family: Theming.fontFamilyIcon
-		font.pixelSize: Theming.fontSize
-	}
+    hoverEnabled: true
+    Layout.alignment: Qt.AlignVCenter
+    implicitWidth: row.implicitWidth
+    implicitHeight: row.implicitHeight
 
-	Text {
-		text: MatusCpuService.cpuUsage + "%"
-		color: Theming.primary
-		font.family: Theming.fontFamily
-		font.pixelSize: Theming.fontSize
-		font.bold: true
-	}
+    RowLayout {
+        id: row
 
-	Rectangle {
-		Layout.preferredWidth: 1
-		Layout.preferredHeight: 14
-		color: Theming.outlineVariant
-	}
+        anchors.fill: parent
+        spacing: Theming.spacingMd
 
-	Text {
-		text: "memory"
-		color: Theming.tertiary
-		font.family: Theming.fontFamilyIcon
-		font.pixelSize: Theming.fontSize
-	}
+        Text {
+            text: "developer_board"
+            color: Theming.primary
+            font.family: Theming.fontFamilyIcon
+            font.pixelSize: Theming.fontSize
+        }
 
-	Text {
-		text: MatusMemoryService.memUsage + "%"
-		color: Theming.tertiary
-		font.family: Theming.fontFamily
-		font.pixelSize: Theming.fontSize
-		font.bold: true
-	}
+        Text {
+            text: MatusCpuService.cpuUsage + "%"
+            color: Theming.primary
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSize
+            font.bold: true
+        }
+
+        Rectangle {
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: 14
+            color: Theming.outlineVariant
+        }
+
+        Text {
+            text: "memory"
+            color: Theming.tertiary
+            font.family: Theming.fontFamilyIcon
+            font.pixelSize: Theming.fontSize
+        }
+
+        Text {
+            text: MatusMemoryService.memUsage + "%"
+            color: Theming.tertiary
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSize
+            font.bold: true
+        }
+
+    }
+
+    MatusTooltip {
+        text: "CPU: " + MatusCpuService.cpuUsage + "%  |  RAM: " + MatusMemoryService.memUsage + "%"
+    }
+
 }

@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.Core
 import qs.Components
+import qs.Core
 
 Item {
     id: root

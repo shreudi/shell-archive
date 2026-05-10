@@ -2,37 +2,55 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import qs.Components
 import qs.Core
 
-Text {
-    id: clock
+MouseArea {
+    id: root
 
     property string timeString: "--:--"
+    property string fullTimeString: "--:--:--"
 
+    hoverEnabled: true
     Layout.alignment: Qt.AlignVCenter
-    text: timeString
-    color: Theming.primary
-    font.family: Theming.fontFamily
-    font.pixelSize: Theming.fontSize
-    font.bold: true
+    implicitWidth: clockText.implicitWidth
+    implicitHeight: clockText.implicitHeight
 
-    Process {
-        id: timeProc
+    Text {
+        id: clockText
 
-        command: ["date", "+%H:%M"]
-        running: true
+        text: root.timeString
+        color: Theming.primary
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSize
+        font.bold: true
 
-        stdout: StdioCollector {
-            onStreamFinished: clock.timeString = this.text.trim()
+        Process {
+            id: timeProc
+
+            command: ["date", "+%H:%M"]
+            running: true
+
+            stdout: StdioCollector {
+                onStreamFinished: root.timeString = this.text.trim()
+            }
+
+        }
+
+        Timer {
+            interval: 1000
+            running: true
+            repeat: true
+            onTriggered: {
+                timeProc.running = true;
+                root.fullTimeString = Qt.formatTime(new Date(), "hh:mm:ss");
+            }
         }
 
     }
 
-    Timer {
-        interval: 1000
-        running: true
-        repeat: true
-        onTriggered: timeProc.running = true
+    MatusTooltip {
+        text: root.fullTimeString
     }
 
 }

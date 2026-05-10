@@ -2,125 +2,133 @@ import QtQuick
 import qs.Core
 
 Rectangle {
-	id: root
+    id: root
 
-	property string iconName: ""
-	property bool active: true
-	property int buttonSize: 32
-	property int iconSize: 16
-	property alias hovered: ma.containsMouse
+    property string iconName: ""
+    property bool active: true
+    property int buttonSize: 32
+    property int iconSize: 16
+    property alias hovered: ma.containsMouse
+    readonly property real _stateOpacity: ma.containsPress ? 0.12 : ma.containsMouse ? 0.08 : 0
+    property real rippleMaxRadius: 0
 
-	signal clicked()
+    signal clicked()
 
-	width: buttonSize
-	height: buttonSize
-	implicitWidth: width
-	implicitHeight: height
-	radius: width / 2
-	color: Theming.surfaceContainerHighest
+    function triggerRipple(px, py) {
+        const d = (ox, oy) => {
+            return ox * ox + oy * oy;
+        };
+        rippleFx.rippleCenterX = px;
+        rippleFx.rippleCenterY = py;
+        rippleMaxRadius = Math.sqrt(Math.max(d(px, py), d(px, root.height - py), d(root.width - px, py), d(root.width - px, root.height - py)));
+        rippleAnim.restart();
+    }
 
-	readonly property real _stateOpacity: ma.containsPress ? 0.12 : ma.containsMouse ? 0.08 : 0
+    width: buttonSize
+    height: buttonSize
+    implicitWidth: width
+    implicitHeight: height
+    radius: width / 2
+    color: Theming.surfaceContainerHighest
 
-	Rectangle {
-		anchors.fill: parent
-		radius: parent.radius
-		color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, root._stateOpacity)
+    Rectangle {
+        anchors.fill: parent
+        radius: parent.radius
+        color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, root._stateOpacity)
 
-		Behavior on color {
-			ColorAnimation {
-				duration: 150
-			}
-		}
-	}
+        Behavior on color {
+            ColorAnimation {
+                duration: 150
+            }
 
-	ShaderEffect {
-		id: rippleFx
+        }
 
-		anchors.fill: parent
-		visible: rippleAnim.running
-		blending: true
+    }
 
-		property real rippleCenterX: 0
-		property real rippleCenterY: 0
-		property real rippleRadius: 0
-		property real rippleOpacity: 0
+    ShaderEffect {
+        id: rippleFx
 
-		property real widthPx: root.width
-		property real heightPx: root.height
-		property real cornerRadiusPx: root.radius
-		property real offsetX: 0
-		property real offsetY: 0
-		property real parentWidth: root.width
-		property real parentHeight: root.height
-		property vector4d rippleCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 1.0)
+        property real rippleCenterX: 0
+        property real rippleCenterY: 0
+        property real rippleRadius: 0
+        property real rippleOpacity: 0
+        property real widthPx: root.width
+        property real heightPx: root.height
+        property real cornerRadiusPx: root.radius
+        property real offsetX: 0
+        property real offsetY: 0
+        property real parentWidth: root.width
+        property real parentHeight: root.height
+        property vector4d rippleCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 1)
 
-		fragmentShader: Qt.resolvedUrl("../Shaders/qsb/ripple.frag.qsb")
-	}
+        anchors.fill: parent
+        visible: rippleAnim.running
+        blending: true
+        fragmentShader: Qt.resolvedUrl("../Shaders/qsb/ripple.frag.qsb")
+    }
 
-	function triggerRipple(px, py) {
-		const d = (ox, oy) => ox * ox + oy * oy;
-		rippleFx.rippleCenterX = px;
-		rippleFx.rippleCenterY = py;
-		rippleMaxRadius = Math.sqrt(Math.max(d(px, py), d(px, root.height - py), d(root.width - px, py), d(root.width - px, root.height - py)));
-		rippleAnim.restart();
-	}
+    SequentialAnimation {
+        id: rippleAnim
 
-	property real rippleMaxRadius: 0
+        PropertyAction {
+            target: rippleFx
+            property: "rippleRadius"
+            value: 0
+        }
 
-	SequentialAnimation {
-		id: rippleAnim
+        PropertyAction {
+            target: rippleFx
+            property: "rippleOpacity"
+            value: 0.12
+        }
 
-		PropertyAction {
-			target: rippleFx
-			property: "rippleRadius"
-			value: 0
-		}
-		PropertyAction {
-			target: rippleFx
-			property: "rippleOpacity"
-			value: 0.12
-		}
-		ParallelAnimation {
-			NumberAnimation {
-				target: rippleFx
-				property: "rippleRadius"
-				from: 0
-				to: root.rippleMaxRadius
-				duration: 500
-				easing.type: Easing.OutQuad
-			}
-			SequentialAnimation {
-				PauseAnimation {
-					duration: 300
-				}
-				NumberAnimation {
-					target: rippleFx
-					property: "rippleOpacity"
-					to: 0
-					duration: 500
-				}
-			}
-		}
-	}
+        ParallelAnimation {
+            NumberAnimation {
+                target: rippleFx
+                property: "rippleRadius"
+                from: 0
+                to: root.rippleMaxRadius
+                duration: 500
+                easing.type: Easing.OutQuad
+            }
 
-	Text {
-		anchors.centerIn: parent
-		text: root.iconName
-		color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
-		font.family: Theming.fontFamilyIcon
-		font.pixelSize: root.iconSize
-		z: 1
-	}
+            SequentialAnimation {
+                PauseAnimation {
+                    duration: 300
+                }
 
-	MouseArea {
-		id: ma
+                NumberAnimation {
+                    target: rippleFx
+                    property: "rippleOpacity"
+                    to: 0
+                    duration: 500
+                }
 
-		anchors.fill: parent
-		hoverEnabled: true
-		cursorShape: Qt.PointingHandCursor
-		onPressed: function(mouse) {
-			root.triggerRipple(mouse.x, mouse.y);
-		}
-		onClicked: root.clicked()
-	}
+            }
+
+        }
+
+    }
+
+    Text {
+        anchors.centerIn: parent
+        text: root.iconName
+        color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
+        font.family: Theming.fontFamilyIcon
+        font.pixelSize: root.iconSize
+        z: 1
+    }
+
+    MouseArea {
+        id: ma
+
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onPressed: function(mouse) {
+            root.triggerRipple(mouse.x, mouse.y);
+        }
+        onClicked: root.clicked()
+    }
+
 }
