@@ -25,6 +25,20 @@ Item {
 
     readonly property var devices: adapter ? adapter.devices : null
 
+    readonly property var pairedDevices: {
+        if (!adapter || !adapter.devices)
+            return [];
+        return adapter.devices.values.filter(dev => dev && dev.paired);
+    }
+
+    readonly property var availableDevices: {
+        if (!adapter || !adapter.devices || !discovering)
+            return [];
+        return adapter.devices.values.filter(dev => {
+            return dev && !dev.paired && !dev.blocked;
+        });
+    }
+
     function toggle() {
         if (!adapter)
             return;
@@ -37,5 +51,58 @@ Item {
             return;
         MatusLogger.log("BT", "Toggling discovery");
         adapter.discovering = !adapter.discovering;
+    }
+
+    function connectDevice(device) {
+        if (!device)
+            return;
+        MatusLogger.log("BT", "Connecting to " + (device.name || device.address));
+        device.connect();
+    }
+
+    function disconnectDevice(device) {
+        if (!device)
+            return;
+        MatusLogger.log("BT", "Disconnecting from " + (device.name || device.address));
+        device.disconnect();
+    }
+
+    function pairDevice(device) {
+        if (!device)
+            return;
+        MatusLogger.log("BT", "Pairing with " + (device.name || device.address));
+        device.pair();
+    }
+
+    function getDeviceIcon(device) {
+        if (!device)
+            return "bluetooth";
+        const iconStr = device.icon || "";
+        if (iconStr.includes("audio-headset") || iconStr.includes("headphone"))
+            return "headset";
+        if (iconStr.includes("audio") || iconStr.includes("speaker"))
+            return "speaker";
+        if (iconStr.includes("keyboard"))
+            return "keyboard";
+        if (iconStr.includes("mouse"))
+            return "mouse";
+        if (iconStr.includes("phone"))
+            return "smartphone";
+        return "bluetooth";
+    }
+
+    function getSignalStrength(device) {
+        if (!device)
+            return "";
+        const strength = device.signalStrength;
+        if (strength === undefined || strength === null)
+            return "";
+        if (strength >= 80)
+            return "Excellent";
+        if (strength >= 60)
+            return "Good";
+        if (strength >= 40)
+            return "Fair";
+        return "Weak";
     }
 }

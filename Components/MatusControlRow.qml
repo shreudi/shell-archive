@@ -9,8 +9,11 @@ Rectangle {
     property string subtitle: ""
     property string iconName: ""
     property bool active: false
+    property bool expandable: false
+    property bool expanded: false
 
     signal toggleClicked()
+    signal expandClicked()
     signal mainClicked()
 
     height: 48
@@ -69,6 +72,35 @@ Rectangle {
 
         }
 
+        Text {
+            visible: root.expandable
+            text: "expand_more"
+            color: Theming.surfaceVariantOn
+            font.family: Theming.fontFamilyIcon
+            font.pixelSize: 16
+            Layout.alignment: Qt.AlignVCenter
+
+            rotation: root.expanded ? 180 : 0
+
+            Behavior on rotation {
+                NumberAnimation {
+                    duration: 150
+                }
+
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                visible: root.expandable
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    MatusLogger.log("Row", root.title + " expand clicked");
+                    root.expandClicked();
+                }
+            }
+
+        }
+
         Rectangle {
             id: togglePill
 
@@ -111,6 +143,11 @@ Rectangle {
         anchors.fill: parent
         z: -1
         onClicked: {
+            if (root.expandable) {
+                MatusLogger.log("Row", root.title + " expand clicked");
+                root.expandClicked();
+                return;
+            }
             MatusLogger.log("Row", root.title + " main clicked");
             root.mainClicked();
         }
