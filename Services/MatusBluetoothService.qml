@@ -10,7 +10,7 @@ Item {
 
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property bool available: adapter !== null
-    readonly property bool enabled: (adapter && adapter.enabled) ?? false
+    readonly property bool btEnabled: (adapter && adapter.enabled) ?? false
     readonly property bool discovering: (adapter && adapter.discovering) ?? false
     readonly property bool connected: {
         if (!adapter || !adapter.devices)

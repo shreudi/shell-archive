@@ -77,14 +77,13 @@ Item {
 
             visible: true
             color: "transparent"
-            screen: root.QsWindow.screen
             exclusionMode: ExclusionMode.Ignore
             exclusiveZone: 0
             WlrLayershell.namespace: "matushell:tooltip"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            width: tooltipContent.implicitWidth + root.horizontalPadding * 2
-            height: tooltipContent.implicitHeight + root.verticalPadding * 2
+            implicitWidth: tooltipContent.implicitWidth + root.horizontalPadding * 2
+            implicitHeight: tooltipContent.implicitHeight + root.verticalPadding * 2
             anchors.top: true
             anchors.left: true
             WlrLayershell.margins.left: {
@@ -92,8 +91,8 @@ Item {
                     return 0;
 
                 var pos = root.QsWindow.mapFromItem(root.parent, 0, 0);
-                var x = pos.x + (root.parent.width - width) / 2;
-                return Math.max(6, Math.min(x, screen.width - width - 6));
+                var x = pos.x + (root.parent.width - implicitWidth) / 2;
+                return Math.max(6, Math.min(x, screen.width - implicitWidth - 6));
             }
             WlrLayershell.margins.top: {
                 if (!root.parent || !root.QsWindow)
@@ -101,6 +100,13 @@ Item {
 
                 var pos = root.QsWindow.mapFromItem(root.parent, 0, root.parent.height);
                 return pos.y + 6;
+            }
+
+            Binding {
+                target: tooltipWindow
+                property: "screen"
+                value: root.QsWindow ? root.QsWindow.screen : undefined
+                when: root.QsWindow != null && root.QsWindow.screen != null
             }
 
             Rectangle {

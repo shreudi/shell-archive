@@ -1,4 +1,4 @@
-import "../../Services" as MatusServices
+import "../../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Bluetooth
@@ -35,7 +35,7 @@ Rectangle {
             }
 
             Rectangle {
-                visible: MatusServices.MatusBluetoothService.enabled
+                visible: MatusServices.MatusBluetoothService.btEnabled
                 width: scanRow.width + Theming.spacingSm * 2
                 height: 28
                 radius: Theming.radiusPill
@@ -336,7 +336,7 @@ Rectangle {
         }
 
         Item {
-            visible: !MatusServices.MatusBluetoothService.enabled
+            visible: !MatusServices.MatusBluetoothService.btEnabled
             width: parent.width
             height: 60
 

@@ -9,6 +9,7 @@ MouseArea {
     id: root
 
     property string dateString: "--- -- ----"
+    property string fullDateString: "--- ----"
 
     hoverEnabled: true
     Layout.alignment: Qt.AlignVCenter
@@ -36,17 +37,32 @@ MouseArea {
 
         }
 
+        Process {
+            id: fullDateProc
+
+            command: ["date", "+%A, %B %d, %Y"]
+            running: true
+
+            stdout: StdioCollector {
+                onStreamFinished: root.fullDateString = this.text.trim()
+            }
+
+        }
+
         Timer {
             interval: 60000
             running: true
             repeat: true
-            onTriggered: dateProc.running = true
+            onTriggered: {
+                dateProc.running = true;
+                fullDateProc.running = true;
+            }
         }
 
     }
 
     MatusTooltip {
-        text: Qt.formatDate(new Date(), "dddd, MMMM d, yyyy")
+        text: root.fullDateString
     }
 
 }

@@ -1,4 +1,4 @@
-import "../../Services" as MatusServices
+import "../../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
 import qs.Core

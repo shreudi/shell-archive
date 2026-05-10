@@ -235,9 +235,9 @@ Item {
                             MatusControlRow {
                                 width: parent.width
                                 title: "Bluetooth"
-                                subtitle: MatusServices.MatusBluetoothService.connected === true ? "Connected" : (MatusServices.MatusBluetoothService.enabled === true ? "On" : "Off")
+                                subtitle: MatusServices.MatusBluetoothService.connected === true ? "Connected" : (MatusServices.MatusBluetoothService.btEnabled === true ? "On" : "Off")
                                 iconName: "bluetooth"
-                                active: MatusServices.MatusBluetoothService.enabled === true
+                                active: MatusServices.MatusBluetoothService.btEnabled === true
                                 expandable: true
                                 expanded: MatusConfig.ccSimultaneousExpand ? root.bluetoothExpanded : root.expandedSection === "bluetooth"
                                 onToggleClicked: MatusServices.MatusBluetoothService.toggle()

@@ -37,13 +37,24 @@ MouseArea {
 
         }
 
+        Process {
+            id: fullTimeProc
+
+            command: ["date", "+%H:%M:%S"]
+
+            stdout: StdioCollector {
+                onStreamFinished: root.fullTimeString = this.text.trim()
+            }
+
+        }
+
         Timer {
             interval: 1000
             running: true
             repeat: true
             onTriggered: {
                 timeProc.running = true;
-                root.fullTimeString = Qt.formatTime(new Date(), "hh:mm:ss");
+                fullTimeProc.running = true;
             }
         }
 
