@@ -6,6 +6,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 BOLD="\033[1m"
 GREEN="\033[0;32m"
+YELLOW="\033[0;33m"
 RESET="\033[0m"
 
 mapfile -t qml_files < <(find "$ROOT_DIR" -name "*.qml" -not -path "*/build/*" -not -path "*/.opencode/*" -not -path "*/.claude/*" | sort)
@@ -18,7 +19,13 @@ fi
 echo -e "${BOLD}=== Formatting QML files with qmlformat ===${RESET}"
 for file in "${qml_files[@]}"; do
     rel="${file#$ROOT_DIR/}"
-    qmlformat -i "$file" && echo -e "  ${GREEN}Formatted${RESET}: $rel"
+    formatted=$(qmlformat "$file" 2>/dev/null || true)
+    if [ -z "$formatted" ]; then
+        echo -e "  ${YELLOW}SKIPPED${RESET}: $rel (qmlformat produced no output)"
+        continue
+    fi
+    echo "$formatted" > "$file"
+    echo -e "  ${GREEN}Formatted${RESET}: $rel"
 done
 echo
 

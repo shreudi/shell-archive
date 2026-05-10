@@ -10,27 +10,12 @@ Item {
 
     property string currentTheme: "dark"
 
-    FileView {
-        id: colorFile
-        path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matugen/quickshell.json"
-        blockLoading: true
-        watchChanges: true
-        onFileChanged: reload()
-    }
-
     readonly property var config: JSON.parse(colorFile.text())
     readonly property var darkColors: config.colors.dark
     readonly property var lightColors: config.colors.light
     readonly property var colors: currentTheme === "dark" ? darkColors : lightColors
 
     readonly property color currentColor: config.current
-
-    Component.onCompleted: updateAutoTheme()
-    onCurrentColorChanged: updateAutoTheme()
-
-    function updateAutoTheme() {
-        currentTheme = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark"
-    }
 
     readonly property color primary: colors.primary
     readonly property color primaryOn: colors.on_primary
@@ -94,7 +79,23 @@ Item {
     readonly property int barMargin: 10
     readonly property int barMarginSide: 20
 
+    function updateAutoTheme() {
+        currentTheme = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark"
+    }
+
     function withAlpha(baseColor, alpha) {
         return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha)
+    }
+
+    Component.onCompleted: updateAutoTheme()
+    onCurrentColorChanged: updateAutoTheme()
+
+    FileView {
+        id: colorFile
+
+        path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matugen/quickshell.json"
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
     }
 }

@@ -10,6 +10,7 @@ Item {
 
     Rectangle {
         id: pillBg
+
         anchors.fill: parent
         implicitWidth: row.implicitWidth + 16
         implicitHeight: row.implicitHeight + 6
@@ -19,6 +20,7 @@ Item {
 
     RowLayout {
         id: row
+
         anchors.centerIn: parent
         spacing: Theming.spacingSm
 
@@ -27,6 +29,7 @@ Item {
 
             Rectangle {
                 id: wsDot
+
                 required property int index
                 property var ws: Hyprland.workspaces.values.find(w => w.id === wsDot.index + 1)
                 property bool isActive: Hyprland.focusedWorkspace?.id === (wsDot.index + 1)

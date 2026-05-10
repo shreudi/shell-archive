@@ -4,6 +4,7 @@ import qs.Core
 
 Text {
     id: clock
+
     Layout.alignment: Qt.AlignVCenter
     text: Qt.formatDateTime(new Date(), "HH:mm")
     color: Theming.surfaceOn
@@ -17,4 +18,5 @@ Text {
         repeat: true
         onTriggered: clock.text = Qt.formatDateTime(new Date(), "HH:mm")
     }
+
 }

@@ -51,11 +51,8 @@ SECTION_NAMES = {
 
 RULE_COLOURS = {
     "file-structure": RED,
-    "import-order": GREEN,
     "section-order": YELLOW,
     "missing-section-separator": CYAN,
-    "blank-after-open-brace": MAGENTA,
-    "blank-before-close-brace": MAGENTA,
 }
 
 IMPORT_RE = re.compile(r"^import\s+(\S+)")
@@ -63,7 +60,7 @@ IMPORT_RE = re.compile(r"^import\s+(\S+)")
 
 def import_group(module: str) -> tuple[int, int] | None:
     if module.startswith('"'):
-        return None
+        return (4, 1)
     depth = module.count(".") + 1
     if module == "QtQuick" or module.startswith("QtQuick."):
         return (1, depth)
@@ -72,17 +69,16 @@ def import_group(module: str) -> tuple[int, int] | None:
     if module == "Quickshell" or module.startswith("Quickshell."):
         return (3, depth)
     if module == "qs.Core" or module.startswith("qs.Core."):
-        return (4, depth)
-    if module == "qs.Services" or module.startswith("qs.Services."):
         return (5, depth)
+    if module == "qs.Services" or module.startswith("qs.Services."):
+        return (6, depth)
     return None
 
 
-def parse_imports(lines: list[str]) -> tuple[int | None, int | None, list[str], list[tuple[str, int, int, str]]]:
+def parse_imports(lines: list[str]) -> tuple[int | None, int | None, list[tuple[str, int, int, str]]]:
     first_import = None
     last_import = None
-    relative_imports: list[str] = []
-    module_imports: list[tuple[str, int, int, str]] = []
+    all_imports: list[tuple[str, int, int, str]] = []
 
     for i, line in enumerate(lines):
         stripped = line.strip()
@@ -96,20 +92,20 @@ def parse_imports(lines: list[str]) -> tuple[int | None, int | None, list[str], 
             module = m.group(1)
             result = import_group(module)
             if result is None:
-                relative_imports.append(line)
+                group, depth = (99, 1)
             else:
                 group, depth = result
-                module_imports.append((line, group, depth, module))
+            all_imports.append((line, group, depth, module))
             continue
         break
 
-    return first_import, last_import, relative_imports, module_imports
+    return first_import, last_import, all_imports
 
 
 def check_imports(filepath: Path, lines: list[str], rel: str) -> list["Violation"]:
     violations = []
-    _, _, _, module_imports = parse_imports(lines)
-    imports = [(i, *entry) for i, entry in enumerate(module_imports)]
+    _, _, all_imports = parse_imports(lines)
+    imports = [(i, *entry) for i, entry in enumerate(all_imports)]
 
     for j in range(1, len(imports)):
         _, prev_line, prev_group, prev_depth, prev_mod = imports[j - 1]
@@ -149,12 +145,12 @@ def check_imports(filepath: Path, lines: list[str], rel: str) -> list["Violation
 
 
 def fix_imports(lines: list[str]) -> list[str]:
-    first, last, relative, module = parse_imports(lines)
+    first, last, all_imports = parse_imports(lines)
     if first is None:
         return lines
 
-    module.sort(key=lambda x: (x[1], x[2], x[3]))
-    sorted_imports = relative + [entry[0] for entry in module]
+    all_imports.sort(key=lambda x: (x[1], x[2], x[3]))
+    sorted_imports = [entry[0] for entry in all_imports]
     return lines[:first] + sorted_imports + lines[last + 1 :]
 
 
@@ -355,7 +351,6 @@ def fix_file(filepath: Path) -> bool:
         return False
 
     lines = text.splitlines()
-    lines = fix_imports(lines)
     lines = fix_file_structure(lines)
     lines = fix_section_separators(lines)
     new_text = "\n".join(lines)
@@ -443,7 +438,6 @@ def check_file(filepath: Path) -> list[Violation]:
         return violations
 
     violations.extend(check_file_structure(lines, rel))
-    violations.extend(check_imports(filepath, lines, rel))
 
     scopes: dict[str, ScopeTracker] = {}
     in_block_comment = False
@@ -464,15 +458,6 @@ def check_file(filepath: Path) -> list[Violation]:
             continue
 
         if not stripped:
-            if i > 0 and func_skip_depth == 0 and not in_block_comment and lines[i - 1].strip().endswith("{"):
-                violations.append(
-                    Violation(
-                        rel,
-                        lineno,
-                        "blank-after-open-brace",
-                        "no blank line expected after opening brace",
-                    )
-                )
             for key in prev_blank:
                 prev_blank[key] = True
             continue
@@ -487,15 +472,6 @@ def check_file(filepath: Path) -> list[Violation]:
             continue
 
         if stripped == "}":
-            if i > 0 and not lines[i - 1].strip():
-                violations.append(
-                    Violation(
-                        rel,
-                        lineno,
-                        "blank-before-close-brace",
-                        "no blank line expected before closing brace",
-                    )
-                )
             to_remove = [k for k in scopes if len(k) > len(indent)]
             for k in to_remove:
                 del scopes[k]

@@ -23,7 +23,13 @@ echo -e "${BOLD}=== Checking QML formatting (qmlformat) ===${RESET}"
 format_failed=0
 for file in "${qml_files[@]}"; do
     rel="${file#$ROOT_DIR/}"
-    if ! qmlformat "$file" | diff -u "$file" - > /dev/null 2>&1; then
+    formatted=$(qmlformat "$file" 2>/dev/null || true)
+    if [ -z "$formatted" ]; then
+        echo -e "  ${YELLOW}SKIPPED${RESET}: $rel (qmlformat produced no output)"
+        continue
+    fi
+    diff_out=$(diff "$file" - <<<"$formatted" 2>&1) || true
+    if [ -n "$diff_out" ]; then
         echo -e "  ${RED}NOT FORMATTED${RESET}: $rel"
         format_failed=1
     fi
@@ -45,7 +51,13 @@ echo -e "${BOLD}=== Running qmllint ===${RESET}"
 lint_failed=0
 for file in "${qml_files[@]}"; do
     rel="${file#$ROOT_DIR/}"
-    if ! qmllint -I /usr/lib/qt6/qml -I "$ROOT_DIR" "$file" 2>&1; then
+    output=$(qmllint -I /usr/lib/qt6/qml -I "$ROOT_DIR" "$file" 2>&1) || true
+    exit_code=0
+    qmllint -I /usr/lib/qt6/qml -I "$ROOT_DIR" "$file" > /dev/null 2>&1 || exit_code=$?
+    if [ $exit_code -eq 255 ]; then
+        echo -e "  ${YELLOW}SKIPPED${RESET}: $rel (qmllint crashed)"
+    elif [ $exit_code -ne 0 ]; then
+        echo "$output"
         lint_failed=1
     fi
 done

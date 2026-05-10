@@ -1,6 +1,6 @@
-import Quickshell
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import "Widgets"
 import qs.Core
 
@@ -8,7 +8,6 @@ PanelWindow {
     id: root
 
     color: Theming.surface
-
     anchors.top: true
     anchors.left: true
     anchors.right: true
@@ -22,14 +21,23 @@ PanelWindow {
         anchors.bottomMargin: Theming.barPadding
         spacing: Theming.spacing
 
-        Workspaces {}
+        Workspaces {
+        }
 
-        Item { Layout.fillWidth: true }
+        Item {
+            Layout.fillWidth: true
+        }
 
-        Clock {}
+        Clock {
+        }
 
-        Item { Layout.fillWidth: true }
+        Item {
+            Layout.fillWidth: true
+        }
 
-        Systemvitals {}
+        Systemvitals {
+        }
+
     }
+
 }

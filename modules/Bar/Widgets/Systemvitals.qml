@@ -1,14 +1,19 @@
+import "../../../Services"
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import "../../../Services"
 
 RowLayout {
     spacing: Theming.spacingMd
     Layout.alignment: Qt.AlignVCenter
 
-    CpuProcess { id: cpu }
-    MemProcess { id: mem }
+    CpuProcess {
+        id: cpu
+    }
+
+    MemProcess {
+        id: mem
+    }
 
     Text {
         text: "CPU: " + cpu.cpuUsage + "%"
@@ -31,4 +36,5 @@ RowLayout {
         font.pixelSize: Theming.fontSize
         font.bold: true
     }
+
 }
