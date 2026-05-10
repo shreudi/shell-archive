@@ -13,31 +13,42 @@ PanelWindow {
     anchors.right: true
     implicitHeight: Theming.barHeight + Theming.barPadding
 
-    RowLayout {
+    Item {
         anchors.fill: parent
         anchors.leftMargin: Theming.barPadding
         anchors.rightMargin: Theming.barPadding
         anchors.topMargin: Theming.barPadding
         anchors.bottomMargin: Theming.barPadding
-        spacing: Theming.spacing
 
-        Workspaces {
+        RowLayout {
+            id: leftSection
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Theming.spacing
+
+            Workspaces {
+            }
         }
 
-        Item {
-            Layout.fillWidth: true
+        RowLayout {
+            id: middleSection
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Theming.spacing
+
+            Clock {
+            }
         }
 
-        Clock {
-        }
+        RowLayout {
+            id: rightSection
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Theming.spacing
 
-        Item {
-            Layout.fillWidth: true
+            Systemvitals {
+            }
         }
-
-        Systemvitals {
-        }
-
     }
 
 }
