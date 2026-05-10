@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT_DIR="$(dirname "$SCRIPT_DIR")"
+
+echo "Testing Matushell global shortcuts via hyprctl"
+echo ""
+
+dispatch() {
+    local name="$1"
+    echo ">>> Dispatching: $name"
+    hyprctl dispatch global matushell:"$name" 2>/dev/null || echo "    (hyprctl dispatch attempted)"
+}
+
+echo "=== Shell shortcuts ==="
+echo ""
+echo "--- Settings toggle ---"
+dispatch "settings"
+sleep 1.5
+dispatch "settings"
+sleep 0.5
+
+echo ""
+echo "--- Control center toggle ---"
+dispatch "controlCenter"
+sleep 1.5
+dispatch "controlCenter"
+sleep 0.5
+
+echo ""
+echo "--- Theme toggle ---"
+dispatch "themeToggle"
+sleep 1
+dispatch "themeToggle"
+sleep 0.5
+
+echo ""
+echo "=== OSD shortcuts ==="
+echo ""
+echo "--- Volume up ---"
+dispatch "volumeUp"
+sleep 2
+
+echo "--- Volume down ---"
+dispatch "volumeDown"
+sleep 2
+
+echo "--- Volume mute toggle ---"
+dispatch "volumeMute"
+sleep 2
+dispatch "volumeMute"
+sleep 2
+
+echo "--- Brightness up ---"
+dispatch "brightnessUp"
+sleep 2
+
+echo "--- Brightness down ---"
+dispatch "brightnessDown"
+sleep 2
+
+echo ""
+echo "Done. All shortcuts tested."

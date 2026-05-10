@@ -29,7 +29,11 @@ Matushell/
 ├── Modules/
 │   ├── Bar/         # Status bar panel
 │   │   └── Widgets/ # Bar-specific widgets (Clock, Date, Systemvitals, etc.)
-│   └── ControlCenter/  # Control center panel
+│   ├── ControlCenter/  # Control center panel
+│   ├── Osd/         # On-screen display (volume, brightness)
+│   └── Settings/    # Settings panel
+├── dots/            # Hyprland config snippets (keybinds for Matushell)
+├── scripts/         # Build/check/test scripts
 └── shell.qml        # Entry point
 ```
 
@@ -49,3 +53,10 @@ Matushell/
 - Two-stage pipeline: `qmlformat` (formatting) + `qml-lint-conventions.py` (Qt coding conventions).
 - Convention rules: file structure, import ordering, section ordering, section separators, blank lines around braces.
 - Import group order: QtQuick > Qt* > Quickshell > qs.* > relative imports.
+
+### Testing shortcuts and OSD
+- Global shortcuts are triggered via Hyprland: `hyprctl dispatch global matushell:<name>`
+- Test script: `./scripts/test-shortcuts.sh` — tests all registered GlobalShortcuts (shell toggles + OSD)
+- Keybinds are defined in `dots/hypr/conf/binds-matus.conf` using `bind`/`bindel`
+- When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in `binds-matus.conf`, and add a test case in `test-shortcuts.sh`
+- OSD is triggered only by GlobalShortcut keybinds, not by service poll changes
