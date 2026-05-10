@@ -9,9 +9,11 @@ Rectangle {
     property string iconName: ""
     property int value: 0
     property bool sliderEnabled: true
+    property bool active: true
     property string unit: ""
 
     signal sliderValueChanged(int newValue)
+    signal iconClicked()
 
     function updateValue(mouseX) {
         const ratio = Math.max(0, Math.min(1, (mouseX - handle.width / 2) / (track.width - handle.width)));
@@ -42,14 +44,23 @@ Rectangle {
             width: 32
             height: 32
             radius: 16
-            color: Theming.surfaceContainerHighest
+            color: root.active ? Theming.primaryContainer : Theming.surfaceContainerHighest
 
             Text {
                 anchors.centerIn: parent
                 text: root.iconName
-                color: Theming.surfaceVariantOn
+                color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
                 font.pixelSize: 16
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    MatusLogger.log("Sld", root.title + " icon clicked");
+                    root.iconClicked();
+                }
             }
 
         }
