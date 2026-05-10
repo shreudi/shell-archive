@@ -5,7 +5,8 @@ Rectangle {
     id: root
 
     property string label: ""
-    signal clicked
+
+    signal clicked()
 
     width: 70
     height: 28
@@ -29,4 +30,5 @@ Rectangle {
         anchors.fill: parent
         onClicked: root.clicked()
     }
+
 }

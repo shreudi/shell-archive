@@ -6,7 +6,8 @@ Rectangle {
     id: root
 
     property bool active: false
-    signal clicked
+
+    signal clicked()
 
     width: 32
     height: 32
@@ -29,4 +30,5 @@ Rectangle {
         hoverEnabled: true
         onClicked: root.clicked()
     }
+
 }

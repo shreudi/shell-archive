@@ -1,268 +1,240 @@
+import "../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Wayland
 import qs.Core
-import "../../Services" as MatusServices
 
-PopupWindow {
+Item {
     id: root
 
-    property int popupWidth: 360
-    property int popupPadding: 12
-    property int popupMaxMargin: 100
-    property bool showDebugControls: true
-    property real targetPopupHeight: 360
+    property var barWindow: null
+    property bool isOpen: false
+    readonly property int popupWidth: 340
+    readonly property int popupPadding: 14
+    readonly property int popupMaxMargin: 80
+    property real computedHeight: 400
 
-    function maxPopupHeight() {
-        if (root.anchor && root.anchor.window && root.anchor.window.screen)
-            return Math.max(240, root.anchor.window.screen.height - popupMaxMargin)
-        return 520
+    function open() {
+        if (!barWindow)
+            return ;
+
+        const screen = barWindow.screen;
+        if (!screen)
+            return ;
+
+        contentWindow.screen = screen;
+        bgWindow.screen = screen;
+        bgWindow.visible = true;
+        contentWindow.visible = true;
+        isOpen = true;
+        Qt.callLater(function() {
+            recalcSize();
+        });
     }
 
-    function contentTargetHeight() {
-        const headerHeight = headerColumn ? headerColumn.implicitHeight : 0
-        const bodyHeight = bodyColumn ? bodyColumn.implicitHeight : 0
-        return headerHeight + Theming.spacingMd + bodyHeight + popupPadding * 2
+    function recalcSize() {
+        if (!barWindow || !barWindow.screen)
+            return ;
+
+        const screen = barWindow.screen;
+        const barH = barWindow.implicitHeight + Theming.barPadding;
+        const maxH = Math.max(300, screen.height - popupMaxMargin);
+        const contentH = contentLoader.item ? contentLoader.item.implicitHeight + popupPadding * 2 : 400;
+        const pH = Math.min(maxH, contentH);
+        const pX = screen.width - popupWidth - Theming.barPadding;
+        const pY = barH + Theming.barPadding;
+        contentWindow.WlrLayershell.margins.left = pX;
+        contentWindow.WlrLayershell.margins.top = pY;
+        contentWindow.implicitWidth = popupWidth;
+        contentWindow.implicitHeight = pH;
+        computedHeight = pH;
     }
 
-    function updateTargetPopupHeight() {
-        const target = Math.min(maxPopupHeight(), contentTargetHeight())
-        if (Math.abs(targetPopupHeight - target) < 0.5)
-            return
-        targetPopupHeight = target
+    function close() {
+        contentWindow.visible = false;
+        bgWindow.visible = false;
+        isOpen = false;
     }
 
-    implicitWidth: popupWidth
-    implicitHeight: targetPopupHeight
-    height: targetPopupHeight
-    visible: false
-    grabFocus: true
-
-    onVisibleChanged: {
-        if (visible)
-            updateTargetPopupHeight()
+    function toggle() {
+        isOpen ? close() : open();
     }
 
-    Rectangle {
-        anchors.fill: parent
-        radius: Theming.radius
-        color: Theming.surfaceContainer
-        border.color: Theming.outlineVariant
-        border.width: 1
-    }
+    PanelWindow {
+        id: bgWindow
 
-    Item {
-        id: contentRoot
+        visible: false
+        color: "transparent"
+        WlrLayershell.namespace: "matushell:cc:bg"
+        WlrLayershell.layer: WlrLayershell.Top
+        WlrLayershell.exclusiveZone: -1
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-        anchors.fill: parent
-        anchors.margins: popupPadding
-
-        Column {
-            id: headerColumn
-
-            width: parent.width
-            spacing: Theming.spacingSm
-
-            Text {
-                text: "Control Center"
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeLg
-                font.bold: true
-            }
-
-            Rectangle {
-                width: parent.width
-                height: 1
-                color: Theming.outlineVariant
-            }
+        anchors {
+            top: true
+            left: true
+            right: true
+            bottom: true
         }
 
-        Flickable {
-            id: bodyFlickable
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.close()
+        }
 
-            anchors.top: headerColumn.bottom
-            anchors.topMargin: Theming.spacingMd
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            clip: true
-            contentWidth: width
-            contentHeight: bodyColumn.implicitHeight
-            interactive: contentHeight > height
+    }
 
-            Column {
-                id: bodyColumn
+    PanelWindow {
+        id: contentWindow
 
-                width: bodyFlickable.width
-                spacing: Theming.spacingSm
+        visible: false
+        color: "transparent"
+        WlrLayershell.namespace: "matushell:cc"
+        WlrLayershell.layer: WlrLayershell.Overlay
+        WlrLayershell.exclusiveZone: -1
+        WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-                MatusControlRow {
-                    width: parent.width
-                    title: "Network"
-                    subtitle: MatusServices.MatusNetworkService.connected === true ? (MatusServices.MatusNetworkService.ssid || "Connected") : "Disconnected"
-                    iconName: MatusServices.MatusNetworkService.connected === true ? "network_wifi" : "signal_wifi_off"
-                    active: MatusServices.MatusNetworkService.wifiEnabled === true
-                    onToggleClicked: MatusServices.MatusNetworkService.toggleWifi()
-                    onMainClicked: MatusServices.MatusNetworkService.refresh()
-                }
+        anchors {
+            left: true
+            top: true
+        }
 
-                MatusControlRow {
-                    width: parent.width
-                    title: "Sound"
-                    subtitle: MatusServices.MatusAudioService.outputMuted === true ? "Muted" : ((MatusServices.MatusAudioService.outputVolume || 0) + "%")
-                    iconName: MatusServices.MatusAudioService.outputMuted === true ? "volume_off" : "volume_up"
-                    active: MatusServices.MatusAudioService.hasOutput === true && MatusServices.MatusAudioService.outputMuted !== true
-                    onToggleClicked: MatusServices.MatusAudioService.toggleOutputMute()
-                }
+        Loader {
+            id: contentLoader
 
-                MatusSliderRow {
-                    width: parent.width
-                    title: "Sound"
-                    iconName: MatusServices.MatusAudioService.outputMuted === true ? "volume_off" : "volume_up"
-                    value: MatusServices.MatusAudioService.outputVolume || 0
-                    sliderEnabled: MatusServices.MatusAudioService.hasOutput === true
-                    unit: "%"
-                    onSliderValueChanged: MatusServices.MatusAudioService.setOutputVolume(value)
-                }
+            active: true
 
-                MatusControlRow {
-                    width: parent.width
-                    title: "Bluetooth"
-                    subtitle: MatusServices.MatusBluetoothService.connected === true ? "Connected" : (MatusServices.MatusBluetoothService.enabled === true ? "On" : "Off")
-                    iconName: "bluetooth"
-                    active: MatusServices.MatusBluetoothService.enabled === true
-                    onToggleClicked: MatusServices.MatusBluetoothService.toggle()
-                    onMainClicked: MatusServices.MatusBluetoothService.toggleDiscovery()
-                }
+            sourceComponent: Rectangle {
+                id: contentRect
 
-                MatusControlRow {
-                    width: parent.width
-                    title: "Microphone"
-                    subtitle: MatusServices.MatusAudioService.inputMuted === true ? "Muted" : ((MatusServices.MatusAudioService.inputVolume || 0) + "%")
-                    iconName: MatusServices.MatusAudioService.inputMuted === true ? "mic_off" : "mic"
-                    active: MatusServices.MatusAudioService.hasInput === true && MatusServices.MatusAudioService.inputMuted !== true
-                    onToggleClicked: MatusServices.MatusAudioService.toggleInputMute()
-                }
-
-                MatusSliderRow {
-                    width: parent.width
-                    title: "Microphone"
-                    iconName: MatusServices.MatusAudioService.inputMuted === true ? "mic_off" : "mic"
-                    value: MatusServices.MatusAudioService.inputVolume || 0
-                    sliderEnabled: MatusServices.MatusAudioService.hasInput === true
-                    unit: "%"
-                    onSliderValueChanged: MatusServices.MatusAudioService.setInputVolume(value)
-                }
-
-                MatusSliderRow {
-                    width: parent.width
-                    title: "Brightness"
-                    iconName: "brightness_6"
-                    value: MatusServices.MatusDisplayService.brightness || 0
-                    sliderEnabled: MatusServices.MatusDisplayService.available === true
-                    unit: "%"
-                    onSliderValueChanged: MatusServices.MatusDisplayService.setBrightness(value)
+                implicitHeight: contentInner.implicitHeight + root.popupPadding * 2
+                implicitWidth: root.popupWidth
+                radius: Theming.radiusLg
+                color: Theming.surfaceContainer
+                border.color: Theming.outlineVariant
+                border.width: 1
+                Keys.onPressed: function(event) {
+                    if (event.key === Qt.Key_Escape) {
+                        root.close();
+                        event.accepted = true;
+                    }
                 }
 
                 Column {
-                    width: parent.width
-                    spacing: Theming.spacingSm
-                    visible: root.showDebugControls
+                    id: contentInner
 
-                    Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: root.popupPadding
+                    spacing: Theming.spacingMd
+
+                    Column {
                         width: parent.width
-                        height: 1
-                        color: Theming.outlineVariant
-                    }
-
-                    Text {
-                        text: "Debug Actions"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                        font.bold: true
-                    }
-
-                    Row {
                         spacing: Theming.spacingSm
 
-                        MatusTestButton {
-                            label: "Refresh"
-                            onClicked: {
-                                MatusServices.MatusNetworkService.refresh();
-                                MatusServices.MatusDisplayService.refresh();
+                        Text {
+                            text: "Control Center"
+                            color: Theming.surfaceOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeLg
+                            font.bold: true
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theming.outlineVariant
+                        }
+
+                    }
+
+                    Column {
+                        width: parent.width
+                        spacing: Theming.spacingSm
+
+                        MatusControlRow {
+                            width: parent.width
+                            title: "Network"
+                            subtitle: MatusServices.MatusNetworkService.connected === true ? (MatusServices.MatusNetworkService.ssid || "Connected") : "Disconnected"
+                            iconName: MatusServices.MatusNetworkService.connected === true ? "network_wifi" : "signal_wifi_off"
+                            active: MatusServices.MatusNetworkService.wifiEnabled === true
+                            onToggleClicked: MatusServices.MatusNetworkService.toggleWifi()
+                            onMainClicked: MatusServices.MatusNetworkService.refresh()
+                        }
+
+                        MatusControlRow {
+                            width: parent.width
+                            title: "Bluetooth"
+                            subtitle: MatusServices.MatusBluetoothService.connected === true ? "Connected" : (MatusServices.MatusBluetoothService.enabled === true ? "On" : "Off")
+                            iconName: "bluetooth"
+                            active: MatusServices.MatusBluetoothService.enabled === true
+                            onToggleClicked: MatusServices.MatusBluetoothService.toggle()
+                            onMainClicked: MatusServices.MatusBluetoothService.toggleDiscovery()
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theming.outlineVariant
+                        }
+
+                        MatusSliderRow {
+                            width: parent.width
+                            title: "Volume"
+                            iconName: MatusServices.MatusAudioService.outputMuted === true ? "volume_off" : "volume_up"
+                            value: MatusServices.MatusAudioService.outputVolume || 0
+                            sliderEnabled: MatusServices.MatusAudioService.hasOutput === true
+                            unit: "%"
+                            onSliderValueChanged: function(v) {
+                                MatusServices.MatusAudioService.setOutputVolume(v);
                             }
                         }
 
-                        MatusTestButton {
-                            label: "Wifi"
-                            onClicked: MatusServices.MatusNetworkService.toggleWifi()
+                        MatusSliderRow {
+                            width: parent.width
+                            title: "Microphone"
+                            iconName: MatusServices.MatusAudioService.inputMuted === true ? "mic_off" : "mic"
+                            value: MatusServices.MatusAudioService.inputVolume || 0
+                            sliderEnabled: MatusServices.MatusAudioService.hasInput === true
+                            unit: "%"
+                            onSliderValueChanged: function(v) {
+                                MatusServices.MatusAudioService.setInputVolume(v);
+                            }
                         }
 
-                        MatusTestButton {
-                            label: "BT"
-                            onClicked: MatusServices.MatusBluetoothService.toggle()
+                        MatusSliderRow {
+                            width: parent.width
+                            title: "Brightness"
+                            iconName: "brightness_6"
+                            value: MatusServices.MatusDisplayService.brightness || 0
+                            sliderEnabled: MatusServices.MatusDisplayService.available === true
+                            unit: "%"
+                            onSliderValueChanged: function(v) {
+                                MatusServices.MatusDisplayService.setBrightness(v);
+                            }
                         }
 
-                        MatusTestButton {
-                            label: "Mute"
-                            onClicked: MatusServices.MatusAudioService.toggleOutputMute()
-                        }
-
-                        MatusTestButton {
-                            label: "Mic"
-                            onClicked: MatusServices.MatusAudioService.toggleInputMute()
-                        }
                     }
 
-                    Text {
-                        text: "Net: " + (MatusServices.MatusNetworkService.ssid || "-") + " / " + (MatusServices.MatusNetworkService.signal || 0) + "%"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                    }
-
-                    Text {
-                        text: "Vol: " + (MatusServices.MatusAudioService.outputVolume || 0) + "%  Mic: " + (MatusServices.MatusAudioService.inputVolume || 0) + "%"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                    }
-
-                    Text {
-                        text: "Bright: " + (MatusServices.MatusDisplayService.brightness || 0) + "%"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                    }
                 }
+
             }
-        }
-    }
 
-    Connections {
-        target: bodyColumn
-        function onImplicitHeightChanged() {
-            root.updateTargetPopupHeight()
         }
-    }
 
-    Connections {
-        target: headerColumn
-        function onImplicitHeightChanged() {
-            root.updateTargetPopupHeight()
-        }
-    }
+        Connections {
+            function onImplicitHeightChanged() {
+                if (root.isOpen)
+                    root.recalcSize();
 
-    Connections {
-        target: root.anchor && root.anchor.window ? root.anchor.window : null
-        function onWidthChanged() {
-            root.updateTargetPopupHeight()
+            }
+
+            target: contentLoader.item
+            ignoreUnknownSignals: true
         }
-        function onHeightChanged() {
-            root.updateTargetPopupHeight()
-        }
+
     }
 
 }

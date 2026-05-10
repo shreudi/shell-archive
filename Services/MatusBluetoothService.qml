@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Bluetooth
 
-QtObject {
+Item {
     id: root
 
     readonly property var adapter: Bluetooth.defaultAdapter

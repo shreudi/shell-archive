@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
 
-QtObject {
+Item {
     id: root
 
     property int brightness: 0
@@ -13,7 +13,8 @@ QtObject {
 
     Process {
         id: brightnessReadProc
-        command: ["sh", "-c", "brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d '%'" ]
+
+        command: ["sh", "-c", "brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d '%'"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const out = this.text.trim();
@@ -30,6 +31,7 @@ QtObject {
 
     Process {
         id: brightnessSetProc
+
         stdout: StdioCollector {
             onStreamFinished: root.refresh()
         }

@@ -7,6 +7,8 @@ import qs.Core
 Text {
     id: clock
 
+    property string timeString: "--:--"
+
     Layout.alignment: Qt.AlignVCenter
     text: timeString
     color: Theming.primary
@@ -14,16 +16,16 @@ Text {
     font.pixelSize: Theming.fontSize
     font.bold: true
 
-    property string timeString: "--:--"
-
     Process {
         id: timeProc
+
         command: ["date", "+%H:%M"]
         running: true
 
         stdout: StdioCollector {
             onStreamFinished: clock.timeString = this.text.trim()
         }
+
     }
 
     Timer {

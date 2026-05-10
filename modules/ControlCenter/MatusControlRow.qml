@@ -10,17 +10,10 @@ Rectangle {
     property string iconName: ""
     property bool active: false
 
-    signal toggleClicked
-    signal mainClicked
+    signal toggleClicked()
+    signal mainClicked()
 
-    function isOverToggle(mouse) {
-        if (!togglePill)
-            return false
-        const local = mapToItem(togglePill, mouse.x, mouse.y)
-        return local.x >= 0 && local.y >= 0 && local.x <= togglePill.width && local.y <= togglePill.height
-    }
-
-    height: 44
+    height: 48
     implicitHeight: height
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
@@ -29,11 +22,12 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.margins: Theming.spacingMd
+        anchors.leftMargin: Theming.spacingMd
+        anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingMd
-        z: 1
 
         Rectangle {
+            Layout.alignment: Qt.AlignVCenter
             width: 32
             height: 32
             radius: 16
@@ -44,13 +38,15 @@ Rectangle {
                 text: root.iconName
                 color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: Theming.fontSizeSm
+                font.pixelSize: 16
             }
+
         }
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            Layout.alignment: Qt.AlignVCenter
+            spacing: 1
 
             Text {
                 text: root.title
@@ -58,6 +54,8 @@ Rectangle {
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSize
                 font.bold: true
+                Layout.fillWidth: true
+                elide: Text.ElideRight
             }
 
             Text {
@@ -65,47 +63,51 @@ Rectangle {
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSm
+                Layout.fillWidth: true
                 elide: Text.ElideRight
             }
+
         }
 
-            Rectangle {
-                id: togglePill
-                width: 48
-                height: 26
-                radius: 13
-                color: root.active ? Theming.primary : Theming.outlineVariant
+        Rectangle {
+            id: togglePill
+
+            Layout.alignment: Qt.AlignVCenter
+            width: 44
+            height: 24
+            radius: 12
+            color: root.active ? Theming.primary : Theming.outlineVariant
 
             Rectangle {
-                width: 20
-                height: 20
-                radius: 10
+                width: 18
+                height: 18
+                radius: 9
                 anchors.verticalCenter: parent.verticalCenter
                 x: root.active ? (parent.width - width - 3) : 3
                 color: root.active ? Theming.primaryOn : Theming.surfaceOn
-                Behavior on x { NumberAnimation { duration: 120 } }
+
+                Behavior on x {
+                    NumberAnimation {
+                        duration: 120
+                    }
+
+                }
+
             }
 
             MouseArea {
                 anchors.fill: parent
-                propagateComposedEvents: true
                 onClicked: root.toggleClicked()
             }
+
         }
+
     }
 
     MouseArea {
         anchors.fill: parent
-        acceptedButtons: Qt.LeftButton
-        propagateComposedEvents: true
-        onPressed: {
-            if (root.isOverToggle(mouse))
-                mouse.accepted = false
-        }
-        onClicked: {
-            if (root.isOverToggle(mouse))
-                return
-            root.mainClicked()
-        }
+        z: -1
+        onClicked: root.mainClicked()
     }
+
 }

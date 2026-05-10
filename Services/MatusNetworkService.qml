@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
 
-QtObject {
+Item {
     id: root
 
     property bool wifiEnabled: false
@@ -19,6 +19,7 @@ QtObject {
 
     Process {
         id: wifiStateProc
+
         command: ["sh", "-c", "nmcli -t -f WIFI g 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -31,6 +32,7 @@ QtObject {
 
     Process {
         id: wifiInfoProc
+
         command: ["sh", "-c", "nmcli -t -f ACTIVE,SSID,SIGNAL dev wifi 2>/dev/null | head -n 1"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -72,6 +74,15 @@ QtObject {
         onTriggered: root.refresh()
     }
 
+    Process {
+        id: toggleProc
+
+        stdout: StdioCollector {
+            onStreamFinished: root.refresh()
+        }
+        onExited: root.refresh()
+    }
+
     function refresh() {
         if (updating)
             return;
@@ -95,14 +106,6 @@ QtObject {
         const value = enabled ? "on" : "off";
         toggleProc.command = ["sh", "-c", "nmcli radio wifi " + value + " 2>/dev/null"];
         toggleProc.running = true;
-    }
-
-    Process {
-        id: toggleProc
-        stdout: StdioCollector {
-            onStreamFinished: root.refresh()
-        }
-        onExited: root.refresh()
     }
 
     Component.onCompleted: refresh()
