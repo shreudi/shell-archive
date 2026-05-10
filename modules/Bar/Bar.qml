@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import "Widgets"
+import "../ControlCenter"
 import qs.Core
 
 PanelWindow {
@@ -12,6 +13,16 @@ PanelWindow {
     anchors.left: true
     anchors.right: true
     implicitHeight: Theming.barHeight + Theming.barPadding
+
+    property bool controlCenterOpen: false
+
+    ControlCenter {
+        id: controlCenter
+        anchor.window: root
+        anchor.rect.x: root.width - width - Theming.barPadding
+        anchor.rect.y: root.height + Theming.barPadding
+        visible: root.controlCenterOpen
+    }
 
     Item {
         anchors.fill: parent
@@ -55,6 +66,11 @@ PanelWindow {
             spacing: Theming.spacing
 
             Systemvitals {
+            }
+
+            ControlCenterButton {
+                active: root.controlCenterOpen
+                onClicked: root.controlCenterOpen = !root.controlCenterOpen
             }
 
         }

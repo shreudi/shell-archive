@@ -20,5 +20,6 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The structure
 - Prefer explicit imports over implicit globals.
 
 ### Linting and formatting
-- Run `./scripts/qmllint.sh` after meaningful QML changes and address warnings.
+- Run `./scripts/check.sh` after meaningful QML changes and address warnings.
+- Format with `./scripts/format.sh`.
 - Avoid auto-formatting unless the project already uses a formatter; keep diffs minimal and consistent.

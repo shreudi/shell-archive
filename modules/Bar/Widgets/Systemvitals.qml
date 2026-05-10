@@ -1,4 +1,4 @@
-import "../../../Services"
+import "../../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
@@ -7,11 +7,11 @@ RowLayout {
     spacing: Theming.spacingMd
     Layout.alignment: Qt.AlignVCenter
 
-    CpuProcess {
+    MatusServices.CpuProcess {
         id: cpu
     }
 
-    MemProcess {
+    MatusServices.MemProcess {
         id: mem
     }
 
