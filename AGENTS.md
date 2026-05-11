@@ -18,6 +18,7 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The structure
 - Name custom types with a `Matus` prefix (components, widgets, services).
 - Keep modules scoped to a single feature; compose them at higher levels.
 - Prefer explicit imports over implicit globals.
+- All `PanelWindow` instances must set `WlrLayershell.namespace: "matushell:<component>"` via `Quickshell.Wayland`. This ensures Hyprland layer rules in `dots/hypr/conf/rules-matus.conf` apply consistently (no_anim, blur, ignore_alpha).
 
 ### Project structure
 ```
@@ -60,3 +61,20 @@ Matushell/
 - Keybinds are defined in `dots/hypr/conf/binds-matus.conf` using `bind`/`bindel`
 - When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in `binds-matus.conf`, and add a test case in `test-shortcuts.sh`
 - OSD is triggered only by GlobalShortcut keybinds, not by service poll changes
+
+### Wayland namespaces
+All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLayershell.namespace`. This is required for consistent Hyprland layer rules.
+
+| Panel | Namespace |
+|-------|-----------|
+| Bar | `matushell:bar` |
+| Control Center (background) | `matushell:cc:bg` |
+| Control Center (content) | `matushell:cc` |
+| OSD | `matushell:osd` |
+| Settings | `matushell:settings` |
+| Tooltip | `matushell:tooltip` |
+
+Layer rules are defined in `dots/hypr/conf/rules-matus.conf` and target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
+1. Import `Quickshell.Wayland`
+2. Set `WlrLayershell.namespace: "matushell:<name>"`
+3. The layer rules will apply automatically via the regex match

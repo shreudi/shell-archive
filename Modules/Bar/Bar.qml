@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import qs.Components
 import qs.Core
 
@@ -13,6 +14,7 @@ PanelWindow {
 
     property bool debugEnabled: true
 
+    WlrLayershell.namespace: "matushell:bar"
     color: Theming.surface
     anchors.top: true
     anchors.left: true

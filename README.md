@@ -90,6 +90,7 @@ Design principles:
 - **`Matus` prefix** — all custom types are namespaced
 - **Explicit data flow** — service singletons, no implicit globals
 - **Shared `Components/`** — reusable across modules; module-specific widgets stay in `modules/*/Widgets/`
+- **Wayland namespaces** — all panels use `matushell:<component>` via `WlrLayershell.namespace`, with Hyprland layer rules (blur, no_anim, ignore_alpha) applied via `dots/hypr/conf/rules-matus.conf`
 
 ## Setup
 
@@ -112,10 +113,11 @@ quickshell -p ~/.config/quickshell/Matushell
 ```
 
 ### Hyprland Integration
-Add the Matushell keybinds to your Hyprland config:
+Add the Matushell keybinds and layer rules to your Hyprland config:
 ```bash
-# Include Matushell keybinds
+# Include Matushell keybinds and layer rules
 source = ~/.config/quickshell/Matushell/dots/hypr/conf/binds-matus.conf
+source = ~/.config/quickshell/Matushell/dots/hypr/conf/rules-matus.conf
 ```
 
 ### Theme Generation
@@ -129,6 +131,7 @@ Set up Matugen to generate colors for Matushell. See `dots/matugen/config.toml` 
 | `scripts/check.sh` | Check formatting and conventions without fixing |
 | `scripts/compile-shaders.sh` | Compile GLSL `.frag` shaders to `.qsb` |
 | `scripts/test-shortcuts.sh` | Test all registered global shortcuts |
+| `scripts/install-deps.sh` | Install all Arch Linux dependencies (pacman + AUR) |
 
 ## License
 

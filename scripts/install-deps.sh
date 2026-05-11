@@ -1,0 +1,141 @@
+#!/bin/bash
+
+set -euo pipefail
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+BOLD='\033[1m'
+NC='\033[0m'
+
+info()  { echo -e "${CYAN}[INFO]${NC} $*"; }
+ok()    { echo -e "${GREEN}[ OK ]${NC} $*"; }
+warn()  { echo -e "${YELLOW}[WARN]${NC} $*"; }
+err()   { echo -e "${RED}[ERR]${NC} $*"; }
+
+detect_aur_helper() {
+    if command -v paru &>/dev/null; then
+        echo "paru"
+    elif command -v yay &>/dev/null; then
+        echo "yay"
+    else
+        echo ""
+    fi
+}
+
+is_installed() {
+    pacman -Q "$1" &>/dev/null 2>&1
+}
+
+install_pacman() {
+    local to_install=()
+    for pkg in "$@"; do
+        if is_installed "$pkg"; then
+            ok "$pkg already installed"
+        else
+            to_install+=("$pkg")
+        fi
+    done
+
+    if [ ${#to_install[@]} -gt 0 ]; then
+        info "Installing via pacman: ${to_install[*]}"
+        sudo pacman -S --needed --noconfirm "${to_install[@]}"
+        for pkg in "${to_install[@]}"; do
+            ok "$pkg installed"
+        done
+    fi
+}
+
+install_aur() {
+    local helper="$1"
+    shift
+    local to_install=()
+    for pkg in "$@"; do
+        if is_installed "$pkg"; then
+            ok "$pkg (AUR) already installed"
+        else
+            to_install+=("$pkg")
+        fi
+    done
+
+    if [ ${#to_install[@]} -gt 0 ]; then
+        info "Installing via $helper: ${to_install[*]}"
+        "$helper" -S --needed --noconfirm "${to_install[@]}"
+        for pkg in "${to_install[@]}"; then
+            ok "$pkg (AUR) installed"
+        done
+    fi
+}
+
+echo ""
+echo -e "${BOLD}Matushell Dependency Installer (Arch Linux)${NC}"
+echo -e "${BOLD}============================================${NC}"
+echo ""
+
+AUR_HELPER=$(detect_aur_helper)
+
+if [ -z "$AUR_HELPER" ]; then
+    err "No AUR helper found. Install paru or yay first."
+    echo ""
+    echo "  paru:  https://github.com/Morganamilo/paru"
+    echo "  yay:   https://github.com/Jguer/yay"
+    exit 1
+fi
+
+info "Using AUR helper: $AUR_HELPER"
+echo ""
+
+PACMAN_PACKAGES=(
+    hyprland
+    pipewire
+    wireplumber
+    networkmanager
+    brightnessctl
+    bluez
+    bluez-utils
+    curl
+    python
+    qt6-shadertools
+    qt6-declarative
+    qt6-tools
+    papirus-icon-theme
+    ttf-jetbrains-mono-nerd
+)
+
+AUR_PACKAGES=(
+    quickshell
+    matugen
+    ttf-google-sans
+    ttf-material-symbols
+)
+
+echo -e "${BOLD}--- pacman packages ---${NC}"
+install_pacman "${PACMAN_PACKAGES[@]}"
+echo ""
+
+echo -e "${BOLD}--- AUR packages ---${NC}"
+install_aur "$AUR_HELPER" "${AUR_PACKAGES[@]}"
+echo ""
+
+echo -e "${BOLD}--- Summary ---${NC}"
+echo ""
+ALL_PACKAGES=("${PACMAN_PACKAGES[@]}" "${AUR_PACKAGES[@]}")
+
+missing=0
+for pkg in "${ALL_PACKAGES[@]}"; do
+    if is_installed "$pkg"; then
+        ok "  $pkg"
+    else
+        err "  $pkg - MISSING"
+        missing=$((missing + 1))
+    fi
+done
+
+echo ""
+if [ "$missing" -eq 0 ]; then
+    ok "All dependencies satisfied!"
+else
+    err "$missing package(s) still missing."
+    exit 1
+fi

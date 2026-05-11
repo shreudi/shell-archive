@@ -28,7 +28,7 @@ Item {
         JsonAdapter {
             id: adapter
 
-            property bool tooltipClickToShow: true
+            property bool tooltipClickToShow: false
             property bool ccSimultaneousExpand: true
             property string weatherLocation: ""
         }
