@@ -66,6 +66,7 @@ Item {
     property string connectingDevice: ""
     property string connectingDeviceAddress: ""
     property bool isPairing: false
+    property string connectionStatus: ""
 
     signal stateRefreshed()
 
@@ -237,6 +238,7 @@ Item {
         connectingDevice = getDeviceDisplayName(device);
         connectingDeviceAddress = addr;
         isPairing = false;
+        connectionStatus = "connecting";
         MatusLogger.log("BT", "Connecting to " + connectingDevice);
 
         btConnect.command = ["bluetoothctl", "connect", addr];
@@ -254,6 +256,7 @@ Item {
             return;
 
         MatusLogger.log("BT", "Disconnecting from " + getDeviceDisplayName(device));
+        connectionStatus = "disconnecting";
 
         btDisconnect.command = ["bluetoothctl", "disconnect", addr];
         btDisconnect.running = true;
@@ -283,6 +286,7 @@ Item {
         connectingDevice = getDeviceDisplayName(device);
         connectingDeviceAddress = addr;
         isPairing = true;
+        connectionStatus = "pairing";
         MatusLogger.log("BT", "Pairing with " + connectingDevice);
 
         btPair.command = ["bluetoothctl", "pair", addr];
@@ -337,8 +341,10 @@ Item {
         onExited: function (exitCode) {
             if (exitCode === 0) {
                 MatusLogger.log("BT", "Connected " + root.connectingDevice);
+                root.connectionStatus = "connected";
             } else {
                 MatusLogger.warn("BT", "Connect failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
+                root.connectionStatus = "failed";
             }
             const addr = root.connectingDeviceAddress;
             root.connectingDevice = "";
@@ -358,9 +364,13 @@ Item {
         onExited: function (exitCode) {
             if (exitCode === 0) {
                 MatusLogger.log("BT", "Disconnected successfully");
+                root.connectionStatus = "disconnected";
             } else {
                 MatusLogger.warn("BT", "Disconnect failed (exit=" + exitCode + ")");
+                root.connectionStatus = "failed";
             }
+            root.connectingDevice = "";
+            root.connectingDeviceAddress = "";
             refreshDeviceState();
         }
     }
@@ -373,10 +383,12 @@ Item {
         onExited: function (exitCode) {
             if (exitCode === 0) {
                 MatusLogger.log("BT", "Pairing succeeded, trusting " + root.connectingDevice);
+                root.connectionStatus = "trusting";
                 btTrust.command = ["bluetoothctl", "trust", root.connectingDeviceAddress];
                 btTrust.running = true;
             } else {
                 MatusLogger.warn("BT", "Pairing failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
+                root.connectionStatus = "failed";
                 root.connectingDevice = "";
                 root.connectingDeviceAddress = "";
                 root.isPairing = false;
@@ -392,10 +404,12 @@ Item {
         onExited: function (exitCode) {
             if (exitCode === 0) {
                 MatusLogger.log("BT", "Trusted, connecting " + root.connectingDevice);
+                root.connectionStatus = "connecting";
                 btConnectAfterPair.command = ["bluetoothctl", "connect", root.connectingDeviceAddress];
                 btConnectAfterPair.running = true;
             } else {
                 MatusLogger.warn("BT", "Trust failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
+                root.connectionStatus = "failed";
                 root.connectingDevice = "";
                 root.connectingDeviceAddress = "";
                 root.isPairing = false;
@@ -411,8 +425,10 @@ Item {
         onExited: function (exitCode) {
             if (exitCode === 0) {
                 MatusLogger.log("BT", "Connected after pair: " + root.connectingDevice);
+                root.connectionStatus = "connected";
             } else {
                 MatusLogger.warn("BT", "Connect after pair failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
+                root.connectionStatus = "failed";
             }
             const addr = root.connectingDeviceAddress;
             root.connectingDevice = "";
@@ -520,6 +536,25 @@ Item {
                 root.pairedAddresses = newPaired;
                 root.stateRefreshed();
             }
+        }
+    }
+
+    onConnectionStatusChanged: {
+        if (connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed")
+            statusClearTimer.restart();
+
+    }
+
+    // Auto-clear transient status
+    Timer {
+        id: statusClearTimer
+
+        interval: 3000
+        repeat: false
+        onTriggered: {
+            if (root.connectionStatus === "connected" || root.connectionStatus === "disconnected" || root.connectionStatus === "failed")
+                root.connectionStatus = "";
+
         }
     }
 

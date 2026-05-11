@@ -185,6 +185,7 @@ Rectangle {
                 delegate: Rectangle {
                     required property var modelData
                     readonly property bool isConn: MatusServices.MatusBluetoothService.isDeviceConnected(modelData.address)
+                    readonly property bool isBusy: MatusServices.MatusBluetoothService.connectingDeviceAddress === modelData.address
 
                     width: pairedSection.width
                     height: 48
@@ -222,8 +223,22 @@ Rectangle {
                             }
 
                             Text {
-                                text: isConn ? "Connected" : "Paired"
-                                color: isConn ? Theming.primary : Theming.surfaceVariantOn
+                                text: {
+                                    if (isBusy) {
+                                        const s = MatusServices.MatusBluetoothService.connectionStatus;
+                                        if (s === "pairing")
+                                            return "Pairing...";
+
+                                        if (s === "trusting")
+                                            return "Trusting...";
+
+                                        if (s === "connecting" || s === "disconnecting")
+                                            return "Connecting...";
+
+                                    }
+                                    return isConn ? "Connected" : "Paired";
+                                }
+                                color: isBusy ? Theming.primary : (isConn ? Theming.primary : Theming.surfaceVariantOn)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSm - 2
                             }
@@ -231,7 +246,25 @@ Rectangle {
                         }
 
                         Text {
-                            visible: isConn
+                            visible: isBusy
+                            text: "sync"
+                            color: Theming.primary
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: 16
+                            Layout.alignment: Qt.AlignVCenter
+
+                            RotationAnimator on rotation {
+                                running: isBusy
+                                loops: Animation.Infinite
+                                from: 0
+                                to: 360
+                                duration: 1000
+                            }
+
+                        }
+
+                        Text {
+                            visible: isConn && !isBusy
                             text: "check_circle"
                             color: Theming.primary
                             font.family: Theming.fontFamilyIcon
@@ -272,7 +305,8 @@ Rectangle {
                         anchors.fill: parent
                         anchors.rightMargin: btOptionsButton.width + 16
                         hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
+                        cursorShape: MatusServices.MatusBluetoothService.connectingDevice !== "" ? Qt.BusyCursor : Qt.PointingHandCursor
+                        enabled: MatusServices.MatusBluetoothService.connectingDevice === ""
                         onClicked: {
                             if (isConn)
                                 MatusServices.MatusBluetoothService.disconnectDevice(modelData);
@@ -375,7 +409,8 @@ Rectangle {
 
                         anchors.fill: parent
                         hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
+                        cursorShape: MatusServices.MatusBluetoothService.connectingDevice !== "" ? Qt.BusyCursor : Qt.PointingHandCursor
+                        enabled: MatusServices.MatusBluetoothService.connectingDevice === ""
                         onClicked: MatusServices.MatusBluetoothService.pairDevice(modelData)
                     }
 
@@ -417,6 +452,96 @@ Rectangle {
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSm
                     anchors.verticalCenter: parent.verticalCenter
+                }
+
+            }
+
+        }
+
+        Rectangle {
+            id: btConnectionStateBar
+
+            readonly property bool _isError: {
+                const s = MatusServices.MatusBluetoothService.connectionStatus;
+                return s === "failed";
+            }
+
+            visible: {
+                const s = MatusServices.MatusBluetoothService.connectionStatus;
+                return s !== "" && MatusServices.MatusBluetoothService.btEnabled;
+            }
+            width: parent.width
+            height: btConnectingRow.height + Theming.spacingSm
+            radius: Theming.radius
+            color: _isError ? Qt.rgba(Theming.error.r, Theming.error.g, Theming.error.b, 0.1) : Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.1)
+            border.width: 1
+            border.color: _isError ? Theming.error : Theming.primary
+            opacity: 0
+            onVisibleChanged: {
+                opacity = visible ? 1 : 0;
+            }
+
+            Row {
+                id: btConnectingRow
+
+                anchors.centerIn: parent
+                spacing: Theming.spacingSm
+
+                Text {
+                    text: btConnectionStateBar._isError ? "error" : "sync"
+                    color: btConnectionStateBar._isError ? Theming.error : Theming.primary
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: 16
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    RotationAnimator on rotation {
+                        running: MatusServices.MatusBluetoothService.connectionStatus !== "" && !btConnectionStateBar._isError
+                        loops: Animation.Infinite
+                        from: 0
+                        to: 360
+                        duration: 1000
+                    }
+
+                }
+
+                Text {
+                    text: {
+                        const status = MatusServices.MatusBluetoothService.connectionStatus;
+                        const device = MatusServices.MatusBluetoothService.connectingDevice;
+                        if (status === "pairing")
+                            return "Pairing with " + device + "...";
+
+                        if (status === "trusting")
+                            return "Trusting " + device + "...";
+
+                        if (status === "connecting")
+                            return "Connecting to " + device + "...";
+
+                        if (status === "disconnecting")
+                            return "Disconnecting...";
+
+                        if (status === "connected")
+                            return "Connected to " + device;
+
+                        if (status === "disconnected")
+                            return "Disconnected";
+
+                        if (status === "failed")
+                            return "Connection failed";
+
+                        return "";
+                    }
+                    color: btConnectionStateBar._isError ? Theming.error : Theming.primary
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+            }
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 200
                 }
 
             }
