@@ -2,7 +2,6 @@ import "../../../Services" as MatusServices
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Quickshell.Bluetooth
 import qs.Core
 
 Rectangle {
@@ -29,12 +28,12 @@ Rectangle {
             id: btConnectDisconnectItem
 
             height: 36
-            text: btContextMenu.currentDevice && btContextMenu.currentDevice.connected ? "Disconnect" : "Connect"
+            text: btContextMenu.currentDevice && MatusServices.MatusBluetoothService.isDeviceConnected(btContextMenu.currentDevice.address) ? "Disconnect" : "Connect"
             onTriggered: {
                 if (!btContextMenu.currentDevice)
                     return ;
 
-                if (btContextMenu.currentDevice.connected)
+                if (MatusServices.MatusBluetoothService.isDeviceConnected(btContextMenu.currentDevice.address))
                     MatusServices.MatusBluetoothService.disconnectDevice(btContextMenu.currentDevice);
                 else
                     MatusServices.MatusBluetoothService.connectDevice(btContextMenu.currentDevice);
@@ -42,7 +41,7 @@ Rectangle {
 
             contentItem: Text {
                 text: btConnectDisconnectItem.text
-                color: btContextMenu.currentDevice && btContextMenu.currentDevice.connected ? Theming.error : Theming.surfaceOn
+                color: btContextMenu.currentDevice && MatusServices.MatusBluetoothService.isDeviceConnected(btContextMenu.currentDevice.address) ? Theming.error : Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSm
                 leftPadding: Theming.spacingSm
@@ -181,28 +180,18 @@ Rectangle {
             Repeater {
                 id: pairedRepeater
 
-                model: {
-                    const devs = MatusServices.MatusBluetoothService.pairedDevices;
-                    if (!devs)
-                        return [];
-
-                    return devs.slice().sort((a, b) => {
-                        if (a.connected !== b.connected)
-                            return a.connected ? -1 : 1;
-
-                        return (b.signalStrength || 0) - (a.signalStrength || 0);
-                    });
-                }
+                model: MatusServices.MatusBluetoothService.pairedDevices
 
                 delegate: Rectangle {
                     required property var modelData
+                    readonly property bool isConn: MatusServices.MatusBluetoothService.isDeviceConnected(modelData.address)
 
                     width: pairedSection.width
                     height: 48
                     radius: Theming.radius
                     color: deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
-                    border.color: modelData.connected ? Theming.primary : Theming.outlineVariant
-                    border.width: modelData.connected ? 2 : 1
+                    border.color: isConn ? Theming.primary : Theming.outlineVariant
+                    border.width: isConn ? 2 : 1
 
                     RowLayout {
                         anchors.fill: parent
@@ -212,7 +201,7 @@ Rectangle {
 
                         Text {
                             text: MatusServices.MatusBluetoothService.getDeviceIcon(modelData)
-                            color: modelData.connected ? Theming.primary : Theming.surfaceOn
+                            color: isConn ? Theming.primary : Theming.surfaceOn
                             font.family: Theming.fontFamilyIcon
                             font.pixelSize: 18
                             Layout.alignment: Qt.AlignVCenter
@@ -227,14 +216,14 @@ Rectangle {
                                 color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSm
-                                font.bold: modelData.connected
+                                font.bold: isConn
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
                             }
 
                             Text {
-                                text: modelData.connected ? "Connected" : "Paired"
-                                color: modelData.connected ? Theming.primary : Theming.surfaceVariantOn
+                                text: isConn ? "Connected" : "Paired"
+                                color: isConn ? Theming.primary : Theming.surfaceVariantOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSm - 2
                             }
@@ -242,7 +231,7 @@ Rectangle {
                         }
 
                         Text {
-                            visible: modelData.connected
+                            visible: isConn
                             text: "check_circle"
                             color: Theming.primary
                             font.family: Theming.fontFamilyIcon
@@ -285,7 +274,7 @@ Rectangle {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            if (modelData.connected)
+                            if (isConn)
                                 MatusServices.MatusBluetoothService.disconnectDevice(modelData);
                             else
                                 MatusServices.MatusBluetoothService.connectDevice(modelData);
@@ -323,15 +312,7 @@ Rectangle {
             Repeater {
                 id: availableRepeater
 
-                model: {
-                    const devs = MatusServices.MatusBluetoothService.availableDevices;
-                    if (!devs)
-                        return [];
-
-                    return devs.slice().sort((a, b) => {
-                        return (b.signalStrength || 0) - (a.signalStrength || 0);
-                    });
-                }
+                model: MatusServices.MatusBluetoothService.availableDevices
 
                 delegate: Rectangle {
                     required property var modelData

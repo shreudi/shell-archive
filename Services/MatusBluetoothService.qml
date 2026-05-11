@@ -3,51 +3,63 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Bluetooth
+import Quickshell.Io
 import qs.Core
 
 Item {
     id: root
 
-    // Adapter properties
+    // Adapter properties (Quickshell API - works fine)
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property bool available: adapter !== null
     readonly property bool btEnabled: (adapter && adapter.enabled) ?? false
     readonly property bool discovering: (adapter && adapter.discovering) ?? false
 
-    // Connection state
+    // bluetoothctl-backed state
+    property var connectedAddresses: ({})
+    property var pairedAddresses: ({})
+
+    // Derived from Quickshell API device list + bluetoothctl state
     readonly property bool connected: {
-        if (!adapter || !adapter.devices)
-            return false;
-        let isConnected = false;
-        adapter.devices.values.forEach(dev => {
-            if (dev.connected)
-                isConnected = true;
-        });
-        return isConnected;
+        return Object.keys(root.connectedAddresses).length > 0;
     }
 
-    // Devices
     readonly property var devices: adapter ? adapter.devices : null
 
-    // Filtered device lists
     readonly property var pairedDevices: {
         if (!adapter || !adapter.devices)
             return [];
-        return adapter.devices.values.filter(dev => dev && dev.paired).sort(sortDevices);
+
+        return adapter.devices.values.filter(dev => {
+            if (!dev)
+                return false;
+
+            return dev.address in root.pairedAddresses;
+        }).sort(sortDevices);
     }
 
     readonly property var availableDevices: {
         if (!adapter || !adapter.devices || !discovering)
             return [];
-        return adapter.devices.values
-            .filter(dev => dev && !dev.paired && !dev.blocked)
-            .sort(sortDevices);
+
+        return adapter.devices.values.filter(dev => {
+            if (!dev)
+                return false;
+
+            return !(dev.address in root.pairedAddresses);
+        }).sort(sortDevices);
     }
 
     readonly property var connectedDevices: {
         if (!adapter || !adapter.devices)
             return [];
-        return adapter.devices.values.filter(dev => dev && dev.connected).sort(sortDevices);
+
+        return adapter.devices.values.filter(dev => {
+            if (!dev)
+                return false;
+
+            return dev.address in root.connectedAddresses;
+        }).sort(sortDevices);
     }
 
     // Device state tracking
@@ -55,8 +67,15 @@ Item {
     property string connectingDeviceAddress: ""
     property bool isPairing: false
 
+    signal stateRefreshed()
+
     // Helper functions
     function sortDevices(a, b) {
+        const aConnected = a.address in root.connectedAddresses;
+        const bConnected = b.address in root.connectedAddresses;
+        if (aConnected !== bConnected)
+            return aConnected ? -1 : 1;
+
         const aName = a.name || a.deviceName || "";
         const bName = b.name || b.deviceName || "";
         const aAddr = a.address || "";
@@ -76,6 +95,14 @@ Item {
         return aAddr.localeCompare(bAddr);
     }
 
+    function isDeviceConnected(address) {
+        return address in root.connectedAddresses;
+    }
+
+    function isDevicePaired(address) {
+        return address in root.pairedAddresses;
+    }
+
     function getDeviceIcon(device) {
         if (!device)
             return "bluetooth";
@@ -84,119 +111,69 @@ Item {
         const icon = (device.icon || "").toLowerCase();
 
         const audioKeywords = ["headset", "audio", "headphone", "airpod", "arctis", "buds", "earbuds"];
-        if (audioKeywords.some(keyword => icon.includes(keyword) || name.includes(keyword))) {
+        if (audioKeywords.some(keyword => icon.includes(keyword) || name.includes(keyword)))
             return "headset";
-        }
 
-        if (icon.includes("mouse") || name.includes("mouse")) {
+        if (icon.includes("mouse") || name.includes("mouse"))
             return "mouse";
-        }
 
-        if (icon.includes("keyboard") || name.includes("keyboard")) {
+        if (icon.includes("keyboard") || name.includes("keyboard"))
             return "keyboard";
-        }
 
         const phoneKeywords = ["phone", "iphone", "android", "samsung", "pixel"];
-        if (phoneKeywords.some(keyword => icon.includes(keyword) || name.includes(keyword))) {
+        if (phoneKeywords.some(keyword => icon.includes(keyword) || name.includes(keyword)))
             return "smartphone";
-        }
 
-        if (icon.includes("watch") || name.includes("watch")) {
+        if (icon.includes("watch") || name.includes("watch"))
             return "watch";
-        }
 
-        if (icon.includes("speaker") || name.includes("speaker")) {
+        if (icon.includes("speaker") || name.includes("speaker"))
             return "speaker";
-        }
 
-        if (icon.includes("display") || name.includes("tv") || name.includes("monitor")) {
+        if (icon.includes("display") || name.includes("tv") || name.includes("monitor"))
             return "tv";
-        }
 
-        if (icon.includes("printer") || name.includes("printer")) {
+        if (icon.includes("printer") || name.includes("printer"))
             return "printer";
-        }
 
-        if (icon.includes("camera") || name.includes("camera")) {
+        if (icon.includes("camera") || name.includes("camera"))
             return "video_camera";
-        }
 
-        if (icon.includes("joystick") || name.includes("controller") || name.includes("gamepad")) {
+        if (icon.includes("joystick") || name.includes("controller") || name.includes("gamepad"))
             return "gamepad";
-        }
 
         return "bluetooth";
     }
 
     function getSignalStrength(device) {
-        if (!device || device.signalStrength === undefined || device.signalStrength <= 0) {
+        if (!device || device.signalStrength === undefined || device.signalStrength <= 0)
             return "Unknown";
-        }
 
         const signal = device.signalStrength;
-        if (signal >= 80) {
+        if (signal >= 80)
             return "Excellent";
-        }
-        if (signal >= 60) {
+
+        if (signal >= 60)
             return "Good";
-        }
-        if (signal >= 40) {
+
+        if (signal >= 40)
             return "Fair";
-        }
-        if (signal >= 20) {
+
+        if (signal >= 20)
             return "Poor";
-        }
 
         return "Very Poor";
     }
 
-    function getSignalIcon(device) {
-        if (!device || device.signalStrength === undefined || device.signalStrength <= 0) {
-            return "signal_cellular_null";
-        }
-
-        const signal = device.signalStrength;
-        if (signal >= 80) {
-            return "signal_cellular_4_bar";
-        }
-        if (signal >= 60) {
-            return "signal_cellular_3_bar";
-        }
-        if (signal >= 40) {
-            return "signal_cellular_2_bar";
-        }
-        if (signal >= 20) {
-            return "signal_cellular_1_bar";
-        }
-
-        return "signal_cellular_0_bar";
-    }
-
-    function isDeviceBusy(device) {
-        if (!device) {
-            return false;
-        }
-        return device.pairing || device.state === BluetoothDeviceState.Disconnecting || device.state === BluetoothDeviceState.Connecting;
-    }
-
-    function canConnect(device) {
-        if (!device) {
-            return false;
-        }
-        return !device.paired && !device.pairing && !device.blocked;
-    }
-
     function getDeviceDisplayName(device) {
-        if (!device) {
+        if (!device)
             return "Unknown Device";
-        }
 
         const name = device.name || device.deviceName || "";
         const address = device.address || "";
 
-        if (name && name !== address) {
+        if (name && name !== address)
             return name;
-        }
 
         return address || "Unknown Device";
     }
@@ -248,18 +225,22 @@ Item {
             return;
         }
 
-        if (isDeviceBusy(device)) {
-            MatusLogger.warn("BT", "Device is busy, cannot connect: " + getDeviceDisplayName(device));
+        const addr = device.address || "";
+        if (!addr)
+            return;
+
+        if (connectingDevice !== "") {
+            MatusLogger.warn("BT", "Already connecting to " + connectingDevice);
             return;
         }
 
         connectingDevice = getDeviceDisplayName(device);
-        connectingDeviceAddress = device.address || "";
+        connectingDeviceAddress = addr;
         isPairing = false;
         MatusLogger.log("BT", "Connecting to " + connectingDevice);
 
-        device.trusted = true;
-        device.connect();
+        btConnect.command = ["bluetoothctl", "connect", addr];
+        btConnect.running = true;
     }
 
     function disconnectDevice(device) {
@@ -268,8 +249,14 @@ Item {
             return;
         }
 
+        const addr = device.address || "";
+        if (!addr)
+            return;
+
         MatusLogger.log("BT", "Disconnecting from " + getDeviceDisplayName(device));
-        device.connected = false;
+
+        btDisconnect.command = ["bluetoothctl", "disconnect", addr];
+        btDisconnect.running = true;
     }
 
     function pairDevice(device) {
@@ -278,25 +265,28 @@ Item {
             return;
         }
 
-        if (device.paired) {
+        const addr = device.address || "";
+        if (!addr)
+            return;
+
+        if (addr in pairedAddresses) {
             MatusLogger.log("BT", "Device already paired: " + getDeviceDisplayName(device));
             connectDevice(device);
             return;
         }
 
-        if (isDeviceBusy(device)) {
-            MatusLogger.warn("BT", "Device is busy, cannot pair: " + getDeviceDisplayName(device));
+        if (connectingDevice !== "") {
+            MatusLogger.warn("BT", "Already connecting to " + connectingDevice);
             return;
         }
 
         connectingDevice = getDeviceDisplayName(device);
-        connectingDeviceAddress = device.address || "";
+        connectingDeviceAddress = addr;
         isPairing = true;
         MatusLogger.log("BT", "Pairing with " + connectingDevice);
 
-        device.pair();
-        pairTimer.device = device;
-        pairTimer.restart();
+        btPair.command = ["bluetoothctl", "pair", addr];
+        btPair.running = true;
     }
 
     function unpairDevice(device) {
@@ -305,31 +295,25 @@ Item {
             return;
         }
 
-        if (!device.paired) {
-            MatusLogger.log("BT", "Device not paired: " + getDeviceDisplayName(device));
+        const addr = device.address || "";
+        if (!addr)
             return;
-        }
 
         MatusLogger.log("BT", "Unpairing " + getDeviceDisplayName(device));
 
-        if (device.connected) {
-            device.connected = false;
-        }
-
-        // After disconnecting, unpair
-        unpairTimer.device = device;
-        unpairTimer.interval = 500;
-        unpairTimer.restart();
+        btRemove.command = ["bluetoothctl", "remove", addr];
+        btRemove.running = true;
     }
 
-    function connectDeviceWithTrust(device) {
-        if (!device) {
-            return;
-        }
+    // State refresh
+    function refreshDeviceState() {
+        btStateConnected.running = true;
+        btStatePaired.running = true;
+    }
 
-        MatusLogger.log("BT", "Connecting with trust to " + getDeviceDisplayName(device));
-        device.trusted = true;
-        device.connect();
+    function refreshSingleDevice(addr) {
+        btDeviceInfo.command = ["bluetoothctl", "info", addr];
+        btDeviceInfo.running = true;
     }
 
     // Component initialization
@@ -340,65 +324,225 @@ Item {
         } else {
             MatusLogger.log("BT", "Adapter available: " + (adapter.name || adapter.address || "Unknown"));
         }
+        refreshDeviceState();
     }
 
-    // Auto-connect after pairing completes
-    Timer {
-        id: pairTimer
+    // --- bluetoothctl processes ---
 
-        property var device: null
+    Process {
+        id: btConnect
 
-        interval: 2000
-        repeat: false
-        onTriggered: {
-            if (!device)
-                return;
+        running: false
 
-            MatusLogger.log("BT", "Pair timer fired for " + getDeviceDisplayName(device) + " paired=" + device.paired + " connected=" + device.connected);
-
-            if (device.paired && !device.connected) {
-                MatusLogger.log("BT", "Auto-connecting after pair: " + getDeviceDisplayName(device));
-                device.trusted = true;
-                device.connect();
-            } else if (!device.paired) {
-                MatusLogger.warn("BT", "Pairing did not complete for " + getDeviceDisplayName(device));
+        onExited: function (exitCode) {
+            if (exitCode === 0) {
+                MatusLogger.log("BT", "Connected " + root.connectingDevice);
+            } else {
+                MatusLogger.warn("BT", "Connect failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
             }
-
+            const addr = root.connectingDeviceAddress;
             root.connectingDevice = "";
             root.connectingDeviceAddress = "";
             root.isPairing = false;
-            device = null;
+            if (addr)
+                refreshSingleDevice(addr);
+
         }
     }
 
-    // Timer for unpairing after disconnect
-    Timer {
-        id: unpairTimer
+    Process {
+        id: btDisconnect
 
-        property var device: null
+        running: false
 
-        interval: 500
-        repeat: false
-        onTriggered: {
-            if (!device)
-                return;
-
-            if (!device.connected) {
-                MatusLogger.log("BT", "Removing pairing for " + getDeviceDisplayName(device));
-                device.paired = false;
-                device.trusted = false;
+        onExited: function (exitCode) {
+            if (exitCode === 0) {
+                MatusLogger.log("BT", "Disconnected successfully");
+            } else {
+                MatusLogger.warn("BT", "Disconnect failed (exit=" + exitCode + ")");
             }
-
-            device = null;
+            refreshDeviceState();
         }
     }
 
-    // Monitor adapter changes
+    Process {
+        id: btPair
+
+        running: false
+
+        onExited: function (exitCode) {
+            if (exitCode === 0) {
+                MatusLogger.log("BT", "Pairing succeeded, trusting " + root.connectingDevice);
+                btTrust.command = ["bluetoothctl", "trust", root.connectingDeviceAddress];
+                btTrust.running = true;
+            } else {
+                MatusLogger.warn("BT", "Pairing failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
+                root.connectingDevice = "";
+                root.connectingDeviceAddress = "";
+                root.isPairing = false;
+            }
+        }
+    }
+
+    Process {
+        id: btTrust
+
+        running: false
+
+        onExited: function (exitCode) {
+            if (exitCode === 0) {
+                MatusLogger.log("BT", "Trusted, connecting " + root.connectingDevice);
+                btConnectAfterPair.command = ["bluetoothctl", "connect", root.connectingDeviceAddress];
+                btConnectAfterPair.running = true;
+            } else {
+                MatusLogger.warn("BT", "Trust failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
+                root.connectingDevice = "";
+                root.connectingDeviceAddress = "";
+                root.isPairing = false;
+            }
+        }
+    }
+
+    Process {
+        id: btConnectAfterPair
+
+        running: false
+
+        onExited: function (exitCode) {
+            if (exitCode === 0) {
+                MatusLogger.log("BT", "Connected after pair: " + root.connectingDevice);
+            } else {
+                MatusLogger.warn("BT", "Connect after pair failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
+            }
+            const addr = root.connectingDeviceAddress;
+            root.connectingDevice = "";
+            root.connectingDeviceAddress = "";
+            root.isPairing = false;
+            refreshDeviceState();
+        }
+    }
+
+    Process {
+        id: btRemove
+
+        running: false
+
+        onExited: function (exitCode) {
+            if (exitCode === 0) {
+                MatusLogger.log("BT", "Device removed successfully");
+            } else {
+                MatusLogger.warn("BT", "Failed to remove device (exit=" + exitCode + ")");
+            }
+            refreshDeviceState();
+        }
+    }
+
+    // Parse single device info for immediate state update
+    Process {
+        id: btDeviceInfo
+
+        running: false
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.trim().split('\n');
+                let addr = "";
+                let isConnected = false;
+                let isPaired = false;
+
+                for (const line of lines) {
+                    const trimmed = line.trim();
+                    if (trimmed.startsWith("Device "))
+                        addr = trimmed.split(" ")[1] || "";
+                    else if (trimmed.startsWith("Connected:"))
+                        isConnected = trimmed.split(":")[1].trim() === "yes";
+                    else if (trimmed.startsWith("Paired:"))
+                        isPaired = trimmed.split(":")[1].trim() === "yes";
+                }
+
+                if (addr) {
+                    if (isConnected)
+                        root.connectedAddresses[addr] = true;
+                    else
+                        delete root.connectedAddresses[addr];
+
+                    if (isPaired)
+                        root.pairedAddresses[addr] = true;
+                    else
+                        delete root.pairedAddresses[addr];
+
+                    root.stateRefreshed();
+                }
+            }
+        }
+    }
+
+    // Poll connected devices
+    Process {
+        id: btStateConnected
+
+        command: ["bluetoothctl", "devices", "Connected"]
+        running: false
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const newConnected = {};
+                const lines = text.trim().split('\n');
+                for (const line of lines) {
+                    const match = line.match(/^Device\s+([0-9A-F:]+)/i);
+                    if (match)
+                        newConnected[match[1]] = true;
+
+                }
+                root.connectedAddresses = newConnected;
+                root.stateRefreshed();
+            }
+        }
+    }
+
+    // Poll paired devices
+    Process {
+        id: btStatePaired
+
+        command: ["bluetoothctl", "devices", "Paired"]
+        running: false
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const newPaired = {};
+                const lines = text.trim().split('\n');
+                for (const line of lines) {
+                    const match = line.match(/^Device\s+([0-9A-F:]+)/i);
+                    if (match)
+                        newPaired[match[1]] = true;
+
+                }
+                root.pairedAddresses = newPaired;
+                root.stateRefreshed();
+            }
+        }
+    }
+
+    // Periodic state poll (detects external changes like device turned off)
+    Timer {
+        id: statePollTimer
+
+        interval: 10000
+        repeat: true
+        running: root.btEnabled
+
+        onTriggered: root.refreshDeviceState()
+    }
+
+    // Monitor adapter changes (Quickshell API - works fine)
     Connections {
         target: root.adapter
 
         function onEnabledChanged() {
             MatusLogger.log("BT", "Adapter enabled: " + root.adapter.enabled);
+            if (root.adapter.enabled)
+                refreshDeviceState();
+
         }
 
         function onDiscoveringChanged() {
@@ -406,41 +550,5 @@ Item {
         }
 
         ignoreUnknownSignals: true
-    }
-
-    // Monitor connecting device for state changes
-    Timer {
-        id: pairStateMonitor
-
-        interval: 500
-        repeat: true
-        running: root.connectingDevice !== "" && root.isPairing
-
-        onTriggered: {
-            if (!root.adapter || !root.adapter.devices || root.connectingDeviceAddress === "")
-                return;
-
-            const dev = root.adapter.devices.values.find(d => d && d.address === root.connectingDeviceAddress);
-            if (!dev)
-                return;
-
-            MatusLogger.log("BT", "Pair state: " + getDeviceDisplayName(dev) + " paired=" + dev.paired + " connected=" + dev.connected + " pairing=" + dev.pairing);
-
-            if (dev.paired && !dev.connected && !dev.pairing) {
-                MatusLogger.log("BT", "Pairing complete, connecting: " + getDeviceDisplayName(dev));
-                dev.trusted = true;
-                dev.connect();
-                root.connectingDevice = "";
-                root.connectingDeviceAddress = "";
-                root.isPairing = false;
-                pairTimer.stop();
-            } else if (dev.paired && dev.connected) {
-                MatusLogger.log("BT", "Device paired and connected: " + getDeviceDisplayName(dev));
-                root.connectingDevice = "";
-                root.connectingDeviceAddress = "";
-                root.isPairing = false;
-                pairTimer.stop();
-            }
-        }
     }
 }
