@@ -6,6 +6,7 @@ import qs.Core
 Rectangle {
     id: root
 
+    property var barWindow: null
     implicitHeight: contentColumn.height + Theming.spacingMd * 2
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
@@ -223,6 +224,8 @@ Rectangle {
                         onClicked: {
                             if (modelData.active)
                                 MatusServices.MatusNetworkService.disconnectWifi();
+                            else if (modelData.secured)
+                                root.showPasswordPopup(modelData.ssid);
                             else
                                 MatusServices.MatusNetworkService.connectToWifi(modelData.ssid);
                         }
@@ -234,6 +237,23 @@ Rectangle {
 
         }
 
+    }
+
+    function showPasswordPopup(targetSsid) {
+        if (!wifiPasswordPopupLoader.item)
+            return;
+        wifiPasswordPopupLoader.item.show(targetSsid);
+    }
+
+    Loader {
+        id: wifiPasswordPopupLoader
+
+        active: true
+        source: "MatusWifiPasswordPopup.qml"
+        onLoaded: {
+            if (item)
+                item.barWindow = root.barWindow;
+        }
     }
 
 }

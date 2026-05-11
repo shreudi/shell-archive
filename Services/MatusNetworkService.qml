@@ -13,6 +13,9 @@ Item {
     property int signal: 0
     property bool connected: false
     property bool updating: false
+    property bool ethernetConnected: false
+    property string ethernetName: ""
+    property string activeWifiDevice: ""
 
     property var wifiNetworks: []
     property bool isScanning: false
@@ -28,6 +31,7 @@ Item {
         updating = true;
         wifiStateProc.running = true;
         wifiInfoProc.running = true;
+        ethernetProc.running = true;
         Qt.callLater(() => {
             updating = false;
         });
@@ -71,13 +75,28 @@ Item {
 
     function connectToWifi(networkSsid) {
         MatusLogger.log("Net", "Connecting to " + networkSsid);
-        connectProc.command = ["sh", "-c", "nmcli device wifi connect '" + networkSsid.replace(/'/g, "'\\''") + "' 2>&1"];
+        connectProc.command = ["sh", "-c", "nmcli device wifi connect " + _shellEscape(networkSsid) + " 2>&1"];
+        connectProc.running = true;
+    }
+
+    function connectToWifiWithPassword(networkSsid, password) {
+        MatusLogger.log("Net", "Connecting to " + networkSsid + " with password");
+        connectProc.command = ["sh", "-c", "nmcli device wifi connect " + _shellEscape(networkSsid) + " password " + _shellEscape(password) + " 2>&1"];
         connectProc.running = true;
     }
 
     function disconnectWifi() {
         MatusLogger.log("Net", "Disconnecting wifi");
+        if (!activeWifiDevice) {
+            MatusLogger.warn("Net", "No active wifi device to disconnect");
+            return;
+        }
+        disconnectProc.command = ["sh", "-c", "nmcli device disconnect " + _shellEscape(activeWifiDevice) + " 2>&1"];
         disconnectProc.running = true;
+    }
+
+    function _shellEscape(value) {
+        return "'" + String(value).replace(/'/g, "'\\''") + "'";
     }
 
     Component.onCompleted: refresh()
@@ -98,11 +117,11 @@ Item {
     Process {
         id: wifiInfoProc
 
-        command: ["sh", "-c", "nmcli -t -f ACTIVE,SSID,SIGNAL dev wifi 2>/dev/null | head -n 1"]
+        command: ["sh", "-c", "nmcli -t -m tab -f ACTIVE,SSID,SIGNAL dev wifi 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const line = this.text.trim();
-                if (!line) {
+                const output = this.text.trim();
+                if (!output) {
                     root.connected = false;
                     root.ssid = "";
                     root.signal = 0;
@@ -110,23 +129,69 @@ Item {
                     root._lastSignal = "";
                     return;
                 }
-
-                const parts = line.split(":");
-                const isActive = parts[0] === "yes";
-                const ssidVal = parts[1] || "";
-                const signalVal = parseInt(parts[2] || "0");
-
-                root.connected = isActive;
-                if (isActive) {
-                    root.ssid = ssidVal;
-                    root.signal = isNaN(signalVal) ? 0 : signalVal;
-                    root._lastSsid = ssidVal;
-                    root._lastSignal = parts[2] || "0";
-                } else {
+                const lines = output.split("\n");
+                let activeLine = "";
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line)
+                        continue;
+                    const parts = line.split("\t");
+                    if (parts[0] === "yes") {
+                        activeLine = line;
+                        break;
+                    }
+                }
+                if (!activeLine) {
+                    root.connected = false;
                     root.ssid = "";
                     root.signal = 0;
                     root._lastSsid = "";
                     root._lastSignal = "0";
+                    return;
+                }
+                const parts = activeLine.split("\t");
+                const ssidVal = parts[1] || "";
+                const signalVal = parseInt(parts[2] || "0");
+                root.connected = true;
+                root.ssid = ssidVal;
+                root.signal = isNaN(signalVal) ? 0 : signalVal;
+                root._lastSsid = ssidVal;
+                root._lastSignal = parts[2] || "0";
+            }
+        }
+    }
+
+    Process {
+        id: ethernetProc
+
+        command: ["sh", "-c", "nmcli -t -m tab -f DEVICE,TYPE,STATE,CONNECTION dev 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const output = this.text.trim();
+                root.ethernetConnected = false;
+                root.ethernetName = "";
+                root.activeWifiDevice = "";
+                if (!output)
+                    return;
+                const lines = output.split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line)
+                        continue;
+                    const parts = line.split("\t");
+                    if (parts.length < 3)
+                        continue;
+                    const device = parts[0] || "";
+                    const type = parts[1] || "";
+                    const state = parts[2] || "";
+                    const connection = parts[3] || "";
+                    if (type === "ethernet" && state === "connected") {
+                        root.ethernetConnected = true;
+                        root.ethernetName = connection || device;
+                    }
+                    if (type === "wifi" && state === "connected") {
+                        root.activeWifiDevice = device;
+                    }
                 }
             }
         }
@@ -135,7 +200,7 @@ Item {
     Process {
         id: scanProc
 
-        command: ["sh", "-c", "nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY dev wifi list --rescan yes 2>/dev/null"]
+        command: ["sh", "-c", "nmcli -t -m tab -f IN-USE,SSID,SIGNAL,SECURITY dev wifi list --rescan yes 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const output = this.text.trim();
@@ -154,7 +219,7 @@ Item {
                     if (!line)
                         continue;
 
-                    const parts = line.split(":");
+                    const parts = line.split("\t");
                     if (parts.length < 3)
                         continue;
 
@@ -209,7 +274,6 @@ Item {
     Process {
         id: disconnectProc
 
-        command: ["sh", "-c", "nmcli device disconnect wlan0 2>&1 || nmcli device disconnect wlp2s0 2>&1"]
         stdout: StdioCollector {
             onStreamFinished: {
                 MatusLogger.log("Net", "Disconnect result: " + this.text.trim());
@@ -231,6 +295,8 @@ Item {
     }
 
     Timer {
+        id: refreshTimer
+
         interval: 2000
         running: true
         repeat: true
@@ -245,4 +311,5 @@ Item {
         }
         onExited: root.refresh()
     }
+
 }
