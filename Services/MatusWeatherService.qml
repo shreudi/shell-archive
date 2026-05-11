@@ -17,11 +17,14 @@ Item {
     property string windSpeed: ""
     property string feelsLike: ""
     property string description: ""
+    property string _lastFetchedLocation: ""
+    property bool _initialFetchPending: true
 
     function _fetchWeather() {
         root.loading = true;
         var loc = MatusConfig.weatherLocation.trim();
         var url = loc.length > 0 ? "https://wttr.in/" + encodeURIComponent(loc) + "?format=j1" : "https://wttr.in/?format=j1";
+        root._lastFetchedLocation = loc;
         weatherProc.command = ["sh", "-c", "curl -s '" + url + "' | python3 -c \"import sys,json; d=json.load(sys.stdin); c=d['current_condition'][0]; a=d['nearest_area'][0]; print(a['areaName'][0]['value']+'|'+c['temp_C']+'|'+c['weatherCode']+'|'+c['humidity']+'|'+c['windspeedKmph']+'|'+c['FeelsLikeC']+'|'+c['weatherDesc'][0]['value'])\""];
         weatherProc.running = true;
     }
@@ -47,7 +50,37 @@ Item {
         return "cloud";
     }
 
-    Component.onCompleted: root._fetchWeather()
+    Component.onCompleted: initialFetchTimer.start()
+
+    Connections {
+        function onWeatherLocationChanged() {
+            var loc = MatusConfig.weatherLocation.trim();
+            if (root._initialFetchPending) {
+                root._initialFetchPending = false;
+                initialFetchTimer.stop();
+                MatusLogger.log("Wx", "Location config changed to: " + (loc || "(auto)"));
+                root._fetchWeather();
+                return;
+            }
+            if (loc !== root._lastFetchedLocation) {
+                MatusLogger.log("Wx", "Location config changed to: " + (loc || "(auto)"));
+                root._fetchWeather();
+            }
+        }
+
+        target: MatusConfig
+    }
+
+    Timer {
+        id: initialFetchTimer
+
+        interval: 500
+        repeat: false
+        onTriggered: {
+            root._initialFetchPending = false;
+            root._fetchWeather();
+        }
+    }
 
     Process {
         id: weatherProc
