@@ -49,6 +49,27 @@ Item {
     property string connectionStatus: ""
     property int connectionTimeout: 30000  // 30 seconds
 
+    onConnectionStatusChanged: {
+        const done = connectionStatus === "connected" || connectionStatus === "failed" || connectionStatus === "timeout" || connectionStatus === "invalid_password";
+        if (done)
+            statusClearTimer.restart();
+
+    }
+
+    // Auto-clear transient status
+    Timer {
+        id: statusClearTimer
+
+        interval: 3000
+        repeat: false
+        onTriggered: {
+            const done = root.connectionStatus === "connected" || root.connectionStatus === "failed" || root.connectionStatus === "timeout" || root.connectionStatus === "invalid_password";
+            if (done)
+                root.connectionStatus = "";
+
+        }
+    }
+
     // Connection timeout timer
     Timer {
         id: connectionTimeoutTimer

@@ -318,6 +318,7 @@ Rectangle {
                     required property var modelData
                     readonly property bool isConnected: modelData.ssid === MatusServices.MatusNetworkService.currentWifiSSID
                     readonly property bool isSaved: modelData.saved || (modelData.ssid in MatusServices.MatusNetworkService.ssidToConnectionName)
+                    readonly property bool isConnectingNetwork: MatusServices.MatusNetworkService.isConnecting && modelData.ssid === MatusServices.MatusNetworkService.connectingSSID
 
                     width: networkList.width
                     height: 48
@@ -369,8 +370,13 @@ Rectangle {
                                 spacing: 4
 
                                 Text {
-                                    text: isConnected ? "Connected" : (modelData.secured ? "Secured" : "Open")
-                                    color: Theming.surfaceVariantOn
+                                    text: {
+                                        if (isConnectingNetwork)
+                                            return "Connecting...";
+
+                                        return isConnected ? "Connected" : (modelData.secured ? "Secured" : "Open");
+                                    }
+                                    color: isConnectingNetwork ? Theming.primary : Theming.surfaceVariantOn
                                     font.family: Theming.fontFamily
                                     font.pixelSize: Theming.fontSizeSm - 2
                                 }
@@ -411,7 +417,25 @@ Rectangle {
 
                         // Status icons
                         Text {
-                            visible: isConnected
+                            visible: isConnectingNetwork
+                            text: "sync"
+                            color: Theming.primary
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: 16
+                            Layout.alignment: Qt.AlignVCenter
+
+                            RotationAnimator on rotation {
+                                running: isConnectingNetwork
+                                loops: Animation.Infinite
+                                from: 0
+                                to: 360
+                                duration: 1000
+                            }
+
+                        }
+
+                        Text {
+                            visible: isConnected && !isConnectingNetwork
                             text: "check_circle"
                             color: Theming.primary
                             font.family: Theming.fontFamilyIcon
@@ -451,6 +475,7 @@ Rectangle {
                                 anchors.fill: parent
                                 anchors.margins: -8
                                 cursorShape: Qt.PointingHandCursor
+                                enabled: !MatusServices.MatusNetworkService.isConnecting
                                 onClicked: function(mouse) {
                                     mouse.accepted = true;
                                     networkContextMenu.currentSSID = modelData.ssid;
@@ -477,7 +502,8 @@ Rectangle {
                         anchors.fill: parent
                         anchors.rightMargin: optionsButton.width + 16
                         hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
+                        cursorShape: MatusServices.MatusNetworkService.isConnecting ? Qt.BusyCursor : Qt.PointingHandCursor
+                        enabled: !MatusServices.MatusNetworkService.isConnecting
                         onClicked: function(mouse) {
                             mouse.accepted = true;
                             if (isConnected) {
@@ -564,7 +590,7 @@ Rectangle {
 
         visible: {
             const s = MatusServices.MatusNetworkService.connectionStatus;
-            return MatusServices.MatusNetworkService.isConnecting || (s !== "" && s !== "connected");
+            return MatusServices.MatusNetworkService.isConnecting || s !== "";
         }
         anchors.bottom: parent.bottom
         anchors.left: parent.left
@@ -591,7 +617,15 @@ Rectangle {
             spacing: Theming.spacingSm
 
             Text {
-                text: connectionStateBar._isError ? "error" : "sync"
+                text: {
+                    if (connectionStateBar._isError)
+                        return "error";
+
+                    if (MatusServices.MatusNetworkService.connectionStatus === "connected")
+                        return "check_circle";
+
+                    return "sync";
+                }
                 color: connectionStateBar._isError ? Theming.error : Theming.primary
                 font.family: Theming.fontFamilyIcon
                 font.pixelSize: 16
@@ -618,6 +652,9 @@ Rectangle {
 
                     if (status === "failed")
                         return "Connection failed";
+
+                    if (status === "connected")
+                        return "Connected";
 
                     if (MatusServices.MatusNetworkService.connectingSSID !== "")
                         return "Connecting to " + MatusServices.MatusNetworkService.connectingSSID + "...";
