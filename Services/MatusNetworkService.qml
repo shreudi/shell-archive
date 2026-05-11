@@ -52,6 +52,7 @@ Item {
     // Connection timeout timer
     Timer {
         id: connectionTimeoutTimer
+
         interval: root.connectionTimeout
         onTriggered: {
             if (root.isConnecting) {
@@ -59,6 +60,9 @@ Item {
                 root.isConnecting = false;
                 root.connectingSSID = "";
                 root.connectionStatus = "timeout";
+                wifiConnector.running = false;
+                root.connectionChanged();
+                root.connectionResult("timeout");
             }
         }
     }
@@ -68,7 +72,9 @@ Item {
 
     // Scanning state
     property bool isScanning: false
+
     property bool wifiAvailable: true
+
     property bool wifiToggling: false
 
     // Reference counting for auto-refresh
@@ -76,8 +82,12 @@ Item {
 
     // Signals
     signal networksUpdated()
+
     signal connectionChanged()
+
     signal passwordRequired(string ssid)
+
+    signal connectionResult(string status)
 
     // Helper function to parse nmcli field output
     function splitNmcliFields(line) {
@@ -138,7 +148,7 @@ Item {
         requestWifiScan.running = true;
     }
 
-    function connectToWifi(ssid, password) {
+    function connectToWifi(ssid, password, bssid) {
         if (isConnecting) {
             MatusLogger.warn("Net", "Already connecting, ignoring request");
             return;
@@ -148,9 +158,8 @@ Item {
         connectingSSID = ssid;
         connectionError = "";
         connectionStatus = "connecting";
-        MatusLogger.log("Net", "Connecting to " + ssid);
+        MatusLogger.log("Net", "Connecting to " + ssid + (bssid ? " via BSSID" : ""));
 
-        // Start timeout timer
         connectionTimeoutTimer.restart();
 
         if (!password && ssidToConnectionName[ssid]) {
@@ -158,13 +167,13 @@ Item {
             const connectionName = ssidToConnectionName[ssid];
             wifiConnector.command = lowPriorityCmd.concat(["nmcli", "connection", "up", connectionName]);
         } else if (password) {
-            // Connect with password
-            wifiConnector.command = lowPriorityCmd.concat(["nmcli", "dev", "wifi", "connect", ssid, "password", password]);
+            // Connect with password - prefer BSSID for reliability
+            const target = bssid || ssid;
+            wifiConnector.command = lowPriorityCmd.concat(["nmcli", "dev", "wifi", "connect", target, "password", password]);
         } else {
             // Check if network needs password
             const network = wifiNetworks.find(n => n.ssid === ssid);
             if (network && network.secured) {
-                // Request password from UI
                 MatusLogger.log("Net", "Password required for " + ssid);
                 connectionTimeoutTimer.stop();
                 root.passwordRequired(ssid);
@@ -172,8 +181,9 @@ Item {
                 root.connectingSSID = "";
                 return;
             }
-            // Try connecting without password (open network)
-            wifiConnector.command = lowPriorityCmd.concat(["nmcli", "dev", "wifi", "connect", ssid]);
+            // Try connecting without password (open network) - prefer BSSID
+            const target = bssid || (network && network.bssid) || ssid;
+            wifiConnector.command = lowPriorityCmd.concat(["nmcli", "dev", "wifi", "connect", target]);
         }
         wifiConnector.running = true;
     }
@@ -191,6 +201,13 @@ Item {
     function forgetWifiNetwork(ssid) {
         const connectionName = ssidToConnectionName[ssid] || ssid;
         MatusLogger.log("Net", "Forgetting network: " + ssid);
+        if (root.isConnecting && root.connectingSSID === ssid) {
+            root.isConnecting = false;
+            root.connectingSSID = "";
+            root.connectionStatus = "";
+            connectionTimeoutTimer.stop();
+            wifiConnector.running = false;
+        }
         networkForgetter.command = lowPriorityCmd.concat(["nmcli", "connection", "delete", connectionName]);
         networkForgetter.running = true;
     }
@@ -342,7 +359,9 @@ Item {
                         const parts = line.split(':');
                         if (parts.length >= 2) {
                             const state = parts[1].trim();
+                            const wasConnected = root.wifiConnected;
                             root.wifiConnected = state === "connected";
+                            MatusLogger.log("Net", "WiFi device state: " + state + ", connected: " + root.wifiConnected);
                             if (root.wifiConnected) {
                                 getWifiIP.running = true;
                                 getCurrentWifiInfo.running = true;
@@ -350,6 +369,11 @@ Item {
                                 root.wifiIP = "";
                                 root.currentWifiSSID = "";
                                 root.wifiSignalStrength = 0;
+                            }
+                            // Emit signal if connection state changed
+                            if (wasConnected !== root.wifiConnected) {
+                                MatusLogger.log("Net", "WiFi connection state changed: " + wasConnected + " -> " + root.wifiConnected);
+                                root.connectionChanged();
                             }
                         }
                         break;
@@ -540,9 +564,8 @@ Item {
                 networks.sort((a, b) => b.signal - a.signal);
                 root.wifiNetworks = networks;
                 root.isScanning = false;
-                root.networksUpdated();
 
-                // Update saved connections after networks are loaded
+                // Load saved connections and update network saved status
                 getSavedConnections.running = true;
             }
         }
@@ -614,9 +637,12 @@ Item {
             onStreamFinished: {
                 root.connectionError = text;
                 if (!wifiConnector.connectionSucceeded && text.trim() !== "") {
+                    MatusLogger.warn("Net", "Connection stderr: " + text.trim());
                     if (text.includes("password") || text.includes("authentication") || text.includes("Secrets were required")) {
+                        MatusLogger.warn("Net", "Authentication failure for " + root.connectingSSID);
                         root.connectionStatus = "invalid_password";
                     } else {
+                        MatusLogger.warn("Net", "Connection failed for " + root.connectingSSID);
                         root.connectionStatus = "failed";
                     }
                 }
@@ -624,7 +650,6 @@ Item {
         }
 
         onExited: function (exitCode) {
-            // Stop timeout timer
             connectionTimeoutTimer.stop();
 
             if (exitCode === 0 || wifiConnector.connectionSucceeded) {
@@ -633,11 +658,16 @@ Item {
                     root.connectionStatus = "connected";
                 }
                 root.connectionChanged();
+                root.connectionResult("connected");
+            } else if (root.connectingSSID === "") {
+                MatusLogger.log("Net", "Stale connection result ignored");
             } else {
-                MatusLogger.warn("Net", "Failed to connect: " + root.connectionError);
+                MatusLogger.warn("Net", "Connection failed for " + root.connectingSSID + " (exit=" + exitCode + ", status=" + root.connectionStatus + ")");
                 if (root.connectionStatus === "") {
                     root.connectionStatus = "failed";
                 }
+                root.connectionChanged();
+                root.connectionResult(root.connectionStatus);
             }
 
             wifiConnector.connectionSucceeded = false;
@@ -741,6 +771,10 @@ Item {
     // Initial refresh on startup
     Component.onCompleted: {
         MatusLogger.log("Net", "Initializing network service");
-        refresh();
+        // Load saved connections FIRST, then scan networks
+        getSavedConnections.running = true;
+        updateDeviceStates();
+        updateActiveConnections();
+        updateWifiState();
     }
 }

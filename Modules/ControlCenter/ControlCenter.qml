@@ -269,8 +269,8 @@ Item {
                             MatusControlRow {
                                 width: parent.width
                                 title: "Network"
-                                subtitle: MatusServices.MatusNetworkService.ethernetConnected === true ? "Connected (Ethernet)" : (MatusServices.MatusNetworkService.connected === true ? (MatusServices.MatusNetworkService.ssid || "Connected") : "Disconnected")
-                                iconName: MatusServices.MatusNetworkService.ethernetConnected === true ? "lan" : (MatusServices.MatusNetworkService.connected === true ? "network_wifi" : "signal_wifi_off")
+                                subtitle: MatusServices.MatusNetworkService.ethernetConnected === true ? "Connected (Ethernet)" : (MatusServices.MatusNetworkService.wifiConnected === true ? (MatusServices.MatusNetworkService.currentWifiSSID || "Connected") : "Disconnected")
+                                iconName: MatusServices.MatusNetworkService.ethernetConnected === true ? "lan" : (MatusServices.MatusNetworkService.wifiConnected === true ? "network_wifi" : "signal_wifi_off")
                                 active: MatusServices.MatusNetworkService.wifiEnabled === true
                                 expandable: true
                                 expanded: MatusConfig.ccSimultaneousExpand ? root.networkExpanded : root.expandedSection === "network"

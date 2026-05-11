@@ -13,8 +13,11 @@ Item {
     property string ssid: ""
     property string password: ""
     property bool passwordVisible: false
+    property bool isSubmitting: false
+    property string errorMessage: ""
+    property string bssid: ""
 
-    function show(targetSsid) {
+    function show(targetSsid, targetBssid) {
         if (!barWindow)
             return ;
 
@@ -23,8 +26,11 @@ Item {
             return ;
 
         ssid = targetSsid || "";
+        bssid = targetBssid || "";
         password = "";
         passwordVisible = false;
+        isSubmitting = false;
+        errorMessage = "";
         panelWindow.screen = screen;
         panelWindow.visible = true;
         isOpen = true;
@@ -40,6 +46,8 @@ Item {
 
         isOpen = false;
         password = "";
+        isSubmitting = false;
+        errorMessage = "";
     }
 
     MatusPanelAnimation {
@@ -47,6 +55,34 @@ Item {
 
         isOpen: root.isOpen
         onCloseFinished: panelWindow.visible = false
+    }
+
+    Connections {
+        function onConnectionResult(status) {
+            if (!root.isSubmitting)
+                return ;
+
+            if (status === "connected") {
+                root.isSubmitting = false;
+                root.errorMessage = "";
+                root.close();
+            } else if (status === "invalid_password") {
+                root.isSubmitting = false;
+                root.errorMessage = "Wrong password. Try again.";
+                root.password = "";
+                Qt.callLater(() => {
+                    return passwordInput.forceActiveFocus();
+                });
+            } else if (status === "timeout") {
+                root.isSubmitting = false;
+                root.errorMessage = "Connection timed out.";
+            } else if (status === "failed") {
+                root.isSubmitting = false;
+                root.errorMessage = "Connection failed. Try again.";
+            }
+        }
+
+        target: MatusServices.MatusNetworkService
     }
 
     PanelWindow {
@@ -148,6 +184,7 @@ Item {
                                 id: passwordInput
 
                                 anchors.fill: parent
+                                enabled: !root.isSubmitting
                                 anchors.leftMargin: Theming.spacingSm
                                 anchors.rightMargin: 44
                                 anchors.verticalCenter: parent.verticalCenter
@@ -159,9 +196,10 @@ Item {
                                 text: root.password
                                 onTextEdited: root.password = text
                                 Keys.onReturnPressed: {
-                                    if (root.password.length > 0) {
-                                        MatusServices.MatusNetworkService.connectToWifi(root.ssid, root.password);
-                                        root.close();
+                                    if (root.password.length > 0 && !root.isSubmitting) {
+                                        root.isSubmitting = true;
+                                        root.errorMessage = "";
+                                        MatusServices.MatusNetworkService.connectToWifi(root.ssid, root.password, root.bssid);
                                     }
                                 }
                             }
@@ -181,6 +219,16 @@ Item {
 
                         }
 
+                    }
+
+                    Text {
+                        visible: root.errorMessage !== ""
+                        text: root.errorMessage
+                        color: Theming.error
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSm - 1
+                        width: parent.width
+                        wrapMode: Text.WordWrap
                     }
 
                     Item {
@@ -223,22 +271,46 @@ Item {
                             }
 
                             Rectangle {
-                                width: Math.max(80, connectText.contentWidth + Theming.spacingMd * 2)
+                                width: Math.max(80, connectRow.width + Theming.spacingMd * 2)
                                 height: 32
                                 radius: Theming.radius
-                                color: connectArea.containsMouse ? Qt.darker(Theming.primary, 1.1) : Theming.primary
-                                enabled: root.password.length > 0
+                                color: root.isSubmitting ? Theming.primary : (connectArea.containsMouse ? Qt.darker(Theming.primary, 1.1) : Theming.primary)
+                                enabled: root.password.length > 0 && !root.isSubmitting
                                 opacity: enabled ? 1 : 0.5
 
-                                Text {
-                                    id: connectText
+                                Row {
+                                    id: connectRow
 
                                     anchors.centerIn: parent
-                                    text: "Connect"
-                                    color: Theming.primaryOn
-                                    font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSm
-                                    font.bold: true
+                                    spacing: Theming.spacingSm
+
+                                    Text {
+                                        visible: root.isSubmitting
+                                        text: "sync"
+                                        color: Theming.primaryOn
+                                        font.family: Theming.fontFamilyIcon
+                                        font.pixelSize: Theming.fontSizeSm
+
+                                        RotationAnimator on rotation {
+                                            running: root.isSubmitting
+                                            loops: Animation.Infinite
+                                            from: 0
+                                            to: 360
+                                            duration: 1000
+                                        }
+
+                                    }
+
+                                    Text {
+                                        id: connectText
+
+                                        text: root.isSubmitting ? "Connecting..." : "Connect"
+                                        color: Theming.primaryOn
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSizeSm
+                                        font.bold: true
+                                    }
+
                                 }
 
                                 MouseArea {
@@ -249,11 +321,12 @@ Item {
                                     cursorShape: Qt.PointingHandCursor
                                     enabled: parent.enabled
                                     onClicked: {
-                                        if (!root.password.length)
+                                        if (!root.password.length || root.isSubmitting)
                                             return ;
 
-                                        MatusServices.MatusNetworkService.connectToWifi(root.ssid, root.password);
-                                        root.close();
+                                        root.isSubmitting = true;
+                                        root.errorMessage = "";
+                                        MatusServices.MatusNetworkService.connectToWifi(root.ssid, root.password, root.bssid);
                                     }
                                 }
 
