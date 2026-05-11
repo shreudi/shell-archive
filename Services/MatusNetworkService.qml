@@ -21,6 +21,9 @@ Item {
     property bool isScanning: false
     property int _refCount: 0
 
+    property string _pendingConnectSsid: ""
+    signal passwordRequired(string ssid)
+
     property string _lastWifiState: ""
     property string _lastSsid: ""
     property string _lastSignal: ""
@@ -75,6 +78,7 @@ Item {
 
     function connectToWifi(networkSsid) {
         MatusLogger.log("Net", "Connecting to " + networkSsid);
+        _pendingConnectSsid = networkSsid;
         connectProc.command = ["sh", "-c", "nmcli device wifi connect " + _shellEscape(networkSsid) + " 2>&1"];
         connectProc.running = true;
     }
@@ -261,7 +265,14 @@ Item {
 
         stdout: StdioCollector {
             onStreamFinished: {
-                MatusLogger.log("Net", "Connect result: " + this.text.trim());
+                const result = this.text.trim();
+                MatusLogger.log("Net", "Connect result: " + result);
+                if (result.includes("Secrets were required") || result.includes("no secret") || result.includes("Not authorized")) {
+                    const ssid = root._pendingConnectSsid;
+                    root._pendingConnectSsid = "";
+                    if (ssid)
+                        root.passwordRequired(ssid);
+                }
                 root.refresh();
                 root.scanWifi();
             }

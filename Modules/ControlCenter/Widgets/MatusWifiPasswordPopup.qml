@@ -156,8 +156,10 @@ Item {
                                 text: root.password
                                 onTextEdited: root.password = text
                                 Keys.onReturnPressed: {
-                                    if (root.password.length > 0)
-                                        connectArea.clicked();
+                                    if (root.password.length > 0) {
+                                        MatusServices.MatusNetworkService.connectToWifiWithPassword(root.ssid, root.password);
+                                        root.close();
+                                    }
                                 }
                             }
 

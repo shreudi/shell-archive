@@ -206,7 +206,7 @@ Rectangle {
 
                         Text {
                             visible: !modelData.active
-                            text: modelData.secured ? "vpn_key" : "lan_connect"
+                            text: "lan_connect"
                             color: Theming.primary
                             font.family: Theming.fontFamilyIcon
                             font.pixelSize: 16
@@ -242,8 +242,6 @@ Rectangle {
                         onClicked: {
                             if (modelData.active)
                                 MatusServices.MatusNetworkService.disconnectWifi();
-                            else if (modelData.secured)
-                                root.showPasswordPopup(modelData.ssid);
                             else
                                 MatusServices.MatusNetworkService.connectToWifi(modelData.ssid);
                         }
@@ -279,6 +277,13 @@ Rectangle {
         property: "barWindow"
         value: root.barWindow
         when: wifiPasswordPopupLoader.item !== null
+    }
+
+    Connections {
+        target: MatusServices.MatusNetworkService
+        function onPasswordRequired(ssid) {
+            root.showPasswordPopup(ssid);
+        }
     }
 
 }
