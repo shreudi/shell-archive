@@ -1,6 +1,3 @@
-# Personal configuration
-matushell.json
-
 # Quickshell runtime files
 *.state
 *.cache
