@@ -1,26 +1,12 @@
 #!/usr/bin/env python3
-"""
-Generate neopywal colorscheme from matugen output.
-
-Reads matugen's generated colors JSON, harmonizes a base 16-color
-palette toward the wallpaper accent using HCT color space, then outputs
-a vim colorscheme file that neopywal reads from the wallust and wal caches.
-
-Usage (as matugen post_hook):
-  python3 generate-neopywal-colors.py ~/.cache/matugen/neopywal-colors.json
-
-With custom harmonization strength:
-  python3 generate-neopywal-colors.py ~/.cache/matugen/neopywal-colors.json --strength 0.95
-"""
+"""Generate neopywal colorscheme from matugen output."""
 
 import argparse
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from harmonizer import (
-    harmonize_from_matugen,
-)
+from harmonizer import harmonize_from_matugen
 
 IS_UNIX = sys.platform != "win32"
 
@@ -43,9 +29,9 @@ else:
 def write_neopywal_vim(term, mc, output_path, wallpaper_path):
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
-    background = term["term0"]
-    foreground = term["term7"]
-    cursor = term["term7"]
+    background = mc.get("background", term["term0"])
+    foreground = mc.get("on_background", term["term7"])
+    cursor = mc.get("primary", term["term7"])
 
     with open(output_path, "w") as f:
         f.write('" Special\n')
@@ -74,6 +60,16 @@ def main():
         default=0.8,
         help="Harmonization strength 0.0-1.0 (default: 0.8)",
     )
+    parser.add_argument(
+        "--wallust",
+        default=DEFAULT_WALLUST,
+        help=f"Wallust cache output path (default: {DEFAULT_WALLUST})",
+    )
+    parser.add_argument(
+        "--wal",
+        default=DEFAULT_WAL,
+        help=f"Wal cache output path (default: {DEFAULT_WAL})",
+    )
     args = parser.parse_args()
 
     term, mc, mode, accent = harmonize_from_matugen(
@@ -83,20 +79,22 @@ def main():
 
     term["term0"] = mc.get("background", term["term0"])
     term["term7"] = mc.get("on_background", term["term7"])
+    term["term8"] = mc.get("outline", term["term8"])
+    term["term15"] = mc.get("on_surface", term["term15"])
 
     wallpaper_path = mc.get("wallpaper", "")
 
-    write_neopywal_vim(term, mc, DEFAULT_WALLUST, wallpaper_path)
-    write_neopywal_vim(term, mc, DEFAULT_WAL, wallpaper_path)
+    write_neopywal_vim(term, mc, args.wallust, wallpaper_path)
+    write_neopywal_vim(term, mc, args.wal, wallpaper_path)
 
     print(f"mode:    {mode}")
     print(f"accent:  {accent}")
-    print(f"wallust: {DEFAULT_WALLUST}")
-    print(f"wal:     {DEFAULT_WAL}")
+    print(f"wallust: {args.wallust}")
+    print(f"wal:     {args.wal}")
     print()
-    print(f"  background = {term['term0']}")
-    print(f"  foreground = {term['term7']}")
-    print(f"  cursor     = {term['term7']}")
+    print(f"  background = {mc.get('background', term['term0'])}")
+    print(f"  foreground = {mc.get('on_background', term['term7'])}")
+    print(f"  cursor     = {mc.get('primary', term['term7'])}")
     print()
     for i in range(16):
         key = f"term{i}"

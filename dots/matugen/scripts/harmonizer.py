@@ -1,19 +1,7 @@
 #!/usr/bin/env python3
-"""
-Shared HCT harmonization utilities for matugen scripts.
-
-Provides color conversion helpers, HCT-based harmonization, and a
-convenience pipeline that reads a matugen-generated colors JSON and
-a base 16-color palette, then returns a fully harmonized palette.
-
-Usage from sibling scripts:
-    import sys, os
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from harmonizer import harmonize_from_matugen
-"""
+"""Shared HCT harmonization utilities for matugen scripts."""
 
 import json
-import os
 
 from materialyoucolor.hct import Hct
 from materialyoucolor.utils.color_utils import rgba_from_argb, argb_from_rgb
@@ -23,11 +11,50 @@ from materialyoucolor.utils.math_utils import (
     sanitize_degrees_double,
 )
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_PALETTE = os.path.join(SCRIPT_DIR, "base-palette.json")
-
-
-# ── Color conversion ──────────────────────────────────────────────────
+DEFAULT_PALETTE = {
+    "dark": {
+        "term0":  "#282828",
+        "term1":  "#CC241D",
+        "term2":  "#98971A",
+        "term3":  "#D79921",
+        "term4":  "#458588",
+        "term5":  "#B16286",
+        "term6":  "#689D6A",
+        "term7":  "#A89984",
+        "term8":  "#928374",
+        "term9":  "#FB4934",
+        "term10": "#B8BB26",
+        "term11": "#FABD2F",
+        "term12": "#83A598",
+        "term13": "#D3869B",
+        "term14": "#8EC07C",
+        "term15": "#EBDBB2",
+        "term16": "#D65D0E",
+        "term17": "#A89984",
+        "term18": "#D79921",
+    },
+    "light": {
+        "term0":  "#FDF9F3",
+        "term1":  "#FF6188",
+        "term2":  "#A9DC76",
+        "term3":  "#FC9867",
+        "term4":  "#FFD866",
+        "term5":  "#F47FD4",
+        "term6":  "#78DCE8",
+        "term7":  "#333034",
+        "term8":  "#121212",
+        "term9":  "#FF6188",
+        "term10": "#A9DC76",
+        "term11": "#FC9867",
+        "term12": "#FFD866",
+        "term13": "#F47FD4",
+        "term14": "#78DCE8",
+        "term15": "#333034",
+        "term16": "#D65D0E",
+        "term17": "#A89984",
+        "term18": "#D79921",
+    },
+}
 
 
 def hex_to_rgb(h):
@@ -57,9 +84,6 @@ def hex_to_rgb_spec(h):
 def luminance(h):
     r, g, b = hex_to_rgb(h)
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-# ── HCT harmonization ─────────────────────────────────────────────────
 
 
 def harmonize(from_hct, to_hct, tone_boost, chroma_scale=1.0, strength=0.8):
@@ -93,38 +117,14 @@ def harmonize_palette(base, primary_hex, is_dark, source_hex=None, strength=0.8)
     return colors
 
 
-# ── Convenience pipeline ──────────────────────────────────────────────
-
-
-def harmonize_from_matugen(
-    colors_path,
-    palette_path=None,
-    strength=0.8,
-):
-    """Load matugen colors + base palette, harmonize, return results.
-
-    Args:
-        strength: 0.0–1.0 hue rotation factor (default 0.8).
-                  Higher = closer to primary hue, lower = more original.
-
-    Returns:
-        (term, mc, mode, accent)
-        - term:  dict of harmonized term0..termN hex colors
-        - mc:    raw matugen colors dict
-        - mode:  "dark" or "light"
-        - accent: hex string of the source/accent color
-    """
-    palette_path = palette_path or DEFAULT_PALETTE
-
+def harmonize_from_matugen(colors_path, strength=0.8):
+    """Load matugen colors and harmonize with built-in palette."""
     with open(colors_path) as f:
         mc = json.load(f)
 
-    with open(palette_path) as f:
-        palette = json.load(f)
-
     is_dark = luminance(mc.get("background", "#000000")) < 128
     mode = "dark" if is_dark else "light"
-    base = palette[mode]
+    base = DEFAULT_PALETTE[mode]
 
     primary = mc.get("primary") or mc.get("source_color", "#888888")
     source = mc.get("source_color")

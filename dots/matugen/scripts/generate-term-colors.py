@@ -1,21 +1,5 @@
 #!/usr/bin/env python3
-"""
-Generate terminal colors from matugen output.
-
-Reads matugen's generated colors JSON, harmonizes a base 16-color terminal
-palette toward the wallpaper accent using HCT color space, then outputs
-terminal theme files + live OSC injection to running terminals.
-
-Terminals:
-  Unix:  Kitty, Wezterm
-  Win32: Windows Terminal, Wezterm
-
-Usage (as matugen post_hook):
-  python3 generate-term-colors.py ~/.cache/matugen/term-colors.json
-
-With custom harmonization strength:
-  python3 generate-term-colors.py ~/.cache/matugen/term-colors.json --strength 0.95
-"""
+"""Generate harmonized terminal colors from matugen output."""
 
 import argparse
 import json
@@ -39,9 +23,6 @@ WEZTERM_PATH = os.path.expanduser("~/.config/wezterm/matugen.lua")
 WINDOWS_TERM_SCHEME = os.path.join(CACHE_DIR, "windows_term.json")
 WINDOWS_TERM_POST = os.path.join(SCRIPT_DIR, "windows_term_post.ps1")
 SEQUENCES_PATH = os.path.join(CACHE_DIR, "sequences.txt")
-
-
-# ── Terminal writers ───────────────────────────────────────────────────
 
 
 def write_kitty(term, mc):
@@ -131,9 +112,6 @@ def write_windows_terminal(term, mc):
     )
 
 
-# ── OSC live injection (Unix only) ────────────────────────────────────
-
-
 def build_osc_sequences(term, num_colors=19):
     bg = hex_to_rgb_spec(term["term0"])
     fg = hex_to_rgb_spec(term["term7"])
@@ -179,16 +157,11 @@ def reload_all_ptys(seq):
             pass
 
 
-# ── Main ───────────────────────────────────────────────────────────────
-
-
 def main():
     parser = argparse.ArgumentParser(
         description="Harmonize terminal colors from matugen output"
     )
-    parser.add_argument(
-        "colors", help="Path to matugen-generated colors JSON"
-    )
+    parser.add_argument("colors", help="Path to matugen-generated colors JSON")
     parser.add_argument(
         "--strength",
         type=float,
@@ -208,10 +181,10 @@ def main():
     if IS_UNIX:
         write_kitty(term, mc)
 
-    write_wezterm(term, mc)
-
     if not IS_UNIX:
         write_windows_terminal(term, mc)
+
+    write_wezterm(term, mc)
 
     print(f"mode:    {mode}")
     print(f"accent:  {accent}")
