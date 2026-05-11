@@ -19,8 +19,12 @@ Item {
     property string expandedSection: ""
     property bool networkExpanded: false
     property bool bluetoothExpanded: false
+    property int _layoutAnimations: 0
+    property bool _pendingRecalc: false
+    property bool _suppressRecalc: false
 
     function _toggleExpand(section) {
+        root._suppressRecalc = true;
         if (MatusConfig.ccSimultaneousExpand) {
             if (section === "network") {
                 networkExpanded = !networkExpanded;
@@ -55,7 +59,7 @@ Item {
         contentWindow.visible = true;
         isOpen = true;
         Qt.callLater(function() {
-            recalcSize();
+            scheduleRecalc();
         });
     }
 
@@ -77,6 +81,32 @@ Item {
         computedHeight = pH;
     }
 
+    function scheduleRecalc() {
+        if (!root.isOpen)
+            return ;
+
+        if (root._layoutAnimations > 0) {
+            root._pendingRecalc = true;
+            return ;
+        }
+        recalcTimer.restart();
+    }
+
+    function handleLayoutAnimation(running) {
+        if (running) {
+            root._layoutAnimations++;
+            return ;
+        }
+        root._layoutAnimations = Math.max(0, root._layoutAnimations - 1);
+        if (root._layoutAnimations === 0 && root._pendingRecalc) {
+            root._pendingRecalc = false;
+            recalcTimer.restart();
+        }
+        if (root._layoutAnimations === 0)
+            root._suppressRecalc = false;
+
+    }
+
     function close() {
         MatusLogger.log("CC", "Closing control center");
         isOpen = false;
@@ -96,6 +126,14 @@ Item {
             bgWindow.visible = false;
             contentWindow.visible = false;
         });
+    }
+
+    Timer {
+        id: recalcTimer
+
+        interval: 50
+        repeat: false
+        onTriggered: root.recalcSize()
     }
 
     MatusPanelAnimation {
@@ -240,11 +278,22 @@ Item {
                                 property real _netFadeOpacity: _shouldShow ? 1 : 0
 
                                 width: parent.width
-                                active: _shouldShow || _netFadeOpacity > 0.01
+                                active: true
                                 source: "Widgets/MatusNetworkDetail.qml"
                                 clip: true
+                                visible: _shouldShow || _netFadeOpacity > 0.01
                                 height: item ? item.implicitHeight : 0
                                 opacity: _netFadeOpacity
+
+                                Behavior on height {
+                                    SmoothedAnimation {
+                                        id: networkHeightAnim
+
+                                        duration: 150
+                                        onRunningChanged: root.handleLayoutAnimation(running)
+                                    }
+
+                                }
 
                                 Behavior on _netFadeOpacity {
                                     NumberAnimation {
@@ -274,11 +323,22 @@ Item {
                                 property real _btFadeOpacity: _shouldShow ? 1 : 0
 
                                 width: parent.width
-                                active: _shouldShow || _btFadeOpacity > 0.01
+                                active: true
                                 source: "Widgets/MatusBluetoothDetail.qml"
                                 clip: true
+                                visible: _shouldShow || _btFadeOpacity > 0.01
                                 height: item ? item.implicitHeight : 0
                                 opacity: _btFadeOpacity
+
+                                Behavior on height {
+                                    SmoothedAnimation {
+                                        id: bluetoothHeightAnim
+
+                                        duration: 150
+                                        onRunningChanged: root.handleLayoutAnimation(running)
+                                    }
+
+                                }
 
                                 Behavior on _btFadeOpacity {
                                     NumberAnimation {
@@ -408,8 +468,8 @@ Item {
 
         Connections {
             function onImplicitHeightChanged() {
-                if (root.isOpen)
-                    root.recalcSize();
+                if (root.isOpen && !root._suppressRecalc)
+                    root.scheduleRecalc();
 
             }
 
