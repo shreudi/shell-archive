@@ -283,7 +283,7 @@ Item {
                         const parts = line.split(':');
                         if (parts.length >= 2) {
                             const state = parts[1].trim();
-                            root.ethernetConnected = state === "connected";
+                            root.ethernetConnected = state === "connected" || state.includes("(connected)");
                             if (root.ethernetConnected) {
                                 getEthernetIP.running = true;
                             } else {
@@ -360,7 +360,7 @@ Item {
                         if (parts.length >= 2) {
                             const state = parts[1].trim();
                             const wasConnected = root.wifiConnected;
-                            root.wifiConnected = state === "connected";
+                            root.wifiConnected = state === "connected" || state.includes("(connected)");
                             MatusLogger.log("Net", "WiFi device state: " + state + ", connected: " + root.wifiConnected);
                             if (root.wifiConnected) {
                                 getWifiIP.running = true;
@@ -657,6 +657,8 @@ Item {
                 if (!wifiConnector.connectionSucceeded) {
                     root.connectionStatus = "connected";
                 }
+                root.wifiConnected = true;
+                root.currentWifiSSID = root.connectingSSID;
                 root.connectionChanged();
                 root.connectionResult("connected");
             } else if (root.connectingSSID === "") {
@@ -674,6 +676,7 @@ Item {
             root.isConnecting = false;
             root.connectingSSID = "";
             refresh();
+            getSavedConnections.running = true;
         }
     }
 
@@ -685,7 +688,9 @@ Item {
         onExited: function (exitCode) {
             if (exitCode === 0) {
                 MatusLogger.log("Net", "Disconnected from WiFi");
+                root.wifiConnected = false;
                 root.currentWifiSSID = "";
+                root.wifiSignalStrength = 0;
                 root.connectionStatus = "";
                 root.connectionChanged();
             }
