@@ -22,6 +22,7 @@ Item {
     property int _layoutAnimations: 0
     property bool _pendingRecalc: false
     property bool _suppressRecalc: false
+    property bool _freezeWindowSize: false
 
     function _toggleExpand(section) {
         root._suppressRecalc = true;
@@ -133,7 +134,13 @@ Item {
 
         interval: 50
         repeat: false
-        onTriggered: root.recalcSize()
+        onTriggered: {
+            if (root._layoutAnimations > 0) {
+                root._pendingRecalc = true;
+                return;
+            }
+            root.recalcSize();
+        }
     }
 
     MatusPanelAnimation {
@@ -170,8 +177,8 @@ Item {
 
     }
 
-    PanelWindow {
-        id: contentWindow
+        PanelWindow {
+            id: contentWindow
 
         visible: false
         color: "transparent"
@@ -180,13 +187,22 @@ Item {
         WlrLayershell.exclusiveZone: -1
         WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-        anchors {
-            left: true
-            top: true
-        }
+            anchors {
+                left: true
+                top: true
+            }
 
-        Loader {
-            id: contentLoader
+            Behavior on implicitHeight {
+                SmoothedAnimation {
+                    duration: 150
+                    onRunningChanged: root.handleLayoutAnimation(running)
+                }
+                enabled: !root._freezeWindowSize
+
+            }
+
+            Loader {
+                id: contentLoader
 
             active: true
 
@@ -262,8 +278,8 @@ Item {
                             MatusControlRow {
                                 width: parent.width
                                 title: "Network"
-                                subtitle: MatusServices.MatusNetworkService.connected === true ? (MatusServices.MatusNetworkService.ssid || "Connected") : "Disconnected"
-                                iconName: MatusServices.MatusNetworkService.connected === true ? "network_wifi" : "signal_wifi_off"
+                                subtitle: MatusServices.MatusNetworkService.ethernetConnected === true ? "Connected (Ethernet)" : (MatusServices.MatusNetworkService.connected === true ? (MatusServices.MatusNetworkService.ssid || "Connected") : "Disconnected")
+                                iconName: MatusServices.MatusNetworkService.ethernetConnected === true ? "lan" : (MatusServices.MatusNetworkService.connected === true ? "network_wifi" : "signal_wifi_off")
                                 active: MatusServices.MatusNetworkService.wifiEnabled === true
                                 expandable: true
                                 expanded: MatusConfig.ccSimultaneousExpand ? root.networkExpanded : root.expandedSection === "network"
@@ -284,6 +300,10 @@ Item {
                                 visible: _shouldShow || _netFadeOpacity > 0.01
                                 height: item ? item.implicitHeight : 0
                                 opacity: _netFadeOpacity
+                                onLoaded: {
+                                    if (item)
+                                        item.barWindow = root.barWindow;
+                                }
 
                                 Behavior on height {
                                     SmoothedAnimation {
@@ -321,21 +341,49 @@ Item {
 
                                 property bool _shouldShow: MatusConfig.ccSimultaneousExpand ? root.bluetoothExpanded : root.expandedSection === "bluetooth"
                                 property real _btFadeOpacity: _shouldShow ? 1 : 0
+                                property real _cachedHeight: 0
+                                property bool _isCollapsing: false
 
                                 width: parent.width
                                 active: true
                                 source: "Widgets/MatusBluetoothDetail.qml"
                                 clip: true
                                 visible: _shouldShow || _btFadeOpacity > 0.01
-                                height: item ? item.implicitHeight : 0
+                                height: _shouldShow ? (item ? item.implicitHeight : 0) : (_isCollapsing ? _cachedHeight : 0)
                                 opacity: _btFadeOpacity
+
+                                onItemChanged: {
+                                    if (_shouldShow && item)
+                                        _cachedHeight = item.implicitHeight;
+                                }
+
+                                on_ShouldShowChanged: {
+                                    if (_shouldShow) {
+                                        _isCollapsing = false;
+                                        if (item)
+                                            _cachedHeight = item.implicitHeight;
+                                        return;
+                                    }
+                                    _cachedHeight = item ? item.implicitHeight : _cachedHeight;
+                                    _isCollapsing = true;
+                                    root._freezeWindowSize = true;
+                                    root._suppressRecalc = true;
+                                }
 
                                 Behavior on height {
                                     SmoothedAnimation {
                                         id: bluetoothHeightAnim
 
                                         duration: 150
-                                        onRunningChanged: root.handleLayoutAnimation(running)
+                                        onRunningChanged: {
+                                            root.handleLayoutAnimation(running);
+                                            if (!running && !bluetoothLoader._shouldShow) {
+                                                bluetoothLoader._isCollapsing = false;
+                                                root._suppressRecalc = false;
+                                                root.recalcSize();
+                                                root._freezeWindowSize = false;
+                                            }
+                                        }
                                     }
 
                                 }
@@ -345,6 +393,16 @@ Item {
                                         duration: 150
                                     }
 
+                                }
+
+                                Connections {
+                                    target: bluetoothLoader.item
+                                    ignoreUnknownSignals: true
+
+                                    function onImplicitHeightChanged() {
+                                        if (bluetoothLoader._shouldShow && bluetoothLoader.item)
+                                            bluetoothLoader._cachedHeight = bluetoothLoader.item.implicitHeight;
+                                    }
                                 }
 
                             }

@@ -35,8 +35,12 @@ Rectangle {
             }
 
             Rectangle {
+                id: scanButton
+
                 visible: MatusServices.MatusBluetoothService.btEnabled
-                width: scanRow.width + Theming.spacingSm * 2
+                Layout.alignment: Qt.AlignVCenter
+                Layout.preferredWidth: 96
+                Layout.minimumWidth: 80
                 height: 28
                 radius: Theming.radiusPill
                 color: scanMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainer
@@ -44,8 +48,6 @@ Rectangle {
                 border.width: 1
 
                 Row {
-                    id: scanRow
-
                     anchors.centerIn: parent
                     spacing: 4
 
@@ -58,7 +60,7 @@ Rectangle {
                     }
 
                     Text {
-                        text: MatusServices.MatusBluetoothService.discovering ? "Scanning" : "Scan"
+                        text: MatusServices.MatusBluetoothService.discovering ? "Stop" : "Scan"
                         color: Theming.primary
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSm
