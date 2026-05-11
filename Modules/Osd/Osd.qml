@@ -127,9 +127,6 @@ Item {
 
             }
 
-            mask: Region {
-            }
-
         }
 
     }

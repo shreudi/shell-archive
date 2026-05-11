@@ -11,6 +11,7 @@ Item {
 
     property var barWindow: null
     property bool isOpen: false
+    property var _scrimEasing: Theming.animEasingEmphasizedDecel
 
     function open() {
         if (!barWindow)
@@ -21,6 +22,7 @@ Item {
             return ;
 
         MatusLogger.log("Set", "Opening settings");
+        _scrimEasing = Theming.animEasingEmphasizedDecel;
         panelWindow.screen = screen;
         panelWindow.visible = true;
         isOpen = true;
@@ -28,11 +30,19 @@ Item {
 
     function close() {
         MatusLogger.log("Set", "Closing settings");
+        _scrimEasing = Theming.animEasingEmphasizedAccel;
         isOpen = false;
     }
 
     function toggle() {
         isOpen ? close() : open();
+    }
+
+    Component.onCompleted: {
+        panelWindow.visible = true;
+        Qt.callLater(() => {
+            panelWindow.visible = false;
+        });
     }
 
     MatusPanelAnimation {
@@ -491,7 +501,7 @@ Item {
                 NumberAnimation {
                     duration: Theming.animDurationMedium
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root.isOpen ? Theming.animEasingEmphasizedDecel : Theming.animEasingEmphasizedAccel
+                    easing.bezierCurve: root._scrimEasing
                 }
 
             }

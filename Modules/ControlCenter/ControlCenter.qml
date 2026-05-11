@@ -89,6 +89,15 @@ Item {
         isOpen ? close() : open();
     }
 
+    Component.onCompleted: {
+        bgWindow.visible = true;
+        contentWindow.visible = true;
+        Qt.callLater(function() {
+            bgWindow.visible = false;
+            contentWindow.visible = false;
+        });
+    }
+
     MatusPanelAnimation {
         id: panelAnim
 
@@ -227,15 +236,17 @@ Item {
                             Loader {
                                 id: networkLoader
 
+                                property bool _shouldShow: MatusConfig.ccSimultaneousExpand ? root.networkExpanded : root.expandedSection === "network"
+                                property real _netFadeOpacity: _shouldShow ? 1 : 0
+
                                 width: parent.width
-                                active: MatusConfig.ccSimultaneousExpand ? root.networkExpanded : root.expandedSection === "network"
+                                active: _shouldShow || _netFadeOpacity > 0.01
                                 source: "Widgets/MatusNetworkDetail.qml"
                                 clip: true
-                                visible: active
-                                height: active && item ? item.implicitHeight : 0
-                                opacity: active ? 1 : 0
+                                height: item ? item.implicitHeight : 0
+                                opacity: _netFadeOpacity
 
-                                Behavior on opacity {
+                                Behavior on _netFadeOpacity {
                                     NumberAnimation {
                                         duration: 150
                                     }
@@ -259,15 +270,17 @@ Item {
                             Loader {
                                 id: bluetoothLoader
 
+                                property bool _shouldShow: MatusConfig.ccSimultaneousExpand ? root.bluetoothExpanded : root.expandedSection === "bluetooth"
+                                property real _btFadeOpacity: _shouldShow ? 1 : 0
+
                                 width: parent.width
-                                active: MatusConfig.ccSimultaneousExpand ? root.bluetoothExpanded : root.expandedSection === "bluetooth"
+                                active: _shouldShow || _btFadeOpacity > 0.01
                                 source: "Widgets/MatusBluetoothDetail.qml"
                                 clip: true
-                                visible: active
-                                height: active && item ? item.implicitHeight : 0
-                                opacity: active ? 1 : 0
+                                height: item ? item.implicitHeight : 0
+                                opacity: _btFadeOpacity
 
-                                Behavior on opacity {
+                                Behavior on _btFadeOpacity {
                                     NumberAnimation {
                                         duration: 150
                                     }
