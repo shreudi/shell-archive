@@ -36,3 +36,8 @@ dist/
 *.o
 *.so
 *.qsb
+
+# Claw Code artifacts
+.claw/
+.sandbox-*/
+.clawd-todos.json

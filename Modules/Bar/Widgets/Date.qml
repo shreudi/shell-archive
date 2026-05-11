@@ -76,6 +76,7 @@ MouseArea {
     }
 
     MatusTooltip {
+
         contentComponent: Component {
             ColumnLayout {
                 spacing: Theming.spacingSm

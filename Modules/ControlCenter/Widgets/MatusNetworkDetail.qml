@@ -7,6 +7,14 @@ Rectangle {
     id: root
 
     property var barWindow: null
+
+    function showPasswordPopup(targetSsid) {
+        if (!wifiPasswordPopupLoader.item)
+            return ;
+
+        wifiPasswordPopupLoader.item.show(targetSsid);
+    }
+
     implicitHeight: contentColumn.height + Theming.spacingMd * 2
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
@@ -146,8 +154,8 @@ Rectangle {
                     height: 44
                     radius: Theming.radius
                     color: networkMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
-                    border.color: modelData.active ? Theming.primary : Theming.outlineVariant
-                    border.width: modelData.active ? 2 : 1
+                    border.color: modelData.connected ? Theming.primary : Theming.outlineVariant
+                    border.width: modelData.connected ? 2 : 1
 
                     RowLayout {
                         anchors.fill: parent
@@ -166,7 +174,7 @@ Rectangle {
 
                                 return "network_wifi_1_bar";
                             }
-                            color: modelData.active ? Theming.primary : Theming.surfaceOn
+                            color: modelData.connected ? Theming.primary : Theming.surfaceOn
                             font.family: Theming.fontFamilyIcon
                             font.pixelSize: 18
                             Layout.alignment: Qt.AlignVCenter
@@ -181,13 +189,13 @@ Rectangle {
                                 color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSm
-                                font.bold: modelData.active
+                                font.bold: modelData.connected
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
                             }
 
                             Text {
-                                text: (modelData.active ? "Connected" : (modelData.secured ? "Secured" : "Open")) + " \u2022 " + modelData.signal + "%"
+                                text: (modelData.connected ? "Connected" : (modelData.secured ? "Secured" : "Open")) + " \u2022 " + modelData.signal + "%"
                                 color: Theming.surfaceVariantOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSm - 2
@@ -196,7 +204,7 @@ Rectangle {
                         }
 
                         Text {
-                            visible: modelData.active
+                            visible: modelData.connected
                             text: "check_circle"
                             color: Theming.primary
                             font.family: Theming.fontFamilyIcon
@@ -205,8 +213,8 @@ Rectangle {
                         }
 
                         Text {
-                            visible: !modelData.active
-                            text: "lan_connect"
+                            visible: !modelData.connected
+                            text: "settings_ethernet"
                             color: Theming.primary
                             font.family: Theming.fontFamilyIcon
                             font.pixelSize: 16
@@ -214,7 +222,7 @@ Rectangle {
                         }
 
                         Text {
-                            visible: modelData.active
+                            visible: modelData.connected
                             text: "link_off"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
@@ -223,7 +231,7 @@ Rectangle {
                         }
 
                         Text {
-                            visible: modelData.secured && !modelData.active
+                            visible: modelData.secured && !modelData.connected
                             text: "lock"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
@@ -240,7 +248,7 @@ Rectangle {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            if (modelData.active)
+                            if (modelData.connected)
                                 MatusServices.MatusNetworkService.disconnectWifi();
                             else
                                 MatusServices.MatusNetworkService.connectToWifi(modelData.ssid);
@@ -255,12 +263,6 @@ Rectangle {
 
     }
 
-    function showPasswordPopup(targetSsid) {
-        if (!wifiPasswordPopupLoader.item)
-            return;
-        wifiPasswordPopupLoader.item.show(targetSsid);
-    }
-
     Loader {
         id: wifiPasswordPopupLoader
 
@@ -269,6 +271,7 @@ Rectangle {
         onLoaded: {
             if (item)
                 item.barWindow = root.barWindow;
+
         }
     }
 
@@ -280,10 +283,11 @@ Rectangle {
     }
 
     Connections {
-        target: MatusServices.MatusNetworkService
         function onPasswordRequired(ssid) {
             root.showPasswordPopup(ssid);
         }
+
+        target: MatusServices.MatusNetworkService
     }
 
 }

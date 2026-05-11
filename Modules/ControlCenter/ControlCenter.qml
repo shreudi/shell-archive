@@ -137,7 +137,7 @@ Item {
         onTriggered: {
             if (root._layoutAnimations > 0) {
                 root._pendingRecalc = true;
-                return;
+                return ;
             }
             root.recalcSize();
         }
@@ -177,8 +177,8 @@ Item {
 
     }
 
-        PanelWindow {
-            id: contentWindow
+    PanelWindow {
+        id: contentWindow
 
         visible: false
         color: "transparent"
@@ -187,22 +187,13 @@ Item {
         WlrLayershell.exclusiveZone: -1
         WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-            anchors {
-                left: true
-                top: true
-            }
+        anchors {
+            left: true
+            top: true
+        }
 
-            Behavior on implicitHeight {
-                SmoothedAnimation {
-                    duration: 150
-                    onRunningChanged: root.handleLayoutAnimation(running)
-                }
-                enabled: !root._freezeWindowSize
-
-            }
-
-            Loader {
-                id: contentLoader
+        Loader {
+            id: contentLoader
 
             active: true
 
@@ -303,6 +294,7 @@ Item {
                                 onLoaded: {
                                     if (item)
                                         item.barWindow = root.barWindow;
+
                                 }
 
                                 Binding {
@@ -358,23 +350,34 @@ Item {
                                 visible: _shouldShow || _btFadeOpacity > 0.01
                                 height: _shouldShow ? (item ? item.implicitHeight : 0) : (_isCollapsing ? _cachedHeight : 0)
                                 opacity: _btFadeOpacity
-
                                 onItemChanged: {
                                     if (_shouldShow && item)
                                         _cachedHeight = item.implicitHeight;
-                                }
 
+                                }
                                 on_ShouldShowChanged: {
                                     if (_shouldShow) {
                                         _isCollapsing = false;
                                         if (item)
                                             _cachedHeight = item.implicitHeight;
-                                        return;
+
+                                        return ;
                                     }
                                     _cachedHeight = item ? item.implicitHeight : _cachedHeight;
                                     _isCollapsing = true;
                                     root._freezeWindowSize = true;
                                     root._suppressRecalc = true;
+                                }
+
+                                Connections {
+                                    function onImplicitHeightChanged() {
+                                        if (bluetoothLoader._shouldShow && bluetoothLoader.item)
+                                            bluetoothLoader._cachedHeight = bluetoothLoader.item.implicitHeight;
+
+                                    }
+
+                                    target: bluetoothLoader.item
+                                    ignoreUnknownSignals: true
                                 }
 
                                 Behavior on height {
@@ -400,16 +403,6 @@ Item {
                                         duration: 150
                                     }
 
-                                }
-
-                                Connections {
-                                    target: bluetoothLoader.item
-                                    ignoreUnknownSignals: true
-
-                                    function onImplicitHeightChanged() {
-                                        if (bluetoothLoader._shouldShow && bluetoothLoader.item)
-                                            bluetoothLoader._cachedHeight = bluetoothLoader.item.implicitHeight;
-                                    }
                                 }
 
                             }
@@ -540,6 +533,16 @@ Item {
 
             target: contentLoader.item
             ignoreUnknownSignals: true
+        }
+
+        Behavior on implicitHeight {
+            enabled: !root._freezeWindowSize
+
+            SmoothedAnimation {
+                duration: 150
+                onRunningChanged: root.handleLayoutAnimation(running)
+            }
+
         }
 
     }

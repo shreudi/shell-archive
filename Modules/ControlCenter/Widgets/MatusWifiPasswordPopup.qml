@@ -16,10 +16,11 @@ Item {
 
     function show(targetSsid) {
         if (!barWindow)
-            return;
+            return ;
+
         const screen = barWindow.screen;
         if (!screen)
-            return;
+            return ;
 
         ssid = targetSsid || "";
         password = "";
@@ -35,7 +36,8 @@ Item {
 
     function close() {
         if (!isOpen)
-            return;
+            return ;
+
         isOpen = false;
         password = "";
     }
@@ -120,6 +122,7 @@ Item {
                             elide: Text.ElideRight
                             width: parent.width
                         }
+
                     }
 
                     Column {
@@ -157,7 +160,7 @@ Item {
                                 onTextEdited: root.password = text
                                 Keys.onReturnPressed: {
                                     if (root.password.length > 0) {
-                                        MatusServices.MatusNetworkService.connectToWifiWithPassword(root.ssid, root.password);
+                                        MatusServices.MatusNetworkService.connectToWifi(root.ssid, root.password);
                                         root.close();
                                     }
                                 }
@@ -175,7 +178,9 @@ Item {
                                 iconName: root.passwordVisible ? "visibility_off" : "visibility"
                                 onClicked: root.passwordVisible = !root.passwordVisible
                             }
+
                         }
+
                     }
 
                     Item {
@@ -214,6 +219,7 @@ Item {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: root.close()
                                 }
+
                             }
 
                             Rectangle {
@@ -244,8 +250,9 @@ Item {
                                     enabled: parent.enabled
                                     onClicked: {
                                         if (!root.password.length)
-                                            return;
-                                        MatusServices.MatusNetworkService.connectToWifiWithPassword(root.ssid, root.password);
+                                            return ;
+
+                                        MatusServices.MatusNetworkService.connectToWifi(root.ssid, root.password);
                                         root.close();
                                     }
                                 }
@@ -254,12 +261,21 @@ Item {
                                     ColorAnimation {
                                         duration: 150
                                     }
+
                                 }
+
                             }
+
                         }
+
                     }
+
                 }
+
             }
+
         }
+
     }
+
 }
