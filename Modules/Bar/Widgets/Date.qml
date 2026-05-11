@@ -10,6 +10,7 @@ MouseArea {
 
     property string dateString: "--- -- ----"
     property string fullDateString: "--- ----"
+    property string weekString: "--"
 
     hoverEnabled: true
     Layout.alignment: Qt.AlignVCenter
@@ -49,6 +50,18 @@ MouseArea {
 
         }
 
+        Process {
+            id: weekProc
+
+            command: ["date", "+W%V"]
+            running: true
+
+            stdout: StdioCollector {
+                onStreamFinished: root.weekString = this.text.trim()
+            }
+
+        }
+
         Timer {
             interval: 60000
             running: true
@@ -56,13 +69,66 @@ MouseArea {
             onTriggered: {
                 dateProc.running = true;
                 fullDateProc.running = true;
+                weekProc.running = true;
             }
         }
 
     }
 
     MatusTooltip {
-        text: root.fullDateString
+        contentComponent: Component {
+            ColumnLayout {
+                spacing: Theming.spacingSm
+                opacity: 0
+                Component.onCompleted: opacity = 1
+
+                RowLayout {
+                    spacing: Theming.spacingSm
+
+                    Text {
+                        text: "event"
+                        color: Theming.primary
+                        font.family: Theming.fontFamilyIcon
+                        font.pixelSize: Theming.fontSizeSm
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+
+                    Text {
+                        text: "Today"
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSm
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+
+                }
+
+                Text {
+                    text: root.fullDateString
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                    font.bold: true
+                }
+
+                Text {
+                    text: root.weekString
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                }
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 150
+                    }
+
+                }
+
+            }
+
+        }
+
     }
 
 }
