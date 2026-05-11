@@ -171,6 +171,14 @@ Rectangle {
                             Layout.alignment: Qt.AlignVCenter
                         }
 
+                        Text {
+                            text: modelData.connected ? "link_off" : "link"
+                            color: modelData.connected ? Theming.surfaceVariantOn : Theming.primary
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: 14
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
                     }
 
                     MouseArea {

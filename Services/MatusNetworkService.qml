@@ -117,7 +117,7 @@ Item {
     Process {
         id: wifiInfoProc
 
-        command: ["sh", "-c", "nmcli -t -m tab -f ACTIVE,SSID,SIGNAL dev wifi 2>/dev/null"]
+        command: ["sh", "-c", "nmcli -t -f ACTIVE,SSID,SIGNAL dev wifi 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const output = this.text.trim();
@@ -135,7 +135,7 @@ Item {
                     const line = lines[i].trim();
                     if (!line)
                         continue;
-                    const parts = line.split("\t");
+                    const parts = line.split(":");
                     if (parts[0] === "yes") {
                         activeLine = line;
                         break;
@@ -149,7 +149,7 @@ Item {
                     root._lastSignal = "0";
                     return;
                 }
-                const parts = activeLine.split("\t");
+                const parts = activeLine.split(":");
                 const ssidVal = parts[1] || "";
                 const signalVal = parseInt(parts[2] || "0");
                 root.connected = true;
@@ -164,7 +164,7 @@ Item {
     Process {
         id: ethernetProc
 
-        command: ["sh", "-c", "nmcli -t -m tab -f DEVICE,TYPE,STATE,CONNECTION dev 2>/dev/null"]
+        command: ["sh", "-c", "nmcli -t -f DEVICE,TYPE,STATE,CONNECTION dev 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const output = this.text.trim();
@@ -178,7 +178,7 @@ Item {
                     const line = lines[i].trim();
                     if (!line)
                         continue;
-                    const parts = line.split("\t");
+                    const parts = line.split(":");
                     if (parts.length < 3)
                         continue;
                     const device = parts[0] || "";
@@ -200,7 +200,7 @@ Item {
     Process {
         id: scanProc
 
-        command: ["sh", "-c", "nmcli -t -m tab -f IN-USE,SSID,SIGNAL,SECURITY dev wifi list --rescan yes 2>/dev/null"]
+        command: ["sh", "-c", "nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY dev wifi list --rescan yes 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const output = this.text.trim();
@@ -219,7 +219,7 @@ Item {
                     if (!line)
                         continue;
 
-                    const parts = line.split("\t");
+                    const parts = line.split(":");
                     if (parts.length < 3)
                         continue;
 

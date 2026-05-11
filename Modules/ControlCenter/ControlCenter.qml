@@ -305,6 +305,13 @@ Item {
                                         item.barWindow = root.barWindow;
                                 }
 
+                                Binding {
+                                    target: networkLoader.item
+                                    property: "barWindow"
+                                    value: root.barWindow
+                                    when: networkLoader.item !== null
+                                }
+
                                 Behavior on height {
                                     SmoothedAnimation {
                                         id: networkHeightAnim

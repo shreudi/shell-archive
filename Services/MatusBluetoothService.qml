@@ -57,14 +57,14 @@ Item {
         if (!device)
             return;
         MatusLogger.log("BT", "Connecting to " + (device.name || device.address));
-        device.connect();
+        device.connected = true;
     }
 
     function disconnectDevice(device) {
         if (!device)
             return;
         MatusLogger.log("BT", "Disconnecting from " + (device.name || device.address));
-        device.disconnect();
+        device.connected = false;
     }
 
     function pairDevice(device) {
@@ -72,6 +72,27 @@ Item {
             return;
         MatusLogger.log("BT", "Pairing with " + (device.name || device.address));
         device.pair();
+        pairTimer.device = device;
+        pairTimer.restart();
+    }
+
+    // Auto-connect after pairing completes
+    Timer {
+        id: pairTimer
+
+        property var device: null
+
+        interval: 2000
+        repeat: false
+        onTriggered: {
+            if (!device)
+                return;
+            if (device.paired && !device.connected) {
+                MatusLogger.log("BT", "Auto-connecting after pair: " + (device.name || device.address));
+                device.connected = true;
+            }
+            device = null;
+        }
     }
 
     function getDeviceIcon(device) {

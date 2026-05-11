@@ -205,7 +205,25 @@ Rectangle {
                         }
 
                         Text {
-                            visible: modelData.secured
+                            visible: !modelData.active
+                            text: modelData.secured ? "vpn_key" : "lan_connect"
+                            color: Theming.primary
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: 16
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            visible: modelData.active
+                            text: "link_off"
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: 14
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            visible: modelData.secured && !modelData.active
                             text: "lock"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
@@ -254,6 +272,13 @@ Rectangle {
             if (item)
                 item.barWindow = root.barWindow;
         }
+    }
+
+    Binding {
+        target: wifiPasswordPopupLoader.item
+        property: "barWindow"
+        value: root.barWindow
+        when: wifiPasswordPopupLoader.item !== null
     }
 
 }
