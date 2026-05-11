@@ -540,9 +540,6 @@ Rectangle {
 
         function onConnectionChanged() {
             MatusLogger.log("NetDetail", "Connection changed");
-            // Force ListView to update
-            networkList.model = null;
-            networkList.model = MatusServices.MatusNetworkService.wifiNetworks;
         }
 
         function onPasswordRequired(ssid) {

@@ -17,7 +17,7 @@ Item {
 
     readonly property string primaryConnection: {
         if (ethernetConnected) return ethernetName;
-        if (wifiConnected) return ssid;
+        if (wifiConnected) return currentWifiSSID;
         return "";
     }
 
@@ -561,7 +561,13 @@ Item {
                     }
                 }
 
-                networks.sort((a, b) => b.signal - a.signal);
+                networks.sort((a, b) => {
+                    if (a.ssid === root.currentWifiSSID)
+                        return -1;
+                    if (b.ssid === root.currentWifiSSID)
+                        return 1;
+                    return b.signal - a.signal;
+                });
                 root.wifiNetworks = networks;
                 root.isScanning = false;
 
@@ -763,6 +769,82 @@ Item {
         }
     }
 
+    // Single-command initial state detection for fast startup
+    Process {
+        id: getInitialState
+
+        command: root.lowPriorityCmd.concat(["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"])
+        running: false
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.trim().split('\n');
+                let foundWifi = false;
+                let foundEthernet = false;
+
+                for (const line of lines) {
+                    const c1 = line.indexOf(':');
+                    const c2 = line.indexOf(':', c1 + 1);
+                    const c3 = line.indexOf(':', c2 + 1);
+                    if (c1 < 0 || c2 < 0 || c3 < 0)
+                        continue;
+
+                    const device = line.substring(0, c1);
+                    const type = line.substring(c1 + 1, c2);
+                    const state = line.substring(c2 + 1, c3);
+                    const connection = line.substring(c3 + 1);
+
+                    if (type === "wifi") {
+                        foundWifi = true;
+                        root.wifiInterface = device;
+                        const wasConnected = root.wifiConnected;
+                        root.wifiConnected = state === "connected";
+                        MatusLogger.log("Net", "Initial state: wifi " + device + " = " + state + " (" + root.wifiConnected + ")");
+                        if (root.wifiConnected) {
+                            root.currentWifiSSID = connection;
+                            getWifiIP.running = true;
+                            getCurrentWifiInfo.running = true;
+                        } else {
+                            root.wifiIP = "";
+                            root.currentWifiSSID = "";
+                            root.wifiSignalStrength = 0;
+                        }
+                        if (wasConnected !== root.wifiConnected)
+                            root.connectionChanged();
+
+                    } else if (type === "ethernet") {
+                        foundEthernet = true;
+                        root.ethernetInterface = device;
+                        root.ethernetConnected = state === "connected";
+                        MatusLogger.log("Net", "Initial state: ethernet " + device + " = " + state + " (" + root.ethernetConnected + ")");
+                        if (root.ethernetConnected) {
+                            root.ethernetName = connection;
+                            getEthernetIP.running = true;
+                        } else {
+                            root.ethernetIP = "";
+                        }
+                    }
+                }
+
+                if (!foundWifi) {
+                    root.wifiInterface = "";
+                    root.wifiConnected = false;
+                }
+                if (!foundEthernet) {
+                    root.ethernetInterface = "";
+                    root.ethernetConnected = false;
+                }
+
+                checkWifiEnabled.running = true;
+                getSavedConnections.running = true;
+
+                if (root.wifiConnected || root.ethernetConnected) {
+                    MatusLogger.log("Net", "Startup state acquired: wifi=" + root.wifiConnected + " ethernet=" + root.ethernetConnected);
+                }
+            }
+        }
+    }
+
     // Auto-refresh timer
     Timer {
         id: refreshTimer
@@ -776,10 +858,30 @@ Item {
     // Initial refresh on startup
     Component.onCompleted: {
         MatusLogger.log("Net", "Initializing network service");
-        // Load saved connections FIRST, then scan networks
-        getSavedConnections.running = true;
-        updateDeviceStates();
-        updateActiveConnections();
-        updateWifiState();
+        getInitialState.running = true;
+        startupRefreshTimer.start();
+    }
+
+    Timer {
+        id: startupRefreshTimer
+
+        property int ticks: 0
+
+        interval: 2000
+        repeat: true
+
+        onTriggered: {
+            ticks++;
+            if (ticks >= 5) {
+                startupRefreshTimer.stop();
+                return;
+            }
+            if (!root.wifiConnected && !root.ethernetConnected) {
+                MatusLogger.log("Net", "Startup retry " + ticks);
+                getInitialState.running = true;
+            } else {
+                startupRefreshTimer.stop();
+            }
+        }
     }
 }
