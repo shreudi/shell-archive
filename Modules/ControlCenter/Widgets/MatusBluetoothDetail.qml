@@ -1,5 +1,6 @@
 import "../../../Services" as MatusServices
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Bluetooth
 import qs.Core
@@ -12,6 +13,84 @@ Rectangle {
     color: Theming.surfaceContainerHigh
     border.color: Theming.outlineVariant
     border.width: 1
+
+    Menu {
+        id: btContextMenu
+
+        property var currentDevice: null
+
+        width: 160
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
+        onClosed: {
+            currentDevice = null;
+        }
+
+        MenuItem {
+            id: btConnectDisconnectItem
+
+            height: 36
+            text: btContextMenu.currentDevice && btContextMenu.currentDevice.connected ? "Disconnect" : "Connect"
+            onTriggered: {
+                if (!btContextMenu.currentDevice)
+                    return ;
+
+                if (btContextMenu.currentDevice.connected)
+                    MatusServices.MatusBluetoothService.disconnectDevice(btContextMenu.currentDevice);
+                else
+                    MatusServices.MatusBluetoothService.connectDevice(btContextMenu.currentDevice);
+            }
+
+            contentItem: Text {
+                text: btConnectDisconnectItem.text
+                color: btContextMenu.currentDevice && btContextMenu.currentDevice.connected ? Theming.error : Theming.surfaceOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSm
+                leftPadding: Theming.spacingSm
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            background: Rectangle {
+                color: btConnectDisconnectItem.hovered ? Theming.surfaceContainerHighest : "transparent"
+                radius: Theming.radius / 2
+            }
+
+        }
+
+        MenuItem {
+            id: btForgetItem
+
+            height: 36
+            text: "Forget Device"
+            onTriggered: {
+                if (btContextMenu.currentDevice)
+                    MatusServices.MatusBluetoothService.unpairDevice(btContextMenu.currentDevice);
+
+            }
+
+            contentItem: Text {
+                text: btForgetItem.text
+                color: Theming.error
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSm
+                leftPadding: Theming.spacingSm
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            background: Rectangle {
+                color: btForgetItem.hovered ? Qt.rgba(Theming.error.r, Theming.error.g, Theming.error.b, 0.1) : "transparent"
+                radius: Theming.radius / 2
+            }
+
+        }
+
+        background: Rectangle {
+            color: Theming.surfaceContainer
+            radius: Theming.radius
+            border.width: 1
+            border.color: Theming.outlineVariant
+        }
+
+    }
 
     Column {
         id: contentColumn
@@ -172,11 +251,28 @@ Rectangle {
                         }
 
                         Text {
-                            text: modelData.connected ? "link_off" : "link"
-                            color: modelData.connected ? Theming.surfaceVariantOn : Theming.primary
+                            id: btOptionsButton
+
+                            text: "more_vert"
+                            color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: 14
+                            font.pixelSize: 16
                             Layout.alignment: Qt.AlignVCenter
+
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -8
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: function(mouse) {
+                                    mouse.accepted = true;
+                                    btContextMenu.currentDevice = modelData;
+                                    const pos = mapToItem(null, width, height);
+                                    btContextMenu.popup();
+                                    btContextMenu.x = pos.x - btContextMenu.width + width;
+                                    btContextMenu.y = pos.y;
+                                }
+                            }
+
                         }
 
                     }
@@ -185,6 +281,7 @@ Rectangle {
                         id: deviceMouseArea
 
                         anchors.fill: parent
+                        anchors.rightMargin: btOptionsButton.width + 16
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {

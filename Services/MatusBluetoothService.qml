@@ -53,32 +53,27 @@ Item {
     // Device state tracking
     property string connectingDevice: ""
     property string connectingDeviceAddress: ""
+    property bool isPairing: false
 
     // Helper functions
-    function sortDevices(devices) {
-        return devices.sort((a, b) => {
-            const aName = a.name || a.deviceName || "";
-            const bName = b.name || b.deviceName || "";
-            const aAddr = a.address || "";
-            const bAddr = b.address || "";
+    function sortDevices(a, b) {
+        const aName = a.name || a.deviceName || "";
+        const bName = b.name || b.deviceName || "";
+        const aAddr = a.address || "";
+        const bAddr = b.address || "";
 
-            // Prioritize devices with real names (not just addresses)
-            const aHasRealName = aName.includes(" ") && aName.length > 3;
-            const bHasRealName = bName.includes(" ") && bName.length > 3;
+        const aHasRealName = aName.includes(" ") && aName.length > 3;
+        const bHasRealName = bName.includes(" ") && bName.length > 3;
 
-            if (aHasRealName && !bHasRealName)
-                return -1;
-            if (!aHasRealName && bHasRealName)
-                return 1;
+        if (aHasRealName && !bHasRealName)
+            return -1;
+        if (!aHasRealName && bHasRealName)
+            return 1;
 
-            // If both have real names, sort alphabetically
-            if (aHasRealName && bHasRealName) {
-                return aName.localeCompare(bName);
-            }
+        if (aHasRealName && bHasRealName)
+            return aName.localeCompare(bName);
 
-            // Otherwise sort by address
-            return aAddr.localeCompare(bAddr);
-        });
+        return aAddr.localeCompare(bAddr);
     }
 
     function getDeviceIcon(device) {
@@ -260,9 +255,11 @@ Item {
 
         connectingDevice = getDeviceDisplayName(device);
         connectingDeviceAddress = device.address || "";
+        isPairing = false;
         MatusLogger.log("BT", "Connecting to " + connectingDevice);
 
-        device.connected = true;
+        device.trusted = true;
+        device.connect();
     }
 
     function disconnectDevice(device) {
@@ -283,6 +280,7 @@ Item {
 
         if (device.paired) {
             MatusLogger.log("BT", "Device already paired: " + getDeviceDisplayName(device));
+            connectDevice(device);
             return;
         }
 
@@ -293,6 +291,7 @@ Item {
 
         connectingDevice = getDeviceDisplayName(device);
         connectingDeviceAddress = device.address || "";
+        isPairing = true;
         MatusLogger.log("BT", "Pairing with " + connectingDevice);
 
         device.pair();
@@ -333,6 +332,16 @@ Item {
         device.connect();
     }
 
+    // Component initialization
+    Component.onCompleted: {
+        MatusLogger.log("BT", "Bluetooth service initialized");
+        if (!adapter) {
+            MatusLogger.warn("BT", "No bluetooth adapter available");
+        } else {
+            MatusLogger.log("BT", "Adapter available: " + (adapter.name || adapter.address || "Unknown"));
+        }
+    }
+
     // Auto-connect after pairing completes
     Timer {
         id: pairTimer
@@ -344,13 +353,20 @@ Item {
         onTriggered: {
             if (!device)
                 return;
+
+            MatusLogger.log("BT", "Pair timer fired for " + getDeviceDisplayName(device) + " paired=" + device.paired + " connected=" + device.connected);
+
             if (device.paired && !device.connected) {
                 MatusLogger.log("BT", "Auto-connecting after pair: " + getDeviceDisplayName(device));
-                device.connected = true;
+                device.trusted = true;
+                device.connect();
+            } else if (!device.paired) {
+                MatusLogger.warn("BT", "Pairing did not complete for " + getDeviceDisplayName(device));
             }
-            // Reset connecting state
+
             root.connectingDevice = "";
             root.connectingDeviceAddress = "";
+            root.isPairing = false;
             device = null;
         }
     }
@@ -368,7 +384,6 @@ Item {
                 return;
 
             if (!device.connected) {
-                // Remove pairing
                 MatusLogger.log("BT", "Removing pairing for " + getDeviceDisplayName(device));
                 device.paired = false;
                 device.trusted = false;
@@ -389,15 +404,43 @@ Item {
         function onDiscoveringChanged() {
             MatusLogger.log("BT", "Adapter discovering: " + root.adapter.discovering);
         }
+
+        ignoreUnknownSignals: true
     }
 
-    // Component initialization
-    Component.onCompleted: {
-        MatusLogger.log("BT", "Bluetooth service initialized");
-        if (!adapter) {
-            MatusLogger.warn("BT", "No bluetooth adapter available");
-        } else {
-            MatusLogger.log("BT", "Adapter available: " + (adapter.name || adapter.address || "Unknown"));
+    // Monitor connecting device for state changes
+    Timer {
+        id: pairStateMonitor
+
+        interval: 500
+        repeat: true
+        running: root.connectingDevice !== "" && root.isPairing
+
+        onTriggered: {
+            if (!root.adapter || !root.adapter.devices || root.connectingDeviceAddress === "")
+                return;
+
+            const dev = root.adapter.devices.values.find(d => d && d.address === root.connectingDeviceAddress);
+            if (!dev)
+                return;
+
+            MatusLogger.log("BT", "Pair state: " + getDeviceDisplayName(dev) + " paired=" + dev.paired + " connected=" + dev.connected + " pairing=" + dev.pairing);
+
+            if (dev.paired && !dev.connected && !dev.pairing) {
+                MatusLogger.log("BT", "Pairing complete, connecting: " + getDeviceDisplayName(dev));
+                dev.trusted = true;
+                dev.connect();
+                root.connectingDevice = "";
+                root.connectingDeviceAddress = "";
+                root.isPairing = false;
+                pairTimer.stop();
+            } else if (dev.paired && dev.connected) {
+                MatusLogger.log("BT", "Device paired and connected: " + getDeviceDisplayName(dev));
+                root.connectingDevice = "";
+                root.connectingDeviceAddress = "";
+                root.isPairing = false;
+                pairTimer.stop();
+            }
         }
     }
 }
