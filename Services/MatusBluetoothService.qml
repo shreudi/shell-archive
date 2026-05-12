@@ -320,6 +320,12 @@ Item {
         btDeviceInfo.running = true;
     }
 
+    onConnectionStatusChanged: {
+        if (connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed")
+            statusClearTimer.restart();
+
+    }
+
     // Component initialization
     Component.onCompleted: {
         MatusLogger.log("BT", "Bluetooth service initialized");
@@ -539,10 +545,15 @@ Item {
         }
     }
 
-    onConnectionStatusChanged: {
-        if (connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed")
-            statusClearTimer.restart();
+    // Periodic state poll (detects external changes like device turned off)
+    Timer {
+        id: statePollTimer
 
+        interval: 10000
+        repeat: true
+        running: root.btEnabled
+
+        onTriggered: root.refreshDeviceState()
     }
 
     // Auto-clear transient status
@@ -558,21 +569,8 @@ Item {
         }
     }
 
-    // Periodic state poll (detects external changes like device turned off)
-    Timer {
-        id: statePollTimer
-
-        interval: 10000
-        repeat: true
-        running: root.btEnabled
-
-        onTriggered: root.refreshDeviceState()
-    }
-
     // Monitor adapter changes (Quickshell API - works fine)
     Connections {
-        target: root.adapter
-
         function onEnabledChanged() {
             MatusLogger.log("BT", "Adapter enabled: " + root.adapter.enabled);
             if (root.adapter.enabled)
@@ -584,6 +582,7 @@ Item {
             MatusLogger.log("BT", "Adapter discovering: " + root.adapter.discovering);
         }
 
+        target: root.adapter
         ignoreUnknownSignals: true
     }
 }

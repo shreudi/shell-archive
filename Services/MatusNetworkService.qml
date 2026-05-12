@@ -49,45 +49,6 @@ Item {
     property string connectionStatus: ""
     property int connectionTimeout: 30000  // 30 seconds
 
-    onConnectionStatusChanged: {
-        const done = connectionStatus === "connected" || connectionStatus === "failed" || connectionStatus === "timeout" || connectionStatus === "invalid_password";
-        if (done)
-            statusClearTimer.restart();
-
-    }
-
-    // Auto-clear transient status
-    Timer {
-        id: statusClearTimer
-
-        interval: 3000
-        repeat: false
-        onTriggered: {
-            const done = root.connectionStatus === "connected" || root.connectionStatus === "failed" || root.connectionStatus === "timeout" || root.connectionStatus === "invalid_password";
-            if (done)
-                root.connectionStatus = "";
-
-        }
-    }
-
-    // Connection timeout timer
-    Timer {
-        id: connectionTimeoutTimer
-
-        interval: root.connectionTimeout
-        onTriggered: {
-            if (root.isConnecting) {
-                MatusLogger.warn("Net", "Connection timeout for " + root.connectingSSID);
-                root.isConnecting = false;
-                root.connectingSSID = "";
-                root.connectionStatus = "timeout";
-                wifiConnector.running = false;
-                root.connectionChanged();
-                root.connectionResult("timeout");
-            }
-        }
-    }
-
     // Low priority command prefix for better system responsiveness
     readonly property var lowPriorityCmd: ["nice", "-n", "19", "ionice", "-c3"]
 
@@ -254,6 +215,45 @@ Item {
     function updateDeviceStates() {
         getEthernetDevice.running = true;
         getWifiDevice.running = true;
+    }
+
+    onConnectionStatusChanged: {
+        const done = connectionStatus === "connected" || connectionStatus === "failed" || connectionStatus === "timeout" || connectionStatus === "invalid_password";
+        if (done)
+            statusClearTimer.restart();
+
+    }
+
+    // Auto-clear transient status
+    Timer {
+        id: statusClearTimer
+
+        interval: 3000
+        repeat: false
+        onTriggered: {
+            const done = root.connectionStatus === "connected" || root.connectionStatus === "failed" || root.connectionStatus === "timeout" || root.connectionStatus === "invalid_password";
+            if (done)
+                root.connectionStatus = "";
+
+        }
+    }
+
+    // Connection timeout timer
+    Timer {
+        id: connectionTimeoutTimer
+
+        interval: root.connectionTimeout
+        onTriggered: {
+            if (root.isConnecting) {
+                MatusLogger.warn("Net", "Connection timeout for " + root.connectingSSID);
+                root.isConnecting = false;
+                root.connectingSSID = "";
+                root.connectionStatus = "timeout";
+                wifiConnector.running = false;
+                root.connectionChanged();
+                root.connectionResult("timeout");
+            }
+        }
     }
 
     Process {
@@ -448,6 +448,20 @@ Item {
         getActiveConnections.running = true;
     }
 
+    // WiFi state
+    function updateWifiState() {
+        checkWifiEnabled.running = true;
+    }
+
+    function scanWifiNetworks() {
+        if (!root.wifiInterface) {
+            root.isScanning = false;
+            return;
+        }
+
+        getWifiNetworks.running = true;
+    }
+
     Process {
         id: getActiveConnections
 
@@ -478,18 +492,6 @@ Item {
     }
 
     Process {
-        id: getEthernetConnectionName
-
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.ethernetName = text.trim();
-            }
-        }
-    }
-
-    Process {
         id: getWifiConnectionName
 
         running: false
@@ -504,9 +506,16 @@ Item {
         }
     }
 
-    // WiFi state
-    function updateWifiState() {
-        checkWifiEnabled.running = true;
+    Process {
+        id: getEthernetConnectionName
+
+        running: false
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.ethernetName = text.trim();
+            }
+        }
     }
 
     Process {
@@ -521,32 +530,6 @@ Item {
                 root.wifiAvailable = true;
             }
         }
-    }
-
-    // WiFi scanning
-    Process {
-        id: requestWifiScan
-
-        command: root.wifiInterface ? root.lowPriorityCmd.concat(["nmcli", "dev", "wifi", "rescan", "ifname", root.wifiInterface]) : []
-        running: false
-
-        onExited: function (exitCode) {
-            if (exitCode === 0) {
-                scanWifiNetworks();
-            } else {
-                MatusLogger.warn("Net", "WiFi scan request failed");
-                root.isScanning = false;
-            }
-        }
-    }
-
-    function scanWifiNetworks() {
-        if (!root.wifiInterface) {
-            root.isScanning = false;
-            return;
-        }
-
-        getWifiNetworks.running = true;
     }
 
     Process {
@@ -594,6 +577,23 @@ Item {
 
                 // Load saved connections and update network saved status
                 getSavedConnections.running = true;
+            }
+        }
+    }
+
+    // WiFi scanning
+    Process {
+        id: requestWifiScan
+
+        command: root.wifiInterface ? root.lowPriorityCmd.concat(["nmcli", "dev", "wifi", "rescan", "ifname", root.wifiInterface]) : []
+        running: false
+
+        onExited: function (exitCode) {
+            if (exitCode === 0) {
+                scanWifiNetworks();
+            } else {
+                MatusLogger.warn("Net", "WiFi scan request failed");
+                root.isScanning = false;
             }
         }
     }
