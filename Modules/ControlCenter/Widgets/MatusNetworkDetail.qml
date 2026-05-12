@@ -16,20 +16,15 @@ Rectangle {
         wifiPasswordPopupLoader.item.show(targetSsid, targetBssid);
     }
 
-    implicitHeight: contentColumn.height + Theming.spacingMd * 2
+    anchors.fill: parent
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
     border.color: Theming.outlineVariant
     border.width: 1
     Component.onCompleted: {
-        MatusServices.MatusNetworkService.addRef();
         MatusLogger.log("NetDetail", "Network detail widget initialized");
     }
-    Component.onDestruction: {
-        MatusServices.MatusNetworkService.removeRef();
-    }
 
-    // Context menu for network actions
     Menu {
         id: networkContextMenu
 
@@ -58,7 +53,6 @@ Rectangle {
                 if (networkContextMenu.currentConnected) {
                     MatusServices.MatusNetworkService.disconnectWifi();
                 } else {
-                    // Check if we need password
                     if (networkContextMenu.currentSecured && !networkContextMenu.currentSaved)
                         root.showPasswordPopup(networkContextMenu.currentSSID, networkContextMenu.currentBssid);
                     else
@@ -117,17 +111,13 @@ Rectangle {
 
     }
 
-    Column {
-        id: contentColumn
-
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
+    ColumnLayout {
+        anchors.fill: parent
         anchors.margins: Theming.spacingMd
         spacing: Theming.spacingSm
 
         RowLayout {
-            width: parent.width
+            Layout.fillWidth: true
 
             Text {
                 text: "Wi-Fi Networks"
@@ -138,7 +128,6 @@ Rectangle {
                 Layout.fillWidth: true
             }
 
-            // Scanning indicator
             Rectangle {
                 visible: MatusServices.MatusNetworkService.isScanning
                 width: 20
@@ -165,7 +154,6 @@ Rectangle {
 
             }
 
-            // Refresh button
             Text {
                 text: "refresh"
                 color: Theming.surfaceVariantOn
@@ -187,8 +175,8 @@ Rectangle {
         }
 
         Item {
-            width: parent.width
-            height: wifiOffView.visible ? wifiOffView.height : (networkList.height > 0 ? networkList.height : emptyView.height)
+            Layout.fillWidth: true
+            Layout.fillHeight: true
 
             Column {
                 id: wifiOffView
@@ -307,10 +295,9 @@ Rectangle {
                 id: networkList
 
                 visible: MatusServices.MatusNetworkService.wifiEnabled && count > 0
-                width: parent.width
-                height: Math.min(contentHeight, 280)
+                anchors.fill: parent
                 clip: true
-                spacing: 4
+                spacing: 8
                 model: MatusServices.MatusNetworkService.wifiNetworks
                 interactive: contentHeight > height
 
@@ -333,7 +320,6 @@ Rectangle {
                         anchors.rightMargin: Theming.spacingMd
                         spacing: Theming.spacingSm
 
-                        // Signal strength icon
                         Text {
                             text: {
                                 const sig = modelData.signal;
@@ -351,7 +337,6 @@ Rectangle {
                             Layout.alignment: Qt.AlignVCenter
                         }
 
-                        // Network info column
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 2
@@ -382,7 +367,7 @@ Rectangle {
                                 }
 
                                 Text {
-                                    text: "•"
+                                    text: "\u2022"
                                     color: Theming.surfaceVariantOn
                                     font.family: Theming.fontFamily
                                     font.pixelSize: Theming.fontSizeSm - 2
@@ -398,7 +383,7 @@ Rectangle {
                                 }
 
                                 Text {
-                                    text: "•"
+                                    text: "\u2022"
                                     color: Theming.surfaceVariantOn
                                     font.family: Theming.fontFamily
                                     font.pixelSize: Theming.fontSizeSm - 2
@@ -415,7 +400,6 @@ Rectangle {
 
                         }
 
-                        // Status icons
                         Text {
                             visible: isConnectingNetwork
                             text: "sync"
@@ -461,7 +445,6 @@ Rectangle {
                             Layout.alignment: Qt.AlignVCenter
                         }
 
-                        // Options button (three dots)
                         Text {
                             id: optionsButton
 
@@ -483,7 +466,6 @@ Rectangle {
                                     networkContextMenu.currentConnected = isConnected;
                                     networkContextMenu.currentSaved = isSaved;
                                     networkContextMenu.currentBssid = modelData.bssid || "";
-                                    // Position menu near the button
                                     const pos = mapToItem(null, width, height);
                                     networkContextMenu.popup();
                                     networkContextMenu.x = pos.x - networkContextMenu.width + width;
@@ -495,7 +477,6 @@ Rectangle {
 
                     }
 
-                    // Main click area for connect/disconnect
                     MouseArea {
                         id: networkMouseArea
 
@@ -508,7 +489,6 @@ Rectangle {
                             mouse.accepted = true;
                             if (isConnected) {
                                 MatusLogger.log("NetDetail", "Click on connected network: " + modelData.ssid);
-                                // Don't disconnect on click, show context menu instead
                                 networkContextMenu.currentSSID = modelData.ssid;
                                 networkContextMenu.currentSecured = modelData.secured;
                                 networkContextMenu.currentConnected = true;
@@ -520,7 +500,6 @@ Rectangle {
                                 networkContextMenu.y = pos.y;
                             } else {
                                 MatusLogger.log("NetDetail", "Click to connect: " + modelData.ssid);
-                                // Check if network needs password
                                 if (modelData.secured && !isSaved)
                                     root.showPasswordPopup(modelData.ssid, modelData.bssid);
                                 else
@@ -537,7 +516,6 @@ Rectangle {
 
     }
 
-    // Password popup loader
     Loader {
         id: wifiPasswordPopupLoader
 
@@ -550,7 +528,6 @@ Rectangle {
         }
     }
 
-    // Bind barWindow property to popup
     Binding {
         target: wifiPasswordPopupLoader.item
         property: "barWindow"
@@ -558,7 +535,6 @@ Rectangle {
         when: wifiPasswordPopupLoader.item !== null
     }
 
-    // Connection monitoring - refresh UI when connections change
     Connections {
         function onNetworksUpdated() {
             MatusLogger.log("NetDetail", "Networks updated, count: " + MatusServices.MatusNetworkService.wifiNetworks.length);
@@ -579,7 +555,6 @@ Rectangle {
         target: MatusServices.MatusNetworkService
     }
 
-    // Connection state display
     Rectangle {
         id: connectionStateBar
 
@@ -604,10 +579,7 @@ Rectangle {
         border.color: _isError ? Theming.error : Theming.primary
         opacity: 0
         onVisibleChanged: {
-            if (visible)
-                opacity = 1;
-            else
-                opacity = 0;
+            opacity = visible ? 1 : 0;
         }
 
         Row {
