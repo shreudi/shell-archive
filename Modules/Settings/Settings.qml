@@ -320,7 +320,7 @@ Item {
                                     }
 
                                     Text {
-                                        text: MatusNightLightService.available ? (MatusNightLightService.nightLightEnabled ? MatusNightLightService.currentTemp + "K · " + MatusNightLightService.period : "Disabled") : "Gammastep not found"
+                                        text: MatusNightLightService.available ? (MatusNightLightService.nightLightEnabled ? MatusNightLightService.currentTemp + "K" : "Disabled") : "Hyprsunset not found"
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSm
@@ -418,7 +418,7 @@ Item {
                                 spacing: Theming.spacingMd
 
                                 Text {
-                                    text: "location_on"
+                                    text: "dark_mode"
                                     color: Theming.primary
                                     font.family: Theming.fontFamilyIcon
                                     font.pixelSize: 16
@@ -426,7 +426,7 @@ Item {
                                 }
 
                                 Text {
-                                    text: "Location Source"
+                                    text: "Night starts"
                                     color: Theming.surfaceOn
                                     font.family: Theming.fontFamily
                                     font.pixelSize: Theming.fontSize
@@ -436,28 +436,32 @@ Item {
 
                                 Rectangle {
                                     Layout.alignment: Qt.AlignVCenter
-                                    implicitWidth: 100
+                                    implicitWidth: 80
                                     height: 28
                                     radius: Theming.radiusSm
                                     color: Theming.surfaceContainerHighest
                                     border.color: Theming.outlineVariant
                                     border.width: 1
 
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: MatusConfig.nightLightLocationMode === "geoclue2" ? "Auto" : "Manual"
+                                    TextInput {
+                                        id: nightTimeInput
+
+                                        anchors.fill: parent
+                                        anchors.leftMargin: Theming.spacingSm
+                                        anchors.rightMargin: Theming.spacingSm
+                                        anchors.verticalCenter: parent.verticalCenter
                                         color: Theming.surfaceOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSm
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            MatusConfig.nightLightLocationMode = MatusConfig.nightLightLocationMode === "geoclue2" ? "manual" : "geoclue2";
-                                            MatusNightLightService.applySettings();
-                                            MatusLogger.log("Set", "Night light location: " + MatusConfig.nightLightLocationMode);
+                                        verticalAlignment: Text.AlignVCenter
+                                        horizontalAlignment: Text.AlignHCenter
+                                        clip: true
+                                        text: MatusConfig.nightLightNightTime
+                                        onAccepted: {
+                                            if (/^\\d{1,2}:\\d{2}$/.test(text.trim())) {
+                                                MatusConfig.nightLightNightTime = text.trim();
+                                                MatusNightLightService.applySettings();
+                                            }
                                         }
                                     }
 
@@ -469,124 +473,66 @@ Item {
 
                         Rectangle {
                             width: parent.width
-                            height: MatusConfig.nightLightLocationMode === "manual" ? 80 : 36
+                            height: 48
                             radius: Theming.radius
                             color: Theming.surfaceContainerHigh
                             border.color: Theming.outlineVariant
                             border.width: 1
-                            clip: true
 
-                            ColumnLayout {
+                            RowLayout {
                                 anchors.fill: parent
-                                anchors.margins: Theming.spacingMd
-                                spacing: 4
+                                anchors.leftMargin: Theming.spacingMd
+                                anchors.rightMargin: Theming.spacingMd
+                                spacing: Theming.spacingMd
 
                                 Text {
-                                    visible: MatusConfig.nightLightLocationMode === "geoclue2"
-                                    text: MatusNightLightService.locationStr.length > 0 ? MatusNightLightService.locationStr : "Detecting location..."
-                                    color: Theming.surfaceVariantOn
+                                    text: "light_mode"
+                                    color: Theming.primary
+                                    font.family: Theming.fontFamilyIcon
+                                    font.pixelSize: 16
+                                    Layout.alignment: Qt.AlignVCenter
+                                }
+
+                                Text {
+                                    text: "Day starts"
+                                    color: Theming.surfaceOn
                                     font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSm
+                                    font.pixelSize: Theming.fontSize
+                                    font.bold: true
                                     Layout.fillWidth: true
-                                    elide: Text.ElideRight
                                 }
 
-                                RowLayout {
-                                    visible: MatusConfig.nightLightLocationMode === "manual"
-                                    Layout.fillWidth: true
-                                    spacing: Theming.spacingMd
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    implicitWidth: 80
+                                    height: 28
+                                    radius: Theming.radiusSm
+                                    color: Theming.surfaceContainerHighest
+                                    border.color: Theming.outlineVariant
+                                    border.width: 1
 
-                                    ColumnLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 4
+                                    TextInput {
+                                        id: dayTimeInput
 
-                                        Text {
-                                            text: "Latitude"
-                                            color: Theming.surfaceVariantOn
-                                            font.family: Theming.fontFamily
-                                            font.pixelSize: Theming.fontSizeSm
-                                        }
-
-                                        Rectangle {
-                                            Layout.fillWidth: true
-                                            height: 28
-                                            radius: Theming.radiusSm
-                                            color: Theming.surfaceContainerHighest
-                                            border.color: Theming.outlineVariant
-                                            border.width: 1
-
-                                            TextInput {
-                                                id: nlLatInput
-
-                                                anchors.fill: parent
-                                                anchors.leftMargin: Theming.spacingSm
-                                                anchors.rightMargin: Theming.spacingSm
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                color: Theming.surfaceOn
-                                                font.family: Theming.fontFamily
-                                                font.pixelSize: Theming.fontSizeSm
-                                                verticalAlignment: Text.AlignVCenter
-                                                clip: true
-                                                text: MatusConfig.nightLightLat.toString()
-                                                onAccepted: {
-                                                    MatusConfig.nightLightLat = parseFloat(text) || 0;
-                                                    MatusNightLightService.applySettings();
-                                                }
+                                        anchors.fill: parent
+                                        anchors.leftMargin: Theming.spacingSm
+                                        anchors.rightMargin: Theming.spacingSm
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: Theming.surfaceOn
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSizeSm
+                                        verticalAlignment: Text.AlignVCenter
+                                        horizontalAlignment: Text.AlignHCenter
+                                        clip: true
+                                        text: MatusConfig.nightLightDayTime
+                                        onAccepted: {
+                                            if (/^\\d{1,2}:\\d{2}$/.test(text.trim())) {
+                                                MatusConfig.nightLightDayTime = text.trim();
+                                                MatusNightLightService.applySettings();
                                             }
-
                                         }
-
                                     }
 
-                                    ColumnLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 4
-
-                                        Text {
-                                            text: "Longitude"
-                                            color: Theming.surfaceVariantOn
-                                            font.family: Theming.fontFamily
-                                            font.pixelSize: Theming.fontSizeSm
-                                        }
-
-                                        Rectangle {
-                                            Layout.fillWidth: true
-                                            height: 28
-                                            radius: Theming.radiusSm
-                                            color: Theming.surfaceContainerHighest
-                                            border.color: Theming.outlineVariant
-                                            border.width: 1
-
-                                            TextInput {
-                                                id: nlLonInput
-
-                                                anchors.fill: parent
-                                                anchors.leftMargin: Theming.spacingSm
-                                                anchors.rightMargin: Theming.spacingSm
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                color: Theming.surfaceOn
-                                                font.family: Theming.fontFamily
-                                                font.pixelSize: Theming.fontSizeSm
-                                                verticalAlignment: Text.AlignVCenter
-                                                clip: true
-                                                text: MatusConfig.nightLightLon.toString()
-                                                onAccepted: {
-                                                    MatusConfig.nightLightLon = parseFloat(text) || 0;
-                                                    MatusNightLightService.applySettings();
-                                                }
-                                            }
-
-                                        }
-
-                                    }
-
-                                }
-
-                            }
-
-                            Behavior on height {
-                                NumberAnimation {
-                                    duration: 150
                                 }
 
                             }

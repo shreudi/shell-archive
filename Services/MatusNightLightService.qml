@@ -2,7 +2,6 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtCore
 import Quickshell.Io
 import qs.Core
 
@@ -11,47 +10,68 @@ Item {
 
     property bool nightLightEnabled: false
     property bool available: false
-    property int currentTemp: 6500
-    property string period: ""
-    property string locationStr: ""
-
-    readonly property string _configDir: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/gammastep"
-    readonly property string _configPath: root._configDir + "/config.ini"
-
-    function refresh() {
-        statusProc.running = true;
-    }
+    property int currentTemp: MatusConfig.nightLightNightTemp
+    property string currentMode: "night"
 
     function toggle() {
         if (!available)
             return;
+
         MatusLogger.log("NL", "Toggling night light");
-        toggleProc.running = true;
         MatusConfig.nightLightEnabled = !MatusConfig.nightLightEnabled;
         root.nightLightEnabled = MatusConfig.nightLightEnabled;
-    }
-
-    function enable() {
-        if (!available || enabled)
-            return;
-        MatusLogger.log("NL", "Enabling night light");
-        toggleProc.running = true;
-        MatusConfig.nightLightEnabled = true;
-        root.nightLightEnabled = true;
-    }
-
-    function disable() {
-        if (!available || !enabled)
-            return;
-        MatusLogger.log("NL", "Disabling night light");
-        toggleProc.running = true;
-        MatusConfig.nightLightEnabled = false;
-        root.nightLightEnabled = false;
+        if (root.nightLightEnabled)
+            _startNightLight();
+        else
+            _stopNightLight();
     }
 
     function applySettings() {
-        MatusLogger.log("NL", "Applying settings: night=" + MatusConfig.nightLightNightTemp + "K day=" + MatusConfig.nightLightDayTemp + "K loc=" + MatusConfig.nightLightLocationMode);
-        writeConfigProc.running = true;
+        MatusLogger.log("NL", "Applying settings: night=" + MatusConfig.nightLightNightTemp + "K@" + MatusConfig.nightLightNightTime + " day=" + MatusConfig.nightLightDayTemp + "K@" + MatusConfig.nightLightDayTime);
+        if (!root.nightLightEnabled)
+            return;
+
+        var targetTemp = _getTargetTemp();
+        if (targetTemp !== root.currentTemp)
+            _restartWithTemp(targetTemp);
+    }
+
+    function _determineMode() {
+        var now = new Date();
+        var nowMins = now.getHours() * 60 + now.getMinutes();
+        var nightParts = MatusConfig.nightLightNightTime.split(":");
+        var nightMins = parseInt(nightParts[0]) * 60 + parseInt(nightParts[1]);
+        var dayParts = MatusConfig.nightLightDayTime.split(":");
+        var dayMins = parseInt(dayParts[0]) * 60 + parseInt(dayParts[1]);
+
+        if (nightMins >= dayMins)
+            return (nowMins >= nightMins || nowMins < dayMins) ? "night" : "day";
+        else
+            return (nowMins >= nightMins && nowMins < dayMins) ? "night" : "day";
+    }
+
+    function _getTargetTemp() {
+        return root.currentMode === "night" ? MatusConfig.nightLightNightTemp : MatusConfig.nightLightDayTemp;
+    }
+
+    function _startNightLight() {
+        root.currentMode = _determineMode();
+        root.currentTemp = _getTargetTemp();
+        hyprsunsetProc.command = ["hyprsunset", "--temperature", root.currentTemp.toString()];
+        hyprsunsetProc.running = true;
+        MatusLogger.log("NL", "Started hyprsunset at " + root.currentTemp + "K (mode: " + root.currentMode + ")");
+    }
+
+    function _stopNightLight() {
+        hyprsunsetProc.running = false;
+        MatusLogger.log("NL", "Stopped hyprsunset");
+    }
+
+    function _restartWithTemp(temp) {
+        root.currentTemp = temp;
+        root.currentMode = _determineMode();
+        hyprsunsetProc.running = false;
+        restartTimer.start();
     }
 
     Component.onCompleted: {
@@ -61,76 +81,80 @@ Item {
     Process {
         id: checkProc
 
-        command: ["sh", "-c", "which gammastep 2>/dev/null"]
+        command: ["sh", "-c", "command -v hyprsunset >/dev/null 2>&1 || echo 'NOT_FOUND'; pgrep -x hyprsunset >/dev/null 2>&1 && echo 'ALREADY_RUNNING'"]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (this.text.trim().length > 0) {
-                    root.available = true;
-                    root.nightLightEnabled = MatusConfig.nightLightEnabled;
-                    MatusLogger.log("NL", "Gammastep available");
-                    ensureConfigProc.running = true;
-                } else {
+                var out = this.text.trim();
+                if (out.indexOf("NOT_FOUND") !== -1) {
                     root.available = false;
-                    MatusLogger.log("NL", "Gammastep not found");
+                    MatusLogger.log("NL", "Hyprsunset not found");
+                    return;
+                }
+                root.available = true;
+                root.nightLightEnabled = MatusConfig.nightLightEnabled;
+                MatusLogger.log("NL", "Hyprsunset available");
+                if (out.indexOf("ALREADY_RUNNING") !== -1) {
+                    killExistingProc.running = true;
+                } else if (root.nightLightEnabled) {
+                    _startNightLight();
                 }
             }
         }
     }
 
     Process {
-        id: ensureConfigProc
+        id: killExistingProc
 
-        command: ["sh", "-c", "mkdir -p '" + root._configDir + "' && test -f '" + root._configPath + "' || cat > '" + root._configPath + "' << 'EOF'\n[general]\ntemp-day=" + MatusConfig.nightLightDayTemp + "\ntemp-night=" + MatusConfig.nightLightNightTemp + "\nfade=1\nadjustment-method=wayland\nlocation-provider=" + MatusConfig.nightLightLocationMode + "\n" + (MatusConfig.nightLightLocationMode === "manual" ? "\n[manual]\nlat=" + MatusConfig.nightLightLat + "\nlon=" + MatusConfig.nightLightLon + "\n" : "") + "EOF"]
-        onExited: root.refresh()
-    }
-
-    Process {
-        id: statusProc
-
-        command: ["sh", "-c", "gammastep -p -l " + MatusConfig.nightLightLocationMode + " 2>&1"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const out = this.text;
-                const tempMatch = out.match(/Color temperature:\s*(\d+)K/);
-                if (tempMatch)
-                    root.currentTemp = parseInt(tempMatch[1]);
-
-                const periodMatch = out.match(/Period:\s*(\w+)/);
-                if (periodMatch)
-                    root.period = periodMatch[1];
-
-                const locMatch = out.match(/Location:\s*(.+)/);
-                if (locMatch)
-                    root.locationStr = locMatch[1].trim();
-            }
+        command: ["pkill", "-x", "hyprsunset"]
+        onExited: {
+            MatusLogger.log("NL", "Killed existing hyprsunset, taking over management");
+            if (root.nightLightEnabled)
+                restartTimer.start();
         }
     }
 
     Process {
-        id: toggleProc
-
-        command: ["sh", "-c", "pkill -USR1 gammastep 2>/dev/null"]
-        onExited: root.refresh()
+        id: hyprsunsetProc
     }
 
-    Process {
-        id: writeConfigProc
+    Timer {
+        id: restartTimer
 
-        command: ["sh", "-c", "mkdir -p '" + root._configDir + "' && cat > '" + root._configPath + "' << 'EOF'\n[general]\ntemp-day=" + MatusConfig.nightLightDayTemp + "\ntemp-night=" + MatusConfig.nightLightNightTemp + "\nfade=1\nadjustment-method=wayland\nlocation-provider=" + MatusConfig.nightLightLocationMode + "\n" + (MatusConfig.nightLightLocationMode === "manual" ? "\n[manual]\nlat=" + MatusConfig.nightLightLat + "\nlon=" + MatusConfig.nightLightLon + "\n" : "") + "EOF\n"]
-        onExited: restartProc.running = true
+        interval: 300
+        onTriggered: {
+            hyprsunsetProc.command = ["hyprsunset", "--temperature", root.currentTemp.toString()];
+            hyprsunsetProc.running = true;
+            MatusLogger.log("NL", "Started hyprsunset at " + root.currentTemp + "K (mode: " + root.currentMode + ")");
+        }
     }
 
-    Process {
-        id: restartProc
+    Timer {
+        id: scheduleTimer
 
-        command: ["sh", "-c", "pkill gammastep 2>/dev/null; sleep 0.5; gammastep &"]
-        onExited: root.refresh()
+        interval: 60000
+        repeat: true
+        running: root.nightLightEnabled && root.available
+        onTriggered: {
+            var newMode = _determineMode();
+            if (newMode !== root.currentMode) {
+                MatusLogger.log("NL", "Mode transition: " + root.currentMode + " -> " + newMode);
+                root.currentMode = newMode;
+                var targetTemp = _getTargetTemp();
+                if (targetTemp !== root.currentTemp)
+                    _restartWithTemp(targetTemp);
+            }
+        }
     }
 
     Timer {
         interval: 10000
-        running: root.available
+        running: root.available && root.nightLightEnabled
         repeat: true
-        onTriggered: root.refresh()
+        onTriggered: {
+            if (!hyprsunsetProc.running && root.nightLightEnabled) {
+                MatusLogger.warn("NL", "Process died unexpectedly, restarting");
+                _startNightLight();
+            }
+        }
     }
 }
