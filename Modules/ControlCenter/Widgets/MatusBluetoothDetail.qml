@@ -166,7 +166,7 @@ Rectangle {
 
             visible: pairedRepeater.count > 0
             width: parent.width
-            spacing: 4
+            spacing: 8
 
             Text {
                 text: "Paired Devices"
@@ -188,7 +188,7 @@ Rectangle {
                     readonly property bool isBusy: MatusServices.MatusBluetoothService.connectingDeviceAddress === modelData.address
 
                     width: pairedSection.width
-                    height: 48
+                    height: 52
                     radius: Theming.radius
                     color: deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
                     border.color: isConn ? Theming.primary : Theming.outlineVariant
@@ -196,8 +196,8 @@ Rectangle {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Theming.spacingSm
-                        anchors.rightMargin: Theming.spacingSm
+                        anchors.leftMargin: Theming.spacingMd
+                        anchors.rightMargin: Theming.spacingMd
                         spacing: Theming.spacingSm
 
                         Text {
@@ -333,7 +333,7 @@ Rectangle {
 
             visible: MatusServices.MatusBluetoothService.discovering && availableRepeater.count > 0
             width: parent.width
-            spacing: 4
+            spacing: 8
 
             Text {
                 text: "Available Devices"
@@ -352,7 +352,7 @@ Rectangle {
                     required property var modelData
 
                     width: availableSection.width
-                    height: 48
+                    height: 52
                     radius: Theming.radius
                     color: availMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
                     border.color: Theming.outlineVariant
@@ -360,8 +360,8 @@ Rectangle {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Theming.spacingSm
-                        anchors.rightMargin: Theming.spacingSm
+                        anchors.leftMargin: Theming.spacingMd
+                        anchors.rightMargin: Theming.spacingMd
                         spacing: Theming.spacingSm
 
                         Text {

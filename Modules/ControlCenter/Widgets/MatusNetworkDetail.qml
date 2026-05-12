@@ -321,7 +321,7 @@ Rectangle {
                     readonly property bool isConnectingNetwork: MatusServices.MatusNetworkService.isConnecting && modelData.ssid === MatusServices.MatusNetworkService.connectingSSID
 
                     width: networkList.width
-                    height: 48
+                    height: 52
                     radius: Theming.radius
                     color: networkMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
                     border.color: isConnected ? Theming.primary : Theming.outlineVariant
@@ -329,8 +329,8 @@ Rectangle {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Theming.spacingSm
-                        anchors.rightMargin: Theming.spacingSm
+                        anchors.leftMargin: Theming.spacingMd
+                        anchors.rightMargin: Theming.spacingMd
                         spacing: Theming.spacingSm
 
                         // Signal strength icon
@@ -367,7 +367,7 @@ Rectangle {
                             }
 
                             Row {
-                                spacing: 4
+                                spacing: 8
 
                                 Text {
                                     text: {
