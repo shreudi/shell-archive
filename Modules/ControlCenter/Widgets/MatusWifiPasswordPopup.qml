@@ -118,7 +118,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: panelAnim.panelOffsetY
                 width: Math.min(parent.width - 80, 420)
-                height: Math.min(parent.height - 80, 260)
+                height: Math.min(parent.height - 80, 220)
                 color: Theming.surfaceContainer
                 border.color: Theming.outlineVariant
                 border.width: 1
@@ -183,11 +183,12 @@ Item {
                             TextInput {
                                 id: passwordInput
 
-                                anchors.fill: parent
-                                enabled: !root.isSubmitting
-                                anchors.leftMargin: Theming.spacingSm
-                                anchors.rightMargin: 44
+                                anchors.left: parent.left
+                                anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
+                                enabled: !root.isSubmitting
+                                anchors.leftMargin: Theming.spacingMd
+                                anchors.rightMargin: 44
                                 color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSize
