@@ -11,7 +11,6 @@ Item {
     readonly property string configPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/settings.json"
 
     property alias tooltipClickToShow: adapter.tooltipClickToShow
-    property alias ccSimultaneousExpand: adapter.ccSimultaneousExpand
     property alias weatherLocation: adapter.weatherLocation
 
     FileView {
@@ -29,7 +28,6 @@ Item {
             id: adapter
 
             property bool tooltipClickToShow: false
-            property bool ccSimultaneousExpand: true
             property string weatherLocation: ""
         }
     }
