@@ -15,7 +15,7 @@ Item {
     readonly property int popupWidth: 340
     readonly property int popupPadding: 14
     readonly property int popupMaxMargin: 80
-    readonly property real detailHeight: 350
+    readonly property real detailHeight: 300
     property string expandedSection: ""
     // Only auto-scan wifi on the first time the user expands the network detail.
     // The service's addRef() scan fires too early during startup (wifiEnabled

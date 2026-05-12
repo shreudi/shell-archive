@@ -470,6 +470,45 @@ Rectangle {
 
                 }
 
+                Column {
+                    visible: MatusServices.MatusBluetoothService.btEnabled && !MatusServices.MatusBluetoothService.discovering && pairedRepeater.count === 0 && availableRepeater.count === 0
+                    width: parent.width
+                    spacing: Theming.spacingMd
+
+                    Item {
+                        width: parent.width
+                        height: 8
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "bluetooth"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamilyIcon
+                        font.pixelSize: 36
+                        opacity: 0.35
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "No devices found"
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSm
+                        font.bold: true
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "Tap Scan to find nearby devices"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSm - 2
+                        opacity: 0.7
+                    }
+
+                }
+
                 Rectangle {
                     id: btConnectionStateBar
 
