@@ -526,6 +526,7 @@ Item {
                                         NumberAnimation {
                                             duration: 120
                                         }
+
                                     }
 
                                 }
