@@ -372,6 +372,8 @@ Item {
                         }
 
                         MatusSliderRow {
+                            id: nightTempSlider
+
                             width: parent.width
                             title: "Night Temperature"
                             iconName: "nights_stay"
@@ -381,13 +383,24 @@ Item {
                             sliderEnabled: MatusNightLightService.available
                             active: MatusNightLightService.nightLightEnabled
                             unit: "K"
+                            defaultValue: MatusConfig.defaults.nightLightNightTemp
                             onSliderValueChanged: function(v) {
                                 MatusConfig.nightLightNightTemp = v;
                                 MatusNightLightService.applySettings();
                             }
+                            onResetClicked: {
+                                MatusConfig.nightLightNightTemp = MatusConfig.defaults.nightLightNightTemp;
+                                nightTempSlider.value = Qt.binding(function() {
+                                    return MatusConfig.nightLightNightTemp;
+                                });
+                                MatusNightLightService.applySettings();
+                                MatusLogger.log("Set", "Reset night temperature to " + MatusConfig.defaults.nightLightNightTemp + "K");
+                            }
                         }
 
                         MatusSliderRow {
+                            id: dayTempSlider
+
                             width: parent.width
                             title: "Day Temperature"
                             iconName: "light_mode"
@@ -397,9 +410,18 @@ Item {
                             sliderEnabled: MatusNightLightService.available
                             active: MatusNightLightService.nightLightEnabled
                             unit: "K"
+                            defaultValue: MatusConfig.defaults.nightLightDayTemp
                             onSliderValueChanged: function(v) {
                                 MatusConfig.nightLightDayTemp = v;
                                 MatusNightLightService.applySettings();
+                            }
+                            onResetClicked: {
+                                MatusConfig.nightLightDayTemp = MatusConfig.defaults.nightLightDayTemp;
+                                dayTempSlider.value = Qt.binding(function() {
+                                    return MatusConfig.nightLightDayTemp;
+                                });
+                                MatusNightLightService.applySettings();
+                                MatusLogger.log("Set", "Reset day temperature to " + MatusConfig.defaults.nightLightDayTemp + "K");
                             }
                         }
 
@@ -462,6 +484,47 @@ Item {
                                                 MatusConfig.nightLightNightTime = text.trim();
                                                 MatusNightLightService.applySettings();
                                             }
+                                        }
+                                    }
+
+                                }
+
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    width: 24
+                                    height: 24
+                                    radius: 12
+                                    color: nightTimeResetMA.containsMouse ? Theming.surfaceContainerHighest : "transparent"
+                                    visible: MatusConfig.nightLightNightTime !== MatusConfig.defaults.nightLightNightTime
+                                    opacity: visible ? (nightTimeResetMA.containsMouse ? 1 : 0.6) : 0
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "restart_alt"
+                                        color: Theming.surfaceVariantOn
+                                        font.family: Theming.fontFamilyIcon
+                                        font.pixelSize: 14
+                                    }
+
+                                    MouseArea {
+                                        id: nightTimeResetMA
+
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            MatusConfig.nightLightNightTime = MatusConfig.defaults.nightLightNightTime;
+                                            nightTimeInput.text = Qt.binding(function() {
+                                                return MatusConfig.nightLightNightTime;
+                                            });
+                                            MatusNightLightService.applySettings();
+                                            MatusLogger.log("Set", "Reset night time to " + MatusConfig.defaults.nightLightNightTime);
+                                        }
+                                    }
+
+                                    Behavior on opacity {
+                                        NumberAnimation {
+                                            duration: 120
                                         }
                                     }
 
@@ -531,6 +594,48 @@ Item {
                                                 MatusNightLightService.applySettings();
                                             }
                                         }
+                                    }
+
+                                }
+
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    width: 24
+                                    height: 24
+                                    radius: 12
+                                    color: dayTimeResetMA.containsMouse ? Theming.surfaceContainerHighest : "transparent"
+                                    visible: MatusConfig.nightLightDayTime !== MatusConfig.defaults.nightLightDayTime
+                                    opacity: visible ? (dayTimeResetMA.containsMouse ? 1 : 0.6) : 0
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "restart_alt"
+                                        color: Theming.surfaceVariantOn
+                                        font.family: Theming.fontFamilyIcon
+                                        font.pixelSize: 14
+                                    }
+
+                                    MouseArea {
+                                        id: dayTimeResetMA
+
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            MatusConfig.nightLightDayTime = MatusConfig.defaults.nightLightDayTime;
+                                            dayTimeInput.text = Qt.binding(function() {
+                                                return MatusConfig.nightLightDayTime;
+                                            });
+                                            MatusNightLightService.applySettings();
+                                            MatusLogger.log("Set", "Reset day time to " + MatusConfig.defaults.nightLightDayTime);
+                                        }
+                                    }
+
+                                    Behavior on opacity {
+                                        NumberAnimation {
+                                            duration: 120
+                                        }
+
                                     }
 
                                 }
@@ -657,6 +762,48 @@ Item {
                                             locationInput.focus = false;
                                             MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);
                                         }
+                                    }
+
+                                }
+
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    width: 24
+                                    height: 24
+                                    radius: 12
+                                    color: weatherResetMA.containsMouse ? Theming.surfaceContainerHighest : "transparent"
+                                    visible: MatusConfig.weatherLocation !== MatusConfig.defaults.weatherLocation
+                                    opacity: visible ? (weatherResetMA.containsMouse ? 1 : 0.6) : 0
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "restart_alt"
+                                        color: Theming.surfaceVariantOn
+                                        font.family: Theming.fontFamilyIcon
+                                        font.pixelSize: 14
+                                    }
+
+                                    MouseArea {
+                                        id: weatherResetMA
+
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            MatusConfig.weatherLocation = MatusConfig.defaults.weatherLocation;
+                                            locationInput.text = Qt.binding(function() {
+                                                return MatusConfig.weatherLocation;
+                                            });
+                                            MatusWeatherService._fetchWeather();
+                                            MatusLogger.log("Set", "Reset weather location");
+                                        }
+                                    }
+
+                                    Behavior on opacity {
+                                        NumberAnimation {
+                                            duration: 120
+                                        }
+
                                     }
 
                                 }

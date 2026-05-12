@@ -13,9 +13,11 @@ Rectangle {
     property bool sliderEnabled: true
     property bool active: true
     property string unit: ""
+    property var defaultValue: undefined
 
     signal sliderValueChanged(int newValue)
     signal iconClicked()
+    signal resetClicked()
 
     function updateValue(mouseX) {
         const range = root.maxValue - root.minValue;
@@ -167,6 +169,41 @@ Rectangle {
             font.bold: true
             horizontalAlignment: Text.AlignRight
             Layout.minimumWidth: 36
+        }
+
+        Rectangle {
+            Layout.alignment: Qt.AlignVCenter
+            width: 24
+            height: 24
+            radius: 12
+            color: resetMA.containsMouse ? Theming.surfaceContainerHighest : "transparent"
+            visible: root.defaultValue !== undefined && root.value !== root.defaultValue
+            opacity: visible ? (resetMA.containsMouse ? 1 : 0.6) : 0
+
+            Text {
+                anchors.centerIn: parent
+                text: "restart_alt"
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamilyIcon
+                font.pixelSize: 14
+            }
+
+            MouseArea {
+                id: resetMA
+
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.resetClicked()
+            }
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 120
+                }
+
+            }
+
         }
 
     }
