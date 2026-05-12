@@ -19,6 +19,12 @@ Item {
     property string expandedSection: ""
     property bool networkExpanded: false
     property bool bluetoothExpanded: false
+    // Only auto-scan wifi on the first time the user expands the network detail.
+    // The service's addRef() scan fires too early during startup (wifiEnabled
+    // is still false) and gets silently skipped, so the list stays empty.
+    // This ensures we scan once the user actually opens the panel for the
+    // first time, when wifi state is guaranteed to be resolved.
+    property bool _networkFirstScanned: false
     property int _layoutAnimations: 0
     property bool _pendingRecalc: false
     property bool _suppressRecalc: false
@@ -30,6 +36,11 @@ Item {
             if (section === "network") {
                 networkExpanded = !networkExpanded;
                 MatusLogger.log("CC", "Network detail " + (networkExpanded ? "expanded" : "collapsed"));
+                // First-open auto-scan: see _networkFirstScanned comment above
+                if (networkExpanded && !root._networkFirstScanned) {
+                    root._networkFirstScanned = true;
+                    MatusServices.MatusNetworkService.scanWifi();
+                }
             } else if (section === "bluetooth") {
                 bluetoothExpanded = !bluetoothExpanded;
                 MatusLogger.log("CC", "Bluetooth detail " + (bluetoothExpanded ? "expanded" : "collapsed"));
@@ -41,6 +52,11 @@ Item {
             } else {
                 expandedSection = section;
                 MatusLogger.log("CC", section + " detail expanded");
+                // First-open auto-scan: see _networkFirstScanned comment above
+                if (section === "network" && !root._networkFirstScanned) {
+                    root._networkFirstScanned = true;
+                    MatusServices.MatusNetworkService.scanWifi();
+                }
             }
         }
     }
