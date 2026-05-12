@@ -13,6 +13,13 @@ Item {
     property alias tooltipClickToShow: adapter.tooltipClickToShow
     property alias weatherLocation: adapter.weatherLocation
 
+    property alias nightLightEnabled: adapter.nightLightEnabled
+    property alias nightLightNightTemp: adapter.nightLightNightTemp
+    property alias nightLightDayTemp: adapter.nightLightDayTemp
+    property alias nightLightLocationMode: adapter.nightLightLocationMode
+    property alias nightLightLat: adapter.nightLightLat
+    property alias nightLightLon: adapter.nightLightLon
+
     FileView {
         path: root.configPath
         watchChanges: true
@@ -29,6 +36,13 @@ Item {
 
             property bool tooltipClickToShow: false
             property string weatherLocation: ""
+
+            property bool nightLightEnabled: false
+            property int nightLightNightTemp: 4500
+            property int nightLightDayTemp: 6500
+            property string nightLightLocationMode: "geoclue2"
+            property real nightLightLat: 0
+            property real nightLightLon: 0
         }
     }
 }
