@@ -184,15 +184,14 @@ Item {
         connectionTimeoutTimer.restart();
 
         if (!password && ssidToConnectionName[ssid]) {
-            // Use saved connection
+            wifiConnector.wasNewConnection = false;
             const connectionName = ssidToConnectionName[ssid];
             wifiConnector.command = lowPriorityCmd.concat(["nmcli", "connection", "up", connectionName]);
         } else if (password) {
-            // Connect with password - prefer BSSID for reliability
+            wifiConnector.wasNewConnection = true;
             const target = bssid || ssid;
             wifiConnector.command = lowPriorityCmd.concat(["nmcli", "dev", "wifi", "connect", target, "password", password]);
         } else {
-            // Check if network needs password
             const network = wifiNetworks.find(n => n.ssid === ssid);
             if (network && network.secured) {
                 MatusLogger.log("Net", "Password required for " + ssid);
@@ -202,7 +201,7 @@ Item {
                 root.connectingSSID = "";
                 return;
             }
-            // Try connecting without password (open network) - prefer BSSID
+            wifiConnector.wasNewConnection = true;
             const target = bssid || (network && network.bssid) || ssid;
             wifiConnector.command = lowPriorityCmd.concat(["nmcli", "dev", "wifi", "connect", target]);
         }
@@ -647,6 +646,7 @@ Item {
         id: wifiConnector
 
         property bool connectionSucceeded: false
+        property bool wasNewConnection: false
 
         running: false
 
@@ -733,7 +733,6 @@ Item {
         onExited: function (exitCode) {
             if (exitCode === 0) {
                 MatusLogger.log("Net", "Forgot network successfully");
-                // Remove from saved connections
                 const ssid = Object.keys(root.ssidToConnectionName).find(
                     key => root.ssidToConnectionName[key] === networkForgetter.command[networkForgetter.command.length - 1]
                 );
@@ -742,21 +741,16 @@ Item {
                     root.savedConnections = root.savedConnections.filter(s => s.ssid !== ssid);
                     delete root.ssidToConnectionName[ssid];
 
-                    // Update network status directly
-                    for (let i = 0; i < root.wifiNetworks.length; i++) {
-                        const network = root.wifiNetworks[i];
-                        if (network.ssid === ssid) {
-                            network.saved = false;
-                            if (network.connected) {
-                                network.connected = false;
-                                root.currentWifiSSID = "";
-                            }
-                        }
+                    if (ssid === root.currentWifiSSID) {
+                        root.wifiConnected = false;
+                        root.currentWifiSSID = "";
+                        root.wifiSignalStrength = 0;
+                        root.connectionChanged();
                     }
-                    root.networksUpdated();
                 }
             }
             refresh();
+            scanWifi();
         }
     }
 
