@@ -477,7 +477,7 @@ Rectangle {
 
                     Item {
                         width: parent.width
-                        height: 8
+                        height: Theming.spacingMd * 2
                     }
 
                     Text {
@@ -486,16 +486,16 @@ Rectangle {
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamilyIcon
                         font.pixelSize: 36
-                        opacity: 0.35
+                        opacity: 0.6
                     }
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "No devices found"
-                        color: Theming.surfaceOn
+                        color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSm
-                        font.bold: true
+                        opacity: 0.9
                     }
 
                     Text {
@@ -599,17 +599,41 @@ Rectangle {
 
                 }
 
-                Item {
+                Column {
                     visible: !MatusServices.MatusBluetoothService.btEnabled
                     width: parent.width
-                    height: 60
+                    spacing: Theming.spacingMd
+
+                    Item {
+                        width: parent.width
+                        height: Theming.spacingMd * 2
+                    }
 
                     Text {
-                        anchors.centerIn: parent
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "bluetooth_disabled"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamilyIcon
+                        font.pixelSize: 36
+                        opacity: 0.6
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
                         text: "Bluetooth is off"
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSm
+                        opacity: 0.9
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "Turn Bluetooth on to scan"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSm - 2
+                        opacity: 0.7
                     }
 
                 }

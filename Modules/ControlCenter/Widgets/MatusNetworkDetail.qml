@@ -619,6 +619,9 @@ Rectangle {
                     if (status === "invalid_password")
                         return "Wrong password";
 
+                    if (status === "password_required")
+                        return "Password required";
+
                     if (status === "timeout")
                         return "Connection timed out";
 

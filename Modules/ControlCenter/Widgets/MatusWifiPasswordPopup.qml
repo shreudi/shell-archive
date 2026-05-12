@@ -44,10 +44,14 @@ Item {
         if (!isOpen)
             return ;
 
+        const wasSubmitting = isSubmitting;
         isOpen = false;
         password = "";
         isSubmitting = false;
         errorMessage = "";
+        if (!wasSubmitting)
+            MatusServices.MatusNetworkService.connectionStatus = "";
+
     }
 
     MatusPanelAnimation {

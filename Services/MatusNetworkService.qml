@@ -196,6 +196,7 @@ Item {
             if (network && network.secured) {
                 MatusLogger.log("Net", "Password required for " + ssid);
                 connectionTimeoutTimer.stop();
+                root.connectionStatus = "password_required";
                 root.passwordRequired(ssid);
                 root.isConnecting = false;
                 root.connectingSSID = "";
@@ -600,7 +601,7 @@ Item {
     Process {
         id: getSavedConnections
 
-        command: root.lowPriorityCmd.concat(["bash", "-c", "nmcli -t -f NAME,TYPE connection show | grep ':802-11-wireless$' | cut -d: -f1 | while read name; do ssid=$(nmcli -g 802-11-wireless.ssid connection show \"$name\"); echo \"$ssid:$name\"; done"])
+        command: root.lowPriorityCmd.concat(["nmcli", "-t", "--escape", "yes", "-f", "NAME,TYPE,802-11-wireless.ssid", "connection", "show"])
         running: false
 
         stdout: StdioCollector {
@@ -610,17 +611,23 @@ Item {
                 const lines = text.trim().split('\n');
 
                 for (const line of lines) {
-                    const parts = line.trim().split(':');
-                    if (parts.length >= 2) {
-                        const ssid = parts[0];
-                        const connectionName = parts[1];
-                        if (ssid && ssid.length > 0 && connectionName && connectionName.length > 0) {
-                            saved.push({
-                                "ssid": ssid,
-                                "saved": true
-                            });
-                            mapping[ssid] = connectionName;
-                        }
+                    const parts = root.splitNmcliFields(line.trim());
+                    if (parts.length < 3)
+                        continue;
+
+                    const connectionName = parts[0];
+                    const type = parts[1];
+                    const ssid = parts[2];
+
+                    if (type !== "802-11-wireless")
+                        continue;
+
+                    if (ssid && ssid.length > 0 && connectionName && connectionName.length > 0) {
+                        saved.push({
+                            "ssid": ssid,
+                            "saved": true
+                        });
+                        mapping[ssid] = connectionName;
                     }
                 }
 
