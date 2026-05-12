@@ -695,6 +695,13 @@ Item {
                 if (root.connectionStatus === "") {
                     root.connectionStatus = "failed";
                 }
+                if (wifiConnector.wasNewConnection) {
+                    const failedSsid = root.connectingSSID;
+                    const connName = root.ssidToConnectionName[failedSsid] || failedSsid;
+                    MatusLogger.log("Net", "Cleaning up failed connection profile: " + connName);
+                    cleanupFailedConnection.command = root.lowPriorityCmd.concat(["nmcli", "connection", "delete", connName]);
+                    cleanupFailedConnection.running = true;
+                }
                 root.connectionChanged();
                 root.connectionResult(root.connectionStatus);
             }
@@ -702,6 +709,20 @@ Item {
             wifiConnector.connectionSucceeded = false;
             root.isConnecting = false;
             root.connectingSSID = "";
+            refresh();
+            getSavedConnections.running = true;
+        }
+    }
+
+    Process {
+        id: cleanupFailedConnection
+
+        running: false
+
+        onExited: function (exitCode) {
+            if (exitCode === 0) {
+                MatusLogger.log("Net", "Cleaned up failed connection profile");
+            }
             refresh();
             getSavedConnections.running = true;
         }
