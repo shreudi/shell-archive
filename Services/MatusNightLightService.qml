@@ -10,8 +10,10 @@ Item {
 
     property bool nightLightEnabled: false
     property bool available: false
-    property int currentTemp: MatusConfig.nightLightNightTemp
+    property int currentTemp: 4500
     property string currentMode: "night"
+    property int _pendingTemp: -1
+    property bool _pendingRestart: false
 
     function toggle() {
         if (!available)
@@ -27,13 +29,14 @@ Item {
     }
 
     function applySettings() {
-        MatusLogger.log("NL", "Applying settings: night=" + MatusConfig.nightLightNightTemp + "K@" + MatusConfig.nightLightNightTime + " day=" + MatusConfig.nightLightDayTemp + "K@" + MatusConfig.nightLightDayTime);
         if (!root.nightLightEnabled)
             return;
 
         var targetTemp = _getTargetTemp();
-        if (targetTemp !== root.currentTemp)
-            _restartWithTemp(targetTemp);
+        if (targetTemp !== root.currentTemp) {
+            root._pendingTemp = targetTemp;
+            debounceTimer.start();
+        }
     }
 
     function _determineMode() {
@@ -70,8 +73,8 @@ Item {
     function _restartWithTemp(temp) {
         root.currentTemp = temp;
         root.currentMode = _determineMode();
+        root._pendingRestart = true;
         hyprsunsetProc.running = false;
-        restartTimer.start();
     }
 
     Component.onCompleted: {
@@ -109,22 +112,33 @@ Item {
         onExited: {
             MatusLogger.log("NL", "Killed existing hyprsunset, taking over management");
             if (root.nightLightEnabled)
-                restartTimer.start();
+                _startNightLight();
         }
     }
 
     Process {
         id: hyprsunsetProc
+
+        onExited: {
+            if (root._pendingRestart) {
+                root._pendingRestart = false;
+                hyprsunsetProc.command = ["hyprsunset", "--temperature", root.currentTemp.toString()];
+                hyprsunsetProc.running = true;
+                MatusLogger.log("NL", "Restarted hyprsunset at " + root.currentTemp + "K");
+            }
+        }
     }
 
     Timer {
-        id: restartTimer
+        id: debounceTimer
 
-        interval: 300
+        interval: 600
         onTriggered: {
-            hyprsunsetProc.command = ["hyprsunset", "--temperature", root.currentTemp.toString()];
-            hyprsunsetProc.running = true;
-            MatusLogger.log("NL", "Started hyprsunset at " + root.currentTemp + "K (mode: " + root.currentMode + ")");
+            if (root._pendingTemp >= 0) {
+                MatusLogger.log("NL", "Debounce fired, restarting at " + root._pendingTemp + "K");
+                _restartWithTemp(root._pendingTemp);
+                root._pendingTemp = -1;
+            }
         }
     }
 
