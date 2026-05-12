@@ -44,13 +44,6 @@ Rectangle {
             currentBssid = "";
         }
 
-        background: Rectangle {
-            color: Theming.surfaceContainer
-            radius: Theming.radius
-            border.width: 1
-            border.color: Theming.outlineVariant
-        }
-
         MenuItem {
             id: connectDisconnectItem
 
@@ -107,6 +100,13 @@ Rectangle {
                 radius: Theming.radius / 2
             }
 
+        }
+
+        background: Rectangle {
+            color: Theming.surfaceContainer
+            radius: Theming.radius
+            border.width: 1
+            border.color: Theming.outlineVariant
         }
 
     }

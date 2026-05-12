@@ -14,6 +14,7 @@ Item {
 
     property string _backend: "none"
     property string _ddcBus: ""
+    property int _pendingDdcValue: 0
 
     function refresh() {
         if (updating)
@@ -129,8 +130,6 @@ Item {
         }
         onExited: root.refresh()
     }
-
-    property int _pendingDdcValue: 0
 
     Process {
         id: ddcSetProc

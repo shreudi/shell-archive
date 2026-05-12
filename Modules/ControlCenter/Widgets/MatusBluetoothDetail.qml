@@ -24,13 +24,6 @@ Rectangle {
             currentDevice = null;
         }
 
-        background: Rectangle {
-            color: Theming.surfaceContainer
-            radius: Theming.radius
-            border.width: 1
-            border.color: Theming.outlineVariant
-        }
-
         MenuItem {
             id: btConnectDisconnectItem
 
@@ -87,6 +80,13 @@ Rectangle {
                 radius: Theming.radius / 2
             }
 
+        }
+
+        background: Rectangle {
+            color: Theming.surfaceContainer
+            radius: Theming.radius
+            border.width: 1
+            border.color: Theming.outlineVariant
         }
 
     }
