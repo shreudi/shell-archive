@@ -71,7 +71,7 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 const out = this.text.trim();
-                if (out.length > 0) {
+                if (/^\d+$/.test(out)) {
                     root._backend = "ddcutil";
                     root._ddcBus = out;
                     MatusLogger.log("Bri", "Backend: ddcutil (bus: " + out + ")");
