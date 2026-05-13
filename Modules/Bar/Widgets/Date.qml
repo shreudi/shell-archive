@@ -5,17 +5,65 @@ import Quickshell.Io
 import qs.Components
 import qs.Core
 
-MouseArea {
+MatusBarWidget {
     id: root
 
     property string dateString: "--- -- ----"
     property string fullDateString: "--- ----"
     property string weekString: "--"
 
-    hoverEnabled: true
-    Layout.alignment: Qt.AlignVCenter
-    implicitWidth: dateText.implicitWidth
-    implicitHeight: dateText.implicitHeight
+    tooltipContent: Component {
+        ColumnLayout {
+            spacing: Theming.spacingSm
+            opacity: 0
+            Component.onCompleted: opacity = 1
+
+            RowLayout {
+                spacing: Theming.spacingSm
+
+                Text {
+                    text: "event"
+                    color: Theming.primary
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.fontSizeSm
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
+                    text: "Today"
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+            }
+
+            Text {
+                text: root.fullDateString
+                color: Theming.surfaceOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSm
+                font.bold: true
+            }
+
+            Text {
+                text: root.weekString
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSm
+            }
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 150
+                }
+
+            }
+
+        }
+
+    }
 
     Text {
         id: dateText
@@ -42,7 +90,6 @@ MouseArea {
             id: fullDateProc
 
             command: ["date", "+%A, %B %d, %Y"]
-            running: true
 
             stdout: StdioCollector {
                 onStreamFinished: root.fullDateString = this.text.trim()
@@ -54,7 +101,6 @@ MouseArea {
             id: weekProc
 
             command: ["date", "+W%V"]
-            running: true
 
             stdout: StdioCollector {
                 onStreamFinished: root.weekString = this.text.trim()
@@ -71,63 +117,6 @@ MouseArea {
                 fullDateProc.running = true;
                 weekProc.running = true;
             }
-        }
-
-    }
-
-    MatusTooltip {
-
-        contentComponent: Component {
-            ColumnLayout {
-                spacing: Theming.spacingSm
-                opacity: 0
-                Component.onCompleted: opacity = 1
-
-                RowLayout {
-                    spacing: Theming.spacingSm
-
-                    Text {
-                        text: "event"
-                        color: Theming.primary
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.fontSizeSm
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-
-                    Text {
-                        text: "Today"
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-
-                }
-
-                Text {
-                    text: root.fullDateString
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
-                    font.bold: true
-                }
-
-                Text {
-                    text: root.weekString
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
-                }
-
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 150
-                    }
-
-                }
-
-            }
-
         }
 
     }
