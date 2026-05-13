@@ -1,2 +1,5 @@
 module ControlCenter
 ControlCenter 1.0 ControlCenter.qml
+MatusCCConnectivitySection 1.0 MatusCCConnectivitySection.qml
+MatusCCMediaSection 1.0 MatusCCMediaSection.qml
+MatusCCQuickActions 1.0 MatusCCQuickActions.qml

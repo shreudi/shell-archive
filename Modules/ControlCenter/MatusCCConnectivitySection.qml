@@ -34,7 +34,7 @@ Column {
 
         width: parent.width
         active: true
-        source: "MatusNetworkDetail.qml"
+        source: "Widgets/MatusNetworkDetail.qml"
         clip: true
         visible: _shouldShow || _netFadeOpacity > 0.01
         height: _shouldShow ? root.detailHeight : 0
@@ -83,7 +83,7 @@ Column {
 
         width: parent.width
         active: true
-        source: "MatusBluetoothDetail.qml"
+        source: "Widgets/MatusBluetoothDetail.qml"
         clip: true
         visible: _shouldShow || _btFadeOpacity > 0.01
         height: _shouldShow ? root.detailHeight : 0
