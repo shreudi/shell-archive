@@ -21,17 +21,33 @@ PanelWindow {
     anchors.right: true
     implicitHeight: Theming.barHeight + Theming.barPadding
 
-    ControlCenter {
-        id: controlCenter
+    Loader {
+        id: controlCenterLoader
 
-        barWindow: root
-        settingsRef: settingsPanel
+        active: false
+        sourceComponent: ControlCenter {
+            barWindow: root
+            settingsRef: settingsLoader.item
+        }
+
+        function ensureLoaded() {
+            if (!active)
+                active = true;
+        }
     }
 
-    Settings {
-        id: settingsPanel
+    Loader {
+        id: settingsLoader
 
-        barWindow: root
+        active: false
+        sourceComponent: Settings {
+            barWindow: root
+        }
+
+        function ensureLoaded() {
+            if (!active)
+                active = true;
+        }
     }
 
     Item {
@@ -85,14 +101,17 @@ PanelWindow {
             }
 
             ControlCenterToggle {
-                controlCenter: controlCenter
+                controlCenter: controlCenterLoader.item
             }
 
             MatusIconButton {
                 iconName: "settings"
                 buttonSize: 26
                 iconSize: 14
-                onClicked: settingsPanel.toggle()
+                onClicked: {
+                    settingsLoader.ensureLoaded();
+                    settingsLoader.item.toggle();
+                }
             }
 
         }
@@ -103,14 +122,20 @@ PanelWindow {
         appid: "matushell"
         name: "settings"
         description: "Toggle settings panel"
-        onPressed: settingsPanel.toggle()
+        onPressed: {
+            settingsLoader.ensureLoaded();
+            settingsLoader.item.toggle();
+        }
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "controlCenter"
         description: "Toggle control center"
-        onPressed: controlCenter.toggle()
+        onPressed: {
+            controlCenterLoader.ensureLoaded();
+            controlCenterLoader.item.toggle();
+        }
     }
 
     GlobalShortcut {
