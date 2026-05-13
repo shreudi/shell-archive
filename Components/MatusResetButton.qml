@@ -1,0 +1,39 @@
+import QtQuick
+import qs.Core
+
+Rectangle {
+    id: root
+
+    property bool isModified: false
+    signal clicked()
+
+    width: 24
+    height: 24
+    radius: 12
+    color: ma.containsMouse ? Theming.surfaceContainerHighest : "transparent"
+    visible: root.isModified
+    opacity: visible ? (ma.containsMouse ? 1 : 0.6) : 0
+
+    Text {
+        anchors.centerIn: parent
+        text: "restart_alt"
+        color: Theming.surfaceVariantOn
+        font.family: Theming.fontFamilyIcon
+        font.pixelSize: 14
+    }
+
+    MouseArea {
+        id: ma
+
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.clicked()
+    }
+
+    Behavior on opacity {
+        NumberAnimation {
+            duration: 120
+        }
+    }
+}
