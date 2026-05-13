@@ -23,24 +23,54 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The structure
 ### Project structure
 ```
 Matushell/
-├── Core/            # Global singletons (Theming, MatusLogger) — qs.Core
-├── Services/        # System service singletons (Audio, Network, etc.)
-├── Components/      # Shared reusable UI building blocks — qs.Components
-├── Shaders/         # GLSL fragment shaders (compiled to .qsb)
+├── Core/               # Global singletons (Theming, MatusConfig, MatusLogger, MatusDebounce) — qs.Core
+├── Services/           # System service singletons (Audio, Network, etc.) — qs.Services
+├── Components/         # Shared reusable UI building blocks — qs.Components
+│   ├── MatusBarWidget        # Base MouseArea + Tooltip for bar widgets
+│   ├── MatusToggleSwitch     # Animated toggle switch
+│   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
+│   ├── MatusIconButton       # Icon-only button
+│   ├── MatusSliderRow        # Label + slider + icon
+│   ├── MatusControlRow       # Toggle + expandable detail row
+│   ├── MatusResetButton      # Reset-to-default button
+│   ├── MatusTooltip          # Hover/click tooltip popup
+│   ├── MatusPanelAnimation   # Shared panel open/close animation state
+│   └── MatusOsd              # On-screen display overlay
+├── Shaders/            # GLSL fragment shaders (compiled to .qsb)
 ├── Modules/
-│   ├── Bar/         # Status bar panel
-│   │   └── Widgets/ # Bar-specific widgets (Clock, Date, Systemvitals, etc.)
+│   ├── Bar/            # Status bar panel
+│   │   └── Widgets/    # Bar-specific widgets (Clock, Date, Workspaces, etc.)
 │   ├── ControlCenter/  # Control center panel
-│   ├── Osd/         # On-screen display (volume, brightness)
-│   └── Settings/    # Settings panel
-├── dots/            # Hyprland config snippets (keybinds for Matushell)
-├── scripts/         # Build/check/test scripts
-└── shell.qml        # Entry point
+│   │   └── Widgets/    # CC detail panels (NetworkDetail, BluetoothDetail)
+│   ├── Osd/            # On-screen display (volume, brightness)
+│   └── Settings/       # Settings panel
+├── dots/               # Hyprland config snippets (keybinds for Matushell)
+├── scripts/            # Build/check/test scripts
+└── shell.qml           # Entry point
 ```
 
-- `Components/` holds reusable UI primitives used across modules (MatusIconButton, MatusSliderRow, MatusControlRow). Import via `import qs.Components`.
-- `modules/*/Widgets/` holds widgets specific to that module's UI. These are imported locally via `import "Widgets"`.
-- If a module widget becomes shared across modules, promote it to `Components/`.
+### Component reuse and decomposition
+
+- `Components/` holds reusable UI primitives (`MatusBarWidget`, `MatusToggleSwitch`, `MatusSettingsRow`, etc.). Import via `import qs.Components`. Components accept props and emit signals — they do not access services directly.
+- When a repeated UI pattern appears in 3+ places, extract it to a shared component.
+- Module main files handle only panel window management (scrim, positioning, animation) and compose section components. Each section is its own file registered in the module's `qmldir`.
+- Module-specific detail panels live in `Widgets/` subdirectories, loaded via `source: "Widgets/..."` in Loaders.
+- Bar widgets use `MatusBarWidget` as root for built-in `MouseArea` + `MatusTooltip` wiring.
+
+### Lazy loading
+
+- Rarely accessed modules (Settings) use a `Loader` with `active: false`, a `_pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `Bar.qml` for the reference pattern.
+- Modules whose services must run at startup (ControlCenter: Network, Bluetooth, Display) are directly instantiated. Their `Component.onCompleted` briefly shows/hides `PanelWindow` surfaces to pre-register them with the compositor.
+
+### Service startup
+
+Services are `pragma Singleton` and only instantiated when first referenced. To ensure a service starts at boot, reference it from an always-loaded component:
+- **Audio, Display**: referenced by `Osd.qml` (always loaded)
+- **Weather, CPU, Memory**: referenced by bar widgets (always loaded)
+- **NightLight**: referenced by `ThemeToggle.qml` (always in bar) via `property bool _nlActive: MatusNightLightService.nightLightEnabled`
+- **Network, Bluetooth**: only load when ControlCenter is instantiated
+
+When adding a new service that needs to run at startup, add a property binding to an always-loaded component (a bar widget or Core singleton).
 
 ### Logging
 - Always use `MatusLogger` (imported via `qs.Core`) for all logging — never use raw `console.log/warn/error`.
