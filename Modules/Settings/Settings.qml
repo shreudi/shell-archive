@@ -217,7 +217,6 @@ Item {
                                             NumberAnimation {
                                                 duration: 120
                                             }
-
                                         }
 
                                     }
@@ -259,6 +258,10 @@ Item {
                             font.bold: true
                         }
 
+                    }
+
+                    MatusNightLightSettings {
+                        width: parent.width
                     }
 
                     Column {
@@ -381,6 +384,19 @@ Item {
 
                                 }
 
+                                MatusResetButton {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    isModified: MatusConfig.weatherLocation !== MatusConfig.defaults.weatherLocation
+                                    onClicked: {
+                                        MatusConfig.weatherLocation = MatusConfig.defaults.weatherLocation;
+                                        locationInput.text = Qt.binding(function() {
+                                            return MatusConfig.weatherLocation;
+                                        });
+                                        MatusWeatherService._fetchWeather();
+                                        MatusLogger.log("Set", "Reset weather location");
+                                    }
+                                }
+
                             }
 
                         }
@@ -397,7 +413,6 @@ Item {
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: root._scrimEasing
                 }
-
             }
 
         }

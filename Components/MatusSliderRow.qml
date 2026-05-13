@@ -8,19 +8,24 @@ Rectangle {
     property string title: ""
     property string iconName: ""
     property int value: 0
+    property int minValue: 0
+    property int maxValue: 100
     property bool sliderEnabled: true
     property bool active: true
     property string unit: ""
+    property var defaultValue: undefined
 
     signal sliderValueChanged(int newValue)
     signal iconClicked()
+    signal resetClicked()
 
     function updateValue(mouseX) {
+        const range = root.maxValue - root.minValue;
         const ratio = Math.max(0, Math.min(1, (mouseX - handle.width / 2) / (track.width - handle.width)));
-        const newValue = Math.round(ratio * 100);
+        const newValue = Math.round(root.minValue + ratio * range);
         if (newValue !== root.value) {
             root.value = newValue;
-            MatusLogger.log("Sld", root.title + " value changed to " + newValue + "%");
+            MatusLogger.log("Sld", root.title + " value changed to " + newValue + root.unit);
             root.sliderValueChanged(newValue);
         }
     }
@@ -95,8 +100,13 @@ Rectangle {
 
                     Rectangle {
                         width: {
-                            const travel = track.width - handle.width;
-                            const handleLeft = travel * (root.value / 100);
+                            var range = root.maxValue - root.minValue;
+                            if (range <= 0)
+                                return 0;
+
+                            var travel = track.width - handle.width;
+                            var ratio = (root.value - root.minValue) / range;
+                            var handleLeft = travel * ratio;
                             return Math.max(0, Math.min(track.width, handleLeft));
                         }
                         height: parent.height
@@ -108,8 +118,13 @@ Rectangle {
                         id: handle
 
                         x: {
-                            const travel = track.width - width;
-                            return Math.max(0, Math.min(travel, travel * (root.value / 100)));
+                            var range = root.maxValue - root.minValue;
+                            if (range <= 0)
+                                return 0;
+
+                            var travel = track.width - width;
+                            var ratio = (root.value - root.minValue) / range;
+                            return Math.max(0, Math.min(travel, travel * ratio));
                         }
                         anchors.verticalCenter: parent.verticalCenter
                         width: 10
@@ -134,7 +149,6 @@ Rectangle {
                     onPositionChanged: function(mouse) {
                         if (pressed)
                             root.updateValue(mouse.x);
-
                     }
                     onClicked: function(mouse) {
                         root.updateValue(mouse.x);
@@ -154,6 +168,12 @@ Rectangle {
             font.bold: true
             horizontalAlignment: Text.AlignRight
             Layout.minimumWidth: 36
+        }
+
+        MatusResetButton {
+            Layout.alignment: Qt.AlignVCenter
+            isModified: root.defaultValue !== undefined && root.value !== root.defaultValue
+            onClicked: root.resetClicked()
         }
 
     }

@@ -13,6 +13,22 @@ Item {
     property alias tooltipClickToShow: adapter.tooltipClickToShow
     property alias weatherLocation: adapter.weatherLocation
 
+    property alias nightLightEnabled: adapter.nightLightEnabled
+    property alias nightLightNightTemp: adapter.nightLightNightTemp
+    property alias nightLightDayTemp: adapter.nightLightDayTemp
+    property alias nightLightNightTime: adapter.nightLightNightTime
+    property alias nightLightDayTime: adapter.nightLightDayTime
+
+    readonly property var defaults: QtObject {
+        readonly property bool tooltipClickToShow: false
+        readonly property string weatherLocation: ""
+        readonly property bool nightLightEnabled: false
+        readonly property int nightLightNightTemp: 4500
+        readonly property int nightLightDayTemp: 6500
+        readonly property string nightLightNightTime: "18:00"
+        readonly property string nightLightDayTime: "06:00"
+    }
+
     FileView {
         path: root.configPath
         watchChanges: true
@@ -29,6 +45,12 @@ Item {
 
             property bool tooltipClickToShow: false
             property string weatherLocation: ""
+
+            property bool nightLightEnabled: false
+            property int nightLightNightTemp: 4500
+            property int nightLightDayTemp: 6500
+            property string nightLightNightTime: "18:00"
+            property string nightLightDayTime: "06:00"
         }
     }
 }
