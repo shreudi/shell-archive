@@ -241,6 +241,7 @@ Item {
         connectionStatus = "connecting";
         MatusLogger.log("BT", "Connecting to " + connectingDevice);
 
+        // using bluetoothctl for better compatibility instead of QS API
         btConnect.command = ["bluetoothctl", "connect", addr];
         btConnect.running = true;
     }
@@ -258,6 +259,7 @@ Item {
         MatusLogger.log("BT", "Disconnecting from " + getDeviceDisplayName(device));
         connectionStatus = "disconnecting";
 
+        // using bluetoothctl for better compatibility instead of QS API
         btDisconnect.command = ["bluetoothctl", "disconnect", addr];
         btDisconnect.running = true;
     }
@@ -289,6 +291,7 @@ Item {
         connectionStatus = "pairing";
         MatusLogger.log("BT", "Pairing with " + connectingDevice);
 
+        // using bluetoothctl for better compatibility instead of QS API
         btPair.command = ["bluetoothctl", "pair", addr];
         btPair.running = true;
     }
@@ -503,6 +506,7 @@ Item {
     Process {
         id: btStateConnected
 
+        // using direct bluetoothctl command instead of adapter API since its unreliable atm
         command: ["bluetoothctl", "devices", "Connected"]
         running: false
 
@@ -526,6 +530,7 @@ Item {
     Process {
         id: btStatePaired
 
+        // using direct bluetoothctl command instead of adapter API since its unreliable atm
         command: ["bluetoothctl", "devices", "Paired"]
         running: false
 

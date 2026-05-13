@@ -18,95 +18,19 @@ Column {
         font.bold: true
     }
 
-    Rectangle {
-        width: parent.width
-        height: 48
-        radius: Theming.radius
-        color: Theming.surfaceContainerHigh
-        border.color: Theming.outlineVariant
-        border.width: 1
+    MatusSettingsRow {
+        iconName: "light_mode"
+        iconActiveName: "nights_stay"
+        title: "Night Light"
+        subtitle: MatusNightLightService.available ? (MatusNightLightService.nightLightEnabled ? MatusNightLightService.currentTemp + "K" : "Disabled") : "Hyprsunset not found"
+        active: MatusNightLightService.nightLightEnabled
+        onClicked: MatusNightLightService.toggle()
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Theming.spacingMd
-            anchors.rightMargin: Theming.spacingMd
-            spacing: Theming.spacingMd
-
-            Rectangle {
-                Layout.alignment: Qt.AlignVCenter
-                width: 32
-                height: 32
-                radius: 16
-                color: MatusNightLightService.nightLightEnabled ? Theming.primaryContainer : Theming.surfaceContainerHighest
-
-                Text {
-                    anchors.centerIn: parent
-                    text: MatusNightLightService.nightLightEnabled ? "nights_stay" : "light_mode"
-                    color: MatusNightLightService.nightLightEnabled ? Theming.primaryContainerOn : Theming.surfaceVariantOn
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: 16
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                spacing: 1
-
-                Text {
-                    text: "Night Light"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSize
-                    font.bold: true
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
-                }
-
-                Text {
-                    text: MatusNightLightService.available ? (MatusNightLightService.nightLightEnabled ? MatusNightLightService.currentTemp + "K" : "Disabled") : "Hyprsunset not found"
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
-                }
-            }
-
-            Rectangle {
-                Layout.alignment: Qt.AlignVCenter
-                width: 44
-                height: 24
-                radius: 12
-                color: MatusNightLightService.nightLightEnabled ? Theming.primary : Theming.outlineVariant
-
-                Rectangle {
-                    width: 18
-                    height: 18
-                    radius: 9
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: MatusNightLightService.nightLightEnabled ? (parent.width - width - 3) : 3
-                    color: MatusNightLightService.nightLightEnabled ? Theming.primaryOn : Theming.surfaceOn
-
-                    Behavior on x {
-                        NumberAnimation {
-                            duration: 120
-                        }
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: MatusNightLightService.toggle()
-                }
-            }
+        MatusToggleSwitch {
+            checked: MatusNightLightService.nightLightEnabled
+            onToggled: MatusNightLightService.toggle()
         }
 
-        MouseArea {
-            anchors.fill: parent
-            z: -1
-            onClicked: MatusNightLightService.toggle()
-        }
     }
 
     MatusSliderRow {
@@ -163,179 +87,134 @@ Column {
         }
     }
 
-    Rectangle {
-        width: parent.width
-        height: 48
-        radius: Theming.radius
-        color: Theming.surfaceContainerHigh
-        border.color: Theming.outlineVariant
-        border.width: 1
+    MatusSettingsRow {
+        iconName: "dark_mode"
+        title: "Night starts"
+        showIconCircle: false
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Theming.spacingMd
-            anchors.rightMargin: Theming.spacingMd
-            spacing: Theming.spacingMd
+        Rectangle {
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: 80
+            height: 28
+            radius: Theming.radiusSm
+            color: Theming.surfaceContainerHighest
+            border.color: Theming.outlineVariant
+            border.width: 1
 
-            Text {
-                text: "dark_mode"
-                color: Theming.primary
-                font.family: Theming.fontFamilyIcon
-                font.pixelSize: 16
-                Layout.alignment: Qt.AlignVCenter
-            }
+            TextInput {
+                id: nightTimeInput
 
-            Text {
-                text: "Night starts"
+                anchors.fill: parent
+                anchors.leftMargin: Theming.spacingSm
+                anchors.rightMargin: Theming.spacingSm
+                anchors.verticalCenter: parent.verticalCenter
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSize
-                font.bold: true
-                Layout.fillWidth: true
-            }
-
-            Rectangle {
-                Layout.alignment: Qt.AlignVCenter
-                implicitWidth: 80
-                height: 28
-                radius: Theming.radiusSm
-                color: Theming.surfaceContainerHighest
-                border.color: Theming.outlineVariant
-                border.width: 1
-
-                TextInput {
-                    id: nightTimeInput
-
-                    anchors.fill: parent
-                    anchors.leftMargin: Theming.spacingSm
-                    anchors.rightMargin: Theming.spacingSm
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
-                    verticalAlignment: Text.AlignVCenter
-                    horizontalAlignment: Text.AlignHCenter
-                    clip: true
-                    text: MatusConfig.nightLightNightTime
-                    validator: RegularExpressionValidator {
-                        regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
-                    }
-                    onAccepted: {
-                        if (acceptableInput) {
-                            MatusConfig.nightLightNightTime = text.trim();
-                            MatusNightLightService.applySettings();
-                        }
-                    }
-                    onActiveFocusChanged: {
-                        if (!activeFocus && !acceptableInput) {
-                            text = Qt.binding(function() {
-                                return MatusConfig.nightLightNightTime;
-                            });
-                        }
+                font.pixelSize: Theming.fontSizeSm
+                verticalAlignment: Text.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                clip: true
+                text: MatusConfig.nightLightNightTime
+                onAccepted: {
+                    if (acceptableInput) {
+                        MatusConfig.nightLightNightTime = text.trim();
+                        MatusNightLightService.applySettings();
                     }
                 }
+                onActiveFocusChanged: {
+                    if (!activeFocus && !acceptableInput)
+                        text = Qt.binding(function() {
+                            return MatusConfig.nightLightNightTime;
+                        });
+
+                }
+
+                validator: RegularExpressionValidator {
+                    regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
+                }
+
             }
 
-            MatusResetButton {
-                Layout.alignment: Qt.AlignVCenter
-                isModified: MatusConfig.nightLightNightTime !== MatusConfig.defaults.nightLightNightTime
-                onClicked: {
-                    MatusConfig.nightLightNightTime = MatusConfig.defaults.nightLightNightTime;
-                    nightTimeInput.text = Qt.binding(function() {
-                        return MatusConfig.nightLightNightTime;
-                    });
-                    MatusNightLightService.applySettings();
-                    MatusLogger.log("Set", "Reset night time to " + MatusConfig.defaults.nightLightNightTime);
-                }
+        }
+
+        MatusResetButton {
+            Layout.alignment: Qt.AlignVCenter
+            isModified: MatusConfig.nightLightNightTime !== MatusConfig.defaults.nightLightNightTime
+            onClicked: {
+                MatusConfig.nightLightNightTime = MatusConfig.defaults.nightLightNightTime;
+                nightTimeInput.text = Qt.binding(function() {
+                    return MatusConfig.nightLightNightTime;
+                });
+                MatusNightLightService.applySettings();
+                MatusLogger.log("Set", "Reset night time to " + MatusConfig.defaults.nightLightNightTime);
             }
         }
+
     }
 
-    Rectangle {
-        width: parent.width
-        height: 48
-        radius: Theming.radius
-        color: Theming.surfaceContainerHigh
-        border.color: Theming.outlineVariant
-        border.width: 1
+    MatusSettingsRow {
+        iconName: "light_mode"
+        title: "Day starts"
+        showIconCircle: false
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Theming.spacingMd
-            anchors.rightMargin: Theming.spacingMd
-            spacing: Theming.spacingMd
+        Rectangle {
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: 80
+            height: 28
+            radius: Theming.radiusSm
+            color: Theming.surfaceContainerHighest
+            border.color: Theming.outlineVariant
+            border.width: 1
 
-            Text {
-                text: "light_mode"
-                color: Theming.primary
-                font.family: Theming.fontFamilyIcon
-                font.pixelSize: 16
-                Layout.alignment: Qt.AlignVCenter
-            }
+            TextInput {
+                id: dayTimeInput
 
-            Text {
-                text: "Day starts"
+                anchors.fill: parent
+                anchors.leftMargin: Theming.spacingSm
+                anchors.rightMargin: Theming.spacingSm
+                anchors.verticalCenter: parent.verticalCenter
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSize
-                font.bold: true
-                Layout.fillWidth: true
-            }
-
-            Rectangle {
-                Layout.alignment: Qt.AlignVCenter
-                implicitWidth: 80
-                height: 28
-                radius: Theming.radiusSm
-                color: Theming.surfaceContainerHighest
-                border.color: Theming.outlineVariant
-                border.width: 1
-
-                TextInput {
-                    id: dayTimeInput
-
-                    anchors.fill: parent
-                    anchors.leftMargin: Theming.spacingSm
-                    anchors.rightMargin: Theming.spacingSm
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
-                    verticalAlignment: Text.AlignVCenter
-                    horizontalAlignment: Text.AlignHCenter
-                    clip: true
-                    text: MatusConfig.nightLightDayTime
-                    validator: RegularExpressionValidator {
-                        regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
-                    }
-                    onAccepted: {
-                        if (acceptableInput) {
-                            MatusConfig.nightLightDayTime = text.trim();
-                            MatusNightLightService.applySettings();
-                        }
-                    }
-                    onActiveFocusChanged: {
-                        if (!activeFocus && !acceptableInput) {
-                            text = Qt.binding(function() {
-                                return MatusConfig.nightLightDayTime;
-                            });
-                        }
+                font.pixelSize: Theming.fontSizeSm
+                verticalAlignment: Text.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                clip: true
+                text: MatusConfig.nightLightDayTime
+                onAccepted: {
+                    if (acceptableInput) {
+                        MatusConfig.nightLightDayTime = text.trim();
+                        MatusNightLightService.applySettings();
                     }
                 }
+                onActiveFocusChanged: {
+                    if (!activeFocus && !acceptableInput)
+                        text = Qt.binding(function() {
+                            return MatusConfig.nightLightDayTime;
+                        });
+
+                }
+
+                validator: RegularExpressionValidator {
+                    regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
+                }
+
             }
 
-            MatusResetButton {
-                Layout.alignment: Qt.AlignVCenter
-                isModified: MatusConfig.nightLightDayTime !== MatusConfig.defaults.nightLightDayTime
-                onClicked: {
-                    MatusConfig.nightLightDayTime = MatusConfig.defaults.nightLightDayTime;
-                    dayTimeInput.text = Qt.binding(function() {
-                        return MatusConfig.nightLightDayTime;
-                    });
-                    MatusNightLightService.applySettings();
-                    MatusLogger.log("Set", "Reset day time to " + MatusConfig.defaults.nightLightDayTime);
-                }
+        }
+
+        MatusResetButton {
+            Layout.alignment: Qt.AlignVCenter
+            isModified: MatusConfig.nightLightDayTime !== MatusConfig.defaults.nightLightDayTime
+            onClicked: {
+                MatusConfig.nightLightDayTime = MatusConfig.defaults.nightLightDayTime;
+                dayTimeInput.text = Qt.binding(function() {
+                    return MatusConfig.nightLightDayTime;
+                });
+                MatusNightLightService.applySettings();
+                MatusLogger.log("Set", "Reset day time to " + MatusConfig.defaults.nightLightDayTime);
             }
         }
+
     }
+
 }

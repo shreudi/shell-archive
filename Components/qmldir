@@ -6,3 +6,6 @@ MatusControlRow 1.0 MatusControlRow.qml
 MatusOsd 1.0 MatusOsd.qml
 MatusPanelAnimation 1.0 MatusPanelAnimation.qml
 MatusResetButton 1.0 MatusResetButton.qml
+MatusToggleSwitch 1.0 MatusToggleSwitch.qml
+MatusSettingsRow 1.0 MatusSettingsRow.qml
+MatusBarWidget 1.0 MatusBarWidget.qml

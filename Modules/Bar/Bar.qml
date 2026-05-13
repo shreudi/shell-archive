@@ -21,17 +21,57 @@ PanelWindow {
     anchors.right: true
     implicitHeight: Theming.barHeight + Theming.barPadding
 
+    // Directly instantiated (not lazy-loaded): the services it depends on
+    // (Network, Bluetooth, Display brightness) need to be initialised at
+    // startup so they're ready before the user interacts with them.
     ControlCenter {
         id: controlCenter
 
         barWindow: root
-        settingsRef: settingsPanel
+        settingsRef: settingsLoader.item
     }
 
-    Settings {
-        id: settingsPanel
+    // Lazy-loaded: Settings is rarely opened, so deferring its creation
+    // (and its child services) saves startup time. The _pendingToggle +
+    // Timer pattern handles the async Loader lifecycle — the toggle is
+    // queued on first request and fired once the component is fully incubated.
+    Loader {
+        id: settingsLoader
 
-        barWindow: root
+        property bool _pendingToggle: false
+
+        function toggle() {
+            if (!active) {
+                _pendingToggle = true;
+                active = true;
+            } else if (item) {
+                item.toggle();
+            }
+        }
+
+        active: false
+        onLoaded: {
+            if (_pendingToggle) {
+                _pendingToggle = false;
+                _settingsInitTimer.start();
+            }
+        }
+
+        Timer {
+            id: _settingsInitTimer
+
+            interval: 100
+            onTriggered: {
+                if (settingsLoader.item)
+                    settingsLoader.item.toggle();
+
+            }
+        }
+
+        sourceComponent: Settings {
+            barWindow: root
+        }
+
     }
 
     Item {
@@ -92,7 +132,7 @@ PanelWindow {
                 iconName: "settings"
                 buttonSize: 26
                 iconSize: 14
-                onClicked: settingsPanel.toggle()
+                onClicked: settingsLoader.toggle()
             }
 
         }
@@ -103,7 +143,7 @@ PanelWindow {
         appid: "matushell"
         name: "settings"
         description: "Toggle settings panel"
-        onPressed: settingsPanel.toggle()
+        onPressed: settingsLoader.toggle()
     }
 
     GlobalShortcut {
