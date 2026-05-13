@@ -37,13 +37,6 @@ Item {
         isOpen ? close() : open();
     }
 
-    Component.onCompleted: {
-        panelWindow.visible = true;
-        Qt.callLater(() => {
-            panelWindow.visible = false;
-        });
-    }
-
     MatusPanelAnimation {
         id: panelAnim
 

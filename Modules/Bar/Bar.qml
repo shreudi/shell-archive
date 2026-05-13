@@ -21,21 +21,20 @@ PanelWindow {
     anchors.right: true
     implicitHeight: Theming.barHeight + Theming.barPadding
 
-    Loader {
-        id: controlCenterLoader
+    // Directly instantiated (not lazy-loaded): the services it depends on
+    // (Network, Bluetooth, Display brightness) need to be initialised at
+    // startup so they're ready before the user interacts with them.
+    ControlCenter {
+        id: controlCenter
 
-        active: false
-        sourceComponent: ControlCenter {
-            barWindow: root
-            settingsRef: settingsLoader.item
-        }
-
-        function ensureLoaded() {
-            if (!active)
-                active = true;
-        }
+        barWindow: root
+        settingsRef: settingsLoader.item
     }
 
+    // Lazy-loaded: Settings is rarely opened, so deferring its creation
+    // (and its child services) saves startup time. The _pendingToggle +
+    // Timer pattern handles the async Loader lifecycle — the toggle is
+    // queued on first request and fired once the component is fully incubated.
     Loader {
         id: settingsLoader
 
@@ -44,9 +43,31 @@ PanelWindow {
             barWindow: root
         }
 
-        function ensureLoaded() {
-            if (!active)
+        property bool _pendingToggle: false
+
+        function toggle() {
+            if (!active) {
+                _pendingToggle = true;
                 active = true;
+            } else if (item) {
+                item.toggle();
+            }
+        }
+
+        onLoaded: {
+            if (_pendingToggle) {
+                _pendingToggle = false;
+                _settingsInitTimer.start();
+            }
+        }
+
+        Timer {
+            id: _settingsInitTimer
+            interval: 100
+            onTriggered: {
+                if (settingsLoader.item)
+                    settingsLoader.item.toggle();
+            }
         }
     }
 
@@ -101,17 +122,14 @@ PanelWindow {
             }
 
             ControlCenterToggle {
-                controlCenter: controlCenterLoader.item
+                controlCenter: controlCenter
             }
 
             MatusIconButton {
                 iconName: "settings"
                 buttonSize: 26
                 iconSize: 14
-                onClicked: {
-                    settingsLoader.ensureLoaded();
-                    settingsLoader.item.toggle();
-                }
+                onClicked: settingsLoader.toggle()
             }
 
         }
@@ -122,20 +140,14 @@ PanelWindow {
         appid: "matushell"
         name: "settings"
         description: "Toggle settings panel"
-        onPressed: {
-            settingsLoader.ensureLoaded();
-            settingsLoader.item.toggle();
-        }
+        onPressed: settingsLoader.toggle()
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "controlCenter"
         description: "Toggle control center"
-        onPressed: {
-            controlCenterLoader.ensureLoaded();
-            controlCenterLoader.item.toggle();
-        }
+        onPressed: controlCenter.toggle()
     }
 
     GlobalShortcut {
