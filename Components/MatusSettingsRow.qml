@@ -11,9 +11,9 @@ Rectangle {
     property string subtitle: ""
     property bool active: false
     property bool showIconCircle: true
-    signal clicked()
-
     default property alias contentChildren: contentSlot.data
+
+    signal clicked()
 
     width: parent.width
     height: 48

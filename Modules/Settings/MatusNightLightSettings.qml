@@ -30,6 +30,7 @@ Column {
             checked: MatusNightLightService.nightLightEnabled
             onToggled: MatusNightLightService.toggle()
         }
+
     }
 
     MatusSliderRow {
@@ -114,9 +115,6 @@ Column {
                 horizontalAlignment: Text.AlignHCenter
                 clip: true
                 text: MatusConfig.nightLightNightTime
-                validator: RegularExpressionValidator {
-                    regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
-                }
                 onAccepted: {
                     if (acceptableInput) {
                         MatusConfig.nightLightNightTime = text.trim();
@@ -124,13 +122,19 @@ Column {
                     }
                 }
                 onActiveFocusChanged: {
-                    if (!activeFocus && !acceptableInput) {
+                    if (!activeFocus && !acceptableInput)
                         text = Qt.binding(function() {
                             return MatusConfig.nightLightNightTime;
                         });
-                    }
+
                 }
+
+                validator: RegularExpressionValidator {
+                    regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
+                }
+
             }
+
         }
 
         MatusResetButton {
@@ -145,6 +149,7 @@ Column {
                 MatusLogger.log("Set", "Reset night time to " + MatusConfig.defaults.nightLightNightTime);
             }
         }
+
     }
 
     MatusSettingsRow {
@@ -175,9 +180,6 @@ Column {
                 horizontalAlignment: Text.AlignHCenter
                 clip: true
                 text: MatusConfig.nightLightDayTime
-                validator: RegularExpressionValidator {
-                    regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
-                }
                 onAccepted: {
                     if (acceptableInput) {
                         MatusConfig.nightLightDayTime = text.trim();
@@ -185,13 +187,19 @@ Column {
                     }
                 }
                 onActiveFocusChanged: {
-                    if (!activeFocus && !acceptableInput) {
+                    if (!activeFocus && !acceptableInput)
                         text = Qt.binding(function() {
                             return MatusConfig.nightLightDayTime;
                         });
-                    }
+
                 }
+
+                validator: RegularExpressionValidator {
+                    regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
+                }
+
             }
+
         }
 
         MatusResetButton {
@@ -206,5 +214,7 @@ Column {
                 MatusLogger.log("Set", "Reset day time to " + MatusConfig.defaults.nightLightDayTime);
             }
         }
+
     }
+
 }

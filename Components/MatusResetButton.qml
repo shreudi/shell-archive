@@ -5,6 +5,7 @@ Rectangle {
     id: root
 
     property bool isModified: false
+
     signal clicked()
 
     width: 24
@@ -35,5 +36,7 @@ Rectangle {
         NumberAnimation {
             duration: 120
         }
+
     }
+
 }

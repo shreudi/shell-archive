@@ -149,6 +149,7 @@ Rectangle {
                     onPositionChanged: function(mouse) {
                         if (pressed)
                             root.updateValue(mouse.x);
+
                     }
                     onClicked: function(mouse) {
                         root.updateValue(mouse.x);

@@ -12,59 +12,6 @@ MatusBarWidget {
     property string fullTimeString: "--:--:--"
     property string timezoneString: "--"
 
-    tooltipContent: Component {
-        ColumnLayout {
-            spacing: Theming.spacingSm
-            opacity: 0
-            Component.onCompleted: opacity = 1
-
-            RowLayout {
-                spacing: Theming.spacingSm
-
-                Text {
-                    text: "schedule"
-                    color: Theming.primary
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSm
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: "Local Time"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-            }
-
-            Text {
-                text: root.fullTimeString
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-                font.bold: true
-            }
-
-            Text {
-                text: root.timezoneString
-                color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-            }
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: 150
-                }
-
-            }
-
-        }
-
-    }
-
     Text {
         id: clockText
 
@@ -117,6 +64,59 @@ MatusBarWidget {
                 fullTimeProc.running = true;
                 timezoneProc.running = true;
             }
+        }
+
+    }
+
+    tooltipContent: Component {
+        ColumnLayout {
+            spacing: Theming.spacingSm
+            opacity: 0
+            Component.onCompleted: opacity = 1
+
+            RowLayout {
+                spacing: Theming.spacingSm
+
+                Text {
+                    text: "schedule"
+                    color: Theming.primary
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.fontSizeSm
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
+                    text: "Local Time"
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+            }
+
+            Text {
+                text: root.fullTimeString
+                color: Theming.surfaceOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSm
+                font.bold: true
+            }
+
+            Text {
+                text: root.timezoneString
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSm
+            }
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 150
+                }
+
+            }
+
         }
 
     }

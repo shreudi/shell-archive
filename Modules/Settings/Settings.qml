@@ -155,6 +155,7 @@ Item {
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: root._scrimEasing
                 }
+
             }
 
         }

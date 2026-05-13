@@ -6,13 +6,14 @@ import qs.Core
 Column {
     id: root
 
-    width: parent.width
-    spacing: Theming.spacingSm
-
     property real detailHeight: 300
     property string expandedSection: ""
     property var barWindow: null
+
     signal expandRequested(string section)
+
+    width: parent.width
+    spacing: Theming.spacingSm
 
     MatusControlRow {
         width: parent.width

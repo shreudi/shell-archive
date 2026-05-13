@@ -7,11 +7,12 @@ import qs.Core
 RowLayout {
     id: root
 
+    property var settingsRef: null
+
+    signal closeRequested()
+
     width: parent.width
     spacing: Theming.spacingSm
-
-    property var settingsRef: null
-    signal closeRequested()
 
     Rectangle {
         Layout.fillWidth: true

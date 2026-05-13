@@ -38,11 +38,6 @@ PanelWindow {
     Loader {
         id: settingsLoader
 
-        active: false
-        sourceComponent: Settings {
-            barWindow: root
-        }
-
         property bool _pendingToggle: false
 
         function toggle() {
@@ -54,6 +49,7 @@ PanelWindow {
             }
         }
 
+        active: false
         onLoaded: {
             if (_pendingToggle) {
                 _pendingToggle = false;
@@ -63,12 +59,19 @@ PanelWindow {
 
         Timer {
             id: _settingsInitTimer
+
             interval: 100
             onTriggered: {
                 if (settingsLoader.item)
                     settingsLoader.item.toggle();
+
             }
         }
+
+        sourceComponent: Settings {
+            barWindow: root
+        }
+
     }
 
     Item {

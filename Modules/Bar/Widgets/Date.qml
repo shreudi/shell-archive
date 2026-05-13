@@ -12,59 +12,6 @@ MatusBarWidget {
     property string fullDateString: "--- ----"
     property string weekString: "--"
 
-    tooltipContent: Component {
-        ColumnLayout {
-            spacing: Theming.spacingSm
-            opacity: 0
-            Component.onCompleted: opacity = 1
-
-            RowLayout {
-                spacing: Theming.spacingSm
-
-                Text {
-                    text: "event"
-                    color: Theming.primary
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSm
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: "Today"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-            }
-
-            Text {
-                text: root.fullDateString
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-                font.bold: true
-            }
-
-            Text {
-                text: root.weekString
-                color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-            }
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: 150
-                }
-
-            }
-
-        }
-
-    }
-
     Text {
         id: dateText
 
@@ -117,6 +64,59 @@ MatusBarWidget {
                 fullDateProc.running = true;
                 weekProc.running = true;
             }
+        }
+
+    }
+
+    tooltipContent: Component {
+        ColumnLayout {
+            spacing: Theming.spacingSm
+            opacity: 0
+            Component.onCompleted: opacity = 1
+
+            RowLayout {
+                spacing: Theming.spacingSm
+
+                Text {
+                    text: "event"
+                    color: Theming.primary
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.fontSizeSm
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
+                    text: "Today"
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+            }
+
+            Text {
+                text: root.fullDateString
+                color: Theming.surfaceOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSm
+                font.bold: true
+            }
+
+            Text {
+                text: root.weekString
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSm
+            }
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 150
+                }
+
+            }
+
         }
 
     }

@@ -6,12 +6,11 @@ import qs.Core
 MouseArea {
     id: root
 
-    hoverEnabled: true
-    Layout.alignment: Qt.AlignVCenter
-
     property alias tooltipContent: tooltip.contentComponent
     default property alias contentData: contentSlot.data
 
+    hoverEnabled: true
+    Layout.alignment: Qt.AlignVCenter
     implicitWidth: contentSlot.childrenRect.width
     implicitHeight: contentSlot.childrenRect.height
     width: implicitWidth
