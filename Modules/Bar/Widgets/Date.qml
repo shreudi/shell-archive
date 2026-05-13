@@ -37,6 +37,8 @@ MatusBarWidget {
             id: fullDateProc
 
             command: ["date", "+%A, %B %d, %Y"]
+            // required for tooltip on startup
+            running: true
 
             stdout: StdioCollector {
                 onStreamFinished: root.fullDateString = this.text.trim()
@@ -48,6 +50,8 @@ MatusBarWidget {
             id: weekProc
 
             command: ["date", "+W%V"]
+            // required for tooltip on startup
+            running: true
 
             stdout: StdioCollector {
                 onStreamFinished: root.weekString = this.text.trim()
