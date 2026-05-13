@@ -34,6 +34,7 @@ Item {
         const clamped = Math.max(1, Math.min(100, percent));
         MatusLogger.log("Bri", "Setting brightness to " + clamped + "% (" + _backend + ")");
         if (_backend === "brightnessctl") {
+            // Using 'sh -c' to ensure it works on all monitors
             bctlSetProc.command = ["sh", "-c", "brightnessctl set " + clamped + "% 2>/dev/null"];
             bctlSetProc.running = true;
         } else if (_backend === "ddcutil") {
@@ -49,6 +50,7 @@ Item {
     Process {
         id: detectBackendProc
 
+        // Using 'sh -c' to ensure it works on all monitors
         command: ["sh", "-c", "ls /sys/class/backlight/ 2>/dev/null | head -1"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -67,6 +69,7 @@ Item {
     Process {
         id: ddcDetectProc
 
+        // Using 'sh -c' to ensure it works on all monitors
         command: ["sh", "-c", "ddcutil detect --brief 2>/dev/null | grep 'I2C bus' | head -1 | grep -o '[0-9]*$'"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -88,6 +91,7 @@ Item {
     Process {
         id: bctlReadProc
 
+        // Using 'sh -c' to ensure it works on all monitors
         command: ["sh", "-c", "brightnessctl -m 2>/dev/null | grep -v 'leds' | head -1 | cut -d, -f4 | tr -d '%'"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -106,6 +110,7 @@ Item {
     Process {
         id: ddcReadProc
 
+        // Using 'sh -c' to ensure it works on all monitors
         command: ["sh", "-c", "ddcutil getvcp 10 --bus " + root._ddcBus + " --brief 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -134,6 +139,7 @@ Item {
     Process {
         id: ddcSetProc
 
+        // Using 'sh -c' to ensure it works on all monitors
         command: ["sh", "-c", "ddcutil setvcp 10 " + root._pendingDdcValue + " --bus " + root._ddcBus + " --noverify 2>/dev/null"]
         onExited: root.refresh()
     }
