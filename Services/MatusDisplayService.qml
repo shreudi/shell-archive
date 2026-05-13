@@ -138,7 +138,7 @@ Item {
         onExited: root.refresh()
     }
 
-    Timer {
+    MatusDebounce {
         id: ddcWriteDebounce
 
         interval: 200

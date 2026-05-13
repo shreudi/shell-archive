@@ -14,6 +14,8 @@ Item {
     property string currentMode: "night"
     property int _pendingTemp: -1
     property bool _pendingRestart: false
+    property int _crashCount: 0
+    property int _maxCrashRetries: 5
 
     function toggle() {
         if (!available)
@@ -62,6 +64,7 @@ Item {
         root.currentTemp = _getTargetTemp();
         hyprsunsetProc.command = ["hyprsunset", "--temperature", root.currentTemp.toString()];
         hyprsunsetProc.running = true;
+        root._crashCount = 0;
         MatusLogger.log("NL", "Started hyprsunset at " + root.currentTemp + "K (mode: " + root.currentMode + ")");
     }
 
@@ -129,7 +132,7 @@ Item {
         }
     }
 
-    Timer {
+    MatusDebounce {
         id: debounceTimer
 
         interval: 600
@@ -166,7 +169,14 @@ Item {
         repeat: true
         onTriggered: {
             if (!hyprsunsetProc.running && root.nightLightEnabled) {
-                MatusLogger.warn("NL", "Process died unexpectedly, restarting");
+                if (root._crashCount >= root._maxCrashRetries) {
+                    MatusLogger.warn("NL", "Max retries reached (" + root._crashCount + "), stopping night light");
+                    root.nightLightEnabled = false;
+                    MatusConfig.nightLightEnabled = false;
+                    return;
+                }
+                root._crashCount++;
+                MatusLogger.warn("NL", "Process died unexpectedly, restarting (attempt " + root._crashCount + "/" + root._maxCrashRetries + ")");
                 _startNightLight();
             }
         }
