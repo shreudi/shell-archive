@@ -10,7 +10,7 @@ Item {
     id: root
 
     property var barWindow: null
-    property var settingsRef: null
+    property var settingsToggleFn: null
     property bool isOpen: false
     readonly property int popupWidth: 340
     readonly property int popupPadding: 14
@@ -216,7 +216,7 @@ Item {
 
                     MatusCCQuickActions {
                         width: parent.width
-                        settingsRef: root.settingsRef
+                        settingsToggleFn: root.settingsToggleFn
                         onCloseRequested: root.close()
                     }
 

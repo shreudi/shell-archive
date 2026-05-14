@@ -28,7 +28,9 @@ PanelWindow {
         id: controlCenter
 
         barWindow: root
-        settingsRef: settingsLoader.item
+        settingsToggleFn: () => {
+            return settingsLoader.toggle();
+        }
     }
 
     // Lazy-loaded: Settings is rarely opened, so deferring its creation

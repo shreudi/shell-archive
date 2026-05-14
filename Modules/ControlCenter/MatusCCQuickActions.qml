@@ -7,7 +7,7 @@ import qs.Core
 RowLayout {
     id: root
 
-    property var settingsRef: null
+    property var settingsToggleFn: null
 
     signal closeRequested()
 
@@ -57,8 +57,8 @@ RowLayout {
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 root.closeRequested();
-                if (root.settingsRef)
-                    root.settingsRef.toggle();
+                if (root.settingsToggleFn)
+                    root.settingsToggleFn();
 
             }
         }

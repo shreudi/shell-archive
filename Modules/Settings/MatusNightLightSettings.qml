@@ -124,8 +124,8 @@ Column {
                 onActiveFocusChanged: {
                     if (!activeFocus && !acceptableInput)
                         text = Qt.binding(function() {
-                            return MatusConfig.nightLightNightTime;
-                        });
+                        return MatusConfig.nightLightNightTime;
+                    });
 
                 }
 
@@ -189,8 +189,8 @@ Column {
                 onActiveFocusChanged: {
                     if (!activeFocus && !acceptableInput)
                         text = Qt.binding(function() {
-                            return MatusConfig.nightLightDayTime;
-                        });
+                        return MatusConfig.nightLightDayTime;
+                    });
 
                 }
 
