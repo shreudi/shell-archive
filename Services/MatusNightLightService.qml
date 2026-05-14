@@ -16,6 +16,7 @@ Item {
     property bool _pendingRestart: false
     property int _crashCount: 0
     property int _maxCrashRetries: 5
+    property bool scheduleOverride: false
 
     function toggle() {
         if (!available)
@@ -28,6 +29,30 @@ Item {
             _startNightLight();
         else
             _stopNightLight();
+        root.scheduleOverride = false;
+    }
+
+    function enableNow() {
+        if (!available || !root.nightLightEnabled)
+            return;
+
+        MatusLogger.log("NL", "Enable now: on forcing night temperature");
+        root.scheduleOverride = true;
+        root.currentMode = "night";
+        root.currentTemp = MatusConfig.nightLightNightTemp;
+        _restartWithTemp(root.currentTemp);
+    }
+
+    function clearOverride() {
+        if (!root.scheduleOverride)
+            return;
+
+        MatusLogger.log("NL", "Enable now: off clearing override");
+        root.scheduleOverride = false;
+        root.currentMode = _determineMode();
+        var targetTemp = _getTargetTemp();
+        if (targetTemp !== root.currentTemp)
+            _restartWithTemp(targetTemp);
     }
 
     function applySettings() {
@@ -60,7 +85,11 @@ Item {
     }
 
     function _startNightLight() {
-        root.currentMode = _determineMode();
+        if (root.scheduleOverride) {
+            root.currentMode = "night";
+        } else {
+            root.currentMode = _determineMode();
+        }
         root.currentTemp = _getTargetTemp();
         hyprsunsetProc.command = ["hyprsunset", "--temperature", root.currentTemp.toString()];
         hyprsunsetProc.running = true;
@@ -153,6 +182,10 @@ Item {
         running: root.nightLightEnabled && root.available
         onTriggered: {
             var newMode = _determineMode();
+            if (root.scheduleOverride && newMode === "night") {
+                MatusLogger.log("NL", "Scheduled night started, clearing override");
+                root.scheduleOverride = false;
+            }
             if (newMode !== root.currentMode) {
                 MatusLogger.log("NL", "Mode transition: " + root.currentMode + " -> " + newMode);
                 root.currentMode = newMode;

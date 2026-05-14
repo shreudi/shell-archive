@@ -33,6 +33,20 @@ Column {
 
     }
 
+    MatusSettingsRow {
+        visible: MatusNightLightService.nightLightEnabled && MatusNightLightService.currentMode === "day"
+        iconName: "nights_stay"
+        title: "Enable Now"
+        subtitle: MatusNightLightService.scheduleOverride ? "Returns at next scheduled night" : "Apply night temperature now"
+        active: MatusNightLightService.scheduleOverride
+
+        MatusToggleSwitch {
+            checked: MatusNightLightService.scheduleOverride
+            onToggled: MatusNightLightService.scheduleOverride ? MatusNightLightService.clearOverride() : MatusNightLightService.enableNow()
+        }
+
+    }
+
     MatusSliderRow {
         id: nightTempSlider
 
