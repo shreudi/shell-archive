@@ -12,6 +12,7 @@ Rectangle {
     color: Theming.surfaceContainerHigh
     border.color: Theming.outlineVariant
     border.width: 1
+    clip: true
 
     Menu {
         id: btContextMenu

@@ -24,14 +24,27 @@ Item {
 
         return Math.max(300, barWindow.screen.height - popupMaxMargin);
     }
+    property real _envelopeHeight: 400
+    property real _collapsedContentHeight: 400
+
+    function _captureCollapsedHeight() {
+        if (contentLoader.item && root.expandedSection === "") {
+            var h = contentLoader.item.implicitHeight;
+            root._collapsedContentHeight = h;
+            root._envelopeHeight = h;
+        }
+    }
 
     function _toggleExpand(section) {
         if (expandedSection === section) {
             expandedSection = "";
             MatusLogger.log("CC", section + " detail collapsed");
+            envelopeSettleTimer.start();
         } else {
             expandedSection = section;
             MatusLogger.log("CC", section + " detail expanded");
+            var target = Math.min(root._maxHeight, root._collapsedContentHeight + root.detailHeight);
+            root._envelopeHeight = target;
             if (section === "network" && !root._networkFirstScanned) {
                 root._networkFirstScanned = true;
                 MatusServices.MatusNetworkService.scanWifi();
@@ -54,6 +67,7 @@ Item {
         const pY = barWindow.implicitHeight + Theming.barPadding * 2;
         contentWindow.WlrLayershell.margins.left = pX;
         contentWindow.WlrLayershell.margins.top = pY;
+        _captureCollapsedHeight();
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
@@ -63,6 +77,7 @@ Item {
         MatusLogger.log("CC", "Closing control center");
         isOpen = false;
         expandedSection = "";
+        envelopeSettleTimer.stop();
     }
 
     function toggle() {
@@ -78,6 +93,18 @@ Item {
         });
     }
 
+    Timer {
+        id: envelopeSettleTimer
+
+        interval: 250
+        onTriggered: {
+            if (contentLoader.item) {
+                root._envelopeHeight = Math.min(root._maxHeight, contentLoader.item.implicitHeight);
+                root._collapsedContentHeight = root._envelopeHeight;
+            }
+        }
+    }
+
     MatusPanelAnimation {
         id: panelAnim
 
@@ -85,6 +112,7 @@ Item {
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
+            _captureCollapsedHeight();
         }
     }
 
@@ -122,7 +150,7 @@ Item {
         WlrLayershell.exclusiveZone: -1
         WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         implicitWidth: root.popupWidth
-        implicitHeight: Math.min(root._maxHeight, contentLoader.item ? contentLoader.item.implicitHeight : 400)
+        implicitHeight: root._envelopeHeight
 
         anchors {
             left: true
@@ -134,50 +162,76 @@ Item {
 
             active: true
             width: root.popupWidth
-            height: contentWindow.implicitHeight
+            height: root._envelopeHeight
 
-            sourceComponent: Rectangle {
-                id: contentRect
+            sourceComponent: Item {
+                id: contentHost
 
-                anchors.fill: parent
-                implicitHeight: contentInner.implicitHeight + root.popupPadding * 2
-                implicitWidth: root.popupWidth
-                radius: Theming.radiusLg
-                color: Theming.surfaceContainer
-                border.color: Theming.outlineVariant
-                border.width: 1
-                clip: true
-                opacity: panelAnim.panelOpacity
-                scale: panelAnim.panelScale
-                transformOrigin: Item.TopRight
-                y: panelAnim.panelOffsetY
-                Keys.onPressed: function(event) {
-                    if (event.key === Qt.Key_Escape) {
-                        if (root.expandedSection !== "")
-                            root.expandedSection = "";
-                        else
-                            root.close();
-                        event.accepted = true;
+                width: root.popupWidth
+                height: root._envelopeHeight
+                implicitHeight: contentRect.height
+
+                Rectangle {
+                    id: contentRect
+
+                    width: root.popupWidth
+                    height: contentInner.implicitHeight + root.popupPadding * 2
+                    radius: Theming.radiusLg
+                    color: Theming.surfaceContainer
+                    border.color: Theming.outlineVariant
+                    border.width: 1
+                    clip: true
+                    opacity: panelAnim.panelOpacity
+                    scale: panelAnim.panelScale
+                    transformOrigin: Item.TopRight
+                    y: panelAnim.panelOffsetY
+                    layer.enabled: opacity < 1 || scale < 1 || y !== 0
+                    layer.smooth: true
+                    Keys.onPressed: function(event) {
+                        if (event.key === Qt.Key_Escape) {
+                            if (root.expandedSection !== "")
+                                root.expandedSection = "";
+                            else
+                                root.close();
+                            event.accepted = true;
+                        }
                     }
-                }
-
-                Column {
-                    id: contentInner
-
-                    anchors.fill: parent
-                    anchors.margins: root.popupPadding
-                    spacing: Theming.spacingMd
 
                     Column {
-                        width: parent.width
-                        spacing: Theming.spacingSm
+                        id: contentInner
 
-                        Text {
-                            text: "Control Center"
-                            color: Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeLg
-                            font.bold: true
+                        anchors.fill: parent
+                        anchors.margins: root.popupPadding
+                        spacing: Theming.spacingMd
+
+                        Column {
+                            width: parent.width
+                            spacing: Theming.spacingSm
+
+                            Text {
+                                text: "Control Center"
+                                color: Theming.surfaceOn
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeLg
+                                font.bold: true
+                            }
+
+                            Rectangle {
+                                width: parent.width
+                                height: 1
+                                color: Theming.outlineVariant
+                            }
+
+                        }
+
+                        MatusCCConnectivitySection {
+                            width: parent.width
+                            detailHeight: root.detailHeight
+                            expandedSection: root.expandedSection
+                            barWindow: root.barWindow
+                            onExpandRequested: function(section) {
+                                root._toggleExpand(section);
+                            }
                         }
 
                         Rectangle {
@@ -186,49 +240,34 @@ Item {
                             color: Theming.outlineVariant
                         }
 
-                    }
-
-                    MatusCCConnectivitySection {
-                        width: parent.width
-                        detailHeight: root.detailHeight
-                        expandedSection: root.expandedSection
-                        barWindow: root.barWindow
-                        onExpandRequested: function(section) {
-                            root._toggleExpand(section);
+                        MatusCCMediaSection {
+                            width: parent.width
                         }
-                    }
 
-                    Rectangle {
-                        width: parent.width
-                        height: 1
-                        color: Theming.outlineVariant
-                    }
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theming.outlineVariant
+                        }
 
-                    MatusCCMediaSection {
-                        width: parent.width
-                    }
+                        MatusCCQuickActions {
+                            width: parent.width
+                            settingsToggleFn: root.settingsToggleFn
+                            onCloseRequested: root.close()
+                        }
 
-                    Rectangle {
-                        width: parent.width
-                        height: 1
-                        color: Theming.outlineVariant
-                    }
-
-                    MatusCCQuickActions {
-                        width: parent.width
-                        settingsToggleFn: root.settingsToggleFn
-                        onCloseRequested: root.close()
                     }
 
                 }
 
-            }
+                MouseArea {
+                    anchors.top: contentRect.bottom
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    onClicked: root.close()
+                }
 
-        }
-
-        Behavior on implicitHeight {
-            SmoothedAnimation {
-                duration: 150
             }
 
         }

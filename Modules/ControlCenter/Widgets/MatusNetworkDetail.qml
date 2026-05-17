@@ -21,6 +21,7 @@ Rectangle {
     color: Theming.surfaceContainerHigh
     border.color: Theming.outlineVariant
     border.width: 1
+    clip: true
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail widget initialized");
     }

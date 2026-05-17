@@ -27,37 +27,28 @@ Column {
         onExpandClicked: root.expandRequested("network")
     }
 
-    Loader {
-        id: networkLoader
-
-        property bool _shouldShow: root.expandedSection === "network"
-        property real _netFadeOpacity: _shouldShow ? 1 : 0
-
+    Item {
         width: parent.width
-        active: true
-        source: "Widgets/MatusNetworkDetail.qml"
+        height: root.expandedSection === "network" ? root.detailHeight : 0
         clip: true
-        visible: _shouldShow || _netFadeOpacity > 0.01
-        height: _shouldShow ? root.detailHeight : 0
-        opacity: _netFadeOpacity
+        visible: height > 0
 
-        Binding {
-            target: networkLoader.item
-            property: "barWindow"
-            value: root.barWindow
-            when: networkLoader.item !== null
+        Loader {
+            width: parent.width
+            height: parent.height
+            active: parent.height > 0.5
+            source: "Widgets/MatusNetworkDetail.qml"
+            onLoaded: {
+                if (item)
+                    item.barWindow = root.barWindow;
+
+            }
         }
 
         Behavior on height {
-            SmoothedAnimation {
-                duration: 150
-            }
-
-        }
-
-        Behavior on _netFadeOpacity {
             NumberAnimation {
-                duration: 150
+                duration: 200
+                easing.bezierCurve: [0.2, 0, 0, 1]
             }
 
         }
@@ -76,30 +67,23 @@ Column {
         onExpandClicked: root.expandRequested("bluetooth")
     }
 
-    Loader {
-        id: bluetoothLoader
-
-        property bool _shouldShow: root.expandedSection === "bluetooth"
-        property real _btFadeOpacity: _shouldShow ? 1 : 0
-
+    Item {
         width: parent.width
-        active: true
-        source: "Widgets/MatusBluetoothDetail.qml"
+        height: root.expandedSection === "bluetooth" ? root.detailHeight : 0
         clip: true
-        visible: _shouldShow || _btFadeOpacity > 0.01
-        height: _shouldShow ? root.detailHeight : 0
-        opacity: _btFadeOpacity
+        visible: height > 0
 
-        Behavior on height {
-            SmoothedAnimation {
-                duration: 150
-            }
-
+        Loader {
+            width: parent.width
+            height: parent.height
+            active: parent.height > 0.5
+            source: "Widgets/MatusBluetoothDetail.qml"
         }
 
-        Behavior on _btFadeOpacity {
+        Behavior on height {
             NumberAnimation {
-                duration: 150
+                duration: 200
+                easing.bezierCurve: [0.2, 0, 0, 1]
             }
 
         }
