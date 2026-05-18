@@ -18,11 +18,13 @@ Matushell's animation token system, built on Material Design 3 motion principles
 User Settings (MatusConfig.qml)
     animOvershootEnabled: bool
     animSpeedScale: int (50-200)
+    animOvershootStrength: int (0-200)
          │
          ▼
 Token Computation (Theming.qml)
     animDurationPanel, animDurationDetail
     panelOpenEasing, panelCloseEasing
+    panelOvershootScale, panelOvershootOffset, panelOvershootBuffer
          │
          ▼
 Consumers
@@ -100,10 +102,10 @@ Drives the open/close transition for panel-level windows (Control Center, Settin
 **Overshoot ON — amplified spatial mode:**
 ```
 _overshoot = max(0, _openProgress - 1.0)
-panelScale = 0.92 + 0.08 * min(1, progress) + _overshoot * 0.8
-panelOffsetY = 20 * max(0, 1 - progress) - _overshoot * 40
+panelScale = 0.92 + 0.08 * min(1, progress) + _overshoot * Theming.panelOvershootScale
+panelOffsetY = 20 * max(0, 1 - progress) - _overshoot * Theming.panelOvershootOffset
 ```
-Larger animation range (8% scale, 20px offset) with overshoot amplification. The M3 bezier's natural overshoot (~7-10% on progress) is amplified to produce a visible "arrive and settle" bounce. Without amplification, the bounce would be imperceptible (0.5% scale, 1-2px positional).
+Larger animation range (8% scale, 20px offset) with overshoot amplification. The amplification multipliers (`panelOvershootScale` = 0.8×strength, `panelOvershootOffset` = 40×strength) are computed from `MatusConfig.animOvershootStrength` (0–200%, default 100%). At 100% strength, the M3 bezier's natural overshoot (~7-10% on progress) is amplified to produce a visible "arrive and settle" bounce. At 0%, no amplification — effectively a smooth arrival with no visible bounce.
 
 **Overshoot OFF — subtle slide mode:**
 ```
@@ -131,11 +133,27 @@ Rectangle {
 }
 ```
 
-**Overshoot buffer (overshoot ON only):** When overshoot is enabled with `transformOrigin: Item.TopRight`, the content rect extends left past its normal bounds during the bounce. Consumers must add a conditional transparent buffer: widen the PanelWindow surface by `_overshootBuffer` (only when `MatusConfig.animOvershootEnabled`), position the content rect so its right edge (transform origin side) aligns with the surface edge (`contentRect.x: _overshootBuffer`), and reduce `WlrLayershell.margins.left` by the buffer amount so the visible content stays at the same screen position. When overshoot is off, `_overshootBuffer` is 0 and no buffer is needed. See `docs/panel-height-animation.md` section 1 for the full pattern.
+**Overshoot buffer (overshoot ON only):** When overshoot is enabled with `transformOrigin: Item.TopRight`, the content rect extends left past its normal bounds during the bounce. Consumers must add a conditional transparent buffer: widen the PanelWindow surface by `_overshootBuffer` (computed as `Theming.panelOvershootBuffer`, scaled by strength), position the content rect so its right edge (transform origin side) aligns with the surface edge (`contentRect.x: _overshootBuffer`), and reduce `WlrLayershell.margins.left` by the buffer amount so the visible content stays at the same screen position. When overshoot is off, `_overshootBuffer` is 0 and no buffer is needed. See `docs/panel-height-animation.md` section 1 for the full pattern.
 
 ---
 
-### 5. MatusDetailHost — Detail expansion
+### 5. Overshoot strength tokens
+
+**Defined in:** `Core/Theming.qml`
+
+Computed from `MatusConfig.animOvershootStrength` (0–200%, default 100%). These tokens scale the overshoot amplification and the buffer needed to prevent clipping.
+
+| Token | Base value (100%) | Formula | Usage |
+|---|---|---|---|
+| `panelOvershootScale` | 0.8 | `0.8 * (strength / 100)` | Scale amplification multiplier in `MatusPanelAnimation` |
+| `panelOvershootOffset` | 40 | `40 * (strength / 100)` | Y-offset amplification multiplier in `MatusPanelAnimation` |
+| `panelOvershootBuffer` | 30px | `round(30 * strength / 100)` | Transparent buffer width for PanelWindow surfaces with `Item.TopRight` transform origin |
+
+At 0% strength, all amplification is zero — the panel arrives smoothly with no visible bounce. At 200%, the bounce is twice as dramatic. The buffer scales proportionally to prevent clipping at higher strengths.
+
+---
+
+### 6. MatusDetailHost — Detail expansion
 
 **File:** `Components/MatusDetailHost.qml`
 
@@ -149,7 +167,7 @@ Collapse is 20% longer for a smooth deceleration feel. The overshoot works natur
 
 ---
 
-### 6. User configuration
+### 7. User configuration
 
 **File:** `Modules/Settings/MatusAnimationSettings.qml`
 
@@ -157,17 +175,19 @@ Collapse is 20% longer for a smooth deceleration feel. The overshoot works natur
 |---|---|---|---|
 | Bouncy overshoot | Toggle | ON | Switches between M3 expressive spatial curves (with overshoot) and standard curves (no overshoot). Base durations adjust automatically. |
 | Duration scale | Slider 50–200% | 100% | Scales all animated durations. Lower = faster, higher = slower. Affects both panel and detail animations regardless of overshoot mode. |
+| Overshoot strength | Slider 0–200% | 100% | Controls how bouncy the overshoot feels. Only visible when bouncy overshoot is ON. Scales the amplification multipliers and the overshoot buffer proportionally. |
 
 **Persisted in:** `Core/MatusConfig.qml` → `~/.config/Matushell/settings.json`
 
 ---
 
-### 7. Adding new animated components
+### 8. Adding new animated components
 
 When creating a new animated element:
 
 1. **Use existing tokens** — bind to `Theming.animDurationPanel`, `Theming.panelOpenEasing`, etc. Never hardcode durations or bezier curves.
 2. **Choose the right duration** — use `animDurationPanel` for panel-level transitions, `animDurationDetail` for in-content expansions, `animDurationShort/Medium/Long` for micro-interactions.
 3. **Use computed easing** — `Theming.panelOpenEasing` and `Theming.panelCloseEasing` automatically switch between overshoot and standard curves based on user config.
-4. **Amplify overshoot if needed** — if your animation has a small visual range (like scale 0.92→1.0), the natural bezier overshoot won't be visible. Add explicit amplification like `MatusPanelAnimation` does. For large-range animations (height 0→300px), no amplification is needed.
+4. **Amplify overshoot if needed** — if your animation has a small visual range (like scale 0.92→1.0), the natural bezier overshoot won't be visible. Add explicit amplification using the strength tokens (`Theming.panelOvershootScale`, `Theming.panelOvershootOffset`). For large-range animations (height 0→300px), no amplification is needed.
 5. **Single animation source** — only one property should have a `Behavior`. Everything else follows via bindings. See `docs/panel-height-animation.md` section 2.
+6. **Flickable bounds** — all Flickables use the default `DragAndOvershootBounds` for consistent scroll bounce. Do not set `boundsBehavior: Flickable.StopAtBounds`.

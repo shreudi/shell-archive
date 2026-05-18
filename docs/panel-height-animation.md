@@ -29,14 +29,14 @@ Patterns for QML PanelWindow height management, animated content resize, and lay
 
 **Surface buffer:** Always add a small buffer to `_sessionMaxHeight` beyond the max expected content rect height. This prevents the content rect's bottom border from being clipped by the PanelWindow surface edge. A buffer of `popupPadding` (14px) is sufficient — the extra space is transparent and invisible.
 
-**Overshoot buffer (only when `MatusConfig.animOvershootEnabled`):** When overshoot is enabled, the content rect scales past 1.0 during the bounce, extending beyond its normal bounds on the side opposite the `transformOrigin`. To prevent clipping:
+**Overshoot buffer (only when `MatusConfig.animOvershootEnabled`):** When overshoot is enabled, the content rect scales past 1.0 during the bounce, extending beyond its normal bounds on the side opposite the `transformOrigin`. The buffer size is computed as `Theming.panelOvershootBuffer` (scales with `animOvershootStrength`, default 30px at 100%). To prevent clipping:
 
-1. Widen the `PanelWindow` surface by the buffer amount (e.g. `_overshootBuffer: 30`)
+1. Widen the `PanelWindow` surface by the buffer amount (e.g. `_overshootBuffer: Theming.panelOvershootBuffer`)
 2. Widen internal containers (`Loader`, content `Item`) by the same amount
 3. Position the content rect so its `transformOrigin` edge aligns with the surface edge, with the buffer on the opposite side. For `transformOrigin: Item.TopRight`, set `contentRect.x: overshootBuffer` — this right-aligns the rect, leaving transparent buffer on the left for the overshoot to expand into
 4. Reduce the `WlrLayershell.margins.left` by the buffer amount so the surface starts further left, keeping the content's visible right edge at the same screen position
 
-Example from Control Center: surface is `popupWidth + 30`, content rect at `x: 30` with `transformOrigin: Item.TopRight`. During overshoot at scale ~1.06, the left edge extends from x=30 to x≈10 — still within the surface bounds.
+Example from Control Center: surface is `popupWidth + Theming.panelOvershootBuffer`, content rect at `x: _overshootBuffer` with `transformOrigin: Item.TopRight`. The buffer scales with overshoot strength — higher strength means more bounce, so more buffer is needed.
 
 ---
 
