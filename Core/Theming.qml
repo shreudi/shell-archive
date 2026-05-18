@@ -92,6 +92,11 @@ Item {
     readonly property var panelOpenEasing: MatusConfig.animOvershootEnabled ? animEasingExpressiveDefaultSpatial : animEasingEmphasizedDecel
     readonly property var panelCloseEasing: MatusConfig.animOvershootEnabled ? animEasingExpressiveFastSpatial : animEasingEmphasizedAccel
 
+    readonly property real _overshootMul: MatusConfig.animOvershootStrength / 100
+    readonly property real panelOvershootScale: 0.8 * _overshootMul
+    readonly property real panelOvershootOffset: 40 * _overshootMul
+    readonly property int panelOvershootBuffer: Math.round(30 * _overshootMul)
+
     readonly property int barHeight: 35
     readonly property int barPadding: 8
     readonly property int barMargin: 10

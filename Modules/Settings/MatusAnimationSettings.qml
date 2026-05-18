@@ -35,11 +35,37 @@ Column {
     }
 
     MatusSliderRow {
+        id: strengthSlider
+
+        width: parent.width
+        visible: MatusConfig.animOvershootEnabled
+        title: "Overshoot strength"
+        subtitle: "How bouncy the overshoot feels"
+        iconName: "animation"
+        value: MatusConfig.animOvershootStrength
+        minValue: 0
+        maxValue: 200
+        unit: " %"
+        defaultValue: MatusConfig.defaults.animOvershootStrength
+        onSliderValueChanged: function(newValue) {
+            MatusConfig.animOvershootStrength = newValue;
+            MatusLogger.log("Set", "Overshoot strength: " + newValue + "%");
+        }
+        onResetClicked: {
+            MatusConfig.animOvershootStrength = MatusConfig.defaults.animOvershootStrength;
+            strengthSlider.value = Qt.binding(function() {
+                return MatusConfig.animOvershootStrength;
+            });
+            MatusLogger.log("Set", "Overshoot strength reset to " + MatusConfig.animOvershootStrength + "%");
+        }
+    }
+
+    MatusSliderRow {
         id: durationSlider
 
         width: parent.width
         title: "Duration scale"
-        subtitle: "Lower is faster, higher is slower"
+        subtitle: "Lower is faster animation, higher is slower animation"
         iconName: "speed"
         value: MatusConfig.animSpeedScale
         minValue: 50

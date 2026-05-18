@@ -100,7 +100,6 @@ Item {
                     contentWidth: contentColumn.width
                     contentHeight: contentColumn.implicitHeight
                     clip: true
-                    boundsBehavior: Flickable.StopAtBounds
 
                     Column {
                         id: contentColumn

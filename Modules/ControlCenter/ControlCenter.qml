@@ -15,7 +15,7 @@ Item {
     readonly property int popupWidth: 340
     readonly property int popupPadding: 14
     readonly property int popupMaxMargin: 80
-    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? 30 : 0
+    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property string expandedSection: ""
     property real _collapsedContentHeight: 400
     property real _sessionMaxHeight: 400

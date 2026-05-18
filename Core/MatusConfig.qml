@@ -21,6 +21,7 @@ Item {
 
     property alias animOvershootEnabled: adapter.animOvershootEnabled
     property alias animSpeedScale: adapter.animSpeedScale
+    property alias animOvershootStrength: adapter.animOvershootStrength
 
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
@@ -32,6 +33,7 @@ Item {
         readonly property string nightLightDayTime: "06:00"
         readonly property bool animOvershootEnabled: true
         readonly property int animSpeedScale: 100
+        readonly property int animOvershootStrength: 100
     }
 
     FileView {
@@ -59,6 +61,7 @@ Item {
 
             property bool animOvershootEnabled: true
             property int animSpeedScale: 100
+            property int animOvershootStrength: 100
         }
     }
 }
