@@ -27,6 +27,8 @@ General patterns for QML PanelWindow height management, animated content, and la
 
 **Example:** Control Center sets `_sessionMaxHeight = collapsedHeight + maxDetailHeight` on `open()`. All expand/collapse animations happen inside a fixed-size surface.
 
+**Surface buffer:** Always add a small buffer to `_sessionMaxHeight` beyond the max expected content rect height. This prevents the content rect's bottom border from being clipped by the PanelWindow surface edge. A buffer of `popupPadding` (14px) is sufficient — the extra space is transparent and invisible.
+
 ---
 
 ### 2. Single animation source
@@ -104,6 +106,7 @@ Column.height (via anchors.fill) = Rectangle.height - topPadding - bottomPadding
 - Use separate `MatusDetailHost` instances for each section in the same Column
 - When sections have equal `detailHeight`, the crossfade is seamless
 - When sections have different heights, the single-animation-source pattern (rule 2) keeps the container in sync
+- Pass the centralized `_detailHeightForSection(section)` function down to section components so each DetailHost gets the correct per-section height instead of a flat default value
 
 ---
 
