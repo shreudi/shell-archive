@@ -102,8 +102,8 @@ Column {
     }
 
     MatusSettingsRow {
-        iconName: "dark_mode"
-        title: "Night starts"
+        iconName: ""
+        title: "Night Starts At"
         showIconCircle: false
 
         Rectangle {
@@ -167,8 +167,8 @@ Column {
     }
 
     MatusSettingsRow {
-        iconName: "light_mode"
-        title: "Day starts"
+        iconName: ""
+        title: "Day Starts At"
         showIconCircle: false
 
         Rectangle {
