@@ -40,7 +40,7 @@ Item {
 
     Behavior on height {
         NumberAnimation {
-            duration: root._isActive ? 250 : 300
+            duration: root._isActive ? 200 : 350
             easing.bezierCurve: root._isActive ? [0.2, 0, 0, 1] : [0.05, 0.7, 0.1, 1]
         }
 
