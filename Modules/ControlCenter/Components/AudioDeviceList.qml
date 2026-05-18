@@ -13,8 +13,11 @@ Rectangle {
     property string emptyIcon: "volume_off"
     property string emptyText: "No devices found"
     property var defaultNode: null
-    property var filterNodes: function(nodes) { return []; }
-    property var setDefault: function(node) {}
+    property var filterNodes: function(nodes) {
+        return [];
+    }
+    property var setDefault: function(node) {
+    }
 
     anchors.fill: parent
     radius: Theming.radius
@@ -22,7 +25,6 @@ Rectangle {
     border.color: Theming.outlineVariant
     border.width: 1
     clip: true
-
     Component.onCompleted: {
         MatusLogger.log(root.logTag, "Audio device list initialized (" + root.title + ")");
     }
@@ -72,7 +74,9 @@ Rectangle {
                         var devices = root.filterNodes(Pipewire.nodes.values);
                         var def = root.defaultNode;
                         if (def) {
-                            var idx = devices.findIndex((n) => n === def);
+                            var idx = devices.findIndex((n) => {
+                                return n === def;
+                            });
                             if (idx > 0) {
                                 devices.splice(idx, 1);
                                 devices.unshift(def);

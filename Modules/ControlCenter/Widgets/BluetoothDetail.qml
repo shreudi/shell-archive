@@ -1,7 +1,7 @@
 import "../../../Services" as MatusServices
+import "../"
 import QtQuick
 import QtQuick.Layouts
-import "../"
 import qs.Core
 
 Rectangle {
