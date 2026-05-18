@@ -1,6 +1,5 @@
 import "../../../Services" as MatusServices
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Core
 
@@ -25,92 +24,6 @@ Rectangle {
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail widget initialized");
         MatusServices.MatusNetworkService.scanWifi();
-    }
-
-    Menu {
-        id: networkContextMenu
-
-        property string currentSSID: ""
-        property bool currentSecured: false
-        property bool currentConnected: false
-        property bool currentSaved: false
-        property string currentBssid: ""
-
-        width: 160
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
-        onClosed: {
-            currentSSID = "";
-            currentSecured = false;
-            currentConnected = false;
-            currentSaved = false;
-            currentBssid = "";
-        }
-
-        MenuItem {
-            id: connectDisconnectItem
-
-            height: 36
-            text: networkContextMenu.currentConnected ? "Disconnect" : "Connect"
-            onTriggered: {
-                if (networkContextMenu.currentConnected) {
-                    MatusServices.MatusNetworkService.disconnectWifi();
-                } else {
-                    if (networkContextMenu.currentSecured && !networkContextMenu.currentSaved)
-                        root.showPasswordPopup(networkContextMenu.currentSSID, networkContextMenu.currentBssid);
-                    else
-                        MatusServices.MatusNetworkService.connectToWifi(networkContextMenu.currentSSID);
-                }
-            }
-
-            contentItem: Text {
-                text: connectDisconnectItem.text
-                color: networkContextMenu.currentConnected ? Theming.error : Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-                leftPadding: Theming.spacingSm
-                verticalAlignment: Text.AlignVCenter
-            }
-
-            background: Rectangle {
-                color: connectDisconnectItem.hovered ? Theming.surfaceContainerHighest : "transparent"
-                radius: Theming.radius / 2
-            }
-
-        }
-
-        MenuItem {
-            id: forgetItem
-
-            height: networkContextMenu.currentSaved || networkContextMenu.currentConnected ? 36 : 0
-            visible: networkContextMenu.currentSaved || networkContextMenu.currentConnected
-            text: "Forget Network"
-            onTriggered: {
-                MatusServices.MatusNetworkService.forgetWifiNetwork(networkContextMenu.currentSSID);
-            }
-
-            contentItem: Text {
-                text: forgetItem.text
-                color: Theming.error
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-                leftPadding: Theming.spacingSm
-                verticalAlignment: Text.AlignVCenter
-            }
-
-            background: Rectangle {
-                color: forgetItem.hovered ? Qt.rgba(Theming.error.r, Theming.error.g, Theming.error.b, 0.1) : "transparent"
-                radius: Theming.radius / 2
-            }
-
-        }
-
-        background: Rectangle {
-            color: Theming.surfaceContainer
-            radius: Theming.radius
-            border.width: 1
-            border.color: Theming.outlineVariant
-        }
-
     }
 
     ColumnLayout {
@@ -448,30 +361,48 @@ Rectangle {
                         }
 
                         Text {
-                            id: optionsButton
-
-                            text: "more_vert"
-                            color: Theming.surfaceVariantOn
+                            visible: isConnected && !isConnectingNetwork
+                            text: "link_off"
+                            color: disconnectBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
                             font.pixelSize: 16
                             Layout.alignment: Qt.AlignVCenter
 
                             MouseArea {
+                                id: disconnectBtnMA
+
                                 anchors.fill: parent
-                                anchors.margins: -8
+                                anchors.margins: -4
+                                hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                enabled: !MatusServices.MatusNetworkService.isConnecting
                                 onClicked: function(mouse) {
                                     mouse.accepted = true;
-                                    networkContextMenu.currentSSID = modelData.ssid;
-                                    networkContextMenu.currentSecured = modelData.secured;
-                                    networkContextMenu.currentConnected = isConnected;
-                                    networkContextMenu.currentSaved = isSaved;
-                                    networkContextMenu.currentBssid = modelData.bssid || "";
-                                    const pos = mapToItem(null, width, height);
-                                    networkContextMenu.popup();
-                                    networkContextMenu.x = pos.x - networkContextMenu.width + width;
-                                    networkContextMenu.y = pos.y;
+                                    MatusLogger.log("NetDetail", "Disconnect: " + modelData.ssid);
+                                    MatusServices.MatusNetworkService.disconnectWifi();
+                                }
+                            }
+
+                        }
+
+                        Text {
+                            visible: !isConnected && isSaved && !isConnectingNetwork
+                            text: "delete"
+                            color: forgetBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: 16
+                            Layout.alignment: Qt.AlignVCenter
+
+                            MouseArea {
+                                id: forgetBtnMA
+
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: function(mouse) {
+                                    mouse.accepted = true;
+                                    MatusLogger.log("NetDetail", "Forget: " + modelData.ssid);
+                                    MatusServices.MatusNetworkService.forgetWifiNetwork(modelData.ssid);
                                 }
                             }
 
@@ -483,30 +414,16 @@ Rectangle {
                         id: networkMouseArea
 
                         anchors.fill: parent
-                        anchors.rightMargin: optionsButton.width + 16
                         hoverEnabled: true
-                        cursorShape: MatusServices.MatusNetworkService.isConnecting ? Qt.BusyCursor : Qt.PointingHandCursor
-                        enabled: !MatusServices.MatusNetworkService.isConnecting
+                        cursorShape: !isConnected && !MatusServices.MatusNetworkService.isConnecting ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        enabled: !isConnected && !MatusServices.MatusNetworkService.isConnecting
                         onClicked: function(mouse) {
                             mouse.accepted = true;
-                            if (isConnected) {
-                                MatusLogger.log("NetDetail", "Click on connected network: " + modelData.ssid);
-                                networkContextMenu.currentSSID = modelData.ssid;
-                                networkContextMenu.currentSecured = modelData.secured;
-                                networkContextMenu.currentConnected = true;
-                                networkContextMenu.currentSaved = isSaved;
-                                networkContextMenu.currentBssid = modelData.bssid || "";
-                                const pos = mapToItem(null, width, height);
-                                networkContextMenu.popup();
-                                networkContextMenu.x = pos.x - networkContextMenu.width;
-                                networkContextMenu.y = pos.y;
-                            } else {
-                                MatusLogger.log("NetDetail", "Click to connect: " + modelData.ssid);
-                                if (modelData.secured && !isSaved)
-                                    root.showPasswordPopup(modelData.ssid, modelData.bssid);
-                                else
-                                    MatusServices.MatusNetworkService.connectToWifi(modelData.ssid);
-                            }
+                            MatusLogger.log("NetDetail", "Click to connect: " + modelData.ssid);
+                            if (modelData.secured && !isSaved)
+                                root.showPasswordPopup(modelData.ssid, modelData.bssid);
+                            else
+                                MatusServices.MatusNetworkService.connectToWifi(modelData.ssid);
                         }
                     }
 
