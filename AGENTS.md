@@ -80,6 +80,7 @@ When adding a new service that needs to run at startup, add a property binding t
 - `MatusLogger.log(tag, msg)` for debug info, `warn(tag, msg)` for warnings, `error(tag, msg)` for errors.
 - Use a short uppercase tag identifying the module (e.g. `"Aud"`, `"Net"`, `"CC"`, `"Bri"`).
 - Log meaningful state transitions: service refreshes, user actions, errors, and config changes.
+- **Debugging:** When debugging animation timing, lifecycle issues, or unexpected behavior, add `MatusLogger.log` calls at every step of the execution chain to trace the flow. Remove debug logs after the issue is resolved — do not leave temporary debug logging in committed code.
 
 ### Linting and formatting
 - Run `./scripts/check.sh` after meaningful QML changes and address warnings.
@@ -116,4 +117,5 @@ Layer rules are defined in `dots/hypr/conf/rules-matus.conf` and target the `^ma
 
 The `docs/` folder contains best-practice guides for common implementation patterns. Read the relevant doc before implementing new features or debugging existing ones:
 
-- **`docs/panel-animation-and-layout.md`** — PanelWindow height management, animated content, clipping with padding, retained state for Loaders, variant easing curves, and circular dependency avoidance. Read before working on any panel that animates its content height, uses detail expansion, or combines clipping with animations.
+- **`docs/global-animation.md`** — Animation token system, easing curves, duration tokens, overshoot amplification, and how to add new animated components. Read before adding any animation or transition to the shell.
+- **`docs/panel-height-animation.md`** — PanelWindow height management, animated content resize, clipping with padding, retained state for Loaders, and circular dependency avoidance. Read before working on any panel that animates its content height, uses detail expansion, or combines clipping with animations.

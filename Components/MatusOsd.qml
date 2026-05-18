@@ -44,7 +44,7 @@ Rectangle {
 
                 Behavior on width {
                     NumberAnimation {
-                        duration: 100
+                        duration: Theming.animDurationShort
                     }
 
                 }

@@ -1,6 +1,6 @@
-## Panel Animation and Layout Best Practices
+## Panel Height Animation and Layout
 
-General patterns for QML PanelWindow height management, animated content, and layout in Wayland compositors.
+Patterns for QML PanelWindow height management, animated content resize, and layout in Wayland compositors. This doc focuses specifically on height-based animations (detail expansion, panel content resize). For the global animation token system (easing curves, durations, overshoot), see `docs/global-animation.md`.
 
 ### When to read this doc
 
@@ -28,6 +28,15 @@ General patterns for QML PanelWindow height management, animated content, and la
 **Example:** Control Center sets `_sessionMaxHeight = collapsedHeight + maxDetailHeight` on `open()`. All expand/collapse animations happen inside a fixed-size surface.
 
 **Surface buffer:** Always add a small buffer to `_sessionMaxHeight` beyond the max expected content rect height. This prevents the content rect's bottom border from being clipped by the PanelWindow surface edge. A buffer of `popupPadding` (14px) is sufficient — the extra space is transparent and invisible.
+
+**Overshoot buffer (only when `MatusConfig.animOvershootEnabled`):** When overshoot is enabled, the content rect scales past 1.0 during the bounce, extending beyond its normal bounds on the side opposite the `transformOrigin`. The buffer size is computed as `Theming.panelOvershootBuffer` (scales with `animOvershootStrength`, default 30px at 100%). To prevent clipping:
+
+1. Widen the `PanelWindow` surface by the buffer amount (e.g. `_overshootBuffer: Theming.panelOvershootBuffer`)
+2. Widen internal containers (`Loader`, content `Item`) by the same amount
+3. Position the content rect so its `transformOrigin` edge aligns with the surface edge, with the buffer on the opposite side. For `transformOrigin: Item.TopRight`, set `contentRect.x: overshootBuffer` — this right-aligns the rect, leaving transparent buffer on the left for the overshoot to expand into
+4. Reduce the `WlrLayershell.margins.left` by the buffer amount so the surface starts further left, keeping the content's visible right edge at the same screen position
+
+Example from Control Center: surface is `popupWidth + Theming.panelOvershootBuffer`, content rect at `x: _overshootBuffer` with `transformOrigin: Item.TopRight`. The buffer scales with overshoot strength — higher strength means more bounce, so more buffer is needed.
 
 ---
 
@@ -82,15 +91,13 @@ Column.height (via anchors.fill) = Rectangle.height - topPadding - bottomPadding
 
 ---
 
-### 5. Variant easing curves
+### 5. Easing curves and durations
 
-**Problem:** Using the same duration and easing for both expanding and collapsing feels either too sluggish on open or too abrupt on close.
+For height-based animations (detail expansion/collapse), use the animation tokens from `Core/Theming.qml`. See `docs/global-animation.md` for the full token system reference.
 
-**Solution:** Use different durations and easing curves for enter vs exit.
-
-**Recommended values:**
-- **Enter (expand):** 200ms, easing `[0.2, 0, 0, 1]` — snappy, responsive
-- **Exit (collapse):** 350ms, easing `[0.05, 0.7, 0.1, 1]` — smooth, decelerating
+**Recommended values for detail host expand/collapse:**
+- **Expand:** `Theming.animDurationDetail` + `Theming.panelOpenEasing`
+- **Collapse:** `Theming.animDurationDetail * 1.2` + `Theming.panelCloseEasing`
 
 **Important:** When multiple properties animate in the same visual chain, use identical timing on all of them. Different durations on the same visual chain cause desync.
 

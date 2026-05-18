@@ -41,8 +41,8 @@ Item {
 
     Behavior on height {
         NumberAnimation {
-            duration: root._isActive ? 200 : 350
-            easing.bezierCurve: root._isActive ? [0.2, 0, 0, 1] : [0.05, 0.7, 0.1, 1]
+            duration: root._isActive ? Theming.animDurationDetail : Math.round(Theming.animDurationDetail * 1.2)
+            easing.bezierCurve: root._isActive ? Theming.panelOpenEasing : Theming.panelCloseEasing
         }
 
     }

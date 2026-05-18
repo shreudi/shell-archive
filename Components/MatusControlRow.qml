@@ -93,7 +93,7 @@ Rectangle {
 
             Behavior on rotation {
                 NumberAnimation {
-                    duration: 150
+                    duration: Theming.animDurationShort
                 }
 
             }
@@ -119,7 +119,7 @@ Rectangle {
 
                 Behavior on x {
                     NumberAnimation {
-                        duration: 120
+                        duration: Theming.animDurationShort
                     }
 
                 }

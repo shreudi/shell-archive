@@ -6,6 +6,7 @@ Rectangle {
     id: root
 
     property string title: ""
+    property string subtitle: ""
     property string iconName: ""
     property int value: 0
     property int minValue: 0
@@ -30,7 +31,7 @@ Rectangle {
         }
     }
 
-    height: 56
+    height: root.subtitle !== "" ? 72 : 56
     implicitHeight: height
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
@@ -81,6 +82,16 @@ Rectangle {
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSize
                 font.bold: true
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+            }
+
+            Text {
+                visible: root.subtitle !== ""
+                text: root.subtitle
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSm
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
