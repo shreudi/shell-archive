@@ -17,6 +17,7 @@ Rectangle {
     property var defaultValue: undefined
     property bool expandable: false
     property bool expanded: false
+    property bool iconClickable: true
 
     signal sliderValueChanged(int newValue)
     signal iconClicked()
@@ -65,10 +66,12 @@ Rectangle {
 
             MouseArea {
                 anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
+                cursorShape: root.iconClickable ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: {
-                    MatusLogger.log("Sld", root.title + " icon clicked");
-                    root.iconClicked();
+                    if (root.iconClickable) {
+                        MatusLogger.log("Sld", root.title + " icon clicked");
+                        root.iconClicked();
+                    }
                 }
             }
 

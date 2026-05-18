@@ -72,6 +72,7 @@ Column {
         sliderEnabled: MatusServices.MatusDisplayService.available === true
         active: MatusServices.MatusDisplayService.available === true && MatusServices.MatusDisplayService.brightness > 0
         unit: "%"
+        iconClickable: false
         onSliderValueChanged: function(v) {
             MatusServices.MatusDisplayService.setBrightness(v);
         }
