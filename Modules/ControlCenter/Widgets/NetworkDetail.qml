@@ -1,6 +1,7 @@
 import "../../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
+import "../"
 import qs.Core
 
 Rectangle {
@@ -13,6 +14,10 @@ Rectangle {
             return ;
 
         wifiPasswordPopupLoader.item.show(targetSsid, targetBssid);
+    }
+
+    function showConfirmPopup(title, subtitle, description, btnLabel) {
+        confirmPopup.show(title, subtitle, description, btnLabel);
     }
 
     anchors.fill: parent
@@ -401,8 +406,7 @@ Rectangle {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: function(mouse) {
                                     mouse.accepted = true;
-                                    MatusLogger.log("NetDetail", "Forget: " + modelData.ssid);
-                                    MatusServices.MatusNetworkService.forgetWifiNetwork(modelData.ssid);
+                                    root.showConfirmPopup("Forget Network?", modelData.ssid, "This device will not connect to this network automatically.", "Forget");
                                 }
                             }
 
@@ -413,6 +417,7 @@ Rectangle {
                     MouseArea {
                         id: networkMouseArea
 
+                        z: -1
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: !isConnected && !MatusServices.MatusNetworkService.isConnecting ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -444,6 +449,16 @@ Rectangle {
             if (item)
                 item.barWindow = root.barWindow;
 
+        }
+    }
+
+    ConfirmActionPopup {
+        id: confirmPopup
+
+        barWindow: root.barWindow
+        onConfirmed: {
+            MatusLogger.log("NetDetail", "Confirmed forget network");
+            MatusServices.MatusNetworkService.forgetWifiNetwork(confirmPopup.subtitle);
         }
     }
 

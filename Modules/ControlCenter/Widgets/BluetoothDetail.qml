@@ -1,10 +1,18 @@
 import "../../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
+import "../"
 import qs.Core
 
 Rectangle {
     id: root
+
+    property var barWindow: null
+    property var _pendingForgetModelData: null
+
+    function showConfirmPopup(title, subtitle, description, btnLabel) {
+        confirmPopup.show(title, subtitle, description, btnLabel);
+    }
 
     anchors.fill: parent
     radius: Theming.radius
@@ -248,8 +256,9 @@ Rectangle {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: function(mouse) {
                                             mouse.accepted = true;
-                                            MatusLogger.log("BtDetail", "Forget: " + modelData.name);
-                                            MatusServices.MatusBluetoothService.unpairDevice(modelData);
+                                            const deviceName = modelData.name || modelData.deviceName || "Unknown Device";
+                                            root.showConfirmPopup("Forget Device?", deviceName, "You will need to pair again to use this device.", "Forget");
+                                            root._pendingForgetModelData = modelData;
                                         }
                                     }
 
@@ -260,6 +269,7 @@ Rectangle {
                             MouseArea {
                                 id: deviceMouseArea
 
+                                z: -1
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: !isConn && !isBusy ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -586,6 +596,19 @@ Rectangle {
 
         }
 
+    }
+
+    ConfirmActionPopup {
+        id: confirmPopup
+
+        barWindow: root.barWindow
+        onConfirmed: {
+            if (root._pendingForgetModelData) {
+                MatusLogger.log("BtDetail", "Forget: " + root._pendingForgetModelData.name);
+                MatusServices.MatusBluetoothService.unpairDevice(root._pendingForgetModelData);
+                root._pendingForgetModelData = null;
+            }
+        }
     }
 
 }
