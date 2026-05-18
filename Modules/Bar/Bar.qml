@@ -8,11 +8,13 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Components
 import qs.Core
+import qs.Services
 
 PanelWindow {
     id: root
 
     property bool debugEnabled: true
+    property bool _idleBinding: MatusIdleService.idleInhibited
 
     WlrLayershell.namespace: "matushell:bar"
     color: Theming.surface
@@ -96,6 +98,9 @@ PanelWindow {
             ThemeToggle {
             }
 
+            IdleToggle {
+            }
+
         }
 
         RowLayout {
@@ -139,6 +144,11 @@ PanelWindow {
 
         }
 
+    }
+
+    IdleInhibitor {
+        window: root
+        enabled: MatusIdleService.idleInhibited
     }
 
     GlobalShortcut {

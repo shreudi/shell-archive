@@ -124,6 +124,7 @@ Process {
 | MatusCpuService | `top` / `/proc/stat` | No QS CPU monitoring API |
 | MatusMemoryService | `free` / `/proc/meminfo` | No QS memory monitoring API |
 | MatusNightLightService | `wlsunset`, `hyprshade` | No QS API for night light / gamma |
+| MatusIdleService | `Quickshell.Wayland.IdleInhibitor` (native API) | Native `idle-inhibit-unstable-v1` Wayland protocol via QS API |
 
 ---
 
@@ -394,3 +395,4 @@ Rectangle {
 | Pick a screen color | `Process` → `hyprpicker` |
 | Generate theme from wallpaper | `Process` → `matugen` + JS `JSON.parse()` |
 | Visualize audio frequencies | `Process` → `cava` + JS parsing + QML canvas |
+| Prevent screen idle/sleep | `Quickshell.Wayland.IdleInhibitor` (native Wayland protocol) |

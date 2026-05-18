@@ -7,3 +7,4 @@ singleton MatusCpuService 1.0 MatusCpuService.qml
 singleton MatusMemoryService 1.0 MatusMemoryService.qml
 singleton MatusWeatherService 1.0 MatusWeatherService.qml
 singleton MatusNightLightService 1.0 MatusNightLightService.qml
+singleton MatusIdleService 1.0 MatusIdleService.qml
