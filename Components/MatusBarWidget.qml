@@ -10,6 +10,7 @@ MouseArea {
     default property alias contentData: contentSlot.data
 
     hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
     Layout.alignment: Qt.AlignVCenter
     implicitWidth: contentSlot.childrenRect.width
     implicitHeight: contentSlot.childrenRect.height
