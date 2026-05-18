@@ -10,7 +10,7 @@ Item {
 
     property var barWindow: null
     property bool isOpen: false
-    property var _scrimEasing: Theming.animEasingEmphasizedDecel
+    property var _scrimEasing: Theming.panelOpenEasing
 
     function open() {
         if (!barWindow)
@@ -21,7 +21,7 @@ Item {
             return ;
 
         MatusLogger.log("Set", "Opening settings");
-        _scrimEasing = Theming.animEasingEmphasizedDecel;
+        _scrimEasing = Theming.panelOpenEasing;
         panelWindow.screen = screen;
         panelWindow.visible = true;
         isOpen = true;
@@ -29,7 +29,7 @@ Item {
 
     function close() {
         MatusLogger.log("Set", "Closing settings");
-        _scrimEasing = Theming.animEasingEmphasizedAccel;
+        _scrimEasing = Theming.panelCloseEasing;
         isOpen = false;
     }
 
@@ -92,57 +92,72 @@ Item {
                     }
                 }
 
-                Column {
-                    id: contentColumn
+                Flickable {
+                    id: flickable
 
                     anchors.fill: parent
                     anchors.margins: 24
-                    spacing: Theming.spacingMd
+                    contentWidth: contentColumn.width
+                    contentHeight: contentColumn.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
 
                     Column {
-                        width: parent.width
-                        spacing: Theming.spacingSm
+                        id: contentColumn
 
-                        Text {
-                            text: "Settings"
-                            color: Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeLg
-                            font.bold: true
-                        }
+                        width: flickable.width
+                        spacing: Theming.spacingMd
 
-                        Rectangle {
+                        Column {
                             width: parent.width
-                            height: 1
-                            color: Theming.outlineVariant
+                            spacing: Theming.spacingSm
+
+                            Text {
+                                text: "Settings"
+                                color: Theming.surfaceOn
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeLg
+                                font.bold: true
+                            }
+
+                            Rectangle {
+                                width: parent.width
+                                height: 1
+                                color: Theming.outlineVariant
+                            }
+
                         }
 
-                    }
-
-                    MatusTooltipSettings {
-                        width: parent.width
-                    }
-
-                    Column {
-                        width: parent.width
-                        spacing: Theming.spacing
-
-                        Text {
-                            text: "Control Center"
-                            color: Theming.primary
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSize
-                            font.bold: true
+                        MatusTooltipSettings {
+                            width: parent.width
                         }
 
-                    }
+                        MatusAnimationSettings {
+                            width: parent.width
+                        }
 
-                    MatusNightLightSettings {
-                        width: parent.width
-                    }
+                        Column {
+                            width: parent.width
+                            spacing: Theming.spacing
 
-                    MatusWeatherSettings {
-                        width: parent.width
+                            Text {
+                                text: "Control Center"
+                                color: Theming.primary
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSize
+                                font.bold: true
+                            }
+
+                        }
+
+                        MatusNightLightSettings {
+                            width: parent.width
+                        }
+
+                        MatusWeatherSettings {
+                            width: parent.width
+                        }
+
                     }
 
                 }
@@ -151,7 +166,7 @@ Item {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Theming.animDurationMedium
+                    duration: Theming.animDurationPanel
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: root._scrimEasing
                 }

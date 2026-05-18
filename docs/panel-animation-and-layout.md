@@ -86,11 +86,26 @@ Column.height (via anchors.fill) = Rectangle.height - topPadding - bottomPadding
 
 **Problem:** Using the same duration and easing for both expanding and collapsing feels either too sluggish on open or too abrupt on close.
 
-**Solution:** Use different durations and easing curves for enter vs exit.
+**Solution:** Use different durations and easing curves for enter vs exit. Matushell uses Material 3 expressive spatial curves by default, with configurable overshoot and speed.
 
-**Recommended values:**
-- **Enter (expand):** 200ms, easing `[0.2, 0, 0, 1]` — snappy, responsive
-- **Exit (collapse):** 350ms, easing `[0.05, 0.7, 0.1, 1]` — smooth, decelerating
+**M3 Easing curves (defined in `Core/Theming.qml`):**
+- `animEasingExpressiveDefaultSpatial`: `[0.38, 1.21, 0.22, 1, 1, 1]` — slight overshoot, for entering
+- `animEasingExpressiveFastSpatial`: `[0.42, 1.67, 0.21, 0.9, 1, 1]` — faster with more overshoot, for exiting
+- `animEasingStandard`: `[0.2, 0, 0, 1, 1, 1]` — smooth, no overshoot (used when overshoot disabled)
+
+**Computed tokens (respond to user settings):**
+- `Theming.panelOpenEasing` — overshoot on → `expressiveDefaultSpatial`, off → `standard`
+- `Theming.panelCloseEasing` — overshoot on → `expressiveFastSpatial`, off → `emphasizedAccel`
+- `Theming.animDurationPanel` — base 400ms, scaled by `MatusConfig.animSpeedScale` (50–200%)
+- `Theming.animDurationDetail` — base 250ms, scaled by `MatusConfig.animSpeedScale`
+
+**Recommended values for panel-level open/close:**
+- **Open:** `Theming.animDurationPanel` + `Theming.panelOpenEasing`
+- **Close:** `Theming.animDurationPanel` + `Theming.panelCloseEasing`
+
+**Recommended values for detail host expand/collapse:**
+- **Expand:** `Theming.animDurationDetail` + `Theming.panelOpenEasing`
+- **Collapse:** `Theming.animDurationDetail * 1.2` + `Theming.panelCloseEasing`
 
 **Important:** When multiple properties animate in the same visual chain, use identical timing on all of them. Different durations on the same visual chain cause desync.
 

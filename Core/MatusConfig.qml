@@ -19,6 +19,9 @@ Item {
     property alias nightLightNightTime: adapter.nightLightNightTime
     property alias nightLightDayTime: adapter.nightLightDayTime
 
+    property alias animOvershootEnabled: adapter.animOvershootEnabled
+    property alias animSpeedScale: adapter.animSpeedScale
+
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
         readonly property string weatherLocation: ""
@@ -27,6 +30,8 @@ Item {
         readonly property int nightLightDayTemp: 6500
         readonly property string nightLightNightTime: "18:00"
         readonly property string nightLightDayTime: "06:00"
+        readonly property bool animOvershootEnabled: true
+        readonly property int animSpeedScale: 100
     }
 
     FileView {
@@ -51,6 +56,9 @@ Item {
             property int nightLightDayTemp: 6500
             property string nightLightNightTime: "18:00"
             property string nightLightDayTime: "06:00"
+
+            property bool animOvershootEnabled: true
+            property int animSpeedScale: 100
         }
     }
 }

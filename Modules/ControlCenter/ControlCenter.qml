@@ -15,6 +15,7 @@ Item {
     readonly property int popupWidth: 340
     readonly property int popupPadding: 14
     readonly property int popupMaxMargin: 80
+    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? 30 : 0
     property string expandedSection: ""
     property real _collapsedContentHeight: 400
     property real _sessionMaxHeight: 400
@@ -63,7 +64,7 @@ Item {
         MatusLogger.log("CC", "Opening control center");
         contentWindow.screen = screen;
         bgWindow.screen = screen;
-        const pX = screen.width - popupWidth - Theming.barPadding;
+        const pX = screen.width - popupWidth - Theming.barPadding - root._overshootBuffer;
         const pY = barWindow.implicitHeight + Theming.barPadding * 2;
         contentWindow.WlrLayershell.margins.left = pX;
         contentWindow.WlrLayershell.margins.top = pY;
@@ -138,7 +139,7 @@ Item {
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
         WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-        implicitWidth: root.popupWidth
+        implicitWidth: root.popupWidth + root._overshootBuffer
         implicitHeight: root._sessionMaxHeight
 
         anchors {
@@ -150,19 +151,20 @@ Item {
             id: contentLoader
 
             active: true
-            width: root.popupWidth
+            width: root.popupWidth + root._overshootBuffer
             height: root._sessionMaxHeight
 
             sourceComponent: Item {
                 id: contentHost
 
-                width: root.popupWidth
+                width: root.popupWidth + root._overshootBuffer
                 height: root._sessionMaxHeight
                 implicitHeight: contentInner.implicitHeight + root.popupPadding * 2
 
                 Rectangle {
                     id: contentRect
 
+                    x: root._overshootBuffer
                     width: root.popupWidth
                     height: contentInner.implicitHeight + root.popupPadding * 2
                     radius: Theming.radiusLg
