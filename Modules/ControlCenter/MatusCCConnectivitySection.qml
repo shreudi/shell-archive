@@ -27,32 +27,16 @@ Column {
         onExpandClicked: root.expandRequested("network")
     }
 
-    Item {
-        width: parent.width
-        height: root.expandedSection === "network" ? root.detailHeight : 0
-        clip: true
-        visible: height > 0
-
-        Loader {
-            width: parent.width
-            height: parent.height
-            active: parent.height > 0.5
-            source: "Widgets/MatusNetworkDetail.qml"
-            onLoaded: {
-                if (item)
-                    item.barWindow = root.barWindow;
-
-            }
-        }
-
-        Behavior on height {
-            NumberAnimation {
-                duration: 200
-                easing.bezierCurve: [0.2, 0, 0, 1]
-            }
+    MatusDetailHost {
+        section: "network"
+        expandedSection: root.expandedSection
+        detailHeight: root.detailHeight
+        source: Qt.resolvedUrl("Widgets/MatusNetworkDetail.qml")
+        onItemChanged: {
+            if (item)
+                item.barWindow = root.barWindow;
 
         }
-
     }
 
     MatusControlRow {
@@ -67,27 +51,11 @@ Column {
         onExpandClicked: root.expandRequested("bluetooth")
     }
 
-    Item {
-        width: parent.width
-        height: root.expandedSection === "bluetooth" ? root.detailHeight : 0
-        clip: true
-        visible: height > 0
-
-        Loader {
-            width: parent.width
-            height: parent.height
-            active: parent.height > 0.5
-            source: "Widgets/MatusBluetoothDetail.qml"
-        }
-
-        Behavior on height {
-            NumberAnimation {
-                duration: 200
-                easing.bezierCurve: [0.2, 0, 0, 1]
-            }
-
-        }
-
+    MatusDetailHost {
+        section: "bluetooth"
+        expandedSection: root.expandedSection
+        detailHeight: root.detailHeight
+        source: Qt.resolvedUrl("Widgets/MatusBluetoothDetail.qml")
     }
 
 }

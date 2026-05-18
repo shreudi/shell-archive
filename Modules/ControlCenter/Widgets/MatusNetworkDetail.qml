@@ -24,6 +24,7 @@ Rectangle {
     clip: true
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail widget initialized");
+        MatusServices.MatusNetworkService.scanWifi();
     }
 
     Menu {

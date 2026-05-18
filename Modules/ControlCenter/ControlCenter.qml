@@ -15,23 +15,34 @@ Item {
     readonly property int popupWidth: 340
     readonly property int popupPadding: 14
     readonly property int popupMaxMargin: 80
-    readonly property real detailHeight: 300
     property string expandedSection: ""
-    property bool _networkFirstScanned: false
+    property real _collapsedContentHeight: 400
+    property real _envelopeHeight: 400
+    property bool _envelopeGrowing: true
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
 
         return Math.max(300, barWindow.screen.height - popupMaxMargin);
     }
-    property real _envelopeHeight: 400
-    property real _collapsedContentHeight: 400
+    readonly property real _targetEnvelopeHeight: {
+        if (expandedSection === "")
+            return Math.min(_maxHeight, _collapsedContentHeight);
 
-    function _captureCollapsedHeight() {
-        if (contentLoader.item && root.expandedSection === "") {
-            var h = contentLoader.item.implicitHeight;
-            root._collapsedContentHeight = h;
-            root._envelopeHeight = h;
+        return Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection(expandedSection));
+    }
+
+    function _detailHeightForSection(section) {
+        var available = Math.max(100, _maxHeight - _collapsedContentHeight);
+        switch (section) {
+        case "network":
+        case "bluetooth":
+            return Math.min(300, available);
+        case "audioOutput":
+        case "audioInput":
+            return Math.min(250, available);
+        default:
+            return Math.min(250, available);
         }
     }
 
@@ -39,16 +50,12 @@ Item {
         if (expandedSection === section) {
             expandedSection = "";
             MatusLogger.log("CC", section + " detail collapsed");
-            envelopeSettleTimer.start();
         } else {
+            if (expandedSection === "" && contentLoader.item)
+                _collapsedContentHeight = contentLoader.item.implicitHeight;
+
             expandedSection = section;
             MatusLogger.log("CC", section + " detail expanded");
-            var target = Math.min(root._maxHeight, root._collapsedContentHeight + root.detailHeight);
-            root._envelopeHeight = target;
-            if (section === "network" && !root._networkFirstScanned) {
-                root._networkFirstScanned = true;
-                MatusServices.MatusNetworkService.scanWifi();
-            }
         }
     }
 
@@ -67,7 +74,10 @@ Item {
         const pY = barWindow.implicitHeight + Theming.barPadding * 2;
         contentWindow.WlrLayershell.margins.left = pX;
         contentWindow.WlrLayershell.margins.top = pY;
-        _captureCollapsedHeight();
+        if (contentLoader.item && expandedSection === "")
+            _collapsedContentHeight = contentLoader.item.implicitHeight;
+
+        _envelopeHeight = _collapsedContentHeight;
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
@@ -77,13 +87,16 @@ Item {
         MatusLogger.log("CC", "Closing control center");
         isOpen = false;
         expandedSection = "";
-        envelopeSettleTimer.stop();
     }
 
     function toggle() {
         isOpen ? close() : open();
     }
 
+    on_TargetEnvelopeHeightChanged: {
+        _envelopeGrowing = _targetEnvelopeHeight > _envelopeHeight;
+        _envelopeHeight = _targetEnvelopeHeight;
+    }
     Component.onCompleted: {
         bgWindow.visible = true;
         contentWindow.visible = true;
@@ -93,18 +106,6 @@ Item {
         });
     }
 
-    Timer {
-        id: envelopeSettleTimer
-
-        interval: 250
-        onTriggered: {
-            if (contentLoader.item) {
-                root._envelopeHeight = Math.min(root._maxHeight, contentLoader.item.implicitHeight);
-                root._collapsedContentHeight = root._envelopeHeight;
-            }
-        }
-    }
-
     MatusPanelAnimation {
         id: panelAnim
 
@@ -112,7 +113,6 @@ Item {
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
-            _captureCollapsedHeight();
         }
     }
 
@@ -226,7 +226,7 @@ Item {
 
                         MatusCCConnectivitySection {
                             width: parent.width
-                            detailHeight: root.detailHeight
+                            detailHeight: root._detailHeightForSection(root.expandedSection) || 300
                             expandedSection: root.expandedSection
                             barWindow: root.barWindow
                             onExpandRequested: function(section) {
@@ -270,6 +270,16 @@ Item {
 
             }
 
+        }
+
+    }
+
+    Behavior on _envelopeHeight {
+        enabled: !_envelopeGrowing
+
+        NumberAnimation {
+            duration: 350
+            easing.bezierCurve: [0.05, 0.7, 0.1, 1]
         }
 
     }
