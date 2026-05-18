@@ -19,10 +19,6 @@ Column {
         title: "Click to show"
         subtitle: "Show tooltips on click instead of hover"
         active: MatusConfig.tooltipClickToShow
-        onClicked: {
-            MatusConfig.tooltipClickToShow = !MatusConfig.tooltipClickToShow;
-            MatusLogger.log("Set", "Tooltip click mode: " + MatusConfig.tooltipClickToShow);
-        }
 
         MatusToggleSwitch {
             checked: MatusConfig.tooltipClickToShow

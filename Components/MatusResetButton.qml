@@ -5,6 +5,7 @@ Rectangle {
     id: root
 
     property bool isModified: false
+    property bool showCursor: false
 
     signal clicked()
 
@@ -28,7 +29,7 @@ Rectangle {
 
         anchors.fill: parent
         hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: root.showCursor ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: root.clicked()
     }
 

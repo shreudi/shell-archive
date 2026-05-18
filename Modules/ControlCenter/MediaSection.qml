@@ -23,6 +23,7 @@ Column {
         sliderEnabled: MatusServices.MatusAudioService.hasOutput === true
         active: MatusServices.MatusAudioService.hasOutput === true && !MatusServices.MatusAudioService.outputMuted && MatusServices.MatusAudioService.outputVolume > 0
         unit: "%"
+        iconClickable: true
         expandable: true
         expanded: root.expandedSection === "audioOutput"
         onSliderValueChanged: function(v) {
@@ -48,6 +49,7 @@ Column {
         sliderEnabled: MatusServices.MatusAudioService.hasInput === true
         active: MatusServices.MatusAudioService.hasInput === true && !MatusServices.MatusAudioService.inputMuted && MatusServices.MatusAudioService.inputVolume > 0
         unit: "%"
+        iconClickable: true
         expandable: true
         expanded: root.expandedSection === "audioInput"
         onSliderValueChanged: function(v) {

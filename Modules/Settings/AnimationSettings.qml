@@ -19,10 +19,6 @@ Column {
         title: "Bouncy overshoot"
         subtitle: "Material 3 expressive spatial curves"
         active: MatusConfig.animOvershootEnabled
-        onClicked: {
-            MatusConfig.animOvershootEnabled = !MatusConfig.animOvershootEnabled;
-            MatusLogger.log("Set", "Animation overshoot: " + MatusConfig.animOvershootEnabled);
-        }
 
         MatusToggleSwitch {
             checked: MatusConfig.animOvershootEnabled
@@ -41,7 +37,7 @@ Column {
         visible: MatusConfig.animOvershootEnabled
         title: "Overshoot strength"
         subtitle: "How bouncy the overshoot feels"
-        iconName: "animation"
+        iconName: "motion_blur"
         value: MatusConfig.animOvershootStrength
         minValue: 0
         maxValue: 200

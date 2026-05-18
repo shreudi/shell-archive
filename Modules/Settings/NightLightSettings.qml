@@ -19,12 +19,11 @@ Column {
     }
 
     MatusSettingsRow {
-        iconName: "light_mode"
-        iconActiveName: "nights_stay"
+        iconName: "bedtime_off"
+        iconActiveName: "bedtime"
         title: "Night Light"
         subtitle: MatusNightLightService.available ? (MatusNightLightService.nightLightEnabled ? MatusNightLightService.currentTemp + "K" : "Disabled") : "Hyprsunset not found"
         active: MatusNightLightService.nightLightEnabled
-        onClicked: MatusNightLightService.toggle()
 
         MatusToggleSwitch {
             checked: MatusNightLightService.nightLightEnabled
@@ -35,7 +34,7 @@ Column {
 
     MatusSettingsRow {
         visible: MatusNightLightService.nightLightEnabled && MatusNightLightService.currentMode === "day"
-        iconName: "nights_stay"
+        iconName: "bedtime"
         title: "Enable Now"
         subtitle: MatusNightLightService.scheduleOverride ? "Returns at next scheduled night" : "Apply night temperature now"
         active: MatusNightLightService.scheduleOverride
@@ -52,7 +51,7 @@ Column {
 
         width: parent.width
         title: "Night Temperature"
-        iconName: "nights_stay"
+        iconName: "bedtime"
         value: MatusConfig.nightLightNightTemp
         minValue: 2500
         maxValue: 6500
@@ -102,8 +101,8 @@ Column {
     }
 
     MatusSettingsRow {
-        iconName: "dark_mode"
-        title: "Night starts"
+        iconName: ""
+        title: "Night Starts At"
         showIconCircle: false
 
         Rectangle {
@@ -167,8 +166,8 @@ Column {
     }
 
     MatusSettingsRow {
-        iconName: "light_mode"
-        title: "Day starts"
+        iconName: ""
+        title: "Day Starts At"
         showIconCircle: false
 
         Rectangle {

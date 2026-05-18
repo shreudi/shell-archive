@@ -58,6 +58,7 @@ Item {
 
                 MouseArea {
                     anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         MatusLogger.log("WS", "Switching to workspace " + (wsDot.ws?.id ?? "?"));
                         Hyprland.dispatch("workspace " + wsDot.ws?.id);

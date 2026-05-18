@@ -105,6 +105,7 @@ Item {
                     contentWidth: contentColumn.width
                     contentHeight: contentColumn.implicitHeight
                     clip: true
+                    flickableDirection: Flickable.VerticalFlick
 
                     Column {
                         id: contentColumn
@@ -138,20 +139,6 @@ Item {
 
                         AnimationSettings {
                             width: parent.width
-                        }
-
-                        Column {
-                            width: parent.width
-                            spacing: Theming.spacing
-
-                            Text {
-                                text: "Control Center"
-                                color: Theming.primary
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSize
-                                font.bold: true
-                            }
-
                         }
 
                         NightLightSettings {
