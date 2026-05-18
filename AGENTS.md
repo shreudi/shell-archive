@@ -13,6 +13,7 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The structure
 - Prefer small, composable QML components.
 - Favor explicit data flow and service singletons.
 - Avoid premature complexity; only introduce abstractions when a real need appears.
+- Read relevant docs in `docs/` for best practices before implementing new features or debugging existing ones.
 
 ### Architecture notes
 - Name custom types with a `Matus` prefix (components, widgets, services).
@@ -35,7 +36,9 @@ Matushell/
 │   ├── MatusResetButton      # Reset-to-default button
 │   ├── MatusTooltip          # Hover/click tooltip popup
 │   ├── MatusPanelAnimation   # Shared panel open/close animation state
+│   ├── MatusDetailHost       # Animated detail panel host with retained state
 │   └── MatusOsd              # On-screen display overlay
+├── docs/               # Best practices and implementation patterns
 ├── Shaders/            # GLSL fragment shaders (compiled to .qsb)
 ├── Modules/
 │   ├── Bar/            # Status bar panel
@@ -108,3 +111,9 @@ Layer rules are defined in `dots/hypr/conf/rules-matus.conf` and target the `^ma
 1. Import `Quickshell.Wayland`
 2. Set `WlrLayershell.namespace: "matushell:<name>"`
 3. The layer rules will apply automatically via the regex match
+
+### Documentation and best practices
+
+The `docs/` folder contains best-practice guides for common implementation patterns. Read the relevant doc before implementing new features or debugging existing ones:
+
+- **`docs/panel-animation-and-layout.md`** — PanelWindow height management, animated content, clipping with padding, retained state for Loaders, variant easing curves, and circular dependency avoidance. Read before working on any panel that animates its content height, uses detail expansion, or combines clipping with animations.
