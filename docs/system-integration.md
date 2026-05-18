@@ -296,6 +296,27 @@ PanelWindow {
 }
 ```
 
+**The scrim + compositor blur pattern:**
+All `matushell:*` PanelWindows get compositor blur from Hyprland. To create frosted/frosted-glass backgrounds within panels, use a semi-transparent `scrim` color — the compositor handles the actual blurring. This is the standard pattern for overlays, modals, and status bars inside panels:
+
+```qml
+// Full-panel scrim (Settings, WifiPasswordPopup)
+Rectangle {
+    color: Theming.withAlpha(Theming.scrim, 0.5)  // compositor blurs behind this
+}
+
+// Inline status bar with frosted effect (NetworkDetail, BluetoothDetail)
+Rectangle {
+    color: Theming.withAlpha(Theming.scrim, 0.4)  // works because parent panel has compositor blur
+}
+```
+
+Key points:
+- The `PanelWindow` itself must have `color: "transparent"` for the compositor to blur through
+- `Theming.withAlpha(Theming.scrim, opacity)` controls how much of the blur shows through
+- This only works on `PanelWindow` surfaces — regular `Item`/`Rectangle` children inherit the compositor blur from their panel
+- Do NOT use GLSL shaders for blur — compositor blur is hardware-accelerated, higher quality, and free
+
 **Component-level effects (button hover, ripple, custom overlays):**
 Use GLSL fragment shaders. Matushell already uses this pattern for the ripple effect.
 
@@ -315,8 +336,8 @@ ShaderEffect {
 ```
 
 **When to use which:**
-- Compositor blur (`BackgroundEffect` / Hyprland rules) for panel/window-level transparency effects
-- GLSL fragment shaders for per-component effects (ripple, glow, hover highlight, custom blur on a specific element)
+- Compositor blur (`scrim` + Hyprland rules) for any frosted/transparent background within panels
+- GLSL fragment shaders for per-component visual effects (ripple, glow, hover highlight) — NOT for blur
 
 #### 5.7 Custom animations
 
