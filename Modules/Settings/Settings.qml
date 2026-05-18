@@ -105,6 +105,7 @@ Item {
                     contentWidth: contentColumn.width
                     contentHeight: contentColumn.implicitHeight
                     clip: true
+                    flickableDirection: Flickable.VerticalFlick
 
                     Column {
                         id: contentColumn
