@@ -493,7 +493,7 @@ Rectangle {
         anchors.bottomMargin: Theming.spacingMd
         height: connectingRow.height + Theming.spacingSm
         radius: Theming.radius
-        color: _isError ? Qt.rgba(Theming.error.r, Theming.error.g, Theming.error.b, 0.1) : Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.1)
+        color: Theming.withAlpha(Theming.scrim, 0.4)
         border.width: 1
         border.color: _isError ? Theming.error : Theming.primary
         opacity: 0
