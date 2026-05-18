@@ -73,8 +73,8 @@ All durations are in milliseconds and scaled by `MatusConfig.animSpeedScale` (50
 
 | Property | Overshoot ON (100%) | Overshoot OFF (100%) | Why different |
 |---|---|---|---|
-| `animDurationPanel` | 400ms | 300ms | Overshoot curves arrive early (~70% of duration) and spend the rest on settle, so a longer base still feels fast. Emphasized decel curves use the full duration for movement but feel fast due to the slow start, so a shorter base matches the perceived speed. |
-| `animDurationDetail` | 250ms | 200ms | Same principle at a smaller scale for detail panel expand/collapse. |
+| `animDurationPanel` | 180ms | 130ms | Overshoot curves arrive early (~70% of duration) and spend the rest on settle, so a longer base still feels fast. Emphasized decel curves use the full duration for movement but feel fast due to the slow start, so a shorter base matches the perceived speed. |
+| `animDurationDetail` | 165ms | 130ms | Same principle at a smaller scale for detail panel expand/collapse. |
 
 **How the scale factor works:**
 - `animSpeedScale = 50` → all durations halved (faster)
@@ -105,7 +105,7 @@ _overshoot = max(0, _openProgress - 1.0)
 panelScale = 0.92 + 0.08 * min(1, progress) + _overshoot * Theming.panelOvershootScale
 panelOffsetY = 20 * max(0, 1 - progress) - _overshoot * Theming.panelOvershootOffset
 ```
-Larger animation range (8% scale, 20px offset) with overshoot amplification. The amplification multipliers (`panelOvershootScale` = 0.8×strength, `panelOvershootOffset` = 40×strength) are computed from `MatusConfig.animOvershootStrength` (0–200%, default 100%). At 100% strength, the M3 bezier's natural overshoot (~7-10% on progress) is amplified to produce a visible "arrive and settle" bounce. At 0%, no amplification — effectively a smooth arrival with no visible bounce.
+Larger animation range (8% scale, 20px offset) with overshoot amplification. The amplification multipliers (`panelOvershootScale` = 0.88×strength, `panelOvershootOffset` = 44×strength) are computed from `MatusConfig.animOvershootStrength` (0–200%, default 100%). At 100% strength, the M3 bezier's natural overshoot (~7-10% on progress) is amplified to produce a visible "arrive and settle" bounce. At 0%, no amplification — effectively a smooth arrival with no visible bounce.
 
 **Overshoot OFF — subtle slide mode:**
 ```
@@ -145,9 +145,9 @@ Computed from `MatusConfig.animOvershootStrength` (0–200%, default 100%). Thes
 
 | Token | Base value (100%) | Formula | Usage |
 |---|---|---|---|
-| `panelOvershootScale` | 0.8 | `0.8 * (strength / 100)` | Scale amplification multiplier in `MatusPanelAnimation` |
-| `panelOvershootOffset` | 40 | `40 * (strength / 100)` | Y-offset amplification multiplier in `MatusPanelAnimation` |
-| `panelOvershootBuffer` | 30px | `round(30 * strength / 100)` | Transparent buffer width for PanelWindow surfaces with `Item.TopRight` transform origin |
+| `panelOvershootScale` | 0.88 | `0.88 * (strength / 100)` | Scale amplification multiplier in `MatusPanelAnimation` |
+| `panelOvershootOffset` | 44 | `44 * (strength / 100)` | Y-offset amplification multiplier in `MatusPanelAnimation` |
+| `panelOvershootBuffer` | 33px | `round(33 * strength / 100)` | Transparent buffer width for PanelWindow surfaces with `Item.TopRight` transform origin |
 
 At 0% strength, all amplification is zero — the panel arrives smoothly with no visible bounce. At 200%, the bounce is twice as dramatic. The buffer scales proportionally to prevent clipping at higher strengths.
 

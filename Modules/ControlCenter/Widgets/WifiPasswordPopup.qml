@@ -16,6 +16,7 @@ Item {
     property bool isSubmitting: false
     property string errorMessage: ""
     property string bssid: ""
+    property var _scrimEasing: Theming.panelOpenEasing
 
     function show(targetSsid, targetBssid) {
         if (!barWindow)
@@ -33,6 +34,7 @@ Item {
         errorMessage = "";
         panelWindow.screen = screen;
         panelWindow.visible = true;
+        _scrimEasing = Theming.panelOpenEasing;
         isOpen = true;
         MatusLogger.log("Net", "Prompting wifi password for " + ssid);
         Qt.callLater(() => {
@@ -45,6 +47,7 @@ Item {
             return ;
 
         const wasSubmitting = isSubmitting;
+        _scrimEasing = Theming.panelCloseEasing;
         isOpen = false;
         password = "";
         isSubmitting = false;
@@ -348,6 +351,15 @@ Item {
 
                     }
 
+                }
+
+            }
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Theming.animDurationPanel
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: root._scrimEasing
                 }
 
             }

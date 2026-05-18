@@ -87,15 +87,15 @@ Item {
     readonly property var animEasingExpressiveDefaultSpatial: [0.38, 1.21, 0.22, 1, 1, 1]
     readonly property var animEasingExpressiveFastSpatial: [0.42, 1.67, 0.21, 0.9, 1, 1]
 
-    readonly property int animDurationPanel: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 400 : 300) * MatusConfig.animSpeedScale / 100))
-    readonly property int animDurationDetail: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 250 : 200) * MatusConfig.animSpeedScale / 100))
+    readonly property int animDurationPanel: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 180 : 130) * MatusConfig.animSpeedScale / 100))
+    readonly property int animDurationDetail: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 165 : 130) * MatusConfig.animSpeedScale / 100))
     readonly property var panelOpenEasing: MatusConfig.animOvershootEnabled ? animEasingExpressiveDefaultSpatial : animEasingEmphasizedDecel
     readonly property var panelCloseEasing: MatusConfig.animOvershootEnabled ? animEasingExpressiveFastSpatial : animEasingEmphasizedAccel
 
     readonly property real _overshootMul: MatusConfig.animOvershootStrength / 100
-    readonly property real panelOvershootScale: 0.8 * _overshootMul
-    readonly property real panelOvershootOffset: 40 * _overshootMul
-    readonly property int panelOvershootBuffer: Math.round(30 * _overshootMul)
+    readonly property real panelOvershootScale: 0.88 * _overshootMul
+    readonly property real panelOvershootOffset: 44 * _overshootMul
+    readonly property int panelOvershootBuffer: Math.round(33 * _overshootMul)
 
     readonly property int barHeight: 35
     readonly property int barPadding: 8

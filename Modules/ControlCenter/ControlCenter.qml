@@ -176,7 +176,7 @@ Item {
                     scale: panelAnim.panelScale
                     transformOrigin: Item.TopRight
                     y: panelAnim.panelOffsetY
-                    layer.enabled: opacity < 1 || scale < 1 || y !== 0
+                    layer.enabled: true
                     layer.smooth: true
                     Keys.onPressed: function(event) {
                         if (event.key === Qt.Key_Escape) {
