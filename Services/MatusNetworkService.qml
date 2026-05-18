@@ -619,7 +619,7 @@ Item {
     Process {
         id: getSavedConnections
 
-        command: root.lowPriorityCmd.concat(["nmcli", "-t", "--escape", "yes", "-f", "NAME,TYPE,802-11-wireless.ssid", "connection", "show"])
+        command: root.lowPriorityCmd.concat(["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show"])
         running: false
 
         stdout: StdioCollector {
@@ -629,23 +629,22 @@ Item {
                 const lines = text.trim().split('\n');
 
                 for (const line of lines) {
-                    const parts = root.splitNmcliFields(line.trim());
-                    if (parts.length < 3)
+                    const colonIdx = line.indexOf(':');
+                    if (colonIdx < 0)
                         continue;
 
-                    const connectionName = parts[0];
-                    const type = parts[1];
-                    const ssid = parts[2];
+                    const connectionName = line.substring(0, colonIdx);
+                    const type = line.substring(colonIdx + 1);
 
                     if (type !== "802-11-wireless")
                         continue;
 
-                    if (ssid && ssid.length > 0 && connectionName && connectionName.length > 0) {
+                    if (connectionName && connectionName.length > 0) {
                         saved.push({
-                            "ssid": ssid,
+                            "ssid": connectionName,
                             "saved": true
                         });
-                        mapping[ssid] = connectionName;
+                        mapping[connectionName] = connectionName;
                     }
                 }
 
