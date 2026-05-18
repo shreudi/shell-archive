@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
 import qs.Components
@@ -96,15 +97,39 @@ Item {
                     id: flickable
 
                     anchors.fill: parent
-                    anchors.margins: 24
+                    anchors.leftMargin: 32
+                    anchors.topMargin: 28
+                    anchors.bottomMargin: 28
+                    anchors.rightMargin: 8
                     contentWidth: contentColumn.width
                     contentHeight: contentColumn.implicitHeight
                     clip: true
 
+                    ScrollBar.vertical: ScrollBar {
+                        id: scrollBar
+
+                        active: flickable.moving || flickable.contentHeight > flickable.height
+                        policy: ScrollBar.AsNeeded
+                        implicitWidth: 10
+                        visible: flickable.contentHeight > flickable.height
+
+                        contentItem: Rectangle {
+                            radius: 5
+                            color: Theming.outlineVariant
+                            opacity: scrollBar.active ? 0.7 : 0
+
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: Theming.animDurationShort
+                                }
+                            }
+                        }
+                    }
+
                     Column {
                         id: contentColumn
 
-                        width: flickable.width
+                        width: flickable.width - 24
                         spacing: Theming.spacingMd
 
                         Column {
