@@ -178,14 +178,33 @@ Animates tooltip appearance using scale, opacity, and vertical offset on the bac
 | Property | Show | Hide |
 |---|---|---|
 | `opacity` | 0 → 1.0 | 1.0 → 0 |
-| `scale` | 0.92 → 1.0 | 1.0 → 0.92 |
-| `y` | 6px → 0 | 0 → 6px |
+| `scale` | 0.88 → 1.0 (overshoot ON) / 0.92 → 1.0 (OFF) | 1.0 → 0.88 / 0.92 |
+| `y` | 10px → 0 (overshoot ON) / 6px → 0 (OFF) | 0 → 10px / 6px |
+
+Larger animation ranges when overshoot is on give the bezier curve enough room for a visible bounce (same principle as `MatusPanelAnimation` — small ranges make natural overshoot imperceptible).
 
 **Timing:** `Theming.animDurationShort` (150ms) with computed easing tokens. Tooltips are micro-interactions — the short duration keeps them snappy while the easing tokens ensure overshoot feels consistent.
 
 **Transform origin:** `Item.Top` — the tooltip scales downward from its top edge (appearing to emerge from below the bar widget).
 
-**Hide sequence:** Unlike panels (which use `MatusPanelAnimation` with a `closeFinished` signal), tooltips use a simpler approach: `_showing` drives all three properties, and when `opacity` reaches ~0 during hide, the `PanelWindow` is destroyed via `tooltipLoader.active = false`.
+**Show sequence (Loader lifecycle):**
+
+Tooltips use a `Loader` to create/destroy the `PanelWindow` on demand. This creates a timing challenge: the PanelWindow is created with `opacity: 0` (from the `_showing ? 1 : 0` binding while `_showing` is still false), and the `onOpacityChanged` handler must not destroy it immediately.
+
+The show sequence:
+1. `_showTooltip()` sets `_pendingShow = true`, then `tooltipLoader.active = true`
+2. PanelWindow is created. `_showing` is still `false`, so properties start at hidden values (opacity 0, scale 0.88, y 10)
+3. `onOpacityChanged` fires during creation but is guarded: `!_showing && !_pendingShow` — since `_pendingShow` is true, the loader is NOT destroyed
+4. `Component.onCompleted` on the PanelWindow sees `_pendingShow` and starts `showAnimTimer` (50ms)
+5. The timer fires, sets `_pendingShow = false` and `_showing = true`
+6. The binding targets change to shown values. Behaviors animate over 150ms
+
+The 50ms delay ensures the compositor has committed the PanelWindow surface (with opacity 0) before the animation starts. Without this delay, the compositor might batch the creation and animation into a single frame, making the animation invisible.
+
+**Hide sequence:**
+1. `_hideTooltip()` sets `_showing = false`
+2. Binding targets change to hidden values. Behaviors animate over 150ms
+3. `onOpacityChanged`: when opacity reaches ~0, `_showing` is false and `_pendingShow` is false, so `tooltipLoader.active = false` destroys the PanelWindow
 
 **Consumer pattern:**
 ```qml

@@ -80,6 +80,7 @@ When adding a new service that needs to run at startup, add a property binding t
 - `MatusLogger.log(tag, msg)` for debug info, `warn(tag, msg)` for warnings, `error(tag, msg)` for errors.
 - Use a short uppercase tag identifying the module (e.g. `"Aud"`, `"Net"`, `"CC"`, `"Bri"`).
 - Log meaningful state transitions: service refreshes, user actions, errors, and config changes.
+- **Debugging:** When debugging animation timing, lifecycle issues, or unexpected behavior, add `MatusLogger.log` calls at every step of the execution chain to trace the flow. Remove debug logs after the issue is resolved — do not leave temporary debug logging in committed code.
 
 ### Linting and formatting
 - Run `./scripts/check.sh` after meaningful QML changes and address warnings.
