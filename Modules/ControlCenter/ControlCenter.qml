@@ -215,7 +215,7 @@ Item {
 
                         }
 
-                        MatusCCConnectivitySection {
+                        ConnectivitySection {
                             width: parent.width
                             detailHeightForSection: root._detailHeightForSection
                             expandedSection: root.expandedSection
@@ -231,7 +231,7 @@ Item {
                             color: Theming.outlineVariant
                         }
 
-                        MatusCCMediaSection {
+                        MediaSection {
                             width: parent.width
                         }
 
@@ -241,7 +241,7 @@ Item {
                             color: Theming.outlineVariant
                         }
 
-                        MatusCCQuickActions {
+                        QuickActions {
                             width: parent.width
                             settingsToggleFn: root.settingsToggleFn
                             onCloseRequested: root.close()

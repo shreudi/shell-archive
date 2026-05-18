@@ -16,7 +16,7 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The structure
 - Read relevant docs in `docs/` for best practices before implementing new features or debugging existing ones.
 
 ### Architecture notes
-- Name custom types with a `Matus` prefix (components, widgets, services).
+- Name custom types with a `Matus` prefix **only** for global components (`Components/`) and services (`Services/`). Module-specific files (`Modules/`) use plain descriptive names (e.g. `ConnectivitySection`, `BluetoothDetail`, `AnimationSettings`).
 - Keep modules scoped to a single feature; compose them at higher levels.
 - Prefer explicit imports over implicit globals.
 - All `PanelWindow` instances must set `WlrLayershell.namespace: "matushell:<component>"` via `Quickshell.Wayland`. This ensures Hyprland layer rules in `dots/hypr/conf/rules-matus.conf` apply consistently (no_anim, blur, ignore_alpha).

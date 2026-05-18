@@ -522,7 +522,7 @@ Rectangle {
         id: wifiPasswordPopupLoader
 
         active: true
-        source: "MatusWifiPasswordPopup.qml"
+        source: "WifiPasswordPopup.qml"
         onLoaded: {
             if (item)
                 item.barWindow = root.barWindow;

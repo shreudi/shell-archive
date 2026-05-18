@@ -1,6 +1,6 @@
 module qs.Settings
 Settings 1.0 Settings.qml
-MatusAnimationSettings 1.0 MatusAnimationSettings.qml
-MatusNightLightSettings 1.0 MatusNightLightSettings.qml
-MatusTooltipSettings 1.0 MatusTooltipSettings.qml
-MatusWeatherSettings 1.0 MatusWeatherSettings.qml
+AnimationSettings 1.0 AnimationSettings.qml
+NightLightSettings 1.0 NightLightSettings.qml
+TooltipSettings 1.0 TooltipSettings.qml
+WeatherSettings 1.0 WeatherSettings.qml

@@ -31,7 +31,7 @@ Column {
         section: "network"
         expandedSection: root.expandedSection
         detailHeight: root.detailHeightForSection ? root.detailHeightForSection("network") : 300
-        source: Qt.resolvedUrl("Widgets/MatusNetworkDetail.qml")
+        source: Qt.resolvedUrl("Widgets/NetworkDetail.qml")
         onItemChanged: {
             if (item)
                 item.barWindow = root.barWindow;
@@ -55,7 +55,7 @@ Column {
         section: "bluetooth"
         expandedSection: root.expandedSection
         detailHeight: root.detailHeightForSection ? root.detailHeightForSection("bluetooth") : 300
-        source: Qt.resolvedUrl("Widgets/MatusBluetoothDetail.qml")
+        source: Qt.resolvedUrl("Widgets/BluetoothDetail.qml")
     }
 
 }

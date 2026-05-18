@@ -152,11 +152,11 @@ Item {
 
                         }
 
-                        MatusTooltipSettings {
+                        TooltipSettings {
                             width: parent.width
                         }
 
-                        MatusAnimationSettings {
+                        AnimationSettings {
                             width: parent.width
                         }
 
@@ -174,11 +174,11 @@ Item {
 
                         }
 
-                        MatusNightLightSettings {
+                        NightLightSettings {
                             width: parent.width
                         }
 
-                        MatusWeatherSettings {
+                        WeatherSettings {
                             width: parent.width
                         }
 

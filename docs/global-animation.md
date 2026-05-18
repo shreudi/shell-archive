@@ -1,6 +1,6 @@
 ## Global Animation System
 
-Matushell's animation token system, built on Material Design 3 motion principles. All animated transitions across the shell use tokens defined in `Core/Theming.qml`, configurable by the user via `Modules/Settings/MatusAnimationSettings.qml` and persisted in `Core/MatusConfig.qml`.
+Matushell's animation token system, built on Material Design 3 motion principles. All animated transitions across the shell use tokens defined in `Core/Theming.qml`, configurable by the user via `Modules/Settings/AnimationSettings.qml` and persisted in `Core/MatusConfig.qml`.
 
 ### When to read this doc
 
@@ -221,7 +221,7 @@ tooltipContent: Component {
 
 ### 8. User configuration
 
-**File:** `Modules/Settings/MatusAnimationSettings.qml`
+**File:** `Modules/Settings/AnimationSettings.qml`
 
 | Setting | Type | Default | Effect |
 |---|---|---|---|
