@@ -27,7 +27,9 @@ Item {
     }
 
     function _hideTooltip() {
+        root._pendingShow = false;
         root._showing = false;
+        showAnimTimer.stop();
     }
 
     on_ShouldShowChanged: {
@@ -75,7 +77,6 @@ Item {
         onTriggered: {
             if (root._shouldShow)
                 _showTooltip();
-
         }
     }
 
@@ -149,11 +150,6 @@ Item {
                 y: root._showing ? 0 : (MatusConfig.animOvershootEnabled ? 10 : 6)
                 implicitWidth: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitWidth : 0) + root.horizontalPadding * 2
                 implicitHeight: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitHeight : 0) + root.verticalPadding * 2
-                onOpacityChanged: {
-                    if (opacity <= 0.01 && !root._showing && !root._pendingShow)
-                        tooltipLoader.active = false;
-
-                }
 
                 Loader {
                     id: tooltipContentLoader
@@ -179,6 +175,10 @@ Item {
                         duration: Theming.animDurationShort
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: root._showing ? Theming.panelOpenEasing : Theming.panelCloseEasing
+                        onRunningChanged: {
+                            if (!running && !root._showing && !root._pendingShow)
+                                tooltipLoader.active = false;
+                        }
                     }
 
                 }

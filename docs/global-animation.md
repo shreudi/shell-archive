@@ -61,15 +61,15 @@ Defined as cubic bezier spline control points in `Theming.qml`. Used with `Easin
 
 All durations are in milliseconds and scaled by `MatusConfig.animSpeedScale` (50–200%, default 100%).
 
-**Fixed durations** (not affected by user settings):
+**Fixed durations** (affected by `animSpeedScale`):
 
-| Property | Value | Usage |
+| Property | Base value | Usage |
 |---|---|---|
-| `animDurationShort` | 150ms | Micro-interactions (toggle switches, hover states) |
-| `animDurationMedium` | 250ms | General-purpose transitions |
+| `animDurationShort` | 150ms | Micro-interactions (toggle switches, hover states, tooltip transitions) |
+| `animDurationMedium` | 250ms | General-purpose transitions (opacity fades, color changes) |
 | `animDurationLong` | 350ms | Longer transitions (color fades) |
 
-**Mode-aware durations** (base changes with overshoot setting):
+**Mode-aware durations** (base changes with overshoot setting, also scaled by `animSpeedScale`):
 
 | Property | Overshoot ON (100%) | Overshoot OFF (100%) | Why different |
 |---|---|---|---|

@@ -76,9 +76,9 @@ Item {
     readonly property int radiusLg: 20
     readonly property int radiusPill: 999
 
-    readonly property int animDurationShort: Math.round(150 * MatusConfig.animSpeedScale / 100)
-    readonly property int animDurationMedium: Math.round(250 * MatusConfig.animSpeedScale / 100)
-    readonly property int animDurationLong: Math.round(350 * MatusConfig.animSpeedScale / 100)
+    readonly property int animDurationShort: Math.max(1, Math.round(150 * MatusConfig.animSpeedScale / 100))
+    readonly property int animDurationMedium: Math.max(1, Math.round(250 * MatusConfig.animSpeedScale / 100))
+    readonly property int animDurationLong: Math.max(1, Math.round(350 * MatusConfig.animSpeedScale / 100))
 
     readonly property var animEasingStandard: [0.2, 0, 0, 1, 1, 1]
     readonly property var animEasingEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
@@ -87,8 +87,8 @@ Item {
     readonly property var animEasingExpressiveDefaultSpatial: [0.38, 1.21, 0.22, 1, 1, 1]
     readonly property var animEasingExpressiveFastSpatial: [0.42, 1.67, 0.21, 0.9, 1, 1]
 
-    readonly property int animDurationPanel: Math.round((MatusConfig.animOvershootEnabled ? 400 : 300) * MatusConfig.animSpeedScale / 100)
-    readonly property int animDurationDetail: Math.round((MatusConfig.animOvershootEnabled ? 250 : 200) * MatusConfig.animSpeedScale / 100)
+    readonly property int animDurationPanel: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 400 : 300) * MatusConfig.animSpeedScale / 100))
+    readonly property int animDurationDetail: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 250 : 200) * MatusConfig.animSpeedScale / 100))
     readonly property var panelOpenEasing: MatusConfig.animOvershootEnabled ? animEasingExpressiveDefaultSpatial : animEasingEmphasizedDecel
     readonly property var panelCloseEasing: MatusConfig.animOvershootEnabled ? animEasingExpressiveFastSpatial : animEasingEmphasizedAccel
 
