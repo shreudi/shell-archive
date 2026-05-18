@@ -34,11 +34,10 @@ Item {
         name: "volumeUp"
         description: "Volume up"
         onPressed: {
-            MatusAudioService.setOutputVolume(MatusAudioService.outputVolume + 5);
-            Qt.callLater(() => {
-                showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
-                MatusLogger.log("OSD", "Volume up: " + MatusAudioService.outputVolume);
-            });
+            const newVol = Math.max(0, Math.min(150, MatusAudioService.outputVolume + 5));
+            MatusAudioService.setOutputVolume(newVol);
+            showOsd("volume_up", newVol, MatusAudioService.outputMuted);
+            MatusLogger.log("OSD", "Volume up: " + newVol);
         }
     }
 
@@ -47,11 +46,10 @@ Item {
         name: "volumeDown"
         description: "Volume down"
         onPressed: {
-            MatusAudioService.setOutputVolume(MatusAudioService.outputVolume - 5);
-            Qt.callLater(() => {
-                showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
-                MatusLogger.log("OSD", "Volume down: " + MatusAudioService.outputVolume);
-            });
+            const newVol = Math.max(0, Math.min(150, MatusAudioService.outputVolume - 5));
+            MatusAudioService.setOutputVolume(newVol);
+            showOsd("volume_up", newVol, MatusAudioService.outputMuted);
+            MatusLogger.log("OSD", "Volume down: " + newVol);
         }
     }
 
@@ -61,10 +59,9 @@ Item {
         description: "Toggle mute"
         onPressed: {
             MatusAudioService.toggleOutputMute();
-            Qt.callLater(() => {
-                showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
-                MatusLogger.log("OSD", "Mute toggled: " + MatusAudioService.outputMuted);
-            });
+            const newMuted = !MatusAudioService.outputMuted;
+            showOsd("volume_up", MatusAudioService.outputVolume, newMuted);
+            MatusLogger.log("OSD", "Mute toggled: " + newMuted);
         }
     }
 
@@ -73,11 +70,10 @@ Item {
         name: "brightnessUp"
         description: "Brightness up"
         onPressed: {
-            MatusDisplayService.setBrightness(MatusDisplayService.brightness + 5);
-            Qt.callLater(() => {
-                showOsd("brightness_high", MatusDisplayService.brightness, false);
-                MatusLogger.log("OSD", "Brightness up: " + MatusDisplayService.brightness);
-            });
+            const newBri = Math.max(1, Math.min(100, MatusDisplayService.brightness + 5));
+            MatusDisplayService.setBrightness(newBri);
+            showOsd("brightness_high", newBri, false);
+            MatusLogger.log("OSD", "Brightness up: " + newBri);
         }
     }
 
@@ -86,11 +82,10 @@ Item {
         name: "brightnessDown"
         description: "Brightness down"
         onPressed: {
-            MatusDisplayService.setBrightness(MatusDisplayService.brightness - 5);
-            Qt.callLater(() => {
-                showOsd("brightness_high", MatusDisplayService.brightness, false);
-                MatusLogger.log("OSD", "Brightness down: " + MatusDisplayService.brightness);
-            });
+            const newBri = Math.max(1, Math.min(100, MatusDisplayService.brightness - 5));
+            MatusDisplayService.setBrightness(newBri);
+            showOsd("brightness_high", newBri, false);
+            MatusLogger.log("OSD", "Brightness down: " + newBri);
         }
     }
 

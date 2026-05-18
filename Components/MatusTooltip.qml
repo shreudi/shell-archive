@@ -77,6 +77,7 @@ Item {
         onTriggered: {
             if (root._shouldShow)
                 _showTooltip();
+
         }
     }
 
@@ -178,6 +179,7 @@ Item {
                         onRunningChanged: {
                             if (!running && !root._showing && !root._pendingShow)
                                 tooltipLoader.active = false;
+
                         }
                     }
 

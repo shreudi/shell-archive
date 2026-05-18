@@ -1,6 +1,6 @@
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.Components
@@ -105,27 +105,6 @@ Item {
                     contentHeight: contentColumn.implicitHeight
                     clip: true
 
-                    ScrollBar.vertical: ScrollBar {
-                        id: scrollBar
-
-                        active: flickable.moving || flickable.contentHeight > flickable.height
-                        policy: ScrollBar.AsNeeded
-                        implicitWidth: 10
-                        visible: flickable.contentHeight > flickable.height
-
-                        contentItem: Rectangle {
-                            radius: 5
-                            color: Theming.outlineVariant
-                            opacity: scrollBar.active ? 0.7 : 0
-
-                            Behavior on opacity {
-                                NumberAnimation {
-                                    duration: Theming.animDurationShort
-                                }
-                            }
-                        }
-                    }
-
                     Column {
                         id: contentColumn
 
@@ -180,6 +159,30 @@ Item {
 
                         WeatherSettings {
                             width: parent.width
+                        }
+
+                    }
+
+                    ScrollBar.vertical: ScrollBar {
+                        id: scrollBar
+
+                        active: flickable.moving || flickable.contentHeight > flickable.height
+                        policy: ScrollBar.AsNeeded
+                        implicitWidth: 10
+                        visible: flickable.contentHeight > flickable.height
+
+                        contentItem: Rectangle {
+                            radius: 5
+                            color: Theming.outlineVariant
+                            opacity: scrollBar.active ? 0.7 : 0
+
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: Theming.animDurationShort
+                                }
+
+                            }
+
                         }
 
                     }
