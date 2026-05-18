@@ -16,6 +16,8 @@ Item {
     property int inputVolume: 0
     property bool inputMuted: false
     property bool updating: false
+    property int _targetOutputVolume: -1
+    property int _targetInputVolume: -1
 
     readonly property string defaultSinkDescription: Pipewire.defaultAudioSink ? (Pipewire.defaultAudioSink.description || Pipewire.defaultAudioSink.name || "") : ""
     readonly property string defaultSourceDescription: Pipewire.defaultAudioSource ? (Pipewire.defaultAudioSource.description || Pipewire.defaultAudioSource.name || "") : ""
@@ -23,6 +25,7 @@ Item {
     function refresh() {
         if (updating)
             return;
+
         updating = true;
         sinkVolProc.running = true;
         sourceVolProc.running = true;
@@ -34,9 +37,9 @@ Item {
     function setOutputVolume(percent) {
         const clamped = Math.max(0, Math.min(150, percent));
         MatusLogger.log("Aud", "Setting output volume to " + clamped + "%");
-        const vol = (clamped / 100).toFixed(2);
-        setSinkVolProc.command = ["sh", "-c", "wpctl set-volume @DEFAULT_AUDIO_SINK@ " + vol + " 2>/dev/null"];
-        setSinkVolProc.running = true;
+        root.outputVolume = clamped;
+        root._targetOutputVolume = clamped;
+        setSinkDebounce.restart();
     }
 
     function toggleOutputMute() {
@@ -48,9 +51,9 @@ Item {
     function setInputVolume(percent) {
         const clamped = Math.max(0, Math.min(100, percent));
         MatusLogger.log("Aud", "Setting input volume to " + clamped + "%");
-        const vol = (clamped / 100).toFixed(2);
-        setSourceVolProc.command = ["sh", "-c", "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ " + vol + " 2>/dev/null"];
-        setSourceVolProc.running = true;
+        root.inputVolume = clamped;
+        root._targetInputVolume = clamped;
+        setSourceDebounce.restart();
     }
 
     function toggleInputMute() {
@@ -77,13 +80,14 @@ Item {
         refreshDelay.start();
     }
 
+    Component.onCompleted: refresh()
+
     Timer {
         id: refreshDelay
+
         interval: 500
         onTriggered: root.refresh()
     }
-
-    Component.onCompleted: refresh()
 
     Process {
         id: sinkVolProc
@@ -119,21 +123,37 @@ Item {
         }
     }
 
+    MatusDebounce {
+        id: setSinkDebounce
+
+        interval: 50
+        onTriggered: {
+            const vol = (root._targetOutputVolume / 100).toFixed(2);
+            setSinkVolProc.command = ["sh", "-c", "wpctl set-volume @DEFAULT_AUDIO_SINK@ " + vol + " 2>/dev/null"];
+            setSinkVolProc.running = true;
+        }
+    }
+
+    MatusDebounce {
+        id: setSourceDebounce
+
+        interval: 50
+        onTriggered: {
+            const vol = (root._targetInputVolume / 100).toFixed(2);
+            setSourceVolProc.command = ["sh", "-c", "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ " + vol + " 2>/dev/null"];
+            setSourceVolProc.running = true;
+        }
+    }
+
     Process {
         id: setSinkVolProc
 
-        stdout: StdioCollector {
-            onStreamFinished: root.refresh()
-        }
         onExited: root.refresh()
     }
 
     Process {
         id: setSourceVolProc
 
-        stdout: StdioCollector {
-            onStreamFinished: root.refresh()
-        }
         onExited: root.refresh()
     }
 
