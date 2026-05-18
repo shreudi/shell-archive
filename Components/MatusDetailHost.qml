@@ -10,7 +10,7 @@ Item {
     property alias source: detailLoader.source
     property alias item: detailLoader.item
     property string _retainedSection: ""
-    readonly property bool _isActive: expandedSection === section
+    readonly property bool _isActive: section !== "" && expandedSection === section
 
     function _retainActiveDetail() {
         if (_isActive && section !== "")
@@ -24,6 +24,7 @@ Item {
     visible: _isActive || height > 0.5
     on_IsActiveChanged: _retainActiveDetail()
     onExpandedSectionChanged: _retainActiveDetail()
+    onSectionChanged: _retainActiveDetail()
     onHeightChanged: {
         if (!_isActive && height <= 0.5)
             _retainedSection = "";

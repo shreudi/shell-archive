@@ -17,21 +17,12 @@ Item {
     readonly property int popupMaxMargin: 80
     property string expandedSection: ""
     property real _collapsedContentHeight: 400
-    property real _envelopeHeight: 400
     property real _sessionMaxHeight: 400
-    property bool _envelopeGrowing: true
-    property bool _animationsEnabled: true
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
 
         return Math.max(300, barWindow.screen.height - popupMaxMargin);
-    }
-    readonly property real _targetEnvelopeHeight: {
-        if (expandedSection === "")
-            return Math.min(_maxHeight, _collapsedContentHeight);
-
-        return Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection(expandedSection));
     }
 
     function _detailHeightForSection(section) {
@@ -76,13 +67,10 @@ Item {
         const pY = barWindow.implicitHeight + Theming.barPadding * 2;
         contentWindow.WlrLayershell.margins.left = pX;
         contentWindow.WlrLayershell.margins.top = pY;
-        _animationsEnabled = false;
         if (contentLoader.item && expandedSection === "")
             _collapsedContentHeight = contentLoader.item.implicitHeight;
 
         _sessionMaxHeight = Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network"));
-        _envelopeHeight = _collapsedContentHeight;
-        _animationsEnabled = true;
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
@@ -98,10 +86,6 @@ Item {
         isOpen ? close() : open();
     }
 
-    on_TargetEnvelopeHeightChanged: {
-        _envelopeGrowing = _targetEnvelopeHeight > _envelopeHeight;
-        _envelopeHeight = _targetEnvelopeHeight;
-    }
     Component.onCompleted: {
         bgWindow.visible = true;
         contentWindow.visible = true;
@@ -180,7 +164,7 @@ Item {
                     id: contentRect
 
                     width: root.popupWidth
-                    height: root._envelopeHeight
+                    height: contentInner.implicitHeight + root.popupPadding * 2
                     radius: Theming.radiusLg
                     color: Theming.surfaceContainer
                     border.color: Theming.outlineVariant
@@ -275,16 +259,6 @@ Item {
 
             }
 
-        }
-
-    }
-
-    Behavior on _envelopeHeight {
-        enabled: root._animationsEnabled
-
-        NumberAnimation {
-            duration: root._envelopeGrowing ? 200 : 350
-            easing.bezierCurve: root._envelopeGrowing ? [0.2, 0, 0, 1] : [0.05, 0.7, 0.1, 1]
         }
 
     }
