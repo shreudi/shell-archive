@@ -71,8 +71,6 @@ MatusBarWidget {
     tooltipContent: Component {
         ColumnLayout {
             spacing: Theming.spacingSm
-            opacity: 0
-            Component.onCompleted: opacity = 1
 
             RowLayout {
                 spacing: Theming.spacingSm
@@ -108,13 +106,6 @@ MatusBarWidget {
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSm
-            }
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: 150
-                }
-
             }
 
         }

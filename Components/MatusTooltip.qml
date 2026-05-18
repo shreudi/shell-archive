@@ -12,11 +12,22 @@ Item {
     property real horizontalPadding: Theming.spacingMd
     property real verticalPadding: Theming.spacingSm
     property bool _clickToggled: false
+    property bool _showing: false
     readonly property bool _shouldShow: {
         if (MatusConfig.tooltipClickToShow)
             return root._clickToggled;
 
         return parent && parent.containsMouse !== undefined ? parent.containsMouse : false;
+    }
+    property bool _pendingShow: false
+
+    function _showTooltip() {
+        root._pendingShow = true;
+        tooltipLoader.active = true;
+    }
+
+    function _hideTooltip() {
+        root._showing = false;
     }
 
     on_ShouldShowChanged: {
@@ -27,7 +38,7 @@ Item {
             showTimer.start();
         } else {
             showTimer.stop();
-            tooltipLoader.active = false;
+            _hideTooltip();
         }
     }
 
@@ -38,9 +49,9 @@ Item {
 
             root._clickToggled = !root._clickToggled;
             if (root._clickToggled)
-                tooltipLoader.active = true;
+                _showTooltip();
             else
-                tooltipLoader.active = false;
+                _hideTooltip();
         }
 
         function onContainsMouseChanged() {
@@ -49,7 +60,7 @@ Item {
 
             if (!root.parent.containsMouse && root._clickToggled) {
                 root._clickToggled = false;
-                tooltipLoader.active = false;
+                _hideTooltip();
             }
         }
 
@@ -63,8 +74,18 @@ Item {
         interval: root.showDelay
         onTriggered: {
             if (root._shouldShow)
-                tooltipLoader.active = true;
+                _showTooltip();
 
+        }
+    }
+
+    Timer {
+        id: showAnimTimer
+
+        interval: 50
+        onTriggered: {
+            root._pendingShow = false;
+            root._showing = true;
         }
     }
 
@@ -87,6 +108,11 @@ Item {
             implicitHeight: tooltipBackground.implicitHeight
             anchors.top: true
             anchors.left: true
+            Component.onCompleted: {
+                if (root._pendingShow)
+                    showAnimTimer.start();
+
+            }
             WlrLayershell.margins.left: {
                 if (!root.parent || !root.QsWindow)
                     return 0;
@@ -117,9 +143,17 @@ Item {
                 color: Theming.surfaceDim
                 border.color: Theming.outlineVariant
                 border.width: 1
-                opacity: tooltipContentLoader.item ? tooltipContentLoader.item.opacity : 0
+                transformOrigin: Item.Top
+                opacity: root._showing ? 1 : 0
+                scale: root._showing ? 1 : (MatusConfig.animOvershootEnabled ? 0.88 : 0.92)
+                y: root._showing ? 0 : (MatusConfig.animOvershootEnabled ? 10 : 6)
                 implicitWidth: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitWidth : 0) + root.horizontalPadding * 2
                 implicitHeight: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitHeight : 0) + root.verticalPadding * 2
+                onOpacityChanged: {
+                    if (opacity <= 0.01 && !root._showing && !root._pendingShow)
+                        tooltipLoader.active = false;
+
+                }
 
                 Loader {
                     id: tooltipContentLoader
@@ -136,23 +170,33 @@ Item {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSm
-                        opacity: 0
-                        Component.onCompleted: opacity = 1
-
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: 150
-                            }
-
-                        }
-
                     }
 
                 }
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: 150
+                        duration: Theming.animDurationShort
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: root._showing ? Theming.panelOpenEasing : Theming.panelCloseEasing
+                    }
+
+                }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: Theming.animDurationShort
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: root._showing ? Theming.panelOpenEasing : Theming.panelCloseEasing
+                    }
+
+                }
+
+                Behavior on y {
+                    NumberAnimation {
+                        duration: Theming.animDurationShort
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: root._showing ? Theming.panelOpenEasing : Theming.panelCloseEasing
                     }
 
                 }

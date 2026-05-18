@@ -167,7 +167,40 @@ Collapse is 20% longer for a smooth deceleration feel. The overshoot works natur
 
 ---
 
-### 7. User configuration
+### 7. MatusTooltip — Tooltip show/hide
+
+**File:** `Components/MatusTooltip.qml`
+
+Animates tooltip appearance using scale, opacity, and vertical offset on the background rectangle. Consumers provide pure layout content — no animation code needed.
+
+**Animated properties (on `tooltipBackground`):**
+
+| Property | Show | Hide |
+|---|---|---|
+| `opacity` | 0 → 1.0 | 1.0 → 0 |
+| `scale` | 0.92 → 1.0 | 1.0 → 0.92 |
+| `y` | 6px → 0 | 0 → 6px |
+
+**Timing:** `Theming.animDurationShort` (150ms) with computed easing tokens. Tooltips are micro-interactions — the short duration keeps them snappy while the easing tokens ensure overshoot feels consistent.
+
+**Transform origin:** `Item.Top` — the tooltip scales downward from its top edge (appearing to emerge from below the bar widget).
+
+**Hide sequence:** Unlike panels (which use `MatusPanelAnimation` with a `closeFinished` signal), tooltips use a simpler approach: `_showing` drives all three properties, and when `opacity` reaches ~0 during hide, the `PanelWindow` is destroyed via `tooltipLoader.active = false`.
+
+**Consumer pattern:**
+```qml
+// In a bar widget using MatusBarWidget:
+tooltipContent: Component {
+    ColumnLayout {
+        spacing: Theming.spacingSm
+        // Pure layout — no opacity, no Behavior, no Component.onCompleted
+    }
+}
+```
+
+---
+
+### 8. User configuration
 
 **File:** `Modules/Settings/MatusAnimationSettings.qml`
 
@@ -181,7 +214,7 @@ Collapse is 20% longer for a smooth deceleration feel. The overshoot works natur
 
 ---
 
-### 8. Adding new animated components
+### 9. Adding new animated components
 
 When creating a new animated element:
 

@@ -53,8 +53,6 @@ MatusBarWidget {
     tooltipContent: Component {
         ColumnLayout {
             spacing: Theming.spacingSm
-            opacity: 0
-            Component.onCompleted: opacity = 1
 
             RowLayout {
                 spacing: Theming.spacingSm
@@ -112,13 +110,6 @@ MatusBarWidget {
                     font.pixelSize: Theming.fontSizeSm
                     font.bold: true
                     Layout.alignment: Qt.AlignVCenter
-                }
-
-            }
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: 150
                 }
 
             }
