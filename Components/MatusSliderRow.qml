@@ -15,10 +15,13 @@ Rectangle {
     property bool active: true
     property string unit: ""
     property var defaultValue: undefined
+    property bool expandable: false
+    property bool expanded: false
 
     signal sliderValueChanged(int newValue)
     signal iconClicked()
     signal resetClicked()
+    signal expandClicked()
 
     function updateValue(mouseX) {
         const range = root.maxValue - root.minValue;
@@ -186,6 +189,34 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             isModified: root.defaultValue !== undefined && root.value !== root.defaultValue
             onClicked: root.resetClicked()
+        }
+
+        Text {
+            visible: root.expandable
+            text: "expand_more"
+            color: Theming.surfaceVariantOn
+            font.family: Theming.fontFamilyIcon
+            font.pixelSize: 16
+            Layout.alignment: Qt.AlignVCenter
+            rotation: root.expanded ? 180 : 0
+
+            MouseArea {
+                anchors.fill: parent
+                visible: root.expandable
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    MatusLogger.log("Sld", root.title + " expand clicked");
+                    root.expandClicked();
+                }
+            }
+
+            Behavior on rotation {
+                NumberAnimation {
+                    duration: Theming.animDurationShort
+                }
+
+            }
+
         }
 
     }
