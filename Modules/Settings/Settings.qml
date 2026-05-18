@@ -140,20 +140,6 @@ Item {
                             width: parent.width
                         }
 
-                        Column {
-                            width: parent.width
-                            spacing: Theming.spacing
-
-                            Text {
-                                text: "Control Center"
-                                color: Theming.primary
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSize
-                                font.bold: true
-                            }
-
-                        }
-
                         NightLightSettings {
                             width: parent.width
                         }
