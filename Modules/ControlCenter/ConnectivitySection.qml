@@ -25,6 +25,7 @@ Column {
         expanded: root.expandedSection === "network"
         onToggleClicked: MatusServices.MatusNetworkService.toggleWifi()
         onExpandClicked: root.expandRequested("network")
+        onIconClicked: MatusServices.MatusNetworkService.toggleWifi()
     }
 
     MatusDetailHost {
@@ -49,6 +50,7 @@ Column {
         expanded: root.expandedSection === "bluetooth"
         onToggleClicked: MatusServices.MatusBluetoothService.toggle()
         onExpandClicked: root.expandRequested("bluetooth")
+        onIconClicked: MatusServices.MatusBluetoothService.toggle()
     }
 
     MatusDetailHost {

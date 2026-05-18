@@ -15,6 +15,7 @@ Rectangle {
     signal toggleClicked()
     signal expandClicked()
     signal mainClicked()
+    signal iconClicked()
 
     height: 48
     implicitHeight: height
@@ -42,6 +43,15 @@ Rectangle {
                 color: root.active ? Theming.primary : Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
                 font.pixelSize: 16
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    MatusLogger.log("Row", root.title + " icon clicked");
+                    root.iconClicked();
+                }
             }
 
         }
