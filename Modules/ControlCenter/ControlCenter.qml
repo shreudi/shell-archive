@@ -235,6 +235,11 @@ Item {
 
                         MediaSection {
                             width: parent.width
+                            detailHeightForSection: root._detailHeightForSection
+                            expandedSection: root.expandedSection
+                            onExpandRequested: function(section) {
+                                root._toggleExpand(section);
+                            }
                         }
 
                         Rectangle {
