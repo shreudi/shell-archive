@@ -120,6 +120,24 @@ Item {
         updateWifiState();
     }
 
+    function rebuildNetworkList() {
+        const networks = root.wifiNetworks;
+        for (let i = 0; i < networks.length; i++) {
+            const net = networks[i];
+            net.connected = net.ssid === root.currentWifiSSID;
+            net.saved = root.ssidToConnectionName[net.ssid] !== undefined;
+        }
+        networks.sort((a, b) => {
+            if (a.ssid === root.currentWifiSSID)
+                return -1;
+            if (b.ssid === root.currentWifiSSID)
+                return 1;
+            return b.signal - a.signal;
+        });
+        root.wifiNetworks = networks;
+        root.networksUpdated();
+    }
+
     // WiFi operations
     function scanWifi() {
         if (isScanning || !wifiEnabled) {
@@ -638,10 +656,11 @@ Item {
                     root.ssidToConnectionName[ssid] = mapping[ssid];
                 }
 
-                // Update saved status in networks
+                // Update saved and connected status in networks
                 for (let i = 0; i < root.wifiNetworks.length; i++) {
                     const network = root.wifiNetworks[i];
                     network.saved = saved.some(s => s.ssid === network.ssid);
+                    network.connected = network.ssid === root.currentWifiSSID;
                 }
                 root.networksUpdated();
             }
@@ -750,6 +769,8 @@ Item {
                 root.connectionChanged();
             }
             refresh();
+            rebuildNetworkList();
+            getSavedConnections.running = true;
         }
     }
 
