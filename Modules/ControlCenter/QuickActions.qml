@@ -79,7 +79,7 @@ RowLayout {
             spacing: Theming.spacingSm
 
             Text {
-                text: MatusServices.MatusNightLightService.nightLightEnabled ? "bedtime" : "light_mode"
+                text: MatusServices.MatusNightLightService.nightLightEnabled ? "bedtime" : "bedtime_off"
                 color: MatusServices.MatusNightLightService.nightLightEnabled ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
                 font.pixelSize: 16
