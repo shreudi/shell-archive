@@ -17,7 +17,7 @@ Rectangle {
     property var defaultValue: undefined
     property bool expandable: false
     property bool expanded: false
-    property bool iconClickable: true
+    property bool iconClickable: false
 
     signal sliderValueChanged(int newValue)
     signal iconClicked()

@@ -37,7 +37,7 @@ Column {
         visible: MatusConfig.animOvershootEnabled
         title: "Overshoot strength"
         subtitle: "How bouncy the overshoot feels"
-        iconName: "animation"
+        iconName: "motion_blur"
         value: MatusConfig.animOvershootStrength
         minValue: 0
         maxValue: 200
