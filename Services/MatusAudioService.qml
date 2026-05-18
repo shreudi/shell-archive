@@ -65,7 +65,7 @@ Item {
 
         MatusLogger.log("Aud", "Setting default sink to: " + (node.description || node.name));
         Pipewire.preferredDefaultAudioSink = node;
-        Qt.callLater(() => root.refresh());
+        refreshDelay.start();
     }
 
     function setDefaultSource(node) {
@@ -74,7 +74,13 @@ Item {
 
         MatusLogger.log("Aud", "Setting default source to: " + (node.description || node.name));
         Pipewire.preferredDefaultAudioSource = node;
-        Qt.callLater(() => root.refresh());
+        refreshDelay.start();
+    }
+
+    Timer {
+        id: refreshDelay
+        interval: 500
+        onTriggered: root.refresh()
     }
 
     Component.onCompleted: refresh()
