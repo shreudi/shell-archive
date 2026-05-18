@@ -70,7 +70,7 @@ Item {
         if (contentLoader.item && expandedSection === "")
             _collapsedContentHeight = contentLoader.item.implicitHeight;
 
-        _sessionMaxHeight = Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network"));
+        _sessionMaxHeight = Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + popupPadding);
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
@@ -215,7 +215,7 @@ Item {
 
                         MatusCCConnectivitySection {
                             width: parent.width
-                            detailHeight: root._detailHeightForSection(root.expandedSection) || 300
+                            detailHeightForSection: root._detailHeightForSection
                             expandedSection: root.expandedSection
                             barWindow: root.barWindow
                             onExpandRequested: function(section) {

@@ -6,7 +6,7 @@ import qs.Core
 Column {
     id: root
 
-    property real detailHeight: 300
+    property var detailHeightForSection: null
     property string expandedSection: ""
     property var barWindow: null
 
@@ -30,7 +30,7 @@ Column {
     MatusDetailHost {
         section: "network"
         expandedSection: root.expandedSection
-        detailHeight: root.detailHeight
+        detailHeight: root.detailHeightForSection ? root.detailHeightForSection("network") : 300
         source: Qt.resolvedUrl("Widgets/MatusNetworkDetail.qml")
         onItemChanged: {
             if (item)
@@ -54,7 +54,7 @@ Column {
     MatusDetailHost {
         section: "bluetooth"
         expandedSection: root.expandedSection
-        detailHeight: root.detailHeight
+        detailHeight: root.detailHeightForSection ? root.detailHeightForSection("bluetooth") : 300
         source: Qt.resolvedUrl("Widgets/MatusBluetoothDetail.qml")
     }
 
