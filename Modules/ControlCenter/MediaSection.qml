@@ -4,35 +4,64 @@ import qs.Components
 import qs.Core
 
 Column {
+    id: root
+
+    property var detailHeightForSection: null
+    property string expandedSection: ""
+
+    signal expandRequested(string section)
+
     width: parent.width
     spacing: Theming.spacingSm
 
     MatusSliderRow {
         width: parent.width
         title: "Volume"
+        subtitle: MatusServices.MatusAudioService.defaultSinkDescription
         iconName: MatusServices.MatusAudioService.outputMuted === true ? "volume_off" : "volume_up"
         value: MatusServices.MatusAudioService.outputVolume || 0
         sliderEnabled: MatusServices.MatusAudioService.hasOutput === true
         active: MatusServices.MatusAudioService.hasOutput === true && !MatusServices.MatusAudioService.outputMuted && MatusServices.MatusAudioService.outputVolume > 0
         unit: "%"
+        expandable: true
+        expanded: root.expandedSection === "audioOutput"
         onSliderValueChanged: function(v) {
             MatusServices.MatusAudioService.setOutputVolume(v);
         }
         onIconClicked: MatusServices.MatusAudioService.toggleOutputMute()
+        onExpandClicked: root.expandRequested("audioOutput")
+    }
+
+    MatusDetailHost {
+        section: "audioOutput"
+        expandedSection: root.expandedSection
+        detailHeight: root.detailHeightForSection ? root.detailHeightForSection("audioOutput") : 250
+        source: Qt.resolvedUrl("Widgets/AudioOutputDetail.qml")
     }
 
     MatusSliderRow {
         width: parent.width
         title: "Microphone"
+        subtitle: MatusServices.MatusAudioService.defaultSourceDescription
         iconName: MatusServices.MatusAudioService.inputMuted === true ? "mic_off" : "mic"
         value: MatusServices.MatusAudioService.inputVolume || 0
         sliderEnabled: MatusServices.MatusAudioService.hasInput === true
         active: MatusServices.MatusAudioService.hasInput === true && !MatusServices.MatusAudioService.inputMuted && MatusServices.MatusAudioService.inputVolume > 0
         unit: "%"
+        expandable: true
+        expanded: root.expandedSection === "audioInput"
         onSliderValueChanged: function(v) {
             MatusServices.MatusAudioService.setInputVolume(v);
         }
         onIconClicked: MatusServices.MatusAudioService.toggleInputMute()
+        onExpandClicked: root.expandRequested("audioInput")
+    }
+
+    MatusDetailHost {
+        section: "audioInput"
+        expandedSection: root.expandedSection
+        detailHeight: root.detailHeightForSection ? root.detailHeightForSection("audioInput") : 250
+        source: Qt.resolvedUrl("Widgets/AudioInputDetail.qml")
     }
 
     MatusSliderRow {

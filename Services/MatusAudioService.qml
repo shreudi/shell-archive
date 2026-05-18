@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Io
+import Quickshell.Services.Pipewire
 import qs.Core
 
 Item {
@@ -15,6 +16,9 @@ Item {
     property int inputVolume: 0
     property bool inputMuted: false
     property bool updating: false
+
+    readonly property string defaultSinkDescription: Pipewire.defaultAudioSink ? (Pipewire.defaultAudioSink.description || Pipewire.defaultAudioSink.name || "") : ""
+    readonly property string defaultSourceDescription: Pipewire.defaultAudioSource ? (Pipewire.defaultAudioSource.description || Pipewire.defaultAudioSource.name || "") : ""
 
     function refresh() {
         if (updating)
@@ -53,6 +57,30 @@ Item {
         MatusLogger.log("Aud", "Toggling input mute");
         setSourceVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle 2>/dev/null"];
         setSourceVolProc.running = true;
+    }
+
+    function setDefaultSink(node) {
+        if (!node)
+            return;
+
+        MatusLogger.log("Aud", "Setting default sink to: " + (node.description || node.name));
+        Pipewire.preferredDefaultAudioSink = node;
+        refreshDelay.start();
+    }
+
+    function setDefaultSource(node) {
+        if (!node)
+            return;
+
+        MatusLogger.log("Aud", "Setting default source to: " + (node.description || node.name));
+        Pipewire.preferredDefaultAudioSource = node;
+        refreshDelay.start();
+    }
+
+    Timer {
+        id: refreshDelay
+        interval: 500
+        onTriggered: root.refresh()
     }
 
     Component.onCompleted: refresh()
