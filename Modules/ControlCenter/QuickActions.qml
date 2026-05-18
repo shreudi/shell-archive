@@ -16,8 +16,7 @@ RowLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        Layout.fillHeight: true
-        height: 40
+        Layout.preferredHeight: 40
         radius: Theming.radius
         color: settingsBtnMA.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh
         border.color: Theming.outlineVariant
@@ -67,8 +66,7 @@ RowLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        Layout.fillHeight: true
-        height: 40
+        Layout.preferredHeight: 40
         radius: Theming.radius
         color: MatusServices.MatusNightLightService.nightLightEnabled ? Theming.primaryContainer : (nlBtnMA.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh)
         border.color: MatusServices.MatusNightLightService.nightLightEnabled ? Theming.primary : Theming.outlineVariant

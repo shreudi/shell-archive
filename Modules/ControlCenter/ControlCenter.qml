@@ -191,7 +191,9 @@ Item {
                     Column {
                         id: contentInner
 
-                        anchors.fill: parent
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
                         anchors.margins: root.popupPadding
                         spacing: Theming.spacingMd
 
