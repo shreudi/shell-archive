@@ -20,6 +20,8 @@ Item {
     property alias nightLightDayTime: adapter.nightLightDayTime
 
     property alias idleInhibited: adapter.idleInhibited
+    property alias idleScreenOffTimeout: adapter.idleScreenOffTimeout
+    property alias idleSuspendTimeout: adapter.idleSuspendTimeout
 
     property alias animOvershootEnabled: adapter.animOvershootEnabled
     property alias animSpeedScale: adapter.animSpeedScale
@@ -34,6 +36,8 @@ Item {
         readonly property string nightLightNightTime: "18:00"
         readonly property string nightLightDayTime: "06:00"
         readonly property bool idleInhibited: false
+        readonly property int idleScreenOffTimeout: 300
+        readonly property int idleSuspendTimeout: 0
         readonly property bool animOvershootEnabled: true
         readonly property int animSpeedScale: 100
         readonly property int animOvershootStrength: 100
@@ -63,6 +67,9 @@ Item {
             property string nightLightDayTime: "06:00"
 
             property bool idleInhibited: false
+
+            property int idleScreenOffTimeout: 300
+            property int idleSuspendTimeout: 0
 
             property bool animOvershootEnabled: true
             property int animSpeedScale: 100
