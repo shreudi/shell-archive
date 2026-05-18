@@ -13,8 +13,6 @@ Rectangle {
     property bool showIconCircle: true
     default property alias contentChildren: contentSlot.data
 
-    signal clicked()
-
     width: parent.width
     height: 48
     radius: Theming.radius
@@ -89,12 +87,6 @@ Rectangle {
             spacing: Theming.spacingSm
         }
 
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        z: -1
-        onClicked: root.clicked()
     }
 
 }

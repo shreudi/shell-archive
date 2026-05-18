@@ -24,7 +24,6 @@ Column {
         title: "Night Light"
         subtitle: MatusNightLightService.available ? (MatusNightLightService.nightLightEnabled ? MatusNightLightService.currentTemp + "K" : "Disabled") : "Hyprsunset not found"
         active: MatusNightLightService.nightLightEnabled
-        onClicked: MatusNightLightService.toggle()
 
         MatusToggleSwitch {
             checked: MatusNightLightService.nightLightEnabled
