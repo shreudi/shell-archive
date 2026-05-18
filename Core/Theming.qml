@@ -76,9 +76,9 @@ Item {
     readonly property int radiusLg: 20
     readonly property int radiusPill: 999
 
-    readonly property int animDurationShort: 150
-    readonly property int animDurationMedium: 250
-    readonly property int animDurationLong: 350
+    readonly property int animDurationShort: Math.round(150 * MatusConfig.animSpeedScale / 100)
+    readonly property int animDurationMedium: Math.round(250 * MatusConfig.animSpeedScale / 100)
+    readonly property int animDurationLong: Math.round(350 * MatusConfig.animSpeedScale / 100)
 
     readonly property var animEasingStandard: [0.2, 0, 0, 1, 1, 1]
     readonly property var animEasingEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]

@@ -120,7 +120,7 @@ Item {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: 150
+                        duration: Theming.animDurationShort
                     }
 
                 }

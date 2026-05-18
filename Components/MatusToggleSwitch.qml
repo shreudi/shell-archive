@@ -23,7 +23,7 @@ Rectangle {
 
         Behavior on x {
             NumberAnimation {
-                duration: 120
+                duration: Theming.animDurationShort
             }
 
         }
