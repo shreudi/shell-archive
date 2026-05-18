@@ -20,7 +20,7 @@ Column {
 
     MatusSettingsRow {
         iconName: "light_mode"
-        iconActiveName: "nights_stay"
+        iconActiveName: "bedtime"
         title: "Night Light"
         subtitle: MatusNightLightService.available ? (MatusNightLightService.nightLightEnabled ? MatusNightLightService.currentTemp + "K" : "Disabled") : "Hyprsunset not found"
         active: MatusNightLightService.nightLightEnabled
