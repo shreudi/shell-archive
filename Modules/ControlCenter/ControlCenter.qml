@@ -31,10 +31,10 @@ Item {
         switch (section) {
         case "network":
         case "bluetooth":
-            return Math.min(300, available);
+            return Math.min(220, available);
         case "audioOutput":
         case "audioInput":
-            return Math.min(250, available);
+            return Math.min(200, available);
         default:
             return Math.min(250, available);
         }

@@ -99,6 +99,7 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
+            Layout.preferredHeight: 30
 
             Text {
                 text: "Bluetooth Devices"
@@ -471,41 +472,42 @@ Rectangle {
 
                 }
 
-                Column {
+                Item {
                     visible: MatusServices.MatusBluetoothService.btEnabled && !MatusServices.MatusBluetoothService.discovering && pairedRepeater.count === 0 && availableRepeater.count === 0
                     width: parent.width
-                    spacing: Theming.spacingMd
+                    height: visible ? devicesFlickable.height : 0
 
-                    Item {
-                        width: parent.width
-                        height: Theming.spacingMd * 2
-                    }
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: Theming.spacingMd
 
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "bluetooth"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: 36
-                        opacity: 0.6
-                    }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "bluetooth"
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: 36
+                            opacity: 0.6
+                        }
 
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "No devices found"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                        opacity: 0.9
-                    }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "No devices found"
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSm
+                            opacity: 0.9
+                        }
 
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "Tap Scan to find nearby devices"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm - 2
-                        opacity: 0.7
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "Tap Scan to find nearby devices"
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSm - 2
+                            opacity: 0.7
+                        }
+
                     }
 
                 }
@@ -600,41 +602,42 @@ Rectangle {
 
                 }
 
-                Column {
+                Item {
                     visible: !MatusServices.MatusBluetoothService.btEnabled
                     width: parent.width
-                    spacing: Theming.spacingMd
+                    height: visible ? devicesFlickable.height : 0
 
-                    Item {
-                        width: parent.width
-                        height: Theming.spacingMd * 2
-                    }
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: Theming.spacingMd
 
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "bluetooth_disabled"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: 36
-                        opacity: 0.6
-                    }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "bluetooth_disabled"
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: 36
+                            opacity: 0.6
+                        }
 
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "Bluetooth is off"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                        opacity: 0.9
-                    }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "Bluetooth is off"
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSm
+                            opacity: 0.9
+                        }
 
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "Turn Bluetooth on to scan"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm - 2
-                        opacity: 0.7
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "Turn Bluetooth on to scan"
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSm - 2
+                            opacity: 0.7
+                        }
+
                     }
 
                 }

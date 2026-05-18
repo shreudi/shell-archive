@@ -34,7 +34,7 @@ Rectangle {
         }
     }
 
-    height: root.subtitle !== "" ? 72 : 56
+    height: (root.subtitle !== "" || root.expandable) ? 72 : 56
     implicitHeight: height
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
