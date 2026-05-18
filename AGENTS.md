@@ -116,4 +116,5 @@ Layer rules are defined in `dots/hypr/conf/rules-matus.conf` and target the `^ma
 
 The `docs/` folder contains best-practice guides for common implementation patterns. Read the relevant doc before implementing new features or debugging existing ones:
 
-- **`docs/panel-animation-and-layout.md`** — PanelWindow height management, animated content, clipping with padding, retained state for Loaders, variant easing curves, and circular dependency avoidance. Read before working on any panel that animates its content height, uses detail expansion, or combines clipping with animations.
+- **`docs/global-animation.md`** — Animation token system, easing curves, duration tokens, overshoot amplification, and how to add new animated components. Read before adding any animation or transition to the shell.
+- **`docs/panel-height-animation.md`** — PanelWindow height management, animated content resize, clipping with padding, retained state for Loaders, and circular dependency avoidance. Read before working on any panel that animates its content height, uses detail expansion, or combines clipping with animations.
