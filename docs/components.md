@@ -120,6 +120,8 @@ Label + slider + icon row. Uses `MatusSlider` internally. Used for numeric setti
 |----------|------|---------|-------------|
 | `title` | `string` | `""` | Row title |
 | `subtitle` | `string` | `""` | Row subtitle (row expands when set) |
+| `showTitle` | `bool` | `true` | Toggle title visibility |
+| `showSubtitle` | `bool` | `true` | Toggle subtitle visibility |
 | `iconName` | `string` | `""` | Material Symbol for the left icon circle |
 | `value` | `int` | `0` | Current slider value |
 | `minValue` | `int` | `0` | Minimum slider value |

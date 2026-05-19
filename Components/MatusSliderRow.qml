@@ -8,6 +8,8 @@ Rectangle {
 
     property string title: ""
     property string subtitle: ""
+    property bool showTitle: true
+    property bool showSubtitle: true
     property string iconName: ""
     property int value: 0
     property int minValue: 0
@@ -20,13 +22,14 @@ Rectangle {
     property bool expanded: false
     property bool iconClickable: false
     property string trackIcon: ""
+    property int sliderVariant: MatusSlider.Variant.XS
 
     signal sliderValueChanged(int newValue)
     signal iconClicked()
     signal resetClicked()
     signal expandClicked()
 
-    height: (root.subtitle !== "" || root.expandable) ? Theming.rowHeightXtall : Theming.rowHeightTall
+    height: !root.showTitle && !root.showSubtitle ? Theming.rowHeight : (root.showSubtitle && root.subtitle !== "") ? Theming.rowHeightXtall : Theming.rowHeightTall
     implicitHeight: height
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
@@ -69,9 +72,10 @@ Rectangle {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
-            spacing: 2
+            spacing: (root.showTitle || root.showSubtitle) ? 2 : 0
 
             Text {
+                visible: root.showTitle && root.title !== ""
                 text: root.title
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
@@ -82,7 +86,7 @@ Rectangle {
             }
 
             Text {
-                visible: root.subtitle !== ""
+                visible: root.showSubtitle && root.subtitle !== ""
                 text: root.subtitle
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
@@ -95,7 +99,7 @@ Rectangle {
                 id: slider
 
                 Layout.fillWidth: true
-                variant: MatusSlider.Variant.XS
+                variant: root.sliderVariant
                 value: root.value
                 from: root.minValue
                 to: root.maxValue

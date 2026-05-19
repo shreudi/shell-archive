@@ -16,8 +16,9 @@ Column {
 
     MatusSliderRow {
         width: parent.width
-        title: "Volume"
-        subtitle: MatusServices.MatusAudioService.defaultSinkDescription
+        showTitle: false
+        showSubtitle: false
+        sliderVariant: MatusSlider.Variant.S
         iconName: MatusServices.MatusAudioService.outputMuted === true ? "volume_off" : "volume_up"
         value: MatusServices.MatusAudioService.outputVolume || 0
         sliderEnabled: MatusServices.MatusAudioService.hasOutput === true
@@ -42,8 +43,9 @@ Column {
 
     MatusSliderRow {
         width: parent.width
-        title: "Microphone"
-        subtitle: MatusServices.MatusAudioService.defaultSourceDescription
+        showTitle: false
+        showSubtitle: false
+        sliderVariant: MatusSlider.Variant.S
         iconName: MatusServices.MatusAudioService.inputMuted === true ? "mic_off" : "mic"
         value: MatusServices.MatusAudioService.inputVolume || 0
         sliderEnabled: MatusServices.MatusAudioService.hasInput === true
@@ -68,7 +70,9 @@ Column {
 
     MatusSliderRow {
         width: parent.width
-        title: "Brightness"
+        showTitle: false
+        showSubtitle: false
+        sliderVariant: MatusSlider.Variant.S
         iconName: "brightness_6"
         value: MatusServices.MatusDisplayService.brightness || 0
         sliderEnabled: MatusServices.MatusDisplayService.available === true
