@@ -31,13 +31,15 @@ Matushell/
 │   ├── MatusToggleSwitch     # Animated toggle switch
 │   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
 │   ├── MatusIconButton       # Icon-only button
+│   ├── MatusButton           # Icon + text button with active state
 │   ├── MatusSliderRow        # Label + slider + icon
 │   ├── MatusControlRow       # Toggle + expandable detail row
 │   ├── MatusResetButton      # Reset-to-default button
 │   ├── MatusTooltip          # Hover/click tooltip popup
 │   ├── MatusPanelAnimation   # Shared panel open/close animation state
 │   ├── MatusDetailHost       # Animated detail panel host with retained state
-│   └── MatusOsd              # On-screen display overlay
+│   ├── MatusOsdProgress      # Progress bar OSD overlay
+│   └── MatusOsdText          # Text-only OSD overlay
 ├── docs/               # Best practices and implementation patterns
 ├── Shaders/            # GLSL fragment shaders (compiled to .qsb)
 ├── Modules/
@@ -120,3 +122,4 @@ The `docs/` folder contains best-practice guides for common implementation patte
 - **`docs/global-animation.md`** — Animation token system, easing curves, duration tokens, overshoot amplification, and how to add new animated components. Read before adding any animation or transition to the shell.
 - **`docs/panel-height-animation.md`** — PanelWindow height management, animated content resize, clipping with padding, retained state for Loaders, and circular dependency avoidance. Read before working on any panel that animates its content height, uses detail expansion, or combines clipping with animations.
 - **`docs/system-integration.md`** — Integration priority ladder (QS API → Process → JS → C++), Quickshell built-in services, Process-based patterns, feature implementation guides (audio visualizer, app launcher, clipboard, color picker, matugen, shaders, animations). Read before adding new services, integrating external tools, or deciding which approach to use for system interaction.
+- **`docs/components.md`** — Shared component catalog, API reference, and usage patterns for all `Components/` building blocks. Read before creating new UI elements or using existing components.
