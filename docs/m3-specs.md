@@ -140,8 +140,18 @@ Use shape and type together for products to feel cohesive and polished.
 **Roboto Serif** is another variable font family, designed to create a comfortable reading experience. Minimal and highly functional, it can be used anywhere (even in app interfaces) due to its extensive set of weights and widths across a broad range of sizes.
 **Roboto Mono** is a monospaced version of the classic Roboto design. Being monospaced means each letter has equal space, and letterforms are adjusted to properly fill the space.
 
+### But here is my personal preference:
+Use `Google Sans` a newer version for all text.
+Use `Google Sans Code NF` for monospace.
+Use `JetbrainsMono Nerd Font` for nerd monospace (jetbrains nerd icons looks better).
+Use `Robot Flex` for flex and large fonts.
+Use `Material Symbols` for all icons.
+
 ### AUR/Pacman Packages
 extra/ttf-roboto
 extra/ttf-roboto-mono
 aur/ttf-roboto-serif
 aur/ttf-roboto-flex
+aur/ttf-google-sans
+aur/ttf-google-sans-code-nf # requires --mflags --skipinteg
+extra/ttf-material-symbols-variable
