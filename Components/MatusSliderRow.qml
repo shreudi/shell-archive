@@ -45,8 +45,8 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theming.spacingMd
-        anchors.rightMargin: Theming.spacingMd
+        anchors.leftMargin: Theming.spacingLg
+        anchors.rightMargin: Theming.spacingLg
         spacing: Theming.spacingMd
 
         Rectangle {

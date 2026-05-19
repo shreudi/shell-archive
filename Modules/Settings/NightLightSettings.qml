@@ -125,6 +125,7 @@ Column {
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSize
+                font.bold: true
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 clip: true
@@ -191,6 +192,7 @@ Column {
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSize
+                font.bold: true
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 clip: true

@@ -18,15 +18,15 @@ Rectangle {
     signal mainClicked()
     signal iconClicked()
 
-    height: Theming.rowHeight
+    height: Theming.rowHeightTall
     implicitHeight: height
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theming.spacingMd
-        anchors.rightMargin: Theming.spacingMd
+        anchors.leftMargin: Theming.spacingLg
+        anchors.rightMargin: Theming.spacingLg
         spacing: Theming.spacingMd
 
         Rectangle {
@@ -58,7 +58,7 @@ Rectangle {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
-            spacing: 1
+            spacing: 2
 
             Text {
                 text: root.title

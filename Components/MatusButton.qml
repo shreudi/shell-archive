@@ -11,7 +11,7 @@ Rectangle {
     property bool showIcon: true
     property bool showText: true
     property int textAlignment: Text.AlignLeft
-    property real buttonHeight: 40
+    property real buttonHeight: Theming.rowHeightSlim + Theming.spacingSm
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
     property real rippleMaxRadius: 0
     property bool rippleEnabled: true
@@ -116,8 +116,8 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theming.spacingMd
-        anchors.rightMargin: Theming.spacingMd
+        anchors.leftMargin: Theming.spacingLg
+        anchors.rightMargin: Theming.spacingLg
         spacing: Theming.spacingSm
         z: 1
 
