@@ -1,3 +1,4 @@
+import "notifUtils.js" as NotifUtils
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -32,11 +33,13 @@ Item {
 
         MatusLogger.log("Notif", "Opening notification list");
         listWindow.screen = screen;
+        bgWindow.screen = screen;
         const pX = screen.width - panelWidth - Theming.barPadding - root._overshootBuffer;
         const pY = barWindow.implicitHeight + Theming.barPadding * 2;
         listWindow.WlrLayershell.margins.left = pX;
         listWindow.WlrLayershell.margins.top = pY;
         _sessionMaxHeight = Math.min(_maxHeight, 600);
+        bgWindow.visible = true;
         listWindow.visible = true;
         isOpen = true;
     }
@@ -51,8 +54,10 @@ Item {
     }
 
     Component.onCompleted: {
+        bgWindow.visible = true;
         listWindow.visible = true;
         Qt.callLater(function() {
+            bgWindow.visible = false;
             listWindow.visible = false;
         });
     }
@@ -63,7 +68,32 @@ Item {
         isOpen: root.isOpen
         onCloseFinished: {
             listWindow.visible = false;
+            bgWindow.visible = false;
         }
+    }
+
+    PanelWindow {
+        id: bgWindow
+
+        visible: false
+        color: "transparent"
+        WlrLayershell.namespace: "matushell:notification-list:bg"
+        WlrLayershell.layer: WlrLayershell.Top
+        WlrLayershell.exclusiveZone: -1
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+        anchors {
+            top: true
+            left: true
+            right: true
+            bottom: true
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.close()
+        }
+
     }
 
     PanelWindow {
@@ -169,21 +199,6 @@ Item {
 
                         }
 
-                        Text {
-                            text: "close"
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                            font.family: Theming.fontFamilyIcon
-                            font.pixelSize: Theming.iconSize
-
-                            MouseArea {
-                                anchors.fill: parent
-                                anchors.margins: -4
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.close()
-                            }
-
-                        }
-
                     }
 
                     Rectangle {
@@ -197,7 +212,7 @@ Item {
 
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        visible: MatusNotificationService.notifications.length > 0
+                        visible: MatusNotificationService.notificationCount > 0
 
                         ListView {
                             id: notifListView
@@ -205,19 +220,10 @@ Item {
                             anchors.fill: parent
                             spacing: Theming.spacingSm
                             clip: true
-                            model: {
-                                var active = [];
-                                for (var i = 0; i < MatusNotificationService.notifications.length; i++) {
-                                    if (!MatusNotificationService.notifications[i].closed)
-                                        active.push(MatusNotificationService.notifications[i]);
-
-                                }
-                                return active;
-                            }
+                            model: NotifUtils.filterActive(MatusNotificationService.notifications)
 
                             delegate: NotificationListCard {
                                 width: notifListView.width
-                                notifData: modelData
                                 onDismissClicked: {
                                     MatusNotificationService.dismissNotification(notifData);
                                 }
@@ -259,7 +265,7 @@ Item {
 
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        visible: MatusNotificationService.notifications.length === 0 || MatusNotificationService.notificationCount === 0
+                        visible: MatusNotificationService.notificationCount === 0
 
                         Column {
                             anchors.centerIn: parent
@@ -287,6 +293,14 @@ Item {
 
                 }
 
+            }
+
+            MouseArea {
+                anchors.top: contentRect.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                onClicked: root.close()
             }
 
         }

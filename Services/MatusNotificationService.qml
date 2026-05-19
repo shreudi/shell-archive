@@ -42,7 +42,8 @@ Item {
     }
 
     function dismissNotification(notifData) {
-        notifData.dismiss();
+        if (notifData)
+            notifData.dismiss();
         _removeFromList(notifData);
     }
 
@@ -50,7 +51,7 @@ Item {
         MatusLogger.log("Notif", "Clearing all notifications");
         var toRemove = notifications.slice();
         for (var i = 0; i < toRemove.length; i++) {
-            if (!toRemove[i].closed)
+            if (toRemove[i] && !toRemove[i].closed)
                 toRemove[i].dismiss();
         }
         notifications = [];
@@ -159,6 +160,7 @@ Item {
 
     Connections {
         target: MatusConfig
+
         function onDndEnabledChanged() {
             _internal.dndEnabled = MatusConfig.dndEnabled;
         }

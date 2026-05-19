@@ -1,3 +1,4 @@
+import "notifUtils.js" as NotifUtils
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -8,43 +9,45 @@ PanelWindow {
     id: root
 
     required property var barWindow
+    readonly property int popupWidth: 380
+    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+
+    function _reposition() {
+        if (!barWindow || !barWindow.screen)
+            return ;
+
+        root.screen = barWindow.screen;
+        var screenW = barWindow.screen.width;
+        root.WlrLayershell.margins.left = screenW - popupWidth - Theming.barPadding - root._overshootBuffer;
+        root.WlrLayershell.margins.top = barWindow.implicitHeight + Theming.barPadding * 2;
+    }
 
     WlrLayershell.namespace: "matushell:notifications"
     WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.exclusiveZone: -1
     color: "transparent"
+    anchors.left: true
     anchors.top: true
-    anchors.right: true
-    implicitWidth: 380 + Theming.barMarginSide
+    implicitWidth: popupWidth + root._overshootBuffer
     implicitHeight: {
-        var h = Theming.barHeight + Theming.barPadding * 2;
-        for (var i = 0; i < popupColumn.children.length; i++) {
-            var child = popupColumn.children[i];
-            if (child.implicitHeight)
-                h += child.implicitHeight + Theming.spacingSm;
-
-        }
-        return Math.min(h, root.screen ? root.screen.height - Theming.barMargin : 800);
+        var h = NotifUtils.computePopupHeight(popupColumn, Theming.spacingSm);
+        return Math.min(h + Theming.barHeight + Theming.barPadding * 2, root.screen ? root.screen.height - Theming.barMargin : 800);
     }
     visible: MatusNotificationService.popups.length > 0
     Component.onCompleted: {
+        _reposition();
         MatusLogger.log("Notif", "Notification popup container ready");
     }
 
     Item {
-        id: popupContainer
-
-        anchors.fill: parent
-        anchors.topMargin: Theming.barHeight + Theming.barPadding * 2
-        anchors.rightMargin: 0
-        anchors.leftMargin: Theming.barMarginSide
-        clip: true
+        width: root.popupWidth + root._overshootBuffer
+        height: root.implicitHeight
 
         Column {
             id: popupColumn
 
-            anchors.right: parent.right
-            anchors.top: parent.top
-            width: 380
+            x: root._overshootBuffer
+            width: root.popupWidth
             spacing: Theming.spacingSm
 
             move: Transition {
@@ -63,7 +66,7 @@ PanelWindow {
 
     Connections {
         function onPopupAdded(notifData) {
-            var popup = popupComp.createObject(popupColumn, {
+            popupComp.createObject(popupColumn, {
                 "notifData": notifData
             });
         }

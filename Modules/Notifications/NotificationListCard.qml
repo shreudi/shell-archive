@@ -6,24 +6,23 @@ import qs.Core
 Rectangle {
     id: root
 
-    required property var notifData
+    required property var modelData
+    readonly property var notifData: modelData || null
     readonly property bool isCritical: notifData ? notifData.isCritical : false
     property bool expanded: false
     readonly property real _collapsedHeight: Theming.rowHeight
     readonly property real _expandedHeight: {
-        var h = _headerHeight;
-        if (notifData && notifData.body)
+        var h = _collapsedHeight;
+        if (notifData && notifData.body && notifData.body !== "")
             h += bodyText.implicitHeight + Theming.spacingSm;
 
         if (expanded && notifData && notifData.actions && notifData.actions.length > 0)
             h += Theming.rowHeightSlim * 0.7 + Theming.spacingSm;
 
-        return Math.max(_collapsedHeight, h + Theming.spacingMd * 2);
+        return h + Theming.spacingSm;
     }
-    readonly property real _headerHeight: Theming.iconCircleSize
 
     signal dismissClicked()
-    signal expandClicked()
 
     implicitHeight: expanded ? _expandedHeight : _collapsedHeight
     height: implicitHeight
@@ -44,19 +43,20 @@ Rectangle {
         id: contentLayout
 
         anchors.fill: parent
-        anchors.margins: Theming.spacingMd
         anchors.leftMargin: root.isCritical ? Theming.spacingMd + 3 : Theming.spacingMd
-        spacing: Theming.spacingSm
+        anchors.rightMargin: Theming.spacingMd
+        spacing: 0
 
         RowLayout {
             Layout.fillWidth: true
+            Layout.preferredHeight: root._collapsedHeight
             spacing: Theming.spacingSm
 
             Item {
                 id: iconArea
 
-                Layout.preferredWidth: Theming.iconCircleSize * 0.75
-                Layout.preferredHeight: Theming.iconCircleSize * 0.75
+                Layout.preferredWidth: Theming.iconCircleSize
+                Layout.preferredHeight: Theming.iconCircleSize
                 Layout.alignment: Qt.AlignVCenter
 
                 Rectangle {
@@ -67,8 +67,8 @@ Rectangle {
                     Image {
                         anchors.fill: parent
                         anchors.margins: 2
-                        visible: root.notifData && root.notifData.image && root.notifData.image !== ""
-                        source: visible ? root.notifData.image : ""
+                        visible: !!(root.notifData && root.notifData.image && root.notifData.image !== "")
+                        source: root.notifData && root.notifData.image && root.notifData.image !== "" ? root.notifData.image : ""
                         fillMode: Image.PreserveAspectCrop
                         layer.enabled: true
                     }
@@ -89,6 +89,7 @@ Rectangle {
 
             ColumnLayout {
                 Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
                 spacing: 0
 
                 Text {
@@ -116,14 +117,6 @@ Rectangle {
             }
 
             Text {
-                text: root.notifData ? root.notifData.displayAppName : ""
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-                visible: root.expanded
-            }
-
-            Text {
                 text: "expand_" + (root.expanded ? "less" : "more")
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                 font.family: Theming.fontFamilyIcon
@@ -131,6 +124,7 @@ Rectangle {
 
                 MouseArea {
                     anchors.fill: parent
+                    anchors.margins: -4
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.expanded = !root.expanded
                 }
@@ -145,6 +139,7 @@ Rectangle {
 
                 MouseArea {
                     anchors.fill: parent
+                    anchors.margins: -4
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.dismissClicked()
                 }
@@ -157,6 +152,7 @@ Rectangle {
             id: bodyText
 
             Layout.fillWidth: true
+            Layout.leftMargin: Theming.iconCircleSize + Theming.spacingSm
             text: root.notifData ? root.notifData.body : ""
             visible: root.expanded && text !== ""
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
@@ -173,7 +169,8 @@ Rectangle {
 
         Row {
             Layout.fillWidth: true
-            visible: root.expanded && root.notifData && root.notifData.actions && root.notifData.actions.length > 0
+            Layout.leftMargin: Theming.iconCircleSize + Theming.spacingSm
+            visible: !!(root.expanded && root.notifData && root.notifData.actions && root.notifData.actions.length > 0)
             spacing: Theming.spacingSm
 
             Repeater {

@@ -9,19 +9,20 @@ Item {
 
     required property Notification notification
 
-    readonly property int notifId: notification.id
-    property string summary: notification.summary
-    property string body: notification.body
-    property string appName: notification.appName
-    property string appIcon: notification.appIcon
-    property string image: notification.image
-    property int urgency: notification.urgency
-    property real expireTimeout: notification.expireTimeout
-    property var actions: notification.actions
-    property bool hasActionIcons: notification.hasActionIcons
-    property bool resident: notification.resident
-    property bool isTransient: notification.transient
-    property var hints: notification.hints
+    readonly property int notifId: notification ? notification.id : 0
+    property string summary: notification ? notification.summary : ""
+    property string body: notification ? notification.body : ""
+    property string appName: notification ? notification.appName : ""
+    property string appIcon: notification ? notification.appIcon : ""
+    property string image: notification ? notification.image : ""
+    property int urgency: notification ? notification.urgency : 1
+    property real expireTimeout: notification ? notification.expireTimeout : -1
+    property var actions: notification ? notification.actions : []
+    property bool hasActionIcons: notification ? notification.hasActionIcons : false
+    property bool resident: notification ? notification.resident : false
+    property bool isTransient: notification ? notification.transient : false
+    property var hints: notification ? notification.hints : ({})
+
     property bool closed: false
     property bool popup: false
 
@@ -41,14 +42,16 @@ Item {
 
     function dismiss() {
         if (!closed) {
-            notification.dismiss();
+            if (notification)
+                notification.dismiss();
             closed = true;
         }
     }
 
     function expire() {
         if (!closed) {
-            notification.expire();
+            if (notification)
+                notification.expire();
             closed = true;
         }
     }
@@ -84,19 +87,57 @@ Item {
 
     Connections {
         target: root.notification
-        onSummaryChanged: root.summary = target.summary
-        onBodyChanged: root.body = target.body
-        onAppNameChanged: root.appName = target.appName
-        onAppIconChanged: root.appIcon = target.appIcon
-        onImageChanged: root.image = target.image
-        onUrgencyChanged: root.urgency = target.urgency
-        onExpireTimeoutChanged: root.expireTimeout = target.expireTimeout
-        onActionsChanged: root.actions = target.actions
-        onHasActionIconsChanged: root.hasActionIcons = target.hasActionIcons
-        onResidentChanged: root.resident = target.resident
-        onTransientChanged: root.isTransient = target.transient
-        onHintsChanged: root.hints = target.hints
-        onClosed: function () {
+        enabled: !!root.notification
+
+        function onSummaryChanged() {
+            root.summary = target.summary;
+        }
+
+        function onBodyChanged() {
+            root.body = target.body;
+        }
+
+        function onAppNameChanged() {
+            root.appName = target.appName;
+        }
+
+        function onAppIconChanged() {
+            root.appIcon = target.appIcon;
+        }
+
+        function onImageChanged() {
+            root.image = target.image;
+        }
+
+        function onUrgencyChanged() {
+            root.urgency = target.urgency;
+        }
+
+        function onExpireTimeoutChanged() {
+            root.expireTimeout = target.expireTimeout;
+        }
+
+        function onActionsChanged() {
+            root.actions = target.actions;
+        }
+
+        function onHasActionIconsChanged() {
+            root.hasActionIcons = target.hasActionIcons;
+        }
+
+        function onResidentChanged() {
+            root.resident = target.resident;
+        }
+
+        function onTransientChanged() {
+            root.isTransient = target.transient;
+        }
+
+        function onHintsChanged() {
+            root.hints = target.hints;
+        }
+
+        function onClosed() {
             root.closed = true;
             root.popup = false;
             root.closeRequested();
