@@ -243,3 +243,14 @@ When creating a new animated element:
 4. **Amplify overshoot if needed** — if your animation has a small visual range (like scale 0.92→1.0), the natural bezier overshoot won't be visible. Add explicit amplification using the strength tokens (`Theming.panelOvershootScale`, `Theming.panelOvershootOffset`). For large-range animations (height 0→300px), no amplification is needed.
 5. **Single animation source** — only one property should have a `Behavior`. Everything else follows via bindings. See `docs/panel-height-animation.md` section 2.
 6. **Flickable bounds** — all Flickables use the default `DragAndOvershootBounds` for consistent scroll bounce. Do not set `boundsBehavior: Flickable.StopAtBounds`.
+
+### 10. Small-range UI motion (switches, sliders, compact controls)
+
+Small-range UI (toggles, sliders, pills, knobs) often has only ~10–24px of travel. The native M3 overshoot in the bezier curve can become too subtle to see at that scale, so **controlled amplification is allowed** as long as the motion still follows the token curves.
+
+Guidelines:
+- **Keep tokens as the source** — always drive timing from `Theming.animDurationShort/Medium` and easing from `Theming.animEasingExpressiveDefaultSpatial` (overshoot ON) or `Theming.animEasingStandard` (OFF).
+- **Amplify position, not size** — for switch thumbs and sliders, prefer a small positional overshoot instead of scaling the control.
+- **Clamp within bounds** — if you amplify the overshoot, clamp the final position inside the visual bounds (or add a tiny internal inset) so it never appears to enter from outside the control.
+- **Tie to user strength** — scale any amplification by `MatusConfig.animOvershootStrength` so the user’s overshoot slider still governs the feel.
+- **Asymmetric motion is OK** — it is valid to make “on” transitions a little slower or more bouncy than “off” as long as both obey the same easing family.

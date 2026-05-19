@@ -147,8 +147,8 @@ Item {
                 border.width: 1
                 transformOrigin: Item.Top
                 opacity: root._showing ? 1 : 0
-                scale: root._showing ? 1 : (MatusConfig.animOvershootEnabled ? 0.88 : 0.92)
-                y: root._showing ? 0 : (MatusConfig.animOvershootEnabled ? 10 : 6)
+                scale: root._showing ? 1 : (MatusConfig.animOvershootEnabled ? 0.86 : 0.92)
+                y: root._showing ? 0 : (MatusConfig.animOvershootEnabled ? 20 + (8 * (MatusConfig.animOvershootStrength / 100)) : 6)
                 implicitWidth: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitWidth : 0) + root.horizontalPadding * 2
                 implicitHeight: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitHeight : 0) + root.verticalPadding * 2
 
@@ -173,7 +173,7 @@ Item {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: Theming.animDurationShort
+                        duration: Theming.animDurationShort * 0.8
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: root._showing ? Theming.panelOpenEasing : Theming.panelCloseEasing
                         onRunningChanged: {
@@ -187,7 +187,7 @@ Item {
 
                 Behavior on scale {
                     NumberAnimation {
-                        duration: Theming.animDurationShort
+                        duration: Theming.animDurationShort * 0.8
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: root._showing ? Theming.panelOpenEasing : Theming.panelCloseEasing
                     }
@@ -196,7 +196,7 @@ Item {
 
                 Behavior on y {
                     NumberAnimation {
-                        duration: Theming.animDurationShort
+                        duration: Theming.animDurationShort * 0.8
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: root._showing ? Theming.panelOpenEasing : Theming.panelCloseEasing
                     }
