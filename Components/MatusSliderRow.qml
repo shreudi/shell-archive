@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.Components
 import qs.Core
 
 Rectangle {
@@ -18,22 +19,12 @@ Rectangle {
     property bool expandable: false
     property bool expanded: false
     property bool iconClickable: false
+    property string trackIcon: ""
 
     signal sliderValueChanged(int newValue)
     signal iconClicked()
     signal resetClicked()
     signal expandClicked()
-
-    function updateValue(mouseX) {
-        const range = root.maxValue - root.minValue;
-        const ratio = Math.max(0, Math.min(1, (mouseX - handle.width / 2) / (track.width - handle.width)));
-        const newValue = Math.round(root.minValue + ratio * range);
-        if (newValue !== root.value) {
-            root.value = newValue;
-            MatusLogger.log("Sld", root.title + " value changed to " + newValue + root.unit);
-            root.sliderValueChanged(newValue);
-        }
-    }
 
     height: (root.subtitle !== "" || root.expandable) ? Theming.rowHeightXtall : Theming.rowHeightTall
     implicitHeight: height
@@ -100,77 +91,23 @@ Rectangle {
                 elide: Text.ElideRight
             }
 
-            Item {
+            MatusSlider {
+                id: slider
+
                 Layout.fillWidth: true
-                height: 20
-
-                Rectangle {
-                    id: track
-
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width
-                    height: 4
-                    radius: Theming.radiusTrack
-                    color: Theming.surfaceContainerHighest
-
-                    Rectangle {
-                        width: {
-                            var range = root.maxValue - root.minValue;
-                            if (range <= 0)
-                                return 0;
-
-                            var travel = track.width - handle.width;
-                            var ratio = (root.value - root.minValue) / range;
-                            var handleLeft = travel * ratio;
-                            return Math.max(0, Math.min(track.width, handleLeft));
-                        }
-                        height: parent.height
-                        radius: parent.radius
-                        color: root.sliderEnabled ? Theming.primary : Theming.outlineVariant
-                    }
-
-                    Rectangle {
-                        id: handle
-
-                        x: {
-                            var range = root.maxValue - root.minValue;
-                            if (range <= 0)
-                                return 0;
-
-                            var travel = track.width - width;
-                            var ratio = (root.value - root.minValue) / range;
-                            return Math.max(0, Math.min(travel, travel * ratio));
-                        }
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 10
-                        height: 10
-                        radius: Theming.radiusHandle
-                        color: root.sliderEnabled ? Theming.primary : Theming.outlineVariant
-                        border.color: Theming.primary
-                        border.width: 1
-                    }
-
+                variant: MatusSlider.Variant.XS
+                value: root.value
+                from: root.minValue
+                to: root.maxValue
+                stepSize: 1
+                enabled: root.sliderEnabled
+                active: root.active
+                icon: root.trackIcon
+                onMoved: {
+                    var rounded = Math.round(slider.value);
+                    root.value = rounded;
+                    root.sliderValueChanged(rounded);
                 }
-
-                MouseArea {
-                    anchors.fill: parent
-                    anchors.topMargin: -4
-                    anchors.bottomMargin: -4
-                    enabled: root.sliderEnabled
-                    preventStealing: true
-                    onPressed: function(mouse) {
-                        root.updateValue(mouse.x);
-                    }
-                    onPositionChanged: function(mouse) {
-                        if (pressed)
-                            root.updateValue(mouse.x);
-
-                    }
-                    onClicked: function(mouse) {
-                        root.updateValue(mouse.x);
-                    }
-                }
-
             }
 
         }

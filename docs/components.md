@@ -70,9 +70,75 @@ Animated toggle switch. Used in settings rows and control rows.
 
 Icon + title/subtitle row with a right-side content slot. Used in the Settings panel.
 
+#### MatusSlider
+
+M3 Android-style slider primitive. Based on `T.Slider` from `QtQuick.Templates` with a thin vertical thumb, two-part track (filled + empty with asymmetric rounded ends), and optional floating track icon.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `variant` | `enum` | `S` | Size variant: `XS` (16px track, compact rows), `S` (24px track, standalone), `M` (40px track, large) |
+| `active` | `bool` | `true` | When `true`, uses primary colors; when `false`, outlineVariant |
+| `icon` | `string` | `""` | Optional Material Symbol that floats inside the track and swaps position with the handle |
+| `from` | `real` | `0` | Minimum value (inherited from `T.Slider`) |
+| `to` | `real` | `100` | Maximum value (inherited from `T.Slider`) |
+| `value` | `real` | `0` | Current value (inherited from `T.Slider`) |
+| `stepSize` | `real` | `0` | Value snap step (inherited from `T.Slider`) |
+| `enabled` | `bool` | `true` | Interactive state (inherited from `T.Slider`) |
+| `pressed` | `bool` | `false` | Whether the user is pressing (inherited from `T.Slider`) |
+| `horizontal` | `bool` | `true` | Orientation (inherited from `T.Slider`) |
+
+| Signal | Description |
+|--------|-------------|
+| `moved()` | Emitted when the slider is interactively moved by the user (inherited from `T.Slider`) |
+
+**Visual details:**
+- Track: two rectangles — filled (primary) and empty (surfaceContainerHighest) — with asymmetric rounded ends
+- Handle: thin vertical bar (4px resting, 2px pressed) with animated width on press/release
+- Position: animated on release using `durationMedium1` + `easingStandardDecel`
+- Track icon: floats on the filled side, swaps to empty side when handle is near start
+- All dimensions scale with `paddingMultiplier`; all radii use `Theming.radius*` tokens
+- Colors: disabled state uses `outlineVariant` + `opacityDisabled`
+
+```qml
+MatusSlider {
+    Layout.fillWidth: true
+    variant: MatusSlider.Variant.S
+    from: 0
+    to: 100
+    value: currentVolume
+    active: !muted
+    icon: "volume_up"
+    onMoved: audioService.setVolume(Math.round(value))
+}
+```
+
 #### MatusSliderRow
 
-Label + slider + icon row. Used for numeric settings (volume, brightness, timeouts).
+Label + slider + icon row. Uses `MatusSlider` internally. Used for numeric settings (volume, brightness, timeouts).
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `title` | `string` | `""` | Row title |
+| `subtitle` | `string` | `""` | Row subtitle (row expands when set) |
+| `iconName` | `string` | `""` | Material Symbol for the left icon circle |
+| `value` | `int` | `0` | Current slider value |
+| `minValue` | `int` | `0` | Minimum slider value |
+| `maxValue` | `int` | `100` | Maximum slider value |
+| `sliderEnabled` | `bool` | `true` | Interactive state |
+| `active` | `bool` | `true` | Visual active state (icon circle + track color) |
+| `unit` | `string` | `""` | Value suffix (e.g. `"% "`, `"K"`) |
+| `defaultValue` | `var` | `undefined` | When set, shows reset button if value differs |
+| `expandable` | `bool` | `false` | Show expand chevron |
+| `expanded` | `bool` | `false` | Chevron rotation state |
+| `iconClickable` | `bool` | `false` | Enable click on the icon circle |
+| `trackIcon` | `string` | `""` | Optional icon that floats inside the slider track |
+
+| Signal | Description |
+|--------|-------------|
+| `sliderValueChanged(int newValue)` | Emitted on user interaction |
+| `iconClicked()` | Emitted when icon circle is clicked |
+| `resetClicked()` | Emitted when reset button is clicked |
+| `expandClicked()` | Emitted when expand chevron is clicked |
 
 #### MatusControlRow
 
