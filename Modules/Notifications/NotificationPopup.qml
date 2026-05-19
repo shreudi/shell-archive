@@ -13,6 +13,8 @@ Item {
     readonly property int swipeThreshold: cardWidth * 0.3
     property bool _entered: false
     property bool _exiting: false
+    property real _swipeX: 0
+    property real _baseX: cardWidth
 
     signal dismissRequested()
 
@@ -35,16 +37,11 @@ Item {
     implicitWidth: cardWidth
     implicitHeight: contentCard.implicitHeight
     width: cardWidth
-    x: cardWidth
+    x: _baseX + _swipeX
     opacity: 0
+    clip: true
     Component.onCompleted: {
         _enterAnim.start();
-    }
-    onOpacityChanged: {
-        if (swipeTx.x === 0 && !_enterAnim.running && !_exitAnim.running) {
-            var progress = Math.abs(swipeTx.x) / root.cardWidth;
-            root.opacity = 1 - Math.min(1, progress);
-        }
     }
 
     Rectangle {
@@ -92,8 +89,6 @@ Item {
                         color: root.isCritical ? Theming.withAlpha(Theming.error, 0.15) : Theming.withAlpha(Theming.primary, 0.12)
 
                         Image {
-                            // clipped circle via shader not needed — layer + radius handles it
-
                             id: notifImage
 
                             anchors.fill: parent
@@ -109,9 +104,6 @@ Item {
                                 color: "transparent"
                                 border.width: 0
                                 clip: true
-                            }
-
-                            layer.effect: Item {
                             }
 
                         }
@@ -313,8 +305,8 @@ Item {
         yAxis.enabled: false
         onActiveChanged: {
             if (!active) {
-                if (Math.abs(swipeTx.x) > root.swipeThreshold) {
-                    _swipeDismissAnim.to = swipeTx.x > 0 ? root.cardWidth * 1.5 : -root.cardWidth * 1.5;
+                if (Math.abs(root._swipeX) > root.swipeThreshold) {
+                    _swipeDismissAnim.to = root._swipeX > 0 ? root.cardWidth * 1.5 : -root.cardWidth * 1.5;
                     _swipeDismissAnim.start();
                 } else {
                     _snapBackAnim.start();
@@ -322,15 +314,15 @@ Item {
             }
         }
         onTranslationChanged: {
-            swipeTx.x = translation.x;
+            root._swipeX = translation.x;
         }
     }
 
     NumberAnimation {
         id: _snapBackAnim
 
-        target: swipeTx
-        property: "x"
+        target: root
+        property: "_swipeX"
         to: 0
         duration: Theming.durationMedium1
         easing.type: Easing.BezierSpline
@@ -344,8 +336,8 @@ Item {
 
         ParallelAnimation {
             NumberAnimation {
-                target: swipeTx
-                property: "x"
+                target: root
+                property: "_swipeX"
                 to: _swipeDismissAnim.to
                 duration: Theming.durationMedium1
                 easing.type: Easing.BezierSpline
@@ -371,7 +363,7 @@ Item {
         id: _enterAnim
 
         target: root
-        property: "x"
+        property: "_baseX"
         from: root.cardWidth
         to: 0
         duration: Theming.durationMedium2
@@ -388,7 +380,7 @@ Item {
 
         NumberAnimation {
             target: root
-            property: "x"
+            property: "_baseX"
             to: root.cardWidth
             duration: Theming.durationMedium3
             easing.type: Easing.BezierSpline
@@ -427,18 +419,7 @@ Item {
         target: root
         property: "opacity"
         when: swipeHandler.active
-        value: 1 - Math.min(1, Math.abs(swipeTx.x) / root.cardWidth)
-    }
-
-    transform: Translate {
-        id: swipeTx
-
-        x: 0
-
-        Behavior on x {
-            enabled: false
-        }
-
+        value: 1 - Math.min(1, Math.abs(root._swipeX) / root.cardWidth)
     }
 
 }

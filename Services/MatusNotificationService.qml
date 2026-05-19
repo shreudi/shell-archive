@@ -146,7 +146,7 @@ Item {
             notifications = [notifData].concat(notifications);
             notificationAdded(notifData);
 
-            if (!notifData.transient && root.shouldShowPopup(notifData.urgency))
+            if (!notifData.isTransient && root.shouldShowPopup(notifData.urgency))
                 root._addPopup(notifData);
         }
     }
@@ -159,7 +159,6 @@ Item {
 
     Connections {
         target: MatusConfig
-
         function onDndEnabledChanged() {
             _internal.dndEnabled = MatusConfig.dndEnabled;
         }

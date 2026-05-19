@@ -4,12 +4,12 @@ import QtQuick
 import Quickshell.Services.Notifications
 import qs.Core
 
-QtObject {
+Item {
     id: root
 
     required property Notification notification
 
-    readonly property uint notifId: notification.id
+    readonly property int notifId: notification.id
     property string summary: notification.summary
     property string body: notification.body
     property string appName: notification.appName
@@ -20,7 +20,7 @@ QtObject {
     property var actions: notification.actions
     property bool hasActionIcons: notification.hasActionIcons
     property bool resident: notification.resident
-    property bool transient: notification.transient
+    property bool isTransient: notification.transient
     property var hints: notification.hints
     property bool closed: false
     property bool popup: false
@@ -67,6 +67,10 @@ QtObject {
             expireTimer.start();
     }
 
+    Component.onCompleted: {
+        MatusLogger.log("Notif", "New notification: " + root.summary + " from " + root.displayAppName);
+    }
+
     Timer {
         id: expireTimer
 
@@ -80,63 +84,22 @@ QtObject {
 
     Connections {
         target: root.notification
-
-        function onSummaryChanged() {
-            root.summary = target.summary;
-        }
-
-        function onBodyChanged() {
-            root.body = target.body;
-        }
-
-        function onAppNameChanged() {
-            root.appName = target.appName;
-        }
-
-        function onAppIconChanged() {
-            root.appIcon = target.appIcon;
-        }
-
-        function onImageChanged() {
-            root.image = target.image;
-        }
-
-        function onUrgencyChanged() {
-            root.urgency = target.urgency;
-        }
-
-        function onExpireTimeoutChanged() {
-            root.expireTimeout = target.expireTimeout;
-        }
-
-        function onActionsChanged() {
-            root.actions = target.actions;
-        }
-
-        function onHasActionIconsChanged() {
-            root.hasActionIcons = target.hasActionIcons;
-        }
-
-        function onResidentChanged() {
-            root.resident = target.resident;
-        }
-
-        function onTransientChanged() {
-            root.transient = target.transient;
-        }
-
-        function onHintsChanged() {
-            root.hints = target.hints;
-        }
-
-        function onClosed() {
+        onSummaryChanged: root.summary = target.summary
+        onBodyChanged: root.body = target.body
+        onAppNameChanged: root.appName = target.appName
+        onAppIconChanged: root.appIcon = target.appIcon
+        onImageChanged: root.image = target.image
+        onUrgencyChanged: root.urgency = target.urgency
+        onExpireTimeoutChanged: root.expireTimeout = target.expireTimeout
+        onActionsChanged: root.actions = target.actions
+        onHasActionIconsChanged: root.hasActionIcons = target.hasActionIcons
+        onResidentChanged: root.resident = target.resident
+        onTransientChanged: root.isTransient = target.transient
+        onHintsChanged: root.hints = target.hints
+        onClosed: function () {
             root.closed = true;
             root.popup = false;
             root.closeRequested();
         }
-    }
-
-    Component.onCompleted: {
-        MatusLogger.log("Notif", "New notification: " + root.summary + " from " + root.displayAppName);
     }
 }
