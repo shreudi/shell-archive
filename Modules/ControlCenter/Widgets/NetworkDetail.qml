@@ -223,6 +223,7 @@ Rectangle {
                     readonly property bool isSaved: modelData.saved || (modelData.ssid in MatusServices.MatusNetworkService.ssidToConnectionName)
                     readonly property bool isConnectingNetwork: MatusServices.MatusNetworkService.isConnecting && modelData.ssid === MatusServices.MatusNetworkService.connectingSSID
 
+                    // Taller row for rich content (signal, status, actions)
                     width: networkList.width
                     height: 52
                     radius: Theming.radius

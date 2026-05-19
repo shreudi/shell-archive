@@ -217,6 +217,7 @@ Item {
                                 anchors.right: parent.right
                                 anchors.rightMargin: Theming.spacingSm
                                 anchors.verticalCenter: parent.verticalCenter
+                                // Fixed compact size — inline visibility toggle
                                 buttonSize: 28
                                 iconSize: 14
                                 active: true
@@ -248,6 +249,7 @@ Item {
                             spacing: Theming.spacingSm
 
                             Rectangle {
+                                // Fixed compact height — inline action button
                                 width: Math.max(70, cancelText.contentWidth + Theming.spacingMd * 2)
                                 height: 32
                                 radius: Theming.radius
@@ -276,6 +278,7 @@ Item {
                             }
 
                             Rectangle {
+                                // Fixed compact height — inline action button
                                 width: Math.max(80, connectRow.width + Theming.spacingMd * 2)
                                 height: 32
                                 radius: Theming.radius

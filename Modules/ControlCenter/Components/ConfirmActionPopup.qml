@@ -143,6 +143,7 @@ Item {
                             spacing: Theming.spacingSm
 
                             Rectangle {
+                                // Fixed compact height — inline action button
                                 width: Math.max(70, cancelText.contentWidth + Theming.spacingMd * 2)
                                 height: 32
                                 radius: Theming.radius
@@ -171,6 +172,7 @@ Item {
                             }
 
                             Rectangle {
+                                // Fixed compact height — inline action button
                                 width: Math.max(80, confirmBtnText.contentWidth + Theming.spacingMd * 2)
                                 height: 32
                                 radius: Theming.radius

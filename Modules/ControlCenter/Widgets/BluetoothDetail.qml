@@ -44,6 +44,7 @@ Rectangle {
                 Layout.alignment: Qt.AlignVCenter
                 Layout.preferredWidth: 96
                 Layout.minimumWidth: 80
+                // Fixed compact height — pill-shaped scan button
                 height: 28
                 radius: Theming.radiusPill
                 color: scanMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainer
@@ -126,6 +127,7 @@ Rectangle {
                             readonly property bool isConn: MatusServices.MatusBluetoothService.isDeviceConnected(modelData.address)
                             readonly property bool isBusy: MatusServices.MatusBluetoothService.connectingDeviceAddress === modelData.address
 
+                            // Taller row for rich content (icons, status, actions)
                             width: pairedSection.width
                             height: 52
                             radius: Theming.radius
@@ -316,6 +318,7 @@ Rectangle {
                         delegate: Rectangle {
                             required property var modelData
 
+                            // Taller row for rich content (icons, status, actions)
                             width: availableSection.width
                             height: 52
                             radius: Theming.radius
