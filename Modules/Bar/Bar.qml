@@ -8,8 +8,11 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Components
 import qs.Core
+import qs.Services
 
 PanelWindow {
+    // Reference MatusIdleService to ensure it starts at startup
+
     id: root
 
     property bool debugEnabled: true
@@ -96,6 +99,9 @@ PanelWindow {
             ThemeToggle {
             }
 
+            IdleToggle {
+            }
+
         }
 
         RowLayout {
@@ -139,6 +145,11 @@ PanelWindow {
 
         }
 
+    }
+
+    IdleInhibitor {
+        window: root
+        enabled: MatusIdleService.idleInhibited
     }
 
     GlobalShortcut {

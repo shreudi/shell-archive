@@ -61,4 +61,10 @@ dispatch "brightnessDown"
 sleep 2
 
 echo ""
+echo "--- Start sleep countdown (move mouse to cancel) ---"
+dispatch "startSleepCountdown"
+sleep 3
+echo "    (move mouse or press a key to cancel countdown)"
+
+echo ""
 echo "Done. All shortcuts tested."

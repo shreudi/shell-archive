@@ -124,6 +124,7 @@ Process {
 | MatusCpuService | `top` / `/proc/stat` | No QS CPU monitoring API |
 | MatusMemoryService | `free` / `/proc/meminfo` | No QS memory monitoring API |
 | MatusNightLightService | `wlsunset`, `hyprshade` | No QS API for night light / gamma |
+| MatusIdleService | `IdleInhibitor` + `IdleMonitor` (QS Wayland API), `Hyprland.dispatch` (DPMS), `systemctl` (suspend) | Hybrid: native Wayland protocols for idle detection/inhibition, Hyprland dispatch for DPMS, Process for suspend |
 
 ---
 
@@ -394,3 +395,6 @@ Rectangle {
 | Pick a screen color | `Process` → `hyprpicker` |
 | Generate theme from wallpaper | `Process` → `matugen` + JS `JSON.parse()` |
 | Visualize audio frequencies | `Process` → `cava` + JS parsing + QML canvas |
+| Prevent screen idle/sleep | `Quickshell.Wayland.IdleInhibitor` + `IdleMonitor` (native Wayland protocol) |
+| Turn screen off on idle | `IdleMonitor` → `Hyprland.dispatch("dpms off/on")` |
+| Auto-suspend on idle | `IdleMonitor` → `Process` → `systemctl suspend` |

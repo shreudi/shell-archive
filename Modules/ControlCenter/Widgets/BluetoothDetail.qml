@@ -1,8 +1,8 @@
-import "../../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
-import "../"
 import qs.Core
+import "../../../Services" as MatusServices
+import "../"
 
 Rectangle {
     id: root
