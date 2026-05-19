@@ -8,7 +8,7 @@ SOUNDPACK="$HOME/Applications/wayvibes/soundpacks/akko_lavender_purples/"
 pkill -x wayvibes
 
 # 3. Give PipeWire and Hyprland a moment to fully initialize on startup
-sleep 5
+sleep 4
 
 # 4. Start wayvibes in the background
 env PIPEWIRE_LATENCY="128/48000" "$WAYVIBES_EXEC" -v 0.3 "$SOUNDPACK" -bg &

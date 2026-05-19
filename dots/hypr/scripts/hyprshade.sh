@@ -15,7 +15,7 @@ while [ -z "$HYPRLAND_INSTANCE_SIGNATURE" ]; do
 done
 
 # Give the renderer a split second to breathe
-sleep 4
+sleep 1
 
 # Automatically find the correct hyprshade path
 HYPR_BIN=$(command -v hyprshade)

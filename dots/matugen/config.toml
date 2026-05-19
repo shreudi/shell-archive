@@ -1,13 +1,20 @@
 ################## Matugen Configuration ##################
 
 [config]
-caching = true
-smart_caching = true
-mode = "smart"
-type = "SchemeSmart"
+mode = "dark"
+base16_backend = "wal"
 
+# Check for updates on startup
+version_check = false
+caching = true
 
 ################## TEMPLATES ##################
+
+# Hyprland
+[templates.hyprland-current]
+input_path = '~/.config/matugen/templates/hyprland-current.conf'
+output_path = '~/.config/hypr/scheme/current.conf'
+#index = 1 # make it run last
 
 # Matushell
 [templates.matushell]
@@ -19,16 +26,17 @@ output_path = "~/.config/quickshell/Matushell/matushell.json"
 input_path = "~/.config/matugen/templates/matushell.json"
 output_path = "~/.cache/matugen/quickshell.json"
 
-# Matushell Hyprland
-[templates.hyprland]
-input_path = "~/.config/matugen/templates/hypr-colors.conf"
-output_path = "~/.config/hypr/conf/colors.conf"
+# # Universal Terminal 2
+# [templates.term-colors]
+# input_path = "~/.config/matugen/templates/term-colors.json"
+# output_path = "~/.cache/matugen/term-colors.json"
+# post_hook = "~/.config/matugen/scripts/harmonize-term-colors.sh ~/.cache/matugen/term-colors.json --strength 0.95"
 
 # Universal Terminal
 [templates.term-colors]
 input_path = "~/.config/matugen/templates/term-colors.json"
 output_path = "~/.cache/matugen/term-colors.json"
-post_hook = "python ~/.config/matugen/scripts/generate-term-colors.py ~/.cache/matugen/term-colors.json --strength 0.90"
+post_hook = "python ~/.config/matugen/scripts/generate-term-colors.py ~/.cache/matugen/term-colors.json --strength 0.95"
 
 # Neopywal
 [templates.neopywal]
@@ -36,7 +44,12 @@ input_path = '~/.config/matugen/templates/term-colors.json'
 output_path = '~/.cache/matugen/neopywal-colors.json'
 post_hook = 'python ~/.config/matugen/scripts/generate-neopywal-colors.py ~/.cache/matugen/neopywal-colors.json'
 
-# VS Code matugen extension
+# # Kitty Harmonized
+# [templates.kitty-dark]
+# input_path = '~/.config/matugen/templates/kitty-dark.conf'
+# output_path = '~/.config/kitty/new.conf'
+
+# VS Code Matugen Theme extension
 [templates.vscode-raw]
 input_path = '~/.config/matugen/templates/vscode-colors'
 output_path = '~/.cache/matugen/vscode-colors'
@@ -44,6 +57,11 @@ output_path = '~/.cache/matugen/vscode-colors'
 [templates.vscode-json]
 input_path = '~/.config/matugen/templates/vscode-colors.json'
 output_path = '~/.cache/matugen/vscode-colors.json'
+
+# Zed Matugen
+[templates.zed]
+input_path = '~/.config/matugen/templates/zed-colors.json'
+output_path = '~/.config/zed/themes/matugen.json'
 
 # Pywalfox
 [templates.pywalfox]
@@ -59,3 +77,41 @@ output_path = '~/.cache/matugen/matugen.colors'
 [templates.colors-raw]
 input_path = '~/.config/matugen/templates/colors'
 output_path = '~/.cache/matugen/colors'
+
+# Obsidian
+[templates.obsidian]
+input_path = '~/.config/matugen/templates/obsidian.css'
+output_path = '~/Documents/Obsidian/The-Vault/.obsidian/snippets/matugen.css'
+
+[templates.cava]
+input_path = '~/.config/matugen/templates/cava'
+output_path = '~/.config/cava/config'
+
+# Vesktop
+[templates.vesktop-midnight]
+input_path = '~/.config/matugen/templates/discord-midnight.css'
+output_path = '~/.config/vesktop/themes/discord-midnight.theme.css'
+
+[templates.vesktop-material]
+input_path = '~/.config/matugen/templates/discord-material.css'
+output_path = '~/.config/vesktop/themes/discord-material.theme.css'
+
+# Spicetify Matte
+[templates.spicetify-matte]
+input_path = '~/.config/matugen/templates/spicetify-matte.ini'
+output_path = '~/.config/spicetify/Themes/matugen-matte/color.ini'
+pre_hook = 'cp -r ~/.config/matugen/spicetify/Matte/* ~/.config/spicetify/Themes/matugen-matte/'
+
+# Spicetify Material
+[templates.spicetify-material]
+input_path = '~/.config/matugen/templates/spicetify-material.ini'
+output_path = '~/.config/spicetify/Themes/matugen-material/color.ini'
+pre_hook = 'mkdir -p ~/.config/matugen/spicetify/Material/ && cp -r ~/.config/matugen/spicetify/Material/* ~/.config/spicetify/Themes/matugen-material/'
+
+# Papirus Folder
+[templates.papirus-folders]
+input_path = '~/.config/matugen/templates/papirus-color'
+output_path = '~/.cache/matugen/papirus-color'
+post_hook = '~/.config/matugen/scripts/papirus-sync.sh'
+index=1
+

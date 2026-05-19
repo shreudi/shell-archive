@@ -41,6 +41,21 @@ def write_kitty(term, mc):
         for i in range(19):
             f.write(f"color{i} {term[f'term{i}']}\n")
 
+        # --- Dynamic Tab Bar Colors ---
+        f.write("\n# --- Tab bar settings synced with Matugen ---\n")
+        # Active tab: Surface text on Primary background
+        f.write(f"active_tab_foreground {mc.get('surface', term['term0'])}\n")
+        f.write(f"active_tab_background {mc.get('primary', term['term1'])}\n")
+        # Inactive tab: Muted text on Surface Container background
+        f.write(
+            f"inactive_tab_foreground {mc.get('on_surface_variant', term['term8'])}\n"
+        )
+        f.write(
+            f"inactive_tab_background {mc.get('surface_container', term['term0'])}\n"
+        )
+        # The background of the tab bar itself
+        f.write(f"tab_bar_background {mc.get('surface', term['term0'])}\n")
+
 
 def write_wezterm(term, mc):
     sel_bg = mc.get("on_secondary_container", term["term7"])
