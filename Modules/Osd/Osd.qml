@@ -13,7 +13,7 @@ Item {
     property string osdIcon: "volume_up"
     property real osdValue: 0
     property bool osdMuted: false
-    property string countdownText: "10s"
+    property string countdownText: "Suspending in 10s"
 
     function showOsd(icon, value, muted) {
         root.osdIcon = icon;
@@ -102,11 +102,11 @@ Item {
 
     Connections {
         function onSuspendCountdownTick(remaining) {
-            root.countdownText = remaining + "s";
+            root.countdownText = "Suspending in " + remaining + "s";
         }
 
         function onSuspendCountdownCancelled() {
-            root.countdownText = "10s";
+            root.countdownText = "Suspending in 10s";
         }
 
         target: MatusIdleService
