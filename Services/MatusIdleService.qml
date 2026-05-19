@@ -13,8 +13,16 @@ Item {
     property bool idleInhibited: MatusConfig.idleInhibited
 
     readonly property int _screenOffTimeout: MatusConfig.idleScreenOffTimeout
+    readonly property bool _suspendEnabled: MatusConfig.idleSuspendEnabled
     readonly property int _suspendTimeout: MatusConfig.idleSuspendTimeout
     readonly property int _disabledFallback: 86400  // 24-hour fallback: effectively disables monitor when timeout is 0
+
+    property bool suspendCountdownActive: false
+    property int suspendCountdownRemaining: 0
+
+    signal suspendCountdownStarted()
+    signal suspendCountdownTick(int remaining)
+    signal suspendCountdownCancelled()
 
     function toggle() {
         MatusConfig.idleInhibited = !MatusConfig.idleInhibited;
@@ -22,12 +30,51 @@ Item {
         MatusLogger.log("Idle", root.idleInhibited ? "Idle inhibitor enabled" : "Idle inhibitor disabled");
     }
 
+    function startSuspendCountdown() {
+        if (root.suspendCountdownActive)
+            return;
+
+        root.suspendCountdownRemaining = 10;
+        root.suspendCountdownActive = true;
+        root.suspendCountdownStarted();
+        MatusLogger.log("Idle", "Suspend countdown started (10s)");
+        countdownTimer.start();
+    }
+
+    function cancelCountdown() {
+        if (!root.suspendCountdownActive)
+            return;
+
+        countdownTimer.stop();
+        root.suspendCountdownActive = false;
+        root.suspendCountdownRemaining = 0;
+        root.suspendCountdownCancelled();
+        MatusLogger.log("Idle", "Suspend countdown cancelled");
+    }
+
     Component.onCompleted: {
-        MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", screenOff: " + _screenOffTimeout + "s, suspend: " + (_suspendTimeout > 0 ? _suspendTimeout + "s" : "disabled") + ")");
+        MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", screenOff: " + _screenOffTimeout + "s, suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")");
     }
 
     onIdleInhibitedChanged: {
         MatusLogger.log("Idle", "Inhibitor changed, monitors will " + (root.idleInhibited ? "pause" : "resume"));
+    }
+
+    Timer {
+        id: countdownTimer
+
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            root.suspendCountdownRemaining -= 1;
+            root.suspendCountdownTick(root.suspendCountdownRemaining);
+            if (root.suspendCountdownRemaining <= 0) {
+                countdownTimer.stop();
+                root.suspendCountdownActive = false;
+                MatusLogger.log("Idle", "Suspend countdown finished, suspending");
+                suspendProc.running = true;
+            }
+        }
     }
 
     IdleMonitor {
@@ -52,11 +99,12 @@ Item {
 
         timeout: root._suspendTimeout > 0 ? root._suspendTimeout : root._disabledFallback
         respectInhibitors: true
-        enabled: root._suspendTimeout > 0 && !root.idleInhibited
+        enabled: root._suspendEnabled && root._suspendTimeout > 0 && !root.idleInhibited
         onIsIdleChanged: {
             if (isIdle) {
-                MatusLogger.log("Idle", "Suspend timeout reached, suspending");
-                suspendProc.running = true;
+                root.startSuspendCountdown();
+            } else {
+                root.cancelCountdown();
             }
         }
     }

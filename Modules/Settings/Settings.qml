@@ -149,6 +149,10 @@ Item {
                             width: parent.width
                         }
 
+                        IdleSettings {
+                            width: parent.width
+                        }
+
                     }
 
                     ScrollBar.vertical: ScrollBar {

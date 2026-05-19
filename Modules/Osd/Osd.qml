@@ -13,6 +13,7 @@ Item {
     property string osdIcon: "volume_up"
     property real osdValue: 0
     property bool osdMuted: false
+    property string countdownText: "10s"
 
     function showOsd(icon, value, muted) {
         root.osdIcon = icon;
@@ -89,6 +90,28 @@ Item {
         }
     }
 
+    GlobalShortcut {
+        appid: "matushell"
+        name: "startSleepCountdown"
+        description: "Start sleep countdown"
+        onPressed: {
+            MatusIdleService.startSuspendCountdown();
+            MatusLogger.log("OSD", "Sleep countdown triggered via shortcut");
+        }
+    }
+
+    Connections {
+        function onSuspendCountdownTick(remaining) {
+            root.countdownText = remaining + "s";
+        }
+
+        function onSuspendCountdownCancelled() {
+            root.countdownText = "10s";
+        }
+
+        target: MatusIdleService
+    }
+
     LazyLoader {
         active: root.shouldShow
 
@@ -104,12 +127,50 @@ Item {
             implicitWidth: osdBar.implicitWidth
             implicitHeight: osdBar.implicitHeight
 
-            MatusOsd {
+            MatusOsdProgress {
                 id: osdBar
 
                 iconName: root.osdIcon
                 value: root.osdValue
                 muted: root.osdMuted
+                opacity: 0
+                Component.onCompleted: opacity = 1
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theming.animDurationShort
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+    Loader {
+        id: countdownOsdLoader
+
+        active: MatusIdleService.suspendCountdownActive
+
+        sourceComponent: PanelWindow {
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            exclusiveZone: 0
+            WlrLayershell.namespace: "matushell:osd"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            anchors.top: true
+            margins.top: Theming.barHeight + Theming.barPadding + Theming.spacingMd
+            implicitWidth: countdownInner.implicitWidth
+            implicitHeight: countdownInner.implicitHeight
+
+            MatusOsdText {
+                id: countdownInner
+
+                iconName: "bedtime"
+                text: root.countdownText
                 opacity: 0
                 Component.onCompleted: opacity = 1
 
