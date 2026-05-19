@@ -38,6 +38,7 @@ Column {
         title: "Overshoot strength"
         subtitle: "How bouncy the expressive motion feels"
         iconName: "motion_blur"
+        sliderVariant: MatusSlider.Variant.XXS
         value: MatusConfig.animOvershootStrength
         minValue: 0
         maxValue: 200
@@ -52,7 +53,7 @@ Column {
             strengthSlider.value = Qt.binding(function() {
                 return MatusConfig.animOvershootStrength;
             });
-            MatusLogger.log("Set", "Overshoot strength reset to " + MatusConfig.animOvershootStrength + "%");
+            MatusLogger.log("Set", "Overshoot strength reset to " + MatusConfig.defaults.animOvershootStrength + "%");
         }
     }
 
@@ -63,6 +64,7 @@ Column {
         title: "Duration scale"
         subtitle: "Lower is faster animation, higher is slower animation"
         iconName: "speed"
+        sliderVariant: MatusSlider.Variant.XXS
         value: MatusConfig.animSpeedScale
         minValue: 50
         maxValue: 200
@@ -77,7 +79,7 @@ Column {
             durationSlider.value = Qt.binding(function() {
                 return MatusConfig.animSpeedScale;
             });
-            MatusLogger.log("Set", "Duration scale reset to " + MatusConfig.animSpeedScale + "%");
+            MatusLogger.log("Set", "Duration scale reset to " + MatusConfig.defaults.animSpeedScale + "%");
         }
     }
 

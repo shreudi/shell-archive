@@ -1,6 +1,7 @@
 module qs.Components
 MatusIconButton 1.0 MatusIconButton.qml
 MatusTooltip 1.0 MatusTooltip.qml
+MatusSlider 1.0 MatusSlider.qml
 MatusSliderRow 1.0 MatusSliderRow.qml
 MatusControlRow 1.0 MatusControlRow.qml
 MatusOsdProgress 1.0 MatusOsdProgress.qml

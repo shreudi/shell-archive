@@ -99,10 +99,10 @@ Item {
                     // Content area uses larger padding to give settings room to breathe.
                     // The right margin is reduced to tuck the scrollbar closer to the
                     // panel edge so it doesn't overlap with content.
-                    anchors.leftMargin: Theming.spacingXl + Theming.spacingMd
-                    anchors.topMargin: Theming.spacingXl + Theming.spacingMd
-                    anchors.bottomMargin: Theming.spacingXl + Theming.spacingMd
-                    anchors.rightMargin: Theming.spacingXl + Theming.spacingSm
+                    anchors.leftMargin: Theming.spacingXl + Theming.spacingLg
+                    anchors.topMargin: Theming.spacingXl + Theming.spacingLg
+                    anchors.bottomMargin: Theming.spacingXl + Theming.spacingLg
+                    anchors.rightMargin: Theming.spacingXl + Theming.spacingMd
                     contentWidth: contentColumn.width
                     contentHeight: contentColumn.implicitHeight
                     clip: true
@@ -114,11 +114,11 @@ Item {
                         // Subtract the scrollbar width from content so text doesn't run
                         // under it when scrolling.
                         width: flickable.width - scrollBar.implicitWidth
-                        spacing: Theming.spacingMd
+                        spacing: Theming.spacingLg
 
                         Column {
                             width: parent.width
-                            spacing: Theming.spacingSm
+                            spacing: Theming.spacingMd
 
                             Text {
                                 text: "Settings"

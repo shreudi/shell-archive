@@ -116,6 +116,8 @@ Item {
     readonly property int rowHeightSlim: Math.round(40 * paddingMultiplier)
     readonly property int rowHeightTall: Math.round(56 * paddingMultiplier)
     readonly property int rowHeightXtall: Math.round(72 * paddingMultiplier)
+    readonly property int rowHeightSliderTall: Math.round(60 * paddingMultiplier)
+    readonly property int rowHeightSliderXtall: Math.round(82 * paddingMultiplier)
     readonly property int iconCircleSize: Math.round(32 * paddingMultiplier)
     readonly property int toggleWidth: Math.round(46 * paddingMultiplier)
     readonly property int toggleHeight: Math.round(26 * paddingMultiplier)

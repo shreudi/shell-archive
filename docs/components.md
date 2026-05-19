@@ -70,9 +70,145 @@ Animated toggle switch. Used in settings rows and control rows.
 
 Icon + title/subtitle row with a right-side content slot. Used in the Settings panel.
 
+#### MatusSlider
+
+M3 Android-style slider primitive. Based on `T.Slider` from `QtQuick.Templates` with a thin vertical thumb, two-part track (filled + empty with asymmetric rounded ends), and optional floating track icon.
+
+**Variants** — each variant defines a track height, handle size, shape, and icon sizing:
+
+| Variant | Track (px × padMult) | Handle (px × padMult) | Shape | Use case |
+|---------|---------------------|----------------------|-------|----------|
+| `XXS` | 10 | 18 | radiusSm | Settings panel sliders (compact rows) |
+| `XS` | 16 | 28 | radiusSm | Small standalone sliders |
+| `S` | 24 | 36 | radiusSm | Default standalone sliders |
+| `M` | 36 | 44 | radius | Control Center media sliders (large) |
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `variant` | `enum` | `S` | Size variant (see table above) |
+| `active` | `bool` | `true` | When `true`, uses primary colors; when `false`, outlineVariant |
+| `icon` | `string` | `""` | Material Symbol for the track icon |
+| `iconMode` | `enum` | `None` | Icon placement: `None` (no track icon), `Inset` (pinned at track start) |
+| `iconClickable` | `bool` | `false` | Enable click on the track icon |
+| `from` | `real` | `0` | Minimum value (inherited from `T.Slider`) |
+| `to` | `real` | `100` | Maximum value (inherited from `T.Slider`) |
+| `value` | `real` | `0` | Current value (inherited from `T.Slider`) |
+| `stepSize` | `real` | `0` | Value snap step (inherited from `T.Slider`) |
+| `enabled` | `bool` | `true` | Interactive state (inherited from `T.Slider`) |
+| `pressed` | `bool` | `false` | Whether the user is pressing (inherited from `T.Slider`) |
+| `horizontal` | `bool` | `true` | Orientation (inherited from `T.Slider`) |
+
+| Signal | Description |
+|--------|-------------|
+| `iconClicked()` | Emitted when the track icon is clicked (requires `iconClickable`) |
+| `moved()` | Emitted when the slider is interactively moved (inherited from `T.Slider`) |
+
+**Visual details:**
+- Track: two rectangles — filled (primary) and empty (surfaceContainerHighest) — with asymmetric rounded ends
+- Handle: thin vertical bar (3–4px resting, 2px pressed) with animated width on press/release
+- Position: animated on release using `durationMedium1` + `easingStandardDecel`
+- Track icon (Inset mode): pinned at track start, color transitions from dim to bright based on `visualPosition`
+- All dimensions scale with `paddingMultiplier`; all radii use `Theming.radius*` tokens
+- Colors: disabled state uses `outlineVariant` + `opacityDisabled`
+
+```qml
+MatusSlider {
+    Layout.fillWidth: true
+    variant: MatusSlider.Variant.XXS
+    from: 0
+    to: 100
+    value: currentVolume
+    active: !muted
+    onMoved: audioService.setVolume(Math.round(value))
+}
+```
+
 #### MatusSliderRow
 
-Label + slider + icon row. Used for numeric settings (volume, brightness, timeouts).
+Label + slider + icon row. Uses `MatusSlider` internally. Used for numeric settings (volume, brightness, timeouts) in both the Control Center and Settings panel.
+
+**Row height** is determined by `mode` and (for Compact mode) `sliderVariant`:
+
+| Mode | Height source | Value (px × padMult) | Used by |
+|------|--------------|---------------------|----------|
+| Compact | variant-aware `_compactHeight` | XXS=40, XS=44, S=52, M=56 | CC media sliders |
+| Title | `Theming.rowHeightSliderTall` | 60 | Settings (NightLight, Idle) |
+| TitleSubtitle | `Theming.rowHeightSliderXtall` | 82 | Settings (Appearance, Animation) |
+
+Compact mode rows are variant-aware because the slider IS the row (no text overhead). Title and TitleSubtitle modes use fixed tokens because text content dominates the height regardless of slider size.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `title` | `string` | `""` | Row title |
+| `subtitle` | `string` | `""` | Row subtitle |
+| `mode` | `enum` | `TitleSubtitle` | Row layout mode: `Compact` (no labels), `Title` (title only), `TitleSubtitle` (title + subtitle) |
+| `iconName` | `string` | `""` | Material Symbol for the left icon circle |
+| `value` | `int` | `0` | Current slider value |
+| `minValue` | `int` | `0` | Minimum slider value |
+| `maxValue` | `int` | `100` | Maximum slider value |
+| `sliderEnabled` | `bool` | `true` | Interactive state |
+| `active` | `bool` | `true` | Visual active state (icon circle + track color) |
+| `unit` | `string` | `""` | Value suffix (e.g. `"% "`, `"K"`) |
+| `defaultValue` | `var` | `undefined` | When set, shows reset button if value differs |
+| `expandable` | `bool` | `false` | Show expand chevron |
+| `expanded` | `bool` | `false` | Chevron rotation state |
+| `iconClickable` | `bool` | `false` | Enable click on the icon circle or track icon |
+| `sliderVariant` | `enum` | `XS` | `MatusSlider.Variant` passed to the inner slider |
+| `sliderIconMode` | `enum` | `None` | `MatusSlider.IconMode` passed to the inner slider |
+| `trackIcon` | `string` | `""` | Icon that floats inside the slider track (for Inset mode) |
+| `rowHeightOverride` | `int` | `0` | Manual height override (0 = use mode-based defaults) |
+
+| Signal | Description |
+|--------|-------------|
+| `sliderValueChanged(int newValue)` | Emitted on user interaction |
+| `iconClicked()` | Emitted when icon circle or track icon is clicked |
+| `resetClicked()` | Emitted when reset button is clicked |
+| `expandClicked()` | Emitted when expand chevron is clicked |
+
+```qml
+// CC media slider — Compact + M variant
+MatusSliderRow {
+    mode: MatusSliderRow.Mode.Compact
+    sliderVariant: MatusSlider.Variant.M
+    sliderIconMode: MatusSlider.IconMode.Inset
+    trackIcon: "volume_up"
+    iconClickable: true
+    value: audioService.outputVolume
+    active: !audioService.outputMuted
+    unit: "%"
+    expandable: true
+    onSliderValueChanged: v => audioService.setOutputVolume(v)
+    onIconClicked: audioService.toggleOutputMute()
+}
+
+// Settings slider — Title + XXS variant
+MatusSliderRow {
+    mode: MatusSliderRow.Mode.Title
+    title: "Night Temperature"
+    iconName: "bedtime"
+    sliderVariant: MatusSlider.Variant.XXS
+    value: MatusConfig.nightLightNightTemp
+    minValue: 2500
+    maxValue: 6500
+    unit: "K"
+    defaultValue: MatusConfig.defaults.nightLightNightTemp
+    onSliderValueChanged: v => MatusConfig.nightLightNightTemp = v
+    onResetClicked: MatusConfig.nightLightNightTemp = MatusConfig.defaults.nightLightNightTemp
+}
+
+// Settings slider — TitleSubtitle + XXS variant
+MatusSliderRow {
+    title: "Font size"
+    subtitle: "Scale all text sizes"
+    iconName: "text_fields"
+    sliderVariant: MatusSlider.Variant.XXS
+    value: MatusConfig.fontScale
+    minValue: 0
+    maxValue: 10
+    defaultValue: MatusConfig.defaults.fontScale
+    onSliderValueChanged: v => MatusConfig.fontScale = v
+}
+```
 
 #### MatusControlRow
 

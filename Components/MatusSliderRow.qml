@@ -1,12 +1,20 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.Components
 import qs.Core
 
 Rectangle {
     id: root
 
+    enum Mode {
+        Compact,
+        Title,
+        TitleSubtitle
+    }
+
     property string title: ""
     property string subtitle: ""
+    property int mode: MatusSliderRow.Mode.TitleSubtitle
     property string iconName: ""
     property int value: 0
     property int minValue: 0
@@ -18,24 +26,44 @@ Rectangle {
     property bool expandable: false
     property bool expanded: false
     property bool iconClickable: false
+    property int sliderIconMode: MatusSlider.IconMode.None
+    property string trackIcon: ""
+    property int sliderVariant: MatusSlider.Variant.XS
+    property int rowHeightOverride: 0
+    readonly property bool _hasTitle: root.mode !== MatusSliderRow.Mode.Compact && root.title !== ""
+    readonly property bool _hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
+    readonly property bool _hideLeftIcon: root.sliderIconMode === MatusSlider.IconMode.Inset
+    readonly property real _compactHeight: {
+        switch (root.sliderVariant) {
+        case MatusSlider.Variant.XXS:
+            return Math.round(40 * Theming.paddingMultiplier);
+        case MatusSlider.Variant.XS:
+            return Math.round(44 * Theming.paddingMultiplier);
+        case MatusSlider.Variant.S:
+            return Math.round(52 * Theming.paddingMultiplier);
+        case MatusSlider.Variant.M:
+            return Math.round(56 * Theming.paddingMultiplier);
+        default:
+            return Math.round(52 * Theming.paddingMultiplier);
+        }
+    }
+    readonly property real _computedHeight: {
+        switch (root.mode) {
+        case MatusSliderRow.Mode.Compact:
+            return root._compactHeight;
+        case MatusSliderRow.Mode.TitleSubtitle:
+            return Theming.rowHeightSliderXtall;
+        default:
+            return Theming.rowHeightSliderTall;
+        }
+    }
 
     signal sliderValueChanged(int newValue)
     signal iconClicked()
     signal resetClicked()
     signal expandClicked()
 
-    function updateValue(mouseX) {
-        const range = root.maxValue - root.minValue;
-        const ratio = Math.max(0, Math.min(1, (mouseX - handle.width / 2) / (track.width - handle.width)));
-        const newValue = Math.round(root.minValue + ratio * range);
-        if (newValue !== root.value) {
-            root.value = newValue;
-            MatusLogger.log("Sld", root.title + " value changed to " + newValue + root.unit);
-            root.sliderValueChanged(newValue);
-        }
-    }
-
-    height: (root.subtitle !== "" || root.expandable) ? Theming.rowHeightXtall : Theming.rowHeightTall
+    height: root.rowHeightOverride > 0 ? root.rowHeightOverride : root._computedHeight
     implicitHeight: height
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
@@ -43,14 +71,15 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theming.spacingMd
-        anchors.rightMargin: Theming.spacingMd
+        anchors.leftMargin: Theming.spacingLg
+        anchors.rightMargin: Theming.spacingLg
         spacing: Theming.spacingMd
 
         Rectangle {
             Layout.alignment: Qt.AlignVCenter
-            width: Theming.iconCircleSize
-            height: Theming.iconCircleSize
+            width: root._hideLeftIcon ? 0 : Theming.iconCircleSize
+            height: root._hideLeftIcon ? 0 : Theming.iconCircleSize
+            visible: !root._hideLeftIcon
             radius: Theming.iconCircleSize / 2
             color: root.active ? Theming.primaryContainer : Theming.surfaceContainerHighest
 
@@ -77,10 +106,14 @@ Rectangle {
 
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: implicitHeight
+            Layout.minimumHeight: implicitHeight
             Layout.alignment: Qt.AlignVCenter
-            spacing: 2
+            spacing: (_hasTitle || _hasSubtitle) ? 2 : 0
 
             Text {
+                visible: _hasTitle
                 text: root.title
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
@@ -91,7 +124,7 @@ Rectangle {
             }
 
             Text {
-                visible: root.subtitle !== ""
+                visible: _hasSubtitle
                 text: root.subtitle
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
@@ -100,77 +133,26 @@ Rectangle {
                 elide: Text.ElideRight
             }
 
-            Item {
+            MatusSlider {
+                id: slider
+
                 Layout.fillWidth: true
-                height: 20
-
-                Rectangle {
-                    id: track
-
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width
-                    height: 4
-                    radius: Theming.radiusTrack
-                    color: Theming.surfaceContainerHighest
-
-                    Rectangle {
-                        width: {
-                            var range = root.maxValue - root.minValue;
-                            if (range <= 0)
-                                return 0;
-
-                            var travel = track.width - handle.width;
-                            var ratio = (root.value - root.minValue) / range;
-                            var handleLeft = travel * ratio;
-                            return Math.max(0, Math.min(track.width, handleLeft));
-                        }
-                        height: parent.height
-                        radius: parent.radius
-                        color: root.sliderEnabled ? Theming.primary : Theming.outlineVariant
-                    }
-
-                    Rectangle {
-                        id: handle
-
-                        x: {
-                            var range = root.maxValue - root.minValue;
-                            if (range <= 0)
-                                return 0;
-
-                            var travel = track.width - width;
-                            var ratio = (root.value - root.minValue) / range;
-                            return Math.max(0, Math.min(travel, travel * ratio));
-                        }
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 10
-                        height: 10
-                        radius: Theming.radiusHandle
-                        color: root.sliderEnabled ? Theming.primary : Theming.outlineVariant
-                        border.color: Theming.primary
-                        border.width: 1
-                    }
-
+                variant: root.sliderVariant
+                value: root.value
+                from: root.minValue
+                to: root.maxValue
+                stepSize: 1
+                enabled: root.sliderEnabled
+                active: root.active
+                icon: root.trackIcon
+                iconMode: root.sliderIconMode
+                iconClickable: root.iconClickable
+                onMoved: {
+                    var rounded = Math.round(slider.value);
+                    root.value = rounded;
+                    root.sliderValueChanged(rounded);
                 }
-
-                MouseArea {
-                    anchors.fill: parent
-                    anchors.topMargin: -4
-                    anchors.bottomMargin: -4
-                    enabled: root.sliderEnabled
-                    preventStealing: true
-                    onPressed: function(mouse) {
-                        root.updateValue(mouse.x);
-                    }
-                    onPositionChanged: function(mouse) {
-                        if (pressed)
-                            root.updateValue(mouse.x);
-
-                    }
-                    onClicked: function(mouse) {
-                        root.updateValue(mouse.x);
-                    }
-                }
-
+                onIconClicked: root.iconClicked()
             }
 
         }
@@ -180,7 +162,7 @@ Rectangle {
             text: root.value + root.unit
             color: Theming.surfaceVariantOn
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSm
+            font.pixelSize: Theming.fontSize
             font.bold: true
             horizontalAlignment: Text.AlignRight
             Layout.minimumWidth: Theming.spacingMd * 3

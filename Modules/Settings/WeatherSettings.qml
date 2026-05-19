@@ -25,7 +25,7 @@ Column {
             Layout.alignment: Qt.AlignVCenter
             Layout.fillWidth: false
             implicitWidth: 140
-            height: 28
+            height: Theming.rowHeightSlim
             radius: Theming.radiusSm
             color: Theming.surfaceContainerHighest
             // Outline borders not needed — spacious layout provides clear input boundary
@@ -36,12 +36,13 @@ Column {
                 id: locationInput
 
                 anchors.fill: parent
-                anchors.leftMargin: Theming.spacingSm
-                anchors.rightMargin: Theming.spacingSm
+                anchors.leftMargin: Theming.spacingMd
+                anchors.rightMargin: Theming.spacingMd
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
+                font.pixelSize: Theming.fontSize
+                font.bold: true
                 verticalAlignment: Text.AlignVCenter
                 clip: true
                 text: MatusConfig.weatherLocation
