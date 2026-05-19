@@ -143,8 +143,6 @@ Item {
 
                 radius: Theming.radiusSm
                 color: Theming.surfaceDim
-                border.color: Theming.outlineVariant
-                border.width: 1
                 transformOrigin: Item.Top
                 opacity: root._showing ? 1 : 0
                 scale: root._showing ? 1 : (MatusConfig.animOvershootEnabled ? 0.86 : 0.92)

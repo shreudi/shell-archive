@@ -6,7 +6,7 @@ Rectangle {
 
     property bool checked: false
     property real _progress: 0
-    readonly property real _overshootAmp: MatusConfig.animOvershootEnabled ? 5.0 * (MatusConfig.animOvershootStrength / 100) : 0
+    readonly property real _overshootAmp: MatusConfig.animOvershootEnabled ? 5 * (MatusConfig.animOvershootStrength / 100) : 0
     readonly property real _travelRange: root.width - thumb.currentSize - 6
     readonly property real _minX: 3
     readonly property real _maxX: 3 + _travelRange

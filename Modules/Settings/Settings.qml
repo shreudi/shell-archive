@@ -81,8 +81,6 @@ Item {
                 width: Math.min(parent.width - 80, 1000)
                 height: Math.min(parent.height - 80, 660)
                 color: Theming.surfaceContainer
-                border.color: Theming.outlineVariant
-                border.width: 1
                 radius: Theming.radiusLg
                 opacity: panelAnim.panelOpacity
                 scale: panelAnim.panelScale

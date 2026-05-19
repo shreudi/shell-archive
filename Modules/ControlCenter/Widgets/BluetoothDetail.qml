@@ -17,8 +17,6 @@ Rectangle {
     anchors.fill: parent
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
-    border.color: Theming.outlineVariant
-    border.width: 1
     clip: true
 
     ColumnLayout {
@@ -49,8 +47,6 @@ Rectangle {
                 height: 28
                 radius: Theming.radiusPill
                 color: scanMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainer
-                border.color: Theming.outlineVariant
-                border.width: 1
 
                 Row {
                     anchors.centerIn: parent
@@ -133,9 +129,7 @@ Rectangle {
                             width: pairedSection.width
                             height: 52
                             radius: Theming.radius
-                            color: deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
-                            border.color: isConn ? Theming.primary : Theming.outlineVariant
-                            border.width: isConn ? 2 : 1
+                            color: deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : (isConn ? Theming.primaryContainer : Theming.surface)
 
                             RowLayout {
                                 anchors.fill: parent
@@ -319,8 +313,6 @@ Rectangle {
                             height: 52
                             radius: Theming.radius
                             color: availMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
-                            border.color: Theming.outlineVariant
-                            border.width: 1
 
                             RowLayout {
                                 anchors.fill: parent
@@ -478,8 +470,6 @@ Rectangle {
                     height: btConnectingRow.height + Theming.spacingSm
                     radius: Theming.radius
                     color: Theming.withAlpha(Theming.scrim, 0.4)
-                    border.width: 1
-                    border.color: _isError ? Theming.error : Theming.primary
                     opacity: 0
                     onVisibleChanged: {
                         opacity = visible ? 1 : 0;

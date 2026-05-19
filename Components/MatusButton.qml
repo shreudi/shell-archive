@@ -34,8 +34,6 @@ Rectangle {
     implicitHeight: root.buttonHeight
     radius: Theming.radius
     color: root.active ? Theming.primaryContainer : Theming.surfaceContainerHigh
-    border.color: root.active ? Theming.primary : Theming.outlineVariant
-    border.width: 1
 
     Rectangle {
         anchors.fill: parent

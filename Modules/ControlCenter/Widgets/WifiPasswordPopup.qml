@@ -128,8 +128,6 @@ Item {
                 width: Math.min(parent.width - 80, 420)
                 height: Math.min(parent.height - 80, 220)
                 color: Theming.surfaceContainer
-                border.color: Theming.outlineVariant
-                border.width: 1
                 radius: Theming.radiusLg
                 opacity: panelAnim.panelOpacity
                 scale: panelAnim.panelScale
@@ -254,8 +252,6 @@ Item {
                                 height: 32
                                 radius: Theming.radius
                                 color: cancelArea.containsMouse ? Theming.surfaceContainerHigh : "transparent"
-                                border.color: Theming.outlineVariant
-                                border.width: 1
 
                                 Text {
                                     id: cancelText

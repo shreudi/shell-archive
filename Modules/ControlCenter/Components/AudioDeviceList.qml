@@ -22,8 +22,6 @@ Rectangle {
     anchors.fill: parent
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
-    border.color: Theming.outlineVariant
-    border.width: 1
     clip: true
     Component.onCompleted: {
         MatusLogger.log(root.logTag, "Audio device list initialized (" + root.title + ")");
@@ -92,9 +90,7 @@ Rectangle {
                         width: deviceColumn.width
                         height: 48
                         radius: Theming.radius
-                        color: deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
-                        border.color: isDefault ? Theming.primary : Theming.outlineVariant
-                        border.width: isDefault ? 2 : 1
+                        color: deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : (isDefault ? Theming.primaryContainer : Theming.surface)
 
                         RowLayout {
                             anchors.fill: parent

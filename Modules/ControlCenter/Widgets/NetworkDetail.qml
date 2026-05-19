@@ -23,8 +23,6 @@ Rectangle {
     anchors.fill: parent
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
-    border.color: Theming.outlineVariant
-    border.width: 1
     clip: true
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail widget initialized");
@@ -184,8 +182,6 @@ Rectangle {
                     height: scanAgainText.contentHeight + Theming.spacingSm * 2
                     radius: height / 2
                     color: Theming.surfaceContainer
-                    border.width: 1
-                    border.color: Theming.outlineVariant
 
                     Text {
                         id: scanAgainText
@@ -230,9 +226,7 @@ Rectangle {
                     width: networkList.width
                     height: 52
                     radius: Theming.radius
-                    color: networkMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
-                    border.color: isConnected ? Theming.primary : Theming.outlineVariant
-                    border.width: isConnected ? 2 : 1
+                    color: networkMouseArea.containsMouse ? Theming.surfaceContainerHighest : (isConnected ? Theming.primaryContainer : Theming.surface)
 
                     RowLayout {
                         anchors.fill: parent
@@ -509,8 +503,6 @@ Rectangle {
         height: connectingRow.height + Theming.spacingSm
         radius: Theming.radius
         color: Theming.withAlpha(Theming.scrim, 0.4)
-        border.width: 1
-        border.color: _isError ? Theming.error : Theming.primary
         opacity: 0
         onVisibleChanged: {
             opacity = visible ? 1 : 0;

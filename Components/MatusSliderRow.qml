@@ -39,8 +39,6 @@ Rectangle {
     implicitHeight: height
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
-    border.color: Theming.outlineVariant
-    border.width: 1
     opacity: root.sliderEnabled ? 1 : 0.5
 
     RowLayout {

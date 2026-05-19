@@ -17,8 +17,6 @@ Rectangle {
     height: 48
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
-    border.color: Theming.outlineVariant
-    border.width: 1
 
     RowLayout {
         anchors.fill: parent

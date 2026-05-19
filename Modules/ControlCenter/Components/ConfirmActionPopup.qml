@@ -85,8 +85,6 @@ Item {
                 width: Math.min(parent.width - 80, 400)
                 height: modalContent.height + 40
                 color: Theming.surfaceContainer
-                border.color: Theming.outlineVariant
-                border.width: 1
                 radius: Theming.radiusLg
                 opacity: panelAnim.panelOpacity
                 scale: panelAnim.panelScale
@@ -149,8 +147,6 @@ Item {
                                 height: 32
                                 radius: Theming.radius
                                 color: cancelArea.containsMouse ? Theming.surfaceContainerHigh : "transparent"
-                                border.color: Theming.outlineVariant
-                                border.width: 1
 
                                 Text {
                                     id: cancelText
