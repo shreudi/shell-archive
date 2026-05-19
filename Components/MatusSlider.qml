@@ -8,6 +8,7 @@ T.Slider {
     id: root
 
     enum Variant {
+        XXS,
         XS,
         S,
         M
@@ -27,6 +28,8 @@ T.Slider {
 
     readonly property real _trackHeight: {
         switch (variant) {
+        case MatusSlider.Variant.XXS:
+            return Math.round(10 * Theming.paddingMultiplier);
         case MatusSlider.Variant.XS:
             return Math.round(16 * Theming.paddingMultiplier);
         case MatusSlider.Variant.S:
@@ -40,6 +43,7 @@ T.Slider {
 
     readonly property real _shape: {
         switch (variant) {
+        case MatusSlider.Variant.XXS:
         case MatusSlider.Variant.XS:
         case MatusSlider.Variant.S:
             return Theming.radiusSm;
@@ -52,7 +56,10 @@ T.Slider {
 
     readonly property real _handleSize: {
         switch (variant) {
+        case MatusSlider.Variant.XXS:
+            return Math.round(24 * Theming.paddingMultiplier);
         case MatusSlider.Variant.XS:
+            return Math.round(32 * Theming.paddingMultiplier);
         case MatusSlider.Variant.S:
             return Math.round(44 * Theming.paddingMultiplier);
         case MatusSlider.Variant.M:
@@ -73,6 +80,8 @@ T.Slider {
 
     readonly property int _iconPadding: {
         switch (variant) {
+        case MatusSlider.Variant.XXS:
+            return Math.round(2 * Theming.spacingMultiplier);
         case MatusSlider.Variant.M:
             return Math.round(6 * Theming.spacingMultiplier);
         default:
@@ -84,7 +93,11 @@ T.Slider {
 
     readonly property real _thickness: pressed ? 2 : Math.max(Theming.radiusTrack, 3)
 
-    readonly property real _handleGap: pressed ? Math.round(7 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier)
+    readonly property real _handleGap: {
+        if (variant === MatusSlider.Variant.XXS)
+            return pressed ? Math.round(4 * Theming.paddingMultiplier) : Math.round(3 * Theming.paddingMultiplier);
+        return pressed ? Math.round(7 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier);
+    }
 
     readonly property real _mainAvailable: (horizontal ? availableWidth : availableHeight) - (_handleGap * 2)
 
