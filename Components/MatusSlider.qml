@@ -16,8 +16,7 @@ T.Slider {
 
     enum IconMode {
         None,
-        Inset,
-        Swap
+        Inset
     }
 
     property int variant: MatusSlider.Variant.S
@@ -35,7 +34,7 @@ T.Slider {
         case MatusSlider.Variant.S:
             return Math.round(24 * Theming.paddingMultiplier);
         case MatusSlider.Variant.M:
-            return Math.round(40 * Theming.paddingMultiplier);
+            return Math.round(36* Theming.paddingMultiplier);
         default:
             return Math.round(24 * Theming.paddingMultiplier);
         }
@@ -57,15 +56,15 @@ T.Slider {
     readonly property real _handleSize: {
         switch (variant) {
         case MatusSlider.Variant.XXS:
-            return Math.round(24 * Theming.paddingMultiplier);
+            return Math.round(18 * Theming.paddingMultiplier);
         case MatusSlider.Variant.XS:
-            return Math.round(32 * Theming.paddingMultiplier);
+            return Math.round(28 * Theming.paddingMultiplier);
         case MatusSlider.Variant.S:
-            return Math.round(44 * Theming.paddingMultiplier);
+            return Math.round(36 * Theming.paddingMultiplier);
         case MatusSlider.Variant.M:
-            return Math.round(52 * Theming.paddingMultiplier);
-        default:
             return Math.round(44 * Theming.paddingMultiplier);
+        default:
+            return Math.round(36 * Theming.paddingMultiplier);
         }
     }
 
@@ -163,65 +162,6 @@ T.Slider {
                             root.iconClicked();
                         }
                     }
-                }
-            }
-        }
-
-        Loader {
-            id: iconLoader
-
-            readonly property bool isSwapped: (root.visualPosition * root._mainAvailable) < root._handleSize
-
-            z: 10
-            active: root.iconMode === MatusSlider.IconMode.Swap
-            visible: active
-            width: root._iconSize
-            height: root._iconSize
-            x: root.horizontal ? (isSwapped ? (root.visualPosition * root._mainAvailable) + root._iconSize : root._iconPadding * 2) : (parent.width - width) / 2
-            y: root.horizontal ? (parent.height - height) / 2 : (isSwapped ? parent.height - (root.visualPosition * root._mainAvailable) - (root._iconSize * 1.5) : parent.height - height - root._iconPadding * 2)
-
-            sourceComponent: Item {
-                visible: root.icon !== "" && root._iconSize > 0
-
-                Text {
-                    text: root.icon
-                    color: iconLoader.isSwapped ? Theming.surfaceVariantOn : Theming.primaryOn
-                    font.pixelSize: root._iconSize
-                    font.family: Theming.fontFamilyIcon
-
-                    anchors.centerIn: parent
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: Theming.durationShort4
-                        }
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: root.iconClickable ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: {
-                        if (root.iconClickable) {
-                            root.iconClicked();
-                        }
-                    }
-                }
-            }
-
-            Behavior on x {
-                NumberAnimation {
-                    duration: Theming.durationShort2
-                    easing.type: Easing.OutCubic
-                }
-            }
-
-            Behavior on y {
-                NumberAnimation {
-                    duration: Theming.durationShort2
-                    easing.type: Easing.OutCubic
                 }
             }
         }

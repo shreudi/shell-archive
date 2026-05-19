@@ -39,7 +39,6 @@ Column {
         subtitle: "How bouncy the expressive motion feels"
         iconName: "motion_blur"
         sliderVariant: MatusSlider.Variant.XXS
-        rowHeightOverride: Theming.rowHeightSettingsSliderTall
         value: MatusConfig.animOvershootStrength
         minValue: 0
         maxValue: 200
@@ -66,7 +65,6 @@ Column {
         subtitle: "Lower is faster animation, higher is slower animation"
         iconName: "speed"
         sliderVariant: MatusSlider.Variant.XXS
-        rowHeightOverride: Theming.rowHeightSettingsSliderTall
         value: MatusConfig.animSpeedScale
         minValue: 50
         maxValue: 200

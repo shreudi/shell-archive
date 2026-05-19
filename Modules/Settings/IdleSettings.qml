@@ -43,7 +43,6 @@ Column {
         title: "Suspend Timeout"
         iconName: "schedule"
         sliderVariant: MatusSlider.Variant.XXS
-        rowHeightOverride: Theming.rowHeightSettingsSlider
         value: Math.round(MatusConfig.idleSuspendTimeout / 60)
         minValue: 1
         maxValue: 30

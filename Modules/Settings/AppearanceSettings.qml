@@ -22,7 +22,6 @@ Column {
         subtitle: "Scale all text sizes"
         iconName: "text_fields"
         sliderVariant: MatusSlider.Variant.XXS
-        rowHeightOverride: Theming.rowHeightSettingsSliderTall
         value: MatusConfig.fontScale
         minValue: 0
         maxValue: 10
@@ -49,7 +48,6 @@ Column {
         subtitle: "Scale component sizes and heights"
         iconName: "padding"
         sliderVariant: MatusSlider.Variant.XXS
-        rowHeightOverride: Theming.rowHeightSettingsSliderTall
         value: MatusConfig.paddingScale
         minValue: 0
         maxValue: 10
@@ -76,7 +74,6 @@ Column {
         subtitle: "Scale gaps and margins"
         iconName: "aspect_ratio"
         sliderVariant: MatusSlider.Variant.XXS
-        rowHeightOverride: Theming.rowHeightSettingsSliderTall
         value: MatusConfig.spacingScale
         minValue: 0
         maxValue: 10
@@ -103,7 +100,6 @@ Column {
         subtitle: "Scale border radius (0 = sharp)"
         iconName: "rounded_corner"
         sliderVariant: MatusSlider.Variant.XXS
-        rowHeightOverride: Theming.rowHeightSettingsSliderTall
         value: MatusConfig.radiusScale
         minValue: 0
         maxValue: 10

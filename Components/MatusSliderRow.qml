@@ -33,13 +33,37 @@ Rectangle {
     readonly property bool _hasTitle: root.mode !== MatusSliderRow.Mode.Compact && root.title !== ""
     readonly property bool _hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
     readonly property bool _hideLeftIcon: root.sliderIconMode === MatusSlider.IconMode.Inset
+    readonly property real _compactHeight: {
+        switch (root.sliderVariant) {
+        case MatusSlider.Variant.XXS:
+            return Math.round(40 * Theming.paddingMultiplier);
+        case MatusSlider.Variant.XS:
+            return Math.round(44 * Theming.paddingMultiplier);
+        case MatusSlider.Variant.S:
+            return Math.round(52 * Theming.paddingMultiplier);
+        case MatusSlider.Variant.M:
+            return Math.round(56 * Theming.paddingMultiplier);
+        default:
+            return Math.round(52 * Theming.paddingMultiplier);
+        }
+    }
+    readonly property real _computedHeight: {
+        switch (root.mode) {
+        case MatusSliderRow.Mode.Compact:
+            return root._compactHeight;
+        case MatusSliderRow.Mode.TitleSubtitle:
+            return Theming.rowHeightSliderXtall;
+        default:
+            return Theming.rowHeightSliderTall;
+        }
+    }
 
     signal sliderValueChanged(int newValue)
     signal iconClicked()
     signal resetClicked()
     signal expandClicked()
 
-    height: root.rowHeightOverride > 0 ? root.rowHeightOverride : root.mode === MatusSliderRow.Mode.Compact ? Theming.rowHeightSlider : root.mode === MatusSliderRow.Mode.TitleSubtitle ? Theming.rowHeightSliderXtall : Theming.rowHeightSliderTall
+    height: root.rowHeightOverride > 0 ? root.rowHeightOverride : root._computedHeight
     implicitHeight: height
     radius: Theming.radius
     color: Theming.surfaceContainerHigh

@@ -54,7 +54,6 @@ Column {
         title: "Night Temperature"
         iconName: "bedtime"
         sliderVariant: MatusSlider.Variant.XXS
-        rowHeightOverride: Theming.rowHeightSettingsSlider
         value: MatusConfig.nightLightNightTemp
         minValue: 2500
         maxValue: 6500
@@ -84,7 +83,6 @@ Column {
         title: "Day Temperature"
         iconName: "light_mode"
         sliderVariant: MatusSlider.Variant.XXS
-        rowHeightOverride: Theming.rowHeightSettingsSlider
         value: MatusConfig.nightLightDayTemp
         minValue: 2500
         maxValue: 6500
