@@ -111,8 +111,9 @@ Column {
             height: 28
             radius: Theming.radiusSm
             color: Theming.surfaceContainerHighest
-            border.color: Theming.outlineVariant
-            border.width: 1
+            // Outline borders not needed — spacious layout provides clear input boundary
+            border.color: Theming.primary
+            border.width: nightTimeInput.activeFocus ? 2 : 0
 
             TextInput {
                 id: nightTimeInput
@@ -176,8 +177,9 @@ Column {
             height: 28
             radius: Theming.radiusSm
             color: Theming.surfaceContainerHighest
-            border.color: Theming.outlineVariant
-            border.width: 1
+            // Outline borders not needed — spacious layout provides clear input boundary
+            border.color: Theming.primary
+            border.width: dayTimeInput.activeFocus ? 2 : 0
 
             TextInput {
                 id: dayTimeInput

@@ -226,7 +226,14 @@ Rectangle {
                     width: networkList.width
                     height: 52
                     radius: Theming.radius
-                    color: networkMouseArea.containsMouse ? Theming.surfaceContainerHighest : (isConnected ? Theming.primaryContainer : Theming.surface)
+                    color: isConnected ? Theming.primaryContainer : (networkMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface)
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        visible: isConnected && networkMouseArea.containsMouse
+                        color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.08)
+                    }
 
                     RowLayout {
                         anchors.fill: parent

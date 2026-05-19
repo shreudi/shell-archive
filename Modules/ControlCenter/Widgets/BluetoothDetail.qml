@@ -129,7 +129,14 @@ Rectangle {
                             width: pairedSection.width
                             height: 52
                             radius: Theming.radius
-                            color: deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : (isConn ? Theming.primaryContainer : Theming.surface)
+                            color: isConn ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface)
+
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: parent.radius
+                                visible: isConn && deviceMouseArea.containsMouse
+                                color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.08)
+                            }
 
                             RowLayout {
                                 anchors.fill: parent
