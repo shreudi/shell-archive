@@ -111,7 +111,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.scrim, 0.45)
+            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimModal)
             opacity: root.isOpen ? 1 : 0
             layer.enabled: true
 
@@ -128,8 +128,6 @@ Item {
                 width: Math.min(parent.width - 80, 420)
                 height: Math.min(parent.height - 80, 220)
                 color: Theming.surfaceContainer
-                border.color: Theming.outlineVariant
-                border.width: 1
                 radius: Theming.radiusLg
                 opacity: panelAnim.panelOpacity
                 scale: panelAnim.panelScale
@@ -143,7 +141,7 @@ Item {
 
                 Column {
                     anchors.fill: parent
-                    anchors.margins: 20
+                    anchors.margins: Theming.spacingXl
                     spacing: Theming.spacingMd
 
                     Column {
@@ -217,8 +215,9 @@ Item {
                                 id: toggleVisibility
 
                                 anchors.right: parent.right
-                                anchors.rightMargin: 6
+                                anchors.rightMargin: Theming.spacingSm
                                 anchors.verticalCenter: parent.verticalCenter
+                                // Fixed compact size — inline visibility toggle
                                 buttonSize: 28
                                 iconSize: 14
                                 active: true
@@ -250,12 +249,11 @@ Item {
                             spacing: Theming.spacingSm
 
                             Rectangle {
+                                // Fixed compact height — inline action button
                                 width: Math.max(70, cancelText.contentWidth + Theming.spacingMd * 2)
                                 height: 32
                                 radius: Theming.radius
                                 color: cancelArea.containsMouse ? Theming.surfaceContainerHigh : "transparent"
-                                border.color: Theming.outlineVariant
-                                border.width: 1
 
                                 Text {
                                     id: cancelText
@@ -280,12 +278,13 @@ Item {
                             }
 
                             Rectangle {
+                                // Fixed compact height — inline action button
                                 width: Math.max(80, connectRow.width + Theming.spacingMd * 2)
                                 height: 32
                                 radius: Theming.radius
                                 color: root.isSubmitting ? Theming.primary : (connectArea.containsMouse ? Qt.darker(Theming.primary, 1.1) : Theming.primary)
                                 enabled: root.password.length > 0 && !root.isSubmitting
-                                opacity: enabled ? 1 : 0.5
+                                opacity: enabled ? 1 : Theming.opacityDisabled
 
                                 Row {
                                     id: connectRow

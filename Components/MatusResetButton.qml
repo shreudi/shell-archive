@@ -9,19 +9,19 @@ Rectangle {
 
     signal clicked()
 
-    width: 24
-    height: 24
-    radius: 12
+    width: Math.round(Theming.iconCircleSize * 0.75)
+    height: Math.round(Theming.iconCircleSize * 0.75)
+    radius: Math.round(Theming.iconCircleSize * 0.375)
     color: ma.containsMouse ? Theming.surfaceContainerHighest : "transparent"
     visible: root.isModified
-    opacity: visible ? (ma.containsMouse ? 1 : 0.6) : 0
+    opacity: visible ? (ma.containsMouse ? 1 : Theming.opacityHint) : 0
 
     Text {
         anchors.centerIn: parent
         text: "restart_alt"
         color: Theming.surfaceVariantOn
         font.family: Theming.fontFamilyIcon
-        font.pixelSize: 14
+        font.pixelSize: Theming.fontSize
     }
 
     MouseArea {

@@ -18,12 +18,10 @@ Rectangle {
     signal mainClicked()
     signal iconClicked()
 
-    height: 48
+    height: Theming.rowHeight
     implicitHeight: height
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
-    border.color: Theming.outlineVariant
-    border.width: 1
 
     RowLayout {
         anchors.fill: parent
@@ -33,9 +31,9 @@ Rectangle {
 
         Rectangle {
             Layout.alignment: Qt.AlignVCenter
-            width: 32
-            height: 32
-            radius: 16
+            width: Theming.iconCircleSize
+            height: Theming.iconCircleSize
+            radius: Theming.iconCircleSize / 2
             color: root.active ? Theming.primaryContainer : Theming.surfaceContainerHighest
 
             Text {
@@ -43,7 +41,7 @@ Rectangle {
                 text: root.iconName
                 color: root.active ? Theming.primary : Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: 16
+                font.pixelSize: Theming.iconSizeSm
             }
 
             MouseArea {
@@ -88,7 +86,7 @@ Rectangle {
             text: "expand_more"
             color: Theming.surfaceVariantOn
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: 16
+            font.pixelSize: Theming.iconSizeSm
             Layout.alignment: Qt.AlignVCenter
             rotation: root.expanded ? 180 : 0
 

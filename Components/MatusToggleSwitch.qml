@@ -6,7 +6,7 @@ Rectangle {
 
     property bool checked: false
     property real _progress: 0
-    readonly property real _overshootAmp: MatusConfig.animOvershootEnabled ? 5.0 * (MatusConfig.animOvershootStrength / 100) : 0
+    readonly property real _overshootAmp: MatusConfig.animOvershootEnabled ? 5 * (MatusConfig.animOvershootStrength / 100) : 0
     readonly property real _travelRange: root.width - thumb.currentSize - 6
     readonly property real _minX: 3
     readonly property real _maxX: 3 + _travelRange
@@ -20,8 +20,8 @@ Rectangle {
 
     signal toggled()
 
-    width: 46
-    height: 26
+    width: Theming.toggleWidth
+    height: Theming.toggleHeight
     radius: height / 2
     clip: true
     onCheckedChanged: {

@@ -23,8 +23,6 @@ Rectangle {
     anchors.fill: parent
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
-    border.color: Theming.outlineVariant
-    border.width: 1
     clip: true
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail widget initialized");
@@ -50,9 +48,9 @@ Rectangle {
 
             Rectangle {
                 visible: MatusServices.MatusNetworkService.isScanning
-                width: 20
-                height: 20
-                radius: 10
+                width: Theming.iconSizeMd
+                height: Theming.iconSizeMd
+                radius: Theming.radiusSm
                 color: "transparent"
 
                 Text {
@@ -60,7 +58,7 @@ Rectangle {
                     text: "sync"
                     color: Theming.primary
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: 16
+                    font.pixelSize: Theming.iconSizeSm
 
                     RotationAnimator on rotation {
                         running: MatusServices.MatusNetworkService.isScanning
@@ -78,7 +76,7 @@ Rectangle {
                 text: "refresh"
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: 16
+                font.pixelSize: Theming.iconSizeSm
                 Layout.alignment: Qt.AlignVCenter
 
                 MouseArea {
@@ -110,7 +108,7 @@ Rectangle {
                     text: "signal_wifi_off"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: 32
+                    font.pixelSize: Theming.iconSizeXl
                     opacity: 0.5
                 }
 
@@ -184,8 +182,6 @@ Rectangle {
                     height: scanAgainText.contentHeight + Theming.spacingSm * 2
                     radius: height / 2
                     color: Theming.surfaceContainer
-                    border.width: 1
-                    border.color: Theming.outlineVariant
 
                     Text {
                         id: scanAgainText
@@ -217,7 +213,7 @@ Rectangle {
                 visible: MatusServices.MatusNetworkService.wifiEnabled && count > 0
                 anchors.fill: parent
                 clip: true
-                spacing: 8
+                spacing: Theming.spacing
                 model: MatusServices.MatusNetworkService.wifiNetworks
                 interactive: contentHeight > height
 
@@ -227,12 +223,18 @@ Rectangle {
                     readonly property bool isSaved: modelData.saved || (modelData.ssid in MatusServices.MatusNetworkService.ssidToConnectionName)
                     readonly property bool isConnectingNetwork: MatusServices.MatusNetworkService.isConnecting && modelData.ssid === MatusServices.MatusNetworkService.connectingSSID
 
+                    // Taller row for rich content (signal, status, actions)
                     width: networkList.width
                     height: 52
                     radius: Theming.radius
-                    color: networkMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
-                    border.color: isConnected ? Theming.primary : Theming.outlineVariant
-                    border.width: isConnected ? 2 : 1
+                    color: isConnected ? Theming.primaryContainer : (networkMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface)
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        visible: isConnected && networkMouseArea.containsMouse
+                        color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, Theming.opacityHover)
+                    }
 
                     RowLayout {
                         anchors.fill: parent
@@ -253,7 +255,7 @@ Rectangle {
                             }
                             color: isConnected ? Theming.primary : Theming.surfaceOn
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: 18
+                            font.pixelSize: Theming.iconSize
                             Layout.alignment: Qt.AlignVCenter
                         }
 
@@ -272,7 +274,7 @@ Rectangle {
                             }
 
                             Row {
-                                spacing: 8
+                                spacing: Theming.spacing
 
                                 Text {
                                     text: {
@@ -283,14 +285,14 @@ Rectangle {
                                     }
                                     color: isConnectingNetwork ? Theming.primary : Theming.surfaceVariantOn
                                     font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSm - 2
+                                    font.pixelSize: Theming.fontSizeSm
                                 }
 
                                 Text {
                                     text: "\u2022"
                                     color: Theming.surfaceVariantOn
                                     font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSm - 2
+                                    font.pixelSize: Theming.fontSizeSm
                                     visible: isSaved
                                 }
 
@@ -298,7 +300,7 @@ Rectangle {
                                     text: "Saved"
                                     color: Theming.primary
                                     font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSm - 2
+                                    font.pixelSize: Theming.fontSizeSm
                                     visible: isSaved
                                 }
 
@@ -306,14 +308,14 @@ Rectangle {
                                     text: "\u2022"
                                     color: Theming.surfaceVariantOn
                                     font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSm - 2
+                                    font.pixelSize: Theming.fontSizeSm
                                 }
 
                                 Text {
                                     text: modelData.signal + "%"
                                     color: Theming.surfaceVariantOn
                                     font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSm - 2
+                                    font.pixelSize: Theming.fontSizeSm
                                 }
 
                             }
@@ -325,7 +327,7 @@ Rectangle {
                             text: "sync"
                             color: Theming.primary
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: 16
+                            font.pixelSize: Theming.iconSizeSm
                             Layout.alignment: Qt.AlignVCenter
 
                             RotationAnimator on rotation {
@@ -343,7 +345,7 @@ Rectangle {
                             text: "check_circle"
                             color: Theming.primary
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: 16
+                            font.pixelSize: Theming.iconSizeSm
                             Layout.alignment: Qt.AlignVCenter
                         }
 
@@ -352,7 +354,7 @@ Rectangle {
                             text: "bookmark"
                             color: Theming.primary
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: 14
+                            font.pixelSize: Theming.fontSize
                             Layout.alignment: Qt.AlignVCenter
                         }
 
@@ -361,7 +363,7 @@ Rectangle {
                             text: "lock"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: 14
+                            font.pixelSize: Theming.fontSize
                             Layout.alignment: Qt.AlignVCenter
                         }
 
@@ -370,7 +372,7 @@ Rectangle {
                             text: "link_off"
                             color: disconnectBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: 16
+                            font.pixelSize: Theming.iconSizeSm
                             Layout.alignment: Qt.AlignVCenter
 
                             MouseArea {
@@ -394,7 +396,7 @@ Rectangle {
                             text: "delete"
                             color: forgetBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: 16
+                            font.pixelSize: Theming.iconSizeSm
                             Layout.alignment: Qt.AlignVCenter
 
                             MouseArea {
@@ -508,9 +510,7 @@ Rectangle {
         anchors.bottomMargin: Theming.spacingMd
         height: connectingRow.height + Theming.spacingSm
         radius: Theming.radius
-        color: Theming.withAlpha(Theming.scrim, 0.4)
-        border.width: 1
-        border.color: _isError ? Theming.error : Theming.primary
+        color: Theming.withAlpha(Theming.scrim, Theming.opacityScrim)
         opacity: 0
         onVisibleChanged: {
             opacity = visible ? 1 : 0;
@@ -534,7 +534,7 @@ Rectangle {
                 }
                 color: connectionStateBar._isError ? Theming.error : Theming.primary
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: 16
+                font.pixelSize: Theming.iconSizeSm
                 anchors.verticalCenter: parent.verticalCenter
 
                 RotationAnimator on rotation {

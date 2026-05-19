@@ -9,8 +9,8 @@ Item {
     property string text: ""
     property Component contentComponent: null
     property int showDelay: 400
-    property real horizontalPadding: Theming.spacingMd
-    property real verticalPadding: Theming.spacingSm
+    property real horizontalPadding: Theming.spacingMd * 1.5
+    property real verticalPadding: Theming.spacingSm * 2
     property bool _clickToggled: false
     property bool _showing: false
     readonly property bool _shouldShow: {
@@ -121,14 +121,14 @@ Item {
 
                 var pos = root.QsWindow.mapFromItem(root.parent, 0, 0);
                 var x = pos.x + (root.parent.width - implicitWidth) / 2;
-                return Math.max(6, Math.min(x, screen.width - implicitWidth - 6));
+                return Math.max(Theming.spacingSm, Math.min(x, screen.width - implicitWidth - Theming.spacingSm));
             }
             WlrLayershell.margins.top: {
                 if (!root.parent || !root.QsWindow)
                     return 0;
 
                 var pos = root.QsWindow.mapFromItem(root.parent, 0, root.parent.height);
-                return pos.y + 6;
+                return pos.y + Theming.spacingSm;
             }
 
             Binding {
@@ -143,8 +143,8 @@ Item {
 
                 radius: Theming.radiusSm
                 color: Theming.surfaceDim
-                border.color: Theming.outlineVariant
                 border.width: 1
+                border.color: Theming.outlineVariant
                 transformOrigin: Item.Top
                 opacity: root._showing ? 1 : 0
                 scale: root._showing ? 1 : (MatusConfig.animOvershootEnabled ? 0.86 : 0.92)

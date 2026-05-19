@@ -40,17 +40,53 @@ All animation tokens are computed properties on the `Theming` singleton. They re
 
 Defined as cubic bezier spline control points in `Theming.qml`. Used with `Easing.BezierSpline` type.
 
-| Property | Control points | Character |
-|---|---|---|
-| `animEasingExpressiveDefaultSpatial` | `[0.38, 1.21, 0.22, 1, 1, 1]` | M3 spatial with overshoot. Arrives early (~70%), overshoots, settles. |
-| `animEasingExpressiveFastSpatial` | `[0.42, 1.67, 0.21, 0.9, 1, 1]` | Faster spatial with more overshoot. Used for closing. |
-| `animEasingStandard` | `[0.2, 0, 0, 1, 1, 1]` | Smooth, no overshoot. Classic fast-out slow-in. |
-| `animEasingEmphasizedDecel` | `[0.05, 0.7, 0.1, 1, 1, 1]` | Slow start, smooth deceleration. No overshoot. |
-| `animEasingEmphasizedAccel` | `[0.3, 0, 0.8, 0.15, 1, 1]` | Quick start, gradual end. No overshoot. |
+Full M3 easing token catalog. See `docs/m3-specs.md` for the raw M3 specification, and `docs/design-tokens.md` for the complete token reference.
+
+#### Emphasized family
+
+| Property | Control points | M3 Name | Character |
+|---|---|---|---|
+| `easingEmphasized` | `[0.2, 0.6, 0, 1, 1, 1]` | Emphasized | Begin and end on screen |
+| `animEasingEmphasizedDecel` | `[0.05, 0.7, 0.1, 1, 1, 1]` | Emphasized decelerate | Slow start, smooth deceleration. Enter screen. |
+| `animEasingEmphasizedAccel` | `[0.3, 0, 0.8, 0.15, 1, 1]` | Emphasized accelerate | Quick start, gradual end. Exit screen. |
+
+#### Standard family
+
+| Property | Control points | M3 Name | Character |
+|---|---|---|---|
+| `animEasingStandard` | `[0.2, 0, 0, 1, 1, 1]` | Standard | Smooth, no overshoot. Classic fast-out slow-in. |
+| `easingStandardDecel` | `[0, 0, 0, 1, 1, 1]` | Standard decelerate | Enter screen. |
+| `easingStandardAccel` | `[0.3, 0, 1, 1, 1, 1]` | Standard accelerate | Exit screen. |
+
+#### Expressive Spatial (bouncy)
+
+| Property | Control points | M3 Name | Character |
+|---|---|---|---|
+| `animEasingExpressiveFastSpatial` | `[0.42, 1.67, 0.21, 0.9, 1, 1]` | Expressive Fast Spatial | Most overshoot. Used for closing. |
+| `animEasingExpressiveDefaultSpatial` | `[0.38, 1.21, 0.22, 1, 1, 1]` | Expressive Default Spatial | M3 spatial with overshoot. Arrives early (~70%), overshoots, settles. |
+| `easingExpressiveSlowSpatial` | `[0.39, 1.29, 0.35, 0.98, 1, 1]` | Expressive Slow Spatial | Slow spatial with moderate overshoot. |
+
+#### Expressive Effects
+
+| Property | Control points | M3 Name | Character |
+|---|---|---|---|
+| `easingExpressiveFastEffects` | `[0.31, 0.94, 0.34, 1, 1, 1]` | Expressive Fast Effects | Fast effects transitions |
+| `easingExpressiveDefaultEffects` | `[0.34, 0.80, 0.34, 1, 1, 1]` | Expressive Default Effects | Standard effects |
+| `easingExpressiveSlowEffects` | `[0.34, 0.88, 0.34, 1, 1, 1]` | Expressive Slow Effects | Slow effects |
+
+#### Standard Spatial (no bounce)
+
+| Property | Control points | M3 Name | Character |
+|---|---|---|---|
+| `easingStandardFastSpatial` | `[0.27, 1.06, 0.18, 1, 1, 1]` | Standard Fast Spatial | Clean, no overshoot |
+| `easingStandardDefaultSpatial` | `[0.27, 1.06, 0.18, 1, 1, 1]` | Standard Default Spatial | Clean, no overshoot |
+| `easingStandardSlowSpatial` | `[0.27, 1.06, 0.18, 1, 1, 1]` | Standard Slow Spatial | Clean, no overshoot |
+
+Note: Standard Spatial curves share the same bezier; they differ by duration (350/500/750ms per M3 spec).
 
 **Computed easing tokens** (respond to `animOvershootEnabled`):
 
-| Property | Overshoot ON | Overshoot OFF | Why |
+| Property | Overshoot ON (Expressive) | Overshoot OFF (Standard) | Why |
 |---|---|---|---|
 | `panelOpenEasing` | `expressiveDefaultSpatial` | `emphasizedDecel` | Overshoot uses a spatial curve that arrives early and bounces. Non-overshoot uses a slow-start curve that masks the small Y offset by moving quickly at the end. |
 | `panelCloseEasing` | `expressiveFastSpatial` | `emphasizedAccel` | Both modes use a quick-start curve for closing. |
@@ -61,13 +97,43 @@ Defined as cubic bezier spline control points in `Theming.qml`. Used with `Easin
 
 All durations are in milliseconds and scaled by `MatusConfig.animSpeedScale` (50–200%, default 100%).
 
-**Fixed durations** (affected by `animSpeedScale`):
+Full M3 duration token catalog (4 tiers, 16 tokens). See `docs/m3-specs.md` for raw M3 spec, `docs/design-tokens.md` for complete token reference.
+
+#### Short tier (small utility transitions)
+
+| Property | Base value | M3 Token | Usage |
+|---|---|---|---|
+| `durationShort1` | 50ms | md.sys.motion.duration.short1 | Minimal utility transitions |
+| `durationShort2` | 100ms | md.sys.motion.duration.short2 | Quick toggles |
+| `durationShort3` | 150ms | md.sys.motion.duration.short3 | Micro-interactions (toggle switches, hover states, tooltips) |
+| `durationShort4` | 200ms | md.sys.motion.duration.short4 | Slightly longer micro-interactions |
+
+#### Medium tier (medium-area transitions)
+
+| Property | Base value | M3 Token | Usage |
+|---|---|---|---|
+| `durationMedium1` | 250ms | md.sys.motion.duration.medium1 | General-purpose transitions |
+| `durationMedium2` | 300ms | md.sys.motion.duration.medium2 | Standard transitions |
+| `durationMedium3` | 350ms | md.sys.motion.duration.medium3 | Longer color fades |
+| `durationMedium4` | 400ms | md.sys.motion.duration.medium4 | Extended medium transitions |
+
+#### Long tier (large expressive transitions, pair with Emphasized easing)
+
+| Property | Base value | M3 Token | Usage |
+|---|---|---|---|
+| `durationLong1` | 450ms | md.sys.motion.duration.long1 | Large transitions |
+| `durationLong2` | 500ms | md.sys.motion.duration.long2 | Expressive transitions |
+| `durationLong3` | 550ms | md.sys.motion.duration.long3 | Extended expressive |
+| `durationLong4` | 600ms | md.sys.motion.duration.long4 | Maximum standard duration |
+
+#### Extra Long tier (ambient transitions, not user-input-driven)
 
 | Property | Base value | Usage |
 |---|---|---|
-| `animDurationShort` | 150ms | Micro-interactions (toggle switches, hover states, tooltip transitions) |
-| `animDurationMedium` | 250ms | General-purpose transitions (opacity fades, color changes) |
-| `animDurationLong` | 350ms | Longer transitions (color fades) |
+| `durationExtraLong1` | 700ms | Hyprland ambient transitions |
+| `durationExtraLong2` | 800ms | Extended ambient |
+| `durationExtraLong3` | 900ms | Long ambient |
+| `durationExtraLong4` | 1000ms | Maximum ambient duration |
 
 **Mode-aware durations** (base changes with overshoot setting, also scaled by `animSpeedScale`):
 
@@ -75,6 +141,14 @@ All durations are in milliseconds and scaled by `MatusConfig.animSpeedScale` (50
 |---|---|---|---|
 | `animDurationPanel` | 180ms | 130ms | Overshoot curves arrive early (~70% of duration) and spend the rest on settle, so a longer base still feels fast. Emphasized decel curves use the full duration for movement but feel fast due to the slow start, so a shorter base matches the perceived speed. |
 | `animDurationDetail` | 165ms | 130ms | Same principle at a smaller scale for detail panel expand/collapse. |
+
+**Legacy token mapping** (backward compatible aliases during migration):
+
+| Old Token | Maps To |
+|-----------|---------|
+| `animDurationShort` | `durationShort3` (150ms) |
+| `animDurationMedium` | `durationMedium1` (250ms) |
+| `animDurationLong` | `durationMedium3` (350ms) |
 
 **How the scale factor works:**
 - `animSpeedScale = 50` → all durations halved (faster)
@@ -225,9 +299,9 @@ tooltipContent: Component {
 
 | Setting | Type | Default | Effect |
 |---|---|---|---|
-| Bouncy overshoot | Toggle | ON | Switches between M3 expressive spatial curves (with overshoot) and standard curves (no overshoot). Base durations adjust automatically. |
-| Duration scale | Slider 50–200% | 100% | Scales all animated durations. Lower = faster, higher = slower. Affects both panel and detail animations regardless of overshoot mode. |
-| Overshoot strength | Slider 0–200% | 100% | Controls how bouncy the overshoot feels. Only visible when bouncy overshoot is ON. Scales the amplification multipliers and the overshoot buffer proportionally. |
+| Expressive motion | Toggle | ON | Switches between M3 Expressive motion (bouncy spatial curves with overshoot) and Standard motion (clean curves, no overshoot). Base durations adjust automatically. |
+| Duration scale | Slider 50–200% | 100% | Scales all animated durations. Lower = faster, higher = slower. Affects both panel and detail animations regardless of motion style. |
+| Overshoot strength | Slider 0–200% | 100% | Controls how bouncy the Expressive motion feels. Only visible when Expressive motion is ON. Scales the amplification multipliers and the overshoot buffer proportionally. |
 
 **Persisted in:** `Core/MatusConfig.qml` → `~/.config/Matushell/settings.json`
 
@@ -237,8 +311,8 @@ tooltipContent: Component {
 
 When creating a new animated element:
 
-1. **Use existing tokens** — bind to `Theming.animDurationPanel`, `Theming.panelOpenEasing`, etc. Never hardcode durations or bezier curves.
-2. **Choose the right duration** — use `animDurationPanel` for panel-level transitions, `animDurationDetail` for in-content expansions, `animDurationShort/Medium/Long` for micro-interactions.
+1. **Use existing tokens** — bind to `Theming.durationShort3`, `Theming.panelOpenEasing`, etc. Never hardcode durations or bezier curves. See full token catalog in sections 2-3 above.
+2. **Choose the right duration tier** — use `durationShort*` for micro-interactions, `durationMedium*` for general transitions, `durationLong*` for large expressive transitions, `durationExtraLong*` for ambient non-user-driven transitions. Use `animDurationPanel` for panel-level transitions and `animDurationDetail` for in-content expansions.
 3. **Use computed easing** — `Theming.panelOpenEasing` and `Theming.panelCloseEasing` automatically switch between overshoot and standard curves based on user config.
 4. **Amplify overshoot if needed** — if your animation has a small visual range (like scale 0.92→1.0), the natural bezier overshoot won't be visible. Add explicit amplification using the strength tokens (`Theming.panelOvershootScale`, `Theming.panelOvershootOffset`). For large-range animations (height 0→300px), no amplification is needed.
 5. **Single animation source** — only one property should have a `Behavior`. Everything else follows via bindings. See `docs/panel-height-animation.md` section 2.

@@ -69,7 +69,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.scrim, 0.45)
+            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimModal)
             opacity: root.isOpen ? 1 : 0
 
             MouseArea {
@@ -85,8 +85,6 @@ Item {
                 width: Math.min(parent.width - 80, 400)
                 height: modalContent.height + 40
                 color: Theming.surfaceContainer
-                border.color: Theming.outlineVariant
-                border.width: 1
                 radius: Theming.radiusLg
                 opacity: panelAnim.panelOpacity
                 scale: panelAnim.panelScale
@@ -104,7 +102,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: 20
+                    anchors.margins: Theming.spacingXl
                     spacing: Theming.spacingMd
 
                     Text {
@@ -145,12 +143,11 @@ Item {
                             spacing: Theming.spacingSm
 
                             Rectangle {
+                                // Fixed compact height — inline action button
                                 width: Math.max(70, cancelText.contentWidth + Theming.spacingMd * 2)
                                 height: 32
                                 radius: Theming.radius
                                 color: cancelArea.containsMouse ? Theming.surfaceContainerHigh : "transparent"
-                                border.color: Theming.outlineVariant
-                                border.width: 1
 
                                 Text {
                                     id: cancelText
@@ -175,6 +172,7 @@ Item {
                             }
 
                             Rectangle {
+                                // Fixed compact height — inline action button
                                 width: Math.max(80, confirmBtnText.contentWidth + Theming.spacingMd * 2)
                                 height: 32
                                 radius: Theming.radius

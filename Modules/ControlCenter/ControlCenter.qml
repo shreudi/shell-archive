@@ -169,8 +169,6 @@ Item {
                     height: contentInner.implicitHeight + root.popupPadding * 2
                     radius: Theming.radiusLg
                     color: Theming.surfaceContainer
-                    border.color: Theming.outlineVariant
-                    border.width: 1
                     clip: true
                     opacity: panelAnim.panelOpacity
                     scale: panelAnim.panelScale

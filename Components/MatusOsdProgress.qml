@@ -14,7 +14,7 @@ Rectangle {
     implicitWidth: 400
     implicitHeight: 50
     radius: height / 2
-    color: Theming.withAlpha(Theming.surfaceContainer, 0.85)
+    color: Theming.withAlpha(Theming.surfaceContainer, Theming.opacityOsBg)
 
     RowLayout {
         anchors.fill: parent
@@ -27,7 +27,7 @@ Rectangle {
             text: root.iconName
             color: Theming.surfaceOn
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: 22
+            font.pixelSize: Theming.fontSizeXxl
             Layout.alignment: Qt.AlignVCenter
             Layout.rightMargin: Theming.spacingSm
         }
@@ -35,8 +35,8 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 8
-            radius: 4
-            color: Theming.withAlpha(Theming.surfaceVariant, 0.4)
+            radius: Theming.radiusTrack
+            color: Theming.withAlpha(Theming.surfaceVariant, Theming.opacityScrim)
 
             Rectangle {
                 anchors.left: parent.left

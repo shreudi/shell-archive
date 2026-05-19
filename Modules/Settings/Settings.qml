@@ -64,7 +64,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.scrim, 0.5)
+            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimHeavy)
             opacity: root.isOpen ? 1 : 0
             layer.enabled: true
 
@@ -81,8 +81,6 @@ Item {
                 width: Math.min(parent.width - 80, 1000)
                 height: Math.min(parent.height - 80, 660)
                 color: Theming.surfaceContainer
-                border.color: Theming.outlineVariant
-                border.width: 1
                 radius: Theming.radiusLg
                 opacity: panelAnim.panelOpacity
                 scale: panelAnim.panelScale
@@ -98,10 +96,13 @@ Item {
                     id: flickable
 
                     anchors.fill: parent
-                    anchors.leftMargin: 32
-                    anchors.topMargin: 28
-                    anchors.bottomMargin: 28
-                    anchors.rightMargin: 8
+                    // Content area uses larger padding to give settings room to breathe.
+                    // The right margin is reduced to tuck the scrollbar closer to the
+                    // panel edge so it doesn't overlap with content.
+                    anchors.leftMargin: Theming.spacingXl + Theming.spacingMd
+                    anchors.topMargin: Theming.spacingXl + Theming.spacingMd
+                    anchors.bottomMargin: Theming.spacingXl + Theming.spacingMd
+                    anchors.rightMargin: Theming.spacingXl + Theming.spacingSm
                     contentWidth: contentColumn.width
                     contentHeight: contentColumn.implicitHeight
                     clip: true
@@ -110,7 +111,9 @@ Item {
                     Column {
                         id: contentColumn
 
-                        width: flickable.width - 24
+                        // Subtract the scrollbar width from content so text doesn't run
+                        // under it when scrolling.
+                        width: flickable.width - scrollBar.implicitWidth
                         spacing: Theming.spacingMd
 
                         Column {
@@ -131,6 +134,10 @@ Item {
                                 color: Theming.outlineVariant
                             }
 
+                        }
+
+                        AppearanceSettings {
+                            width: parent.width
                         }
 
                         TooltipSettings {
@@ -160,13 +167,13 @@ Item {
 
                         active: flickable.moving || flickable.contentHeight > flickable.height
                         policy: ScrollBar.AsNeeded
-                        implicitWidth: 10
+                        implicitWidth: Theming.spacingMd
                         visible: flickable.contentHeight > flickable.height
 
                         contentItem: Rectangle {
-                            radius: 5
+                            radius: Theming.radiusHandle
                             color: Theming.outlineVariant
-                            opacity: scrollBar.active ? 0.7 : 0
+                            opacity: scrollBar.active ? Theming.opacitySecondary : 0
 
                             Behavior on opacity {
                                 NumberAnimation {

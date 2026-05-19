@@ -28,6 +28,11 @@ Item {
     property alias animSpeedScale: adapter.animSpeedScale
     property alias animOvershootStrength: adapter.animOvershootStrength
 
+    property alias fontScale: adapter.fontScale
+    property alias paddingScale: adapter.paddingScale
+    property alias spacingScale: adapter.spacingScale
+    property alias radiusScale: adapter.radiusScale
+
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
         readonly property string weatherLocation: ""
@@ -43,6 +48,10 @@ Item {
         readonly property bool animOvershootEnabled: true
         readonly property int animSpeedScale: 100
         readonly property int animOvershootStrength: 100
+        readonly property int fontScale: 5
+        readonly property int paddingScale: 5
+        readonly property int spacingScale: 5
+        readonly property int radiusScale: 5
     }
 
     FileView {
@@ -77,6 +86,11 @@ Item {
             property bool animOvershootEnabled: true
             property int animSpeedScale: 100
             property int animOvershootStrength: 100
+
+            property int fontScale: 5
+            property int paddingScale: 5
+            property int spacingScale: 5
+            property int radiusScale: 5
         }
     }
 }

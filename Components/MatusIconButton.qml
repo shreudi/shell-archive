@@ -6,10 +6,10 @@ Rectangle {
 
     property string iconName: ""
     property bool active: true
-    property int buttonSize: 32
-    property int iconSize: 16
+    property int buttonSize: Theming.iconCircleSize
+    property int iconSize: Theming.iconSizeSm
     property alias hovered: ma.containsMouse
-    readonly property real _stateOpacity: ma.containsPress ? 0.12 : ma.containsMouse ? 0.08 : 0
+    readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
     property real rippleMaxRadius: 0
     property bool rippleEnabled: true
 
@@ -83,7 +83,7 @@ Rectangle {
         PropertyAction {
             target: rippleFx
             property: "rippleOpacity"
-            value: 0.12
+            value: Theming.opacityPress
         }
 
         ParallelAnimation {

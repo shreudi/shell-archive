@@ -17,8 +17,6 @@ Rectangle {
     anchors.fill: parent
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
-    border.color: Theming.outlineVariant
-    border.width: 1
     clip: true
 
     ColumnLayout {
@@ -46,21 +44,20 @@ Rectangle {
                 Layout.alignment: Qt.AlignVCenter
                 Layout.preferredWidth: 96
                 Layout.minimumWidth: 80
+                // Fixed compact height — pill-shaped scan button
                 height: 28
                 radius: Theming.radiusPill
                 color: scanMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainer
-                border.color: Theming.outlineVariant
-                border.width: 1
 
                 Row {
                     anchors.centerIn: parent
-                    spacing: 4
+                    spacing: Theming.spacingSm
 
                     Text {
                         text: MatusServices.MatusBluetoothService.discovering ? "stop" : "bluetooth_searching"
                         color: Theming.primary
                         font.family: Theming.fontFamilyIcon
-                        font.pixelSize: 14
+                        font.pixelSize: Theming.fontSize
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -109,7 +106,7 @@ Rectangle {
 
                     visible: pairedRepeater.count > 0
                     width: parent.width
-                    spacing: 8
+                    spacing: Theming.spacing
 
                     Text {
                         text: "Paired Devices"
@@ -130,12 +127,18 @@ Rectangle {
                             readonly property bool isConn: MatusServices.MatusBluetoothService.isDeviceConnected(modelData.address)
                             readonly property bool isBusy: MatusServices.MatusBluetoothService.connectingDeviceAddress === modelData.address
 
+                            // Taller row for rich content (icons, status, actions)
                             width: pairedSection.width
                             height: 52
                             radius: Theming.radius
-                            color: deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
-                            border.color: isConn ? Theming.primary : Theming.outlineVariant
-                            border.width: isConn ? 2 : 1
+                            color: isConn ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface)
+
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: parent.radius
+                                visible: isConn && deviceMouseArea.containsMouse
+                                color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, Theming.opacityHover)
+                            }
 
                             RowLayout {
                                 anchors.fill: parent
@@ -147,7 +150,7 @@ Rectangle {
                                     text: MatusServices.MatusBluetoothService.getDeviceIcon(modelData)
                                     color: isConn ? Theming.primary : Theming.surfaceOn
                                     font.family: Theming.fontFamilyIcon
-                                    font.pixelSize: 18
+                                    font.pixelSize: Theming.iconSize
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
@@ -183,7 +186,7 @@ Rectangle {
                                         }
                                         color: isBusy ? Theming.primary : (isConn ? Theming.primary : Theming.surfaceVariantOn)
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm - 2
+                                        font.pixelSize: Theming.fontSizeSm
                                     }
 
                                 }
@@ -193,7 +196,7 @@ Rectangle {
                                     text: "sync"
                                     color: Theming.primary
                                     font.family: Theming.fontFamilyIcon
-                                    font.pixelSize: 16
+                                    font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
 
                                     RotationAnimator on rotation {
@@ -211,7 +214,7 @@ Rectangle {
                                     text: "check_circle"
                                     color: Theming.primary
                                     font.family: Theming.fontFamilyIcon
-                                    font.pixelSize: 16
+                                    font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
@@ -220,7 +223,7 @@ Rectangle {
                                     text: "link_off"
                                     color: btDisconnectMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
                                     font.family: Theming.fontFamilyIcon
-                                    font.pixelSize: 16
+                                    font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
 
                                     MouseArea {
@@ -244,7 +247,7 @@ Rectangle {
                                     text: "delete"
                                     color: btForgetMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
                                     font.family: Theming.fontFamilyIcon
-                                    font.pixelSize: 16
+                                    font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
 
                                     MouseArea {
@@ -297,7 +300,7 @@ Rectangle {
 
                     visible: MatusServices.MatusBluetoothService.discovering && availableRepeater.count > 0
                     width: parent.width
-                    spacing: 8
+                    spacing: Theming.spacing
 
                     Text {
                         text: "Available Devices"
@@ -315,12 +318,11 @@ Rectangle {
                         delegate: Rectangle {
                             required property var modelData
 
+                            // Taller row for rich content (icons, status, actions)
                             width: availableSection.width
                             height: 52
                             radius: Theming.radius
                             color: availMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
-                            border.color: Theming.outlineVariant
-                            border.width: 1
 
                             RowLayout {
                                 anchors.fill: parent
@@ -332,7 +334,7 @@ Rectangle {
                                     text: MatusServices.MatusBluetoothService.getDeviceIcon(modelData)
                                     color: Theming.surfaceOn
                                     font.family: Theming.fontFamilyIcon
-                                    font.pixelSize: 18
+                                    font.pixelSize: Theming.iconSize
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
@@ -353,7 +355,7 @@ Rectangle {
                                         text: MatusServices.MatusBluetoothService.getSignalStrength(modelData)
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm - 2
+                                        font.pixelSize: Theming.fontSizeSm
                                     }
 
                                 }
@@ -362,7 +364,7 @@ Rectangle {
                                     text: "add_circle_outline"
                                     color: Theming.primary
                                     font.family: Theming.fontFamilyIcon
-                                    font.pixelSize: 16
+                                    font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
@@ -397,7 +399,7 @@ Rectangle {
                             text: "sync"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: 18
+                            font.pixelSize: Theming.iconSize
                             opacity: 0.5
 
                             RotationAnimator on rotation {
@@ -436,8 +438,8 @@ Rectangle {
                             text: "bluetooth"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: 36
-                            opacity: 0.6
+                            font.pixelSize: Theming.iconSizeXl
+                            opacity: Theming.opacityHint
                         }
 
                         Text {
@@ -454,8 +456,8 @@ Rectangle {
                             text: "Tap Scan to find nearby devices"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm - 2
-                            opacity: 0.7
+                            font.pixelSize: Theming.fontSizeSm
+                            opacity: Theming.opacitySecondary
                         }
 
                     }
@@ -477,9 +479,7 @@ Rectangle {
                     width: parent.width
                     height: btConnectingRow.height + Theming.spacingSm
                     radius: Theming.radius
-                    color: Theming.withAlpha(Theming.scrim, 0.4)
-                    border.width: 1
-                    border.color: _isError ? Theming.error : Theming.primary
+                    color: Theming.withAlpha(Theming.scrim, Theming.opacityScrim)
                     opacity: 0
                     onVisibleChanged: {
                         opacity = visible ? 1 : 0;
@@ -495,7 +495,7 @@ Rectangle {
                             text: btConnectionStateBar._isError ? "error" : "sync"
                             color: btConnectionStateBar._isError ? Theming.error : Theming.primary
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: 16
+                            font.pixelSize: Theming.iconSizeSm
                             anchors.verticalCenter: parent.verticalCenter
 
                             RotationAnimator on rotation {
@@ -566,8 +566,8 @@ Rectangle {
                             text: "bluetooth_disabled"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: 36
-                            opacity: 0.6
+                            font.pixelSize: Theming.iconSizeXl
+                            opacity: Theming.opacityHint
                         }
 
                         Text {
@@ -584,8 +584,8 @@ Rectangle {
                             text: "Turn Bluetooth on to scan"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm - 2
-                            opacity: 0.7
+                            font.pixelSize: Theming.fontSizeSm
+                            opacity: Theming.opacitySecondary
                         }
 
                     }

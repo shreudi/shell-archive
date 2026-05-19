@@ -22,8 +22,6 @@ Rectangle {
     anchors.fill: parent
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
-    border.color: Theming.outlineVariant
-    border.width: 1
     clip: true
     Component.onCompleted: {
         MatusLogger.log(root.logTag, "Audio device list initialized (" + root.title + ")");
@@ -90,11 +88,16 @@ Rectangle {
                         readonly property bool isDefault: root.defaultNode && root.defaultNode === modelData
 
                         width: deviceColumn.width
-                        height: 48
+                        height: Theming.rowHeight
                         radius: Theming.radius
-                        color: deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
-                        border.color: isDefault ? Theming.primary : Theming.outlineVariant
-                        border.width: isDefault ? 2 : 1
+                        color: isDefault ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface)
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: parent.radius
+                            visible: isDefault && deviceMouseArea.containsMouse
+                            color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, Theming.opacityHover)
+                        }
 
                         RowLayout {
                             anchors.fill: parent
@@ -106,7 +109,7 @@ Rectangle {
                                 text: root.deviceIcon
                                 color: isDefault ? Theming.primary : Theming.surfaceOn
                                 font.family: Theming.fontFamilyIcon
-                                font.pixelSize: 18
+                                font.pixelSize: Theming.iconSize
                                 Layout.alignment: Qt.AlignVCenter
                             }
 
@@ -125,7 +128,7 @@ Rectangle {
                                 text: "check_circle"
                                 color: Theming.primary
                                 font.family: Theming.fontFamilyIcon
-                                font.pixelSize: 16
+                                font.pixelSize: Theming.iconSizeSm
                                 Layout.alignment: Qt.AlignVCenter
                             }
 
@@ -169,8 +172,8 @@ Rectangle {
                 text: root.emptyIcon
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: 36
-                opacity: 0.6
+                font.pixelSize: Theming.iconSizeXl
+                opacity: Theming.opacityHint
             }
 
             Text {

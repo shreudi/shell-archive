@@ -14,11 +14,9 @@ Rectangle {
     default property alias contentChildren: contentSlot.data
 
     width: parent.width
-    height: 48
+    height: Theming.rowHeight
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
-    border.color: Theming.outlineVariant
-    border.width: 1
 
     RowLayout {
         anchors.fill: parent
@@ -29,9 +27,9 @@ Rectangle {
         Rectangle {
             visible: root.showIconCircle
             Layout.alignment: Qt.AlignVCenter
-            Layout.preferredWidth: 32
-            Layout.preferredHeight: 32
-            radius: 16
+            Layout.preferredWidth: Theming.iconCircleSize
+            Layout.preferredHeight: Theming.iconCircleSize
+            radius: Theming.iconCircleSize / 2
             color: root.active ? Theming.primaryContainer : Theming.surfaceContainerHighest
 
             Text {
@@ -39,7 +37,7 @@ Rectangle {
                 text: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
                 color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: 16
+                font.pixelSize: Theming.iconSizeSm
             }
 
         }
@@ -49,7 +47,7 @@ Rectangle {
             text: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
             color: Theming.primary
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: 16
+            font.pixelSize: Theming.iconSizeSm
             Layout.alignment: Qt.AlignVCenter
         }
 
