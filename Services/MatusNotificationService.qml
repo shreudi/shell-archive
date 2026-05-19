@@ -16,15 +16,12 @@ Item {
         for (var i = 0; i < notifications.length; i++) {
             if (!notifications[i].closed)
                 count++;
-
         }
         return count;
     }
 
     readonly property int unreadCount: notificationCount
-
     readonly property alias dndEnabled: _internal.dndEnabled
-
     readonly property int maxVisiblePopups: 5
 
     signal notificationAdded(var notifData)
@@ -32,26 +29,11 @@ Item {
     signal popupAdded(var notifData)
     signal popupRemoved(var notifData)
 
-    QtObject {
-        id: _internal
-
-        property bool dndEnabled: MatusConfig.dndEnabled
-    }
-
-    onDndEnabledChanged: {
-        MatusConfig.dndEnabled = dndEnabled;
-        MatusLogger.log("Notif", "DND " + (dndEnabled ? "enabled" : "disabled"));
-        if (dndEnabled) {
-            _dismissAllPopups();
-        }
-    }
-
     function shouldShowPopup(urgency) {
         if (urgency === NotificationUrgency.Critical)
             return true;
         if (_internal.dndEnabled)
             return false;
-
         return true;
     }
 
@@ -70,7 +52,6 @@ Item {
         for (var i = 0; i < toRemove.length; i++) {
             if (!toRemove[i].closed)
                 toRemove[i].dismiss();
-
         }
         notifications = [];
         _dismissAllPopups();
@@ -80,6 +61,68 @@ Item {
         notifData.popup = false;
         _removeFromPopups(notifData);
         popupRemoved(notifData);
+    }
+
+    function _addPopup(notifData) {
+        if (popups.length >= maxVisiblePopups) {
+            var oldest = null;
+            for (var i = popups.length - 1; i >= 0; i--) {
+                if (!popups[i].isCritical) {
+                    oldest = popups[i];
+                    break;
+                }
+            }
+            if (oldest)
+                dismissPopup(oldest);
+            else
+                dismissPopup(popups[popups.length - 1]);
+        }
+        notifData.popup = true;
+        popups = [notifData].concat(popups);
+        popupAdded(notifData);
+    }
+
+    function _removeFromPopups(notifData) {
+        var idx = popups.indexOf(notifData);
+        if (idx !== -1) {
+            var newPopups = popups.slice();
+            newPopups.splice(idx, 1);
+            popups = newPopups;
+        }
+    }
+
+    function _dismissAllPopups() {
+        for (var i = 0; i < popups.length; i++)
+            popups[i].popup = false;
+        popups = [];
+    }
+
+    function _removeFromList(notifData) {
+        var idx = notifications.indexOf(notifData);
+        if (idx !== -1) {
+            var newList = notifications.slice();
+            newList.splice(idx, 1);
+            notifications = newList;
+            notificationRemoved(notifData);
+        }
+        _removeFromPopups(notifData);
+    }
+
+    onDndEnabledChanged: {
+        MatusConfig.dndEnabled = dndEnabled;
+        MatusLogger.log("Notif", "DND " + (dndEnabled ? "enabled" : "disabled"));
+        if (dndEnabled)
+            _dismissAllPopups();
+    }
+
+    Component.onCompleted: {
+        MatusLogger.log("Notif", "Notification service started");
+    }
+
+    QtObject {
+        id: _internal
+
+        property bool dndEnabled: MatusConfig.dndEnabled
     }
 
     NotificationServer {
@@ -103,9 +146,8 @@ Item {
             notifications = [notifData].concat(notifications);
             notificationAdded(notifData);
 
-            if (!notifData.transient && root.shouldShowPopup(notifData.urgency)) {
+            if (!notifData.transient && root.shouldShowPopup(notifData.urgency))
                 root._addPopup(notifData);
-            }
         }
     }
 
@@ -115,64 +157,11 @@ Item {
         NotifData {}
     }
 
-    function _addPopup(notifData) {
-        if (popups.length >= maxVisiblePopups) {
-            var oldest = null;
-            for (var i = popups.length - 1; i >= 0; i--) {
-                if (!popups[i].isCritical) {
-                    oldest = popups[i];
-                    break;
-                }
-            }
-            if (oldest) {
-                dismissPopup(oldest);
-            } else {
-                dismissPopup(popups[popups.length - 1]);
-            }
-        }
-
-        notifData.popup = true;
-        popups = [notifData].concat(popups);
-        popupAdded(notifData);
-    }
-
-    function _removeFromPopups(notifData) {
-        var idx = popups.indexOf(notifData);
-        if (idx !== -1) {
-            var newPopups = popups.slice();
-            newPopups.splice(idx, 1);
-            popups = newPopups;
-        }
-    }
-
-    function _dismissAllPopups() {
-        for (var i = 0; i < popups.length; i++) {
-            popups[i].popup = false;
-        }
-        popups = [];
-    }
-
-    function _removeFromList(notifData) {
-        var idx = notifications.indexOf(notifData);
-        if (idx !== -1) {
-            var newList = notifications.slice();
-            newList.splice(idx, 1);
-            notifications = newList;
-            notificationRemoved(notifData);
-        }
-
-        _removeFromPopups(notifData);
-    }
-
     Connections {
         target: MatusConfig
 
         function onDndEnabledChanged() {
             _internal.dndEnabled = MatusConfig.dndEnabled;
         }
-    }
-
-    Component.onCompleted: {
-        MatusLogger.log("Notif", "Notification service started");
     }
 }

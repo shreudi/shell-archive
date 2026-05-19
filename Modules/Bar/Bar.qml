@@ -1,4 +1,5 @@
 import "../ControlCenter"
+import "../Notifications"
 import "../Settings"
 import "Widgets"
 import QtQuick
@@ -34,6 +35,18 @@ PanelWindow {
         settingsToggleFn: () => {
             return settingsLoader.toggle();
         }
+    }
+
+    Notifications {
+        id: notifications
+
+        barWindow: root
+    }
+
+    NotificationList {
+        id: notificationList
+
+        barWindow: root
     }
 
     // Lazy-loaded: Settings is rarely opened, so deferring its creation
@@ -132,6 +145,10 @@ PanelWindow {
             SystemMonitor {
             }
 
+            NotificationBell {
+                notificationList: notificationList
+            }
+
             ControlCenterToggle {
                 controlCenter: controlCenter
             }
@@ -172,6 +189,13 @@ PanelWindow {
         name: "themeToggle"
         description: "Toggle light/dark theme"
         onPressed: Theming.toggleTheme()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "toggleDnd"
+        description: "Toggle Do Not Disturb"
+        onPressed: MatusNotificationService.toggleDnd()
     }
 
 }

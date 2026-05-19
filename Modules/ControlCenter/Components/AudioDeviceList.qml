@@ -84,63 +84,63 @@ Rectangle {
                 radius: Theming.radius
                 color: isDefault ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface)
 
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: parent.radius
-                            visible: isDefault && deviceMouseArea.containsMouse
-                            color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, Theming.opacityHover)
-                        }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    visible: isDefault && deviceMouseArea.containsMouse
+                    color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, Theming.opacityHover)
+                }
 
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: Theming.spacingMd
-                            anchors.rightMargin: Theming.spacingMd
-                            spacing: Theming.spacingSm
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.rightMargin: Theming.spacingMd
+                    spacing: Theming.spacingSm
 
-                            Text {
-                                text: root.deviceIcon
-                                color: isDefault ? Theming.primary : Theming.surfaceOn
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.iconSize
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-
-                            Text {
-                                text: modelData.description || modelData.name || "Unknown Device"
-                                color: Theming.surfaceOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
-                                font.bold: isDefault
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                            }
-
-                            Text {
-                                visible: isDefault
-                                text: "check_circle"
-                                color: Theming.primary
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.iconSizeSm
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-
-                        }
-
-                        MouseArea {
-                            id: deviceMouseArea
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (!isDefault) {
-                                    MatusLogger.log(root.logTag, "Selecting device: " + (modelData.description || modelData.name));
-                                    root.setDefault(modelData);
-                                }
-                            }
-                        }
-
+                    Text {
+                        text: root.deviceIcon
+                        color: isDefault ? Theming.primary : Theming.surfaceOn
+                        font.family: Theming.fontFamilyIcon
+                        font.pixelSize: Theming.iconSize
+                        Layout.alignment: Qt.AlignVCenter
                     }
+
+                    Text {
+                        text: modelData.description || modelData.name || "Unknown Device"
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSm
+                        font.bold: isDefault
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+
+                    Text {
+                        visible: isDefault
+                        text: "check_circle"
+                        color: Theming.primary
+                        font.family: Theming.fontFamilyIcon
+                        font.pixelSize: Theming.iconSizeSm
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+
+                }
+
+                MouseArea {
+                    id: deviceMouseArea
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (!isDefault) {
+                            MatusLogger.log(root.logTag, "Selecting device: " + (modelData.description || modelData.name));
+                            root.setDefault(modelData);
+                        }
+                    }
+                }
+
+            }
 
         }
 
