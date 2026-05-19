@@ -136,6 +136,10 @@ Item {
 
                         }
 
+                        AppearanceSettings {
+                            width: parent.width
+                        }
+
                         TooltipSettings {
                             width: parent.width
                         }

@@ -1,6 +1,7 @@
 module qs.Settings
 Settings 1.0 Settings.qml
 AnimationSettings 1.0 AnimationSettings.qml
+AppearanceSettings 1.0 AppearanceSettings.qml
 IdleSettings 1.0 IdleSettings.qml
 NightLightSettings 1.0 NightLightSettings.qml
 TooltipSettings 1.0 TooltipSettings.qml
