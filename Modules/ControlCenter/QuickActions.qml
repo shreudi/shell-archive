@@ -55,7 +55,7 @@ ColumnLayout {
         MatusButton {
             Layout.fillWidth: true
             iconName: MatusServices.MatusNotificationService.dndEnabled ? "do_not_disturb_on" : "do_not_disturb_off"
-            text: "Do Not Disturb"
+            text: "DND"
             active: MatusServices.MatusNotificationService.dndEnabled
             onClicked: MatusServices.MatusNotificationService.toggleDnd()
         }
