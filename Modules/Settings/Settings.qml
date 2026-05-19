@@ -96,10 +96,13 @@ Item {
                     id: flickable
 
                     anchors.fill: parent
+                    // Content area uses larger padding to give settings room to breathe.
+                    // The right margin is reduced to tuck the scrollbar closer to the
+                    // panel edge so it doesn't overlap with content.
                     anchors.leftMargin: Theming.spacingXl + Theming.spacingMd
                     anchors.topMargin: Theming.spacingXl + Theming.spacingMd
                     anchors.bottomMargin: Theming.spacingXl + Theming.spacingMd
-                    anchors.rightMargin: Theming.spacing
+                    anchors.rightMargin: Theming.spacingXl + Theming.spacingSm
                     contentWidth: contentColumn.width
                     contentHeight: contentColumn.implicitHeight
                     clip: true
@@ -108,7 +111,9 @@ Item {
                     Column {
                         id: contentColumn
 
-                        width: flickable.width - Theming.spacingLg + Theming.spacingSm
+                        // Subtract the scrollbar width from content so text doesn't run
+                        // under it when scrolling.
+                        width: flickable.width - scrollBar.implicitWidth
                         spacing: Theming.spacingMd
 
                         Column {

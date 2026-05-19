@@ -369,6 +369,12 @@ Rectangle {
 
                             MouseArea {
                                 id: availMouseArea
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: MatusServices.MatusBluetoothService.connectingDevice !== "" ? Qt.BusyCursor : Qt.PointingHandCursor
+                                enabled: MatusServices.MatusBluetoothService.connectingDevice === ""
+                                onClicked: MatusServices.MatusBluetoothService.pairDevice(modelData)
                             }
 
                         }

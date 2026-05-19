@@ -213,27 +213,9 @@ Rectangle {
                 visible: MatusServices.MatusNetworkService.wifiEnabled && count > 0
                 anchors.fill: parent
                 clip: true
-                spacing: 8
+                spacing: Theming.spacing
                 model: MatusServices.MatusNetworkService.wifiNetworks
                 interactive: contentHeight > height
-
-                MouseArea {
-                    id: networkMouseArea
-
-                    z: -1
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: !isConnected && !MatusServices.MatusNetworkService.isConnecting ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    enabled: !isConnected && !MatusServices.MatusNetworkService.isConnecting
-                    onClicked: function(mouse) {
-                        mouse.accepted = true;
-                        MatusLogger.log("NetDetail", "Click to connect: " + modelData.ssid);
-                        if (modelData.secured && !isSaved)
-                            root.showPasswordPopup(modelData.ssid, modelData.bssid);
-                        else
-                            MatusServices.MatusNetworkService.connectToWifi(modelData.ssid);
-                    }
-                }
 
                 delegate: Rectangle {
                     required property var modelData
@@ -337,130 +319,118 @@ Rectangle {
 
                             }
 
-                            Text {
-                                text: "\u2022"
-                                color: Theming.surfaceVariantOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm - 2
-                                visible: isSaved
+                        }
+
+                        Text {
+                            visible: isConnectingNetwork
+                            text: "sync"
+                            color: Theming.primary
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: Theming.iconSizeSm
+                            Layout.alignment: Qt.AlignVCenter
+
+                            RotationAnimator on rotation {
+                                running: isConnectingNetwork
+                                loops: Animation.Infinite
+                                from: 0
+                                to: 360
+                                duration: 1000
                             }
 
-                            Text {
-                                text: "Saved"
-                                color: Theming.primary
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm - 2
-                                visible: isSaved
+                        }
+
+                        Text {
+                            visible: isConnected && !isConnectingNetwork
+                            text: "check_circle"
+                            color: Theming.primary
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: Theming.iconSizeSm
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            visible: !isConnected && isSaved
+                            text: "bookmark"
+                            color: Theming.primary
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: Theming.fontSize
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            visible: modelData.secured && !isConnected
+                            text: "lock"
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: Theming.fontSize
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            visible: isConnected && !isConnectingNetwork
+                            text: "link_off"
+                            color: disconnectBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: Theming.iconSizeSm
+                            Layout.alignment: Qt.AlignVCenter
+
+                            MouseArea {
+                                id: disconnectBtnMA
+
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: function(mouse) {
+                                    mouse.accepted = true;
+                                    MatusLogger.log("NetDetail", "Disconnect: " + modelData.ssid);
+                                    MatusServices.MatusNetworkService.disconnectWifi();
+                                }
                             }
 
-                            Text {
-                                text: "\u2022"
-                                color: Theming.surfaceVariantOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm - 2
-                            }
+                        }
 
-                            Text {
-                                text: modelData.signal + "%"
-                                color: Theming.surfaceVariantOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm - 2
+                        Text {
+                            visible: !isConnected && isSaved && !isConnectingNetwork
+                            text: "delete"
+                            color: forgetBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: Theming.iconSizeSm
+                            Layout.alignment: Qt.AlignVCenter
+
+                            MouseArea {
+                                id: forgetBtnMA
+
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: function(mouse) {
+                                    mouse.accepted = true;
+                                    root.showConfirmPopup("Forget Network?", modelData.ssid, "This device will not connect to this network automatically.", "Forget");
+                                }
                             }
 
                         }
 
                     }
 
-                    Text {
-                        visible: isConnectingNetwork
-                        text: "sync"
-                        color: Theming.primary
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.iconSizeSm
-                        Layout.alignment: Qt.AlignVCenter
+                    MouseArea {
+                        id: networkMouseArea
 
-                        RotationAnimator on rotation {
-                            running: isConnectingNetwork
-                            loops: Animation.Infinite
-                            from: 0
-                            to: 360
-                            duration: 1000
+                        z: -1
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: !isConnected && !MatusServices.MatusNetworkService.isConnecting ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        enabled: !isConnected && !MatusServices.MatusNetworkService.isConnecting
+                        onClicked: function(mouse) {
+                            mouse.accepted = true;
+                            MatusLogger.log("NetDetail", "Click to connect: " + modelData.ssid);
+                            if (modelData.secured && !isSaved)
+                                root.showPasswordPopup(modelData.ssid, modelData.bssid);
+                            else
+                                MatusServices.MatusNetworkService.connectToWifi(modelData.ssid);
                         }
-
-                    }
-
-                    Text {
-                        visible: isConnected && !isConnectingNetwork
-                        text: "check_circle"
-                        color: Theming.primary
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.iconSizeSm
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-
-                    Text {
-                        visible: !isConnected && isSaved
-                        text: "bookmark"
-                        color: Theming.primary
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.fontSize
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-
-                    Text {
-                        visible: modelData.secured && !isConnected
-                        text: "lock"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.fontSize
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-
-                    Text {
-                        visible: isConnected && !isConnectingNetwork
-                        text: "link_off"
-                        color: disconnectBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.iconSizeSm
-                        Layout.alignment: Qt.AlignVCenter
-
-                        MouseArea {
-                            id: disconnectBtnMA
-
-                            anchors.fill: parent
-                            anchors.margins: -4
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: function(mouse) {
-                                mouse.accepted = true;
-                                MatusLogger.log("NetDetail", "Disconnect: " + modelData.ssid);
-                                MatusServices.MatusNetworkService.disconnectWifi();
-                            }
-                        }
-
-                    }
-
-                    Text {
-                        visible: !isConnected && isSaved && !isConnectingNetwork
-                        text: "delete"
-                        color: forgetBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.iconSizeSm
-                        Layout.alignment: Qt.AlignVCenter
-
-                        MouseArea {
-                            id: forgetBtnMA
-
-                            anchors.fill: parent
-                            anchors.margins: -4
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: function(mouse) {
-                                mouse.accepted = true;
-                                root.showConfirmPopup("Forget Network?", modelData.ssid, "This device will not connect to this network automatically.", "Forget");
-                            }
-                        }
-
                     }
 
                 }
