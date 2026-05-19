@@ -126,3 +126,22 @@ This pattern is used to transition from a temporary loading state to a fully loa
 Description: Skeleton loaders are UI abstractions that hint at where content will appear once it's loaded. They're used in combination with other transitions to reduce perceived latency and stabilize layouts as content loads.
 Skeleton loaders have a subtle pulsing animation to indicate indeterminate progress. It starts at the top left of the screen and moves down to the bottom right.
 Once content is loaded, it quickly fades in on top of the skeleton loader.
+
+## Shapes
+Refer to m3 shapes in `assets/shapes`
+svg availables, easily useable in QML or with remade svg path.
+
+Shapes are expressive elements of Material 3 that echo key visual attributes of M3 typography.
+Use shape and type together for products to feel cohesive and polished.
+
+## Fonts
+**Roboto** is the default typeface for Android, and is used in the M3 typescale.
+**Roboto Flex** is a variable font which adds more flexibility to typography. It has an extended range of weights, widths, and additional customizable attributes (like size-specific designs), and includes over 900 glyphs with support for Latin, Greek, and Cyrillic.
+**Roboto Serif** is another variable font family, designed to create a comfortable reading experience. Minimal and highly functional, it can be used anywhere (even in app interfaces) due to its extensive set of weights and widths across a broad range of sizes.
+**Roboto Mono** is a monospaced version of the classic Roboto design. Being monospaced means each letter has equal space, and letterforms are adjusted to properly fill the space.
+
+### AUR/Pacman Packages
+extra/ttf-roboto
+extra/ttf-roboto-mono
+aur/ttf-roboto-serif
+aur/ttf-roboto-flex
