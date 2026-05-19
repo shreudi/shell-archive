@@ -16,15 +16,15 @@ Column {
 
     MatusSettingsRow {
         iconName: "animation"
-        title: "Bouncy overshoot"
-        subtitle: "Material 3 expressive spatial curves"
+        title: "Expressive motion"
+        subtitle: "Bouncy spatial curves with overshoot settle"
         active: MatusConfig.animOvershootEnabled
 
         MatusToggleSwitch {
             checked: MatusConfig.animOvershootEnabled
             onToggled: {
                 MatusConfig.animOvershootEnabled = !MatusConfig.animOvershootEnabled;
-                MatusLogger.log("Set", "Animation overshoot: " + MatusConfig.animOvershootEnabled);
+                MatusLogger.log("Set", "Expressive motion: " + MatusConfig.animOvershootEnabled);
             }
         }
 
@@ -36,7 +36,7 @@ Column {
         width: parent.width
         visible: MatusConfig.animOvershootEnabled
         title: "Overshoot strength"
-        subtitle: "How bouncy the overshoot feels"
+        subtitle: "How bouncy the expressive motion feels"
         iconName: "motion_blur"
         value: MatusConfig.animOvershootStrength
         minValue: 0
@@ -53,7 +53,6 @@ Column {
                 return MatusConfig.animOvershootStrength;
             });
             MatusLogger.log("Set", "Overshoot strength reset to " + MatusConfig.animOvershootStrength + "%");
-        }
     }
 
     MatusSliderRow {
