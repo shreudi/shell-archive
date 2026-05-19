@@ -22,7 +22,6 @@ Item {
 
     readonly property int unreadCount: notificationCount
     readonly property alias dndEnabled: _internal.dndEnabled
-    readonly property int maxVisiblePopups: 5
 
     signal notificationAdded(var notifData)
     signal notificationRemoved(var notifData)
@@ -59,25 +58,15 @@ Item {
     }
 
     function dismissPopup(notifData) {
+        if (!notifData)
+            return;
+
         notifData.popup = false;
         _removeFromPopups(notifData);
         popupRemoved(notifData);
     }
 
     function _addPopup(notifData) {
-        if (popups.length >= maxVisiblePopups) {
-            var oldest = null;
-            for (var i = popups.length - 1; i >= 0; i--) {
-                if (!popups[i].isCritical) {
-                    oldest = popups[i];
-                    break;
-                }
-            }
-            if (oldest)
-                dismissPopup(oldest);
-            else
-                dismissPopup(popups[popups.length - 1]);
-        }
         notifData.popup = true;
         popups = [notifData].concat(popups);
         popupAdded(notifData);
@@ -93,9 +82,9 @@ Item {
     }
 
     function _dismissAllPopups() {
-        for (var i = 0; i < popups.length; i++)
-            popups[i].popup = false;
-        popups = [];
+        var toDismiss = popups.slice();
+        for (var i = 0; i < toDismiss.length; i++)
+            dismissPopup(toDismiss[i]);
     }
 
     function _removeFromList(notifData) {

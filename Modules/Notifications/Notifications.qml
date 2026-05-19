@@ -1,4 +1,3 @@
-import "notifUtils.js" as NotifUtils
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -28,27 +27,66 @@ PanelWindow {
     color: "transparent"
     anchors.left: true
     anchors.top: true
-    implicitWidth: popupWidth + root._overshootBuffer
-    implicitHeight: {
-        var h = NotifUtils.computePopupHeight(popupColumn, Theming.spacingSm);
-        return Math.min(h + Theming.barHeight + Theming.barPadding * 2, root.screen ? root.screen.height - Theming.barMargin : 800);
-    }
-    visible: MatusNotificationService.popups.length > 0
+    visible: popupModel.count > 0
     Component.onCompleted: {
         _reposition();
         MatusLogger.log("Notif", "Notification popup container ready");
+    }
+
+    implicitWidth: popupWidth + root._overshootBuffer
+    implicitHeight: {
+        var count = popupList.count;
+        if (count === 0)
+            return 0;
+
+        var h = 0;
+        for (var i = 0; i < count; i++) {
+            var item = popupList.itemAtIndex(i);
+            if (item)
+                h += item.nonAnimHeight + Theming.spacingSm;
+
+        }
+        var maxH = root.screen ? root.screen.height - Theming.barHeight - Theming.barPadding * 2 : 800;
+        return Math.min(h, maxH);
+    }
+
+    ListModel {
+        id: popupModel
+    }
+
+    Connections {
+        target: MatusNotificationService
+
+        function onPopupAdded(notifData) {
+            popupModel.insert(0, {
+                "notifData": notifData
+            });
+        }
+
+        function onPopupRemoved(notifData) {
+            for (var i = 0; i < popupModel.count; i++) {
+                if (popupModel.get(i).notifData === notifData) {
+                    popupModel.remove(i);
+                    break;
+                }
+            }
+        }
     }
 
     Item {
         width: root.popupWidth + root._overshootBuffer
         height: root.implicitHeight
 
-        Column {
-            id: popupColumn
+        ListView {
+            id: popupList
 
             x: root._overshootBuffer
             width: root.popupWidth
+            height: root.implicitHeight
             spacing: Theming.spacingSm
+            clip: true
+            interactive: false
+            model: popupModel
 
             move: Transition {
                 NumberAnimation {
@@ -57,44 +95,93 @@ PanelWindow {
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theming.easingStandardDecel
                 }
-
             }
 
-        }
-
-    }
-
-    Connections {
-        function onPopupAdded(notifData) {
-            popupComp.createObject(popupColumn, {
-                "notifData": notifData
-            });
-        }
-
-        target: MatusNotificationService
-    }
-
-    Component {
-        id: popupComp
-
-        NotificationPopup {
-            id: popupItem
-
-            onDismissRequested: {
-                if (notifData)
-                    MatusNotificationService.dismissPopup(notifData);
-
-                popupItem.destroy(Theming.durationMedium3 + 50);
+            displaced: Transition {
+                NumberAnimation {
+                    property: "y"
+                    duration: Theming.durationMedium1
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.easingStandardDecel
+                }
             }
 
-            Connections {
-                function onPopupRemoved(removedData) {
-                    if (removedData === popupItem.notifData)
-                        popupItem.dismiss();
+            delegate: Item {
+                id: popupWrapper
 
+                required property var notifData
+                required property int index
+                readonly property alias nonAnimHeight: popupCard.nonAnimHeight
+
+                implicitWidth: root.popupWidth
+                implicitHeight: popupCard.implicitHeight
+                ListView.onRemove: removeAnim.start()
+
+                SequentialAnimation {
+                    id: removeAnim
+
+                    PropertyAction {
+                        target: popupWrapper
+                        property: "ListView.delayRemove"
+                        value: true
+                    }
+                    PropertyAction {
+                        target: popupWrapper
+                        property: "enabled"
+                        value: false
+                    }
+                    PropertyAction {
+                        target: popupCard
+                        property: "_exiting"
+                        value: true
+                    }
+                    ParallelAnimation {
+                        NumberAnimation {
+                            target: popupCard
+                            property: "x"
+                            to: popupCard.x >= 0 ? root.popupWidth * 2 : -root.popupWidth * 2
+                            duration: Theming.durationMedium1
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.easingStandardAccel
+                        }
+                        NumberAnimation {
+                            target: popupCard
+                            property: "opacity"
+                            to: 0
+                            duration: Theming.durationMedium1
+                        }
+                    }
+                    PropertyAction {
+                        target: popupWrapper
+                        property: "implicitHeight"
+                        value: 0
+                    }
+                    PropertyAction {
+                        target: popupWrapper
+                        property: "ListView.delayRemove"
+                        value: false
+                    }
                 }
 
-                target: MatusNotificationService
+                NotificationPopup {
+                    id: popupCard
+
+                    notifData: popupWrapper.notifData
+                    onDismissRequested: {
+                        if (notifData)
+                            MatusNotificationService.dismissPopup(notifData);
+
+                    }
+                }
+
+                Behavior on implicitHeight {
+                    NumberAnimation {
+                        duration: Theming.durationMedium1
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.easingStandardDecel
+                    }
+                }
+
             }
 
         }

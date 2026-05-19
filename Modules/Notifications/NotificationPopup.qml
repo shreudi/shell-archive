@@ -1,47 +1,30 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Notifications
-import qs.Components
 import qs.Core
 
 Item {
     id: root
 
-    required property var notifData
+    property var notifData: null
     readonly property bool isCritical: notifData ? notifData.isCritical : false
     readonly property int cardWidth: 380
-    readonly property int swipeThreshold: cardWidth * 0.3
-    property bool _entered: false
+    readonly property real swipeThreshold: cardWidth * 0.3
+    readonly property real nonAnimHeight: contentCard.implicitHeight
     property bool _exiting: false
-    property real _swipeX: 0
-    property real _baseX: cardWidth
 
     signal dismissRequested()
-
-    function dismiss() {
-        if (_exiting)
-            return ;
-
-        _exiting = true;
-        notifData.pauseTimer();
-        _exitAnim.start();
-    }
-
-    function _updateTime() {
-        if (!notifData)
-            return ;
-
-        timeText.text = "now";
-    }
 
     implicitWidth: cardWidth
     implicitHeight: contentCard.implicitHeight
     width: cardWidth
-    x: _baseX + _swipeX
-    opacity: 0
+    x: cardWidth
     clip: true
     Component.onCompleted: {
-        _enterAnim.start();
+        root.x = 0;
+        if (notifData)
+            notifData.pauseTimer();
+
     }
 
     Rectangle {
@@ -93,8 +76,8 @@ Item {
 
                             anchors.fill: parent
                             anchors.margins: 2
-                            visible: root.notifData && root.notifData.image && root.notifData.image !== ""
-                            source: visible ? root.notifData.image : ""
+                            visible: !!(root.notifData && root.notifData.image && root.notifData.image !== "")
+                            source: root.notifData && root.notifData.image && root.notifData.image !== "" ? root.notifData.image : ""
                             fillMode: Image.PreserveAspectCrop
                             layer.enabled: true
 
@@ -156,7 +139,7 @@ Item {
                         }
 
                         Text {
-                            text: "•"
+                            text: "\u2022"
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSm
@@ -184,14 +167,7 @@ Item {
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: root.dismiss()
-                            }
-
-                            Behavior on opacity {
-                                NumberAnimation {
-                                    duration: Theming.durationShort3
-                                }
-
+                                onClicked: root.dismissRequested()
                             }
 
                         }
@@ -298,110 +274,27 @@ Item {
     DragHandler {
         id: swipeHandler
 
-        property real _totalTranslation: 0
-
         target: null
         xAxis.enabled: true
         yAxis.enabled: false
         onActiveChanged: {
-            if (!active) {
-                if (Math.abs(root._swipeX) > root.swipeThreshold) {
-                    _swipeDismissAnim.to = root._swipeX > 0 ? root.cardWidth * 1.5 : -root.cardWidth * 1.5;
-                    _swipeDismissAnim.start();
+            if (!active && !root._exiting) {
+                if (Math.abs(root.x) > root.swipeThreshold) {
+                    root._exiting = true;
+                    if (root.notifData)
+                        root.notifData.pauseTimer();
+
+                    root.dismissRequested();
                 } else {
-                    _snapBackAnim.start();
+                    root.x = 0;
                 }
             }
         }
         onTranslationChanged: {
-            root._swipeX = translation.x;
-        }
-    }
-
-    NumberAnimation {
-        id: _snapBackAnim
-
-        target: root
-        property: "_swipeX"
-        to: 0
-        duration: Theming.durationMedium1
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.easingStandardDecel
-    }
-
-    SequentialAnimation {
-        id: _swipeDismissAnim
-
-        property real to: root.cardWidth * 1.5
-
-        ParallelAnimation {
-            NumberAnimation {
-                target: root
-                property: "_swipeX"
-                to: _swipeDismissAnim.to
-                duration: Theming.durationMedium1
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.easingStandardAccel
-            }
-
-            NumberAnimation {
-                target: root
-                property: "opacity"
-                to: 0
-                duration: Theming.durationMedium1
-            }
+            if (!root._exiting)
+                root.x = translation.x;
 
         }
-
-        ScriptAction {
-            script: root.dismissRequested()
-        }
-
-    }
-
-    NumberAnimation {
-        id: _enterAnim
-
-        target: root
-        property: "_baseX"
-        from: root.cardWidth
-        to: 0
-        duration: Theming.durationMedium2
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.panelOpenEasing
-        onStarted: root.opacity = 1
-        onFinished: root._entered = true
-    }
-
-    ParallelAnimation {
-        id: _exitAnim
-
-        onFinished: root.dismissRequested()
-
-        NumberAnimation {
-            target: root
-            property: "_baseX"
-            to: root.cardWidth
-            duration: Theming.durationMedium3
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.panelCloseEasing
-        }
-
-        NumberAnimation {
-            target: root
-            property: "opacity"
-            to: 0
-            duration: Theming.durationMedium3
-        }
-
-    }
-
-    Connections {
-        function onCloseRequested() {
-            root.dismiss();
-        }
-
-        target: root.notifData
     }
 
     Timer {
@@ -411,15 +304,37 @@ Item {
         running: true
         repeat: true
         onTriggered: {
-            _updateTime();
+            timeText.text = "now";
         }
     }
 
-    Binding {
-        target: root
-        property: "opacity"
-        when: swipeHandler.active
-        value: 1 - Math.min(1, Math.abs(root._swipeX) / root.cardWidth)
+    Connections {
+        function onPopupExpired() {
+            if (!root._exiting) {
+                root._exiting = true;
+                root.dismissRequested();
+            }
+        }
+
+        function onCloseRequested() {
+            if (!root._exiting) {
+                root._exiting = true;
+                root.dismissRequested();
+            }
+        }
+
+        target: root.notifData
+    }
+
+    Behavior on x {
+        enabled: !swipeHandler.active && !root._exiting
+
+        NumberAnimation {
+            duration: Theming.durationMedium2
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.panelOpenEasing
+        }
+
     }
 
 }

@@ -1,4 +1,3 @@
-import "notifUtils.js" as NotifUtils
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -220,7 +219,16 @@ Item {
                             anchors.fill: parent
                             spacing: Theming.spacingSm
                             clip: true
-                            model: NotifUtils.filterActive(MatusNotificationService.notifications)
+                            model: {
+                                var active = [];
+                                var src = MatusNotificationService.notifications;
+                                for (var i = 0; i < src.length; i++) {
+                                    if (src[i] && !src[i].closed)
+                                        active.push(src[i]);
+
+                                }
+                                return active;
+                            }
 
                             delegate: NotificationListCard {
                                 width: notifListView.width
