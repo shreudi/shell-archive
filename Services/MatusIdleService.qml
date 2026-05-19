@@ -14,6 +14,7 @@ Item {
 
     readonly property int _screenOffTimeout: MatusConfig.idleScreenOffTimeout
     readonly property int _suspendTimeout: MatusConfig.idleSuspendTimeout
+    readonly property int _disabledFallback: 86400  // 24-hour fallback: effectively disables monitor when timeout is 0
 
     function toggle() {
         MatusConfig.idleInhibited = !MatusConfig.idleInhibited;
@@ -32,7 +33,7 @@ Item {
     IdleMonitor {
         id: screenOffMonitor
 
-        timeout: root._screenOffTimeout > 0 ? root._screenOffTimeout : 86400
+        timeout: root._screenOffTimeout > 0 ? root._screenOffTimeout : root._disabledFallback
         respectInhibitors: true
         enabled: root._screenOffTimeout > 0 && !root.idleInhibited
         onIsIdleChanged: {
@@ -49,7 +50,7 @@ Item {
     IdleMonitor {
         id: suspendMonitor
 
-        timeout: root._suspendTimeout > 0 ? root._suspendTimeout : 86400
+        timeout: root._suspendTimeout > 0 ? root._suspendTimeout : root._disabledFallback
         respectInhibitors: true
         enabled: root._suspendTimeout > 0 && !root.idleInhibited
         onIsIdleChanged: {

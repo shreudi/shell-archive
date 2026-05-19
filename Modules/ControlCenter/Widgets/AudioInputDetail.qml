@@ -1,8 +1,8 @@
-import "../../../Services" as MatusServices
-import "../"
 import QtQuick
 import Quickshell.Services.Pipewire
 import qs.Core
+import "../../../Services" as MatusServices
+import "../"
 
 AudioDeviceList {
     logTag: "AudIn"

@@ -11,10 +11,11 @@ import qs.Core
 import qs.Services
 
 PanelWindow {
+    // Reference MatusIdleService to ensure it starts at startup
+
     id: root
 
     property bool debugEnabled: true
-    property bool _idleBinding: MatusIdleService.idleInhibited
 
     WlrLayershell.namespace: "matushell:bar"
     color: Theming.surface
