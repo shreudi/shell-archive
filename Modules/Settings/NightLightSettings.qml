@@ -55,7 +55,7 @@ Column {
         value: MatusConfig.nightLightNightTemp
         minValue: 2500
         maxValue: 6500
-        sliderEnabled: MatusNightLightService.available
+        sliderEnabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         active: MatusNightLightService.nightLightEnabled
         unit: "K"
         defaultValue: MatusConfig.defaults.nightLightNightTemp
@@ -82,7 +82,7 @@ Column {
         value: MatusConfig.nightLightDayTemp
         minValue: 2500
         maxValue: 6500
-        sliderEnabled: MatusNightLightService.available
+        sliderEnabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         active: MatusNightLightService.nightLightEnabled
         unit: "K"
         defaultValue: MatusConfig.defaults.nightLightDayTemp
@@ -104,6 +104,8 @@ Column {
         iconName: ""
         title: "Night Starts At"
         showIconCircle: false
+        enabled: MatusNightLightService.nightLightEnabled
+        opacity: MatusNightLightService.nightLightEnabled ? 1 : Theming.opacityDisabled
 
         Rectangle {
             Layout.alignment: Qt.AlignVCenter
@@ -118,6 +120,7 @@ Column {
             TextInput {
                 id: nightTimeInput
 
+                enabled: MatusNightLightService.nightLightEnabled
                 anchors.fill: parent
                 anchors.leftMargin: Theming.spacingSm
                 anchors.rightMargin: Theming.spacingSm
@@ -155,6 +158,7 @@ Column {
         MatusResetButton {
             Layout.alignment: Qt.AlignVCenter
             isModified: MatusConfig.nightLightNightTime !== MatusConfig.defaults.nightLightNightTime
+            enabled: MatusNightLightService.nightLightEnabled
             onClicked: {
                 MatusConfig.nightLightNightTime = MatusConfig.defaults.nightLightNightTime;
                 nightTimeInput.text = Qt.binding(function() {
@@ -171,6 +175,8 @@ Column {
         iconName: ""
         title: "Day Starts At"
         showIconCircle: false
+        enabled: MatusNightLightService.nightLightEnabled
+        opacity: MatusNightLightService.nightLightEnabled ? 1 : Theming.opacityDisabled
 
         Rectangle {
             Layout.alignment: Qt.AlignVCenter
@@ -185,6 +191,7 @@ Column {
             TextInput {
                 id: dayTimeInput
 
+                enabled: MatusNightLightService.nightLightEnabled
                 anchors.fill: parent
                 anchors.leftMargin: Theming.spacingSm
                 anchors.rightMargin: Theming.spacingSm
@@ -222,6 +229,7 @@ Column {
         MatusResetButton {
             Layout.alignment: Qt.AlignVCenter
             isModified: MatusConfig.nightLightDayTime !== MatusConfig.defaults.nightLightDayTime
+            enabled: MatusNightLightService.nightLightEnabled
             onClicked: {
                 MatusConfig.nightLightDayTime = MatusConfig.defaults.nightLightDayTime;
                 dayTimeInput.text = Qt.binding(function() {
