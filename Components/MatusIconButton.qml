@@ -17,7 +17,9 @@ Rectangle {
 
     function triggerRipple(px, py) {
         if (!root.rippleEnabled)
-            return;
+            return ;
+
+        const d = (ox, oy) => {
             return ox * ox + oy * oy;
         };
         rippleFx.rippleCenterX = px;

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.Components
 import qs.Core
 
 Rectangle {
@@ -110,40 +111,13 @@ Rectangle {
 
         }
 
-        Rectangle {
-            id: togglePill
-
+        MatusToggleSwitch {
             Layout.alignment: Qt.AlignVCenter
-            width: 44
-            height: 24
-            radius: 12
-            color: root.active ? Theming.primary : Theming.outlineVariant
-
-            Rectangle {
-                width: 18
-                height: 18
-                radius: 9
-                anchors.verticalCenter: parent.verticalCenter
-                x: root.active ? (parent.width - width - 3) : 3
-                color: root.active ? Theming.primaryOn : Theming.surfaceOn
-
-                Behavior on x {
-                    NumberAnimation {
-                        duration: Theming.animDurationShort
-                    }
-
-                }
-
+            checked: root.active
+            onToggled: {
+                MatusLogger.log("Row", root.title + " toggle clicked");
+                root.toggleClicked();
             }
-
-            MouseArea {
-                anchors.fill: parent
-                onClicked: {
-                    MatusLogger.log("Row", root.title + " toggle clicked");
-                    root.toggleClicked();
-                }
-            }
-
         }
 
     }
