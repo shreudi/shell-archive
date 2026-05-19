@@ -53,6 +53,7 @@ Column {
                 return MatusConfig.animOvershootStrength;
             });
             MatusLogger.log("Set", "Overshoot strength reset to " + MatusConfig.animOvershootStrength + "%");
+        }
     }
 
     MatusSliderRow {
