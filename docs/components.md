@@ -91,7 +91,25 @@ Animated detail panel host with retained state. Used for expandable detail views
 
 #### MatusOsdProgress
 
-Progress bar OSD overlay. Shows icon + value bar (volume, brightness).
+Progress bar OSD overlay. Shows icon + animated progress bar + label text.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `iconName` | `string` | `""` | Material Symbols icon name |
+| `value` | `real` | `0` | Progress value (0–1 range, clamped internally) |
+| `label` | `string` | `""` | Right-side text (caller formats e.g. `"50%"`, `"Mute"`) |
+| `showIcon` | `bool` | `true` | Toggle icon visibility |
+| `showLabel` | `bool` | `true` | Toggle label visibility |
+
+Fixed `implicitWidth: 400` for consistent OSD sizing. The caller is responsible for domain logic (e.g. muted state → zero the value, swap the icon, show "Mute" label).
+
+```qml
+MatusOsdProgress {
+    iconName: muted ? "volume_off" : "volume_up"
+    value: muted ? 0 : volume / 100
+    label: muted ? "Mute" : Math.round(volume) + "%"
+}
+```
 
 #### MatusOsdText
 

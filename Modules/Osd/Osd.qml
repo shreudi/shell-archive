@@ -130,9 +130,9 @@ Item {
             MatusOsdProgress {
                 id: osdBar
 
-                iconName: root.osdIcon
-                value: root.osdValue
-                muted: root.osdMuted
+                iconName: root.osdMuted ? "volume_off" : root.osdIcon
+                value: root.osdMuted ? 0 : root.osdValue / 100
+                label: root.osdMuted ? "Mute" : Math.round(root.osdValue) + "%"
                 opacity: 0
                 Component.onCompleted: opacity = 1
 
@@ -174,17 +174,17 @@ Item {
                 opacity: 0
                 Component.onCompleted: opacity = 1
 
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: MatusIdleService.cancelCountdown()
+                }
+
                 Behavior on opacity {
                     NumberAnimation {
                         duration: Theming.animDurationShort
                     }
 
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: MatusIdleService.cancelCountdown()
                 }
 
             }
