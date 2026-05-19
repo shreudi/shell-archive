@@ -140,12 +140,47 @@ Use shape and type together for products to feel cohesive and polished.
 **Roboto Serif** is another variable font family, designed to create a comfortable reading experience. Minimal and highly functional, it can be used anywhere (even in app interfaces) due to its extensive set of weights and widths across a broad range of sizes.
 **Roboto Mono** is a monospaced version of the classic Roboto design. Being monospaced means each letter has equal space, and letterforms are adjusted to properly fill the space.
 
-### But here is my personal preference:
-Use `Google Sans` a newer version for all text.
-Use `Google Sans Code NF` for monospace.
-Use `JetbrainsMono Nerd Font` for nerd monospace (jetbrains nerd icons looks better).
-Use `Robot Flex` for flex and large fonts.
-Use `Material Symbols` for all icons.
+### Matushell Font Configuration
+
+| Token | Font Family | Status |
+|-------|-------------|--------|
+| `fontFamily` | `Google Sans` | Active - all body text |
+| `fontFamilyMono` | `Google Sans Code` | Defined, not yet used |
+| `fontFamilyNerd` | `JetBrainsMono Nerd Font` | Defined, not yet used |
+| `fontFamilyIcon` | `Material Symbols Rounded` | Active - all icons |
+| `fontFamilyFlex` | `Roboto Flex` | Defined, for large/flex fonts |
+
+### Matushell Font Size Scale
+
+All sizes in twos. 12px is minimum (metadata only), 14px is standard body.
+All sizes scaled by `fontScale` setting (range 0-10, default 5 = 1.0x).
+
+| Token | Base (px) | Usage |
+|-------|-----------|-------|
+| `fontSizeSm` | 12 | Metadata only (WiFi security, device details) |
+| `fontSize` | 14 | Body text, labels, section titles |
+| `fontSizeMd` | 16 | Emphasized text, component text |
+| `fontSizeLg` | 18 | Panel titles |
+| `fontSizeXl` | 20 | Hero labels |
+| `fontSizeXxl` | 22 | OSD text |
+| `iconSizeSm` | 16 | Standard icons, chevrons |
+| `iconSize` | 18 | Device icons, signal icons |
+| `iconSizeMd` | 20 | Medium icons |
+| `iconSizeLg` | 24 | Large icons |
+| `iconSizeXl` | 32 | Hero icons |
+
+### Matushell Radius Scale
+
+Default large radius is 18px. Scale 0 = sharp, scale 5 (default) = 1.0x, scale 10 = 2.0x.
+
+| Token | Base (px) | Usage |
+|-------|-----------|-------|
+| `radiusTrack` | 4 | Slider tracks, progress bars |
+| `radiusHandle` | 5 | Slider handles, scrollbar |
+| `radiusSm` | 8 | Tooltips, text inputs |
+| `radius` | 12 | Cards, buttons, rows |
+| `radiusLg` | 18 | Panels, modals |
+| `radiusPill` | 999 | Pills, always full round |
 
 ### AUR/Pacman Packages
 extra/ttf-roboto
