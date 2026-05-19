@@ -79,6 +79,7 @@ M3 Android-style slider primitive. Based on `T.Slider` from `QtQuick.Templates` 
 | `variant` | `enum` | `S` | Size variant: `XS` (16px track, compact rows), `S` (24px track, standalone), `M` (40px track, large) |
 | `active` | `bool` | `true` | When `true`, uses primary colors; when `false`, outlineVariant |
 | `icon` | `string` | `""` | Optional Material Symbol that floats inside the track and swaps position with the handle |
+| `insetIcon` | `bool` | `false` | When `true`, pin the icon near the track start instead of swapping with the handle |
 | `from` | `real` | `0` | Minimum value (inherited from `T.Slider`) |
 | `to` | `real` | `100` | Maximum value (inherited from `T.Slider`) |
 | `value` | `real` | `0` | Current value (inherited from `T.Slider`) |
@@ -119,9 +120,8 @@ Label + slider + icon row. Uses `MatusSlider` internally. Used for numeric setti
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `title` | `string` | `""` | Row title |
-| `subtitle` | `string` | `""` | Row subtitle (row expands when set) |
-| `showTitle` | `bool` | `true` | Toggle title visibility |
-| `showSubtitle` | `bool` | `true` | Toggle subtitle visibility |
+| `subtitle` | `string` | `""` | Row subtitle |
+| `mode` | `enum` | `TitleSubtitle` | Row layout mode: `Compact` (no labels), `Title` (title only), `TitleSubtitle` (title + subtitle) |
 | `iconName` | `string` | `""` | Material Symbol for the left icon circle |
 | `value` | `int` | `0` | Current slider value |
 | `minValue` | `int` | `0` | Minimum slider value |

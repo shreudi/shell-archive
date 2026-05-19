@@ -108,7 +108,7 @@ Column {
         Rectangle {
             Layout.alignment: Qt.AlignVCenter
             implicitWidth: 80
-            height: 28
+            height: Theming.rowHeightSlim
             radius: Theming.radiusSm
             color: Theming.surfaceContainerHighest
             // Outline borders not needed — spacious layout provides clear input boundary
@@ -124,7 +124,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
+                font.pixelSize: Theming.fontSize
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 clip: true
@@ -174,7 +174,7 @@ Column {
         Rectangle {
             Layout.alignment: Qt.AlignVCenter
             implicitWidth: 80
-            height: 28
+            height: Theming.rowHeightSlim
             radius: Theming.radiusSm
             color: Theming.surfaceContainerHighest
             // Outline borders not needed — spacious layout provides clear input boundary
@@ -190,7 +190,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
+                font.pixelSize: Theming.fontSize
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 clip: true

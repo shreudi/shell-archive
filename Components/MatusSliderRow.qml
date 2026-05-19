@@ -6,10 +6,15 @@ import qs.Core
 Rectangle {
     id: root
 
+    enum Mode {
+        Compact,
+        Title,
+        TitleSubtitle
+    }
+
     property string title: ""
     property string subtitle: ""
-    property bool showTitle: true
-    property bool showSubtitle: true
+    property int mode: MatusSliderRow.Mode.TitleSubtitle
     property string iconName: ""
     property int value: 0
     property int minValue: 0
@@ -23,13 +28,16 @@ Rectangle {
     property bool iconClickable: false
     property string trackIcon: ""
     property int sliderVariant: MatusSlider.Variant.XS
+    property int rowHeightOverride: 0
+    readonly property bool _hasTitle: root.mode !== MatusSliderRow.Mode.Compact && root.title !== ""
+    readonly property bool _hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
 
     signal sliderValueChanged(int newValue)
     signal iconClicked()
     signal resetClicked()
     signal expandClicked()
 
-    height: !root.showTitle && !root.showSubtitle ? Theming.rowHeight : (root.showSubtitle && root.subtitle !== "") ? Theming.rowHeightXtall : Theming.rowHeightTall
+    height: root.rowHeightOverride > 0 ? root.rowHeightOverride : root.mode === MatusSliderRow.Mode.Compact ? Theming.rowHeightSlider : root.mode === MatusSliderRow.Mode.TitleSubtitle ? Theming.rowHeightSliderXtall : Theming.rowHeightSliderTall
     implicitHeight: height
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
@@ -71,11 +79,14 @@ Rectangle {
 
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: implicitHeight
+            Layout.minimumHeight: implicitHeight
             Layout.alignment: Qt.AlignVCenter
-            spacing: (root.showTitle || root.showSubtitle) ? 2 : 0
+            spacing: (_hasTitle || _hasSubtitle) ? 2 : 0
 
             Text {
-                visible: root.showTitle && root.title !== ""
+                visible: _hasTitle
                 text: root.title
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
@@ -86,7 +97,7 @@ Rectangle {
             }
 
             Text {
-                visible: root.showSubtitle && root.subtitle !== ""
+                visible: _hasSubtitle
                 text: root.subtitle
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
@@ -121,7 +132,7 @@ Rectangle {
             text: root.value + root.unit
             color: Theming.surfaceVariantOn
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSm
+            font.pixelSize: Theming.fontSize
             font.bold: true
             horizontalAlignment: Text.AlignRight
             Layout.minimumWidth: Theming.spacingMd * 3

@@ -16,6 +16,7 @@ T.Slider {
     property int variant: MatusSlider.Variant.S
     property bool active: true
     property string icon: ""
+    property bool insetIcon: false
 
     readonly property real _trackHeight: {
         switch (variant) {
@@ -107,12 +108,35 @@ T.Slider {
         y: root.topPadding
 
         Loader {
+            id: insetIconLoader
+
+            z: 9
+            active: root.insetIcon && root.icon !== "" && root._iconSize > 0
+            width: root._iconSize
+            height: root._iconSize
+            x: root.horizontal ? root._iconPadding * 2 : (parent.width - width) / 2
+            y: root.horizontal ? (parent.height - height) / 2 : parent.height - height - root._iconPadding * 2
+
+            sourceComponent: Text {
+                text: root.icon
+                color: root.active ? Theming.primaryOn : Theming.surfaceVariantOn
+                font.pixelSize: root._iconSize
+                font.family: Theming.fontFamilyIcon
+
+                anchors.centerIn: parent
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+
+            }
+        }
+
+        Loader {
             id: iconLoader
 
             readonly property bool isSwapped: (root.visualPosition * root._mainAvailable) < root._handleSize
 
             z: 10
-            active: root.icon !== "" && root._iconSize > 0
+            active: !root.insetIcon && root.icon !== "" && root._iconSize > 0
             width: root._iconSize
             height: root._iconSize
             x: root.horizontal ? (isSwapped ? (root.visualPosition * root._mainAvailable) + root._iconSize : root._iconPadding * 2) : (parent.width - width) / 2

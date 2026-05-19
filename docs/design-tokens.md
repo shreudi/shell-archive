@@ -112,8 +112,11 @@ Scaled by `paddingMultiplier`. These define component heights, icon circles, tog
 |-------|------|---------|-------|
 | `rowHeight` | 48 | 48 | Standard row/card height |
 | `rowHeightSlim` | 40 | 40 | Button height |
-| `rowHeightTall` | 56 | 56 | Slider row (no subtitle) |
-| `rowHeightXtall` | 72 | 72 | Slider row (with subtitle) |
+| `rowHeightTall` | 56 | 56 | Legacy slider row (no subtitle) |
+| `rowHeightXtall` | 72 | 72 | Legacy slider row (with subtitle) |
+| `rowHeightSlider` | 68 | 68 | Slider row (no title/subtitle) |
+| `rowHeightSliderTall` | 76 | 76 | Slider row (title only, extra breathing room) |
+| `rowHeightSliderXtall` | 104 | 104 | Slider row (with subtitle) |
 | `iconCircleSize` | 32 | 32 | Icon circle diameter |
 | `toggleWidth` | 46 | 46 | Toggle switch width |
 | `toggleHeight` | 26 | 26 | Toggle switch height |

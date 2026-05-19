@@ -16,9 +16,9 @@ Column {
 
     MatusSliderRow {
         width: parent.width
-        showTitle: false
-        showSubtitle: false
+        mode: MatusSliderRow.Mode.Compact
         sliderVariant: MatusSlider.Variant.S
+        rowHeightOverride: Theming.rowHeightTall
         iconName: MatusServices.MatusAudioService.outputMuted === true ? "volume_off" : "volume_up"
         value: MatusServices.MatusAudioService.outputVolume || 0
         sliderEnabled: MatusServices.MatusAudioService.hasOutput === true
@@ -43,9 +43,9 @@ Column {
 
     MatusSliderRow {
         width: parent.width
-        showTitle: false
-        showSubtitle: false
+        mode: MatusSliderRow.Mode.Compact
         sliderVariant: MatusSlider.Variant.S
+        rowHeightOverride: Theming.rowHeightTall
         iconName: MatusServices.MatusAudioService.inputMuted === true ? "mic_off" : "mic"
         value: MatusServices.MatusAudioService.inputVolume || 0
         sliderEnabled: MatusServices.MatusAudioService.hasInput === true
@@ -70,9 +70,9 @@ Column {
 
     MatusSliderRow {
         width: parent.width
-        showTitle: false
-        showSubtitle: false
+        mode: MatusSliderRow.Mode.Compact
         sliderVariant: MatusSlider.Variant.S
+        rowHeightOverride: Theming.rowHeightTall
         iconName: "brightness_6"
         value: MatusServices.MatusDisplayService.brightness || 0
         sliderEnabled: MatusServices.MatusDisplayService.available === true
