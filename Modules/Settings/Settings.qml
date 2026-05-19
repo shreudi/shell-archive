@@ -64,7 +64,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.scrim, 0.5)
+            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimHeavy)
             opacity: root.isOpen ? 1 : 0
             layer.enabled: true
 
@@ -96,10 +96,10 @@ Item {
                     id: flickable
 
                     anchors.fill: parent
-                    anchors.leftMargin: 32
-                    anchors.topMargin: 28
-                    anchors.bottomMargin: 28
-                    anchors.rightMargin: 8
+                    anchors.leftMargin: Theming.spacingXl + Theming.spacingMd
+                    anchors.topMargin: Theming.spacingXl + Theming.spacingMd
+                    anchors.bottomMargin: Theming.spacingXl + Theming.spacingMd
+                    anchors.rightMargin: Theming.spacing
                     contentWidth: contentColumn.width
                     contentHeight: contentColumn.implicitHeight
                     clip: true
@@ -108,7 +108,7 @@ Item {
                     Column {
                         id: contentColumn
 
-                        width: flickable.width - 24
+                        width: flickable.width - Theming.spacingLg + Theming.spacingSm
                         spacing: Theming.spacingMd
 
                         Column {
@@ -158,13 +158,13 @@ Item {
 
                         active: flickable.moving || flickable.contentHeight > flickable.height
                         policy: ScrollBar.AsNeeded
-                        implicitWidth: 10
+                        implicitWidth: Theming.spacingMd
                         visible: flickable.contentHeight > flickable.height
 
                         contentItem: Rectangle {
-                            radius: 5
+                            radius: Theming.radiusHandle
                             color: Theming.outlineVariant
-                            opacity: scrollBar.active ? 0.7 : 0
+                            opacity: scrollBar.active ? Theming.opacitySecondary : 0
 
                             Behavior on opacity {
                                 NumberAnimation {

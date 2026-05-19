@@ -35,11 +35,11 @@ Rectangle {
         }
     }
 
-    height: (root.subtitle !== "" || root.expandable) ? 72 : 56
+    height: (root.subtitle !== "" || root.expandable) ? Theming.rowHeightXtall : Theming.rowHeightTall
     implicitHeight: height
     radius: Theming.radius
     color: Theming.surfaceContainerHigh
-    opacity: root.sliderEnabled ? 1 : 0.5
+    opacity: root.sliderEnabled ? 1 : Theming.opacityDisabled
 
     RowLayout {
         anchors.fill: parent
@@ -49,9 +49,9 @@ Rectangle {
 
         Rectangle {
             Layout.alignment: Qt.AlignVCenter
-            width: 32
-            height: 32
-            radius: 16
+            width: Theming.iconCircleSize
+            height: Theming.iconCircleSize
+            radius: Theming.iconCircleSize / 2
             color: root.active ? Theming.primaryContainer : Theming.surfaceContainerHighest
 
             Text {
@@ -59,7 +59,7 @@ Rectangle {
                 text: root.iconName
                 color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: 16
+                font.pixelSize: Theming.iconSizeSm
             }
 
             MouseArea {
@@ -110,7 +110,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
                     height: 4
-                    radius: 2
+                    radius: Theming.radiusTrack
                     color: Theming.surfaceContainerHighest
 
                     Rectangle {
@@ -144,7 +144,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 10
                         height: 10
-                        radius: 5
+                        radius: Theming.radiusHandle
                         color: root.sliderEnabled ? Theming.primary : Theming.outlineVariant
                         border.color: Theming.primary
                         border.width: 1
@@ -183,7 +183,7 @@ Rectangle {
             font.pixelSize: Theming.fontSizeSm
             font.bold: true
             horizontalAlignment: Text.AlignRight
-            Layout.minimumWidth: 36
+            Layout.minimumWidth: Theming.spacingMd * 3
         }
 
         MatusResetButton {
@@ -197,7 +197,7 @@ Rectangle {
             text: "expand_more"
             color: Theming.surfaceVariantOn
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: 16
+            font.pixelSize: Theming.iconSizeSm
             Layout.alignment: Qt.AlignVCenter
             rotation: root.expanded ? 180 : 0
 

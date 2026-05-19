@@ -111,7 +111,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.scrim, 0.45)
+            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimModal)
             opacity: root.isOpen ? 1 : 0
             layer.enabled: true
 
@@ -141,7 +141,7 @@ Item {
 
                 Column {
                     anchors.fill: parent
-                    anchors.margins: 20
+                    anchors.margins: Theming.spacingXl
                     spacing: Theming.spacingMd
 
                     Column {
@@ -215,7 +215,7 @@ Item {
                                 id: toggleVisibility
 
                                 anchors.right: parent.right
-                                anchors.rightMargin: 6
+                                anchors.rightMargin: Theming.spacingSm
                                 anchors.verticalCenter: parent.verticalCenter
                                 buttonSize: 28
                                 iconSize: 14
@@ -281,7 +281,7 @@ Item {
                                 radius: Theming.radius
                                 color: root.isSubmitting ? Theming.primary : (connectArea.containsMouse ? Qt.darker(Theming.primary, 1.1) : Theming.primary)
                                 enabled: root.password.length > 0 && !root.isSubmitting
-                                opacity: enabled ? 1 : 0.5
+                                opacity: enabled ? 1 : Theming.opacityDisabled
 
                                 Row {
                                     id: connectRow

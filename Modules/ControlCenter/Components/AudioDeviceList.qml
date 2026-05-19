@@ -88,7 +88,7 @@ Rectangle {
                         readonly property bool isDefault: root.defaultNode && root.defaultNode === modelData
 
                         width: deviceColumn.width
-                        height: 48
+                        height: Theming.rowHeight
                         radius: Theming.radius
                         color: isDefault ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface)
 
@@ -96,7 +96,7 @@ Rectangle {
                             anchors.fill: parent
                             radius: parent.radius
                             visible: isDefault && deviceMouseArea.containsMouse
-                            color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.08)
+                            color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, Theming.opacityHover)
                         }
 
                         RowLayout {
@@ -109,7 +109,7 @@ Rectangle {
                                 text: root.deviceIcon
                                 color: isDefault ? Theming.primary : Theming.surfaceOn
                                 font.family: Theming.fontFamilyIcon
-                                font.pixelSize: 18
+                                font.pixelSize: Theming.iconSize
                                 Layout.alignment: Qt.AlignVCenter
                             }
 
@@ -128,7 +128,7 @@ Rectangle {
                                 text: "check_circle"
                                 color: Theming.primary
                                 font.family: Theming.fontFamilyIcon
-                                font.pixelSize: 16
+                                font.pixelSize: Theming.iconSizeSm
                                 Layout.alignment: Qt.AlignVCenter
                             }
 
@@ -172,8 +172,8 @@ Rectangle {
                 text: root.emptyIcon
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: 36
-                opacity: 0.6
+                font.pixelSize: Theming.iconSizeXl
+                opacity: Theming.opacityHint
             }
 
             Text {

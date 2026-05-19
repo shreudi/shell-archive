@@ -20,8 +20,8 @@ Rectangle {
 
     signal toggled()
 
-    width: 46
-    height: 26
+    width: Theming.toggleWidth
+    height: Theming.toggleHeight
     radius: height / 2
     clip: true
     onCheckedChanged: {

@@ -69,7 +69,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.scrim, 0.45)
+            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimModal)
             opacity: root.isOpen ? 1 : 0
 
             MouseArea {
@@ -102,7 +102,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: 20
+                    anchors.margins: Theming.spacingXl
                     spacing: Theming.spacingMd
 
                     Text {

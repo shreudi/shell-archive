@@ -20,8 +20,8 @@ Item {
         id: pillBg
 
         anchors.fill: parent
-        implicitWidth: row.implicitWidth + 16
-        implicitHeight: row.implicitHeight + 6
+        implicitWidth: row.implicitWidth + Theming.spacingLg
+        implicitHeight: row.implicitHeight + Theming.spacingSm
         radius: Theming.radiusPill
         color: Theming.withAlpha(Theming.outline, 0.3)
     }
@@ -42,9 +42,9 @@ Item {
                 property var ws: wsDot.modelData
                 property bool isActive: wsDot.ws?.active ?? false
 
-                width: 20
-                height: 20
-                radius: 16
+                width: Theming.iconSizeMd
+                height: Theming.iconSizeMd
+                radius: Theming.iconCircleSize / 2
                 color: wsDot.isActive ? Theming.primary : Theming.surfaceContainerHigh
 
                 Text {

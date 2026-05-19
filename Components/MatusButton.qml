@@ -12,7 +12,7 @@ Rectangle {
     property bool showText: true
     property int textAlignment: Text.AlignLeft
     property real buttonHeight: 40
-    readonly property real _stateOpacity: ma.containsPress ? 0.12 : ma.containsMouse ? 0.08 : 0
+    readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
     property real rippleMaxRadius: 0
     property bool rippleEnabled: true
 
@@ -83,7 +83,7 @@ Rectangle {
         PropertyAction {
             target: rippleFx
             property: "rippleOpacity"
-            value: 0.12
+            value: Theming.opacityPress
         }
 
         ParallelAnimation {
@@ -126,7 +126,7 @@ Rectangle {
             text: root.iconName
             color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: 16
+            font.pixelSize: Theming.iconSizeSm
             Layout.alignment: Qt.AlignVCenter
         }
 

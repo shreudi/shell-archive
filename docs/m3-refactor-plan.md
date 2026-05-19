@@ -7,7 +7,7 @@ Reference: `docs/m3-specs.md` for raw M3 specifications.
 
 - [x] Phase 1: Border Removal
 - [x] Phase 2: Token System Expansion
-- [ ] Phase 3: Component Migration
+- [x] Phase 3: Component Migration
 - [ ] Phase 4: Settings UI (AppearanceSettings)
 
 ## Design Decisions

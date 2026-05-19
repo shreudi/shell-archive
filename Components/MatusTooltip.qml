@@ -121,14 +121,14 @@ Item {
 
                 var pos = root.QsWindow.mapFromItem(root.parent, 0, 0);
                 var x = pos.x + (root.parent.width - implicitWidth) / 2;
-                return Math.max(6, Math.min(x, screen.width - implicitWidth - 6));
+                return Math.max(Theming.spacingSm, Math.min(x, screen.width - implicitWidth - Theming.spacingSm));
             }
             WlrLayershell.margins.top: {
                 if (!root.parent || !root.QsWindow)
                     return 0;
 
                 var pos = root.QsWindow.mapFromItem(root.parent, 0, root.parent.height);
-                return pos.y + 6;
+                return pos.y + Theming.spacingSm;
             }
 
             Binding {
