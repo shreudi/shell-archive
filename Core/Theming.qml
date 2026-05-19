@@ -8,6 +8,8 @@ import Quickshell.Io
 Item {
     id: root
 
+    // --- Theme Management ---
+
     property string currentTheme: "dark"
     property bool manualTheme: false
 
@@ -59,48 +61,146 @@ Item {
     readonly property color background: colors.background
     readonly property color backgroundOn: colors.on_background
 
+    // --- Font Families ---
+
     readonly property string fontFamily: "Google Sans"
-    readonly property string fontFamilyMono: "JetBrainsMono Nerd Font"
+    readonly property string fontFamilyMono: "Google Sans Code"
+    readonly property string fontFamilyNerd: "JetBrainsMono Nerd Font"
     readonly property string fontFamilyIcon: "Material Symbols Rounded"
+    readonly property string fontFamilyFlex: "Roboto Flex"
 
-    readonly property int fontSizeSm: 12
-    readonly property int fontSize: 14
-    readonly property int fontSizeLg: 16
+    // --- Scale Multipliers ---
 
-    readonly property int spacingSm: 4
-    readonly property int spacing: 8
-    readonly property int spacingMd: 12
+    readonly property real fontMultiplier: 0.6 + (MatusConfig.fontScale * 0.08)
+    readonly property real paddingMultiplier: 0.6 + (MatusConfig.paddingScale * 0.08)
+    readonly property real spacingMultiplier: 0.6 + (MatusConfig.spacingScale * 0.08)
+    readonly property real radiusMultiplier: MatusConfig.radiusScale / 5.0
 
-    readonly property int radiusSm: 6
-    readonly property int radius: 12
-    readonly property int radiusLg: 20
+    // --- Font Size Tokens (scaled by fontMultiplier) ---
+
+    readonly property int fontSizeSm: Math.round(12 * fontMultiplier)
+    readonly property int fontSize: Math.round(14 * fontMultiplier)
+    readonly property int fontSizeMd: Math.round(16 * fontMultiplier)
+    readonly property int fontSizeLg: Math.round(18 * fontMultiplier)
+    readonly property int fontSizeXl: Math.round(20 * fontMultiplier)
+    readonly property int fontSizeXxl: Math.round(22 * fontMultiplier)
+
+    // --- Icon Size Tokens (scaled by fontMultiplier) ---
+
+    readonly property int iconSizeSm: Math.round(16 * fontMultiplier)
+    readonly property int iconSize: Math.round(18 * fontMultiplier)
+    readonly property int iconSizeMd: Math.round(20 * fontMultiplier)
+    readonly property int iconSizeLg: Math.round(24 * fontMultiplier)
+    readonly property int iconSizeXl: Math.round(32 * fontMultiplier)
+
+    // --- Spacing Tokens (scaled by spacingMultiplier) ---
+
+    readonly property int spacingSm: Math.round(4 * spacingMultiplier)
+    readonly property int spacing: Math.round(8 * spacingMultiplier)
+    readonly property int spacingMd: Math.round(12 * spacingMultiplier)
+    readonly property int spacingLg: Math.round(16 * spacingMultiplier)
+    readonly property int spacingXl: Math.round(20 * spacingMultiplier)
+
+    // --- Radius Tokens (scaled by radiusMultiplier) ---
+
+    readonly property int radiusTrack: Math.round(4 * radiusMultiplier)
+    readonly property int radiusHandle: Math.round(5 * radiusMultiplier)
+    readonly property int radiusSm: Math.round(8 * radiusMultiplier)
+    readonly property int radius: Math.round(12 * radiusMultiplier)
+    readonly property int radiusLg: Math.round(18 * radiusMultiplier)
     readonly property int radiusPill: 999
 
-    readonly property int animDurationShort: Math.max(1, Math.round(150 * MatusConfig.animSpeedScale / 100))
-    readonly property int animDurationMedium: Math.max(1, Math.round(250 * MatusConfig.animSpeedScale / 100))
-    readonly property int animDurationLong: Math.max(1, Math.round(350 * MatusConfig.animSpeedScale / 100))
+    // --- Padding / Dimension Tokens (scaled by paddingMultiplier) ---
 
-    readonly property var animEasingStandard: [0.2, 0, 0, 1, 1, 1]
-    readonly property var animEasingEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
-    readonly property var animEasingEmphasizedAccel: [0.3, 0, 0.8, 0.15, 1, 1]
+    readonly property int rowHeight: Math.round(48 * paddingMultiplier)
+    readonly property int rowHeightSlim: Math.round(40 * paddingMultiplier)
+    readonly property int rowHeightTall: Math.round(56 * paddingMultiplier)
+    readonly property int rowHeightXtall: Math.round(72 * paddingMultiplier)
+    readonly property int iconCircleSize: Math.round(32 * paddingMultiplier)
+    readonly property int toggleWidth: Math.round(46 * paddingMultiplier)
+    readonly property int toggleHeight: Math.round(26 * paddingMultiplier)
+    readonly property int barHeight: Math.round(35 * paddingMultiplier)
+    readonly property int barPadding: Math.round(8 * paddingMultiplier)
+    readonly property int barMargin: Math.round(10 * paddingMultiplier)
+    readonly property int barMarginSide: Math.round(20 * paddingMultiplier)
 
-    readonly property var animEasingExpressiveDefaultSpatial: [0.38, 1.21, 0.22, 1, 1, 1]
-    readonly property var animEasingExpressiveFastSpatial: [0.42, 1.67, 0.21, 0.9, 1, 1]
+    // --- Opacity Tokens (unscaled) ---
+
+    readonly property real opacityHover: 0.08
+    readonly property real opacityPress: 0.12
+    readonly property real opacityDisabled: 0.38
+    readonly property real opacityHint: 0.6
+    readonly property real opacitySecondary: 0.7
+    readonly property real opacityScrim: 0.4
+    readonly property real opacityScrimHeavy: 0.5
+    readonly property real opacityScrimModal: 0.45
+    readonly property real opacityOsBg: 0.85
+
+    // --- Duration Tokens (scaled by animSpeedScale / 100) ---
+
+    readonly property int durationShort1: Math.max(1, Math.round(50 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationShort2: Math.max(1, Math.round(100 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationShort3: Math.max(1, Math.round(150 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationShort4: Math.max(1, Math.round(200 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationMedium1: Math.max(1, Math.round(250 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationMedium2: Math.max(1, Math.round(300 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationMedium3: Math.max(1, Math.round(350 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationMedium4: Math.max(1, Math.round(400 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationLong1: Math.max(1, Math.round(450 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationLong2: Math.max(1, Math.round(500 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationLong3: Math.max(1, Math.round(550 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationLong4: Math.max(1, Math.round(600 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationExtraLong1: Math.max(1, Math.round(700 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationExtraLong2: Math.max(1, Math.round(800 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationExtraLong3: Math.max(1, Math.round(900 * MatusConfig.animSpeedScale / 100))
+    readonly property int durationExtraLong4: Math.max(1, Math.round(1000 * MatusConfig.animSpeedScale / 100))
+
+    // Legacy duration aliases
+    readonly property int animDurationShort: durationShort3
+    readonly property int animDurationMedium: durationMedium1
+    readonly property int animDurationLong: durationMedium3
+
+    // --- Easing Tokens ---
+
+    readonly property var easingStandard: [0.2, 0, 0, 1, 1, 1]
+    readonly property var easingStandardDecel: [0, 0, 0, 1, 1, 1]
+    readonly property var easingStandardAccel: [0.3, 0, 1, 1, 1, 1]
+
+    readonly property var easingEmphasized: [0.2, 0.6, 0, 1, 1, 1]
+    readonly property var easingEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
+    readonly property var easingEmphasizedAccel: [0.3, 0, 0.8, 0.15, 1, 1]
+
+    readonly property var easingExpressiveFastSpatial: [0.42, 1.67, 0.21, 0.9, 1, 1]
+    readonly property var easingExpressiveDefaultSpatial: [0.38, 1.21, 0.22, 1, 1, 1]
+    readonly property var easingExpressiveSlowSpatial: [0.39, 1.29, 0.35, 0.98, 1, 1]
+    readonly property var easingExpressiveFastEffects: [0.31, 0.94, 0.34, 1, 1, 1]
+    readonly property var easingExpressiveDefaultEffects: [0.34, 0.80, 0.34, 1, 1, 1]
+    readonly property var easingExpressiveSlowEffects: [0.34, 0.88, 0.34, 1, 1, 1]
+
+    readonly property var easingStandardFastSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
+    readonly property var easingStandardDefaultSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
+    readonly property var easingStandardSlowSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
+
+    // Legacy easing aliases
+    readonly property var animEasingStandard: easingStandard
+    readonly property var animEasingEmphasizedDecel: easingEmphasizedDecel
+    readonly property var animEasingEmphasizedAccel: easingEmphasizedAccel
+    readonly property var animEasingExpressiveDefaultSpatial: easingExpressiveDefaultSpatial
+    readonly property var animEasingExpressiveFastSpatial: easingExpressiveFastSpatial
+
+    // --- Panel Animation Tokens ---
 
     readonly property int animDurationPanel: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 180 : 130) * MatusConfig.animSpeedScale / 100))
     readonly property int animDurationDetail: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 165 : 130) * MatusConfig.animSpeedScale / 100))
-    readonly property var panelOpenEasing: MatusConfig.animOvershootEnabled ? animEasingExpressiveDefaultSpatial : animEasingEmphasizedDecel
-    readonly property var panelCloseEasing: MatusConfig.animOvershootEnabled ? animEasingExpressiveFastSpatial : animEasingEmphasizedAccel
+    readonly property var panelOpenEasing: MatusConfig.animOvershootEnabled ? easingExpressiveDefaultSpatial : easingEmphasizedDecel
+    readonly property var panelCloseEasing: MatusConfig.animOvershootEnabled ? easingExpressiveFastSpatial : easingEmphasizedAccel
 
     readonly property real _overshootMul: MatusConfig.animOvershootStrength / 100
     readonly property real panelOvershootScale: 0.88 * _overshootMul
     readonly property real panelOvershootOffset: 44 * _overshootMul
     readonly property int panelOvershootBuffer: Math.round(33 * _overshootMul)
 
-    readonly property int barHeight: 35
-    readonly property int barPadding: 8
-    readonly property int barMargin: 10
-    readonly property int barMarginSide: 20
+    // --- Helper Functions ---
 
     function updateAutoTheme() {
         if (manualTheme)
