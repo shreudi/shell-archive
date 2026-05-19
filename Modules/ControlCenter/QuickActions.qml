@@ -26,6 +26,7 @@ ColumnLayout {
                 root.closeRequested();
                 if (root.settingsToggleFn)
                     root.settingsToggleFn();
+
             }
         }
 
