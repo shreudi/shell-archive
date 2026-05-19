@@ -14,10 +14,14 @@ Rectangle {
     property real buttonHeight: 40
     readonly property real _stateOpacity: ma.containsPress ? 0.12 : ma.containsMouse ? 0.08 : 0
     property real rippleMaxRadius: 0
+    property bool rippleEnabled: true
 
     signal clicked()
 
     function triggerRipple(px, py) {
+        if (!root.rippleEnabled)
+            return ;
+
         const d = (ox, oy) => {
             return ox * ox + oy * oy;
         };
@@ -64,7 +68,7 @@ Rectangle {
         property vector4d rippleCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 1)
 
         anchors.fill: parent
-        visible: rippleAnim.running
+        visible: root.rippleEnabled && rippleAnim.running
         blending: true
         fragmentShader: Qt.resolvedUrl("../Shaders/qsb/ripple.frag.qsb")
     }

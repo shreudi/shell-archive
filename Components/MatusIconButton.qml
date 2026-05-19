@@ -11,11 +11,13 @@ Rectangle {
     property alias hovered: ma.containsMouse
     readonly property real _stateOpacity: ma.containsPress ? 0.12 : ma.containsMouse ? 0.08 : 0
     property real rippleMaxRadius: 0
+    property bool rippleEnabled: true
 
     signal clicked()
 
     function triggerRipple(px, py) {
-        const d = (ox, oy) => {
+        if (!root.rippleEnabled)
+            return;
             return ox * ox + oy * oy;
         };
         rippleFx.rippleCenterX = px;
@@ -62,7 +64,7 @@ Rectangle {
         property vector4d rippleCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 1)
 
         anchors.fill: parent
-        visible: rippleAnim.running
+        visible: root.rippleEnabled && rippleAnim.running
         blending: true
         fragmentShader: Qt.resolvedUrl("../Shaders/qsb/ripple.frag.qsb")
     }
