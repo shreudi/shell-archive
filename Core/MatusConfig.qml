@@ -33,6 +33,8 @@ Item {
     property alias spacingScale: adapter.spacingScale
     property alias radiusScale: adapter.radiusScale
 
+    property alias dndEnabled: adapter.dndEnabled
+
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
         readonly property string weatherLocation: ""
@@ -52,6 +54,7 @@ Item {
         readonly property int paddingScale: 5
         readonly property int spacingScale: 5
         readonly property int radiusScale: 5
+        readonly property bool dndEnabled: false
     }
 
     FileView {
@@ -91,6 +94,7 @@ Item {
             property int paddingScale: 5
             property int spacingScale: 5
             property int radiusScale: 5
+            property bool dndEnabled: false
         }
     }
 }

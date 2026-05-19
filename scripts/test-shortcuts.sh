@@ -36,6 +36,13 @@ dispatch "themeToggle"
 sleep 0.5
 
 echo ""
+echo "--- DND toggle ---"
+dispatch "toggleDnd"
+sleep 1
+dispatch "toggleDnd"
+sleep 0.5
+
+echo ""
 echo "=== OSD shortcuts ==="
 echo ""
 echo "--- Volume up ---"

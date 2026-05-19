@@ -52,6 +52,14 @@ ColumnLayout {
             onClicked: MatusServices.MatusIdleService.toggle()
         }
 
+        MatusButton {
+            Layout.fillWidth: true
+            iconName: MatusServices.MatusNotificationService.dndEnabled ? "do_not_disturb_on" : "do_not_disturb_off"
+            text: "Do Not Disturb"
+            active: MatusServices.MatusNotificationService.dndEnabled
+            onClicked: MatusServices.MatusNotificationService.toggleDnd()
+        }
+
     }
 
 }
