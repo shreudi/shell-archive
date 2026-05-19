@@ -13,10 +13,17 @@ T.Slider {
         M
     }
 
+    enum IconMode {
+        None,
+        Inset,
+        Swap
+    }
+
     property int variant: MatusSlider.Variant.S
     property bool active: true
     property string icon: ""
-    property bool insetIcon: false
+    property int iconMode: MatusSlider.IconMode.None
+    property bool iconClickable: false
 
     readonly property real _trackHeight: {
         switch (variant) {
@@ -93,6 +100,8 @@ T.Slider {
 
     readonly property color _disabledColor: Theming.outlineVariant
 
+    signal iconClicked()
+
     leftPadding: 0
     rightPadding: 0
     topPadding: 0
@@ -111,22 +120,37 @@ T.Slider {
             id: insetIconLoader
 
             z: 9
-            active: root.insetIcon && root.icon !== "" && root._iconSize > 0
+            active: root.iconMode === MatusSlider.IconMode.Inset
+            visible: active
             width: root._iconSize
             height: root._iconSize
             x: root.horizontal ? root._iconPadding * 2 : (parent.width - width) / 2
             y: root.horizontal ? (parent.height - height) / 2 : parent.height - height - root._iconPadding * 2
 
-            sourceComponent: Text {
-                text: root.icon
-                color: root.active ? Theming.primaryOn : Theming.surfaceVariantOn
-                font.pixelSize: root._iconSize
-                font.family: Theming.fontFamilyIcon
+            sourceComponent: Item {
+                visible: root.icon !== "" && root._iconSize > 0
 
-                anchors.centerIn: parent
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+                Text {
+                    text: root.icon
+                    color: root.active && root.visualPosition > 0 ? Theming.primaryOn : Theming.surfaceVariantOn
+                    font.pixelSize: root._iconSize
+                    font.family: Theming.fontFamilyIcon
 
+                    anchors.centerIn: parent
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: root.iconClickable ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        if (root.iconClickable) {
+                            root.iconClicked();
+                        }
+                    }
+                }
             }
         }
 
@@ -136,25 +160,40 @@ T.Slider {
             readonly property bool isSwapped: (root.visualPosition * root._mainAvailable) < root._handleSize
 
             z: 10
-            active: !root.insetIcon && root.icon !== "" && root._iconSize > 0
+            active: root.iconMode === MatusSlider.IconMode.Swap
+            visible: active
             width: root._iconSize
             height: root._iconSize
             x: root.horizontal ? (isSwapped ? (root.visualPosition * root._mainAvailable) + root._iconSize : root._iconPadding * 2) : (parent.width - width) / 2
             y: root.horizontal ? (parent.height - height) / 2 : (isSwapped ? parent.height - (root.visualPosition * root._mainAvailable) - (root._iconSize * 1.5) : parent.height - height - root._iconPadding * 2)
 
-            sourceComponent: Text {
-                text: root.icon
-                color: iconLoader.isSwapped ? Theming.surfaceVariantOn : Theming.primaryOn
-                font.pixelSize: root._iconSize
-                font.family: Theming.fontFamilyIcon
+            sourceComponent: Item {
+                visible: root.icon !== "" && root._iconSize > 0
 
-                anchors.centerIn: parent
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+                Text {
+                    text: root.icon
+                    color: iconLoader.isSwapped ? Theming.surfaceVariantOn : Theming.primaryOn
+                    font.pixelSize: root._iconSize
+                    font.family: Theming.fontFamilyIcon
 
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.durationShort4
+                    anchors.centerIn: parent
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: Theming.durationShort4
+                        }
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: root.iconClickable ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        if (root.iconClickable) {
+                            root.iconClicked();
+                        }
                     }
                 }
             }

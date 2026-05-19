@@ -26,11 +26,13 @@ Rectangle {
     property bool expandable: false
     property bool expanded: false
     property bool iconClickable: false
+    property int sliderIconMode: MatusSlider.IconMode.None
     property string trackIcon: ""
     property int sliderVariant: MatusSlider.Variant.XS
     property int rowHeightOverride: 0
     readonly property bool _hasTitle: root.mode !== MatusSliderRow.Mode.Compact && root.title !== ""
     readonly property bool _hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
+    readonly property bool _hideLeftIcon: root.sliderIconMode === MatusSlider.IconMode.Inset
 
     signal sliderValueChanged(int newValue)
     signal iconClicked()
@@ -51,8 +53,9 @@ Rectangle {
 
         Rectangle {
             Layout.alignment: Qt.AlignVCenter
-            width: Theming.iconCircleSize
-            height: Theming.iconCircleSize
+            width: root._hideLeftIcon ? 0 : Theming.iconCircleSize
+            height: root._hideLeftIcon ? 0 : Theming.iconCircleSize
+            visible: !root._hideLeftIcon
             radius: Theming.iconCircleSize / 2
             color: root.active ? Theming.primaryContainer : Theming.surfaceContainerHighest
 
@@ -118,11 +121,14 @@ Rectangle {
                 enabled: root.sliderEnabled
                 active: root.active
                 icon: root.trackIcon
+                iconMode: root.sliderIconMode
+                iconClickable: root.iconClickable
                 onMoved: {
                     var rounded = Math.round(slider.value);
                     root.value = rounded;
                     root.sliderValueChanged(rounded);
                 }
+                onIconClicked: root.iconClicked()
             }
 
         }

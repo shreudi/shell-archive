@@ -52,7 +52,7 @@ Column {
             strengthSlider.value = Qt.binding(function() {
                 return MatusConfig.animOvershootStrength;
             });
-            MatusLogger.log("Set", "Overshoot strength reset to " + MatusConfig.animOvershootStrength + "%");
+            MatusLogger.log("Set", "Overshoot strength reset to " + MatusConfig.defaults.animOvershootStrength + "%");
         }
     }
 
@@ -77,7 +77,7 @@ Column {
             durationSlider.value = Qt.binding(function() {
                 return MatusConfig.animSpeedScale;
             });
-            MatusLogger.log("Set", "Duration scale reset to " + MatusConfig.animSpeedScale + "%");
+            MatusLogger.log("Set", "Duration scale reset to " + MatusConfig.defaults.animSpeedScale + "%");
         }
     }
 

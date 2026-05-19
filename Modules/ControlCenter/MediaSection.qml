@@ -17,9 +17,10 @@ Column {
     MatusSliderRow {
         width: parent.width
         mode: MatusSliderRow.Mode.Compact
-        sliderVariant: MatusSlider.Variant.S
+        sliderVariant: MatusSlider.Variant.M
         rowHeightOverride: Theming.rowHeightTall
-        iconName: MatusServices.MatusAudioService.outputMuted === true ? "volume_off" : "volume_up"
+        trackIcon: MatusServices.MatusAudioService.outputMuted === true ? "volume_off" : "volume_up"
+        sliderIconMode: MatusSlider.IconMode.Inset
         value: MatusServices.MatusAudioService.outputVolume || 0
         sliderEnabled: MatusServices.MatusAudioService.hasOutput === true
         active: MatusServices.MatusAudioService.hasOutput === true && !MatusServices.MatusAudioService.outputMuted && MatusServices.MatusAudioService.outputVolume > 0
@@ -44,9 +45,10 @@ Column {
     MatusSliderRow {
         width: parent.width
         mode: MatusSliderRow.Mode.Compact
-        sliderVariant: MatusSlider.Variant.S
+        sliderVariant: MatusSlider.Variant.M
         rowHeightOverride: Theming.rowHeightTall
-        iconName: MatusServices.MatusAudioService.inputMuted === true ? "mic_off" : "mic"
+        trackIcon: MatusServices.MatusAudioService.inputMuted === true ? "mic_off" : "mic"
+        sliderIconMode: MatusSlider.IconMode.Inset
         value: MatusServices.MatusAudioService.inputVolume || 0
         sliderEnabled: MatusServices.MatusAudioService.hasInput === true
         active: MatusServices.MatusAudioService.hasInput === true && !MatusServices.MatusAudioService.inputMuted && MatusServices.MatusAudioService.inputVolume > 0
@@ -71,9 +73,10 @@ Column {
     MatusSliderRow {
         width: parent.width
         mode: MatusSliderRow.Mode.Compact
-        sliderVariant: MatusSlider.Variant.S
+        sliderVariant: MatusSlider.Variant.M
         rowHeightOverride: Theming.rowHeightTall
-        iconName: "brightness_6"
+        trackIcon: "brightness_6"
+        sliderIconMode: MatusSlider.IconMode.Inset
         value: MatusServices.MatusDisplayService.brightness || 0
         sliderEnabled: MatusServices.MatusDisplayService.available === true
         active: MatusServices.MatusDisplayService.available === true && MatusServices.MatusDisplayService.brightness > 0
