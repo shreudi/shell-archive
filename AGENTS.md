@@ -115,10 +115,27 @@ Layer rules are defined in `dots/hypr/conf/rules-matus.conf` and target the `^ma
 2. Set `WlrLayershell.namespace: "matushell:<name>"`
 3. The layer rules will apply automatically via the regex match
 
+### Design tokens
+
+All visual properties must use tokens from `Core/Theming.qml`. Never hardcode visual values in components or modules. See `docs/design-tokens.md` for the complete token reference.
+
+- **Font sizes**: Use `Theming.fontSize*` / `Theming.iconSize*` tokens. Minimum is `fontSizeSm` (12px). All sizes step by 2.
+- **Spacing**: Use `Theming.spacing*` tokens. Tight layouts (0-2px) are allowed inline for sub-element columns.
+- **Radius**: Use `Theming.radius*` tokens. `radiusPill` is always 999 regardless of scale.
+- **Dimensions**: Use `Theming.rowHeight*`, `Theming.iconCircleSize`, `Theming.toggleWidth/Height`, `Theming.bar*` tokens.
+- **Opacity**: Use `Theming.opacity*` tokens. Only add a new token if the value semantically differs from existing ones.
+- **Animation**: Use `Theming.duration*` and `Theming.easing*` tokens. Animations follow two motion styles:
+  - **Expressive** — bouncy spatial curves with overshoot (user toggle ON)
+  - **Standard** — clean curves without overshoot (user toggle OFF)
+  The computed tokens `panelOpenEasing`/`panelCloseEasing` auto-switch between them based on `MatusConfig.animOvershootEnabled`.
+- **Colors**: Use `Theming.*` color tokens. Colors come from `matugen` and are not scaled. Use `Theming.withAlpha(color, opacity)` for semi-transparent colors.
+- **Adding tokens**: New tokens go in `Core/Theming.qml` with a clear name in the correct section. Scale-appropriate tokens must use the correct multiplier (`fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`). Document in `docs/design-tokens.md`.
+
 ### Documentation and best practices
 
 The `docs/` folder contains best-practice guides for common implementation patterns. Read the relevant doc before implementing new features or debugging existing ones:
 
+- **`docs/design-tokens.md`** — Complete token system reference (fonts, spacing, radius, dimensions, opacity, durations, easing). Read before creating any new UI or modifying visual properties.
 - **`docs/global-animation.md`** — Animation token system, easing curves, duration tokens, overshoot amplification, and how to add new animated components. Read before adding any animation or transition to the shell.
 - **`docs/panel-height-animation.md`** — PanelWindow height management, animated content resize, clipping with padding, retained state for Loaders, and circular dependency avoidance. Read before working on any panel that animates its content height, uses detail expansion, or combines clipping with animations.
 - **`docs/system-integration.md`** — Integration priority ladder (QS API → Process → JS → C++), Quickshell built-in services, Process-based patterns, feature implementation guides (audio visualizer, app launcher, clipboard, color picker, matugen, shaders, animations). Read before adding new services, integrating external tools, or deciding which approach to use for system interaction.

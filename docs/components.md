@@ -9,7 +9,7 @@ Components follow Material 3 Expressive design principles:
 - **No borders** — M3 components use clean color separation instead of borders. Visual hierarchy comes from the surface color tier system (`surfaceContainer` → `surfaceContainerHigh` → `surfaceContainerHighest`).
 - **Border exceptions** — Text inputs retain borders for clear input boundaries.
 - **Active/connected state** — Uses background color shift to `primaryContainer` instead of border highlights.
-- **All tokens are scalable** — Font sizes, spacing, radius, and padding respond to user scale settings. See `docs/m3-refactor-plan.md` for the full token system.
+- **All tokens are scalable** — Font sizes, spacing, radius, and padding respond to user scale settings. See `docs/design-tokens.md` for the full token system.
 
 ### When to read this doc
 

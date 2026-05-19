@@ -40,7 +40,7 @@ All animation tokens are computed properties on the `Theming` singleton. They re
 
 Defined as cubic bezier spline control points in `Theming.qml`. Used with `Easing.BezierSpline` type.
 
-Full M3 easing token catalog. See `docs/m3-specs.md` for the raw M3 specification, and `docs/m3-refactor-plan.md` for the migration status.
+Full M3 easing token catalog. See `docs/m3-specs.md` for the raw M3 specification, and `docs/design-tokens.md` for the complete token reference.
 
 #### Emphasized family
 
@@ -97,7 +97,7 @@ Note: Standard Spatial curves share the same bezier; they differ by duration (35
 
 All durations are in milliseconds and scaled by `MatusConfig.animSpeedScale` (50–200%, default 100%).
 
-Full M3 duration token catalog (4 tiers, 16 tokens). See `docs/m3-specs.md` for raw M3 spec, `docs/m3-refactor-plan.md` for migration status.
+Full M3 duration token catalog (4 tiers, 16 tokens). See `docs/m3-specs.md` for raw M3 spec, `docs/design-tokens.md` for complete token reference.
 
 #### Short tier (small utility transitions)
 
@@ -299,9 +299,9 @@ tooltipContent: Component {
 
 | Setting | Type | Default | Effect |
 |---|---|---|---|
-| Bouncy overshoot | Toggle | ON | Switches between M3 expressive spatial curves (with overshoot) and standard curves (no overshoot). Base durations adjust automatically. |
-| Duration scale | Slider 50–200% | 100% | Scales all animated durations. Lower = faster, higher = slower. Affects both panel and detail animations regardless of overshoot mode. |
-| Overshoot strength | Slider 0–200% | 100% | Controls how bouncy the overshoot feels. Only visible when bouncy overshoot is ON. Scales the amplification multipliers and the overshoot buffer proportionally. |
+| Expressive motion | Toggle | ON | Switches between M3 Expressive motion (bouncy spatial curves with overshoot) and Standard motion (clean curves, no overshoot). Base durations adjust automatically. |
+| Duration scale | Slider 50–200% | 100% | Scales all animated durations. Lower = faster, higher = slower. Affects both panel and detail animations regardless of motion style. |
+| Overshoot strength | Slider 0–200% | 100% | Controls how bouncy the Expressive motion feels. Only visible when Expressive motion is ON. Scales the amplification multipliers and the overshoot buffer proportionally. |
 
 **Persisted in:** `Core/MatusConfig.qml` → `~/.config/Matushell/settings.json`
 
