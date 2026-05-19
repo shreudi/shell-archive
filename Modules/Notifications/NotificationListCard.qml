@@ -14,12 +14,12 @@ Rectangle {
     readonly property real _expandedHeight: {
         var h = _collapsedHeight;
         if (notifData && notifData.body && notifData.body !== "")
-            h += bodyText.implicitHeight + Theming.spacingSm;
+            h += bodyText.implicitHeight + Theming.spacingMd;
 
         if (expanded && notifData && notifData.actions && notifData.actions.length > 0)
             h += Theming.rowHeightSlim * 0.7 + Theming.spacingSm;
 
-        return h + Theming.spacingSm;
+        return h + Theming.spacingMd;
     }
 
     signal dismissClicked()
@@ -45,7 +45,8 @@ Rectangle {
         anchors.fill: parent
         anchors.leftMargin: root.isCritical ? Theming.spacingMd + 3 : Theming.spacingMd
         anchors.rightMargin: Theming.spacingMd
-        spacing: 0
+        anchors.bottomMargin: expanded ? Theming.spacingMd : 0
+        spacing: expanded ? Theming.spacingSm : 0
 
         RowLayout {
             Layout.fillWidth: true
