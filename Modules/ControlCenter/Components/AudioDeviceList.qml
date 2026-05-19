@@ -46,51 +46,43 @@ Rectangle {
 
         }
 
-        Flickable {
+        ListView {
             id: deviceFlickable
 
             Layout.fillWidth: true
             Layout.fillHeight: true
-            contentWidth: width
-            contentHeight: deviceColumn.implicitHeight
+            Layout.topMargin: Theming.spacingSm
+            model: {
+                if (!Pipewire.ready)
+                    return [];
+
+                var devices = root.filterNodes(Pipewire.nodes.values);
+                var def = root.defaultNode;
+                if (def) {
+                    var idx = devices.findIndex((n) => {
+                        return n === def;
+                    });
+                    if (idx > 0) {
+                        devices.splice(idx, 1);
+                        devices.unshift(def);
+                    }
+                }
+                return devices;
+            }
+            spacing: Theming.spacingSm
             clip: true
             interactive: contentHeight > height
 
-            Column {
-                id: deviceColumn
+            delegate: Rectangle {
+                id: deviceDelegate
 
-                width: parent.width
-                spacing: Theming.spacingSm
+                required property var modelData
+                readonly property bool isDefault: root.defaultNode && root.defaultNode === modelData
 
-                Repeater {
-                    id: deviceRepeater
-
-                    model: {
-                        if (!Pipewire.ready)
-                            return [];
-
-                        var devices = root.filterNodes(Pipewire.nodes.values);
-                        var def = root.defaultNode;
-                        if (def) {
-                            var idx = devices.findIndex((n) => {
-                                return n === def;
-                            });
-                            if (idx > 0) {
-                                devices.splice(idx, 1);
-                                devices.unshift(def);
-                            }
-                        }
-                        return devices;
-                    }
-
-                    delegate: Rectangle {
-                        required property var modelData
-                        readonly property bool isDefault: root.defaultNode && root.defaultNode === modelData
-
-                        width: deviceColumn.width
-                        height: Theming.rowHeight
-                        radius: Theming.radius
-                        color: isDefault ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface)
+                width: deviceFlickable.width
+                height: Theming.rowHeight
+                radius: Theming.radius
+                color: isDefault ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface)
 
                         Rectangle {
                             anchors.fill: parent
@@ -150,14 +142,10 @@ Rectangle {
 
                     }
 
-                }
-
-            }
-
         }
 
         Column {
-            visible: deviceRepeater.model.length === 0
+            visible: deviceFlickable.count === 0
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: Theming.spacingMd
