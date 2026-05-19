@@ -15,7 +15,6 @@ Item {
     readonly property int _screenOffTimeout: MatusConfig.idleScreenOffTimeout
     readonly property bool _suspendEnabled: MatusConfig.idleSuspendEnabled
     readonly property int _suspendTimeout: MatusConfig.idleSuspendTimeout
-    readonly property int _disabledFallback: 86400  // 24-hour fallback: effectively disables monitor when timeout is 0
 
     property bool suspendCountdownActive: false
     property int suspendCountdownRemaining: 0
@@ -26,7 +25,6 @@ Item {
 
     function toggle() {
         MatusConfig.idleInhibited = !MatusConfig.idleInhibited;
-        root.idleInhibited = MatusConfig.idleInhibited;
         MatusLogger.log("Idle", root.idleInhibited ? "Idle inhibitor enabled" : "Idle inhibitor disabled");
     }
 
@@ -80,7 +78,7 @@ Item {
     IdleMonitor {
         id: screenOffMonitor
 
-        timeout: root._screenOffTimeout > 0 ? root._screenOffTimeout : root._disabledFallback
+        timeout: root._screenOffTimeout
         respectInhibitors: true
         enabled: root._screenOffTimeout > 0 && !root.idleInhibited
         onIsIdleChanged: {
@@ -97,7 +95,7 @@ Item {
     IdleMonitor {
         id: suspendMonitor
 
-        timeout: root._suspendTimeout > 0 ? root._suspendTimeout : root._disabledFallback
+        timeout: root._suspendTimeout
         respectInhibitors: true
         enabled: root._suspendEnabled && root._suspendTimeout > 0 && !root.idleInhibited
         onIsIdleChanged: {
