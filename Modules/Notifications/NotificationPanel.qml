@@ -20,6 +20,7 @@ Item {
         return Math.max(300, barWindow.screen.height - 80);
     }
     property real _sessionMaxHeight: 500
+    readonly property real _contentHeight: Math.max(0, _sessionMaxHeight - _overshootBuffer)
 
     function open() {
         if (!barWindow || isOpen)
@@ -36,7 +37,7 @@ Item {
         const pY = barWindow.implicitHeight + Theming.barPadding * 2;
         listWindow.WlrLayershell.margins.left = pX;
         listWindow.WlrLayershell.margins.top = pY;
-        _sessionMaxHeight = Math.min(_maxHeight, 600);
+        _sessionMaxHeight = Math.min(_maxHeight, 600 + root._overshootBuffer);
         bgWindow.visible = true;
         listWindow.visible = true;
         isOpen = true;
@@ -112,14 +113,14 @@ Item {
 
         Item {
             width: root.panelWidth + root._overshootBuffer
-            height: root._sessionMaxHeight
+            height: root._contentHeight
 
             Rectangle {
                 id: contentRect
 
                 x: root._overshootBuffer
                 width: root.panelWidth
-                height: root._sessionMaxHeight
+                height: root._contentHeight
                 radius: Theming.radiusLg
                 color: Theming.surfaceContainer
                 clip: true
