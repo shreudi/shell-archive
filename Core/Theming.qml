@@ -139,79 +139,68 @@ Item {
     readonly property real opacityScrimModal: 0.45
     readonly property real opacityOsBg: 0.85
 
-    // --- Duration Tokens (scaled by animSpeedScale / 100) ---
+    // --- Plain Duration Tokens (scaled by animSpeedScale / 100) ---
 
-    readonly property int durationShort1: Math.max(1, Math.round(50 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationShort2: Math.max(1, Math.round(100 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationShort3: Math.max(1, Math.round(150 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationShort4: Math.max(1, Math.round(200 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationMedium1: Math.max(1, Math.round(250 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationMedium2: Math.max(1, Math.round(300 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationMedium3: Math.max(1, Math.round(350 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationMedium4: Math.max(1, Math.round(400 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationLong1: Math.max(1, Math.round(450 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationLong2: Math.max(1, Math.round(500 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationLong3: Math.max(1, Math.round(550 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationLong4: Math.max(1, Math.round(600 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationExtraLong1: Math.max(1, Math.round(700 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationExtraLong2: Math.max(1, Math.round(800 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationExtraLong3: Math.max(1, Math.round(900 * MatusConfig.animSpeedScale / 100))
-    readonly property int durationExtraLong4: Math.max(1, Math.round(1000 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationShort1: Math.max(1, Math.round(50 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationShort2: Math.max(1, Math.round(100 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationShort3: Math.max(1, Math.round(150 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationShort4: Math.max(1, Math.round(200 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationMedium1: Math.max(1, Math.round(250 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationMedium2: Math.max(1, Math.round(300 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationMedium3: Math.max(1, Math.round(350 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationMedium4: Math.max(1, Math.round(400 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationLong1: Math.max(1, Math.round(450 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationLong2: Math.max(1, Math.round(500 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationLong3: Math.max(1, Math.round(550 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationLong4: Math.max(1, Math.round(600 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationExtraLong1: Math.max(1, Math.round(700 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationExtraLong2: Math.max(1, Math.round(800 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationExtraLong3: Math.max(1, Math.round(900 * MatusConfig.animSpeedScale / 100))
+    readonly property int plainDurationExtraLong4: Math.max(1, Math.round(1000 * MatusConfig.animSpeedScale / 100))
 
-    // Legacy duration aliases
-    readonly property int animDurationShort: durationShort3
-    readonly property int animDurationMedium: durationMedium1
-    readonly property int animDurationLong: durationMedium3
-
-    // --- M3 Spring Tokens ---
-    // md.sys.motion.spring.[speed].[category]
+    // --- Motion Curve Tokens (scheme-aware, M3 spring approximations) ---
     // Scheme (Expressive/Standard) toggled by animOvershootEnabled
+    // Spatial curves overshoot in Expressive, clean in Standard
+    // Effects curves never overshoot (identical in both schemes)
 
-    // Raw bezier approximations of M3 spring curves
-    readonly property var easingExpressiveFastSpatial: [0.42, 1.67, 0.21, 0.9, 1, 1]
-    readonly property var easingExpressiveDefaultSpatial: [0.38, 1.21, 0.22, 1, 1, 1]
-    readonly property var easingExpressiveSlowSpatial: [0.39, 1.29, 0.35, 0.98, 1, 1]
-    readonly property var easingExpressiveFastEffects: [0.31, 0.94, 0.34, 1, 1, 1]
-    readonly property var easingExpressiveDefaultEffects: [0.34, 0.80, 0.34, 1, 1, 1]
-    readonly property var easingExpressiveSlowEffects: [0.34, 0.88, 0.34, 1, 1, 1]
+    // Internal raw bezier approximations (not consumed outside Theming.qml)
+    readonly property var _expressiveFastSpatial: [0.42, 1.67, 0.21, 0.9, 1, 1]
+    readonly property var _expressiveDefaultSpatial: [0.38, 1.21, 0.22, 1, 1, 1]
+    readonly property var _expressiveSlowSpatial: [0.39, 1.29, 0.35, 0.98, 1, 1]
+    readonly property var _expressiveFastEffects: [0.31, 0.94, 0.34, 1, 1, 1]
+    readonly property var _expressiveDefaultEffects: [0.34, 0.80, 0.34, 1, 1, 1]
+    readonly property var _expressiveSlowEffects: [0.34, 0.88, 0.34, 1, 1, 1]
 
-    readonly property var easingStandardFastSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
-    readonly property var easingStandardDefaultSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
-    readonly property var easingStandardSlowSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
+    readonly property var _standardFastSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
+    readonly property var _standardDefaultSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
+    readonly property var _standardSlowSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
 
-    // Scheme-aware spring curves
-    readonly property var springFastSpatial: MatusConfig.animOvershootEnabled ? easingExpressiveFastSpatial : easingStandardFastSpatial
-    readonly property var springDefaultSpatial: MatusConfig.animOvershootEnabled ? easingExpressiveDefaultSpatial : easingStandardDefaultSpatial
-    readonly property var springSlowSpatial: MatusConfig.animOvershootEnabled ? easingExpressiveSlowSpatial : easingStandardSlowSpatial
-    readonly property var springFastEffects: easingExpressiveFastEffects
-    readonly property var springDefaultEffects: easingExpressiveDefaultEffects
-    readonly property var springSlowEffects: easingExpressiveSlowEffects
+    // Scheme-aware motion curves
+    readonly property var motionCurveFastSpatial: MatusConfig.animOvershootEnabled ? _expressiveFastSpatial : _standardFastSpatial
+    readonly property var motionCurveDefaultSpatial: MatusConfig.animOvershootEnabled ? _expressiveDefaultSpatial : _standardDefaultSpatial
+    readonly property var motionCurveSlowSpatial: MatusConfig.animOvershootEnabled ? _expressiveSlowSpatial : _standardSlowSpatial
+    readonly property var motionCurveFastEffects: _expressiveFastEffects
+    readonly property var motionCurveDefaultEffects: _expressiveDefaultEffects
+    readonly property var motionCurveSlowEffects: _expressiveSlowEffects
 
-    // Paired durations (M3 recommended, scaled by animSpeedScale)
-    readonly property int springDurationFastSpatial: durationMedium3
-    readonly property int springDurationDefaultSpatial: durationLong2
-    readonly property int springDurationSlowSpatial: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 650 : 750) * MatusConfig.animSpeedScale / 100))
-    readonly property int springDurationFastEffects: durationShort3
-    readonly property int springDurationDefaultEffects: durationShort4
-    readonly property int springDurationSlowEffects: durationMedium2
+    // Paired motion durations (M3 recommended, scaled by animSpeedScale)
+    readonly property int motionDurationFastSpatial: plainDurationMedium3
+    readonly property int motionDurationDefaultSpatial: plainDurationLong2
+    readonly property int motionDurationSlowSpatial: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 650 : 750) * MatusConfig.animSpeedScale / 100))
+    readonly property int motionDurationFastEffects: plainDurationShort3
+    readonly property int motionDurationDefaultEffects: plainDurationShort4
+    readonly property int motionDurationSlowEffects: plainDurationMedium2
 
-    // --- Legacy Easing Tokens ---
-    // M2-era easing curves for non-spring animations
+    // --- Plain Easing Tokens ---
+    // Non-spring easing curves for specific motion patterns (path animations, enter/exit)
 
-    readonly property var easingStandard: [0.2, 0, 0, 1, 1, 1]
-    readonly property var easingStandardDecel: [0, 0, 0, 1, 1, 1]
-    readonly property var easingStandardAccel: [0.3, 0, 1, 1, 1, 1]
+    readonly property var plainEasingStandard: [0.2, 0, 0, 1, 1, 1]
+    readonly property var plainEasingStandardDecel: [0, 0, 0, 1, 1, 1]
+    readonly property var plainEasingStandardAccel: [0.3, 0, 1, 1, 1, 1]
 
-    readonly property var easingEmphasized: [0.2, 0.6, 0, 1, 1, 1]
-    readonly property var easingEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
-    readonly property var easingEmphasizedAccel: [0.3, 0, 0.8, 0.15, 1, 1]
-
-    // Legacy easing aliases
-    readonly property var animEasingStandard: easingStandard
-    readonly property var animEasingEmphasizedDecel: easingEmphasizedDecel
-    readonly property var animEasingEmphasizedAccel: easingEmphasizedAccel
-    readonly property var animEasingExpressiveDefaultSpatial: easingExpressiveDefaultSpatial
-    readonly property var animEasingExpressiveFastSpatial: easingExpressiveFastSpatial
+    readonly property var plainEasingEmphasized: [0.2, 0.6, 0, 1, 1, 1]
+    readonly property var plainEasingEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
+    readonly property var plainEasingEmphasizedAccel: [0.3, 0, 0.8, 0.15, 1, 1]
 
     // --- Overshoot Tokens ---
 
