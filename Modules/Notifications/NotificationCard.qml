@@ -40,7 +40,7 @@ Item {
 
         anchors.fill: parent
         radius: Theming.radius
-        color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, 0.3) : Theming.surfaceContainerHigh
+        color: root.isCritical ? Theming.errorContainer : Theming.surfaceContainerHigh
 
         Rectangle {
             visible: root.isCritical
@@ -206,9 +206,9 @@ Item {
         target: root
         property: "_swipeX"
         to: 0
-        duration: Theming.durationMedium1
+        duration: Theming.springDurationFastSpatial
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.easingStandardDecel
+        easing.bezierCurve: Theming.springFastSpatial
     }
 
     SequentialAnimation {
@@ -221,16 +221,16 @@ Item {
                 target: root
                 property: "_swipeX"
                 to: _swipeDismissAnim.to
-                duration: Theming.durationMedium1
+                duration: Theming.durationShort4
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.easingStandardAccel
+                easing.bezierCurve: Theming.springFastEffects
             }
 
             NumberAnimation {
                 target: root
                 property: "opacity"
                 to: 0
-                duration: Theming.durationMedium1
+                duration: Theming.durationShort4
             }
 
         }

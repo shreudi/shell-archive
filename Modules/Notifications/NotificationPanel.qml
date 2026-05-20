@@ -241,19 +241,41 @@ Item {
                                 }
                             }
 
+                            add: Transition {
+                                NumberAnimation {
+                                    property: "opacity"
+                                    from: 0
+                                    to: 1
+                                    duration: Theming.springDurationFastEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theming.springFastEffects
+                                }
+
+                                NumberAnimation {
+                                    property: "height"
+                                    from: 0
+                                    duration: Theming.springDurationFastSpatial
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theming.springFastSpatial
+                                }
+
+                            }
+
                             remove: Transition {
                                 NumberAnimation {
                                     property: "opacity"
                                     to: 0
-                                    duration: Theming.durationShort3
+                                    duration: Theming.springDurationFastEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theming.springFastEffects
                                 }
 
                                 NumberAnimation {
                                     property: "height"
                                     to: 0
-                                    duration: Theming.durationMedium2
+                                    duration: Theming.durationShort4
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.easingEmphasized
+                                    easing.bezierCurve: Theming.springFastEffects
                                 }
 
                             }
@@ -261,9 +283,9 @@ Item {
                             displaced: Transition {
                                 NumberAnimation {
                                     property: "y"
-                                    duration: Theming.durationMedium2
+                                    duration: Theming.springDurationFastSpatial
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.easingEmphasizedDecel
+                                    easing.bezierCurve: Theming.springFastSpatial
                                 }
 
                             }

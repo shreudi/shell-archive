@@ -13,12 +13,29 @@ Row {
         model: root.notifData && root.notifData.actions ? root.notifData.actions.length : 0
 
         Rectangle {
+            id: actionBtn
+
             property var action: root.notifData.actions[index]
+            readonly property real _stateOpacity: actionArea.containsPress ? Theming.opacityPress : actionArea.containsMouse ? Theming.opacityHover : 0
 
             height: Theming.rowHeightSlim * 0.7
             radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
+            color: Theming.surfaceContainerHighest
             implicitWidth: actionLabel.implicitWidth + Theming.spacingMd * 2
+
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, actionBtn._stateOpacity)
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theming.durationShort2
+                    }
+
+                }
+
+            }
 
             Text {
                 id: actionLabel
@@ -31,7 +48,10 @@ Row {
             }
 
             MouseArea {
+                id: actionArea
+
                 anchors.fill: parent
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     if (parent.action)
