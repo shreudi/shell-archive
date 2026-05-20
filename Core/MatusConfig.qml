@@ -34,6 +34,7 @@ Item {
     property alias radiusScale: adapter.radiusScale
 
     property alias dndEnabled: adapter.dndEnabled
+    property alias notifFullscreenPopups: adapter.notifFullscreenPopups
 
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
@@ -55,6 +56,7 @@ Item {
         readonly property int spacingScale: 5
         readonly property int radiusScale: 5
         readonly property bool dndEnabled: false
+        readonly property bool notifFullscreenPopups: true
     }
 
     FileView {
@@ -95,6 +97,7 @@ Item {
             property int spacingScale: 5
             property int radiusScale: 5
             property bool dndEnabled: false
+            property bool notifFullscreenPopups: true
         }
     }
 }

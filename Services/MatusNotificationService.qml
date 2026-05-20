@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Hyprland
 import Quickshell.Services.Notifications
 import qs.Core
 
@@ -25,6 +26,8 @@ Item {
     readonly property int unreadCount: notificationCount
     readonly property alias dndEnabled: _internal.dndEnabled
 
+    readonly property bool fullscreenActive: Hyprland.focusedWorkspace?.hasFullscreen ?? false
+
     signal notificationAdded(var notifData)
     signal notificationRemoved(var notifData)
     signal popupAdded(var notifData)
@@ -35,6 +38,8 @@ Item {
         if (urgency === NotificationUrgency.Critical)
             return true;
         if (_internal.dndEnabled)
+            return false;
+        if (!MatusConfig.notifFullscreenPopups && fullscreenActive)
             return false;
         return true;
     }
@@ -158,6 +163,14 @@ Item {
         MatusLogger.log("Notif", "DND " + (dndEnabled ? "enabled" : "disabled"));
         if (dndEnabled)
             _dismissAllPopups();
+    }
+
+    onFullscreenActiveChanged: {
+        MatusLogger.log("Notif", "Fullscreen active: " + fullscreenActive);
+        if (fullscreenActive && !MatusConfig.notifFullscreenPopups) {
+            MatusLogger.log("Notif", "Fullscreen entered, suppressing popups");
+            _dismissAllPopups();
+        }
     }
 
     Component.onCompleted: {

@@ -4,5 +4,6 @@ AnimationSettings 1.0 AnimationSettings.qml
 AppearanceSettings 1.0 AppearanceSettings.qml
 IdleSettings 1.0 IdleSettings.qml
 NightLightSettings 1.0 NightLightSettings.qml
+NotificationSettings 1.0 NotificationSettings.qml
 TooltipSettings 1.0 TooltipSettings.qml
 WeatherSettings 1.0 WeatherSettings.qml

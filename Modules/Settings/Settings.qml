@@ -160,6 +160,10 @@ Item {
                             width: parent.width
                         }
 
+                        NotificationSettings {
+                            width: parent.width
+                        }
+
                     }
 
                     ScrollBar.vertical: ScrollBar {
