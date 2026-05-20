@@ -138,7 +138,6 @@ Rectangle {
 
                 Layout.fillWidth: true
                 variant: root.sliderVariant
-                value: root.value
                 from: root.minValue
                 to: root.maxValue
                 stepSize: 1
@@ -148,11 +147,17 @@ Rectangle {
                 iconMode: root.sliderIconMode
                 iconClickable: root.iconClickable
                 onMoved: {
-                    var rounded = Math.round(slider.value);
-                    root.value = rounded;
-                    root.sliderValueChanged(rounded);
+                    root.sliderValueChanged(Math.round(slider.value));
                 }
                 onIconClicked: root.iconClicked()
+
+                Binding {
+                    target: slider
+                    property: "value"
+                    value: root.value
+                    when: !slider.pressed
+                    delayed: true
+                }
             }
 
         }
