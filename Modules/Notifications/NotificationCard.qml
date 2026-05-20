@@ -55,15 +55,15 @@ Item {
             anchors.leftMargin: root.isCritical ? Theming.spacingMd + 3 : Theming.spacingMd
             anchors.rightMargin: Theming.spacingMd
             anchors.topMargin: Theming.spacing
-            anchors.bottomMargin: expanded ? Theming.spacing : 0
+            anchors.bottomMargin: Theming.spacing
             spacing: expanded ? Theming.spacingSm : 0
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Theming.spacingSm
+                spacing: Theming.spacing
 
                 NotificationIcon {
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.expanded ? Qt.AlignTop : Qt.AlignVCenter
                     notifData: root.notifData
                     isCritical: root.isCritical
                 }
@@ -71,7 +71,7 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
-                    spacing: 0
+                    spacing: root.expanded ? 1 : 2
 
                     Text {
                         Layout.fillWidth: true
@@ -92,7 +92,7 @@ Item {
                         font.pixelSize: Theming.fontSizeSm
                         elide: Text.ElideRight
                         maximumLineCount: 1
-                        visible: !root.expanded
+                        visible: true
                     }
 
                 }
@@ -133,7 +133,8 @@ Item {
                 id: bodyText
 
                 Layout.fillWidth: true
-                Layout.leftMargin: Theming.iconCircleSize + Theming.spacingSm
+                Layout.leftMargin: Theming.iconCircleSize + Theming.spacing
+                Layout.topMargin: Theming.spacingSm
                 text: root.notifData ? root.notifData.body : ""
                 visible: root.expanded && text !== ""
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
@@ -153,7 +154,8 @@ Item {
 
             NotificationActions {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theming.iconCircleSize + Theming.spacingSm
+                Layout.leftMargin: Theming.iconCircleSize + Theming.spacing
+                Layout.topMargin: Theming.spacing
                 visible: root.expanded && root.notifData && root.notifData.actions && root.notifData.actions.length > 0
                 notifData: root.notifData
             }
