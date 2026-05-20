@@ -123,6 +123,7 @@ Scaled by `paddingMultiplier`. These define component heights, icon circles, tog
 | `barPadding` | 8 | 8 | Bar inner padding |
 | `barMargin` | 10 | 10 | Bar outer margin |
 | `barMarginSide` | 20 | 20 | Bar side margin |
+| `panelPadding` | 14 | 14 | Panel inner padding (Control Center, Notification Panel) |
 
 Icon circle radius is always `iconCircleSize / 2`. Reset button size is `iconCircleSize * 0.75`.
 
@@ -168,7 +169,7 @@ All scaled by `MatusConfig.animSpeedScale / 100`. Uses `Math.max(1, ...)` to pre
 | `durationMedium3` | 350 | md.sys.motion.duration.medium3 | Longer color fades |
 | `durationMedium4` | 400 | md.sys.motion.duration.medium4 | Extended medium transitions |
 
-#### Long tier (large expressive transitions, pair with Emphasized easing)
+#### Long tier (large expressive transitions)
 
 | Token | Base (ms) | M3 Equivalent | Usage |
 |-------|-----------|---------------|-------|
@@ -186,15 +187,6 @@ All scaled by `MatusConfig.animSpeedScale / 100`. Uses `Math.max(1, ...)` to pre
 | `durationExtraLong3` | 900 | Long ambient |
 | `durationExtraLong4` | 1000 | Maximum ambient duration |
 
-#### Mode-aware durations
-
-Base changes with motion style (Expressive gets longer base since overshoot curves arrive early). Also scaled by `animSpeedScale`.
-
-| Token | Expressive (100%) | Standard (100%) | Why different |
-|-------|-------------------|-----------------|---------------|
-| `animDurationPanel` | 180ms | 130ms | Expressive curves arrive early and spend rest on settle, so longer base still feels fast |
-| `animDurationDetail` | 165ms | 130ms | Same principle at smaller scale for detail panel expand/collapse |
-
 #### Legacy aliases
 
 | Old token | Maps to |
@@ -205,16 +197,67 @@ Base changes with motion style (Expressive gets longer base since overshoot curv
 
 ---
 
-### 9. Easing tokens
+### 9. Spring tokens
 
-All as `Easing.BezierSpline` control point arrays. See `docs/m3-specs.md` for the raw M3 specification.
+M3 spring-based motion system. See `docs/m3-specs.md` for the raw M3 spec, `docs/global-animation.md` for the complete animation system reference.
 
-M3 defines two motion style families:
+Springs are the primary motion mechanism. Each spring provides both a curve and a paired duration. Springs are **bidirectional** — same curve and duration for both enter/exit, expand/collapse.
 
-- **Expressive** — bouncy spatial curves with overshoot. Active when `animOvershootEnabled = true`. Used for panel opens, detail expansions, and spatial transitions where the element moves a significant distance.
-- **Standard** — clean curves without overshoot. Active when `animOvershootEnabled = false`. Used for utility transitions and when the user prefers minimal motion.
+#### Speed → component scale
 
-The computed tokens `panelOpenEasing` and `panelCloseEasing` automatically switch between these families.
+| Speed | Component scale |
+|-------|----------------|
+| **Fast** | Small components (buttons, cards, tooltips, detail sections) |
+| **Default** | Partial-screen coverage (panels, modals, bottom sheets) |
+| **Slow** | Full-screen transitions |
+
+#### Category → property type
+
+| Category | Animates | Overshoots? |
+|----------|----------|-------------|
+| **Spatial** | Position, rotation, size, corners | Yes (Expressive), No (Standard) |
+| **Effects** | Color, opacity | Never |
+
+**Shell UI convention:** All Quickshell panels and components use `springFast*` tokens. The `springDefault*` and `springSlow*` tokens are reserved for compositor-level transitions (Hyprland workspace switches, full-screen animations).
+
+#### Spring curve tokens
+
+Auto-switch between Expressive and Standard based on `animOvershootEnabled`:
+
+**Spatial:**
+
+| Token | Expressive curve | Standard curve |
+|-------|-----------------|----------------|
+| `springFastSpatial` | `[0.42, 1.67, 0.21, 0.9, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` |
+| `springDefaultSpatial` | `[0.38, 1.21, 0.22, 1, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` |
+| `springSlowSpatial` | `[0.39, 1.29, 0.35, 0.98, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` |
+
+**Effects** (identical in both schemes):
+
+| Token | Curve |
+|-------|-------|
+| `springFastEffects` | `[0.31, 0.94, 0.34, 1, 1, 1]` |
+| `springDefaultEffects` | `[0.34, 0.80, 0.34, 1, 1, 1]` |
+| `springSlowEffects` | `[0.34, 0.88, 0.34, 1, 1, 1]` |
+
+#### Spring duration tokens
+
+Paired M3 recommended durations, scaled by `animSpeedScale`:
+
+| Token | Base (ms) | Scheme-dependent? |
+|-------|-----------|-------------------|
+| `springDurationFastSpatial` | 350 | No |
+| `springDurationDefaultSpatial` | 500 | No |
+| `springDurationSlowSpatial` | 650 (Expressive) / 750 (Standard) | Yes |
+| `springDurationFastEffects` | 150 | No |
+| `springDurationDefaultEffects` | 200 | No |
+| `springDurationSlowEffects` | 300 | No |
+
+---
+
+### 10. Legacy easing tokens
+
+M2-era easing curves for non-spring cases (path animations, specific motion patterns). See `docs/m3-specs.md` for the raw specification.
 
 #### Standard family
 
@@ -232,46 +275,7 @@ The computed tokens `panelOpenEasing` and `panelCloseEasing` automatically switc
 | `easingEmphasizedDecel` | `[0.05, 0.7, 0.1, 1, 1, 1]` | Emphasized decelerate | Enter screen |
 | `easingEmphasizedAccel` | `[0.3, 0, 0.8, 0.15, 1, 1]` | Emphasized accelerate | Exit screen |
 
-#### Expressive Spatial (bouncy)
-
-Used for spatial transitions — elements that move a significant distance (panel open/close, detail expand).
-
-| Token | Control points | M3 Name | Character |
-|-------|---------------|---------|-----------|
-| `easingExpressiveFastSpatial` | `[0.42, 1.67, 0.21, 0.9, 1, 1]` | Expressive Fast Spatial | Most overshoot, closing |
-| `easingExpressiveDefaultSpatial` | `[0.38, 1.21, 0.22, 1, 1, 1]` | Expressive Default Spatial | Moderate overshoot, opening |
-| `easingExpressiveSlowSpatial` | `[0.39, 1.29, 0.35, 0.98, 1, 1]` | Expressive Slow Spatial | Slow with moderate overshoot |
-
-#### Expressive Effects
-
-Used for visual effects — fades, opacity changes, small property animations.
-
-| Token | Control points | M3 Name | Character |
-|-------|---------------|---------|-----------|
-| `easingExpressiveFastEffects` | `[0.31, 0.94, 0.34, 1, 1, 1]` | Expressive Fast Effects | Fast visual transitions |
-| `easingExpressiveDefaultEffects` | `[0.34, 0.80, 0.34, 1, 1, 1]` | Expressive Default Effects | Standard visual transitions |
-| `easingExpressiveSlowEffects` | `[0.34, 0.88, 0.34, 1, 1, 1]` | Expressive Slow Effects | Slow visual transitions |
-
-#### Standard Spatial (no bounce)
-
-Same bezier curve shared across all three — they differ by duration (350/500/750ms per M3 spec).
-
-| Token | Control points | M3 Name | Character |
-|-------|---------------|---------|-----------|
-| `easingStandardFastSpatial` | `[0.27, 1.06, 0.18, 1, 1, 1]` | Standard Fast Spatial | Clean, no overshoot |
-| `easingStandardDefaultSpatial` | `[0.27, 1.06, 0.18, 1, 1, 1]` | Standard Default Spatial | Clean, no overshoot |
-| `easingStandardSlowSpatial` | `[0.27, 1.06, 0.18, 1, 1, 1]` | Standard Slow Spatial | Clean, no overshoot |
-
-#### Computed easing tokens
-
-Auto-switch based on `animOvershootEnabled` (Expressive vs Standard):
-
-| Token | Expressive (ON) | Standard (OFF) | Why |
-|-------|-----------------|----------------|-----|
-| `panelOpenEasing` | `easingExpressiveDefaultSpatial` | `easingEmphasizedDecel` | Expressive overshoots on arrive; Standard uses slow-start decel |
-| `panelCloseEasing` | `easingExpressiveFastSpatial` | `easingEmphasizedAccel` | Both use quick-start for closing |
-
-#### Legacy easing aliases
+#### Legacy aliases
 
 | Old token | Maps to |
 |-----------|---------|

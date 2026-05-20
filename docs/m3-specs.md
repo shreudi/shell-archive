@@ -18,26 +18,95 @@ User might provide a local path to their cloned material-web components in SCSS.
 
 ## Animations
 
-### Motions
-#### Expressive
-Variant,Category,Curve / Spring Parameters,Duration
-Fast,Spatial,"0.42, 1.67, 0.21, 0.90",350ms
-Default,Spatial,"0.38, 1.21, 0.22, 1.00",500ms
-Slow,Spatial,"0.39, 1.29, 0.35, 0.98",650ms
-Fast,Effects,"0.31, 0.94, 0.34, 1.00",150ms
-Default,Effects,"0.34, 0.80, 0.34, 1.00",200ms
-Slow,Effects,"0.34, 0.88, 0.34, 1.00",300ms
+M3 uses a **spring-based** motion system. Springs are physics-based curves that feel natural and handle gestures, interruptions, and retargeting seamlessly. We approximate springs with cubic bezier curves in QML.
 
-#### Standard
-Variant,Category,Curve / Spring Parameters,Duration
-Fast,Spatial,"0.27, 1.06, 0.18, 1.00",350ms
-Default,Spatial,"0.27, 1.06, 0.18, 1.00",500ms
-Slow,Spatial,"0.27, 1.06, 0.18, 1.00",750ms
-Fast,Effects,"0.31, 0.94, 0.34, 1.00",150ms
-Default,Effects,"0.34, 0.80, 0.34, 1.00",200ms
-Slow,Effects,"0.34, 0.88, 0.34, 1.00",300ms
+### Motion schemes
 
-### Easing
+The physics system has two preset motion schemes: **Expressive** and **Standard**. The scheme is applied at the product level — it's not part of the token name. Swapping the scheme changes all tokens at once.
+
+- **Expressive** — overshoots the final values to add bounce. Active when `animOvershootEnabled = true`.
+- **Standard** — eases into the final values, no overshoot. Active when `animOvershootEnabled = false`.
+
+### Spring tokens
+
+M3 token format: `md.sys.motion.spring.[speed].[category]`
+Our format: `spring[Speed][Category]`
+
+Each spring has a paired recommended duration. Springs are **bidirectional** — the same spring applies for both enter and exit, expand and collapse.
+
+#### Speed → component scale
+
+Speed determines which spring to use based on the scale of what's being animated:
+
+| Speed | Component scale | Examples |
+|-------|----------------|----------|
+| **Fast** | Small components | Switches, buttons, cards, tooltips, popups |
+| **Default** | Partial-screen coverage | Bottom sheets, expanded nav rail, panels, modals |
+| **Slow** | Full-screen | Full-screen transitions, large screen coverage |
+
+#### Category → property type
+
+| Category | Animates | Overshoots? | Examples |
+|----------|----------|-------------|----------|
+| **Spatial** | Position, rotation, size, rounded corners | Yes (Expressive), No (Standard) | Panel slide, card expand, tooltip offset |
+| **Effects** | Color, opacity | Never | Scrim fade, color change, opacity transitions |
+
+#### Expressive springs
+
+| Speed | Category | Bezier curve | Paired duration |
+|-------|----------|-------------|-----------------|
+| Fast | Spatial | `0.42, 1.67, 0.21, 0.90` | 350ms |
+| Default | Spatial | `0.38, 1.21, 0.22, 1.00` | 500ms |
+| Slow | Spatial | `0.39, 1.29, 0.35, 0.98` | 650ms |
+| Fast | Effects | `0.31, 0.94, 0.34, 1.00` | 150ms |
+| Default | Effects | `0.34, 0.80, 0.34, 1.00` | 200ms |
+| Slow | Effects | `0.34, 0.88, 0.34, 1.00` | 300ms |
+
+#### Standard springs
+
+| Speed | Category | Bezier curve | Paired duration |
+|-------|----------|-------------|-----------------|
+| Fast | Spatial | `0.27, 1.06, 0.18, 1.00` | 350ms |
+| Default | Spatial | `0.27, 1.06, 0.18, 1.00` | 500ms |
+| Slow | Spatial | `0.27, 1.06, 0.18, 1.00` | 750ms |
+| Fast | Effects | `0.31, 0.94, 0.34, 1.00` | 150ms |
+| Default | Effects | `0.34, 0.80, 0.34, 1.00` | 200ms |
+| Slow | Effects | `0.34, 0.88, 0.34, 1.00` | 300ms |
+
+Notes:
+- Standard Spatial curves share the same bezier — they differ by duration.
+- Effects curves are **identical** between Expressive and Standard — the scheme only affects spatial springs.
+
+### Durations
+
+#### Short (small utility transitions)
+md.sys.motion.duration.short1	50ms
+md.sys.motion.duration.short2	100ms
+md.sys.motion.duration.short3	150ms
+md.sys.motion.duration.short4	200ms
+
+#### Medium (medium-area transitions)
+md.sys.motion.duration.medium1	250ms
+md.sys.motion.duration.medium2	300ms
+md.sys.motion.duration.medium3	350ms
+md.sys.motion.duration.medium4	400ms
+
+#### Long (large expressive transitions, pair with Emphasized easing)
+md.sys.motion.duration.long1	450ms
+md.sys.motion.duration.long2	500ms
+md.sys.motion.duration.long3	550ms
+md.sys.motion.duration.long4	600ms
+
+#### Extra Long (ambient, non-user-driven)
+md.sys.motion.duration.extra-long1	700ms
+md.sys.motion.duration.extra-long2	800ms
+md.sys.motion.duration.extra-long3	900ms
+md.sys.motion.duration.extra-long4	1000ms
+
+### Legacy Easing
+
+These are M2-era easing curves, still useful for specific path animations and non-spring cases.
+
 #### General Usage Guide for Easing
 Easing,Duration,Transition type
 Emphasized,500ms,Begin and end on screen
@@ -53,36 +122,6 @@ cubic-bezier(0.2, 0.6, 0, 1), cubic-bezier(0.05, 0.7, 0.1, 1.0), cubic-bezier(0.
 
 Standard, Standard decelerate, Standard accelerate
 CSS cubic-bezier(0.2, 0.0, 0, 1.0),	cubic-bezier(0, 0, 0, 1), cubic-bezier(0.3, 0, 1, 1)
-
-### Durations
-#### Short
-These are used for small utility-focused transitions.
-md.sys.motion.duration.short1	50ms
-md.sys.motion.duration.short2	100ms
-md.sys.motion.duration.short3	150ms
-md.sys.motion.duration.short4	200ms
-
-#### Medium
-These are used for transitions that traverse a medium area of the screen.
-md.sys.motion.duration.medium1	250ms
-md.sys.motion.duration.medium2	300ms
-md.sys.motion.duration.medium3	350ms
-md.sys.motion.duration.medium4	400ms
-
-### Long
-These durations are often paired with Emphasized easing. They're used for large expressive transitions.
-md.sys.motion.duration.long1	450ms
-md.sys.motion.duration.long2	500ms
-md.sys.motion.duration.long3	550ms
-md.sys.motion.duration.long4	600ms
-
-### Extra Long
-Though rare, some transitions use durations above 600ms. These are usually used for ambient transitions that don't involve user input.
-Maybe suitable for Hyprland
-md.sys.motion.duration.extra-long1	700ms
-md.sys.motion.duration.extra-long2	800ms
-md.sys.motion.duration.extra-long3	900ms
-md.sys.motion.duration.extra-long4	1000ms
 
 ### Transitions
 Transitions are short animations that connect individual elements or full-screen views of an app. They are fundamental to a great user experience because they help users understand how an app works. Well-designed transitions makes an experience feel high quality and expressive. They should be the top priority for a strong motion implementation.

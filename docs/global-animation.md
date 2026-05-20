@@ -1,11 +1,11 @@
 ## Global Animation System
 
-Matushell's animation token system, built on Material Design 3 motion principles. All animated transitions across the shell use tokens defined in `Core/Theming.qml`, configurable by the user via `Modules/Settings/AnimationSettings.qml` and persisted in `Core/MatusConfig.qml`.
+Matushell's animation token system, built on Material Design 3 spring-based motion. All animated transitions use spring tokens defined in `Core/Theming.qml`, configurable by the user via `Modules/Settings/AnimationSettings.qml` and persisted in `Core/MatusConfig.qml`.
 
 ### When to read this doc
 
 - Adding a new animated component or transition anywhere in the shell
-- Understanding why overshoot feels different from standard curves
+- Understanding how M3 springs work and which speed/category to use
 - Debugging animation speed or feel inconsistencies
 - Adding new user-configurable animation settings
 - Understanding how panel open/close and detail expansion animations work
@@ -16,80 +16,99 @@ Matushell's animation token system, built on Material Design 3 motion principles
 
 ```
 User Settings (MatusConfig.qml)
-    animOvershootEnabled: bool
+    animOvershootEnabled: bool (Expressive vs Standard scheme)
     animSpeedScale: int (50-200)
     animOvershootStrength: int (0-200)
          │
          ▼
 Token Computation (Theming.qml)
-    animDurationPanel, animDurationDetail
-    panelOpenEasing, panelCloseEasing
-    panelOvershootScale, panelOvershootOffset, panelOvershootBuffer
+    spring[Speed][Category]          ← scheme-aware curves
+    springDuration[Speed][Category]  ← paired durations (scaled)
+    panelOvershootScale/Offset/Buffer ← overshoot amplification
          │
          ▼
 Consumers
     MatusPanelAnimation.qml  ──► ControlCenter, Settings (panel open/close)
     MatusDetailHost.qml      ──► Detail panels (expand/collapse)
+    NotificationCard.qml     ──► Notification list cards (container transform)
+    MatusTooltip.qml         ──► Tooltips (show/hide)
+    Scrims                   ──► Modal overlays (opacity)
 ```
 
-All animation tokens are computed properties on the `Theming` singleton. They respond immediately to config changes — toggling overshoot or adjusting duration scale takes effect on the next animation.
+All spring tokens are computed properties on the `Theming` singleton. They respond immediately to config changes — toggling the scheme or adjusting duration scale takes effect on the next animation.
 
 ---
 
-### 2. Easing curves
+### 2. M3 Spring Tokens
 
-Defined as cubic bezier spline control points in `Theming.qml`. Used with `Easing.BezierSpline` type.
+M3 uses a **spring-based** motion system. Springs are physics-based curves that feel natural and handle interruptions seamlessly. We approximate springs with cubic bezier curves in QML using `Easing.BezierSpline`.
 
-Full M3 easing token catalog. See `docs/m3-specs.md` for the raw M3 specification, and `docs/design-tokens.md` for the complete token reference.
+Full M3 spring specification. See `docs/m3-specs.md` for the raw spec, `docs/design-tokens.md` for the complete token reference.
 
-#### Emphasized family
+#### Scheme (product-level toggle)
 
-| Property | Control points | M3 Name | Character |
-|---|---|---|---|
-| `easingEmphasized` | `[0.2, 0.6, 0, 1, 1, 1]` | Emphasized | Begin and end on screen |
-| `animEasingEmphasizedDecel` | `[0.05, 0.7, 0.1, 1, 1, 1]` | Emphasized decelerate | Slow start, smooth deceleration. Enter screen. |
-| `animEasingEmphasizedAccel` | `[0.3, 0, 0.8, 0.15, 1, 1]` | Emphasized accelerate | Quick start, gradual end. Exit screen. |
+The motion scheme is set at the product level by `MatusConfig.animOvershootEnabled`. Swapping the scheme changes ALL spring tokens at once.
 
-#### Standard family
+| Scheme | Setting | Character |
+|--------|---------|-----------|
+| **Expressive** | `animOvershootEnabled = true` | Spatial springs overshoot and bounce into place |
+| **Standard** | `animOvershootEnabled = false` | Spatial springs ease into place, no overshoot |
 
-| Property | Control points | M3 Name | Character |
-|---|---|---|---|
-| `animEasingStandard` | `[0.2, 0, 0, 1, 1, 1]` | Standard | Smooth, no overshoot. Classic fast-out slow-in. |
-| `easingStandardDecel` | `[0, 0, 0, 1, 1, 1]` | Standard decelerate | Enter screen. |
-| `easingStandardAccel` | `[0.3, 0, 1, 1, 1, 1]` | Standard accelerate | Exit screen. |
+Effects springs are identical in both schemes — the scheme only affects spatial springs.
 
-#### Expressive Spatial (bouncy)
+#### Speed (component scale)
 
-| Property | Control points | M3 Name | Character |
-|---|---|---|---|
-| `animEasingExpressiveFastSpatial` | `[0.42, 1.67, 0.21, 0.9, 1, 1]` | Expressive Fast Spatial | Most overshoot. Used for closing. |
-| `animEasingExpressiveDefaultSpatial` | `[0.38, 1.21, 0.22, 1, 1, 1]` | Expressive Default Spatial | M3 spatial with overshoot. Arrives early (~70%), overshoots, settles. |
-| `easingExpressiveSlowSpatial` | `[0.39, 1.29, 0.35, 0.98, 1, 1]` | Expressive Slow Spatial | Slow spatial with moderate overshoot. |
+| Speed | Component scale | Examples |
+|-------|----------------|----------|
+| **Fast** | Small components | Switches, buttons, cards, tooltips, popups, detail sections |
+| **Default** | Partial-screen coverage | Panels, bottom sheets, modals, expanded nav rail |
+| **Slow** | Full-screen | Full-screen transitions |
 
-#### Expressive Effects
+#### Category (property type)
 
-| Property | Control points | M3 Name | Character |
-|---|---|---|---|
-| `easingExpressiveFastEffects` | `[0.31, 0.94, 0.34, 1, 1, 1]` | Expressive Fast Effects | Fast effects transitions |
-| `easingExpressiveDefaultEffects` | `[0.34, 0.80, 0.34, 1, 1, 1]` | Expressive Default Effects | Standard effects |
-| `easingExpressiveSlowEffects` | `[0.34, 0.88, 0.34, 1, 1, 1]` | Expressive Slow Effects | Slow effects |
+| Category | Animates | Overshoots? | When to use |
+|----------|----------|-------------|-------------|
+| **Spatial** | Position, rotation, size, rounded corners | Yes (Expressive), No (Standard) | Elements that move, expand, or change shape |
+| **Effects** | Color, opacity | Never | Fades, scrim opacity, color changes |
 
-#### Standard Spatial (no bounce)
+#### Spring curve tokens
 
-| Property | Control points | M3 Name | Character |
-|---|---|---|---|
-| `easingStandardFastSpatial` | `[0.27, 1.06, 0.18, 1, 1, 1]` | Standard Fast Spatial | Clean, no overshoot |
-| `easingStandardDefaultSpatial` | `[0.27, 1.06, 0.18, 1, 1, 1]` | Standard Default Spatial | Clean, no overshoot |
-| `easingStandardSlowSpatial` | `[0.27, 1.06, 0.18, 1, 1, 1]` | Standard Slow Spatial | Clean, no overshoot |
+Auto-switch between Expressive and Standard based on `animOvershootEnabled`:
 
-Note: Standard Spatial curves share the same bezier; they differ by duration (350/500/750ms per M3 spec).
+**Spatial** (overshoots in Expressive, clean in Standard):
 
-**Computed easing tokens** (respond to `animOvershootEnabled`):
+| Token | Expressive curve | Standard curve | Paired duration |
+|-------|-----------------|----------------|-----------------|
+| `springFastSpatial` | `[0.42, 1.67, 0.21, 0.9, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` | 350ms |
+| `springDefaultSpatial` | `[0.38, 1.21, 0.22, 1, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` | 500ms |
+| `springSlowSpatial` | `[0.39, 1.29, 0.35, 0.98, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` | 650/750ms |
 
-| Property | Overshoot ON (Expressive) | Overshoot OFF (Standard) | Why |
-|---|---|---|---|
-| `panelOpenEasing` | `expressiveDefaultSpatial` | `emphasizedDecel` | Overshoot uses a spatial curve that arrives early and bounces. Non-overshoot uses a slow-start curve that masks the small Y offset by moving quickly at the end. |
-| `panelCloseEasing` | `expressiveFastSpatial` | `emphasizedAccel` | Both modes use a quick-start curve for closing. |
+**Effects** (identical in both schemes):
+
+| Token | Curve | Paired duration |
+|-------|-------|-----------------|
+| `springFastEffects` | `[0.31, 0.94, 0.34, 1, 1, 1]` | 150ms |
+| `springDefaultEffects` | `[0.34, 0.80, 0.34, 1, 1, 1]` | 200ms |
+| `springSlowEffects` | `[0.34, 0.88, 0.34, 1, 1, 1]` | 300ms |
+
+#### Spring duration tokens
+
+Paired durations from M3 spec, scaled by `MatusConfig.animSpeedScale`:
+
+| Token | Base value | Maps to |
+|-------|-----------|---------|
+| `springDurationFastSpatial` | 350ms | `durationMedium3` |
+| `springDurationDefaultSpatial` | 500ms | `durationLong2` |
+| `springDurationSlowSpatial` | 650ms (Expressive) / 750ms (Standard) | scheme-dependent |
+| `springDurationFastEffects` | 150ms | `durationShort3` |
+| `springDurationDefaultEffects` | 200ms | `durationShort4` |
+| `springDurationSlowEffects` | 300ms | `durationMedium2` |
+
+**Bidirectional:** Springs apply the same curve and duration in both directions (expand/collapse, open/close, show/hide). No direction tracking needed.
+
+**When to use which:** Use **Spatial** springs for elements that move or change size (panel slide-in, card expand, tooltip offset). Use **Effects** springs for property animations where overshooting would look wrong (opacity, color). Pick the speed based on the scale of what's animated: **Fast** for small UI, **Default** for partial-screen panels, **Slow** for full-screen.
+
+**Shell UI convention:** All Quickshell panels and components (Control Center, Settings, tooltips, notifications) use `springFast*` tokens. These are small overlays that should feel snappy and responsive. The `springDefault*` and `springSlow*` tokens are reserved for compositor-level transitions (workspace switches, full-screen animations) configured in Hyprland.
 
 ---
 
@@ -117,7 +136,7 @@ Full M3 duration token catalog (4 tiers, 16 tokens). See `docs/m3-specs.md` for 
 | `durationMedium3` | 350ms | md.sys.motion.duration.medium3 | Longer color fades |
 | `durationMedium4` | 400ms | md.sys.motion.duration.medium4 | Extended medium transitions |
 
-#### Long tier (large expressive transitions, pair with Emphasized easing)
+#### Long tier (large expressive transitions)
 
 | Property | Base value | M3 Token | Usage |
 |---|---|---|---|
@@ -126,7 +145,7 @@ Full M3 duration token catalog (4 tiers, 16 tokens). See `docs/m3-specs.md` for 
 | `durationLong3` | 550ms | md.sys.motion.duration.long3 | Extended expressive |
 | `durationLong4` | 600ms | md.sys.motion.duration.long4 | Maximum standard duration |
 
-#### Extra Long tier (ambient transitions, not user-input-driven)
+#### Extra Long tier (ambient, non-user-driven)
 
 | Property | Base value | Usage |
 |---|---|---|
@@ -135,27 +154,10 @@ Full M3 duration token catalog (4 tiers, 16 tokens). See `docs/m3-specs.md` for 
 | `durationExtraLong3` | 900ms | Long ambient |
 | `durationExtraLong4` | 1000ms | Maximum ambient duration |
 
-**Mode-aware durations** (base changes with overshoot setting, also scaled by `animSpeedScale`):
-
-| Property | Overshoot ON (100%) | Overshoot OFF (100%) | Why different |
-|---|---|---|---|
-| `animDurationPanel` | 180ms | 130ms | Overshoot curves arrive early (~70% of duration) and spend the rest on settle, so a longer base still feels fast. Emphasized decel curves use the full duration for movement but feel fast due to the slow start, so a shorter base matches the perceived speed. |
-| `animDurationDetail` | 165ms | 130ms | Same principle at a smaller scale for detail panel expand/collapse. |
-
-**Legacy token mapping** (backward compatible aliases during migration):
-
-| Old Token | Maps To |
-|-----------|---------|
-| `animDurationShort` | `durationShort3` (150ms) |
-| `animDurationMedium` | `durationMedium1` (250ms) |
-| `animDurationLong` | `durationMedium3` (350ms) |
-
 **How the scale factor works:**
 - `animSpeedScale = 50` → all durations halved (faster)
 - `animSpeedScale = 100` → default durations
 - `animSpeedScale = 200` → all durations doubled (slower)
-
-The base durations automatically adjust when overshoot is toggled, so the user only needs one slider to control perceived speed regardless of which curve mode is active.
 
 ---
 
@@ -164,6 +166,11 @@ The base durations automatically adjust when overshoot is toggled, so the user o
 **File:** `Components/MatusPanelAnimation.qml`
 
 Drives the open/close transition for panel-level windows (Control Center, Settings). Provides three computed visual properties from a single animated `_openProgress` value (0 → 1).
+
+**Spring:** `springDefaultSpatial` (smoother curve than fast, less aggressive overshoot — better for larger panels)
+**Duration:** `durationMedium1` (250ms — fast for snappy feel)
+
+Bidirectional — same spring and duration for both open and close.
 
 **Properties:**
 
@@ -186,7 +193,7 @@ Larger animation range (8% scale, 20px offset) with overshoot amplification. The
 panelScale = 0.94 + 0.06 * progress
 panelOffsetY = 12 * (1 - progress)
 ```
-Smaller animation range (6% scale, 12px offset) with no overshoot amplification. Uses `emphasizedDecel` easing which has a slow start and fast finish — this masks the Y offset by barely moving at first, then quickly settling into position. The result is a subtle scale+fade that feels like a gentle appearance rather than a spatial slide.
+Smaller animation range (6% scale, 12px offset) with no overshoot amplification. The standard spatial spring eases into place without bounce. The result is a subtle scale+fade that feels like a gentle appearance rather than a spatial slide.
 
 **Close behavior:** In both modes, progress goes 1 → 0 with no overshoot amplification (since `_overshoot = max(0, progress - 1)` stays 0). Close is always a clean reverse.
 
@@ -231,100 +238,98 @@ At 0% strength, all amplification is zero — the panel arrives smoothly with no
 
 **File:** `Components/MatusDetailHost.qml`
 
-Animates height between 0 and `detailHeight` for expandable detail sections. Uses `Theming.animDurationDetail` and the computed easing tokens.
+Animates height between 0 and `detailHeight` for expandable detail sections.
 
-**Timing:**
-- Expand: `animDurationDetail` + `panelOpenEasing`
-- Collapse: `animDurationDetail * 1.2` + `panelCloseEasing`
+**Spring (expand):** `springFastSpatial` — bounces upward (overshoot past target height)
+**Spring (collapse):** `springFastEffects` — smooth exit, no overshoot below 0
 
-Collapse is 20% longer for a smooth deceleration feel. The overshoot works naturally here because the height animation has a large range (0 → 250-300px) — the bezier's overshoot produces a visible ~20-30px bounce.
+**Duration (expand):** `springDurationFastSpatial` (350ms)
+**Duration (collapse):** `durationShort4` (200ms) — faster than expand for snappy dismissal
 
----
+**Why different curves:** When collapsing, a spatial spring would push height below 0 (clamped by QML). The overshoot phase is invisible but the settle phase still runs, making the animation feel like it finishes early then has a dead pause. Effects curves don't overshoot, so collapse reaches 0 cleanly. This also prevents "double bounce" when switching sections — only the expanding section bounces, the collapsing one exits smoothly.
 
-### 7. MatusTooltip — Tooltip show/hide
-
-**File:** `Components/MatusTooltip.qml`
-
-Animates tooltip appearance using scale, opacity, and vertical offset on the background rectangle. Consumers provide pure layout content — no animation code needed.
-
-**Animated properties (on `tooltipBackground`):**
-
-| Property | Show | Hide |
-|---|---|---|
-| `opacity` | 0 → 1.0 | 1.0 → 0 |
-| `scale` | 0.88 → 1.0 (overshoot ON) / 0.92 → 1.0 (OFF) | 1.0 → 0.88 / 0.92 |
-| `y` | 10px → 0 (overshoot ON) / 6px → 0 (OFF) | 0 → 10px / 6px |
-
-Larger animation ranges when overshoot is on give the bezier curve enough room for a visible bounce (same principle as `MatusPanelAnimation` — small ranges make natural overshoot imperceptible).
-
-**Timing:** `Theming.animDurationShort` (150ms) with computed easing tokens. Tooltips are micro-interactions — the short duration keeps them snappy while the easing tokens ensure overshoot feels consistent.
-
-**Transform origin:** `Item.Top` — the tooltip scales downward from its top edge (appearing to emerge from below the bar widget).
-
-**Show sequence (Loader lifecycle):**
-
-Tooltips use a `Loader` to create/destroy the `PanelWindow` on demand. This creates a timing challenge: the PanelWindow is created with `opacity: 0` (from the `_showing ? 1 : 0` binding while `_showing` is still false), and the `onOpacityChanged` handler must not destroy it immediately.
-
-The show sequence:
-1. `_showTooltip()` sets `_pendingShow = true`, then `tooltipLoader.active = true`
-2. PanelWindow is created. `_showing` is still `false`, so properties start at hidden values (opacity 0, scale 0.88, y 10)
-3. `onOpacityChanged` fires during creation but is guarded: `!_showing && !_pendingShow` — since `_pendingShow` is true, the loader is NOT destroyed
-4. `Component.onCompleted` on the PanelWindow sees `_pendingShow` and starts `showAnimTimer` (50ms)
-5. The timer fires, sets `_pendingShow = false` and `_showing = true`
-6. The binding targets change to shown values. Behaviors animate over 150ms
-
-The 50ms delay ensures the compositor has committed the PanelWindow surface (with opacity 0) before the animation starts. Without this delay, the compositor might batch the creation and animation into a single frame, making the animation invisible.
-
-**Hide sequence:**
-1. `_hideTooltip()` sets `_showing = false`
-2. Binding targets change to hidden values. Behaviors animate over 150ms
-3. `onOpacityChanged`: when opacity reaches ~0, `_showing` is false and `_pendingShow` is false, so `tooltipLoader.active = false` destroys the PanelWindow
-
-**Consumer pattern:**
-```qml
-// In a bar widget using MatusBarWidget:
-tooltipContent: Component {
-    ColumnLayout {
-        spacing: Theming.spacingSm
-        // Pure layout — no opacity, no Behavior, no Component.onCompleted
-    }
-}
-```
+**Direction tracking:** A `_expanding` property captures direction in `on_IsActiveChanged` before the height binding re-evaluates. This is read inside the `Behavior on height` to select the correct easing curve.
 
 ---
 
-### 8. User configuration
+### 7. NotificationCard — Container Transform animation
+
+**File:** `Modules/Notifications/NotificationCard.qml`
+
+M3 Container Transform — the recommended animation for cards expanding into detail views.
+
+**Spring (expand):** `springFastSpatial` — bounces upward
+**Spring (collapse):** `springFastEffects` — smooth exit, no overshoot below 0
+
+**Duration (expand):** `springDurationFastSpatial` (350ms)
+**Duration (collapse):** `durationShort4` (200ms)
+
+Same spatial/effects split as MatusDetailHost for the same reason — collapse must not overshoot below 0.
+
+---
+
+### 8. Scrims — Modal overlay opacity
+
+**Used by:** `Settings.qml`, `WifiPasswordPopup.qml`, `ConfirmActionPopup.qml`
+
+Animates scrim (background overlay) opacity for modal dialogs.
+
+**Spring:** `springFastEffects` (opacity = effects category, fast for snappy overlays)
+**Duration:** `springDurationFastEffects` (150ms)
+
+Effects springs never overshoot, so the opacity smoothly fades between 0 and the target value. Same spring bidirectionally — no direction tracking needed.
+
+---
+
+### 9. Small modal panels (Confirm/WiFi/Notification popups, and all Matus Tooltips)
+
+Small overlay panels use a fast, smooth spatial spring with a short duration for a snappy, non-jerky arrival.
+
+**Used by:** `ConfirmActionPopup.qml`, `WifiPasswordPopup.qml`, `NotificationPopup.qml`
+
+**Curve:** `springFastSpatial`
+**Duration:** `durationShort4` (200ms)
+
+These panels are small overlays, so the fast spring keeps them expressive without feeling sluggish.
+
+---
+
+### 10. User configuration
 
 **File:** `Modules/Settings/AnimationSettings.qml`
 
 | Setting | Type | Default | Effect |
 |---|---|---|---|
-| Expressive motion | Toggle | ON | Switches between M3 Expressive motion (bouncy spatial curves with overshoot) and Standard motion (clean curves, no overshoot). Base durations adjust automatically. |
-| Duration scale | Slider 50–200% | 100% | Scales all animated durations. Lower = faster, higher = slower. Affects both panel and detail animations regardless of motion style. |
+| Expressive motion | Toggle | ON | Switches between M3 Expressive scheme (bouncy spatial springs) and Standard scheme (clean springs, no overshoot). Affects all `spring*Spatial` tokens. |
+| Duration scale | Slider 50–200% | 100% | Scales all animated durations. Lower = faster, higher = slower. |
 | Overshoot strength | Slider 0–200% | 100% | Controls how bouncy the Expressive motion feels. Only visible when Expressive motion is ON. Scales the amplification multipliers and the overshoot buffer proportionally. |
 
 **Persisted in:** `Core/MatusConfig.qml` → `~/.config/Matushell/settings.json`
 
 ---
 
-### 9. Adding new animated components
+### 11. Adding new animated components
 
 When creating a new animated element:
 
-1. **Use existing tokens** — bind to `Theming.durationShort3`, `Theming.panelOpenEasing`, etc. Never hardcode durations or bezier curves. See full token catalog in sections 2-3 above.
-2. **Choose the right duration tier** — use `durationShort*` for micro-interactions, `durationMedium*` for general transitions, `durationLong*` for large expressive transitions, `durationExtraLong*` for ambient non-user-driven transitions. Use `animDurationPanel` for panel-level transitions and `animDurationDetail` for in-content expansions.
-3. **Use computed easing** — `Theming.panelOpenEasing` and `Theming.panelCloseEasing` automatically switch between overshoot and standard curves based on user config.
-4. **Amplify overshoot if needed** — if your animation has a small visual range (like scale 0.92→1.0), the natural bezier overshoot won't be visible. Add explicit amplification using the strength tokens (`Theming.panelOvershootScale`, `Theming.panelOvershootOffset`). For large-range animations (height 0→300px), no amplification is needed.
+1. **Choose the right spring** — based on component scale and property type:
+   - Small UI (buttons, cards, tooltips) → `springFast*Spatial` or `springFast*Effects`
+   - Partial-screen (panels, modals) → `springDefault*Spatial` or `springDefault*Effects`
+   - Full-screen → `springSlow*Spatial` or `springSlow*Effects`
+   - Movement/size changes → `*Spatial`
+   - Opacity/color changes → `*Effects`
+2. **Use the paired duration** — each spring has a `springDuration*` token. Use it.
+3. **Bidirectional** — the same spring applies in both directions. No direction tracking needed for easing.
+4. **Exception: height expand/collapse in lists** — when an item expands/collapses inside a Column or list (like detail sections, cards), use spatial for expand (overshoot up) but effects for collapse (no overshoot below 0). Collapse should also use a shorter duration (e.g. `durationShort4`). This prevents visual artifacts from height being clamped at 0 and eliminates double-bounce when switching sections.
 5. **Single animation source** — only one property should have a `Behavior`. Everything else follows via bindings. See `docs/panel-height-animation.md` section 2.
 6. **Flickable bounds** — all Flickables use the default `DragAndOvershootBounds` for consistent scroll bounce. Do not set `boundsBehavior: Flickable.StopAtBounds`.
 
-### 10. Small-range UI motion (switches, sliders, compact controls)
+### 12. Small-range UI motion (switches, sliders, compact controls)
 
 Small-range UI (toggles, sliders, pills, knobs) often has only ~10–24px of travel. The native M3 overshoot in the bezier curve can become too subtle to see at that scale, so **controlled amplification is allowed** as long as the motion still follows the token curves.
 
 Guidelines:
-- **Keep tokens as the source** — always drive timing from `Theming.animDurationShort/Medium` and easing from `Theming.animEasingExpressiveDefaultSpatial` (overshoot ON) or `Theming.animEasingStandard` (OFF).
+- **Keep tokens as the source** — always drive timing from spring duration tokens and easing from spring tokens.
 - **Amplify position, not size** — for switch thumbs and sliders, prefer a small positional overshoot instead of scaling the control.
 - **Clamp within bounds** — if you amplify the overshoot, clamp the final position inside the visual bounds (or add a tiny internal inset) so it never appears to enter from outside the control.
-- **Tie to user strength** — scale any amplification by `MatusConfig.animOvershootStrength` so the user’s overshoot slider still governs the feel.
-- **Asymmetric motion is OK** — it is valid to make “on” transitions a little slower or more bouncy than “off” as long as both obey the same easing family.
+- **Tie to user strength** — scale any amplification by `MatusConfig.animOvershootStrength` so the user's overshoot slider still governs the feel.

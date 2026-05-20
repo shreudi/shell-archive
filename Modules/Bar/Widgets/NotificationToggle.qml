@@ -17,7 +17,7 @@ MatusIconButton {
     Rectangle {
         id: badge
 
-        visible: MatusNotificationService.notificationCount > 0 && !MatusNotificationService.dndEnabled
+        visible: MatusNotificationService.notificationCount > 0
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.rightMargin: -2

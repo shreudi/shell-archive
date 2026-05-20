@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Hyprland
 import Quickshell.Services.Notifications
 import qs.Core
 
@@ -25,6 +26,8 @@ Item {
     readonly property int unreadCount: notificationCount
     readonly property alias dndEnabled: _internal.dndEnabled
 
+    readonly property bool fullscreenActive: Hyprland.focusedWorkspace?.hasFullscreen ?? false
+
     signal notificationAdded(var notifData)
     signal notificationRemoved(var notifData)
     signal popupAdded(var notifData)
@@ -35,6 +38,8 @@ Item {
         if (urgency === NotificationUrgency.Critical)
             return true;
         if (_internal.dndEnabled)
+            return false;
+        if (!MatusConfig.notifFullscreenPopups && fullscreenActive)
             return false;
         return true;
     }
@@ -153,11 +158,32 @@ Item {
         _removeFromPopups(notifData);
     }
 
+    function _dedupInList(notifData) {
+        var key = _notifDedupKey(notifData);
+        if (!key)
+            return;
+
+        for (var i = 0; i < notifications.length; i++) {
+            if (notifications[i] && notifications[i] !== notifData && !notifications[i].closed && _notifDedupKey(notifications[i]) === key) {
+                _removeFromList(notifications[i]);
+                return;
+            }
+        }
+    }
+
     onDndEnabledChanged: {
         MatusConfig.dndEnabled = dndEnabled;
         MatusLogger.log("Notif", "DND " + (dndEnabled ? "enabled" : "disabled"));
         if (dndEnabled)
             _dismissAllPopups();
+    }
+
+    onFullscreenActiveChanged: {
+        MatusLogger.log("Notif", "Fullscreen active: " + fullscreenActive);
+        if (fullscreenActive && !MatusConfig.notifFullscreenPopups) {
+            MatusLogger.log("Notif", "Fullscreen entered, suppressing popups");
+            _dismissAllPopups();
+        }
     }
 
     Component.onCompleted: {
@@ -198,8 +224,11 @@ Item {
             notifications = [notifData].concat(notifications);
             notificationAdded(notifData);
 
-            if (!notifData.isTransient && root.shouldShowPopup(notifData.urgency))
+            if (!notifData.isTransient && root.shouldShowPopup(notifData.urgency)) {
                 root._addPopup(notifData);
+            } else if (!notifData.isTransient) {
+                root._dedupInList(notifData);
+            }
         }
     }
 

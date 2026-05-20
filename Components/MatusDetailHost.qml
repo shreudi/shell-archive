@@ -11,6 +11,7 @@ Item {
     property alias item: detailLoader.item
     property string _retainedSection: ""
     readonly property bool _isActive: section !== "" && expandedSection === section
+    property bool _expanding: false
 
     function _retainActiveDetail() {
         if (_isActive && section !== "")
@@ -22,7 +23,10 @@ Item {
     height: _isActive ? detailHeight : 0
     clip: true
     visible: _isActive || height > 0.5
-    on_IsActiveChanged: _retainActiveDetail()
+    on_IsActiveChanged: {
+        _expanding = _isActive;
+        _retainActiveDetail();
+    }
     onExpandedSectionChanged: _retainActiveDetail()
     onSectionChanged: _retainActiveDetail()
     onHeightChanged: {
@@ -41,8 +45,9 @@ Item {
 
     Behavior on height {
         NumberAnimation {
-            duration: root._isActive ? Theming.animDurationDetail : Math.round(Theming.animDurationDetail * 1.2)
-            easing.bezierCurve: root._isActive ? Theming.panelOpenEasing : Theming.panelCloseEasing
+            duration: root._expanding ? Theming.springDurationFastSpatial : Theming.durationShort4
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root._expanding ? Theming.springFastSpatial : Theming.springFastEffects
         }
 
     }

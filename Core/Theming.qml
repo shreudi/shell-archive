@@ -125,6 +125,7 @@ Item {
     readonly property int barPadding: Math.round(8 * paddingMultiplier)
     readonly property int barMargin: Math.round(10 * paddingMultiplier)
     readonly property int barMarginSide: Math.round(20 * paddingMultiplier)
+    readonly property int panelPadding: Math.round(14 * paddingMultiplier)
 
     // --- Opacity Tokens (unscaled) ---
 
@@ -162,16 +163,11 @@ Item {
     readonly property int animDurationMedium: durationMedium1
     readonly property int animDurationLong: durationMedium3
 
-    // --- Easing Tokens ---
+    // --- M3 Spring Tokens ---
+    // md.sys.motion.spring.[speed].[category]
+    // Scheme (Expressive/Standard) toggled by animOvershootEnabled
 
-    readonly property var easingStandard: [0.2, 0, 0, 1, 1, 1]
-    readonly property var easingStandardDecel: [0, 0, 0, 1, 1, 1]
-    readonly property var easingStandardAccel: [0.3, 0, 1, 1, 1, 1]
-
-    readonly property var easingEmphasized: [0.2, 0.6, 0, 1, 1, 1]
-    readonly property var easingEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
-    readonly property var easingEmphasizedAccel: [0.3, 0, 0.8, 0.15, 1, 1]
-
+    // Raw bezier approximations of M3 spring curves
     readonly property var easingExpressiveFastSpatial: [0.42, 1.67, 0.21, 0.9, 1, 1]
     readonly property var easingExpressiveDefaultSpatial: [0.38, 1.21, 0.22, 1, 1, 1]
     readonly property var easingExpressiveSlowSpatial: [0.39, 1.29, 0.35, 0.98, 1, 1]
@@ -183,6 +179,33 @@ Item {
     readonly property var easingStandardDefaultSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
     readonly property var easingStandardSlowSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
 
+    // Scheme-aware spring curves
+    readonly property var springFastSpatial: MatusConfig.animOvershootEnabled ? easingExpressiveFastSpatial : easingStandardFastSpatial
+    readonly property var springDefaultSpatial: MatusConfig.animOvershootEnabled ? easingExpressiveDefaultSpatial : easingStandardDefaultSpatial
+    readonly property var springSlowSpatial: MatusConfig.animOvershootEnabled ? easingExpressiveSlowSpatial : easingStandardSlowSpatial
+    readonly property var springFastEffects: easingExpressiveFastEffects
+    readonly property var springDefaultEffects: easingExpressiveDefaultEffects
+    readonly property var springSlowEffects: easingExpressiveSlowEffects
+
+    // Paired durations (M3 recommended, scaled by animSpeedScale)
+    readonly property int springDurationFastSpatial: durationMedium3
+    readonly property int springDurationDefaultSpatial: durationLong2
+    readonly property int springDurationSlowSpatial: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 650 : 750) * MatusConfig.animSpeedScale / 100))
+    readonly property int springDurationFastEffects: durationShort3
+    readonly property int springDurationDefaultEffects: durationShort4
+    readonly property int springDurationSlowEffects: durationMedium2
+
+    // --- Legacy Easing Tokens ---
+    // M2-era easing curves for non-spring animations
+
+    readonly property var easingStandard: [0.2, 0, 0, 1, 1, 1]
+    readonly property var easingStandardDecel: [0, 0, 0, 1, 1, 1]
+    readonly property var easingStandardAccel: [0.3, 0, 1, 1, 1, 1]
+
+    readonly property var easingEmphasized: [0.2, 0.6, 0, 1, 1, 1]
+    readonly property var easingEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
+    readonly property var easingEmphasizedAccel: [0.3, 0, 0.8, 0.15, 1, 1]
+
     // Legacy easing aliases
     readonly property var animEasingStandard: easingStandard
     readonly property var animEasingEmphasizedDecel: easingEmphasizedDecel
@@ -190,12 +213,7 @@ Item {
     readonly property var animEasingExpressiveDefaultSpatial: easingExpressiveDefaultSpatial
     readonly property var animEasingExpressiveFastSpatial: easingExpressiveFastSpatial
 
-    // --- Panel Animation Tokens ---
-
-    readonly property int animDurationPanel: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 180 : 130) * MatusConfig.animSpeedScale / 100))
-    readonly property int animDurationDetail: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 165 : 130) * MatusConfig.animSpeedScale / 100))
-    readonly property var panelOpenEasing: MatusConfig.animOvershootEnabled ? easingExpressiveDefaultSpatial : easingEmphasizedDecel
-    readonly property var panelCloseEasing: MatusConfig.animOvershootEnabled ? easingExpressiveFastSpatial : easingEmphasizedAccel
+    // --- Overshoot Tokens ---
 
     readonly property real _overshootMul: MatusConfig.animOvershootStrength / 100
     readonly property real panelOvershootScale: 0.88 * _overshootMul

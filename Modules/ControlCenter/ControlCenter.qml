@@ -13,7 +13,6 @@ Item {
     property var settingsToggleFn: null
     property bool isOpen: false
     readonly property int popupWidth: 340
-    readonly property int popupPadding: 14
     readonly property int popupMaxMargin: 80
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property string expandedSection: ""
@@ -71,7 +70,7 @@ Item {
         if (contentLoader.item && expandedSection === "")
             _collapsedContentHeight = contentLoader.item.implicitHeight;
 
-        _sessionMaxHeight = Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + popupPadding);
+        _sessionMaxHeight = Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + Theming.panelPadding);
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
@@ -159,14 +158,14 @@ Item {
 
                 width: root.popupWidth + root._overshootBuffer
                 height: root._sessionMaxHeight
-                implicitHeight: contentInner.implicitHeight + root.popupPadding * 2
+                implicitHeight: contentInner.implicitHeight + Theming.panelPadding * 2
 
                 Rectangle {
                     id: contentRect
 
                     x: root._overshootBuffer
                     width: root.popupWidth
-                    height: contentInner.implicitHeight + root.popupPadding * 2
+                    height: contentInner.implicitHeight + Theming.panelPadding * 2
                     radius: Theming.radiusLg
                     color: Theming.surfaceContainer
                     clip: true
@@ -192,7 +191,7 @@ Item {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: parent.top
-                        anchors.margins: root.popupPadding
+                        anchors.margins: Theming.panelPadding
                         spacing: Theming.spacingMd
 
                         Column {

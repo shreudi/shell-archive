@@ -11,21 +11,19 @@ QtObject {
     readonly property real panelOffsetY: MatusConfig.animOvershootEnabled ? (20 * Math.max(0, 1 - _openProgress) - _overshoot * Theming.panelOvershootOffset) : (12 * (1 - _openProgress))
     property real _openProgress: 0
     property bool _animating: false
-    property var _currentEasing: Theming.panelOpenEasing
 
     signal closeFinished()
 
     onIsOpenChanged: {
-        _currentEasing = isOpen ? Theming.panelOpenEasing : Theming.panelCloseEasing;
         _animating = true;
         _openProgress = isOpen ? 1 : 0;
     }
 
     Behavior on _openProgress {
         NumberAnimation {
-            duration: Theming.animDurationPanel
+            duration: Theming.durationMedium1
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._currentEasing
+            easing.bezierCurve: Theming.springDefaultSpatial
             onRunningChanged: {
                 if (!running && root._animating) {
                     root._animating = false;

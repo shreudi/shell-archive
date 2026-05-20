@@ -40,7 +40,17 @@ Example from Control Center: surface is `popupWidth + Theming.panelOvershootBuff
 
 ---
 
-### 2. Single animation source
+### 2. Swipe buffer (notification popups)
+
+**Problem:** Swipeable popups can move far left while fading out. The default overshoot buffer only covers scale bounce, so the card clips before it becomes invisible.
+
+**Solution:** Add a dedicated **swipe buffer** that extends the surface to the left and keeps the right edge aligned. This is separate from overshoot and can be much larger (up to the card width).
+
+See: `docs/panel-swipe-buffer.md` for the full pattern and rationale.
+
+---
+
+### 3. Single animation source
 
 **Problem:** When a clipping container and its child both animate their heights independently, they desync by at least one frame. The content moves, but the clip rectangle lags behind (or vice versa), creating visible lag.
 
@@ -55,7 +65,7 @@ Example from Control Center: surface is `popupWidth + Theming.panelOvershootBuff
 
 ---
 
-### 3. Padding inclusion rule
+### 4. Padding inclusion rule
 
 **Problem:** A Rectangle clips a Column that uses `anchors.fill: parent` with `anchors.margins`. If the Rectangle's height equals the Column's `implicitHeight` (without padding), the Column is always 2×padding pixels too short. Bottom content gets clipped.
 
@@ -75,7 +85,7 @@ Column.height (via anchors.fill) = Rectangle.height - topPadding - bottomPadding
 
 ---
 
-### 4. Retained state for animated loaders
+### 5. Retained state for animated loaders
 
 **Problem:** When a Loader unloads its content the instant the section changes (e.g. user closes a detail panel), the content disappears immediately even though a collapse animation is still running. The user sees an empty rectangle shrinking.
 
@@ -91,19 +101,29 @@ Column.height (via anchors.fill) = Rectangle.height - topPadding - bottomPadding
 
 ---
 
-### 5. Easing curves and durations
+### 6. Spring tokens and durations
 
-For height-based animations (detail expansion/collapse), use the animation tokens from `Core/Theming.qml`. See `docs/global-animation.md` for the full token system reference.
+For height-based animations (detail expansion/collapse), use M3 spring tokens from `Core/Theming.qml`. See `docs/global-animation.md` for the full token system reference.
 
-**Recommended values for detail host expand/collapse:**
-- **Expand:** `Theming.animDurationDetail` + `Theming.panelOpenEasing`
-- **Collapse:** `Theming.animDurationDetail * 1.2` + `Theming.panelCloseEasing`
+**Expand vs collapse:** Use **Spatial** springs for expand (overshoots upward, natural bounce). Use **Effects** springs for collapse (no overshoot below 0, clean exit). Collapse should use a shorter duration than expand for snappy dismissal.
+
+**Why different curves for collapse:** A spatial spring overshoots the target value. For collapse (height → 0), this would push height below 0, which QML clamps. The overshoot phase is invisible but the settle phase still runs, making the animation feel like it finishes early with a dead pause. Effects curves don't overshoot, so collapse reaches 0 cleanly. This also prevents "double bounce" when switching between sections — only the expanding section bounces, the collapsing one exits smoothly.
+
+**Direction tracking:** Use a `_expanding` property set in `onExpandedChanged` (or `on_IsActiveChanged`) to capture direction before the height binding re-evaluates. The Behavior reads `_expanding` to select the correct spring and duration.
+
+**Recommended tokens for detail host expand/collapse:**
+- Expand: `springFastSpatial` + `springDurationFastSpatial` (350ms)
+- Collapse: `springFastEffects` + `durationShort4` (200ms)
+
+**Recommended tokens for card container transform (NotificationCard):**
+- Expand: `springFastSpatial` + `springDurationFastSpatial` (350ms)
+- Collapse: `springFastEffects` + `durationShort4` (200ms)
 
 **Important:** When multiple properties animate in the same visual chain, use identical timing on all of them. Different durations on the same visual chain cause desync.
 
 ---
 
-### 6. Crossfading same-height sections
+### 7. Crossfading same-height sections
 
 **Problem:** When switching between two detail panels (e.g. wifi detail open → user taps bluetooth), you need the old panel to collapse and the new one to expand without content below jumping around.
 
@@ -117,7 +137,7 @@ For height-based animations (detail expansion/collapse), use the animation token
 
 ---
 
-### 7. Circular dependency avoidance
+### 8. Circular dependency avoidance
 
 **Problem:** Making `item.implicitHeight` read from a property that depends on `item.height` (or its parent's height) creates a circular binding loop. QML resolves this with stale values — the first read captures the property's default instead of its actual value, causing incorrect heights.
 

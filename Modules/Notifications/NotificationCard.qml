@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Services.Notifications
 import qs.Core
 
 Item {
@@ -10,35 +9,38 @@ Item {
     readonly property var notifData: modelData || null
     readonly property bool isCritical: notifData ? notifData.isCritical : false
     property bool expanded: false
-    readonly property real _collapsedHeight: Theming.rowHeight
+    readonly property real _collapsedHeight: Theming.rowHeightTall
     readonly property real _expandedHeight: {
         var h = _collapsedHeight;
         if (notifData && notifData.body && notifData.body !== "")
-            h += bodyText.implicitHeight + Theming.spacingMd;
+            h += bodyText.implicitHeight + Theming.spacing;
 
         if (expanded && notifData && notifData.actions && notifData.actions.length > 0)
             h += Theming.rowHeightSlim * 0.7 + Theming.spacingSm;
 
-        return h + Theming.spacingMd;
+        return h + Theming.spacing;
     }
     property real _swipeX: 0
     readonly property real swipeThreshold: width * 0.3
+    property bool _expanding: false
 
     signal dismissClicked()
     signal actionInvoked()
     signal linkClicked()
 
-    implicitHeight: expanded ? _expandedHeight : _collapsedHeight
-    height: implicitHeight
-    x: _swipeX
+    height: expanded ? _expandedHeight : _collapsedHeight
     clip: true
+    x: _swipeX
+    onExpandedChanged: {
+        _expanding = expanded;
+    }
 
     Rectangle {
         id: contentCard
 
         anchors.fill: parent
         radius: Theming.radius
-        color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, 0.3) : Theming.surfaceContainerHigh
+        color: root.isCritical ? Theming.errorContainer : Theming.surfaceContainerHigh
 
         Rectangle {
             visible: root.isCritical
@@ -56,53 +58,24 @@ Item {
             anchors.fill: parent
             anchors.leftMargin: root.isCritical ? Theming.spacingMd + 3 : Theming.spacingMd
             anchors.rightMargin: Theming.spacingMd
-            anchors.bottomMargin: expanded ? Theming.spacingMd : 0
+            anchors.topMargin: Theming.spacing
+            anchors.bottomMargin: Theming.spacing
             spacing: expanded ? Theming.spacingSm : 0
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: root._collapsedHeight
-                spacing: Theming.spacingSm
+                spacing: Theming.spacing
 
-                Item {
-                    id: iconArea
-
-                    Layout.preferredWidth: Theming.iconCircleSize
-                    Layout.preferredHeight: Theming.iconCircleSize
-                    Layout.alignment: Qt.AlignVCenter
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: parent.width / 2
-                        color: root.isCritical ? Theming.withAlpha(Theming.error, 0.15) : Theming.withAlpha(Theming.primary, 0.12)
-
-                        Image {
-                            anchors.fill: parent
-                            anchors.margins: 2
-                            visible: !!(root.notifData && root.notifData.image && root.notifData.image !== "")
-                            source: root.notifData && root.notifData.image && root.notifData.image !== "" ? root.notifData.image : ""
-                            fillMode: Image.PreserveAspectCrop
-                            layer.enabled: true
-                        }
-
-                        Text {
-                            anchors.centerIn: parent
-                            visible: !root.notifData || !root.notifData.image || root.notifData.image === ""
-                            text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
-                            color: root.isCritical ? Theming.error : Theming.primary
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
-                            font.weight: Font.Medium
-                        }
-
-                    }
-
+                NotificationIcon {
+                    Layout.alignment: root.expanded ? Qt.AlignTop : Qt.AlignVCenter
+                    notifData: root.notifData
+                    isCritical: root.isCritical
                 }
 
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
-                    spacing: 0
+                    spacing: root.expanded ? 1 : 2
 
                     Text {
                         Layout.fillWidth: true
@@ -123,7 +96,7 @@ Item {
                         font.pixelSize: Theming.fontSizeSm
                         elide: Text.ElideRight
                         maximumLineCount: 1
-                        visible: !root.expanded
+                        visible: true
                     }
 
                 }
@@ -136,7 +109,7 @@ Item {
 
                     MouseArea {
                         anchors.fill: parent
-                        anchors.margins: -4
+                        anchors.margins: -Theming.spacingSm
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.expanded = !root.expanded
                     }
@@ -151,7 +124,7 @@ Item {
 
                     MouseArea {
                         anchors.fill: parent
-                        anchors.margins: -4
+                        anchors.margins: -Theming.spacingSm
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.dismissClicked()
                     }
@@ -164,7 +137,8 @@ Item {
                 id: bodyText
 
                 Layout.fillWidth: true
-                Layout.leftMargin: Theming.iconCircleSize + Theming.spacingSm
+                Layout.leftMargin: Theming.iconCircleSize + Theming.spacing
+                Layout.topMargin: Theming.spacingSm
                 text: root.notifData ? root.notifData.body : ""
                 visible: root.expanded && text !== ""
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
@@ -177,52 +151,17 @@ Item {
                 onLinkActivated: function(link) {
                     if (link.startsWith("http://") || link.startsWith("https://"))
                         Qt.openUrlExternally(link);
+
                     root.linkClicked();
                 }
             }
 
-            Row {
+            NotificationActions {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theming.iconCircleSize + Theming.spacingSm
-                visible: !!(root.expanded && root.notifData && root.notifData.actions && root.notifData.actions.length > 0)
-                spacing: Theming.spacingSm
-
-                Repeater {
-                    model: root.notifData && root.notifData.actions ? root.notifData.actions.length : 0
-
-                    Rectangle {
-                        property var action: root.notifData.actions[index]
-
-                        height: Theming.rowHeightSlim * 0.7
-                        radius: Theming.radiusPill
-                        color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
-                        implicitWidth: actionLabel.implicitWidth + Theming.spacingMd * 2
-
-                        Text {
-                            id: actionLabel
-
-                            anchors.centerIn: parent
-                            text: parent.action ? parent.action.text : ""
-                            color: Theming.primary
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (parent.action) {
-                                    parent.action.invoke();
-                                    root.actionInvoked();
-                                }
-                            }
-                        }
-
-                    }
-
-                }
-
+                Layout.leftMargin: Theming.iconCircleSize + Theming.spacing
+                Layout.topMargin: Theming.spacing
+                visible: root.expanded && root.notifData && root.notifData.actions && root.notifData.actions.length > 0
+                notifData: root.notifData
             }
 
         }
@@ -267,9 +206,9 @@ Item {
         target: root
         property: "_swipeX"
         to: 0
-        duration: Theming.durationMedium1
+        duration: Theming.springDurationFastSpatial
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.easingStandardDecel
+        easing.bezierCurve: Theming.springFastSpatial
     }
 
     SequentialAnimation {
@@ -282,16 +221,16 @@ Item {
                 target: root
                 property: "_swipeX"
                 to: _swipeDismissAnim.to
-                duration: Theming.durationMedium1
+                duration: Theming.durationShort4
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.easingStandardAccel
+                easing.bezierCurve: Theming.springFastEffects
             }
 
             NumberAnimation {
                 target: root
                 property: "opacity"
                 to: 0
-                duration: Theming.durationMedium1
+                duration: Theming.durationShort4
             }
 
         }
@@ -309,13 +248,11 @@ Item {
         value: 1 - Math.min(1, Math.abs(root._swipeX) / root.width)
     }
 
-    Behavior on implicitHeight {
-        enabled: root.expanded
-
+    Behavior on height {
         NumberAnimation {
-            duration: Theming.durationMedium1
+            duration: root._expanding ? Theming.springDurationFastSpatial : Theming.durationShort4
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.easingStandardDecel
+            easing.bezierCurve: root._expanding ? Theming.springFastSpatial : Theming.springFastEffects
         }
 
     }

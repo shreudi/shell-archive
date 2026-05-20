@@ -12,7 +12,6 @@ Item {
     property var barWindow: null
     property bool isOpen: false
     readonly property int panelWidth: 380
-    readonly property int panelPadding: 14
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     readonly property int _maxHeight: {
         if (!barWindow || !barWindow.screen)
@@ -21,6 +20,7 @@ Item {
         return Math.max(300, barWindow.screen.height - 80);
     }
     property real _sessionMaxHeight: 500
+    readonly property real _contentHeight: Math.max(0, _sessionMaxHeight - _overshootBuffer)
 
     function open() {
         if (!barWindow || isOpen)
@@ -30,21 +30,21 @@ Item {
         if (!screen)
             return ;
 
-        MatusLogger.log("Notif", "Opening notification list");
+        MatusLogger.log("Notif", "Opening notification panel");
         listWindow.screen = screen;
         bgWindow.screen = screen;
         const pX = screen.width - panelWidth - Theming.barPadding - root._overshootBuffer;
         const pY = barWindow.implicitHeight + Theming.barPadding * 2;
         listWindow.WlrLayershell.margins.left = pX;
         listWindow.WlrLayershell.margins.top = pY;
-        _sessionMaxHeight = Math.min(_maxHeight, 600);
+        _sessionMaxHeight = Math.min(_maxHeight, 600 + root._overshootBuffer);
         bgWindow.visible = true;
         listWindow.visible = true;
         isOpen = true;
     }
 
     function close() {
-        MatusLogger.log("Notif", "Closing notification list");
+        MatusLogger.log("Notif", "Closing notification panel");
         isOpen = false;
     }
 
@@ -113,14 +113,14 @@ Item {
 
         Item {
             width: root.panelWidth + root._overshootBuffer
-            height: root._sessionMaxHeight
+            height: root._contentHeight
 
             Rectangle {
                 id: contentRect
 
                 x: root._overshootBuffer
                 width: root.panelWidth
-                height: root._sessionMaxHeight
+                height: root._contentHeight
                 radius: Theming.radiusLg
                 color: Theming.surfaceContainer
                 clip: true
@@ -141,7 +141,7 @@ Item {
                     id: panelLayout
 
                     anchors.fill: parent
-                    anchors.margins: root.panelPadding
+                    anchors.margins: Theming.panelPadding
                     spacing: Theming.spacingMd
 
                     RowLayout {
@@ -159,8 +159,8 @@ Item {
 
                         Rectangle {
                             visible: MatusNotificationService.notificationCount > 0
-                            height: Theming.rowHeightSlim * 0.6
-                            radius: Theming.radiusPill
+                            height: Theming.fontSizeSm + Theming.spacingSm
+                            radius: Theming.radiusSm
                             color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
                             implicitWidth: countText.implicitWidth + Theming.spacingMd * 2
 
@@ -190,7 +190,7 @@ Item {
 
                             MouseArea {
                                 anchors.fill: parent
-                                anchors.margins: -4
+                                anchors.margins: -Theming.spacingSm
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: MatusNotificationService.clearAll()
                             }
@@ -216,7 +216,7 @@ Item {
                             id: notifListView
 
                             anchors.fill: parent
-                            spacing: Theming.spacingSm
+                            spacing: Theming.spacing
                             clip: true
                             model: {
                                 var active = [];
@@ -229,7 +229,7 @@ Item {
                                 return active;
                             }
 
-                            delegate: NotificationListCard {
+                            delegate: NotificationCard {
                                 width: ListView.view.width
                                 onDismissClicked: {
                                     MatusNotificationService.dismissNotification(notifData);
@@ -242,19 +242,41 @@ Item {
                                 }
                             }
 
+                            add: Transition {
+                                NumberAnimation {
+                                    property: "opacity"
+                                    from: 0
+                                    to: 1
+                                    duration: Theming.springDurationFastEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theming.springFastEffects
+                                }
+
+                                NumberAnimation {
+                                    property: "height"
+                                    from: 0
+                                    duration: Theming.springDurationFastSpatial
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theming.springFastSpatial
+                                }
+
+                            }
+
                             remove: Transition {
                                 NumberAnimation {
                                     property: "opacity"
                                     to: 0
-                                    duration: Theming.durationShort3
+                                    duration: Theming.springDurationFastEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theming.springFastEffects
                                 }
 
                                 NumberAnimation {
                                     property: "height"
                                     to: 0
-                                    duration: Theming.durationMedium1
+                                    duration: Theming.durationShort4
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.easingStandardDecel
+                                    easing.bezierCurve: Theming.springFastEffects
                                 }
 
                             }
@@ -262,9 +284,9 @@ Item {
                             displaced: Transition {
                                 NumberAnimation {
                                     property: "y"
-                                    duration: Theming.durationMedium1
+                                    duration: Theming.springDurationFastSpatial
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.easingStandardDecel
+                                    easing.bezierCurve: Theming.springFastSpatial
                                 }
 
                             }

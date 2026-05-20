@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Services.Notifications
 import qs.Core
 
 PanelWindow {
@@ -18,6 +17,12 @@ PanelWindow {
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
     readonly property int popupHeight: contentCard.implicitHeight
+    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    // Extra left swipe buffer prevents clipping when swiping far left (fade-to-invisible).
+    // Using cardWidth ensures the card can travel almost fully off-screen without clipping.
+    readonly property int _leftSwipeBuffer: Math.max(_overshootBuffer * 4, cardWidth)
+    readonly property int _rightSwipeBuffer: _overshootBuffer
+    property real _dragX: 0
 
     signal exitFinished()
     signal dismissRequested()
@@ -28,7 +33,7 @@ PanelWindow {
 
         var screenW = barWindowRef.screen.width;
         var topOffset = barWindowRef.implicitHeight + Theming.barPadding * 2 + screenY;
-        root.WlrLayershell.margins.left = screenW - cardWidth - Theming.barPadding;
+        root.WlrLayershell.margins.left = screenW - cardWidth - Theming.barPadding - _leftSwipeBuffer;
         root.WlrLayershell.margins.top = topOffset;
     }
 
@@ -59,31 +64,26 @@ PanelWindow {
     visible: true
     onScreenYChanged: _updateMargins()
     onBarWindowRefChanged: _updateMargins()
-    implicitWidth: cardWidth
-    implicitHeight: contentCard.height
+    implicitWidth: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
+    implicitHeight: contentCard.height + _overshootBuffer
     Component.onCompleted: {
-        contentItem.x = cardWidth;
-        MatusLogger.log("Notif", "Popup entered: " + (notifData ? notifData.summary : ""));
-        MatusLogger.log("Notif", "  barWindowRef=" + barWindowRef);
-        MatusLogger.log("Notif", "  barWindowRef.screen=" + (barWindowRef ? barWindowRef.screen : "null"));
-        MatusLogger.log("Notif", "  root.screen=" + root.screen);
+        contentItem.x = cardWidth + _leftSwipeBuffer + _rightSwipeBuffer;
         _updateMargins();
-        MatusLogger.log("Notif", "  margins.left=" + root.WlrLayershell.margins.left + " margins.top=" + root.WlrLayershell.margins.top);
-        MatusLogger.log("Notif", "  implicitWidth=" + root.implicitWidth + " implicitHeight=" + root.implicitHeight);
         entryTimer.start();
     }
 
     Item {
         id: contentItem
 
-        width: cardWidth
-        height: contentCard.height
+        width: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
+        height: contentCard.height + _overshootBuffer
 
         Rectangle {
             id: contentCard
 
+            x: _leftSwipeBuffer
             width: cardWidth
-            height: layout.implicitHeight + Theming.spacingMd * 2
+            height: layout.implicitHeight + Theming.panelPadding * 2
             radius: Theming.radiusLg
             color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, 0.95) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.95)
 
@@ -103,54 +103,17 @@ PanelWindow {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: Theming.spacingMd
+                anchors.margins: Theming.panelPadding
                 spacing: Theming.spacingSm
 
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theming.spacingSm
 
-                    Item {
-                        Layout.preferredWidth: Theming.iconCircleSize
-                        Layout.preferredHeight: Theming.iconCircleSize
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: parent.width / 2
-                            color: root.isCritical ? Theming.withAlpha(Theming.error, 0.15) : Theming.withAlpha(Theming.primary, 0.12)
-
-                            Image {
-                                id: notifImage
-
-                                anchors.fill: parent
-                                anchors.margins: 2
-                                visible: !!(root.notifData && root.notifData.image && root.notifData.image !== "")
-                                source: root.notifData && root.notifData.image && root.notifData.image !== "" ? root.notifData.image : ""
-                                fillMode: Image.PreserveAspectCrop
-                                layer.enabled: true
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: parent.width / 2
-                                    color: "transparent"
-                                    border.width: 0
-                                    clip: true
-                                }
-
-                            }
-
-                            Text {
-                                anchors.centerIn: parent
-                                visible: !notifImage.visible
-                                text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
-                                color: root.isCritical ? Theming.error : Theming.primary
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeMd
-                                font.weight: Font.Medium
-                            }
-
-                        }
-
+                    NotificationIcon {
+                        Layout.alignment: Qt.AlignVCenter
+                        notifData: root.notifData
+                        isCritical: root.isCritical
                     }
 
                     ColumnLayout {
@@ -162,8 +125,6 @@ PanelWindow {
                             spacing: Theming.spacingSm
 
                             Text {
-                                id: appNameText
-
                                 Layout.fillWidth: true
                                 text: root.notifData ? root.notifData.displayAppName : ""
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
@@ -235,51 +196,14 @@ PanelWindow {
                     onLinkActivated: function(link) {
                         if (link.startsWith("http://") || link.startsWith("https://"))
                             Qt.openUrlExternally(link);
+
                     }
                 }
 
-                Row {
+                NotificationActions {
                     Layout.fillWidth: true
                     Layout.topMargin: Theming.spacingSm
-                    visible: root.notifData && root.notifData.actions && root.notifData.actions.length > 0
-                    spacing: Theming.spacingSm
-                    layoutDirection: Qt.LeftToRight
-
-                    Repeater {
-                        model: root.notifData && root.notifData.actions ? root.notifData.actions.length : 0
-
-                        Rectangle {
-                            property var action: root.notifData.actions[index]
-
-                            height: Theming.rowHeightSlim * 0.7
-                            radius: Theming.radiusPill
-                            color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
-                            implicitWidth: actionText.implicitWidth + Theming.spacingMd * 2
-
-                            Text {
-                                id: actionText
-
-                                anchors.centerIn: parent
-                                text: parent.action ? parent.action.text : ""
-                                color: Theming.primary
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (parent.action)
-                                        parent.action.invoke();
-
-                                }
-                            }
-
-                        }
-
-                    }
-
+                    notifData: root.notifData
                 }
 
             }
@@ -314,17 +238,26 @@ PanelWindow {
         yAxis.enabled: false
         onActiveChanged: {
             if (!active && !root.exiting) {
-                if (Math.abs(contentItem.x) > root.swipeThreshold)
+                if (Math.abs(root._dragX) > root.swipeThreshold) {
                     root.startExit();
-                else
+                } else {
+                    root._dragX = 0;
                     contentItem.x = 0;
+                }
             }
         }
         onTranslationChanged: {
-            if (!root.exiting)
+            if (!root.exiting) {
+                root._dragX = translation.x;
                 contentItem.x = translation.x;
-
+            }
         }
+    }
+
+    Binding {
+        target: contentItem
+        property: "opacity"
+        value: 1 - Math.min(1, Math.max(0, -root._dragX) / root.cardWidth)
     }
 
     Connections {
@@ -342,7 +275,6 @@ PanelWindow {
 
     Connections {
         function onScreenChanged() {
-            MatusLogger.log("Notif", "barWindowRef.screen changed to: " + (barWindowRef ? barWindowRef.screen : "null"));
             root._updateMargins();
         }
 
@@ -353,11 +285,7 @@ PanelWindow {
     Binding {
         target: root
         property: "screen"
-        value: {
-            var s = barWindowRef ? barWindowRef.screen : null;
-            MatusLogger.log("Notif", "Binding evaluating screen=" + s);
-            return s;
-        }
+        value: barWindowRef ? barWindowRef.screen : null
     }
 
     Timer {
@@ -372,11 +300,11 @@ PanelWindow {
 
         target: contentItem
         property: "x"
-        from: cardWidth
+        from: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
         to: 0
-        duration: Theming.durationMedium2
+        duration: Theming.springDurationFastSpatial
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.panelOpenEasing
+        easing.bezierCurve: Theming.springDefaultSpatial
     }
 
     ParallelAnimation {
@@ -391,7 +319,7 @@ PanelWindow {
         NumberAnimation {
             target: contentItem
             property: "x"
-            to: cardWidth * 2
+            to: cardWidth * 2 + _leftSwipeBuffer + _rightSwipeBuffer
             duration: Theming.durationMedium1
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.easingStandardAccel
