@@ -268,60 +268,7 @@ Same spatial/effects split as MatusDetailHost for the same reason — collapse m
 
 ---
 
-### 8. MatusTooltip — Tooltip show/hide
-
-**File:** `Components/MatusTooltip.qml`
-
-Animates tooltip appearance using scale, opacity, and vertical offset on the background rectangle. Consumers provide pure layout content — no animation code needed.
-
-**Spring:** `springFastSpatial` (small component = fast speed, position/scale/offset = spatial)
-**Duration:** `durationShort4` (200ms) — shorter than the paired spring duration because tooltips are micro-interactions that should appear instantly
-
-**Animated properties (on `tooltipBackground`):**
-
-| Property | Show | Hide |
-|---|---|---|
-| `opacity` | 0 → 1.0 | 1.0 → 0 |
-| `scale` | 0.88 → 1.0 (overshoot ON) / 0.92 → 1.0 (OFF) | 1.0 → 0.88 / 0.92 |
-| `y` | 10px → 0 (overshoot ON) / 6px → 0 (OFF) | 0 → 10px / 6px |
-
-Larger animation ranges when overshoot is on give the bezier curve enough room for a visible bounce.
-
-**Transform origin:** `Item.Top` — the tooltip scales downward from its top edge (appearing to emerge from below the bar widget).
-
-**Show sequence (Loader lifecycle):**
-
-Tooltips use a `Loader` to create/destroy the `PanelWindow` on demand. This creates a timing challenge: the PanelWindow is created with `opacity: 0` (from the `_showing ? 1 : 0` binding while `_showing` is still false), and the `onOpacityChanged` handler must not destroy it immediately.
-
-The show sequence:
-1. `_showTooltip()` sets `_pendingShow = true`, then `tooltipLoader.active = true`
-2. PanelWindow is created. `_showing` is still `false`, so properties start at hidden values (opacity 0, scale 0.88, y 10)
-3. `onOpacityChanged` fires during creation but is guarded: `!_showing && !_pendingShow` — since `_pendingShow` is true, the loader is NOT destroyed
-4. `Component.onCompleted` on the PanelWindow sees `_pendingShow` and starts `showAnimTimer` (50ms)
-5. The timer fires, sets `_pendingShow = false` and `_showing = true`
-6. The binding targets change to shown values. Behaviors animate over 350ms
-
-The 50ms delay ensures the compositor has committed the PanelWindow surface (with opacity 0) before the animation starts. Without this delay, the compositor might batch the creation and animation into a single frame, making the animation invisible.
-
-**Hide sequence:**
-1. `_hideTooltip()` sets `_showing = false`
-2. Binding targets change to hidden values. Behaviors animate over 350ms
-3. `onOpacityChanged`: when opacity reaches ~0, `_showing` is false and `_pendingShow` is false, so `tooltipLoader.active = false` destroys the PanelWindow
-
-**Consumer pattern:**
-```qml
-// In a bar widget using MatusBarWidget:
-tooltipContent: Component {
-    ColumnLayout {
-        spacing: Theming.spacingSm
-        // Pure layout — no opacity, no Behavior, no Component.onCompleted
-    }
-}
-```
-
----
-
-### 9. Scrims — Modal overlay opacity
+### 8. Scrims — Modal overlay opacity
 
 **Used by:** `Settings.qml`, `WifiPasswordPopup.qml`, `ConfirmActionPopup.qml`
 
@@ -331,6 +278,19 @@ Animates scrim (background overlay) opacity for modal dialogs.
 **Duration:** `springDurationFastEffects` (150ms)
 
 Effects springs never overshoot, so the opacity smoothly fades between 0 and the target value. Same spring bidirectionally — no direction tracking needed.
+
+---
+
+### 9. Small modal panels (Confirm/WiFi/Notification popups, and all Matus Tooltips)
+
+Small overlay panels use a fast, smooth spatial spring with a short duration for a snappy, non-jerky arrival.
+
+**Used by:** `ConfirmActionPopup.qml`, `WifiPasswordPopup.qml`, `NotificationPopup.qml`
+
+**Curve:** `springFastSpatial`
+**Duration:** `durationShort4` (200ms)
+
+These panels are small overlays, so the fast spring keeps them expressive without feeling sluggish.
 
 ---
 
