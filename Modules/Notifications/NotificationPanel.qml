@@ -247,17 +247,17 @@ Item {
                                     property: "opacity"
                                     from: 0
                                     to: 1
-                                    duration: Theming.springDurationFastEffects
+                                    duration: Theming.motionDurationFastEffects
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.springFastEffects
+                                    easing.bezierCurve: Theming.motionCurveFastEffects
                                 }
 
                                 NumberAnimation {
                                     property: "height"
                                     from: 0
-                                    duration: Theming.springDurationFastSpatial
+                                    duration: Theming.motionDurationFastSpatial
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.springFastSpatial
+                                    easing.bezierCurve: Theming.motionCurveFastSpatial
                                 }
 
                             }
@@ -266,17 +266,17 @@ Item {
                                 NumberAnimation {
                                     property: "opacity"
                                     to: 0
-                                    duration: Theming.springDurationFastEffects
+                                    duration: Theming.motionDurationFastEffects
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.springFastEffects
+                                    easing.bezierCurve: Theming.motionCurveFastEffects
                                 }
 
                                 NumberAnimation {
                                     property: "height"
                                     to: 0
-                                    duration: Theming.durationShort4
+                                    duration: Theming.plainDurationShort4
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.springFastEffects
+                                    easing.bezierCurve: Theming.motionCurveFastEffects
                                 }
 
                             }
@@ -284,9 +284,9 @@ Item {
                             displaced: Transition {
                                 NumberAnimation {
                                     property: "y"
-                                    duration: Theming.springDurationFastSpatial
+                                    duration: Theming.motionDurationFastSpatial
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.springFastSpatial
+                                    easing.bezierCurve: Theming.motionCurveFastSpatial
                                 }
 
                             }

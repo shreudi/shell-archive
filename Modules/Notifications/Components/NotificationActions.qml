@@ -30,7 +30,7 @@ Row {
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: Theming.durationShort2
+                        duration: Theming.plainDurationShort2
                     }
 
                 }

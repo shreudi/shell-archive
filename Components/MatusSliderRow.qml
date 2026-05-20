@@ -195,7 +195,7 @@ Rectangle {
 
             Behavior on rotation {
                 NumberAnimation {
-                    duration: Theming.animDurationShort
+                    duration: Theming.plainDurationShort3
                 }
 
             }

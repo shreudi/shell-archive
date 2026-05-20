@@ -45,9 +45,9 @@ Item {
 
     Behavior on height {
         NumberAnimation {
-            duration: root._expanding ? Theming.springDurationFastSpatial : Theming.durationShort4
+            duration: root._expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._expanding ? Theming.springFastSpatial : Theming.springFastEffects
+            easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
         }
 
     }

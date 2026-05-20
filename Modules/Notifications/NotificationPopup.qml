@@ -302,9 +302,10 @@ PanelWindow {
         property: "x"
         from: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
         to: 0
-        duration: Theming.springDurationFastSpatial
+        duration: Theming.motionDurationFastSpatial
+
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.springDefaultSpatial
+        easing.bezierCurve: Theming.motionCurveDefaultSpatial
     }
 
     ParallelAnimation {
@@ -320,16 +321,16 @@ PanelWindow {
             target: contentItem
             property: "x"
             to: cardWidth * 2 + _leftSwipeBuffer + _rightSwipeBuffer
-            duration: Theming.durationMedium1
+            duration: Theming.plainDurationMedium1
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.easingStandardAccel
+            easing.bezierCurve: Theming.plainEasingStandardAccel
         }
 
         NumberAnimation {
             target: contentItem
             property: "opacity"
             to: 0
-            duration: Theming.durationMedium1
+            duration: Theming.plainDurationMedium1
         }
 
     }
@@ -338,9 +339,9 @@ PanelWindow {
         enabled: !root.exiting
 
         NumberAnimation {
-            duration: Theming.durationMedium1
+            duration: Theming.plainDurationMedium1
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.easingStandardDecel
+            easing.bezierCurve: Theming.plainEasingStandardDecel
         }
 
     }

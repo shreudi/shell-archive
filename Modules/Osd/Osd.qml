@@ -138,7 +138,7 @@ Item {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: Theming.animDurationShort
+                        duration: Theming.plainDurationShort3
                     }
 
                 }
@@ -182,7 +182,7 @@ Item {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: Theming.animDurationShort
+                        duration: Theming.plainDurationShort3
                     }
 
                 }

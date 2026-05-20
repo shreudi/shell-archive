@@ -16,8 +16,8 @@ Column {
 
     MatusSettingsRow {
         iconName: "animation"
-        title: "Expressive motion"
-        subtitle: "Bouncy spatial curves with overshoot settle"
+        title: "M3's Expressive motion"
+        subtitle: "Bouncy spatial curves with overshoot"
         active: MatusConfig.animOvershootEnabled
 
         MatusToggleSwitch {
