@@ -12,7 +12,7 @@ Item {
     property var barWindow: null
     property var settingsToggleFn: null
     property bool isOpen: false
-    readonly property int popupWidth: 340
+    readonly property int popupWidth: 360
     readonly property int popupMaxMargin: 80
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property string expandedSection: ""
@@ -30,10 +30,10 @@ Item {
         switch (section) {
         case "network":
         case "bluetooth":
-            return Math.min(220, available);
+            return Math.min(240, available);
         case "audioOutput":
         case "audioInput":
-            return Math.min(200, available);
+            return Math.min(220, available);
         default:
             return Math.min(250, available);
         }
@@ -196,7 +196,7 @@ Item {
 
                         Column {
                             width: parent.width
-                            spacing: Theming.spacingSm
+                            spacing: Theming.spacingMd
 
                             Text {
                                 text: "Control Center"
