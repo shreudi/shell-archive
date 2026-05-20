@@ -158,6 +158,19 @@ Item {
         _removeFromPopups(notifData);
     }
 
+    function _dedupInList(notifData) {
+        var key = _notifDedupKey(notifData);
+        if (!key)
+            return;
+
+        for (var i = 0; i < notifications.length; i++) {
+            if (notifications[i] && notifications[i] !== notifData && !notifications[i].closed && _notifDedupKey(notifications[i]) === key) {
+                _removeFromList(notifications[i]);
+                return;
+            }
+        }
+    }
+
     onDndEnabledChanged: {
         MatusConfig.dndEnabled = dndEnabled;
         MatusLogger.log("Notif", "DND " + (dndEnabled ? "enabled" : "disabled"));
@@ -211,8 +224,11 @@ Item {
             notifications = [notifData].concat(notifications);
             notificationAdded(notifData);
 
-            if (!notifData.isTransient && root.shouldShowPopup(notifData.urgency))
+            if (!notifData.isTransient && root.shouldShowPopup(notifData.urgency)) {
                 root._addPopup(notifData);
+            } else if (!notifData.isTransient) {
+                root._dedupInList(notifData);
+            }
         }
     }
 
