@@ -234,6 +234,13 @@ Item {
                                 width: notifListView.width
                                 onDismissClicked: {
                                     MatusNotificationService.dismissNotification(notifData);
+                                    root.close();
+                                }
+                                onActionInvoked: {
+                                    root.close();
+                                }
+                                onLinkClicked: {
+                                    root.close();
                                 }
                             }
 

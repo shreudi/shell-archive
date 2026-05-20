@@ -10,6 +10,8 @@ PanelWindow {
     required property var barWindow
     readonly property int popupWidth: 380
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    property real _removingHeight: 0
+    readonly property real _removalAnimDuration: Theming.durationMedium1 + Theming.durationShort4 + 50
 
     function _reposition() {
         if (!barWindow || !barWindow.screen)
@@ -27,19 +29,18 @@ PanelWindow {
     color: "transparent"
     anchors.left: true
     anchors.top: true
-    visible: popupModel.count > 0
+    visible: popupModel.count > 0 || _removingHeight > 0
     Component.onCompleted: {
         _reposition();
         MatusLogger.log("Notif", "Notification popup container ready");
     }
-
     implicitWidth: popupWidth + root._overshootBuffer
     implicitHeight: {
         var count = popupList.count;
-        if (count === 0)
+        if (count === 0 && _removingHeight <= 0)
             return 0;
 
-        var h = 0;
+        var h = _removingHeight;
         for (var i = 0; i < count; i++) {
             var item = popupList.itemAtIndex(i);
             if (item)
@@ -55,8 +56,6 @@ PanelWindow {
     }
 
     Connections {
-        target: MatusNotificationService
-
         function onPopupAdded(notifData) {
             popupModel.insert(0, {
                 "notifData": notifData
@@ -64,13 +63,30 @@ PanelWindow {
         }
 
         function onPopupRemoved(notifData) {
-            for (var i = 0; i < popupModel.count; i++) {
-                if (popupModel.get(i).notifData === notifData) {
-                    popupModel.remove(i);
+            for (var i = 0; i < popupList.count; i++) {
+                var item = popupList.itemAtIndex(i);
+                if (item && item.notifData === notifData) {
+                    _removingHeight += item.nonAnimHeight + Theming.spacingSm;
                     break;
                 }
             }
+            for (var j = 0; j < popupModel.count; j++) {
+                if (popupModel.get(j).notifData === notifData) {
+                    popupModel.remove(j);
+                    break;
+                }
+            }
+            removalCleanupTimer.start();
         }
+
+        target: MatusNotificationService
+    }
+
+    Timer {
+        id: removalCleanupTimer
+
+        interval: root._removalAnimDuration
+        onTriggered: root._removingHeight = 0
     }
 
     Item {
@@ -95,6 +111,7 @@ PanelWindow {
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theming.easingStandardDecel
                 }
+
             }
 
             displaced: Transition {
@@ -104,6 +121,7 @@ PanelWindow {
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theming.easingStandardDecel
                 }
+
             }
 
             delegate: Item {
@@ -125,16 +143,19 @@ PanelWindow {
                         property: "ListView.delayRemove"
                         value: true
                     }
+
                     PropertyAction {
                         target: popupWrapper
                         property: "enabled"
                         value: false
                     }
+
                     PropertyAction {
                         target: popupCard
                         property: "_exiting"
                         value: true
                     }
+
                     ParallelAnimation {
                         NumberAnimation {
                             target: popupCard
@@ -144,23 +165,31 @@ PanelWindow {
                             easing.type: Easing.BezierSpline
                             easing.bezierCurve: Theming.easingStandardAccel
                         }
+
                         NumberAnimation {
                             target: popupCard
                             property: "opacity"
                             to: 0
                             duration: Theming.durationMedium1
                         }
+
                     }
-                    PropertyAction {
+
+                    NumberAnimation {
                         target: popupWrapper
                         property: "implicitHeight"
-                        value: 0
+                        to: 0
+                        duration: Theming.durationShort4
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.easingStandardDecel
                     }
+
                     PropertyAction {
                         target: popupWrapper
                         property: "ListView.delayRemove"
                         value: false
                     }
+
                 }
 
                 NotificationPopup {
@@ -180,6 +209,7 @@ PanelWindow {
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.easingStandardDecel
                     }
+
                 }
 
             }

@@ -10,6 +10,8 @@ Item {
 
     property var notifications: []
     property var popups: []
+    property bool _addGateBusy: false
+    property var _pendingQueue: []
 
     readonly property int notificationCount: {
         var count = 0;
@@ -66,10 +68,44 @@ Item {
         popupRemoved(notifData);
     }
 
+    function _findExistingPopup(appName) {
+        if (!appName || appName === "")
+            return null;
+
+        for (var i = 0; i < popups.length; i++) {
+            if (popups[i] && !popups[i].closed && popups[i].appName === appName)
+                return popups[i];
+        }
+        return null;
+    }
+
     function _addPopup(notifData) {
+        if (_addGateBusy) {
+            _pendingQueue.push(notifData);
+            return;
+        }
+
+        var existing = _findExistingPopup(notifData.appName);
+        if (existing) {
+            MatusLogger.log("Notif", "Replacing popup for " + notifData.displayAppName);
+            dismissPopup(existing);
+        }
+
         notifData.popup = true;
         popups = [notifData].concat(popups);
         popupAdded(notifData);
+
+        _addGateBusy = true;
+        addGateTimer.start();
+    }
+
+    function _processPendingQueue() {
+        _addGateBusy = false;
+        if (_pendingQueue.length === 0)
+            return;
+
+        var next = _pendingQueue.shift();
+        _addPopup(next);
     }
 
     function _removeFromPopups(notifData) {
@@ -107,6 +143,13 @@ Item {
 
     Component.onCompleted: {
         MatusLogger.log("Notif", "Notification service started");
+    }
+
+    Timer {
+        id: addGateTimer
+
+        interval: 80
+        onTriggered: root._processPendingQueue()
     }
 
     QtObject {
@@ -148,10 +191,10 @@ Item {
     }
 
     Connections {
-        target: MatusConfig
-
         function onDndEnabledChanged() {
             _internal.dndEnabled = MatusConfig.dndEnabled;
         }
+
+        target: MatusConfig
     }
 }

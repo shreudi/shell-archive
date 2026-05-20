@@ -25,6 +25,8 @@ Item {
     readonly property real swipeThreshold: width * 0.3
 
     signal dismissClicked()
+    signal actionInvoked()
+    signal linkClicked()
 
     implicitHeight: expanded ? _expandedHeight : _collapsedHeight
     height: implicitHeight
@@ -174,6 +176,7 @@ Item {
                 textFormat: Text.RichText
                 onLinkActivated: function(link) {
                     Qt.openUrlExternally(link);
+                    root.linkClicked();
                 }
             }
 
@@ -208,9 +211,10 @@ Item {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                if (parent.action)
+                                if (parent.action) {
                                     parent.action.invoke();
-
+                                    root.actionInvoked();
+                                }
                             }
                         }
 

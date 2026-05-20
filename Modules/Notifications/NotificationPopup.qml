@@ -19,12 +19,8 @@ Item {
     implicitHeight: contentCard.implicitHeight
     width: cardWidth
     x: cardWidth
-    clip: true
     Component.onCompleted: {
         root.x = 0;
-        if (notifData)
-            notifData.pauseTimer();
-
     }
 
     Rectangle {
@@ -294,17 +290,6 @@ Item {
             if (!root._exiting)
                 root.x = translation.x;
 
-        }
-    }
-
-    Timer {
-        id: timeUpdater
-
-        interval: 30000
-        running: true
-        repeat: true
-        onTriggered: {
-            timeText.text = "now";
         }
     }
 
