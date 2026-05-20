@@ -29,6 +29,7 @@ Item {
     readonly property bool isCritical: urgency === NotificationUrgency.Critical
     readonly property bool isLow: urgency === NotificationUrgency.Low
     readonly property string displayAppName: appName || "Unknown"
+    // expireTimeout is in seconds (from Quickshell), Timer.interval needs milliseconds
     readonly property int effectiveTimeout: {
         if (expireTimeout === 0)
             return 0;

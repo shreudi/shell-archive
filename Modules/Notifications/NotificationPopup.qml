@@ -247,7 +247,8 @@ PanelWindow {
                     elide: Text.ElideRight
                     textFormat: Text.RichText
                     onLinkActivated: function(link) {
-                        Qt.openUrlExternally(link);
+                        if (link.startsWith("http://") || link.startsWith("https://"))
+                            Qt.openUrlExternally(link);
                     }
                 }
 

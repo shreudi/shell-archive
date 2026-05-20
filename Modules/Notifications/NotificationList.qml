@@ -23,7 +23,7 @@ Item {
     property real _sessionMaxHeight: 500
 
     function open() {
-        if (!barWindow)
+        if (!barWindow || isOpen)
             return ;
 
         const screen = barWindow.screen;
@@ -50,15 +50,6 @@ Item {
 
     function toggle() {
         isOpen ? close() : open();
-    }
-
-    Component.onCompleted: {
-        bgWindow.visible = true;
-        listWindow.visible = true;
-        Qt.callLater(function() {
-            bgWindow.visible = false;
-            listWindow.visible = false;
-        });
     }
 
     MatusPanelAnimation {
