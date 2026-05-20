@@ -141,26 +141,12 @@ PanelWindow {
 
                             Text {
                                 anchors.centerIn: parent
-                                visible: !notifImage.visible && root.notifData
-                                text: {
-                                    if (!root.notifData || !root.notifData.appIcon)
-                                        return root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?";
-
-                                    return "";
-                                }
+                                visible: !notifImage.visible
+                                text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
                                 color: root.isCritical ? Theming.error : Theming.primary
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeMd
                                 font.weight: Font.Medium
-                            }
-
-                            Text {
-                                anchors.centerIn: parent
-                                visible: !notifImage.visible && root.notifData && root.notifData.appIcon && root.notifData.appIcon !== ""
-                                text: root.notifData ? root.notifData.appIcon : ""
-                                color: root.isCritical ? Theming.error : Theming.primary
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.iconSize
                             }
 
                         }
