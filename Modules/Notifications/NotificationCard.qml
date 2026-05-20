@@ -22,6 +22,7 @@ Item {
     }
     property real _swipeX: 0
     readonly property real swipeThreshold: width * 0.3
+    property bool _expanding: false
 
     signal dismissClicked()
     signal actionInvoked()
@@ -30,6 +31,9 @@ Item {
     height: expanded ? _expandedHeight : _collapsedHeight
     clip: true
     x: _swipeX
+    onExpandedChanged: {
+        _expanding = expanded;
+    }
 
     Rectangle {
         id: contentCard
@@ -246,9 +250,9 @@ Item {
 
     Behavior on height {
         NumberAnimation {
-            duration: Theming.springDurationFastSpatial
+            duration: root._expanding ? Theming.springDurationFastSpatial : Theming.durationShort4
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.springFastSpatial
+            easing.bezierCurve: root._expanding ? Theming.springFastSpatial : Theming.springFastEffects
         }
 
     }

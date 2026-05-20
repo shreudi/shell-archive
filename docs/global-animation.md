@@ -236,10 +236,15 @@ At 0% strength, all amplification is zero — the panel arrives smoothly with no
 
 Animates height between 0 and `detailHeight` for expandable detail sections.
 
-**Spring:** `springFastSpatial` (small component = fast speed, height = spatial)
-**Duration:** `springDurationFastSpatial` (350ms)
+**Spring (expand):** `springFastSpatial` — bounces upward (overshoot past target height)
+**Spring (collapse):** `springFastEffects` — smooth exit, no overshoot below 0
 
-The same spring applies bidirectionally — expand and collapse use the same curve and duration. This is how M3 springs work: they naturally handle both directions with the same character.
+**Duration (expand):** `springDurationFastSpatial` (350ms)
+**Duration (collapse):** `durationShort4` (200ms) — faster than expand for snappy dismissal
+
+**Why different curves:** When collapsing, a spatial spring would push height below 0 (clamped by QML). The overshoot phase is invisible but the settle phase still runs, making the animation feel like it finishes early then has a dead pause. Effects curves don't overshoot, so collapse reaches 0 cleanly. This also prevents "double bounce" when switching sections — only the expanding section bounces, the collapsing one exits smoothly.
+
+**Direction tracking:** A `_expanding` property captures direction in `on_IsActiveChanged` before the height binding re-evaluates. This is read inside the `Behavior on height` to select the correct easing curve.
 
 ---
 
@@ -249,10 +254,13 @@ The same spring applies bidirectionally — expand and collapse use the same cur
 
 M3 Container Transform — the recommended animation for cards expanding into detail views.
 
-**Spring:** `springFastSpatial` (small component = fast speed, height = spatial)
-**Duration:** `springDurationFastSpatial` (350ms)
+**Spring (expand):** `springFastSpatial` — bounces upward
+**Spring (collapse):** `springFastEffects` — smooth exit, no overshoot below 0
 
-Same spring bidirectionally. The M3 Container Transform pattern creates a seamless height transition that feels expressive when overshoot is enabled and clean when disabled.
+**Duration (expand):** `springDurationFastSpatial` (350ms)
+**Duration (collapse):** `durationShort4` (200ms)
+
+Same spatial/effects split as MatusDetailHost for the same reason — collapse must not overshoot below 0.
 
 ---
 
@@ -348,8 +356,9 @@ When creating a new animated element:
    - Opacity/color changes → `*Effects`
 2. **Use the paired duration** — each spring has a `springDuration*` token. Use it.
 3. **Bidirectional** — the same spring applies in both directions. No direction tracking needed for easing.
-4. **Single animation source** — only one property should have a `Behavior`. Everything else follows via bindings. See `docs/panel-height-animation.md` section 2.
-5. **Flickable bounds** — all Flickables use the default `DragAndOvershootBounds` for consistent scroll bounce. Do not set `boundsBehavior: Flickable.StopAtBounds`.
+4. **Exception: height expand/collapse in lists** — when an item expands/collapses inside a Column or list (like detail sections, cards), use spatial for expand (overshoot up) but effects for collapse (no overshoot below 0). Collapse should also use a shorter duration (e.g. `durationShort4`). This prevents visual artifacts from height being clamped at 0 and eliminates double-bounce when switching sections.
+5. **Single animation source** — only one property should have a `Behavior`. Everything else follows via bindings. See `docs/panel-height-animation.md` section 2.
+6. **Flickable bounds** — all Flickables use the default `DragAndOvershootBounds` for consistent scroll bounce. Do not set `boundsBehavior: Flickable.StopAtBounds`.
 
 ### 12. Small-range UI motion (switches, sliders, compact controls)
 
