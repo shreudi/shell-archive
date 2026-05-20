@@ -200,7 +200,7 @@ Item {
 
                                 Behavior on color {
                                     ColorAnimation {
-                                        duration: Theming.animDurationShort
+                                        duration: Theming.durationShort4
                                     }
 
                                 }
@@ -217,9 +217,9 @@ Item {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Theming.springDurationDefaultEffects
+                    duration: Theming.durationShort4
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.springDefaultEffects
+                    easing.bezierCurve: Theming.springFastSpatial
                 }
 
             }

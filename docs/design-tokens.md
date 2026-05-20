@@ -218,6 +218,8 @@ Springs are the primary motion mechanism. Each spring provides both a curve and 
 | **Spatial** | Position, rotation, size, corners | Yes (Expressive), No (Standard) |
 | **Effects** | Color, opacity | Never |
 
+**Shell UI convention:** All Quickshell panels and components use `springFast*` tokens. The `springDefault*` and `springSlow*` tokens are reserved for compositor-level transitions (Hyprland workspace switches, full-screen animations).
+
 #### Spring curve tokens
 
 Auto-switch between Expressive and Standard based on `animOvershootEnabled`:

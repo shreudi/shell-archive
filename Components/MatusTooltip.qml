@@ -173,7 +173,7 @@ Item {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: Theming.springDurationFastSpatial
+                        duration: Theming.durationShort4
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.springFastSpatial
                         onRunningChanged: {
@@ -187,7 +187,7 @@ Item {
 
                 Behavior on scale {
                     NumberAnimation {
-                        duration: Theming.springDurationFastSpatial
+                        duration: Theming.durationShort4
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.springFastSpatial
                     }
@@ -196,7 +196,7 @@ Item {
 
                 Behavior on y {
                     NumberAnimation {
-                        duration: Theming.springDurationFastSpatial
+                        duration: Theming.durationShort4
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.springFastSpatial
                     }

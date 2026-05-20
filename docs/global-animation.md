@@ -108,6 +108,8 @@ Paired durations from M3 spec, scaled by `MatusConfig.animSpeedScale`:
 
 **When to use which:** Use **Spatial** springs for elements that move or change size (panel slide-in, card expand, tooltip offset). Use **Effects** springs for property animations where overshooting would look wrong (opacity, color). Pick the speed based on the scale of what's animated: **Fast** for small UI, **Default** for partial-screen panels, **Slow** for full-screen.
 
+**Shell UI convention:** All Quickshell panels and components (Control Center, Settings, tooltips, notifications) use `springFast*` tokens. These are small overlays that should feel snappy and responsive. The `springDefault*` and `springSlow*` tokens are reserved for compositor-level transitions (workspace switches, full-screen animations) configured in Hyprland.
+
 ---
 
 ### 3. Duration tokens
@@ -165,8 +167,10 @@ Full M3 duration token catalog (4 tiers, 16 tokens). See `docs/m3-specs.md` for 
 
 Drives the open/close transition for panel-level windows (Control Center, Settings). Provides three computed visual properties from a single animated `_openProgress` value (0 → 1).
 
-**Spring:** `springDefaultSpatial` (partial-screen panel = default speed, spatial movement)
-**Duration:** `springDurationDefaultSpatial` (500ms)
+**Spring:** `springDefaultSpatial` (smoother curve than fast, less aggressive overshoot — better for larger panels)
+**Duration:** `durationMedium1` (250ms — fast for snappy feel)
+
+Bidirectional — same spring and duration for both open and close.
 
 **Properties:**
 
@@ -271,7 +275,7 @@ Same spatial/effects split as MatusDetailHost for the same reason — collapse m
 Animates tooltip appearance using scale, opacity, and vertical offset on the background rectangle. Consumers provide pure layout content — no animation code needed.
 
 **Spring:** `springFastSpatial` (small component = fast speed, position/scale/offset = spatial)
-**Duration:** `springDurationFastSpatial` (350ms)
+**Duration:** `durationShort4` (200ms) — shorter than the paired spring duration because tooltips are micro-interactions that should appear instantly
 
 **Animated properties (on `tooltipBackground`):**
 
@@ -323,8 +327,8 @@ tooltipContent: Component {
 
 Animates scrim (background overlay) opacity for modal dialogs.
 
-**Spring:** `springDefaultEffects` (opacity = effects category, partial-screen modal = default speed)
-**Duration:** `springDurationDefaultEffects` (200ms)
+**Spring:** `springFastEffects` (opacity = effects category, fast for snappy overlays)
+**Duration:** `springDurationFastEffects` (150ms)
 
 Effects springs never overshoot, so the opacity smoothly fades between 0 and the target value. Same spring bidirectionally — no direction tracking needed.
 
