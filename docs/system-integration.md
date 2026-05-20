@@ -362,8 +362,8 @@ Rectangle {
     property bool toggled: false
     color: toggled ? Theme.accent : Theme.surfaceVariant
 
-    Behavior on color { ColorAnimation { duration: Theming.animDurationShort } }
-    Behavior on x { NumberAnimation { duration: Theming.animDurationShort; easing.type: Easing.OutCubic } }
+    Behavior on color { ColorAnimation { duration: Theming.plainDurationShort3 } }
+    Behavior on x { NumberAnimation { duration: Theming.plainDurationShort3; easing.type: Easing.OutCubic } }
 }
 ```
 

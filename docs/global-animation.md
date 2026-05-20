@@ -1,6 +1,6 @@
 ## Global Animation System
 
-Matushell's animation token system, built on Material Design 3 spring-based motion. All animated transitions use spring tokens defined in `Core/Theming.qml`, configurable by the user via `Modules/Settings/AnimationSettings.qml` and persisted in `Core/MatusConfig.qml`.
+Matushell's animation token system, built on Material Design 3 spring-based motion. All animated transitions use motion tokens defined in `Core/Theming.qml`, configurable by the user via `Modules/Settings/AnimationSettings.qml` and persisted in `Core/MatusConfig.qml`.
 
 ### When to read this doc
 
@@ -22,8 +22,8 @@ User Settings (MatusConfig.qml)
          │
          ▼
 Token Computation (Theming.qml)
-    spring[Speed][Category]          ← scheme-aware curves
-    springDuration[Speed][Category]  ← paired durations (scaled)
+    motionCurve[Speed][Category]          ← scheme-aware curves
+    motionDuration[Speed][Category]  ← paired durations (scaled)
     panelOvershootScale/Offset/Buffer ← overshoot amplification
          │
          ▼
@@ -35,11 +35,11 @@ Consumers
     Scrims                   ──► Modal overlays (opacity)
 ```
 
-All spring tokens are computed properties on the `Theming` singleton. They respond immediately to config changes — toggling the scheme or adjusting duration scale takes effect on the next animation.
+All motion tokens are computed properties on the `Theming` singleton. They respond immediately to config changes — toggling the scheme or adjusting duration scale takes effect on the next animation.
 
 ---
 
-### 2. M3 Spring Tokens
+### 2. Motion Curve Tokens
 
 M3 uses a **spring-based** motion system. Springs are physics-based curves that feel natural and handle interruptions seamlessly. We approximate springs with cubic bezier curves in QML using `Easing.BezierSpline`.
 
@@ -47,7 +47,7 @@ Full M3 spring specification. See `docs/m3-specs.md` for the raw spec, `docs/des
 
 #### Scheme (product-level toggle)
 
-The motion scheme is set at the product level by `MatusConfig.animOvershootEnabled`. Swapping the scheme changes ALL spring tokens at once.
+The motion scheme is set at the product level by `MatusConfig.animOvershootEnabled`. Swapping the scheme changes ALL motion tokens at once.
 
 | Scheme | Setting | Character |
 |--------|---------|-----------|
@@ -71,7 +71,7 @@ Effects springs are identical in both schemes — the scheme only affects spatia
 | **Spatial** | Position, rotation, size, rounded corners | Yes (Expressive), No (Standard) | Elements that move, expand, or change shape |
 | **Effects** | Color, opacity | Never | Fades, scrim opacity, color changes |
 
-#### Spring curve tokens
+#### Motion curve tokens
 
 Auto-switch between Expressive and Standard based on `animOvershootEnabled`:
 
@@ -79,40 +79,40 @@ Auto-switch between Expressive and Standard based on `animOvershootEnabled`:
 
 | Token | Expressive curve | Standard curve | Paired duration |
 |-------|-----------------|----------------|-----------------|
-| `springFastSpatial` | `[0.42, 1.67, 0.21, 0.9, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` | 350ms |
-| `springDefaultSpatial` | `[0.38, 1.21, 0.22, 1, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` | 500ms |
-| `springSlowSpatial` | `[0.39, 1.29, 0.35, 0.98, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` | 650/750ms |
+| `motionCurveFastSpatial` | `[0.42, 1.67, 0.21, 0.9, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` | 350ms |
+| `motionCurveDefaultSpatial` | `[0.38, 1.21, 0.22, 1, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` | 500ms |
+| `motionCurveSlowSpatial` | `[0.39, 1.29, 0.35, 0.98, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` | 650/750ms |
 
 **Effects** (identical in both schemes):
 
 | Token | Curve | Paired duration |
 |-------|-------|-----------------|
-| `springFastEffects` | `[0.31, 0.94, 0.34, 1, 1, 1]` | 150ms |
-| `springDefaultEffects` | `[0.34, 0.80, 0.34, 1, 1, 1]` | 200ms |
-| `springSlowEffects` | `[0.34, 0.88, 0.34, 1, 1, 1]` | 300ms |
+| `motionCurveFastEffects` | `[0.31, 0.94, 0.34, 1, 1, 1]` | 150ms |
+| `motionCurveDefaultEffects` | `[0.34, 0.80, 0.34, 1, 1, 1]` | 200ms |
+| `motionCurveSlowEffects` | `[0.34, 0.88, 0.34, 1, 1, 1]` | 300ms |
 
-#### Spring duration tokens
+#### Motion duration tokens
 
 Paired durations from M3 spec, scaled by `MatusConfig.animSpeedScale`:
 
 | Token | Base value | Maps to |
 |-------|-----------|---------|
-| `springDurationFastSpatial` | 350ms | `durationMedium3` |
-| `springDurationDefaultSpatial` | 500ms | `durationLong2` |
-| `springDurationSlowSpatial` | 650ms (Expressive) / 750ms (Standard) | scheme-dependent |
-| `springDurationFastEffects` | 150ms | `durationShort3` |
-| `springDurationDefaultEffects` | 200ms | `durationShort4` |
-| `springDurationSlowEffects` | 300ms | `durationMedium2` |
+| `motionDurationFastSpatial` | 350ms | `plainDurationMedium3` |
+| `motionDurationDefaultSpatial` | 500ms | `plainDurationLong2` |
+| `motionDurationSlowSpatial` | 650ms (Expressive) / 750ms (Standard) | scheme-dependent |
+| `motionDurationFastEffects` | 150ms | `plainDurationShort3` |
+| `motionDurationDefaultEffects` | 200ms | `plainDurationShort4` |
+| `motionDurationSlowEffects` | 300ms | `plainDurationMedium2` |
 
 **Bidirectional:** Springs apply the same curve and duration in both directions (expand/collapse, open/close, show/hide). No direction tracking needed.
 
 **When to use which:** Use **Spatial** springs for elements that move or change size (panel slide-in, card expand, tooltip offset). Use **Effects** springs for property animations where overshooting would look wrong (opacity, color). Pick the speed based on the scale of what's animated: **Fast** for small UI, **Default** for partial-screen panels, **Slow** for full-screen.
 
-**Shell UI convention:** All Quickshell panels and components (Control Center, Settings, tooltips, notifications) use `springFast*` tokens. These are small overlays that should feel snappy and responsive. The `springDefault*` and `springSlow*` tokens are reserved for compositor-level transitions (workspace switches, full-screen animations) configured in Hyprland.
+**Shell UI convention:** All Quickshell panels and components (Control Center, Settings, tooltips, notifications) use `motionCurveFast*` tokens. These are small overlays that should feel snappy and responsive. The `motionCurveDefault*` and `motionCurveSlow*` tokens are reserved for compositor-level transitions (workspace switches, full-screen animations) configured in Hyprland.
 
 ---
 
-### 3. Duration tokens
+### 3. Plain Duration Tokens
 
 All durations are in milliseconds and scaled by `MatusConfig.animSpeedScale` (50–200%, default 100%).
 
@@ -122,37 +122,37 @@ Full M3 duration token catalog (4 tiers, 16 tokens). See `docs/m3-specs.md` for 
 
 | Property | Base value | M3 Token | Usage |
 |---|---|---|---|
-| `durationShort1` | 50ms | md.sys.motion.duration.short1 | Minimal utility transitions |
-| `durationShort2` | 100ms | md.sys.motion.duration.short2 | Quick toggles |
-| `durationShort3` | 150ms | md.sys.motion.duration.short3 | Micro-interactions (toggle switches, hover states, tooltips) |
-| `durationShort4` | 200ms | md.sys.motion.duration.short4 | Slightly longer micro-interactions |
+| `plainDurationShort1` | 50ms | md.sys.motion.duration.short1 | Minimal utility transitions |
+| `plainDurationShort2` | 100ms | md.sys.motion.duration.short2 | Quick toggles |
+| `plainDurationShort3` | 150ms | md.sys.motion.duration.short3 | Micro-interactions (toggle switches, hover states, tooltips) |
+| `plainDurationShort4` | 200ms | md.sys.motion.duration.short4 | Slightly longer micro-interactions |
 
 #### Medium tier (medium-area transitions)
 
 | Property | Base value | M3 Token | Usage |
 |---|---|---|---|
-| `durationMedium1` | 250ms | md.sys.motion.duration.medium1 | General-purpose transitions |
-| `durationMedium2` | 300ms | md.sys.motion.duration.medium2 | Standard transitions |
-| `durationMedium3` | 350ms | md.sys.motion.duration.medium3 | Longer color fades |
-| `durationMedium4` | 400ms | md.sys.motion.duration.medium4 | Extended medium transitions |
+| `plainDurationMedium1` | 250ms | md.sys.motion.duration.medium1 | General-purpose transitions |
+| `plainDurationMedium2` | 300ms | md.sys.motion.duration.medium2 | Standard transitions |
+| `plainDurationMedium3` | 350ms | md.sys.motion.duration.medium3 | Longer color fades |
+| `plainDurationMedium4` | 400ms | md.sys.motion.duration.medium4 | Extended medium transitions |
 
 #### Long tier (large expressive transitions)
 
 | Property | Base value | M3 Token | Usage |
 |---|---|---|---|
-| `durationLong1` | 450ms | md.sys.motion.duration.long1 | Large transitions |
-| `durationLong2` | 500ms | md.sys.motion.duration.long2 | Expressive transitions |
-| `durationLong3` | 550ms | md.sys.motion.duration.long3 | Extended expressive |
-| `durationLong4` | 600ms | md.sys.motion.duration.long4 | Maximum standard duration |
+| `plainDurationLong1` | 450ms | md.sys.motion.duration.long1 | Large transitions |
+| `plainDurationLong2` | 500ms | md.sys.motion.duration.long2 | Expressive transitions |
+| `plainDurationLong3` | 550ms | md.sys.motion.duration.long3 | Extended expressive |
+| `plainDurationLong4` | 600ms | md.sys.motion.duration.long4 | Maximum standard duration |
 
 #### Extra Long tier (ambient, non-user-driven)
 
 | Property | Base value | Usage |
 |---|---|---|
-| `durationExtraLong1` | 700ms | Hyprland ambient transitions |
-| `durationExtraLong2` | 800ms | Extended ambient |
-| `durationExtraLong3` | 900ms | Long ambient |
-| `durationExtraLong4` | 1000ms | Maximum ambient duration |
+| `plainDurationExtraLong1` | 700ms | Hyprland ambient transitions |
+| `plainDurationExtraLong2` | 800ms | Extended ambient |
+| `plainDurationExtraLong3` | 900ms | Long ambient |
+| `plainDurationExtraLong4` | 1000ms | Maximum ambient duration |
 
 **How the scale factor works:**
 - `animSpeedScale = 50` → all durations halved (faster)
@@ -167,10 +167,10 @@ Full M3 duration token catalog (4 tiers, 16 tokens). See `docs/m3-specs.md` for 
 
 Drives the open/close transition for panel-level windows (Control Center, Settings). Provides three computed visual properties from a single animated `_openProgress` value (0 → 1).
 
-**Spring:** `springDefaultSpatial` (smoother curve than fast, less aggressive overshoot — better for larger panels)
-**Duration:** `durationMedium1` (250ms — fast for snappy feel)
+**Motion curve:** `motionCurveDefaultSpatial` (smoother curve than fast, less aggressive overshoot — better for larger panels)
+**Duration:** `plainDurationMedium1` (250ms — fast for snappy feel)
 
-Bidirectional — same spring and duration for both open and close.
+Bidirectional — same motion curve and duration for both open and close.
 
 **Properties:**
 
@@ -240,11 +240,11 @@ At 0% strength, all amplification is zero — the panel arrives smoothly with no
 
 Animates height between 0 and `detailHeight` for expandable detail sections.
 
-**Spring (expand):** `springFastSpatial` — bounces upward (overshoot past target height)
-**Spring (collapse):** `springFastEffects` — smooth exit, no overshoot below 0
+**Motion curve (expand):** `motionCurveFastSpatial` — bounces upward (overshoot past target height)
+**Motion curve (collapse):** `motionCurveFastEffects` — smooth exit, no overshoot below 0
 
-**Duration (expand):** `springDurationFastSpatial` (350ms)
-**Duration (collapse):** `durationShort4` (200ms) — faster than expand for snappy dismissal
+**Duration (expand):** `motionDurationFastSpatial` (350ms)
+**Duration (collapse):** `plainDurationShort4` (200ms) — faster than expand for snappy dismissal
 
 **Why different curves:** When collapsing, a spatial spring would push height below 0 (clamped by QML). The overshoot phase is invisible but the settle phase still runs, making the animation feel like it finishes early then has a dead pause. Effects curves don't overshoot, so collapse reaches 0 cleanly. This also prevents "double bounce" when switching sections — only the expanding section bounces, the collapsing one exits smoothly.
 
@@ -258,11 +258,11 @@ Animates height between 0 and `detailHeight` for expandable detail sections.
 
 M3 Container Transform — the recommended animation for cards expanding into detail views.
 
-**Spring (expand):** `springFastSpatial` — bounces upward
-**Spring (collapse):** `springFastEffects` — smooth exit, no overshoot below 0
+**Motion curve (expand):** `motionCurveFastSpatial` — bounces upward
+**Motion curve (collapse):** `motionCurveFastEffects` — smooth exit, no overshoot below 0
 
-**Duration (expand):** `springDurationFastSpatial` (350ms)
-**Duration (collapse):** `durationShort4` (200ms)
+**Duration (expand):** `motionDurationFastSpatial` (350ms)
+**Duration (collapse):** `plainDurationShort4` (200ms)
 
 Same spatial/effects split as MatusDetailHost for the same reason — collapse must not overshoot below 0.
 
@@ -274,23 +274,23 @@ Same spatial/effects split as MatusDetailHost for the same reason — collapse m
 
 Animates scrim (background overlay) opacity for modal dialogs.
 
-**Spring:** `springFastEffects` (opacity = effects category, fast for snappy overlays)
-**Duration:** `springDurationFastEffects` (150ms)
+**Motion curve:** `motionCurveFastEffects` (opacity = effects category, fast for snappy overlays)
+**Duration:** `motionDurationFastEffects` (150ms)
 
-Effects springs never overshoot, so the opacity smoothly fades between 0 and the target value. Same spring bidirectionally — no direction tracking needed.
+Effects curves never overshoot, so the opacity smoothly fades between 0 and the target value. Same curve bidirectionally — no direction tracking needed.
 
 ---
 
 ### 9. Small modal panels (Confirm/WiFi/Notification popups, and all Matus Tooltips)
 
-Small overlay panels use a fast, smooth spatial spring with a short duration for a snappy, non-jerky arrival.
+Small overlay panels use a fast, smooth spatial motion curve with a short duration for a snappy, non-jerky arrival.
 
 **Used by:** `ConfirmActionPopup.qml`, `WifiPasswordPopup.qml`, `NotificationPopup.qml`
 
-**Curve:** `springFastSpatial`
-**Duration:** `durationShort4` (200ms)
+**Curve:** `motionCurveFastSpatial`
+**Duration:** `plainDurationShort4` (200ms)
 
-These panels are small overlays, so the fast spring keeps them expressive without feeling sluggish.
+These panels are small overlays, so the fast motion curve keeps them expressive without feeling sluggish.
 
 ---
 
@@ -300,7 +300,7 @@ These panels are small overlays, so the fast spring keeps them expressive withou
 
 | Setting | Type | Default | Effect |
 |---|---|---|---|
-| Expressive motion | Toggle | ON | Switches between M3 Expressive scheme (bouncy spatial springs) and Standard scheme (clean springs, no overshoot). Affects all `spring*Spatial` tokens. |
+| Expressive motion | Toggle | ON | Switches between M3 Expressive scheme (bouncy spatial motion curves) and Standard scheme (clean curves, no overshoot). Affects all `motionCurve*Spatial` tokens. |
 | Duration scale | Slider 50–200% | 100% | Scales all animated durations. Lower = faster, higher = slower. |
 | Overshoot strength | Slider 0–200% | 100% | Controls how bouncy the Expressive motion feels. Only visible when Expressive motion is ON. Scales the amplification multipliers and the overshoot buffer proportionally. |
 
@@ -312,15 +312,15 @@ These panels are small overlays, so the fast spring keeps them expressive withou
 
 When creating a new animated element:
 
-1. **Choose the right spring** — based on component scale and property type:
-   - Small UI (buttons, cards, tooltips) → `springFast*Spatial` or `springFast*Effects`
-   - Partial-screen (panels, modals) → `springDefault*Spatial` or `springDefault*Effects`
-   - Full-screen → `springSlow*Spatial` or `springSlow*Effects`
+1. **Choose the right motion curve** — based on component scale and property type:
+   - Small UI (buttons, cards, tooltips) → `motionCurveFast*Spatial` or `motionCurveFast*Effects`
+   - Partial-screen (panels, modals) → `motionCurveDefault*Spatial` or `motionCurveDefault*Effects`
+   - Full-screen → `motionCurveSlow*Spatial` or `motionCurveSlow*Effects`
    - Movement/size changes → `*Spatial`
    - Opacity/color changes → `*Effects`
-2. **Use the paired duration** — each spring has a `springDuration*` token. Use it.
-3. **Bidirectional** — the same spring applies in both directions. No direction tracking needed for easing.
-4. **Exception: height expand/collapse in lists** — when an item expands/collapses inside a Column or list (like detail sections, cards), use spatial for expand (overshoot up) but effects for collapse (no overshoot below 0). Collapse should also use a shorter duration (e.g. `durationShort4`). This prevents visual artifacts from height being clamped at 0 and eliminates double-bounce when switching sections.
+2. **Use the paired duration** — each motion curve has a `motionDuration*` token. Use it.
+3. **Bidirectional** — the same motion curve applies in both directions. No direction tracking needed for easing.
+4. **Exception: height expand/collapse in lists** — when an item expands/collapses inside a Column or list (like detail sections, cards), use spatial for expand (overshoot up) but effects for collapse (no overshoot below 0). Collapse should also use a shorter duration (e.g. `plainDurationShort4`). This prevents visual artifacts from height being clamped at 0 and eliminates double-bounce when switching sections.
 5. **Single animation source** — only one property should have a `Behavior`. Everything else follows via bindings. See `docs/panel-height-animation.md` section 2.
 6. **Flickable bounds** — all Flickables use the default `DragAndOvershootBounds` for consistent scroll bounce. Do not set `boundsBehavior: Flickable.StopAtBounds`.
 
@@ -329,7 +329,7 @@ When creating a new animated element:
 Small-range UI (toggles, sliders, pills, knobs) often has only ~10–24px of travel. The native M3 overshoot in the bezier curve can become too subtle to see at that scale, so **controlled amplification is allowed** as long as the motion still follows the token curves.
 
 Guidelines:
-- **Keep tokens as the source** — always drive timing from spring duration tokens and easing from spring tokens.
+- **Keep tokens as the source** — always drive timing from motion duration tokens and easing from motion curve tokens.
 - **Amplify position, not size** — for switch thumbs and sliders, prefer a small positional overshoot instead of scaling the control.
 - **Clamp within bounds** — if you amplify the overshoot, clamp the final position inside the visual bounds (or add a tiny internal inset) so it never appears to enter from outside the control.
 - **Tie to user strength** — scale any amplification by `MatusConfig.animOvershootStrength` so the user's overshoot slider still governs the feel.

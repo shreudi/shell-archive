@@ -106,7 +106,7 @@ M3 Android-style slider primitive. Based on `T.Slider` from `QtQuick.Templates` 
 **Visual details:**
 - Track: two rectangles — filled (primary) and empty (surfaceContainerHighest) — with asymmetric rounded ends
 - Handle: thin vertical bar (3–4px resting, 2px pressed) with animated width on press/release
-- Position: animated on release using `durationMedium1` + `easingStandardDecel`
+- Position: animated on release using `plainDurationMedium1` + `plainEasingStandardDecel`
 - Track icon (Inset mode): pinned at track start, color transitions from dim to bright based on `visualPosition`
 - All dimensions scale with `paddingMultiplier`; all radii use `Theming.radius*` tokens
 - Colors: disabled state uses `outlineVariant` + `opacityDisabled`

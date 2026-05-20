@@ -124,10 +124,7 @@ All visual properties must use tokens from `Core/Theming.qml`. Never hardcode vi
 - **Radius**: Use `Theming.radius*` tokens. `radiusPill` is always 999 regardless of scale.
 - **Dimensions**: Use `Theming.rowHeight*`, `Theming.iconCircleSize`, `Theming.toggleWidth/Height`, `Theming.bar*` tokens.
 - **Opacity**: Use `Theming.opacity*` tokens. Only add a new token if the value semantically differs from existing ones.
-- **Animation**: Use `Theming.duration*` and `Theming.easing*` tokens. Animations follow two motion styles:
-  - **Expressive** — bouncy spatial curves with overshoot (user toggle ON)
-  - **Standard** — clean curves without overshoot (user toggle OFF)
-  The computed tokens `panelOpenEasing`/`panelCloseEasing` auto-switch between them based on `MatusConfig.animOvershootEnabled`.
+- **Animation**: Use `Theming.motionCurve*` / `Theming.motionDuration*` tokens for scheme-aware motion (expressive vs standard), `Theming.plainDuration*` for non-spring durations, and `Theming.plainEasing*` for non-spring easing curves. See `docs/global-animation.md` for the full system.
 - **Colors**: Use `Theming.*` color tokens. Colors come from `matugen` and are not scaled. Use `Theming.withAlpha(color, opacity)` for semi-transparent colors.
 - **Adding tokens**: New tokens go in `Core/Theming.qml` with a clear name in the correct section. Scale-appropriate tokens must use the correct multiplier (`fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`). Document in `docs/design-tokens.md`.
 

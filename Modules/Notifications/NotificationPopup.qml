@@ -303,7 +303,6 @@ PanelWindow {
         from: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
         to: 0
         duration: Theming.motionDurationFastSpatial
-
         easing.type: Easing.BezierSpline
         easing.bezierCurve: Theming.motionCurveDefaultSpatial
     }
