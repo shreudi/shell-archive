@@ -29,6 +29,7 @@ Item {
     signal notificationRemoved(var notifData)
     signal popupAdded(var notifData)
     signal popupRemoved(var notifData)
+    signal closeListRequested()
 
     function shouldShowPopup(urgency) {
         if (urgency === NotificationUrgency.Critical)
@@ -68,27 +69,45 @@ Item {
         popupRemoved(notifData);
     }
 
-    function _findExistingPopup(appName) {
-        if (!appName || appName === "")
+    function _notifDedupKey(nd) {
+        if (!nd)
+            return "";
+
+        var app = (nd.appName || "").toString();
+        var summary = (nd.summary || "").toString();
+        var body = (nd.body || "").toString();
+        var urgency = nd.urgency;
+        var icon = (nd.appIcon || "").toString();
+        if (!app && !summary && !body)
+            return "";
+
+        return app + "\x00" + summary + "\x00" + body + "\x00" + urgency + "\x00" + icon;
+    }
+
+    function _findDuplicatePopup(notifData) {
+        var key = _notifDedupKey(notifData);
+        if (!key)
             return null;
 
         for (var i = 0; i < popups.length; i++) {
-            if (popups[i] && !popups[i].closed && popups[i].appName === appName)
+            if (popups[i] && !popups[i].closed && _notifDedupKey(popups[i]) === key)
                 return popups[i];
         }
         return null;
     }
 
     function _addPopup(notifData) {
-        if (_addGateBusy) {
-            _pendingQueue.push(notifData);
+        var duplicate = _findDuplicatePopup(notifData);
+        if (duplicate) {
+            MatusLogger.log("Notif", "Duplicate popup, restarting timer for " + notifData.displayAppName);
+            duplicate.resumeTimer();
+            notifData.dismiss();
             return;
         }
 
-        var existing = _findExistingPopup(notifData.appName);
-        if (existing) {
-            MatusLogger.log("Notif", "Replacing popup for " + notifData.displayAppName);
-            dismissPopup(existing);
+        if (_addGateBusy) {
+            _pendingQueue.push(notifData);
+            return;
         }
 
         notifData.popup = true;

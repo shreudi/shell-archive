@@ -1,221 +1,205 @@
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 import qs.Core
 import qs.Services
 
-PanelWindow {
+Item {
     id: root
 
     required property var barWindow
     readonly property int popupWidth: 380
-    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
-    property real _removingHeight: 0
-    readonly property real _removalAnimDuration: Theming.durationMedium1 + Theming.durationShort4 + 50
+    readonly property int maxVisiblePopups: 4
+    property var popupWindows: []
+    property var pendingDestroys: []
+    property int _seqCounter: 0
 
-    function _reposition() {
-        if (!barWindow || !barWindow.screen)
-            return ;
-
-        root.screen = barWindow.screen;
-        var screenW = barWindow.screen.width;
-        root.WlrLayershell.margins.left = screenW - popupWidth - Theming.barPadding - root._overshootBuffer;
-        root.WlrLayershell.margins.top = barWindow.implicitHeight + Theming.barPadding * 2;
-    }
-
-    WlrLayershell.namespace: "matushell:notifications"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.exclusiveZone: -1
-    color: "transparent"
-    anchors.left: true
-    anchors.top: true
-    visible: popupModel.count > 0 || _removingHeight > 0
-    Component.onCompleted: {
-        _reposition();
-        MatusLogger.log("Notif", "Notification popup container ready");
-    }
-    implicitWidth: popupWidth + root._overshootBuffer
-    implicitHeight: {
-        var count = popupList.count;
-        if (count === 0 && _removingHeight <= 0)
+    function _topMargin() {
+        if (!barWindow)
             return 0;
 
-        var h = _removingHeight;
-        for (var i = 0; i < count; i++) {
-            var item = popupList.itemAtIndex(i);
-            if (item)
-                h += item.nonAnimHeight + Theming.spacingSm;
-
-        }
-        var maxH = root.screen ? root.screen.height - Theming.barHeight - Theming.barPadding * 2 : 800;
-        return Math.min(h, maxH);
+        return barWindow.implicitHeight + Theming.barPadding * 2;
     }
 
-    ListModel {
-        id: popupModel
+    function _createPopup(notifData) {
+        var active = _activePopups();
+        if (active.length >= maxVisiblePopups) {
+            var unhovered = active.filter(function(p) {
+                return !p.hovered;
+            });
+            var pool = unhovered.length > 0 ? unhovered : active;
+            var oldest = pool.reduce(function(min, p) {
+                return p.seq < min.seq ? p : min;
+            }, pool[0]);
+            if (oldest)
+                oldest.startExit();
+
+        }
+        var popup = popupComponent.createObject(null, {
+            "notifData": notifData,
+            "seq": ++_seqCounter,
+            "screenY": 0,
+            "barWindowRef": barWindow
+        });
+        if (!popup) {
+            MatusLogger.error("Notif", "Failed to create popup window");
+            return ;
+        }
+        popupWindows.unshift(popup);
+        _repositionAll();
+        if (!sweeper.running)
+            sweeper.start();
+
+        MatusLogger.log("Notif", "Created popup #" + _seqCounter + " for " + notifData.displayAppName);
+    }
+
+    function _startExit(notifData) {
+        for (var i = 0; i < popupWindows.length; i++) {
+            if (popupWindows[i] && popupWindows[i].notifData === notifData) {
+                popupWindows[i].startExit();
+                break;
+            }
+        }
+    }
+
+    function _onPopupExitFinished(popup) {
+        var idx = popupWindows.indexOf(popup);
+        if (idx !== -1) {
+            popupWindows.splice(idx, 1);
+            popupWindows = popupWindows.slice();
+        }
+        _scheduleDestroy(popup);
+        _repositionAll();
+    }
+
+    function _activePopups() {
+        var result = [];
+        for (var i = 0; i < popupWindows.length; i++) {
+            var p = popupWindows[i];
+            if (p && !p.exiting && p.visible)
+                result.push(p);
+
+        }
+        return result;
+    }
+
+    function _repositionAll() {
+        var active = _activePopups();
+        var pinnedSlots = [];
+        for (var i = 0; i < active.length; i++) {
+            if (active[i].hovered)
+                pinnedSlots.push({
+                "y": active[i].screenY,
+                "end": active[i].screenY + active[i].popupHeight + Theming.spacingSm
+            });
+
+        }
+        pinnedSlots.sort(function(a, b) {
+            return a.y - b.y;
+        });
+        var currentY = 0;
+        for (var j = 0; j < active.length; j++) {
+            if (active[j].hovered)
+                continue;
+
+            for (var k = 0; k < pinnedSlots.length; k++) {
+                if (currentY >= pinnedSlots[k].y - 1 && currentY < pinnedSlots[k].end)
+                    currentY = pinnedSlots[k].end;
+
+            }
+            active[j].screenY = currentY;
+            currentY += active[j].popupHeight + Theming.spacingSm;
+        }
+    }
+
+    function _scheduleDestroy(p) {
+        if (!p)
+            return ;
+
+        pendingDestroys.push(p);
+        if (!destroyTimer.running)
+            destroyTimer.start();
+
+    }
+
+    function _processDestroyQueue() {
+        if (pendingDestroys.length === 0)
+            return ;
+
+        var p = pendingDestroys.shift();
+        if (p && p.destroy) {
+            try {
+                p.destroy();
+            } catch (e) {
+            }
+        }
+        if (pendingDestroys.length > 0)
+            destroyTimer.restart();
+
+    }
+
+    Component.onCompleted: {
+        MatusLogger.log("Notif", "Notification popup manager ready");
+    }
+
+    Component {
+        id: popupComponent
+
+        NotificationPopup {
+            onExitFinished: root._onPopupExitFinished(this)
+            onDismissRequested: {
+                if (notifData)
+                    MatusNotificationService.dismissPopup(notifData);
+
+            }
+        }
+
     }
 
     Connections {
         function onPopupAdded(notifData) {
-            popupModel.insert(0, {
-                "notifData": notifData
-            });
+            root._createPopup(notifData);
         }
 
         function onPopupRemoved(notifData) {
-            for (var i = 0; i < popupList.count; i++) {
-                var item = popupList.itemAtIndex(i);
-                if (item && item.notifData === notifData) {
-                    _removingHeight += item.nonAnimHeight + Theming.spacingSm;
-                    break;
-                }
-            }
-            for (var j = 0; j < popupModel.count; j++) {
-                if (popupModel.get(j).notifData === notifData) {
-                    popupModel.remove(j);
-                    break;
-                }
-            }
-            removalCleanupTimer.start();
+            root._startExit(notifData);
         }
 
         target: MatusNotificationService
     }
 
     Timer {
-        id: removalCleanupTimer
+        id: destroyTimer
 
-        interval: root._removalAnimDuration
-        onTriggered: root._removingHeight = 0
+        interval: 100
+        onTriggered: root._processDestroyQueue()
     }
 
-    Item {
-        width: root.popupWidth + root._overshootBuffer
-        height: root.implicitHeight
+    Timer {
+        id: sweeper
 
-        ListView {
-            id: popupList
+        interval: 500
+        repeat: true
+        onTriggered: {
+            var toRemove = [];
+            for (var i = 0; i < popupWindows.length; i++) {
+                var p = popupWindows[i];
+                if (!p || p.status === Component.Null || (!p.visible && !p.exiting)) {
+                    toRemove.push(p);
+                    if (p.forceExit)
+                        p.forceExit();
 
-            x: root._overshootBuffer
-            width: root.popupWidth
-            height: root.implicitHeight
-            spacing: Theming.spacingSm
-            clip: true
-            interactive: false
-            model: popupModel
-
-            move: Transition {
-                NumberAnimation {
-                    property: "y"
-                    duration: Theming.durationMedium1
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.easingStandardDecel
                 }
-
             }
-
-            displaced: Transition {
-                NumberAnimation {
-                    property: "y"
-                    duration: Theming.durationMedium1
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.easingStandardDecel
-                }
-
+            if (toRemove.length) {
+                popupWindows = popupWindows.filter(function(p) {
+                    return toRemove.indexOf(p) === -1;
+                });
+                _repositionAll();
             }
-
-            delegate: Item {
-                id: popupWrapper
-
-                required property var notifData
-                required property int index
-                readonly property alias nonAnimHeight: popupCard.nonAnimHeight
-
-                implicitWidth: root.popupWidth
-                implicitHeight: popupCard.implicitHeight
-                ListView.onRemove: removeAnim.start()
-
-                SequentialAnimation {
-                    id: removeAnim
-
-                    PropertyAction {
-                        target: popupWrapper
-                        property: "ListView.delayRemove"
-                        value: true
-                    }
-
-                    PropertyAction {
-                        target: popupWrapper
-                        property: "enabled"
-                        value: false
-                    }
-
-                    PropertyAction {
-                        target: popupCard
-                        property: "_exiting"
-                        value: true
-                    }
-
-                    ParallelAnimation {
-                        NumberAnimation {
-                            target: popupCard
-                            property: "x"
-                            to: popupCard.x >= 0 ? root.popupWidth * 2 : -root.popupWidth * 2
-                            duration: Theming.durationMedium1
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.easingStandardAccel
-                        }
-
-                        NumberAnimation {
-                            target: popupCard
-                            property: "opacity"
-                            to: 0
-                            duration: Theming.durationMedium1
-                        }
-
-                    }
-
-                    NumberAnimation {
-                        target: popupWrapper
-                        property: "implicitHeight"
-                        to: 0
-                        duration: Theming.durationShort4
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.easingStandardDecel
-                    }
-
-                    PropertyAction {
-                        target: popupWrapper
-                        property: "ListView.delayRemove"
-                        value: false
-                    }
-
-                }
-
-                NotificationPopup {
-                    id: popupCard
-
-                    notifData: popupWrapper.notifData
-                    onDismissRequested: {
-                        if (notifData)
-                            MatusNotificationService.dismissPopup(notifData);
-
-                    }
-                }
-
-                Behavior on implicitHeight {
-                    NumberAnimation {
-                        duration: Theming.durationMedium1
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.easingStandardDecel
-                    }
-
-                }
-
-            }
+            if (popupWindows.length === 0)
+                sweeper.stop();
 
         }
-
     }
 
 }

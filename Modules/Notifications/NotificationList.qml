@@ -71,6 +71,14 @@ Item {
         }
     }
 
+    Connections {
+        function onCloseListRequested() {
+            root.close();
+        }
+
+        target: MatusNotificationService
+    }
+
     PanelWindow {
         id: bgWindow
 
@@ -231,16 +239,16 @@ Item {
                             }
 
                             delegate: NotificationListCard {
-                                width: notifListView.width
+                                width: ListView.view.width
                                 onDismissClicked: {
                                     MatusNotificationService.dismissNotification(notifData);
-                                    root.close();
+                                    MatusNotificationService.closeListRequested();
                                 }
                                 onActionInvoked: {
-                                    root.close();
+                                    MatusNotificationService.closeListRequested();
                                 }
                                 onLinkClicked: {
-                                    root.close();
+                                    MatusNotificationService.closeListRequested();
                                 }
                             }
 
