@@ -35,7 +35,7 @@ Item {
         name: "volumeUp"
         description: "Volume up"
         onPressed: {
-            const newVol = Math.max(0, Math.min(150, MatusAudioService.outputVolume + 5));
+            const newVol = Math.max(0, Math.min(100, MatusAudioService.outputVolume + 5));
             MatusAudioService.setOutputVolume(newVol);
             showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
             MatusLogger.log("OSD", "Volume up: " + MatusAudioService.outputVolume);
@@ -47,7 +47,7 @@ Item {
         name: "volumeDown"
         description: "Volume down"
         onPressed: {
-            const newVol = Math.max(0, Math.min(150, MatusAudioService.outputVolume - 5));
+            const newVol = Math.max(0, Math.min(100, MatusAudioService.outputVolume - 5));
             MatusAudioService.setOutputVolume(newVol);
             showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
             MatusLogger.log("OSD", "Volume down: " + MatusAudioService.outputVolume);

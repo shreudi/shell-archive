@@ -42,12 +42,14 @@ Item {
         if (root.outputMuted)
             root.outputMuted = false;
 
+        pollTimer.restart();
         setSinkDebounce.restart();
     }
 
     function toggleOutputMute() {
         root.outputMuted = !root.outputMuted;
         MatusLogger.log("Aud", "Toggling output mute to " + root.outputMuted);
+        pollTimer.restart();
         setSinkVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle 2>/dev/null"];
         setSinkVolProc.running = true;
     }
@@ -60,12 +62,14 @@ Item {
         if (root.inputMuted)
             root.inputMuted = false;
 
+        pollTimer.restart();
         setSourceDebounce.restart();
     }
 
     function toggleInputMute() {
         root.inputMuted = !root.inputMuted;
         MatusLogger.log("Aud", "Toggling input mute to " + root.inputMuted);
+        pollTimer.restart();
         setSourceVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle 2>/dev/null"];
         setSourceVolProc.running = true;
     }
@@ -156,19 +160,13 @@ Item {
     Process {
         id: setSinkVolProc
 
-        onExited: {
-            root.refresh();
-            pollTimer.restart();
-        }
+        onExited: pollTimer.restart()
     }
 
     Process {
         id: setSourceVolProc
 
-        onExited: {
-            root.refresh();
-            pollTimer.restart();
-        }
+        onExited: pollTimer.restart()
     }
 
     Timer {
