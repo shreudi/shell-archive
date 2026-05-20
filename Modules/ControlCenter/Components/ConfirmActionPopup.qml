@@ -13,7 +13,6 @@ Item {
     property string subtitle: ""
     property string description: ""
     property string confirmLabel: "Confirm"
-    property var _scrimEasing: Theming.panelOpenEasing
 
     signal confirmed()
 
@@ -31,7 +30,6 @@ Item {
         confirmLabel = btnLabel || "Confirm";
         panelWindow.screen = screen;
         panelWindow.visible = true;
-        _scrimEasing = Theming.panelOpenEasing;
         isOpen = true;
     }
 
@@ -39,7 +37,6 @@ Item {
         if (!isOpen)
             return ;
 
-        _scrimEasing = Theming.panelCloseEasing;
         isOpen = false;
     }
 
@@ -220,9 +217,9 @@ Item {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Theming.animDurationPanel
+                    duration: Theming.springDurationDefaultEffects
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root._scrimEasing
+                    easing.bezierCurve: Theming.springDefaultEffects
                 }
 
             }

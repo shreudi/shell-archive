@@ -22,7 +22,9 @@ Item {
     height: _isActive ? detailHeight : 0
     clip: true
     visible: _isActive || height > 0.5
-    on_IsActiveChanged: _retainActiveDetail()
+    on_IsActiveChanged: {
+        _retainActiveDetail();
+    }
     onExpandedSectionChanged: _retainActiveDetail()
     onSectionChanged: _retainActiveDetail()
     onHeightChanged: {
@@ -41,8 +43,9 @@ Item {
 
     Behavior on height {
         NumberAnimation {
-            duration: root._isActive ? Theming.animDurationDetail : Math.round(Theming.animDurationDetail * 1.2)
-            easing.bezierCurve: root._isActive ? Theming.panelOpenEasing : Theming.panelCloseEasing
+            duration: Theming.springDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.springFastSpatial
         }
 
     }

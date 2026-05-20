@@ -173,9 +173,9 @@ Item {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: Theming.animDurationShort * 0.8
+                        duration: Theming.springDurationFastSpatial
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: root._showing ? Theming.panelOpenEasing : Theming.panelCloseEasing
+                        easing.bezierCurve: Theming.springFastSpatial
                         onRunningChanged: {
                             if (!running && !root._showing && !root._pendingShow)
                                 tooltipLoader.active = false;
@@ -187,18 +187,18 @@ Item {
 
                 Behavior on scale {
                     NumberAnimation {
-                        duration: Theming.animDurationShort * 0.8
+                        duration: Theming.springDurationFastSpatial
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: root._showing ? Theming.panelOpenEasing : Theming.panelCloseEasing
+                        easing.bezierCurve: Theming.springFastSpatial
                     }
 
                 }
 
                 Behavior on y {
                     NumberAnimation {
-                        duration: Theming.animDurationShort * 0.8
+                        duration: Theming.springDurationFastSpatial
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: root._showing ? Theming.panelOpenEasing : Theming.panelCloseEasing
+                        easing.bezierCurve: Theming.springFastSpatial
                     }
 
                 }

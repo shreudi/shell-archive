@@ -286,9 +286,9 @@ PanelWindow {
         property: "x"
         from: cardWidth
         to: 0
-        duration: Theming.durationMedium2
+        duration: Theming.springDurationFastSpatial
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.panelOpenEasing
+        easing.bezierCurve: Theming.springFastSpatial
     }
 
     ParallelAnimation {

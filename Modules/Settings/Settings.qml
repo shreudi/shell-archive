@@ -11,7 +11,6 @@ Item {
 
     property var barWindow: null
     property bool isOpen: false
-    property var _scrimEasing: Theming.panelOpenEasing
 
     function open() {
         if (!barWindow)
@@ -22,7 +21,6 @@ Item {
             return ;
 
         MatusLogger.log("Set", "Opening settings");
-        _scrimEasing = Theming.panelOpenEasing;
         panelWindow.screen = screen;
         panelWindow.visible = true;
         isOpen = true;
@@ -30,7 +28,6 @@ Item {
 
     function close() {
         MatusLogger.log("Set", "Closing settings");
-        _scrimEasing = Theming.panelCloseEasing;
         isOpen = false;
     }
 
@@ -196,9 +193,9 @@ Item {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Theming.animDurationPanel
+                    duration: Theming.springDurationDefaultEffects
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root._scrimEasing
+                    easing.bezierCurve: Theming.springDefaultEffects
                 }
 
             }

@@ -246,9 +246,9 @@ Item {
 
     Behavior on height {
         NumberAnimation {
-            duration: Theming.durationMedium2
+            duration: Theming.springDurationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.easingEmphasized
+            easing.bezierCurve: Theming.springFastSpatial
         }
 
     }

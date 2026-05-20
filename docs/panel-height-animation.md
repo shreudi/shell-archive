@@ -91,13 +91,21 @@ Column.height (via anchors.fill) = Rectangle.height - topPadding - bottomPadding
 
 ---
 
-### 5. Easing curves and durations
+### 5. Spring tokens and durations
 
-For height-based animations (detail expansion/collapse), use the animation tokens from `Core/Theming.qml`. See `docs/global-animation.md` for the full token system reference.
+For height-based animations (detail expansion/collapse), use M3 spring tokens from `Core/Theming.qml`. See `docs/global-animation.md` for the full token system reference.
 
-**Recommended values for detail host expand/collapse:**
-- **Expand:** `Theming.animDurationDetail` + `Theming.panelOpenEasing`
-- **Collapse:** `Theming.animDurationDetail * 1.2` + `Theming.panelCloseEasing`
+Springs are **bidirectional** — the same spring applies for both expand and collapse. No direction tracking needed.
+
+**Recommended tokens for detail host expand/collapse:**
+- Spring: `springFastSpatial` (small component, height = spatial)
+- Duration: `springDurationFastSpatial` (350ms)
+
+**Recommended tokens for card container transform (NotificationCard):**
+- Spring: `springFastSpatial` (small component, height = spatial)
+- Duration: `springDurationFastSpatial` (350ms)
+
+Use **Spatial** springs (`spring*Spatial`) for height animations. Spatial springs overshoot in Expressive mode, creating a natural bounce effect. In Standard mode, they ease smoothly without overshoot.
 
 **Important:** When multiple properties animate in the same visual chain, use identical timing on all of them. Different durations on the same visual chain cause desync.
 
