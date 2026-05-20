@@ -46,7 +46,9 @@ Animation settings (separate from the 4 scales):
 
 ---
 
-### 3. Font size tokens
+### 3. Typography tokens
+
+#### Font size tokens
 
 Scaled by `fontMultiplier`. All sizes step by 2. Minimum is 12px for metadata.
 
@@ -59,7 +61,7 @@ Scaled by `fontMultiplier`. All sizes step by 2. Minimum is 12px for metadata.
 | `fontSizeXl` | 20 | 20 | Hero labels |
 | `fontSizeXxl` | 22 | 22 | OSD text |
 
-### Icon size tokens
+#### Icon size tokens
 
 Scaled by `fontMultiplier` (same as font sizes — icons scale with text).
 
@@ -147,125 +149,21 @@ Not scaled — fixed values.
 
 ---
 
-### 8. Plain Duration Tokens
+### 8. Animation tokens
 
-All scaled by `MatusConfig.animSpeedScale / 100`. Uses `Math.max(1, ...)` to prevent zero-duration.
+Animation tokens (motion curves, plain durations, plain easings, overshoot) are documented in a dedicated reference:
 
-#### Short tier (small utility transitions)
-
-| Token | Base (ms) | M3 Equivalent | Usage |
-|-------|-----------|---------------|-------|
-| `plainDurationShort1` | 50 | md.sys.motion.duration.short1 | Minimal utility transitions |
-| `plainDurationShort2` | 100 | md.sys.motion.duration.short2 | Quick toggles |
-| `plainDurationShort3` | 150 | md.sys.motion.duration.short3 | Micro-interactions (toggles, hover, tooltips) |
-| `plainDurationShort4` | 200 | md.sys.motion.duration.short4 | Slightly longer micro-interactions |
-
-#### Medium tier (medium-area transitions)
-
-| Token | Base (ms) | M3 Equivalent | Usage |
-|-------|-----------|---------------|-------|
-| `plainDurationMedium1` | 250 | md.sys.motion.duration.medium1 | General-purpose transitions |
-| `plainDurationMedium2` | 300 | md.sys.motion.duration.medium2 | Standard transitions |
-| `plainDurationMedium3` | 350 | md.sys.motion.duration.medium3 | Longer color fades |
-| `plainDurationMedium4` | 400 | md.sys.motion.duration.medium4 | Extended medium transitions |
-
-#### Long tier (large expressive transitions)
-
-| Token | Base (ms) | M3 Equivalent | Usage |
-|-------|-----------|---------------|-------|
-| `plainDurationLong1` | 450 | md.sys.motion.duration.long1 | Large transitions |
-| `plainDurationLong2` | 500 | md.sys.motion.duration.long2 | Expressive transitions |
-| `plainDurationLong3` | 550 | md.sys.motion.duration.long3 | Extended expressive |
-| `plainDurationLong4` | 600 | md.sys.motion.duration.long4 | Maximum standard duration |
-
-#### Extra Long tier (ambient, non-user-driven)
-
-| Token | Base (ms) | Usage |
-|-------|-----------|-------|
-| `plainDurationExtraLong1` | 700 | Hyprland ambient transitions |
-| `plainDurationExtraLong2` | 800 | Extended ambient |
-| `plainDurationExtraLong3` | 900 | Long ambient |
-| `plainDurationExtraLong4` | 1000 | Maximum ambient duration |
+- **Motion curve tokens** (`motionCurve*`) — scheme-aware curves that switch between Expressive/Standard. See `docs/global-animation.md` section 2.
+- **Motion duration tokens** (`motionDuration*`) — paired durations for motion curves. See `docs/global-animation.md` section 2.
+- **Plain duration tokens** (`plainDuration*`) — non-scheme M3 durations for simple transitions. See `docs/global-animation.md` section 3.
+- **Plain easing tokens** (`plainEasing*`) — non-spring easing curves for specific motion patterns. See `docs/global-animation.md` section 4.
+- **Overshoot tokens** (`panelOvershoot*`) — amplification and buffer for panel bounce. See `docs/global-animation.md` section 5.
 
 ---
 
-### 9. Motion Curve Tokens
+### 9. Color tokens
 
-M3 spring-based motion system. See `docs/m3-specs.md` for the raw M3 spec, `docs/global-animation.md` for the complete animation system reference.
-
-Springs are the primary motion mechanism. Each spring provides both a curve and a paired duration. Springs are **bidirectional** — same curve and duration for both enter/exit, expand/collapse.
-
-#### Speed → component scale
-
-| Speed | Component scale |
-|-------|----------------|
-| **Fast** | Small components (buttons, cards, tooltips, detail sections) |
-| **Default** | Partial-screen coverage (panels, modals, bottom sheets) |
-| **Slow** | Full-screen transitions |
-
-#### Category → property type
-
-| Category | Animates | Overshoots? |
-|----------|----------|-------------|
-| **Spatial** | Position, rotation, size, corners | Yes (Expressive), No (Standard) |
-| **Effects** | Color, opacity | Never |
-
-**Shell UI convention:** All Quickshell panels and components use `motionCurveFast*` and `motionDurationFast*` tokens. The `motionCurveDefault*`/`motionCurveSlow*` and `motionDurationDefault*`/`motionDurationSlow*` tokens are reserved for compositor-level transitions (Hyprland workspace switches, full-screen animations).
-
-#### Motion curve tokens
-
-Auto-switch between Expressive and Standard based on `animOvershootEnabled`:
-
-**Spatial:**
-
-| Token | Expressive curve | Standard curve |
-|-------|-----------------|----------------|
-| `motionCurveFastSpatial` | `[0.42, 1.67, 0.21, 0.9, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` |
-| `motionCurveDefaultSpatial` | `[0.38, 1.21, 0.22, 1, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` |
-| `motionCurveSlowSpatial` | `[0.39, 1.29, 0.35, 0.98, 1, 1]` | `[0.27, 1.06, 0.18, 1, 1, 1]` |
-
-**Effects** (identical in both schemes):
-
-| Token | Curve |
-|-------|-------|
-| `motionCurveFastEffects` | `[0.31, 0.94, 0.34, 1, 1, 1]` |
-| `motionCurveDefaultEffects` | `[0.34, 0.80, 0.34, 1, 1, 1]` |
-| `motionCurveSlowEffects` | `[0.34, 0.88, 0.34, 1, 1, 1]` |
-
-#### Motion duration tokens
-
-Paired M3 recommended durations, scaled by `animSpeedScale`:
-
-| Token | Base (ms) | Scheme-dependent? |
-|-------|-----------|-------------------|
-| `motionDurationFastSpatial` | 350 | No |
-| `motionDurationDefaultSpatial` | 500 | No |
-| `motionDurationSlowSpatial` | 650 (Expressive) / 750 (Standard) | Yes |
-| `motionDurationFastEffects` | 150 | No |
-| `motionDurationDefaultEffects` | 200 | No |
-| `motionDurationSlowEffects` | 300 | No |
-
----
-
-### 10. Plain Easing Tokens
-
-M2-era easing curves for non-spring cases (path animations, specific motion patterns). See `docs/m3-specs.md` for the raw specification.
-
-#### Standard family
-
-| Token | Control points | M3 Name | Usage |
-|-------|---------------|---------|-------|
-| `plainEasingStandard` | `[0.2, 0, 0, 1, 1, 1]` | Standard | Begin and end on screen |
-| `plainEasingStandardDecel` | `[0, 0, 0, 1, 1, 1]` | Standard decelerate | Enter screen |
-| `plainEasingStandardAccel` | `[0.3, 0, 1, 1, 1, 1]` | Standard accelerate | Exit screen |
-
-#### Emphasized family
-
-| Token | Control points | M3 Name | Usage |
-|-------|---------------|---------|-------|
-| `plainEasingEmphasized` | `[0.2, 0.6, 0, 1, 1, 1]` | Emphasized | Begin and end on screen |
-| `plainEasingEmphasizedDecel` | `[0.05, 0.7, 0.1, 1, 1, 1]` | Emphasized decelerate | Enter screen |
-| `plainEasingEmphasizedAccel` | `[0.3, 0, 0.8, 0.15, 1, 1]` | Emphasized accelerate | Exit screen |
+Colors come from `matugen` and are not scaled. See `Core/Theming.qml` sections "Theme Management" for the full palette. Use `Theming.withAlpha(color, opacity)` for semi-transparent colors.
 
 ---
 
@@ -293,7 +191,3 @@ Exceptions where small inline values are acceptable:
 - The value can be expressed as a combination of existing tokens (e.g. `iconCircleSize / 2`)
 - It's a one-off decorative value that doesn't benefit from scaling (e.g. workspace pill opacity 0.3)
 - It's a structural layout value (e.g. `anchors.fill: parent`, `width: parent.width`)
-
-#### Color tokens
-
-Colors come from `matugen` and are not scaled. See `Core/Theming.qml` sections "Theme Management" for the full palette. Use `Theming.withAlpha(color, opacity)` for semi-transparent colors.

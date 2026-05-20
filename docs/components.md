@@ -1,6 +1,10 @@
 ## Shared Components
 
-Catalog of reusable UI building blocks in `Components/`. Import via `import qs.Components`.
+### When to read this doc
+
+- Using an existing component and need to know its API
+- Deciding whether to extract a new shared component or keep UI module-local
+- Understanding what building blocks are available before building new UI
 
 ### M3 Visual Design Rules
 
@@ -11,15 +15,15 @@ Components follow Material 3 Expressive design principles:
 - **Active/connected state** — Uses background color shift to `primaryContainer` instead of border highlights.
 - **All tokens are scalable** — Font sizes, spacing, radius, and padding respond to user scale settings. See `docs/design-tokens.md` for the full token system.
 
-### When to read this doc
-
-- Using an existing component and need to know its API
-- Deciding whether to extract a new shared component or keep UI module-local
-- Understanding what building blocks are available before building new UI
-
 ---
 
-### Component API reference
+### Component API Reference
+
+Components are listed in rough order of usage frequency. All are imported via `import qs.Components`.
+
+#### MatusBarWidget
+
+Base `MouseArea` + `MatusTooltip` wrapper. All bar widgets use this as their root element. It provides built-in hover handling, click forwarding, and tooltip wiring so individual bar widgets don't need to manage any of that themselves.
 
 #### MatusButton
 
@@ -60,15 +64,19 @@ MatusButton {
 
 #### MatusIconButton
 
-Icon-only button. Used for compact bar widgets and inline actions.
+Icon-only button, used for compact bar widgets and inline actions. Same ripple effect as `MatusButton`.
 
 #### MatusToggleSwitch
 
-Animated toggle switch. Used in settings rows and control rows.
+Animated toggle switch, used in settings rows and control rows.
 
 #### MatusSettingsRow
 
 Icon + title/subtitle row with a right-side content slot. Used in the Settings panel.
+
+#### MatusControlRow
+
+Toggle + expandable detail row. Used in the Control Center for audio/network/bluetooth sections.
 
 #### MatusSlider
 
@@ -210,29 +218,21 @@ MatusSliderRow {
 }
 ```
 
-#### MatusControlRow
-
-Toggle + expandable detail row. Used in the Control Center for audio/network/bluetooth sections.
-
 #### MatusResetButton
 
-Reset-to-default button. Used alongside sliders in settings.
+Reset-to-default button, used alongside sliders in settings.
 
 #### MatusTooltip
 
-Hover/click tooltip popup. Used by `MatusBarWidget` for bar widget tooltips.
-
-#### MatusBarWidget
-
-Base `MouseArea` + `MatusTooltip` wrapper. All bar widgets use this as their root element.
+Hover/click tooltip popup, used by `MatusBarWidget` for bar widget tooltips.
 
 #### MatusPanelAnimation
 
-Shared panel open/close animation state. Used by Control Center and Settings panels.
+Shared panel open/close animation state, used by Control Center and Settings panels. See `docs/global-animation.md` section 6 for details.
 
 #### MatusDetailHost
 
-Animated detail panel host with retained state. Used for expandable detail views in the Control Center.
+Animated detail panel host with retained state, used for expandable detail views in the Control Center. See `docs/global-animation.md` section 7 for details.
 
 #### MatusOsdProgress
 
