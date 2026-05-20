@@ -337,7 +337,7 @@ Item {
 
                                 Behavior on color {
                                     ColorAnimation {
-                                        duration: Theming.durationShort4
+                                        duration: Theming.plainDurationShort4
                                     }
 
                                 }
@@ -354,9 +354,9 @@ Item {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Theming.durationShort4
+                    duration: Theming.plainDurationShort4
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.springFastSpatial
+                    easing.bezierCurve: Theming.motionCurveFastSpatial
                 }
 
             }

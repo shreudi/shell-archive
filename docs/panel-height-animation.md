@@ -101,23 +101,23 @@ Column.height (via anchors.fill) = Rectangle.height - topPadding - bottomPadding
 
 ---
 
-### 6. Spring tokens and durations
+### 6. Motion curve tokens and durations
 
-For height-based animations (detail expansion/collapse), use M3 spring tokens from `Core/Theming.qml`. See `docs/global-animation.md` for the full token system reference.
+For height-based animations (detail expansion/collapse), use motion curve tokens from `Core/Theming.qml`. See `docs/global-animation.md` for the full token system reference.
 
-**Expand vs collapse:** Use **Spatial** springs for expand (overshoots upward, natural bounce). Use **Effects** springs for collapse (no overshoot below 0, clean exit). Collapse should use a shorter duration than expand for snappy dismissal.
+**Expand vs collapse:** Use **Spatial** motion curves for expand (overshoots upward, natural bounce). Use **Effects** motion curves for collapse (no overshoot below 0, clean exit). Collapse should use a shorter duration than expand for snappy dismissal.
 
-**Why different curves for collapse:** A spatial spring overshoots the target value. For collapse (height → 0), this would push height below 0, which QML clamps. The overshoot phase is invisible but the settle phase still runs, making the animation feel like it finishes early with a dead pause. Effects curves don't overshoot, so collapse reaches 0 cleanly. This also prevents "double bounce" when switching between sections — only the expanding section bounces, the collapsing one exits smoothly.
+**Why different curves for collapse:** A spatial motion curve overshoots the target value. For collapse (height → 0), this would push height below 0, which QML clamps. The overshoot phase is invisible but the settle phase still runs, making the animation feel like it finishes early with a dead pause. Effects curves don't overshoot, so collapse reaches 0 cleanly. This also prevents "double bounce" when switching between sections — only the expanding section bounces, the collapsing one exits smoothly.
 
-**Direction tracking:** Use a `_expanding` property set in `onExpandedChanged` (or `on_IsActiveChanged`) to capture direction before the height binding re-evaluates. The Behavior reads `_expanding` to select the correct spring and duration.
+**Direction tracking:** Use a `_expanding` property set in `onExpandedChanged` (or `on_IsActiveChanged`) to capture direction before the height binding re-evaluates. The Behavior reads `_expanding` to select the correct motion curve and duration.
 
 **Recommended tokens for detail host expand/collapse:**
-- Expand: `springFastSpatial` + `springDurationFastSpatial` (350ms)
-- Collapse: `springFastEffects` + `durationShort4` (200ms)
+- Expand: `motionCurveFastSpatial` + `motionDurationFastSpatial` (350ms)
+- Collapse: `motionCurveFastEffects` + `plainDurationShort4` (200ms)
 
 **Recommended tokens for card container transform (NotificationCard):**
-- Expand: `springFastSpatial` + `springDurationFastSpatial` (350ms)
-- Collapse: `springFastEffects` + `durationShort4` (200ms)
+- Expand: `motionCurveFastSpatial` + `motionDurationFastSpatial` (350ms)
+- Collapse: `motionCurveFastEffects` + `plainDurationShort4` (200ms)
 
 **Important:** When multiple properties animate in the same visual chain, use identical timing on all of them. Different durations on the same visual chain cause desync.
 

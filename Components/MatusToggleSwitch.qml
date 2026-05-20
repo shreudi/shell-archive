@@ -52,9 +52,9 @@ Rectangle {
 
     Behavior on _progress {
         NumberAnimation {
-            duration: root.checked ? Theming.animDurationMedium : Theming.animDurationShort
+            duration: root.checked ? Theming.plainDurationMedium1 : Theming.plainDurationShort3
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusConfig.animOvershootEnabled ? Theming.animEasingExpressiveDefaultSpatial : Theming.animEasingStandard
+            easing.bezierCurve: MatusConfig.animOvershootEnabled ? Theming.motionCurveDefaultSpatial : Theming.plainEasingStandard
         }
 
     }

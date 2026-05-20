@@ -45,7 +45,7 @@ All UI components reference centralized design tokens:
 - **Typography** — `Theming.fontFamily` (Google Sans), `Theming.fontFamilyIcon` (Material Symbols Rounded)
 - **Spacing** — `Theming.spacingSm` (4), `Theming.spacing` (8), `Theming.spacingMd` (12)
 - **Radius** — `Theming.radius` (12), `Theming.radiusLg` (20), `Theming.radiusPill` (999)
-- **Animation** — `Theming.animDurationShort` (150ms), `Theming.animDurationMedium` (250ms), Material emphasized easing curves
+- **Animation** — `Theming.motionCurveFastSpatial`, `Theming.motionDurationFastSpatial` (350ms), `Theming.plainDuration*`, `Theming.plainEasing*` tokens
 
 Dark and light themes are auto-detected from the generated palette, with a manual override toggle in Settings.
 

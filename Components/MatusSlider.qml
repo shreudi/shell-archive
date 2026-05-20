@@ -211,14 +211,14 @@ T.Slider {
 
         Behavior on width {
             NumberAnimation {
-                duration: Theming.durationShort3
+                duration: Theming.plainDurationShort3
                 easing.type: Easing.OutQuad
             }
         }
 
         Behavior on height {
             NumberAnimation {
-                duration: Theming.durationShort3
+                duration: Theming.plainDurationShort3
                 easing.type: Easing.OutQuad
             }
         }
@@ -228,9 +228,9 @@ T.Slider {
         enabled: !pressed
 
         NumberAnimation {
-            duration: Theming.durationMedium1
+            duration: Theming.plainDurationMedium1
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.easingStandardDecel
+            easing.bezierCurve: Theming.plainEasingStandardDecel
         }
     }
 

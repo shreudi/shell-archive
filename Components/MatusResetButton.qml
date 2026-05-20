@@ -35,7 +35,7 @@ Rectangle {
 
     Behavior on opacity {
         NumberAnimation {
-            duration: Theming.animDurationShort
+            duration: Theming.plainDurationShort3
         }
 
     }

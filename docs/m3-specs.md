@@ -1,22 +1,18 @@
 # M3 Design Specs
-M3 stands for Google's Material 3 Expressive, here are some specs we can use and incorporate to our quickshell project.
-Note that we will use context7 mcp to scrape info.
-Some examples of components are available as SCSS which can be translated to QML.
 
-## Overall
-Look into:
-https://context7.com/websites/m3_material_io
+M3 stands for Google's Material 3 Expressive. This doc covers the M3 specs we reference in Matushell — motion, transitions, shapes, and fonts.
 
-## Components SCSS
-Look into:
-https://context7.com/material-components/material-web
+---
 
-Source code:
-https://github.com/material-components/material-web
+## Resources
 
-User might provide a local path to their cloned material-web components in SCSS.
+- Overall: https://context7.com/websites/m3_material_io
+- Components SCSS: https://context7.com/material-components/material-web
+- Source code: https://github.com/material-components/material-web
 
-## Animations
+---
+
+## Motion System
 
 M3 uses a **spring-based** motion system. Springs are physics-based curves that feel natural and handle gestures, interruptions, and retargeting seamlessly. We approximate springs with cubic bezier curves in QML.
 
@@ -30,7 +26,7 @@ The physics system has two preset motion schemes: **Expressive** and **Standard*
 ### Spring tokens
 
 M3 token format: `md.sys.motion.spring.[speed].[category]`
-Our format: `spring[Speed][Category]`
+Our format: `motionCurve[Speed][Category]`
 
 Each spring has a paired recommended duration. Springs are **bidirectional** — the same spring applies for both enter and exit, expand and collapse.
 
@@ -123,7 +119,10 @@ cubic-bezier(0.2, 0.6, 0, 1), cubic-bezier(0.05, 0.7, 0.1, 1.0), cubic-bezier(0.
 Standard, Standard decelerate, Standard accelerate
 CSS cubic-bezier(0.2, 0.0, 0, 1.0),	cubic-bezier(0, 0, 0, 1), cubic-bezier(0.3, 0, 1, 1)
 
-### Transitions
+---
+
+## Transitions
+
 Transitions are short animations that connect individual elements or full-screen views of an app. They are fundamental to a great user experience because they help users understand how an app works. Well-designed transitions makes an experience feel high quality and expressive. They should be the top priority for a strong motion implementation.
 
 These are six common transition patterns:
@@ -166,66 +165,25 @@ Description: Skeleton loaders are UI abstractions that hint at where content wil
 Skeleton loaders have a subtle pulsing animation to indicate indeterminate progress. It starts at the top left of the screen and moves down to the bottom right.
 Once content is loaded, it quickly fades in on top of the skeleton loader.
 
+---
+
 ## Shapes
+
 Refer to m3 shapes in `assets/shapes`
 svg availables, easily useable in QML or with remade svg path.
 
 Shapes are expressive elements of Material 3 that echo key visual attributes of M3 typography.
 Use shape and type together for products to feel cohesive and polished.
 
+---
+
 ## Fonts
+
 **Roboto** is the default typeface for Android, and is used in the M3 typescale.
 **Roboto Flex** is a variable font which adds more flexibility to typography. It has an extended range of weights, widths, and additional customizable attributes (like size-specific designs), and includes over 900 glyphs with support for Latin, Greek, and Cyrillic.
 **Roboto Serif** is another variable font family, designed to create a comfortable reading experience. Minimal and highly functional, it can be used anywhere (even in app interfaces) due to its extensive set of weights and widths across a broad range of sizes.
 **Roboto Mono** is a monospaced version of the classic Roboto design. Being monospaced means each letter has equal space, and letterforms are adjusted to properly fill the space.
 
-### Matushell Font Configuration
+See `docs/design-tokens.md` for Matushell's font and radius configuration.
 
-| Token | Font Family | Status |
-|-------|-------------|--------|
-| `fontFamily` | `Google Sans` | Active - all body text |
-| `fontFamilyMono` | `Google Sans Code` | Defined, not yet used |
-| `fontFamilyNerd` | `JetBrainsMono Nerd Font` | Defined, not yet used |
-| `fontFamilyIcon` | `Material Symbols Rounded` | Active - all icons |
-| `fontFamilyFlex` | `Roboto Flex` | Defined, for large/flex fonts |
-
-### Matushell Font Size Scale
-
-All sizes in twos. 12px is minimum (metadata only), 14px is standard body.
-All sizes scaled by `fontScale` setting (range 0-10, default 5 = 1.0x).
-
-| Token | Base (px) | Usage |
-|-------|-----------|-------|
-| `fontSizeSm` | 12 | Metadata only (WiFi security, device details) |
-| `fontSize` | 14 | Body text, labels, section titles |
-| `fontSizeMd` | 16 | Emphasized text, component text |
-| `fontSizeLg` | 18 | Panel titles |
-| `fontSizeXl` | 20 | Hero labels |
-| `fontSizeXxl` | 22 | OSD text |
-| `iconSizeSm` | 16 | Standard icons, chevrons |
-| `iconSize` | 18 | Device icons, signal icons |
-| `iconSizeMd` | 20 | Medium icons |
-| `iconSizeLg` | 24 | Large icons |
-| `iconSizeXl` | 32 | Hero icons |
-
-### Matushell Radius Scale
-
-Default large radius is 18px. Scale 0 = sharp, scale 5 (default) = 1.0x, scale 10 = 2.0x.
-
-| Token | Base (px) | Usage |
-|-------|-----------|-------|
-| `radiusTrack` | 4 | Slider tracks, progress bars |
-| `radiusHandle` | 5 | Slider handles, scrollbar |
-| `radiusSm` | 8 | Tooltips, text inputs |
-| `radius` | 12 | Cards, buttons, rows |
-| `radiusLg` | 18 | Panels, modals |
-| `radiusPill` | 999 | Pills, always full round |
-
-### AUR/Pacman Packages
-extra/ttf-roboto
-extra/ttf-roboto-mono
-aur/ttf-roboto-serif
-aur/ttf-roboto-flex
-aur/ttf-google-sans
-aur/ttf-google-sans-code-nf # requires --mflags --skipinteg
-extra/ttf-material-symbols-variable
+Required packages (Arch): `ttf-roboto`, `ttf-roboto-mono`, `ttf-roboto-serif` (AUR), `ttf-roboto-flex` (AUR), `ttf-google-sans` (AUR), `ttf-google-sans-code-nf` (AUR, requires `--mflags --skipinteg`), `ttf-material-symbols-variable`.

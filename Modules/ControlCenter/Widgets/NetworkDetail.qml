@@ -153,7 +153,7 @@ Rectangle {
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: Theming.animDurationShort
+                            duration: Theming.plainDurationShort3
                         }
 
                     }
@@ -580,7 +580,7 @@ Rectangle {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: 200
+                duration: Theming.plainDurationShort4
             }
 
         }

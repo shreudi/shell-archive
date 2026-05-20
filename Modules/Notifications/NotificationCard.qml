@@ -206,9 +206,9 @@ Item {
         target: root
         property: "_swipeX"
         to: 0
-        duration: Theming.springDurationFastSpatial
+        duration: Theming.motionDurationFastSpatial
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.springFastSpatial
+        easing.bezierCurve: Theming.motionCurveFastSpatial
     }
 
     SequentialAnimation {
@@ -221,16 +221,16 @@ Item {
                 target: root
                 property: "_swipeX"
                 to: _swipeDismissAnim.to
-                duration: Theming.durationShort4
+                duration: Theming.plainDurationShort4
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.springFastEffects
+                easing.bezierCurve: Theming.motionCurveFastEffects
             }
 
             NumberAnimation {
                 target: root
                 property: "opacity"
                 to: 0
-                duration: Theming.durationShort4
+                duration: Theming.plainDurationShort4
             }
 
         }
@@ -250,9 +250,9 @@ Item {
 
     Behavior on height {
         NumberAnimation {
-            duration: root._expanding ? Theming.springDurationFastSpatial : Theming.durationShort4
+            duration: root._expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._expanding ? Theming.springFastSpatial : Theming.springFastEffects
+            easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
         }
 
     }

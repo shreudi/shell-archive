@@ -42,7 +42,7 @@ Rectangle {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.animDurationShort
+                duration: Theming.plainDurationShort3
             }
 
         }
@@ -92,20 +92,20 @@ Rectangle {
                 property: "rippleRadius"
                 from: 0
                 to: root.rippleMaxRadius
-                duration: 500
+                duration: Theming.plainDurationLong2
                 easing.type: Easing.OutQuad
             }
 
             SequentialAnimation {
                 PauseAnimation {
-                    duration: 300
+                    duration: Theming.plainDurationMedium2
                 }
 
                 NumberAnimation {
                     target: rippleFx
                     property: "rippleOpacity"
                     to: 0
-                    duration: 500
+                    duration: Theming.plainDurationLong2
                 }
 
             }

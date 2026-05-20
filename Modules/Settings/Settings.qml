@@ -178,7 +178,7 @@ Item {
 
                             Behavior on opacity {
                                 NumberAnimation {
-                                    duration: Theming.animDurationShort
+                                    duration: Theming.plainDurationShort3
                                 }
 
                             }
@@ -193,9 +193,9 @@ Item {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Theming.springDurationFastEffects
+                    duration: Theming.motionDurationFastEffects
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.springFastEffects
+                    easing.bezierCurve: Theming.motionCurveFastEffects
                 }
 
             }

@@ -182,6 +182,8 @@ readonly property var pairedDevices: adapter.devices.values.filter(dev => {
 
 ### 5. Feature implementation patterns
 
+Common feature implementation patterns using the integration methods above. Each pattern shows the recommended approach (API, Process, JS, or combination).
+
 #### 5.1 Audio visualizer
 
 **Approach:** Run `cava` in JSON/raw output mode via Process, parse the frequency data with JS, render bars in QML.
@@ -342,35 +344,17 @@ ShaderEffect {
 
 #### 5.7 Custom animations
 
-**Strictly use QML's animation engine.** No shaders, no C++, no external tools needed.
+Matushell uses QML's animation engine exclusively — no shaders or C++ needed for motion.
 
-QML provides a full animation system:
-- `Behavior on property` — automatic animation on property changes
-- `NumberAnimation`, `ColorAnimation`, `SequentialAnimation`, `ParallelAnimation` — explicit control
-- Easing curves — `Easing.curve` with bezier curves for custom feel
-- `PropertyAction` — instant property set within an animation sequence
+All animation tokens and patterns are documented in `docs/global-animation.md`:
+- Motion curve tokens (`motionCurve*`) for scheme-aware easing
+- Plain duration tokens (`plainDuration*`) for non-spring timing
+- Component-specific patterns (panel open/close, detail expansion, container transform)
 
-Matushell wraps common patterns in shared components:
-- `MatusPanelAnimation` — panel open/close animation state
-- `MatusDetailHost` — expandable detail panel with animated height
-- All tokens defined in `Core/Theming.qml` (see `docs/global-animation.md`)
-
-**Example — animated toggle:**
-
-```qml
-Rectangle {
-    property bool toggled: false
-    color: toggled ? Theme.accent : Theme.surfaceVariant
-
-    Behavior on color { ColorAnimation { duration: Theming.animDurationShort } }
-    Behavior on x { NumberAnimation { duration: Theming.animDurationShort; easing.type: Easing.OutCubic } }
-}
-```
-
-**Key rules (see `docs/global-animation.md`):**
+Key rules:
 - Always use `Theming` animation tokens — never hardcode durations or curves
 - Only one `Behavior` per animated property chain; let bindings propagate
-- Use `Easing.OutCubic` for most micro-interactions, overshoot curves for panel-level transitions
+- For expand/collapse animations, use spatial curves for expand but effects curves for collapse (no overshoot below 0)
 
 ---
 
