@@ -37,8 +37,8 @@ Item {
         onPressed: {
             const newVol = Math.max(0, Math.min(150, MatusAudioService.outputVolume + 5));
             MatusAudioService.setOutputVolume(newVol);
-            showOsd("volume_up", newVol, MatusAudioService.outputMuted);
-            MatusLogger.log("OSD", "Volume up: " + newVol);
+            showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
+            MatusLogger.log("OSD", "Volume up: " + MatusAudioService.outputVolume);
         }
     }
 
@@ -49,8 +49,8 @@ Item {
         onPressed: {
             const newVol = Math.max(0, Math.min(150, MatusAudioService.outputVolume - 5));
             MatusAudioService.setOutputVolume(newVol);
-            showOsd("volume_up", newVol, MatusAudioService.outputMuted);
-            MatusLogger.log("OSD", "Volume down: " + newVol);
+            showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
+            MatusLogger.log("OSD", "Volume down: " + MatusAudioService.outputVolume);
         }
     }
 
@@ -60,9 +60,8 @@ Item {
         description: "Toggle mute"
         onPressed: {
             MatusAudioService.toggleOutputMute();
-            const newMuted = !MatusAudioService.outputMuted;
-            showOsd("volume_up", MatusAudioService.outputVolume, newMuted);
-            MatusLogger.log("OSD", "Mute toggled: " + newMuted);
+            showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
+            MatusLogger.log("OSD", "Mute toggled: " + MatusAudioService.outputMuted);
         }
     }
 
@@ -73,8 +72,8 @@ Item {
         onPressed: {
             const newBri = Math.max(1, Math.min(100, MatusDisplayService.brightness + 5));
             MatusDisplayService.setBrightness(newBri);
-            showOsd("brightness_high", newBri, false);
-            MatusLogger.log("OSD", "Brightness up: " + newBri);
+            showOsd("brightness_high", MatusDisplayService.brightness, false);
+            MatusLogger.log("OSD", "Brightness up: " + MatusDisplayService.brightness);
         }
     }
 
@@ -85,8 +84,8 @@ Item {
         onPressed: {
             const newBri = Math.max(1, Math.min(100, MatusDisplayService.brightness - 5));
             MatusDisplayService.setBrightness(newBri);
-            showOsd("brightness_high", newBri, false);
-            MatusLogger.log("OSD", "Brightness down: " + newBri);
+            showOsd("brightness_high", MatusDisplayService.brightness, false);
+            MatusLogger.log("OSD", "Brightness down: " + MatusDisplayService.brightness);
         }
     }
 

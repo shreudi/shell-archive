@@ -32,6 +32,7 @@ Item {
 
     function setBrightness(percent) {
         const clamped = Math.max(1, Math.min(100, percent));
+        root.brightness = clamped;
         MatusLogger.log("Bri", "Setting brightness to " + clamped + "% (" + _backend + ")");
         if (_backend === "brightnessctl") {
             // Using 'sh -c' to ensure it works on all monitors
@@ -133,15 +134,20 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: root.refresh()
         }
-        onExited: root.refresh()
+        onExited: {
+            root.refresh();
+            pollTimer.restart();
+        }
     }
 
     Process {
         id: ddcSetProc
 
-        // Using 'sh -c' to ensure it works on all monitors
         command: ["sh", "-c", "ddcutil setvcp 10 " + root._pendingDdcValue + " --bus " + root._ddcBus + " --noverify 2>/dev/null"]
-        onExited: root.refresh()
+        onExited: {
+            root.refresh();
+            pollTimer.restart();
+        }
     }
 
     MatusDebounce {
@@ -152,6 +158,8 @@ Item {
     }
 
     Timer {
+        id: pollTimer
+
         interval: root._backend === "ddcutil" ? 5000 : 3000
         running: root.available
         repeat: true

@@ -39,11 +39,15 @@ Item {
         MatusLogger.log("Aud", "Setting output volume to " + clamped + "%");
         root.outputVolume = clamped;
         root._targetOutputVolume = clamped;
+        if (root.outputMuted)
+            root.outputMuted = false;
+
         setSinkDebounce.restart();
     }
 
     function toggleOutputMute() {
-        MatusLogger.log("Aud", "Toggling output mute");
+        root.outputMuted = !root.outputMuted;
+        MatusLogger.log("Aud", "Toggling output mute to " + root.outputMuted);
         setSinkVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle 2>/dev/null"];
         setSinkVolProc.running = true;
     }
@@ -53,11 +57,15 @@ Item {
         MatusLogger.log("Aud", "Setting input volume to " + clamped + "%");
         root.inputVolume = clamped;
         root._targetInputVolume = clamped;
+        if (root.inputMuted)
+            root.inputMuted = false;
+
         setSourceDebounce.restart();
     }
 
     function toggleInputMute() {
-        MatusLogger.log("Aud", "Toggling input mute");
+        root.inputMuted = !root.inputMuted;
+        MatusLogger.log("Aud", "Toggling input mute to " + root.inputMuted);
         setSourceVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle 2>/dev/null"];
         setSourceVolProc.running = true;
     }
@@ -129,7 +137,7 @@ Item {
         interval: 50
         onTriggered: {
             const vol = (root._targetOutputVolume / 100).toFixed(2);
-            setSinkVolProc.command = ["sh", "-c", "wpctl set-volume @DEFAULT_AUDIO_SINK@ " + vol + " 2>/dev/null"];
+            setSinkVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 2>/dev/null; wpctl set-volume @DEFAULT_AUDIO_SINK@ " + vol + " 2>/dev/null"];
             setSinkVolProc.running = true;
         }
     }
@@ -140,7 +148,7 @@ Item {
         interval: 50
         onTriggered: {
             const vol = (root._targetInputVolume / 100).toFixed(2);
-            setSourceVolProc.command = ["sh", "-c", "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ " + vol + " 2>/dev/null"];
+            setSourceVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 0 2>/dev/null; wpctl set-volume @DEFAULT_AUDIO_SOURCE@ " + vol + " 2>/dev/null"];
             setSourceVolProc.running = true;
         }
     }
@@ -148,16 +156,24 @@ Item {
     Process {
         id: setSinkVolProc
 
-        onExited: root.refresh()
+        onExited: {
+            root.refresh();
+            pollTimer.restart();
+        }
     }
 
     Process {
         id: setSourceVolProc
 
-        onExited: root.refresh()
+        onExited: {
+            root.refresh();
+            pollTimer.restart();
+        }
     }
 
     Timer {
+        id: pollTimer
+
         interval: 2000
         running: true
         repeat: true
