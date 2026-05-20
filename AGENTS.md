@@ -1,39 +1,45 @@
 ## Matushell - AI Coding Guide
 
 ### Project overview
-Matushell is a custom Quickshell-based desktop shell for Hyprland. The structure is bottom-up: build small, reliable pieces first, then layer features gradually. Keep the system simple early, but ensure each piece can scale once the minimal feature set is complete.
+
+Matushell is a custom Quickshell-based desktop shell for Hyprland. The core architecture (services, components, modules) is in place. The current phase focuses on refining structure, hardening patterns, and ensuring new features integrate smoothly into the established system.
 
 ### Core principles
-- Bottom-up structure: start with primitives and services, then compose modules and UI.
-- Add features one by one, slowly and deliberately.
-- Keep the initial implementation minimal and easy to reason about.
-- Design for scalability after the minimal features are done.
+
+- **Composability over complexity**: Build small, focused pieces that compose at higher levels. Avoid monolithic components that do too much.
+- **Consistent patterns**: Follow existing conventions for naming, structure, animation, and data flow. When a pattern exists, use it — don't reinvent.
+- **Read docs first**: Before implementing anything, read the relevant doc in `docs/`. The docs encode decisions that aren't obvious from code alone.
+- **Tokens over hardcoded values**: Every visual property (font, spacing, radius, color, duration, easing) must use a `Theming.*` token. Never hardcode visual values.
 
 ### Implementation guidance
-- Prefer small, composable QML components.
+
+- Prefer small, composable QML components with clear prop/signal APIs.
 - Favor explicit data flow and service singletons.
-- Avoid premature complexity; only introduce abstractions when a real need appears.
-- Read relevant docs in `docs/` for best practices before implementing new features or debugging existing ones.
+- Only introduce abstractions when a real need appears — but when 3+ places repeat a pattern, extract it.
+- Read relevant docs in `docs/` before implementing new features or debugging existing ones.
 
 ### Architecture notes
+
 - Name custom types with a `Matus` prefix **only** for global components (`Components/`) and services (`Services/`). Module-specific files (`Modules/`) use plain descriptive names (e.g. `ConnectivitySection`, `BluetoothDetail`, `AnimationSettings`).
 - Keep modules scoped to a single feature; compose them at higher levels.
 - Prefer explicit imports over implicit globals.
 - All `PanelWindow` instances must set `WlrLayershell.namespace: "matushell:<component>"` via `Quickshell.Wayland`. This ensures Hyprland layer rules in `dots/hypr/conf/rules-matus.conf` apply consistently (no_anim, blur, ignore_alpha).
 
 ### Project structure
+
 ```
 Matushell/
 ├── Core/               # Global singletons (Theming, MatusConfig, MatusLogger, MatusDebounce) — qs.Core
 ├── Services/           # System service singletons (Audio, Network, etc.) — qs.Services
 ├── Components/         # Shared reusable UI building blocks — qs.Components
 │   ├── MatusBarWidget        # Base MouseArea + Tooltip for bar widgets
+│   ├── MatusButton           # Icon + text button with active state
+│   ├── MatusIconButton       # Icon-only button
 │   ├── MatusToggleSwitch     # Animated toggle switch
 │   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
-│   ├── MatusIconButton       # Icon-only button
-│   ├── MatusButton           # Icon + text button with active state
-│   ├── MatusSliderRow        # Label + slider + icon
 │   ├── MatusControlRow       # Toggle + expandable detail row
+│   ├── MatusSlider           # M3 Android-style slider primitive
+│   ├── MatusSliderRow        # Label + slider + icon
 │   ├── MatusResetButton      # Reset-to-default button
 │   ├── MatusTooltip          # Hover/click tooltip popup
 │   ├── MatusPanelAnimation   # Shared panel open/close animation state
@@ -46,7 +52,10 @@ Matushell/
 │   ├── Bar/            # Status bar panel
 │   │   └── Widgets/    # Bar-specific widgets (Clock, Date, Workspaces, etc.)
 │   ├── ControlCenter/  # Control center panel
-│   │   └── Widgets/    # CC detail panels (NetworkDetail, BluetoothDetail)
+│   │   ├── Components/ # CC shared sub-components (ConfirmActionPopup, AudioDeviceList)
+│   │   └── Widgets/    # CC detail panels (NetworkDetail, BluetoothDetail, AudioDetail)
+│   ├── Notifications/  # Notification panel + popup system
+│   │   └── Components/ # Notification sub-components (NotificationIcon, NotificationActions)
 │   ├── Osd/            # On-screen display (volume, brightness)
 │   └── Settings/       # Settings panel
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
@@ -60,6 +69,7 @@ Matushell/
 - When a repeated UI pattern appears in 3+ places, extract it to a shared component.
 - Module main files handle only panel window management (scrim, positioning, animation) and compose section components. Each section is its own file registered in the module's `qmldir`.
 - Module-specific detail panels live in `Widgets/` subdirectories, loaded via `source: "Widgets/..."` in Loaders.
+- Module-specific sub-components (non-detail) live in `Components/` subdirectories.
 - Bar widgets use `MatusBarWidget` as root for built-in `MouseArea` + `MatusTooltip` wiring.
 
 ### Lazy loading
@@ -78,6 +88,7 @@ Services are `pragma Singleton` and only instantiated when first referenced. To 
 When adding a new service that needs to run at startup, add a property binding to an always-loaded component (a bar widget or Core singleton).
 
 ### Logging
+
 - Always use `MatusLogger` (imported via `qs.Core`) for all logging — never use raw `console.log/warn/error`.
 - `MatusLogger.log(tag, msg)` for debug info, `warn(tag, msg)` for warnings, `error(tag, msg)` for errors.
 - Use a short uppercase tag identifying the module (e.g. `"Aud"`, `"Net"`, `"CC"`, `"Bri"`).
@@ -85,6 +96,7 @@ When adding a new service that needs to run at startup, add a property binding t
 - **Debugging:** When debugging animation timing, lifecycle issues, or unexpected behavior, add `MatusLogger.log` calls at every step of the execution chain to trace the flow. Remove debug logs after the issue is resolved — do not leave temporary debug logging in committed code.
 
 ### Linting and formatting
+
 - Run `./scripts/check.sh` after meaningful QML changes and address warnings.
 - Auto-fix formatting and convention violations with `./scripts/fix.sh`.
 - Two-stage pipeline: `qmlformat` (formatting) + `qml-lint-conventions.py` (Qt coding conventions).
@@ -92,6 +104,7 @@ When adding a new service that needs to run at startup, add a property binding t
 - Import group order: QtQuick > Qt* > Quickshell > qs.* > relative imports.
 
 ### Testing shortcuts and OSD
+
 - Global shortcuts are triggered via Hyprland: `hyprctl dispatch global matushell:<name>`
 - Test script: `./scripts/test-shortcuts.sh` — tests all registered GlobalShortcuts (shell toggles + OSD)
 - Keybinds are defined in `dots/hypr/conf/binds-matus.conf` using `bind`/`bindel`
@@ -99,6 +112,7 @@ When adding a new service that needs to run at startup, add a property binding t
 - OSD is triggered only by GlobalShortcut keybinds, not by service poll changes
 
 ### Wayland namespaces
+
 All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLayershell.namespace`. This is required for consistent Hyprland layer rules.
 
 | Panel | Namespace |
@@ -106,6 +120,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Bar | `matushell:bar` |
 | Control Center (background) | `matushell:cc:bg` |
 | Control Center (content) | `matushell:cc` |
+| Notifications (popups) | `matushell:notif` |
 | OSD | `matushell:osd` |
 | Settings | `matushell:settings` |
 | Tooltip | `matushell:tooltip` |
@@ -132,8 +147,10 @@ All visual properties must use tokens from `Core/Theming.qml`. Never hardcode vi
 
 The `docs/` folder contains best-practice guides for common implementation patterns. Read the relevant doc before implementing new features or debugging existing ones:
 
-- **`docs/design-tokens.md`** — Complete token system reference (fonts, spacing, radius, dimensions, opacity, durations, easing). Read before creating any new UI or modifying visual properties.
-- **`docs/global-animation.md`** — Animation token system, easing curves, duration tokens, overshoot amplification, and how to add new animated components. Read before adding any animation or transition to the shell.
+- **`docs/design-tokens.md`** — Token system reference (fonts, spacing, radius, dimensions, opacity, color, rules for adding tokens). Read before creating any new UI or modifying visual properties.
+- **`docs/global-animation.md`** — Animation token system in three parts: token reference (motion curves, plain durations, plain easings, overshoot), implementation patterns (panel open/close, detail expansion, container transform, scrims), and guidelines (choosing tokens, expand/collapse rules, small-range motion, user configuration). Read before adding any animation or transition.
 - **`docs/panel-height-animation.md`** — PanelWindow height management, animated content resize, clipping with padding, retained state for Loaders, and circular dependency avoidance. Read before working on any panel that animates its content height, uses detail expansion, or combines clipping with animations.
-- **`docs/system-integration.md`** — Integration priority ladder (QS API → Process → JS → C++), Quickshell built-in services, Process-based patterns, feature implementation guides (audio visualizer, app launcher, clipboard, color picker, matugen, shaders, animations). Read before adding new services, integrating external tools, or deciding which approach to use for system interaction.
+- **`docs/system-integration.md`** — Integration priority ladder (QS API → Process → JS → C++), Quickshell built-in services, Process-based patterns, feature implementation guides. Read before adding new services, integrating external tools, or deciding which approach to use for system interaction.
 - **`docs/components.md`** — Shared component catalog, API reference, and usage patterns for all `Components/` building blocks. Read before creating new UI elements or using existing components.
+- **`docs/m3-specs.md`** — Raw M3 (Material Design 3) specification reference (spring curves, durations, easing, transitions, shapes). Read when you need the authoritative M3 spec values.
+- **`docs/panel-swipe-buffer.md`** — Surface padding patterns for overshoot and swipeable popups. Read when building panels that scale past 1.0 or support drag-to-dismiss.
