@@ -17,6 +17,12 @@ PanelWindow {
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
     readonly property int popupHeight: contentCard.implicitHeight
+    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    // Extra left swipe buffer prevents clipping when swiping far left (fade-to-invisible).
+    // Using cardWidth ensures the card can travel almost fully off-screen without clipping.
+    readonly property int _leftSwipeBuffer: Math.max(_overshootBuffer * 4, cardWidth)
+    readonly property int _rightSwipeBuffer: _overshootBuffer
+    property real _dragX: 0
 
     signal exitFinished()
     signal dismissRequested()
@@ -27,7 +33,7 @@ PanelWindow {
 
         var screenW = barWindowRef.screen.width;
         var topOffset = barWindowRef.implicitHeight + Theming.barPadding * 2 + screenY;
-        root.WlrLayershell.margins.left = screenW - cardWidth - Theming.barPadding;
+        root.WlrLayershell.margins.left = screenW - cardWidth - Theming.barPadding - _leftSwipeBuffer;
         root.WlrLayershell.margins.top = topOffset;
     }
 
@@ -58,10 +64,10 @@ PanelWindow {
     visible: true
     onScreenYChanged: _updateMargins()
     onBarWindowRefChanged: _updateMargins()
-    implicitWidth: cardWidth
-    implicitHeight: contentCard.height
+    implicitWidth: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
+    implicitHeight: contentCard.height + _overshootBuffer
     Component.onCompleted: {
-        contentItem.x = cardWidth;
+        contentItem.x = cardWidth + _leftSwipeBuffer + _rightSwipeBuffer;
         _updateMargins();
         entryTimer.start();
     }
@@ -69,12 +75,13 @@ PanelWindow {
     Item {
         id: contentItem
 
-        width: cardWidth
-        height: contentCard.height
+        width: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
+        height: contentCard.height + _overshootBuffer
 
         Rectangle {
             id: contentCard
 
+            x: _leftSwipeBuffer
             width: cardWidth
             height: layout.implicitHeight + Theming.panelPadding * 2
             radius: Theming.radiusLg
@@ -231,17 +238,26 @@ PanelWindow {
         yAxis.enabled: false
         onActiveChanged: {
             if (!active && !root.exiting) {
-                if (Math.abs(contentItem.x) > root.swipeThreshold)
+                if (Math.abs(root._dragX) > root.swipeThreshold) {
                     root.startExit();
-                else
+                } else {
+                    root._dragX = 0;
                     contentItem.x = 0;
+                }
             }
         }
         onTranslationChanged: {
-            if (!root.exiting)
+            if (!root.exiting) {
+                root._dragX = translation.x;
                 contentItem.x = translation.x;
-
+            }
         }
+    }
+
+    Binding {
+        target: contentItem
+        property: "opacity"
+        value: 1 - Math.min(1, Math.max(0, -root._dragX) / root.cardWidth)
     }
 
     Connections {
@@ -284,7 +300,7 @@ PanelWindow {
 
         target: contentItem
         property: "x"
-        from: cardWidth
+        from: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
         to: 0
         duration: Theming.springDurationFastSpatial
         easing.type: Easing.BezierSpline
@@ -303,7 +319,7 @@ PanelWindow {
         NumberAnimation {
             target: contentItem
             property: "x"
-            to: cardWidth * 2
+            to: cardWidth * 2 + _leftSwipeBuffer + _rightSwipeBuffer
             duration: Theming.durationMedium1
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.easingStandardAccel
