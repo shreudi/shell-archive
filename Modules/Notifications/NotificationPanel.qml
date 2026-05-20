@@ -12,7 +12,6 @@ Item {
     property var barWindow: null
     property bool isOpen: false
     readonly property int panelWidth: 380
-    readonly property int panelPadding: 14
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     readonly property int _maxHeight: {
         if (!barWindow || !barWindow.screen)
@@ -30,7 +29,7 @@ Item {
         if (!screen)
             return ;
 
-        MatusLogger.log("Notif", "Opening notification list");
+        MatusLogger.log("Notif", "Opening notification panel");
         listWindow.screen = screen;
         bgWindow.screen = screen;
         const pX = screen.width - panelWidth - Theming.barPadding - root._overshootBuffer;
@@ -44,7 +43,7 @@ Item {
     }
 
     function close() {
-        MatusLogger.log("Notif", "Closing notification list");
+        MatusLogger.log("Notif", "Closing notification panel");
         isOpen = false;
     }
 
@@ -141,7 +140,7 @@ Item {
                     id: panelLayout
 
                     anchors.fill: parent
-                    anchors.margins: root.panelPadding
+                    anchors.margins: Theming.panelPadding
                     spacing: Theming.spacingMd
 
                     RowLayout {
@@ -159,8 +158,8 @@ Item {
 
                         Rectangle {
                             visible: MatusNotificationService.notificationCount > 0
-                            height: Theming.rowHeightSlim * 0.6
-                            radius: Theming.radiusPill
+                            height: Theming.fontSizeSm + Theming.spacingSm
+                            radius: Theming.radiusSm
                             color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
                             implicitWidth: countText.implicitWidth + Theming.spacingMd * 2
 
@@ -190,7 +189,7 @@ Item {
 
                             MouseArea {
                                 anchors.fill: parent
-                                anchors.margins: -4
+                                anchors.margins: -Theming.spacingSm
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: MatusNotificationService.clearAll()
                             }
@@ -216,7 +215,7 @@ Item {
                             id: notifListView
 
                             anchors.fill: parent
-                            spacing: Theming.spacingSm
+                            spacing: Theming.spacing
                             clip: true
                             model: {
                                 var active = [];
@@ -229,7 +228,7 @@ Item {
                                 return active;
                             }
 
-                            delegate: NotificationListCard {
+                            delegate: NotificationCard {
                                 width: ListView.view.width
                                 onDismissClicked: {
                                     MatusNotificationService.dismissNotification(notifData);
@@ -252,9 +251,9 @@ Item {
                                 NumberAnimation {
                                     property: "height"
                                     to: 0
-                                    duration: Theming.durationMedium1
+                                    duration: Theming.durationMedium2
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.easingStandardDecel
+                                    easing.bezierCurve: Theming.easingEmphasized
                                 }
 
                             }
@@ -262,9 +261,9 @@ Item {
                             displaced: Transition {
                                 NumberAnimation {
                                     property: "y"
-                                    duration: Theming.durationMedium1
+                                    duration: Theming.durationMedium2
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.easingStandardDecel
+                                    easing.bezierCurve: Theming.easingEmphasizedDecel
                                 }
 
                             }

@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Services.Notifications
 import qs.Core
 
 PanelWindow {
@@ -63,13 +62,7 @@ PanelWindow {
     implicitHeight: contentCard.height
     Component.onCompleted: {
         contentItem.x = cardWidth;
-        MatusLogger.log("Notif", "Popup entered: " + (notifData ? notifData.summary : ""));
-        MatusLogger.log("Notif", "  barWindowRef=" + barWindowRef);
-        MatusLogger.log("Notif", "  barWindowRef.screen=" + (barWindowRef ? barWindowRef.screen : "null"));
-        MatusLogger.log("Notif", "  root.screen=" + root.screen);
         _updateMargins();
-        MatusLogger.log("Notif", "  margins.left=" + root.WlrLayershell.margins.left + " margins.top=" + root.WlrLayershell.margins.top);
-        MatusLogger.log("Notif", "  implicitWidth=" + root.implicitWidth + " implicitHeight=" + root.implicitHeight);
         entryTimer.start();
     }
 
@@ -83,7 +76,7 @@ PanelWindow {
             id: contentCard
 
             width: cardWidth
-            height: layout.implicitHeight + Theming.spacingMd * 2
+            height: layout.implicitHeight + Theming.panelPadding * 2
             radius: Theming.radiusLg
             color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, 0.95) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.95)
 
@@ -103,54 +96,17 @@ PanelWindow {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: Theming.spacingMd
+                anchors.margins: Theming.panelPadding
                 spacing: Theming.spacingSm
 
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theming.spacingSm
 
-                    Item {
-                        Layout.preferredWidth: Theming.iconCircleSize
-                        Layout.preferredHeight: Theming.iconCircleSize
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: parent.width / 2
-                            color: root.isCritical ? Theming.withAlpha(Theming.error, 0.15) : Theming.withAlpha(Theming.primary, 0.12)
-
-                            Image {
-                                id: notifImage
-
-                                anchors.fill: parent
-                                anchors.margins: 2
-                                visible: !!(root.notifData && root.notifData.image && root.notifData.image !== "")
-                                source: root.notifData && root.notifData.image && root.notifData.image !== "" ? root.notifData.image : ""
-                                fillMode: Image.PreserveAspectCrop
-                                layer.enabled: true
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: parent.width / 2
-                                    color: "transparent"
-                                    border.width: 0
-                                    clip: true
-                                }
-
-                            }
-
-                            Text {
-                                anchors.centerIn: parent
-                                visible: !notifImage.visible
-                                text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
-                                color: root.isCritical ? Theming.error : Theming.primary
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeMd
-                                font.weight: Font.Medium
-                            }
-
-                        }
-
+                    NotificationIcon {
+                        Layout.alignment: Qt.AlignVCenter
+                        notifData: root.notifData
+                        isCritical: root.isCritical
                     }
 
                     ColumnLayout {
@@ -162,8 +118,6 @@ PanelWindow {
                             spacing: Theming.spacingSm
 
                             Text {
-                                id: appNameText
-
                                 Layout.fillWidth: true
                                 text: root.notifData ? root.notifData.displayAppName : ""
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
@@ -239,48 +193,10 @@ PanelWindow {
                     }
                 }
 
-                Row {
+                NotificationActions {
                     Layout.fillWidth: true
                     Layout.topMargin: Theming.spacingSm
-                    visible: root.notifData && root.notifData.actions && root.notifData.actions.length > 0
-                    spacing: Theming.spacingSm
-                    layoutDirection: Qt.LeftToRight
-
-                    Repeater {
-                        model: root.notifData && root.notifData.actions ? root.notifData.actions.length : 0
-
-                        Rectangle {
-                            property var action: root.notifData.actions[index]
-
-                            height: Theming.rowHeightSlim * 0.7
-                            radius: Theming.radiusPill
-                            color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
-                            implicitWidth: actionText.implicitWidth + Theming.spacingMd * 2
-
-                            Text {
-                                id: actionText
-
-                                anchors.centerIn: parent
-                                text: parent.action ? parent.action.text : ""
-                                color: Theming.primary
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (parent.action)
-                                        parent.action.invoke();
-
-                                }
-                            }
-
-                        }
-
-                    }
-
+                    notifData: root.notifData
                 }
 
             }
@@ -343,7 +259,6 @@ PanelWindow {
 
     Connections {
         function onScreenChanged() {
-            MatusLogger.log("Notif", "barWindowRef.screen changed to: " + (barWindowRef ? barWindowRef.screen : "null"));
             root._updateMargins();
         }
 
@@ -354,11 +269,7 @@ PanelWindow {
     Binding {
         target: root
         property: "screen"
-        value: {
-            var s = barWindowRef ? barWindowRef.screen : null;
-            MatusLogger.log("Notif", "Binding evaluating screen=" + s);
-            return s;
-        }
+        value: barWindowRef ? barWindowRef.screen : null
     }
 
     Timer {

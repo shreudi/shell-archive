@@ -37,14 +37,14 @@ PanelWindow {
         }
     }
 
-    Notifications {
+    NotificationPopups {
         id: notifications
 
         barWindow: root
     }
 
-    NotificationList {
-        id: notificationList
+    NotificationPanel {
+        id: notificationPanel
 
         barWindow: root
     }
@@ -145,8 +145,8 @@ PanelWindow {
             SystemMonitor {
             }
 
-            NotificationBell {
-                notificationList: notificationList
+            NotificationToggle {
+                notificationList: notificationPanel
             }
 
             ControlCenterToggle {

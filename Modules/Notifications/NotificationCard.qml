@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Services.Notifications
 import qs.Core
 
 Item {
@@ -10,16 +9,16 @@ Item {
     readonly property var notifData: modelData || null
     readonly property bool isCritical: notifData ? notifData.isCritical : false
     property bool expanded: false
-    readonly property real _collapsedHeight: Theming.rowHeight
+    readonly property real _collapsedHeight: Theming.rowHeightTall
     readonly property real _expandedHeight: {
         var h = _collapsedHeight;
         if (notifData && notifData.body && notifData.body !== "")
-            h += bodyText.implicitHeight + Theming.spacingMd;
+            h += bodyText.implicitHeight + Theming.spacing;
 
         if (expanded && notifData && notifData.actions && notifData.actions.length > 0)
             h += Theming.rowHeightSlim * 0.7 + Theming.spacingSm;
 
-        return h + Theming.spacingMd;
+        return h + Theming.spacing;
     }
     property real _swipeX: 0
     readonly property real swipeThreshold: width * 0.3
@@ -28,10 +27,9 @@ Item {
     signal actionInvoked()
     signal linkClicked()
 
-    implicitHeight: expanded ? _expandedHeight : _collapsedHeight
-    height: implicitHeight
-    x: _swipeX
+    height: expanded ? _expandedHeight : _collapsedHeight
     clip: true
+    x: _swipeX
 
     Rectangle {
         id: contentCard
@@ -56,47 +54,18 @@ Item {
             anchors.fill: parent
             anchors.leftMargin: root.isCritical ? Theming.spacingMd + 3 : Theming.spacingMd
             anchors.rightMargin: Theming.spacingMd
-            anchors.bottomMargin: expanded ? Theming.spacingMd : 0
+            anchors.topMargin: Theming.spacing
+            anchors.bottomMargin: expanded ? Theming.spacing : 0
             spacing: expanded ? Theming.spacingSm : 0
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: root._collapsedHeight
                 spacing: Theming.spacingSm
 
-                Item {
-                    id: iconArea
-
-                    Layout.preferredWidth: Theming.iconCircleSize
-                    Layout.preferredHeight: Theming.iconCircleSize
+                NotificationIcon {
                     Layout.alignment: Qt.AlignVCenter
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: parent.width / 2
-                        color: root.isCritical ? Theming.withAlpha(Theming.error, 0.15) : Theming.withAlpha(Theming.primary, 0.12)
-
-                        Image {
-                            anchors.fill: parent
-                            anchors.margins: 2
-                            visible: !!(root.notifData && root.notifData.image && root.notifData.image !== "")
-                            source: root.notifData && root.notifData.image && root.notifData.image !== "" ? root.notifData.image : ""
-                            fillMode: Image.PreserveAspectCrop
-                            layer.enabled: true
-                        }
-
-                        Text {
-                            anchors.centerIn: parent
-                            visible: !root.notifData || !root.notifData.image || root.notifData.image === ""
-                            text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
-                            color: root.isCritical ? Theming.error : Theming.primary
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
-                            font.weight: Font.Medium
-                        }
-
-                    }
-
+                    notifData: root.notifData
+                    isCritical: root.isCritical
                 }
 
                 ColumnLayout {
@@ -136,7 +105,7 @@ Item {
 
                     MouseArea {
                         anchors.fill: parent
-                        anchors.margins: -4
+                        anchors.margins: -Theming.spacingSm
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.expanded = !root.expanded
                     }
@@ -151,7 +120,7 @@ Item {
 
                     MouseArea {
                         anchors.fill: parent
-                        anchors.margins: -4
+                        anchors.margins: -Theming.spacingSm
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.dismissClicked()
                     }
@@ -182,48 +151,11 @@ Item {
                 }
             }
 
-            Row {
+            NotificationActions {
                 Layout.fillWidth: true
                 Layout.leftMargin: Theming.iconCircleSize + Theming.spacingSm
-                visible: !!(root.expanded && root.notifData && root.notifData.actions && root.notifData.actions.length > 0)
-                spacing: Theming.spacingSm
-
-                Repeater {
-                    model: root.notifData && root.notifData.actions ? root.notifData.actions.length : 0
-
-                    Rectangle {
-                        property var action: root.notifData.actions[index]
-
-                        height: Theming.rowHeightSlim * 0.7
-                        radius: Theming.radiusPill
-                        color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
-                        implicitWidth: actionLabel.implicitWidth + Theming.spacingMd * 2
-
-                        Text {
-                            id: actionLabel
-
-                            anchors.centerIn: parent
-                            text: parent.action ? parent.action.text : ""
-                            color: Theming.primary
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (parent.action) {
-                                    parent.action.invoke();
-                                    root.actionInvoked();
-                                }
-                            }
-                        }
-
-                    }
-
-                }
-
+                visible: root.expanded && root.notifData && root.notifData.actions && root.notifData.actions.length > 0
+                notifData: root.notifData
             }
 
         }
@@ -310,13 +242,11 @@ Item {
         value: 1 - Math.min(1, Math.abs(root._swipeX) / root.width)
     }
 
-    Behavior on implicitHeight {
-        enabled: root.expanded
-
+    Behavior on height {
         NumberAnimation {
-            duration: Theming.durationMedium1
+            duration: Theming.durationMedium2
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.easingStandardDecel
+            easing.bezierCurve: Theming.easingEmphasized
         }
 
     }
