@@ -304,7 +304,7 @@ PanelWindow {
         to: 0
         duration: Theming.springDurationFastSpatial
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.springFastSpatial
+        easing.bezierCurve: Theming.springDefaultSpatial
     }
 
     ParallelAnimation {
