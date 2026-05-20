@@ -242,7 +242,6 @@ Item {
                                 width: ListView.view.width
                                 onDismissClicked: {
                                     MatusNotificationService.dismissNotification(notifData);
-                                    MatusNotificationService.closeListRequested();
                                 }
                                 onActionInvoked: {
                                     MatusNotificationService.closeListRequested();
