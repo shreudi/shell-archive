@@ -18,6 +18,7 @@ Item {
     property string expandedSection: ""
     property real _collapsedContentHeight: 400
     property real _sessionMaxHeight: 400
+    property real _contentRectHeight: 400
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
@@ -39,15 +40,26 @@ Item {
         }
     }
 
+    function _captureHeights() {
+        if (!contentLoader.item)
+            return ;
+
+        _collapsedContentHeight = contentLoader.item.implicitHeight;
+        _contentRectHeight = _collapsedContentHeight;
+        _sessionMaxHeight = Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + Theming.panelPadding);
+    }
+
     function _toggleExpand(section) {
         if (expandedSection === section) {
             expandedSection = "";
+            _contentRectHeight = _collapsedContentHeight;
             MatusLogger.log("CC", section + " detail collapsed");
         } else {
             if (expandedSection === "" && contentLoader.item)
                 _collapsedContentHeight = contentLoader.item.implicitHeight;
 
             expandedSection = section;
+            _contentRectHeight = _collapsedContentHeight + _detailHeightForSection(section) + Theming.panelPadding;
             MatusLogger.log("CC", section + " detail expanded");
         }
     }
@@ -67,13 +79,11 @@ Item {
         const pY = barWindow.implicitHeight + Theming.barPadding * 2;
         contentWindow.WlrLayershell.margins.left = pX;
         contentWindow.WlrLayershell.margins.top = pY;
-        if (contentLoader.item && expandedSection === "")
-            _collapsedContentHeight = contentLoader.item.implicitHeight;
-
-        _sessionMaxHeight = Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + Theming.panelPadding);
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
+        expandedSection = "";
+        _heightCaptureTimer.start();
     }
 
     function close() {
@@ -103,6 +113,13 @@ Item {
             contentWindow.visible = false;
             bgWindow.visible = false;
         }
+    }
+
+    Timer {
+        id: _heightCaptureTimer
+
+        interval: 50
+        onTriggered: root._captureHeights()
     }
 
     PanelWindow {
@@ -165,7 +182,7 @@ Item {
 
                     x: root._overshootBuffer
                     width: root.popupWidth
-                    height: contentInner.implicitHeight + Theming.panelPadding * 2
+                    height: root._contentRectHeight
                     radius: Theming.radiusLg
                     color: Theming.surfaceContainer
                     clip: true
