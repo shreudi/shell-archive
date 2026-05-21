@@ -113,11 +113,8 @@ Item {
         MatusLogger.log("Net", "removeRef -> " + refCount);
     }
 
-    // Refresh all network state
     function refresh() {
-        updateDeviceStates();
-        updateActiveConnections();
-        updateWifiState();
+        consolidatedRefresh.running = true;
     }
 
     function rebuildNetworkList() {
@@ -231,8 +228,84 @@ Item {
 
     // Device state updates
     function updateDeviceStates() {
-        getEthernetDevice.running = true;
-        getWifiDevice.running = true;
+        consolidatedRefresh.running = true;
+    }
+
+    // Consolidated refresh: single nmcli call replaces getEthernetDevice + getWifiDevice + getActiveConnections
+    Process {
+        id: consolidatedRefresh
+
+        command: root.lowPriorityCmd.concat(["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"])
+        running: false
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.trim().split('\n');
+                let foundEthernet = false;
+                let foundWifi = false;
+
+                for (const line of lines) {
+                    const c1 = line.indexOf(':');
+                    const c2 = line.indexOf(':', c1 + 1);
+                    const c3 = line.indexOf(':', c2 + 1);
+                    if (c1 < 0 || c2 < 0 || c3 < 0)
+                        continue;
+
+                    const device = line.substring(0, c1);
+                    const type = line.substring(c1 + 1, c2);
+                    const state = line.substring(c2 + 1, c3);
+                    const connection = line.substring(c3 + 1);
+
+                    if (type === "ethernet") {
+                        foundEthernet = true;
+                        root.ethernetInterface = device;
+                        const wasConnected = root.ethernetConnected;
+                        root.ethernetConnected = state === "connected" || state.includes("(connected");
+                        if (root.ethernetConnected) {
+                            root.ethernetName = connection;
+                            if (!root.ethernetIP)
+                                getEthernetIP.running = true;
+                        } else {
+                            root.ethernetIP = "";
+                            root.ethernetName = "";
+                        }
+                        if (wasConnected !== root.ethernetConnected)
+                            root.connectionChanged();
+
+                    } else if (type === "wifi") {
+                        foundWifi = true;
+                        root.wifiInterface = device;
+                        const wasConnected = root.wifiConnected;
+                        root.wifiConnected = state === "connected" || state.includes("(connected");
+                        if (root.wifiConnected) {
+                            if (connection && connection !== "--") {
+                                root.currentWifiSSID = connection;
+                            }
+                            if (!root.wifiIP)
+                                getWifiIP.running = true;
+                            getCurrentWifiInfo.running = true;
+                        } else {
+                            root.wifiIP = "";
+                            root.currentWifiSSID = "";
+                            root.wifiSignalStrength = 0;
+                        }
+                        if (wasConnected !== root.wifiConnected)
+                            root.connectionChanged();
+                    }
+                }
+
+                if (!foundEthernet) {
+                    root.ethernetInterface = "";
+                    root.ethernetConnected = false;
+                }
+                if (!foundWifi) {
+                    root.wifiInterface = "";
+                    root.wifiConnected = false;
+                }
+
+                checkWifiEnabled.running = true;
+            }
+        }
     }
 
     onConnectionStatusChanged: {
@@ -275,68 +348,6 @@ Item {
     }
 
     Process {
-        id: getEthernetDevice
-
-        command: root.lowPriorityCmd.concat(["nmcli", "-t", "-f", "DEVICE,TYPE", "device"])
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = text.trim().split('\n');
-                let ethernetInterface = "";
-
-                for (const line of lines) {
-                    const parts = line.split(':');
-                    if (parts.length >= 2) {
-                        const device = parts[0];
-                        const type = parts[1];
-                        if (type === "ethernet") {
-                            ethernetInterface = device;
-                            break;
-                        }
-                    }
-                }
-
-                if (ethernetInterface) {
-                    root.ethernetInterface = ethernetInterface;
-                    getEthernetDeviceState.running = true;
-                } else {
-                    root.ethernetInterface = "";
-                    root.ethernetConnected = false;
-                }
-            }
-        }
-    }
-
-    Process {
-        id: getEthernetDeviceState
-
-        command: root.ethernetInterface ? root.lowPriorityCmd.concat(["nmcli", "-t", "-f", "DEVICE,STATE", "device", "show", root.ethernetInterface]) : []
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = text.trim().split('\n');
-                for (const line of lines) {
-                    if (line.includes("GENERAL.STATE:")) {
-                        const parts = line.split(':');
-                        if (parts.length >= 2) {
-                            const state = parts[1].trim();
-                            root.ethernetConnected = state === "connected" || state.includes("(connected)");
-                            if (root.ethernetConnected) {
-                                getEthernetIP.running = true;
-                            } else {
-                                root.ethernetIP = "";
-                            }
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    Process {
         id: getEthernetIP
 
         command: root.ethernetInterface ? root.lowPriorityCmd.concat(["ip", "-4", "addr", "show", root.ethernetInterface]) : []
@@ -346,78 +357,6 @@ Item {
             onStreamFinished: {
                 const match = text.match(/inet (\d+\.\d+\.\d+\.\d+)/);
                 root.ethernetIP = match ? match[1] : "";
-            }
-        }
-    }
-
-    Process {
-        id: getWifiDevice
-
-        command: root.lowPriorityCmd.concat(["nmcli", "-t", "-f", "DEVICE,TYPE", "device"])
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = text.trim().split('\n');
-                let wifiInterface = "";
-
-                for (const line of lines) {
-                    const parts = line.split(':');
-                    if (parts.length >= 2) {
-                        const device = parts[0];
-                        const type = parts[1];
-                        if (type === "wifi") {
-                            wifiInterface = device;
-                            break;
-                        }
-                    }
-                }
-
-                if (wifiInterface) {
-                    root.wifiInterface = wifiInterface;
-                    getWifiDeviceState.running = true;
-                } else {
-                    root.wifiInterface = "";
-                    root.wifiConnected = false;
-                }
-            }
-        }
-    }
-
-    Process {
-        id: getWifiDeviceState
-
-        command: root.wifiInterface ? root.lowPriorityCmd.concat(["nmcli", "-t", "-f", "DEVICE,STATE", "device", "show", root.wifiInterface]) : []
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = text.trim().split('\n');
-                for (const line of lines) {
-                    if (line.includes("GENERAL.STATE:")) {
-                        const parts = line.split(':');
-                        if (parts.length >= 2) {
-                            const state = parts[1].trim();
-                            const wasConnected = root.wifiConnected;
-                            root.wifiConnected = state === "connected" || state.includes("(connected)");
-                            MatusLogger.log("Net", "WiFi device state: " + state + ", connected: " + root.wifiConnected);
-                            if (root.wifiConnected) {
-                                getWifiIP.running = true;
-                                getCurrentWifiInfo.running = true;
-                            } else {
-                                root.wifiIP = "";
-                                root.currentWifiSSID = "";
-                                root.wifiSignalStrength = 0;
-                            }
-                            // Emit signal if connection state changed
-                            if (wasConnected !== root.wifiConnected) {
-                                MatusLogger.log("Net", "WiFi connection state changed: " + wasConnected + " -> " + root.wifiConnected);
-                                root.connectionChanged();
-                            }
-                        }
-                        break;
-                    }
-                }
             }
         }
     }
@@ -461,7 +400,7 @@ Item {
         }
     }
 
-    // Active connections
+    // Active connections - used for connection name lookups only
     function updateActiveConnections() {
         getActiveConnections.running = true;
     }
