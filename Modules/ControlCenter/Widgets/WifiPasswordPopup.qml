@@ -110,7 +110,6 @@ Item {
             anchors.fill: parent
             color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimModal)
             opacity: root.isOpen ? 1 : 0
-            layer.enabled: true
 
             MouseArea {
                 anchors.fill: parent
