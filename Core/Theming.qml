@@ -253,10 +253,10 @@ Item {
         path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matugen/quickshell.json"
         blockLoading: true
         watchChanges: true
-        onFileChanged: {
-            reload();
+        onFileChanged: reload()
+        onLoaded: {
             _parseColors();
+            updateAutoTheme();
         }
-        Component.onCompleted: _parseColors()
     }
 }
