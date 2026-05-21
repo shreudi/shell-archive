@@ -26,7 +26,7 @@ Item {
         contentWindow.visible = true;
         // Bind height dynamically based on content + margins
         contentRect.height = Qt.binding(() => {
-            return launcherContent.implicitHeight + Theming.panelPadding * 2 + root._bulge;
+            return launcherContent.implicitHeight + Theming.panelPadding * 2 + root._baseBulge;
         });
         isOpen = true;
         _openProgress = 1;
@@ -96,7 +96,7 @@ Item {
             readonly property real _slideOffset: -(contentRect.height + 5) * Math.max(0, 1 - root._openProgress)
             readonly property real _bounceOffset: MatusConfig.animOvershootEnabled ? root._overshoot * Theming.panelOvershootOffset : 0
 
-            width: root.panelWidth + root._bulge * 2
+            width: root.panelWidth + root._baseBulge * 2
             height: 0
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
@@ -119,8 +119,8 @@ Item {
 
                 property real r: Theming.radiusLg
                 property real h: contentRect.height
-                property real nomX: root._bulge
-                property real nomY: root._bulge
+                property real nomX: root._baseBulge
+                property real nomY: root._baseBulge
                 property real nomW: root.panelWidth
 
                 anchors.fill: parent
@@ -217,10 +217,10 @@ Item {
             Item {
                 id: contentFrame
 
-                x: root._bulge
-                y: root._bulge
+                x: root._baseBulge
+                y: root._baseBulge
                 width: root.panelWidth
-                height: parent.height - root._bulge
+                height: parent.height - root._baseBulge
                 clip: true
 
                 LauncherContent {
