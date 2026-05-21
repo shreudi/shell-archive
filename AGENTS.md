@@ -129,6 +129,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Notifications (popups) | `matushell:notif` |
 | OSD | `matushell:osd` |
 | Settings | `matushell:settings` |
+| Launcher | `matushell:launcher` |
 | Tooltip | `matushell:tooltip` |
 
 Layer rules are defined in `dots/hypr/conf/rules-matus.conf` and target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
