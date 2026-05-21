@@ -18,6 +18,8 @@ Item {
     property bool updating: false
     property int _targetOutputVolume: -1
     property int _targetInputVolume: -1
+    property int _lastOutputMuteToggle: 0
+    property int _lastInputMuteToggle: 0
 
     readonly property string defaultSinkDescription: Pipewire.defaultAudioSink ? (Pipewire.defaultAudioSink.description || Pipewire.defaultAudioSink.name || "") : ""
     readonly property string defaultSourceDescription: Pipewire.defaultAudioSource ? (Pipewire.defaultAudioSource.description || Pipewire.defaultAudioSource.name || "") : ""
@@ -35,7 +37,7 @@ Item {
     }
 
     function setOutputVolume(percent) {
-        const clamped = Math.max(0, Math.min(150, percent));
+        const clamped = Math.max(0, Math.min(100, percent));
         MatusLogger.log("Aud", "Setting output volume to " + clamped + "%");
         root.outputVolume = clamped;
         root._targetOutputVolume = clamped;
@@ -48,9 +50,11 @@ Item {
 
     function toggleOutputMute() {
         root.outputMuted = !root.outputMuted;
+        root._lastOutputMuteToggle = Date.now();
         MatusLogger.log("Aud", "Toggling output mute to " + root.outputMuted);
         pollTimer.restart();
-        setSinkVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle 2>/dev/null"];
+        const muteArg = root.outputMuted ? "1" : "0";
+        setSinkVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ " + muteArg + " 2>/dev/null"];
         setSinkVolProc.running = true;
     }
 
@@ -68,9 +72,11 @@ Item {
 
     function toggleInputMute() {
         root.inputMuted = !root.inputMuted;
+        root._lastInputMuteToggle = Date.now();
         MatusLogger.log("Aud", "Toggling input mute to " + root.inputMuted);
         pollTimer.restart();
-        setSourceVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle 2>/dev/null"];
+        const muteArg = root.inputMuted ? "1" : "0";
+        setSourceVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ " + muteArg + " 2>/dev/null"];
         setSourceVolProc.running = true;
     }
 
@@ -113,7 +119,8 @@ Item {
                     root.outputVolume = Math.round(parseFloat(match[1]) * 100);
                     root.hasOutput = true;
                 }
-                root.outputMuted = out.indexOf("[MUTED]") !== -1;
+                if (Date.now() - root._lastOutputMuteToggle > 500)
+                    root.outputMuted = out.indexOf("[MUTED]") !== -1;
             }
         }
     }
@@ -130,7 +137,8 @@ Item {
                     root.inputVolume = Math.round(parseFloat(match[1]) * 100);
                     root.hasInput = true;
                 }
-                root.inputMuted = out.indexOf("[MUTED]") !== -1;
+                if (Date.now() - root._lastInputMuteToggle > 500)
+                    root.inputMuted = out.indexOf("[MUTED]") !== -1;
             }
         }
     }
