@@ -8,11 +8,19 @@ Rectangle {
     id: root
 
     property var barWindow: null
+    property bool _passwordPopupNeeded: false
+    property string _pendingPasswordSsid: ""
+    property string _pendingPasswordBssid: ""
+    property int _lastScanTime: 0
 
     function showPasswordPopup(targetSsid, targetBssid) {
-        if (!wifiPasswordPopupLoader.item)
+        if (!wifiPasswordPopupLoader.active) {
+            _passwordPopupNeeded = true;
+            _pendingPasswordSsid = targetSsid;
+            _pendingPasswordBssid = targetBssid;
+            wifiPasswordPopupLoader.active = true;
             return ;
-
+        }
         wifiPasswordPopupLoader.item.show(targetSsid, targetBssid);
     }
 
@@ -26,7 +34,10 @@ Rectangle {
     clip: true
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail widget initialized");
-        MatusServices.MatusNetworkService.scanWifi();
+        var now = Date.now();
+        if (now - _lastScanTime > 10000)
+            MatusServices.MatusNetworkService.scanWifi();
+
     }
 
     ColumnLayout {
@@ -482,12 +493,16 @@ Rectangle {
     Loader {
         id: wifiPasswordPopupLoader
 
-        active: true
+        active: false
         source: "WifiPasswordPopup.qml"
         onLoaded: {
-            if (item)
+            if (item) {
                 item.barWindow = root.barWindow;
-
+                if (root._passwordPopupNeeded) {
+                    root._passwordPopupNeeded = false;
+                    item.show(root._pendingPasswordSsid, root._pendingPasswordBssid);
+                }
+            }
         }
     }
 

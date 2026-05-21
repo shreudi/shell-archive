@@ -20,14 +20,7 @@ Rectangle {
         source: root.hasImage ? root.notifData.image : ""
         fillMode: Image.PreserveAspectCrop
         layer.enabled: true
-
-        Rectangle {
-            anchors.fill: parent
-            radius: parent.width / 2
-            color: "transparent"
-            clip: true
-        }
-
+        layer.textureSize: Qt.size(Theming.iconCircleSize, Theming.iconCircleSize)
     }
 
     Text {

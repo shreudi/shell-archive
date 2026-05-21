@@ -13,9 +13,10 @@ Item {
     property string currentTheme: "dark"
     property bool manualTheme: false
 
-    readonly property var config: JSON.parse(colorFile.text())
-    readonly property var darkColors: config.colors.dark
-    readonly property var lightColors: config.colors.light
+    property var config: ({})
+
+    readonly property var darkColors: config.colors ? config.colors.dark : ({})
+    readonly property var lightColors: config.colors ? config.colors.light : ({})
     readonly property var colors: currentTheme === "dark" ? darkColors : lightColors
 
     readonly property color currentColor: config.current
@@ -227,7 +228,20 @@ Item {
         return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha)
     }
 
-    Component.onCompleted: updateAutoTheme()
+    function _parseColors() {
+        try {
+            var text = colorFile.text();
+            if (text)
+                root.config = JSON.parse(text);
+        } catch (e) {
+            MatusLogger.error("Theme", "Failed to parse color file: " + e);
+        }
+    }
+
+    Component.onCompleted: {
+        _parseColors();
+        updateAutoTheme();
+    }
     onCurrentColorChanged: {
         manualTheme = false;
         updateAutoTheme();
@@ -240,5 +254,9 @@ Item {
         blockLoading: true
         watchChanges: true
         onFileChanged: reload()
+        onLoaded: {
+            _parseColors();
+            updateAutoTheme();
+        }
     }
 }

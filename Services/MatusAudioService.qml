@@ -180,7 +180,7 @@ Item {
     Timer {
         id: pollTimer
 
-        interval: 2000
+        interval: 3000
         running: true
         repeat: true
         onTriggered: root.refresh()

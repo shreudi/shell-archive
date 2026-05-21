@@ -158,6 +158,7 @@ Rectangle {
                     when: !slider.pressed
                     delayed: true
                 }
+
             }
 
         }

@@ -23,6 +23,7 @@ PanelWindow {
     readonly property int _leftSwipeBuffer: Math.max(_overshootBuffer * 4, cardWidth)
     readonly property int _rightSwipeBuffer: _overshootBuffer
     property real _dragX: 0
+    property int _lastMarginScreenY: -1
 
     signal exitFinished()
     signal dismissRequested()
@@ -33,8 +34,20 @@ PanelWindow {
 
         var screenW = barWindowRef.screen.width;
         var topOffset = barWindowRef.implicitHeight + Theming.barPadding * 2 + screenY;
-        root.WlrLayershell.margins.left = screenW - cardWidth - Theming.barPadding - _leftSwipeBuffer;
-        root.WlrLayershell.margins.top = topOffset;
+        var newLeft = screenW - cardWidth - Theming.barPadding - _leftSwipeBuffer;
+        var newTop = topOffset;
+        if (newLeft !== root.WlrLayershell.margins.left || newTop !== root.WlrLayershell.margins.top) {
+            root.WlrLayershell.margins.left = newLeft;
+            root.WlrLayershell.margins.top = newTop;
+        }
+    }
+
+    function _updateMarginsThrottled() {
+        var currentY = Math.round(screenY);
+        if (currentY !== _lastMarginScreenY) {
+            _lastMarginScreenY = currentY;
+            _updateMargins();
+        }
     }
 
     function startExit() {
@@ -62,7 +75,7 @@ PanelWindow {
     anchors.top: true
     anchors.left: true
     visible: true
-    onScreenYChanged: _updateMargins()
+    onScreenYChanged: _updateMarginsThrottled()
     onBarWindowRefChanged: _updateMargins()
     implicitWidth: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
     implicitHeight: contentCard.height + _overshootBuffer

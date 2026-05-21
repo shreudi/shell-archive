@@ -21,6 +21,17 @@ Item {
     }
     property real _sessionMaxHeight: 500
     readonly property real _contentHeight: Math.max(0, _sessionMaxHeight - _overshootBuffer)
+    property var _notifModel: []
+
+    function _syncModel() {
+        var active = [];
+        var src = MatusNotificationService.notifications;
+        for (var i = 0; i < src.length; i++) {
+            if (!src[i].closed)
+                active.push(src[i]);
+        }
+        root._notifModel = active;
+    }
 
     function open() {
         if (!barWindow || isOpen)
@@ -38,6 +49,7 @@ Item {
         listWindow.WlrLayershell.margins.left = pX;
         listWindow.WlrLayershell.margins.top = pY;
         _sessionMaxHeight = Math.min(_maxHeight, 600 + root._overshootBuffer);
+        _syncModel();
         bgWindow.visible = true;
         listWindow.visible = true;
         isOpen = true;
@@ -128,8 +140,8 @@ Item {
                 scale: panelAnim.panelScale
                 transformOrigin: Item.TopRight
                 y: panelAnim.panelOffsetY
-                layer.enabled: true
-                layer.smooth: true
+                layer.enabled: panelAnim._animating
+                layer.smooth: panelAnim._animating
                 Keys.onPressed: function(event) {
                     if (event.key === Qt.Key_Escape) {
                         root.close();
@@ -218,15 +230,25 @@ Item {
                             anchors.fill: parent
                             spacing: Theming.spacing
                             clip: true
-                            model: {
-                                var active = [];
-                                var src = MatusNotificationService.notifications;
-                                for (var i = 0; i < src.length; i++) {
-                                    if (src[i] && !src[i].closed)
-                                        active.push(src[i]);
+                            model: root._notifModel
+
+                            Connections {
+                                function onNotificationAdded(notifData) {
+                                    if (!notifData.closed)
+                                        root._notifModel = [notifData].concat(root._notifModel);
 
                                 }
-                                return active;
+
+                                function onNotificationRemoved(notifData) {
+                                    var idx = root._notifModel.indexOf(notifData);
+                                    if (idx >= 0) {
+                                        var newList = root._notifModel.slice();
+                                        newList.splice(idx, 1);
+                                        root._notifModel = newList;
+                                    }
+                                }
+
+                                target: MatusNotificationService
                             }
 
                             delegate: NotificationCard {

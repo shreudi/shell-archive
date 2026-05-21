@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Io
 import qs.Components
 import qs.Core
@@ -22,52 +21,40 @@ MatusBarWidget {
         font.bold: true
 
         Process {
-            id: dateProc
+            id: dateStream
 
-            command: ["date", "+%a, %b %d"]
+            property int _lineIndex: 0
+
+            command: ["sh", "-c", "while true; do date '+%a, %b %d'; date '+%A, %B %d, %Y'; date '+W%V'; sleep 60; done"]
             running: true
-
-            stdout: StdioCollector {
-                onStreamFinished: root.dateString = this.text.trim()
+            onExited: (code, status) => {
+                return dateRestartTimer.start();
             }
 
-        }
+            stdout: SplitParser {
+                onRead: (data) => {
+                    var line = data.trim();
+                    if (!line)
+                        return ;
 
-        Process {
-            id: fullDateProc
-
-            command: ["date", "+%A, %B %d, %Y"]
-            // required for tooltip on startup
-            running: true
-
-            stdout: StdioCollector {
-                onStreamFinished: root.fullDateString = this.text.trim()
-            }
-
-        }
-
-        Process {
-            id: weekProc
-
-            command: ["date", "+W%V"]
-            // required for tooltip on startup
-            running: true
-
-            stdout: StdioCollector {
-                onStreamFinished: root.weekString = this.text.trim()
+                    var idx = dateStream._lineIndex % 3;
+                    dateStream._lineIndex++;
+                    if (idx === 0)
+                        root.dateString = line;
+                    else if (idx === 1)
+                        root.fullDateString = line;
+                    else
+                        root.weekString = line;
+                }
             }
 
         }
 
         Timer {
-            interval: 60000
-            running: true
-            repeat: true
-            onTriggered: {
-                dateProc.running = true;
-                fullDateProc.running = true;
-                weekProc.running = true;
-            }
+            id: dateRestartTimer
+
+            interval: 5000
+            onTriggered: dateStream.running = true
         }
 
     }

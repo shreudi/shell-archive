@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Io
 import qs.Components
 import qs.Core
@@ -22,48 +21,58 @@ MatusBarWidget {
         font.bold: true
 
         Process {
-            id: timeProc
+            id: clockStream
 
-            command: ["date", "+%H:%M"]
+            command: ["sh", "-c", "while true; do date '+%H:%M:%S'; sleep 1; done"]
             running: true
+            onExited: (code, status) => {
+                return clockRestartTimer.start();
+            }
 
-            stdout: StdioCollector {
-                onStreamFinished: root.timeString = this.text.trim()
+            stdout: SplitParser {
+                onRead: (data) => {
+                    var t = data.trim();
+                    if (t.length === 8) {
+                        root.fullTimeString = t;
+                        root.timeString = t.substring(0, 5);
+                    }
+                }
             }
 
         }
 
         Process {
-            id: fullTimeProc
+            id: tzStream
 
-            command: ["date", "+%H:%M:%S"]
-
-            stdout: StdioCollector {
-                onStreamFinished: root.fullTimeString = this.text.trim()
+            command: ["sh", "-c", "while true; do date '+%Z'; sleep 3600; done"]
+            running: true
+            onExited: (code, status) => {
+                return tzRestartTimer.start();
             }
 
-        }
+            stdout: SplitParser {
+                onRead: (data) => {
+                    var t = data.trim();
+                    if (t)
+                        root.timezoneString = t;
 
-        Process {
-            id: timezoneProc
-
-            command: ["date", "+%Z"]
-
-            stdout: StdioCollector {
-                onStreamFinished: root.timezoneString = this.text.trim()
+                }
             }
 
         }
 
         Timer {
-            interval: 1000
-            running: true
-            repeat: true
-            onTriggered: {
-                timeProc.running = true;
-                fullTimeProc.running = true;
-                timezoneProc.running = true;
-            }
+            id: clockRestartTimer
+
+            interval: 2000
+            onTriggered: clockStream.running = true
+        }
+
+        Timer {
+            id: tzRestartTimer
+
+            interval: 5000
+            onTriggered: tzStream.running = true
         }
 
     }

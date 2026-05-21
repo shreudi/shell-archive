@@ -64,6 +64,8 @@ Process {
 
 The most reliable and widely used integration pattern in Matushell. `Quickshell.Io.Process` runs external commands; `StdioCollector` captures their stdout.
 
+**Performance note:** Process spawns are `fork+exec` — expensive if overused. For reading files that update in-place (e.g., `/proc/meminfo`), prefer `FileView` with `watchChanges` over polling `cat` in a Process. See **`docs/performance.md`** for full optimization guidelines.
+
 **Basic pattern — read and parse:**
 
 ```qml

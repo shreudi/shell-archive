@@ -141,14 +141,16 @@ Item {
             Rectangle {
                 id: tooltipBackground
 
+                property real _showProgress: root._showing ? 1 : 0
+
                 radius: Theming.radiusSm
                 color: Theming.surfaceDim
                 border.width: 1
                 border.color: Theming.outlineVariant
                 transformOrigin: Item.Top
-                opacity: root._showing ? 1 : 0
-                scale: root._showing ? 1 : (MatusConfig.animOvershootEnabled ? 0.86 : 0.92)
-                y: root._showing ? 0 : (MatusConfig.animOvershootEnabled ? 20 + (8 * (MatusConfig.animOvershootStrength / 100)) : 6)
+                opacity: _showProgress
+                scale: _showProgress * (MatusConfig.animOvershootEnabled ? 0.14 : 0.08) + (MatusConfig.animOvershootEnabled ? 0.86 : 0.92)
+                y: (1 - _showProgress) * (MatusConfig.animOvershootEnabled ? 20 + (8 * (MatusConfig.animOvershootStrength / 100)) : 6)
                 implicitWidth: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitWidth : 0) + root.horizontalPadding * 2
                 implicitHeight: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitHeight : 0) + root.verticalPadding * 2
 
@@ -171,7 +173,7 @@ Item {
 
                 }
 
-                Behavior on opacity {
+                Behavior on _showProgress {
                     NumberAnimation {
                         duration: Theming.plainDurationShort4
                         easing.type: Easing.BezierSpline
@@ -181,24 +183,6 @@ Item {
                                 tooltipLoader.active = false;
 
                         }
-                    }
-
-                }
-
-                Behavior on scale {
-                    NumberAnimation {
-                        duration: Theming.plainDurationShort4
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastSpatial
-                    }
-
-                }
-
-                Behavior on y {
-                    NumberAnimation {
-                        duration: Theming.plainDurationShort4
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastSpatial
                     }
 
                 }

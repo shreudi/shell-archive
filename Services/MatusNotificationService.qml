@@ -13,19 +13,9 @@ Item {
     property var popups: []
     property bool _addGateBusy: false
     property var _pendingQueue: []
-
-    readonly property int notificationCount: {
-        var count = 0;
-        for (var i = 0; i < notifications.length; i++) {
-            if (!notifications[i].closed)
-                count++;
-        }
-        return count;
-    }
-
+    property int notificationCount: 0
     readonly property int unreadCount: notificationCount
     readonly property alias dndEnabled: _internal.dndEnabled
-
     readonly property bool fullscreenActive: Hyprland.focusedWorkspace?.hasFullscreen ?? false
 
     signal notificationAdded(var notifData)
@@ -33,6 +23,15 @@ Item {
     signal popupAdded(var notifData)
     signal popupRemoved(var notifData)
     signal closeListRequested()
+
+    function _recalcCount() {
+        var count = 0;
+        for (var i = 0; i < notifications.length; i++) {
+            if (!notifications[i].closed)
+                count++;
+        }
+        notificationCount = count;
+    }
 
     function shouldShowPopup(urgency) {
         if (urgency === NotificationUrgency.Critical)
@@ -62,6 +61,7 @@ Item {
                 toRemove[i].dismiss();
         }
         notifications = [];
+        notificationCount = 0;
         _dismissAllPopups();
     }
 
@@ -154,6 +154,7 @@ Item {
             newList.splice(idx, 1);
             notifications = newList;
             notificationRemoved(notifData);
+            _recalcCount();
         }
         _removeFromPopups(notifData);
     }
@@ -223,6 +224,7 @@ Item {
 
             notifications = [notifData].concat(notifications);
             notificationAdded(notifData);
+            _recalcCount();
 
             if (!notifData.isTransient && root.shouldShowPopup(notifData.urgency)) {
                 root._addPopup(notifData);
