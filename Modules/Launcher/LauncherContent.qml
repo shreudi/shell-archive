@@ -154,7 +154,7 @@ Item {
 
         Behavior on height {
             NumberAnimation {
-                duration: Theming.plainDurationMedium1
+                duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theming.motionCurveFastSpatial
             }
