@@ -98,7 +98,7 @@ Item {
         placeholderTextColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         color: Theming.surfaceOn
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeMd
         verticalAlignment: Text.AlignVCenter
         leftPadding: Theming.spacingMd
         rightPadding: Theming.spacingMd
@@ -216,7 +216,7 @@ Item {
                             text: entryDelegate.modelData.name
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSize
+                            font.pixelSize: Theming.fontSizeMd
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
@@ -267,7 +267,7 @@ Item {
         text: "No applications found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeMd
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
