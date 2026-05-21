@@ -128,8 +128,8 @@ Item {
                 scale: panelAnim.panelScale
                 transformOrigin: Item.TopRight
                 y: panelAnim.panelOffsetY
-                layer.enabled: true
-                layer.smooth: true
+                layer.enabled: panelAnim._animating
+                layer.smooth: panelAnim._animating
                 Keys.onPressed: function(event) {
                     if (event.key === Qt.Key_Escape) {
                         root.close();
