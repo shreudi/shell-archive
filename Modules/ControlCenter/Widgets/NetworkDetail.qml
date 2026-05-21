@@ -8,8 +8,10 @@ Rectangle {
     id: root
 
     property var barWindow: null
-
     property bool _passwordPopupNeeded: false
+    property string _pendingPasswordSsid: ""
+    property string _pendingPasswordBssid: ""
+    property int _lastScanTime: 0
 
     function showPasswordPopup(targetSsid, targetBssid) {
         if (!wifiPasswordPopupLoader.active) {
@@ -17,19 +19,14 @@ Rectangle {
             _pendingPasswordSsid = targetSsid;
             _pendingPasswordBssid = targetBssid;
             wifiPasswordPopupLoader.active = true;
-            return;
+            return ;
         }
-
         wifiPasswordPopupLoader.item.show(targetSsid, targetBssid);
     }
 
     function showConfirmPopup(title, subtitle, description, btnLabel) {
         confirmPopup.show(title, subtitle, description, btnLabel);
     }
-
-    property string _pendingPasswordSsid: ""
-    property string _pendingPasswordBssid: ""
-    property int _lastScanTime: 0
 
     anchors.fill: parent
     radius: Theming.radius

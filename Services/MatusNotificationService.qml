@@ -14,6 +14,15 @@ Item {
     property bool _addGateBusy: false
     property var _pendingQueue: []
     property int notificationCount: 0
+    readonly property int unreadCount: notificationCount
+    readonly property alias dndEnabled: _internal.dndEnabled
+    readonly property bool fullscreenActive: Hyprland.focusedWorkspace?.hasFullscreen ?? false
+
+    signal notificationAdded(var notifData)
+    signal notificationRemoved(var notifData)
+    signal popupAdded(var notifData)
+    signal popupRemoved(var notifData)
+    signal closeListRequested()
 
     function _recalcCount() {
         var count = 0;
@@ -23,22 +32,6 @@ Item {
         }
         notificationCount = count;
     }
-
-    readonly property int unreadCount: notificationCount
-
-    readonly property alias dndEnabled: _internal.dndEnabled
-
-    readonly property bool fullscreenActive: Hyprland.focusedWorkspace?.hasFullscreen ?? false
-
-    signal notificationAdded(var notifData)
-
-    signal notificationRemoved(var notifData)
-
-    signal popupAdded(var notifData)
-
-    signal popupRemoved(var notifData)
-
-    signal closeListRequested()
 
     function shouldShowPopup(urgency) {
         if (urgency === NotificationUrgency.Critical)

@@ -66,7 +66,7 @@ MatusBarWidget {
         }
 
         Timer {
-            interval: 3600000
+            interval: 3.6e+06
             running: true
             repeat: true
             onTriggered: {

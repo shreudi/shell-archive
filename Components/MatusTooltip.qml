@@ -141,7 +141,7 @@ Item {
             Rectangle {
                 id: tooltipBackground
 
-                readonly property real _showProgress: root._showing ? 1 : 0
+                property real _showProgress: root._showing ? 1 : 0
 
                 radius: Theming.radiusSm
                 color: Theming.surfaceDim

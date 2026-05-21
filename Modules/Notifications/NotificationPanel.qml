@@ -218,7 +218,10 @@ Item {
                             anchors.fill: parent
                             spacing: Theming.spacing
                             clip: true
-                            model: notifListView.model
+
+                            ListModel {
+                                id: notifModel
+                            }
 
                             Connections {
                                 function onNotificationAdded(notifData) {
@@ -239,10 +242,6 @@ Item {
                                 }
 
                                 target: MatusNotificationService
-                            }
-
-                            ListModel {
-                                id: notifModel
                             }
 
                             delegate: NotificationCard {

@@ -5,10 +5,11 @@ import QtQuick
 import Quickshell.Io
 import qs.Core
 
-	Item {
+Item {
 	id: root
 
 	property int memUsage: 0
+	property int _memTotal: 0
 
 	function refresh() {
 		memProc.running = true;
@@ -16,6 +17,8 @@ import qs.Core
 
 	Process {
 		id: memProc
+
+		property int _memTotal: 0
 
 		command: ["cat", "/proc/meminfo"]
 		Component.onCompleted: running = true
@@ -28,17 +31,15 @@ import qs.Core
 				var line = data.trim();
 				if (line.startsWith("MemTotal:")) {
 					var parts = line.split(/\s+/);
-					root._memTotal = parseInt(parts[1]) || 1;
+					memProc._memTotal = parseInt(parts[1]) || 1;
 				} else if (line.startsWith("MemAvailable:")) {
 					var parts = line.split(/\s+/);
 					var available = parseInt(parts[1]) || 0;
-					if (root._memTotal > 0)
-						root.memUsage = Math.round(100 * (1 - available / root._memTotal));
+					if (memProc._memTotal > 0)
+						root.memUsage = Math.round(100 * (1 - available / memProc._memTotal));
 				}
 			}
 		}
-
-		property int _memTotal: 0
 	}
 
 	Timer {

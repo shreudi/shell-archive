@@ -228,7 +228,20 @@ Item {
         return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha)
     }
 
-    Component.onCompleted: updateAutoTheme()
+    function _parseColors() {
+        try {
+            var text = colorFile.text();
+            if (text)
+                root.config = JSON.parse(text);
+        } catch (e) {
+            MatusLogger.error("Theme", "Failed to parse color file: " + e);
+        }
+    }
+
+    Component.onCompleted: {
+        _parseColors();
+        updateAutoTheme();
+    }
     onCurrentColorChanged: {
         manualTheme = false;
         updateAutoTheme();
@@ -245,15 +258,5 @@ Item {
             _parseColors();
         }
         Component.onCompleted: _parseColors()
-    }
-
-    function _parseColors() {
-        try {
-            var text = colorFile.text();
-            if (text)
-                root.config = JSON.parse(text);
-        } catch (e) {
-            MatusLogger.error("Theme", "Failed to parse color file: " + e);
-        }
     }
 }
