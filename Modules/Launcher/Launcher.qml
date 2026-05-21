@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import qs.Components
 import qs.Core
 
 Item {
@@ -12,24 +11,34 @@ Item {
     property bool isOpen: false
 
     readonly property int panelWidth: 520
-    readonly property int panelMaxHeight: 560
-    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+
+    property real _openProgress: 0
+    readonly property real _overshoot: Math.max(0, _openProgress - 1)
+    property bool _animating: false
 
     function open() {
         if (!barWindow || !barWindow.screen)
-            return ;
+            return;
 
         const screen = barWindow.screen;
         contentWindow.screen = screen;
         bgWindow.screen = screen;
         bgWindow.visible = true;
         contentWindow.visible = true;
+        contentRect.height = Qt.binding(() => launcherContent.implicitHeight + Theming.panelPadding * 2);
         isOpen = true;
+        _openProgress = 1;
+        launcherContent.reset();
+        Qt.callLater(function() {
+            launcherContent.forceSearchFocus();
+        });
         MatusLogger.log("Launcher", "Opened");
     }
 
     function close() {
+        contentRect.height = contentRect.height;
         isOpen = false;
+        _openProgress = 0;
         MatusLogger.log("Launcher", "Closed");
     }
 
@@ -37,11 +46,8 @@ Item {
         isOpen ? close() : open();
     }
 
-    GlobalShortcut {
-        appid: "matushell"
-        name: "launcher"
-        description: "Toggle app launcher"
-        onPressed: root.toggle()
+    onIsOpenChanged: {
+        _animating = true;
     }
 
     Component.onCompleted: {
@@ -53,14 +59,28 @@ Item {
         });
     }
 
-    MatusPanelAnimation {
-        id: panelAnim
-
-        isOpen: root.isOpen
-        onCloseFinished: {
-            contentWindow.visible = false;
-            bgWindow.visible = false;
+    Behavior on _openProgress {
+        NumberAnimation {
+            duration: Theming.plainDurationMedium1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            onRunningChanged: {
+                if (!running && root._animating) {
+                    root._animating = false;
+                    if (!root.isOpen) {
+                        contentWindow.visible = false;
+                        bgWindow.visible = false;
+                    }
+                }
+            }
         }
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "launcher"
+        description: "Toggle app launcher"
+        onPressed: root.toggle()
     }
 
     PanelWindow {
@@ -88,7 +108,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimHeavy)
-            opacity: panelAnim.panelOpacity
+            opacity: Math.min(1, root._openProgress)
 
             Behavior on opacity {
                 NumberAnimation {
@@ -110,53 +130,49 @@ Item {
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
         WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-        implicitWidth: root.panelWidth + root._overshootBuffer * 2
-        implicitHeight: root.panelMaxHeight + root._overshootBuffer * 2
 
         anchors {
             left: true
+            right: true
             top: true
+            bottom: true
         }
 
-        Item {
-            id: contentHost
+        Rectangle {
+            id: contentRect
 
-            width: root.panelWidth + root._overshootBuffer * 2
-            height: root.panelMaxHeight + root._overshootBuffer * 2
+            readonly property real _slideOffset: -(contentRect.height + 5) * Math.max(0, 1 - root._openProgress)
+            readonly property real _bounceOffset: MatusConfig.animOvershootEnabled ? root._overshoot * Theming.panelOvershootOffset : 0
 
-            Rectangle {
-                id: contentRect
-
-                x: root._overshootBuffer
-                width: root.panelWidth
-                height: launcherContent.implicitHeight + Theming.panelPadding * 2
-                radius: Theming.radiusLg
-                color: Theming.surfaceContainer
-                clip: true
-                opacity: panelAnim.panelOpacity
-                scale: panelAnim.panelScale
-                transformOrigin: Item.Center
-                y: root._overshootBuffer + panelAnim.panelOffsetY
-                layer.enabled: panelAnim._animating
-                layer.smooth: panelAnim._animating
-                Keys.onPressed: function(event) {
-                    if (event.key === Qt.Key_Escape) {
-                        root.close();
-                        event.accepted = true;
-                    } else {
-                        event.accepted = false;
-                    }
+            width: root.panelWidth
+            height: 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: contentRect._slideOffset + contentRect._bounceOffset
+            radius: Theming.radiusLg
+            color: Theming.surfaceContainer
+            clip: true
+            opacity: Math.min(1, root._openProgress)
+            visible: root._openProgress > 0.01
+            layer.enabled: root._animating
+            layer.smooth: root._animating
+            Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_Escape) {
+                    root.close();
+                    event.accepted = true;
+                } else {
+                    event.accepted = false;
                 }
+            }
 
-                LauncherContent {
-                    id: launcherContent
+            LauncherContent {
+                id: launcherContent
 
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: Theming.panelPadding
-                    onCloseRequested: root.close()
-                }
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Theming.panelPadding
+                onCloseRequested: root.close()
             }
 
         }

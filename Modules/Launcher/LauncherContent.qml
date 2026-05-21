@@ -6,11 +6,11 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 
-Column {
+Item {
     id: root
 
     property list<DesktopEntry> foundEntries: DesktopEntries.applications.values
-    property int maxResultsHeight: 460
+    property int maxVisibleItems: 8
 
     signal closeRequested()
 
@@ -38,6 +38,26 @@ Column {
                 MatusLogger.log("Launcher", "Launched: " + entry.name);
                 root.closeRequested();
             }
+        }
+    }
+
+    function reset() {
+        searchField.text = "";
+        entriesList.currentIndex = -1;
+        foundEntries = DesktopEntries.applications.values;
+    }
+
+    function forceSearchFocus() {
+        searchField.forceActiveFocus();
+    }
+
+    implicitHeight: {
+        if (root.foundEntries.length > 0) {
+            return resultsRect.height + Theming.spacingMd + searchField.height;
+        } else if (searchField.text.length > 0) {
+            return noResultsText.height + Theming.spacingMd + searchField.height;
+        } else {
+            return searchField.height;
         }
     }
 
@@ -70,7 +90,9 @@ Column {
     TextField {
         id: searchField
 
-        width: parent.width
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
         height: Theming.rowHeight
         placeholderText: "Search applications..."
         placeholderTextColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
@@ -102,15 +124,16 @@ Column {
         }
         onTextChanged: root.updateFoundEntries()
         onAccepted: root.launchCurrent()
-
-        Component.onCompleted: {
-            searchField.forceActiveFocus();
-        }
     }
 
     Rectangle {
-        width: parent.width
-        height: Math.min(root.maxResultsHeight, entriesList.contentHeight)
+        id: resultsRect
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: searchField.top
+        anchors.bottomMargin: Theming.spacingMd
+        height: Math.min(root.maxVisibleItems * Theming.rowHeight, entriesList.contentHeight)
         visible: root.foundEntries.length > 0
         radius: Theming.radius
         color: "transparent"
@@ -233,7 +256,12 @@ Column {
     }
 
     Text {
-        width: parent.width
+        id: noResultsText
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: searchField.top
+        anchors.bottomMargin: Theming.spacingMd
         height: Theming.rowHeight
         visible: root.foundEntries.length === 0 && searchField.text.length > 0
         text: "No applications found"
