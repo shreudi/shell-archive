@@ -35,6 +35,7 @@ Item {
 
     property alias dndEnabled: adapter.dndEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
+    property alias launcherHuggingStrength: adapter.launcherHuggingStrength
 
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
@@ -57,6 +58,7 @@ Item {
         readonly property int radiusScale: 5
         readonly property bool dndEnabled: false
         readonly property bool notifFullscreenPopups: true
+        readonly property int launcherHuggingStrength: 50
     }
 
     FileView {
@@ -98,6 +100,7 @@ Item {
             property int radiusScale: 5
             property bool dndEnabled: false
             property bool notifFullscreenPopups: true
+            property int launcherHuggingStrength: 50
         }
     }
 }

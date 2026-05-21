@@ -160,6 +160,10 @@ Item {
                             width: parent.width
                         }
 
+                        LauncherSettings {
+                            width: parent.width
+                        }
+
                     }
 
                     ScrollBar.vertical: ScrollBar {
