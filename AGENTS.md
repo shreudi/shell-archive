@@ -129,6 +129,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Notifications (popups) | `matushell:notif` |
 | OSD | `matushell:osd` |
 | Settings | `matushell:settings` |
+| Launcher | `matushell:launcher` |
 | Tooltip | `matushell:tooltip` |
 
 Layer rules are defined in `dots/hypr/conf/rules-matus.conf` and target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
@@ -161,3 +162,4 @@ The `docs/` folder contains best-practice guides for common implementation patte
 - **`docs/components.md`** — Shared component catalog, API reference, and usage patterns for all `Components/` building blocks. Read before creating new UI elements or using existing components.
 - **`docs/m3-specs.md`** — Raw M3 (Material Design 3) specification reference (spring curves, durations, easing, transitions, shapes). Read when you need the authoritative M3 spec values.
 - **`docs/panel-swipe-buffer.md`** — Surface padding patterns for overshoot and swipeable popups. Read when building panels that scale past 1.0 or support drag-to-dismiss.
+- **`docs/hugging-shape.md`** — Hugging shape path pattern for panels with jelly-drop bezier curves at screen edges. Covers container sizing, CurveRenderer, bounce offset compensation, path anatomy, and configurable strength. Read before building any panel/drawer that curves into a screen edge.

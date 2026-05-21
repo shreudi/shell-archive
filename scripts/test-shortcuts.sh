@@ -43,6 +43,13 @@ dispatch "toggleDnd"
 sleep 0.5
 
 echo ""
+echo "--- Launcher toggle ---"
+dispatch "launcher"
+sleep 1.5
+dispatch "launcher"
+sleep 0.5
+
+echo ""
 echo "=== OSD shortcuts ==="
 echo ""
 echo "--- Volume up ---"
