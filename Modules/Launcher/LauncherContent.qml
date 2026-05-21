@@ -169,6 +169,13 @@ Item {
         }
     }
 
+    Keys.onRightPressed: function(event) {
+        if (mode === "clipboard" && clipboardLoader.item) {
+            clipboardLoader.item.deleteCurrent()
+            event.accepted = true
+        }
+    }
+
     Timer {
         id: repopulateTimer
 

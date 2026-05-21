@@ -69,7 +69,7 @@ Item {
     }
 
     function _deleteEntry(id) {
-        actionProc.command = ["sh", "-c", "cliphist list | grep '^" + id + "\\t' | cliphist delete"]
+        actionProc.command = ["sh", "-c", "cliphist list | awk -F'\\t' '$1==\"" + id + "\"' | cliphist delete"]
         actionProc._pendingAction = "delete"
         actionProc.running = true
         MatusLogger.log("Clip", "Deleted entry " + id)
