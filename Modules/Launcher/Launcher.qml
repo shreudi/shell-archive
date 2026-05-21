@@ -144,28 +144,30 @@ Item {
                     fillColor: Theming.surfaceContainer
                     strokeColor: "transparent"
 
-                    // 1. Start bottom-left, flared out for the jelly base
+                    // 1. FLOOR START: Start far to the bottom-left
                     PathMove {
                         x: blobShape.nomX - root._baseBulge
                         y: blobShape.h
                     }
 
-                    // 2. Bottom-left concave curve (the "jelly" fillet)
-                    // It flattens out to the screen edge and curves up to meet the straight wall
-                    PathQuad {
+                    // 2. LEFT EMERGING CURVE ("Jelly Drop")
+                    PathCubic {
                         x: blobShape.nomX
-                        y: blobShape.h - (root._baseBulge * 0.4) // Adjust the 0.4 to make the curve climb higher or lower up the wall
-                        controlX: blobShape.nomX
-                        controlY: blobShape.h
+                        y: blobShape.h - (root._baseBulge * 0.8) 
+                        control1X: blobShape.nomX - (root._baseBulge * 0.5)
+                        control1Y: blobShape.h
+                        control2X: blobShape.nomX
+                        control2Y: blobShape.h - (root._baseBulge * 0.2)
                     }
 
-                    // 3. Straight line up the left wall
+                    // 3. FULLY FLAT LEFT WALL
+                    // X is strictly locked to `nomX` all the way up.
                     PathLine {
                         x: blobShape.nomX
                         y: blobShape.nomY + blobShape.r
                     }
 
-                    // 4. Top-left convex rounded corner
+                    // 4. PERFECTLY ROUNDED TOP-LEFT CORNER
                     PathArc {
                         x: blobShape.nomX + blobShape.r
                         y: blobShape.nomY
@@ -175,13 +177,14 @@ Item {
                         direction: PathArc.Clockwise
                     }
 
-                    // 5. Straight line across the completely flat top
+                    // 5. FULLY FLAT TOP EDGE
+                    // Y is strictly locked to `nomY` all the way across.
                     PathLine {
                         x: blobShape.nomX + blobShape.nomW - blobShape.r
                         y: blobShape.nomY
                     }
 
-                    // 6. Top-right convex rounded corner
+                    // 6. PERFECTLY ROUNDED TOP-RIGHT CORNER
                     PathArc {
                         x: blobShape.nomX + blobShape.nomW
                         y: blobShape.nomY + blobShape.r
@@ -191,20 +194,25 @@ Item {
                         direction: PathArc.Clockwise
                     }
 
-                    // 7. Straight line down the right wall
+                    // 7. FULLY FLAT RIGHT WALL
+                    // X is strictly locked to `nomX + nomW` all the way down.
                     PathLine {
                         x: blobShape.nomX + blobShape.nomW
-                        y: blobShape.h - (root._baseBulge * 0.4)
+                        y: blobShape.h - (root._baseBulge * 0.8)
                     }
 
-                    // 8. Bottom-right concave curve (the right jelly base flaring out)
-                    PathQuad {
+                    // 8. RIGHT EMERGING CURVE ("Jelly Drop")
+                    PathCubic {
                         x: blobShape.nomX + blobShape.nomW + root._baseBulge
                         y: blobShape.h
-                        controlX: blobShape.nomX + blobShape.nomW
-                        controlY: blobShape.h
+                        control1X: blobShape.nomX + blobShape.nomW
+                        control1Y: blobShape.h - (root._baseBulge * 0.2)
+                        control2X: blobShape.nomX + blobShape.nomW + (root._baseBulge * 0.5)
+                        control2Y: blobShape.h
                     }
-                    // 9. Close the shape perfectly flat across the bottom
+
+                    // 9. FULLY FLAT BOTTOM FLOOR
+                    // Y is strictly locked to `h` to close the shape evenly.
                     PathLine {
                         x: blobShape.nomX - root._baseBulge
                         y: blobShape.h
