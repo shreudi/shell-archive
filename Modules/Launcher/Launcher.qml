@@ -10,23 +10,24 @@ Item {
 
     property var barWindow: null
     property bool isOpen: false
-
     readonly property int panelWidth: 520
     readonly property real _bulge: 10
     readonly property real _baseBulge: 100
-
     property real _openProgress: 0
     readonly property real _overshoot: Math.max(0, _openProgress - 1)
     property bool _animating: false
 
     function open() {
         if (!barWindow || !barWindow.screen)
-            return;
+            return ;
 
         const screen = barWindow.screen;
         contentWindow.screen = screen;
         contentWindow.visible = true;
-        contentRect.height = Qt.binding(() => launcherContent.implicitHeight + Theming.panelPadding * 2 + root._bulge);
+        // Bind height dynamically based on content + margins
+        contentRect.height = Qt.binding(() => {
+            return launcherContent.implicitHeight + Theming.panelPadding * 2 + root._bulge;
+        });
         isOpen = true;
         _openProgress = 1;
         launcherContent.reset();
@@ -37,6 +38,7 @@ Item {
     }
 
     function close() {
+        // Break the binding to freeze height during close animation
         contentRect.height = contentRect.height;
         isOpen = false;
         _openProgress = 0;
@@ -50,28 +52,12 @@ Item {
     onIsOpenChanged: {
         _animating = true;
     }
-
     Component.onCompleted: {
+        // Pre-initialize window to avoid first-launch stutter
         contentWindow.visible = true;
         Qt.callLater(function() {
             contentWindow.visible = false;
         });
-    }
-
-    Behavior on _openProgress {
-        NumberAnimation {
-            duration: Theming.plainDurationMedium1
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
-            onRunningChanged: {
-                if (!running && root._animating) {
-                    root._animating = false;
-                    if (!root.isOpen)
-                        contentWindow.visible = false;
-
-                }
-            }
-        }
     }
 
     GlobalShortcut {
@@ -98,6 +84,7 @@ Item {
             bottom: true
         }
 
+        // Background click-to-close area
         MouseArea {
             anchors.fill: parent
             onClicked: root.close()
@@ -131,12 +118,10 @@ Item {
                 id: blobShape
 
                 property real r: Theming.radiusLg
-                property real w: contentRect.width
                 property real h: contentRect.height
                 property real nomX: root._bulge
                 property real nomY: root._bulge
                 property real nomW: root.panelWidth
-                property real nomH: Math.max(0, contentRect.height - root._bulge)
 
                 anchors.fill: parent
 
@@ -153,7 +138,7 @@ Item {
                     // 2. LEFT EMERGING CURVE ("Jelly Drop")
                     PathCubic {
                         x: blobShape.nomX
-                        y: blobShape.h - (root._baseBulge * 0.8) 
+                        y: blobShape.h - (root._baseBulge * 0.8)
                         control1X: blobShape.nomX - (root._baseBulge * 0.5)
                         control1Y: blobShape.h
                         control2X: blobShape.nomX
@@ -217,7 +202,9 @@ Item {
                         x: blobShape.nomX - root._baseBulge
                         y: blobShape.h
                     }
+
                 }
+
             }
 
             MouseArea {
@@ -243,8 +230,26 @@ Item {
                     anchors.margins: Theming.panelPadding
                     onCloseRequested: root.close()
                 }
+
             }
 
+        }
+
+    }
+
+    Behavior on _openProgress {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            onRunningChanged: {
+                if (!running && root._animating) {
+                    root._animating = false;
+                    if (!root.isOpen)
+                        contentWindow.visible = false;
+
+                }
+            }
         }
 
     }
