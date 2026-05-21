@@ -266,6 +266,15 @@ Item {
                 launchCurrent()
             }
         }
+
+        Keys.onEscapePressed: function(event) {
+            if (mode === "apps") {
+                root.closeRequested()
+                event.accepted = true
+            } else {
+                event.accepted = false
+            }
+        }
     }
 
     Rectangle {
