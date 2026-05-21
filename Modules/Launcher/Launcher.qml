@@ -103,8 +103,6 @@ Item {
             anchors.bottomMargin: contentRect._slideOffset + contentRect._bounceOffset
             opacity: Math.min(1, root._openProgress)
             visible: root._openProgress > 0.01
-            layer.enabled: root._animating
-            layer.smooth: root._animating
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Escape) {
                     root.close();
@@ -117,8 +115,9 @@ Item {
             Shape {
                 id: blobShape
 
+                preferredRendererType: Shape.CurveRenderer
                 property real r: Theming.radiusLg
-                property real h: contentRect.height
+                property real h: contentRect.height + contentRect._bounceOffset // increased with bounce offset to keep bottom fully sticked to bottom screen
                 property real nomX: root._baseBulge
                 property real nomY: root._baseBulge
                 property real nomW: root.panelWidth
