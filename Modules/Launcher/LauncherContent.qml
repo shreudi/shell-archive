@@ -14,6 +14,15 @@ Item {
 
     signal closeRequested()
 
+    // Delays repopulating the results list so the height expand animation
+    // plays after the panel has partially slid into view (30% of open duration)
+    Timer {
+        id: repopulateTimer
+
+        interval: Theming.motionDurationFastSpatial * 0.3
+        onTriggered: root.foundEntries = DesktopEntries.applications.values
+    }
+
     function updateFoundEntries() {
         var query = searchField.text.toLowerCase().trim();
         if (query.length === 0) {
@@ -44,7 +53,11 @@ Item {
     function reset() {
         searchField.text = "";
         entriesList.currentIndex = -1;
-        foundEntries = DesktopEntries.applications.values;
+        // Clear immediately, then repopulate after the panel open animation
+        // finishes so the resultsRect height Behavior triggers smoothly
+        // this is a design choice making the content animate on open too
+        foundEntries = [];
+        repopulateTimer.start();
     }
 
     function forceSearchFocus() {
@@ -134,7 +147,7 @@ Item {
         anchors.bottom: searchField.top
         anchors.bottomMargin: Theming.spacingMd
         height: Math.min(root.maxVisibleItems * Theming.rowHeight, entriesList.contentHeight)
-        visible: root.foundEntries.length > 0
+        visible: resultsRect.height > 0
         radius: Theming.radius
         color: "transparent"
         clip: true
