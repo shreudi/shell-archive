@@ -21,6 +21,17 @@ Item {
     }
     property real _sessionMaxHeight: 500
     readonly property real _contentHeight: Math.max(0, _sessionMaxHeight - _overshootBuffer)
+    property var _notifModel: []
+
+    function _syncModel() {
+        var active = [];
+        var src = MatusNotificationService.notifications;
+        for (var i = 0; i < src.length; i++) {
+            if (!src[i].closed)
+                active.push(src[i]);
+        }
+        root._notifModel = active;
+    }
 
     function open() {
         if (!barWindow || isOpen)
@@ -38,6 +49,7 @@ Item {
         listWindow.WlrLayershell.margins.left = pX;
         listWindow.WlrLayershell.margins.top = pY;
         _sessionMaxHeight = Math.min(_maxHeight, 600 + root._overshootBuffer);
+        _syncModel();
         bgWindow.visible = true;
         listWindow.visible = true;
         isOpen = true;
@@ -218,26 +230,21 @@ Item {
                             anchors.fill: parent
                             spacing: Theming.spacing
                             clip: true
-
-                            ListModel {
-                                id: notifModel
-                            }
+                            model: root._notifModel
 
                             Connections {
                                 function onNotificationAdded(notifData) {
                                     if (!notifData.closed)
-                                        notifModel.append({
-                                        "notifData": notifData
-                                    });
+                                        root._notifModel = [notifData].concat(root._notifModel);
 
                                 }
 
                                 function onNotificationRemoved(notifData) {
-                                    for (var i = 0; i < notifModel.count; i++) {
-                                        if (notifModel.get(i).notifData === notifData) {
-                                            notifModel.remove(i);
-                                            break;
-                                        }
+                                    var idx = root._notifModel.indexOf(notifData);
+                                    if (idx >= 0) {
+                                        var newList = root._notifModel.slice();
+                                        newList.splice(idx, 1);
+                                        root._notifModel = newList;
                                     }
                                 }
 
