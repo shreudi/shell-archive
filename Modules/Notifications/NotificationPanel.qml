@@ -218,15 +218,31 @@ Item {
                             anchors.fill: parent
                             spacing: Theming.spacing
                             clip: true
-                            model: {
-                                var active = [];
-                                var src = MatusNotificationService.notifications;
-                                for (var i = 0; i < src.length; i++) {
-                                    if (src[i] && !src[i].closed)
-                                        active.push(src[i]);
+                            model: notifListView.model
+
+                            Connections {
+                                function onNotificationAdded(notifData) {
+                                    if (!notifData.closed)
+                                        notifModel.append({
+                                        "notifData": notifData
+                                    });
 
                                 }
-                                return active;
+
+                                function onNotificationRemoved(notifData) {
+                                    for (var i = 0; i < notifModel.count; i++) {
+                                        if (notifModel.get(i).notifData === notifData) {
+                                            notifModel.remove(i);
+                                            break;
+                                        }
+                                    }
+                                }
+
+                                target: MatusNotificationService
+                            }
+
+                            ListModel {
+                                id: notifModel
                             }
 
                             delegate: NotificationCard {
