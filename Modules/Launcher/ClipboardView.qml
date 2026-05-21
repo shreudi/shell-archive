@@ -1,0 +1,430 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import Quickshell.Io
+import qs.Core
+
+Item {
+    id: root
+
+    property string filterText: ""
+    property int maxVisibleItems: 8
+    property list<var> _entries: []
+    property list<var> _filteredEntries: []
+    property var _decodedImages: ({})
+
+    signal closeRequested()
+
+    function refresh() {
+        fetchProc.running = true
+    }
+
+    function selectUp() {
+        if (clipList.count > 0) {
+            clipList.decrementCurrentIndex()
+            clipList.positionViewAtIndex(clipList.currentIndex, ListView.Contain)
+        }
+    }
+
+    function selectDown() {
+        if (clipList.count > 0) {
+            clipList.incrementCurrentIndex()
+            clipList.positionViewAtIndex(clipList.currentIndex, ListView.Contain)
+        }
+    }
+
+    function activateCurrent() {
+        if (clipList.currentIndex >= 0 && clipList.currentIndex < clipList.count) {
+            var entry = _filteredEntries[clipList.currentIndex]
+            if (!entry)
+                return ;
+
+            if (entry.isImage) {
+                var type = entry.imageType || "image/png"
+                actionProc.command = ["sh", "-c", "cliphist decode " + entry.id + " | wl-copy -t " + type]
+            } else {
+                actionProc.command = ["sh", "-c", "cliphist decode " + entry.id + " | wl-copy"]
+            }
+            actionProc.running = true
+            MatusLogger.log("Clip", "Copied entry " + entry.id)
+            closeRequested()
+        }
+    }
+
+    function deleteCurrent() {
+        if (clipList.currentIndex >= 0 && clipList.currentIndex < clipList.count) {
+            var entry = _filteredEntries[clipList.currentIndex]
+            if (entry)
+                _deleteEntry(entry.id)
+
+        }
+    }
+
+    function clearAll() {
+        actionProc.command = ["cliphist", "wipe"]
+        actionProc._pendingAction = "wipe"
+        actionProc.running = true
+        MatusLogger.log("Clip", "Cleared all entries")
+    }
+
+    function _deleteEntry(id) {
+        actionProc.command = ["sh", "-c", "cliphist list | grep '^" + id + "\\t' | cliphist delete"]
+        actionProc._pendingAction = "delete"
+        actionProc.running = true
+        MatusLogger.log("Clip", "Deleted entry " + id)
+    }
+
+    function _updateFilteredEntries() {
+        var query = filterText.toLowerCase().trim()
+        if (query.length === 0) {
+            _filteredEntries = _entries.slice()
+        } else {
+            _filteredEntries = _entries.filter(function(e) {
+                if (e.isImage)
+                    return false
+                return e.content.toLowerCase().indexOf(query) !== -1
+            })
+        }
+        clipList.currentIndex = _filteredEntries.length > 0 ? 0 : -1
+        clipList.positionViewAtIndex(0, ListView.Beginning)
+    }
+
+    function _extForMime(mime) {
+        if (!mime)
+            return "png"
+        if (mime.indexOf("jpeg") !== -1)
+            return "jpg"
+        if (mime.indexOf("webp") !== -1)
+            return "webp"
+        if (mime.indexOf("gif") !== -1)
+            return "gif"
+        return "png"
+    }
+
+    onFilterTextChanged: _updateFilteredEntries()
+
+    implicitHeight: {
+        if (_filteredEntries.length === 0) {
+            return headerRow.height + Theming.spacingMd + emptyText.height
+        }
+        return headerRow.height + Theming.spacingMd + Math.min(maxVisibleItems * Theming.rowHeight, clipList.contentHeight)
+    }
+
+    Process {
+        id: fetchProc
+
+        command: ["cliphist", "list"]
+        running: false
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var lines = text.split('\n').filter(function(line) {
+                    return line.trim() !== ""
+                })
+                var parsed = []
+                for (var i = 0; i < lines.length; i++) {
+                    var tabIdx = lines[i].indexOf('\t')
+                    if (tabIdx === -1)
+                        continue
+
+                    var id = parseInt(lines[i].substring(0, tabIdx), 10)
+                    var content = lines[i].substring(tabIdx + 1)
+                    var isImage = content.indexOf('%%binary:') === 0
+                    var imageType = ""
+                    var dimensions = ""
+                    if (isImage) {
+                        var meta = content.substring(9).split(':')
+                        if (meta.length >= 2) {
+                            dimensions = meta[0] || ""
+                            imageType = meta[1] || ""
+                        }
+                    }
+                    parsed.push({
+                        "id": id,
+                        "content": isImage ? "" : content,
+                        "isImage": isImage,
+                        "imageType": imageType,
+                        "dimensions": dimensions
+                    })
+                }
+                root._entries = parsed
+                root._updateFilteredEntries()
+                imageDecodeProc.queueAll(parsed)
+                MatusLogger.log("Clip", "Loaded " + parsed.length + " entries")
+            }
+        }
+    }
+
+    Process {
+        id: actionProc
+
+        property string _pendingAction: ""
+
+        running: false
+
+        onExited: {
+            if (_pendingAction === "delete" || _pendingAction === "wipe") {
+                _pendingAction = ""
+                fetchProc.running = true
+            }
+        }
+    }
+
+    Process {
+        id: imageDecodeProc
+
+        property var _queue: []
+
+        function _startNext() {
+            var e = _queue[0]
+            command = ["sh", "-c", "cliphist decode " + e.id + " > /tmp/matushell-clip-" + e.id + "." + e.ext]
+            running = true
+        }
+
+        function queueAll(entries) {
+            _queue = []
+            for (var i = 0; i < entries.length; i++) {
+                if (!entries[i].isImage)
+                    continue
+
+                var ext = root._extForMime(entries[i].imageType)
+                _queue.push({
+                    "id": entries[i].id,
+                    "ext": ext
+                })
+            }
+            if (!running && _queue.length > 0)
+                _startNext()
+        }
+
+        running: false
+
+        onExited: {
+            if (exitCode === 0 && _queue.length > 0) {
+                var item = _queue[0]
+                var updated = Object.assign({}, root._decodedImages)
+                updated[item.id] = item.ext
+                root._decodedImages = updated
+            }
+            if (_queue.length > 0)
+                _queue.shift()
+            if (_queue.length > 0)
+                _startNext()
+        }
+    }
+
+    RowLayout {
+        id: headerRow
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: Theming.rowHeightSlim
+        spacing: Theming.spacing
+
+        Text {
+            text: "Clipboard"
+            color: Theming.surfaceOn
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSizeMd
+            font.weight: Font.Medium
+            Layout.alignment: Qt.AlignVCenter
+        }
+
+        Item {
+            Layout.fillWidth: true
+        }
+
+        Text {
+            id: clearAllBtn
+
+            text: "Clear All"
+            color: Theming.withAlpha(Theming.error, Theming.opacitySecondary)
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSizeSm
+            Layout.alignment: Qt.AlignVCenter
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.clearAll()
+                onEntered: clearAllBtn.color = Theming.error
+                onExited: clearAllBtn.color = Theming.withAlpha(Theming.error, Theming.opacitySecondary)
+            }
+        }
+    }
+
+    ListView {
+        id: clipList
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: headerRow.bottom
+        anchors.topMargin: Theming.spacingMd
+        height: _filteredEntries.length > 0 ? Math.min(maxVisibleItems * Theming.rowHeight, contentHeight) : 0
+        model: _filteredEntries
+        currentIndex: -1
+        clip: true
+        spacing: 0
+        highlightMoveDuration: Theming.plainDurationShort2
+        highlightMoveVelocity: -1
+
+        delegate: Item {
+            id: clipDelegate
+
+            required property int index
+            required property var modelData
+
+            readonly property bool _hasImage: root._decodedImages[modelData.id] !== undefined
+            readonly property string _imageExt: root._decodedImages[modelData.id] || "png"
+
+            width: ListView.view.width
+            height: modelData.isImage && clipDelegate._hasImage ? Theming.rowHeight * 3 : Theming.rowHeight
+
+            Rectangle {
+                id: clipBg
+
+                anchors.fill: parent
+                anchors.margins: 1
+                radius: Theming.radiusSm
+                color: {
+                    if (clipMouseArea.pressed)
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
+
+                    if (clipDelegate.index === clipList.currentIndex)
+                        return Theming.withAlpha(Theming.primary, Theming.opacityHover)
+
+                    if (clipMouseArea.containsMouse)
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
+
+                    return "transparent"
+                }
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theming.plainDurationShort2
+                    }
+                }
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: Theming.spacing
+                anchors.rightMargin: Theming.spacing + deleteBtn.width + Theming.spacing
+                spacing: Theming.spacing
+
+                Text {
+                    text: clipDelegate.modelData.isImage ? "image" : "content_paste"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.iconSizeLg
+                    visible: !(clipDelegate.modelData.isImage && clipDelegate._hasImage)
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Image {
+                    visible: clipDelegate.modelData.isImage && clipDelegate._hasImage
+                    source: visible ? "file:///tmp/matushell-clip-" + clipDelegate.modelData.id + "." + clipDelegate._imageExt : ""
+                    fillMode: Image.PreserveAspectFit
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: visible ? parent.height - Theming.spacing * 2 : 0
+                    Layout.alignment: Qt.AlignVCenter
+
+                    Rectangle {
+                        anchors.fill: parent
+                        color: Theming.surfaceContainerHighest
+                        radius: Theming.radiusSm
+                        visible: parent.status === Image.Loading
+                    }
+                }
+
+                Text {
+                    text: {
+                        if (clipDelegate.modelData.isImage) {
+                            if (clipDelegate._hasImage)
+                                return ""
+
+                            return "Image" + (clipDelegate.modelData.dimensions ? " (" + clipDelegate.modelData.dimensions + ")" : "")
+                        }
+                        return clipDelegate.modelData.content
+                    }
+                    visible: text.length > 0
+                    color: clipDelegate.modelData.isImage ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint) : Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSize
+                    elide: Text.ElideRight
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                }
+            }
+
+            MouseArea {
+                id: clipMouseArea
+
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    clipList.currentIndex = clipDelegate.index
+                    root.activateCurrent()
+                }
+                onEntered: clipList.currentIndex = clipDelegate.index
+            }
+
+            Rectangle {
+                id: deleteBtn
+
+                anchors.right: parent.right
+                anchors.rightMargin: Theming.spacing
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theming.iconSizeXl
+                height: width
+                radius: Theming.radiusSm
+                color: deleteMouse.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : "transparent"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "delete"
+                    color: deleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.iconSize
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: Theming.plainDurationShort2
+                        }
+                    }
+                }
+
+                MouseArea {
+                    id: deleteMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root._deleteEntry(clipDelegate.modelData.id)
+                    onEntered: clipList.currentIndex = clipDelegate.index
+                }
+            }
+        }
+    }
+
+    Text {
+        id: emptyText
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: headerRow.bottom
+        anchors.topMargin: Theming.spacingMd
+        height: Theming.rowHeight
+        visible: _filteredEntries.length === 0
+        text: _entries.length === 0 ? "No clipboard history" : "No matches found"
+        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSizeMd
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+}
