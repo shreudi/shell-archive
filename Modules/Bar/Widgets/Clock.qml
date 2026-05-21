@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Io
 import qs.Components
 import qs.Core
@@ -48,6 +47,7 @@ MatusBarWidget {
             id: timezoneProc
 
             command: ["date", "+%Z"]
+            running: true
 
             stdout: StdioCollector {
                 onStreamFinished: root.timezoneString = this.text.trim()
@@ -62,7 +62,16 @@ MatusBarWidget {
             onTriggered: {
                 timeProc.running = true;
                 fullTimeProc.running = true;
+            }
+        }
+
+        Timer {
+            interval: 3600000
+            running: true
+            repeat: true
+            onTriggered: {
                 timezoneProc.running = true;
+                dateProc.running = true;
             }
         }
 
