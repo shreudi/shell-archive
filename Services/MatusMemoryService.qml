@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell.Io
 import qs.Core
 
-Item {
+	Item {
 	id: root
 
 	property int memUsage: 0
@@ -17,7 +17,7 @@ Item {
 	Process {
 		id: memProc
 
-		command: ["sh", "-c", "free | grep Mem"]
+		command: ["cat", "/proc/meminfo"]
 		Component.onCompleted: running = true
 
 		stdout: SplitParser {
@@ -25,16 +25,24 @@ Item {
 				if (!data)
 					return;
 
-				var parts = data.trim().split(/\s+/);
-				var total = parseInt(parts[1]) || 1;
-				var used = parseInt(parts[2]) || 0;
-				root.memUsage = Math.round(100 * used / total);
+				var line = data.trim();
+				if (line.startsWith("MemTotal:")) {
+					var parts = line.split(/\s+/);
+					root._memTotal = parseInt(parts[1]) || 1;
+				} else if (line.startsWith("MemAvailable:")) {
+					var parts = line.split(/\s+/);
+					var available = parseInt(parts[1]) || 0;
+					if (root._memTotal > 0)
+						root.memUsage = Math.round(100 * (1 - available / root._memTotal));
+				}
 			}
 		}
+
+		property int _memTotal: 0
 	}
 
 	Timer {
-		interval: 1000
+		interval: 2000
 		running: true
 		repeat: true
 		onTriggered: root.refresh()
