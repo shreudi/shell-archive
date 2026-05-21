@@ -90,15 +90,8 @@ Item {
         event.accepted = true;
     }
 
-    Keys.onEnterPressed: function(event) {
-        launchCurrent();
-        event.accepted = true;
-    }
+    // Enter/Return is handled by searchField.onAccepted to avoid double-firing
 
-    Keys.onReturnPressed: function(event) {
-        launchCurrent();
-        event.accepted = true;
-    }
 
     TextField {
         id: searchField
