@@ -4,14 +4,6 @@ import Quickshell.Hyprland
 import qs.Core
 
 Item {
-    readonly property var visibleWorkspaces: {
-        const allWs = Hyprland.workspaces?.values || []
-        if (allWs.length === 0) return []
-
-        const numericWs = allWs.filter(ws => ws.id > -1)
-        return numericWs.filter(ws => ws.active || (ws.toplevels?.values?.length ?? 0) > 0)
-    }
-
     Layout.alignment: Qt.AlignVCenter
     implicitWidth: pillBg.implicitWidth
     implicitHeight: pillBg.implicitHeight
@@ -33,15 +25,19 @@ Item {
         spacing: Theming.spacingSm
 
         Repeater {
-            model: visibleWorkspaces
+            model: Hyprland.workspaces
 
             Rectangle {
                 id: wsDot
 
                 required property var modelData
                 property var ws: wsDot.modelData
+                property bool isRelevant: ws.id > -1 && (ws.active || (ws.toplevels?.values?.length ?? 0) > 0)
                 property bool isActive: wsDot.ws?.active ?? false
 
+                visible: isRelevant
+                Layout.preferredWidth: isRelevant ? Theming.iconSizeMd : 0
+                Layout.preferredHeight: isRelevant ? Theming.iconSizeMd : 0
                 width: Theming.iconSizeMd
                 height: Theming.iconSizeMd
                 radius: Theming.iconCircleSize / 2
