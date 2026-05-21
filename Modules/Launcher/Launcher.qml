@@ -36,6 +36,34 @@ Item {
         MatusLogger.log("Launcher", "Opened");
     }
 
+    function openClipboard() {
+        if (!barWindow || !barWindow.screen)
+            return ;
+
+        const screen = barWindow.screen;
+        contentWindow.screen = screen;
+        contentWindow.visible = true;
+        contentRect.height = Qt.binding(() => {
+            return launcherContent.implicitHeight + Theming.panelPadding * 2 + root._baseBulge;
+        });
+        isOpen = true;
+        _openProgress = 1;
+        launcherContent.reset();
+        launcherContent._switchToClipboardMode();
+        Qt.callLater(function() {
+            launcherContent.forceSearchFocus();
+        });
+        MatusLogger.log("Launcher", "Opened clipboard");
+    }
+
+    function toggleClipboard() {
+        if (isOpen && launcherContent.mode === "clipboard") {
+            close();
+        } else {
+            openClipboard();
+        }
+    }
+
     function close() {
         // Break the binding to freeze height during close animation
         contentRect.height = contentRect.height;

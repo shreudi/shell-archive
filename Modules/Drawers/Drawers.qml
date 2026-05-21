@@ -54,4 +54,18 @@ Item {
         onPressed: launcherLoader.toggle()
     }
 
+    GlobalShortcut {
+        appid: "matushell"
+        name: "clipboard"
+        description: "Toggle clipboard manager"
+        onPressed: {
+            if (!launcherLoader.active) {
+                launcherLoader._pendingToggle = true;
+                launcherLoader.active = true;
+            } else if (launcherLoader.item) {
+                launcherLoader.item.toggleClipboard();
+            }
+        }
+    }
+
 }

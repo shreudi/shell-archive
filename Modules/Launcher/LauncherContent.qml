@@ -85,6 +85,14 @@ Item {
         repopulateTimer.start()
     }
 
+    function _switchToClipboardMode() {
+        _modeSwitching = true
+        mode = "clipboard"
+        searchField.text = ""
+        clipboardLoader.active = true
+        _modeSwitching = false
+    }
+
     function reset() {
         _modeSwitching = true
         searchField.text = ""
