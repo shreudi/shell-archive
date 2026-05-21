@@ -9,43 +9,37 @@ Item {
 	id: root
 
 	property int memUsage: 0
-	property int _memTotal: 0
 
-	function refresh() {
-		memProc.running = true;
-	}
+	FileView {
+		id: meminfoFile
 
-	Process {
-		id: memProc
+		path: "/proc/meminfo"
 
-		property int _memTotal: 0
+		onLoaded: {
+			var raw = text();
+			if (!raw)
+				return;
 
-		command: ["cat", "/proc/meminfo"]
-		Component.onCompleted: running = true
-
-		stdout: SplitParser {
-			onRead: (data) => {
-				if (!data)
-					return;
-
-				var line = data.trim();
+			var lines = raw.split("\n");
+			var total = 0;
+			var available = 0;
+			for (var i = 0; i < lines.length; i++) {
+				var line = lines[i];
 				if (line.startsWith("MemTotal:")) {
-					var parts = line.split(/\s+/);
-					memProc._memTotal = parseInt(parts[1]) || 1;
+					total = parseInt(line.split(/\s+/)[1]) || 1;
 				} else if (line.startsWith("MemAvailable:")) {
-					var parts = line.split(/\s+/);
-					var available = parseInt(parts[1]) || 0;
-					if (memProc._memTotal > 0)
-						root.memUsage = Math.round(100 * (1 - available / memProc._memTotal));
+					available = parseInt(line.split(/\s+/)[1]) || 0;
 				}
 			}
+			if (total > 0)
+				root.memUsage = Math.round(100 * (1 - available / total));
 		}
 	}
 
 	Timer {
-		interval: 2000
+		interval: 2500
 		running: true
 		repeat: true
-		onTriggered: root.refresh()
+		onTriggered: meminfoFile.reload()
 	}
 }

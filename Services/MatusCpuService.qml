@@ -10,35 +10,30 @@ Item {
 
 	property int cpuUsage: 0
 
-	function refresh() {
-		cpuProc.running = true;
-	}
+	property int _lastIdle: 0
+	property int _lastTotal: 0
 
-	Process {
-		id: cpuProc
+	FileView {
+		id: statFile
 
-		property int lastCpuIdle: 0
-		property int lastCpuTotal: 0
+		path: "/proc/stat"
 
-		command: ["sh", "-c", "head -1 /proc/stat"]
-		Component.onCompleted: running = true
+		onLoaded: {
+			var raw = text();
+			if (!raw)
+				return;
 
-		stdout: SplitParser {
-			onRead: (data) => {
-				if (!data)
-					return;
+			var line = raw.split("\n")[0];
+			var p = line.trim().split(/\s+/);
+			var idle = parseInt(p[4]) + parseInt(p[5]);
+			var total = p.slice(1, 8).reduce((a, b) => {
+				return a + parseInt(b);
+			}, 0);
+			if (root._lastTotal > 0)
+				root.cpuUsage = Math.round(100 * (1 - (idle - root._lastIdle) / (total - root._lastTotal)));
 
-				var p = data.trim().split(/\s+/);
-				var idle = parseInt(p[4]) + parseInt(p[5]);
-				var total = p.slice(1, 8).reduce((a, b) => {
-					return a + parseInt(b);
-				}, 0);
-				if (cpuProc.lastCpuTotal > 0)
-					root.cpuUsage = Math.round(100 * (1 - (idle - cpuProc.lastCpuIdle) / (total - cpuProc.lastCpuTotal)));
-
-				cpuProc.lastCpuTotal = total;
-				cpuProc.lastCpuIdle = idle;
-			}
+			root._lastTotal = total;
+			root._lastIdle = idle;
 		}
 	}
 
@@ -46,6 +41,6 @@ Item {
 		interval: 2000
 		running: true
 		repeat: true
-		onTriggered: root.refresh()
+		onTriggered: statFile.reload()
 	}
 }
