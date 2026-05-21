@@ -13,9 +13,10 @@ Item {
     property string currentTheme: "dark"
     property bool manualTheme: false
 
-    readonly property var config: JSON.parse(colorFile.text())
-    readonly property var darkColors: config.colors.dark
-    readonly property var lightColors: config.colors.light
+    property var config: ({})
+
+    readonly property var darkColors: config.colors ? config.colors.dark : ({})
+    readonly property var lightColors: config.colors ? config.colors.light : ({})
     readonly property var colors: currentTheme === "dark" ? darkColors : lightColors
 
     readonly property color currentColor: config.current
@@ -239,6 +240,20 @@ Item {
         path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matugen/quickshell.json"
         blockLoading: true
         watchChanges: true
-        onFileChanged: reload()
+        onFileChanged: {
+            reload();
+            _parseColors();
+        }
+        Component.onCompleted: _parseColors()
+    }
+
+    function _parseColors() {
+        try {
+            var text = colorFile.text();
+            if (text)
+                root.config = JSON.parse(text);
+        } catch (e) {
+            MatusLogger.error("Theme", "Failed to parse color file: " + e);
+        }
     }
 }
