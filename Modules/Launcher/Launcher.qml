@@ -57,11 +57,10 @@ Item {
     }
 
     function toggleClipboard() {
-        if (isOpen && launcherContent.mode === "clipboard") {
+        if (isOpen && launcherContent.mode === "clipboard")
             close();
-        } else {
+        else
             openClipboard();
-        }
     }
 
     function close() {

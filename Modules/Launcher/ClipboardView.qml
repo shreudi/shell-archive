@@ -108,7 +108,7 @@ Item {
         if (_filteredEntries.length === 0) {
             return headerRow.height + Theming.spacingMd + emptyText.height
         }
-        return headerRow.height + Theming.spacingMd + Math.min(maxVisibleItems * Theming.rowHeight, clipList.contentHeight)
+        return headerRow.height + Theming.spacingMd + clipListRect.height
     }
 
     Process {
@@ -255,141 +255,68 @@ Item {
         }
     }
 
-    ListView {
-        id: clipList
+    Rectangle {
+        id: clipListRect
 
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: headerRow.bottom
         anchors.topMargin: Theming.spacingMd
-        height: _filteredEntries.length > 0 ? Math.min(maxVisibleItems * Theming.rowHeight, contentHeight) : 0
-        model: _filteredEntries
-        currentIndex: -1
+        height: _filteredEntries.length > 0 ? Math.min(maxVisibleItems * Theming.rowHeight, clipList.contentHeight) : 0
+        visible: height > 0
+        radius: Theming.radius
+        color: "transparent"
         clip: true
-        spacing: 0
-        highlightMoveDuration: Theming.plainDurationShort2
-        highlightMoveVelocity: -1
 
-        delegate: Item {
-            id: clipDelegate
-
-            required property int index
-            required property var modelData
-
-            readonly property bool _hasImage: root._decodedImages[modelData.id] !== undefined
-            readonly property string _imageExt: root._decodedImages[modelData.id] || "png"
-
-            width: ListView.view.width
-            height: modelData.isImage && clipDelegate._hasImage ? Theming.rowHeight * 3 : Theming.rowHeight
-
-            Rectangle {
-                id: clipBg
-
-                anchors.fill: parent
-                anchors.margins: 1
-                radius: Theming.radiusSm
-                color: {
-                    if (clipMouseArea.pressed)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
-
-                    if (clipDelegate.index === clipList.currentIndex)
-                        return Theming.withAlpha(Theming.primary, Theming.opacityHover)
-
-                    if (clipMouseArea.containsMouse)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
-
-                    return "transparent"
-                }
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.plainDurationShort2
-                    }
-                }
+        Behavior on height {
+            NumberAnimation {
+                duration: Theming.motionDurationFastSpatial
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveFastSpatial
             }
+        }
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Theming.spacing
-                anchors.rightMargin: Theming.spacing + deleteBtn.width + Theming.spacing
-                spacing: Theming.spacing
+        ListView {
+            id: clipList
 
-                Text {
-                    text: clipDelegate.modelData.isImage ? "image" : "content_paste"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.iconSizeLg
-                    visible: !(clipDelegate.modelData.isImage && clipDelegate._hasImage)
-                    Layout.alignment: Qt.AlignVCenter
-                }
+            anchors.fill: parent
+            model: _filteredEntries
+            currentIndex: -1
+            clip: true
+            spacing: 0
+            highlightMoveDuration: Theming.plainDurationShort2
+            highlightMoveVelocity: -1
 
-                Image {
-                    visible: clipDelegate.modelData.isImage && clipDelegate._hasImage
-                    source: visible ? "file:///tmp/matushell-clip-" + clipDelegate.modelData.id + "." + clipDelegate._imageExt : ""
-                    fillMode: Image.PreserveAspectFit
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: visible ? parent.height - Theming.spacing * 2 : 0
-                    Layout.alignment: Qt.AlignVCenter
+            delegate: Item {
+                id: clipDelegate
 
-                    Rectangle {
-                        anchors.fill: parent
-                        color: Theming.surfaceContainerHighest
-                        radius: Theming.radiusSm
-                        visible: parent.status === Image.Loading
+                required property int index
+                required property var modelData
+
+                readonly property bool _hasImage: root._decodedImages[modelData.id] !== undefined
+                readonly property string _imageExt: root._decodedImages[modelData.id] || "png"
+
+                width: ListView.view.width
+                height: modelData.isImage && clipDelegate._hasImage ? Theming.rowHeight * 3 : Theming.rowHeight
+
+                Rectangle {
+                    id: clipBg
+
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: Theming.radiusSm
+                    color: {
+                        if (clipMouseArea.pressed)
+                            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
+
+                        if (clipDelegate.index === clipList.currentIndex)
+                            return Theming.withAlpha(Theming.primary, Theming.opacityHover)
+
+                        if (clipMouseArea.containsMouse)
+                            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
+
+                        return "transparent"
                     }
-                }
-
-                Text {
-                    text: {
-                        if (clipDelegate.modelData.isImage) {
-                            if (clipDelegate._hasImage)
-                                return ""
-
-                            return "Image" + (clipDelegate.modelData.dimensions ? " (" + clipDelegate.modelData.dimensions + ")" : "")
-                        }
-                        return clipDelegate.modelData.content
-                    }
-                    visible: text.length > 0
-                    color: clipDelegate.modelData.isImage ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint) : Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSize
-                    elide: Text.ElideRight
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 2
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                }
-            }
-
-            MouseArea {
-                id: clipMouseArea
-
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: {
-                    clipList.currentIndex = clipDelegate.index
-                    root.activateCurrent()
-                }
-                onEntered: clipList.currentIndex = clipDelegate.index
-            }
-
-            Rectangle {
-                id: deleteBtn
-
-                anchors.right: parent.right
-                anchors.rightMargin: Theming.spacing
-                anchors.verticalCenter: parent.verticalCenter
-                width: Theming.iconSizeXl
-                height: width
-                radius: Theming.radiusSm
-                color: deleteMouse.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : "transparent"
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "delete"
-                    color: deleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.iconSize
 
                     Behavior on color {
                         ColorAnimation {
@@ -398,14 +325,105 @@ Item {
                     }
                 }
 
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Theming.spacing
+                    anchors.rightMargin: Theming.spacing + deleteBtn.width + Theming.spacing
+                    spacing: Theming.spacing
+
+                    Text {
+                        text: clipDelegate.modelData.isImage ? "image" : "content_paste"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        font.family: Theming.fontFamilyIcon
+                        font.pixelSize: Theming.iconSizeLg
+                        visible: !(clipDelegate.modelData.isImage && clipDelegate._hasImage)
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+
+                    Image {
+                        visible: clipDelegate.modelData.isImage && clipDelegate._hasImage
+                        source: visible ? "file:///tmp/matushell-clip-" + clipDelegate.modelData.id + "." + clipDelegate._imageExt : ""
+                        fillMode: Image.PreserveAspectFit
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: visible ? parent.height - Theming.spacing * 2 : 0
+                        Layout.alignment: Qt.AlignVCenter
+
+                        Rectangle {
+                            anchors.fill: parent
+                            color: Theming.surfaceContainerHighest
+                            radius: Theming.radiusSm
+                            visible: parent.status === Image.Loading
+                        }
+                    }
+
+                    Text {
+                        text: {
+                            if (clipDelegate.modelData.isImage) {
+                                if (clipDelegate._hasImage)
+                                    return ""
+
+                                return "Image" + (clipDelegate.modelData.dimensions ? " (" + clipDelegate.modelData.dimensions + ")" : "")
+                            }
+                            return clipDelegate.modelData.content
+                        }
+                        visible: text.length > 0
+                        color: clipDelegate.modelData.isImage ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint) : Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSize
+                        elide: Text.ElideRight
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+                }
+
                 MouseArea {
-                    id: deleteMouse
+                    id: clipMouseArea
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root._deleteEntry(clipDelegate.modelData.id)
+                    onClicked: {
+                        clipList.currentIndex = clipDelegate.index
+                        root.activateCurrent()
+                    }
                     onEntered: clipList.currentIndex = clipDelegate.index
+                }
+
+                Rectangle {
+                    id: deleteBtn
+
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theming.spacing
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Theming.iconSizeXl
+                    height: width
+                    radius: Theming.radiusSm
+                    color: deleteMouse.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : "transparent"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "delete"
+                        color: deleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        font.family: Theming.fontFamilyIcon
+                        font.pixelSize: Theming.iconSize
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theming.plainDurationShort2
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        id: deleteMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root._deleteEntry(clipDelegate.modelData.id)
+                        onEntered: clipList.currentIndex = clipDelegate.index
+                    }
                 }
             }
         }
