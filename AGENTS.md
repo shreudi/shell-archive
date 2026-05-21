@@ -91,17 +91,23 @@ When adding a new service that needs to run at startup, add a property binding t
 
 - Always use `MatusLogger` (imported via `qs.Core`) for all logging — never use raw `console.log/warn/error`.
 - `MatusLogger.log(tag, msg)` for debug info, `warn(tag, msg)` for warnings, `error(tag, msg)` for errors.
+- `debug` defaults to `false` in production. Set to `true` temporarily when debugging.
 - Use a short uppercase tag identifying the module (e.g. `"Aud"`, `"Net"`, `"CC"`, `"Bri"`).
 - Log meaningful state transitions: service refreshes, user actions, errors, and config changes.
-- **Debugging:** When debugging animation timing, lifecycle issues, or unexpected behavior, add `MatusLogger.log` calls at every step of the execution chain to trace the flow. Remove debug logs after the issue is resolved — do not leave temporary debug logging in committed code.
+- **Debugging:** When debugging animation timing, lifecycle issues, or unexpected behavior, set `MatusLogger.debug = true` and add `MatusLogger.log` calls at every step of the execution chain to trace the flow. Remove debug logs and reset `debug` to `false` after the issue is resolved — do not leave temporary debug logging in committed code.
 
 ### Linting and formatting
 
 - Run `./scripts/check.sh` after meaningful QML changes and address warnings.
 - Auto-fix formatting and convention violations with `./scripts/fix.sh`.
-- Two-stage pipeline: `qmlformat` (formatting) + `qml-lint-conventions.py` (Qt coding conventions).
+- Two-stage pipeline: `qmlformat` (whitespace/indentation, runs first) → `qml-lint-conventions.py` (Qt coding conventions, runs second and has final authority on ordering).
+- `check.sh` treats qmlformat differences as non-failing hints; only convention violations cause failure.
 - Convention rules: file structure, import ordering, section ordering, section separators, blank lines around braces.
 - Import group order: QtQuick > Qt* > Quickshell > qs.* > relative imports.
+
+### Performance considerations
+
+The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`docs/performance.md`** — covering `layer.enabled` usage, Process spawn costs, `FileView` vs Process, JS engine limitations, JSON.parse patterns, lazy loading, incremental model updates, and more. Read before adding new services, animations, or frequently-updating components.
 
 ### Testing shortcuts and OSD
 
@@ -151,6 +157,7 @@ The `docs/` folder contains best-practice guides for common implementation patte
 - **`docs/global-animation.md`** — Animation token system in three parts: token reference (motion curves, plain durations, plain easings, overshoot), implementation patterns (panel open/close, detail expansion, container transform, scrims), and guidelines (choosing tokens, expand/collapse rules, small-range motion, user configuration). Read before adding any animation or transition.
 - **`docs/panel-height-animation.md`** — PanelWindow height management, animated content resize, clipping with padding, retained state for Loaders, and circular dependency avoidance. Read before working on any panel that animates its content height, uses detail expansion, or combines clipping with animations.
 - **`docs/system-integration.md`** — Integration priority ladder (QS API → Process → JS → C++), Quickshell built-in services, Process-based patterns, feature implementation guides. Read before adding new services, integrating external tools, or deciding which approach to use for system interaction.
+- **`docs/performance.md`** — Performance best practices covering `layer.enabled` usage, Process spawn costs, `FileView` vs Process, JS engine limitations, `JSON.parse` patterns, lazy loading, incremental model updates, and more. Read before adding new services, animations, or frequently-updating components.
 - **`docs/components.md`** — Shared component catalog, API reference, and usage patterns for all `Components/` building blocks. Read before creating new UI elements or using existing components.
 - **`docs/m3-specs.md`** — Raw M3 (Material Design 3) specification reference (spring curves, durations, easing, transitions, shapes). Read when you need the authoritative M3 spec values.
 - **`docs/panel-swipe-buffer.md`** — Surface padding patterns for overshoot and swipeable popups. Read when building panels that scale past 1.0 or support drag-to-dismiss.
