@@ -18,6 +18,8 @@ Item {
     property bool updating: false
     property int _targetOutputVolume: -1
     property int _targetInputVolume: -1
+    property int _lastOutputMuteToggle: 0
+    property int _lastInputMuteToggle: 0
 
     readonly property string defaultSinkDescription: Pipewire.defaultAudioSink ? (Pipewire.defaultAudioSink.description || Pipewire.defaultAudioSink.name || "") : ""
     readonly property string defaultSourceDescription: Pipewire.defaultAudioSource ? (Pipewire.defaultAudioSource.description || Pipewire.defaultAudioSource.name || "") : ""
@@ -35,16 +37,24 @@ Item {
     }
 
     function setOutputVolume(percent) {
-        const clamped = Math.max(0, Math.min(150, percent));
+        const clamped = Math.max(0, Math.min(100, percent));
         MatusLogger.log("Aud", "Setting output volume to " + clamped + "%");
         root.outputVolume = clamped;
         root._targetOutputVolume = clamped;
+        if (root.outputMuted)
+            root.outputMuted = false;
+
+        pollTimer.restart();
         setSinkDebounce.restart();
     }
 
     function toggleOutputMute() {
-        MatusLogger.log("Aud", "Toggling output mute");
-        setSinkVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle 2>/dev/null"];
+        root.outputMuted = !root.outputMuted;
+        root._lastOutputMuteToggle = Date.now();
+        MatusLogger.log("Aud", "Toggling output mute to " + root.outputMuted);
+        pollTimer.restart();
+        const muteArg = root.outputMuted ? "1" : "0";
+        setSinkVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ " + muteArg + " 2>/dev/null"];
         setSinkVolProc.running = true;
     }
 
@@ -53,12 +63,20 @@ Item {
         MatusLogger.log("Aud", "Setting input volume to " + clamped + "%");
         root.inputVolume = clamped;
         root._targetInputVolume = clamped;
+        if (root.inputMuted)
+            root.inputMuted = false;
+
+        pollTimer.restart();
         setSourceDebounce.restart();
     }
 
     function toggleInputMute() {
-        MatusLogger.log("Aud", "Toggling input mute");
-        setSourceVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle 2>/dev/null"];
+        root.inputMuted = !root.inputMuted;
+        root._lastInputMuteToggle = Date.now();
+        MatusLogger.log("Aud", "Toggling input mute to " + root.inputMuted);
+        pollTimer.restart();
+        const muteArg = root.inputMuted ? "1" : "0";
+        setSourceVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ " + muteArg + " 2>/dev/null"];
         setSourceVolProc.running = true;
     }
 
@@ -101,7 +119,8 @@ Item {
                     root.outputVolume = Math.round(parseFloat(match[1]) * 100);
                     root.hasOutput = true;
                 }
-                root.outputMuted = out.indexOf("[MUTED]") !== -1;
+                if (Date.now() - root._lastOutputMuteToggle > 500)
+                    root.outputMuted = out.indexOf("[MUTED]") !== -1;
             }
         }
     }
@@ -118,7 +137,8 @@ Item {
                     root.inputVolume = Math.round(parseFloat(match[1]) * 100);
                     root.hasInput = true;
                 }
-                root.inputMuted = out.indexOf("[MUTED]") !== -1;
+                if (Date.now() - root._lastInputMuteToggle > 500)
+                    root.inputMuted = out.indexOf("[MUTED]") !== -1;
             }
         }
     }
@@ -129,7 +149,7 @@ Item {
         interval: 50
         onTriggered: {
             const vol = (root._targetOutputVolume / 100).toFixed(2);
-            setSinkVolProc.command = ["sh", "-c", "wpctl set-volume @DEFAULT_AUDIO_SINK@ " + vol + " 2>/dev/null"];
+            setSinkVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 2>/dev/null; wpctl set-volume @DEFAULT_AUDIO_SINK@ " + vol + " 2>/dev/null"];
             setSinkVolProc.running = true;
         }
     }
@@ -140,7 +160,7 @@ Item {
         interval: 50
         onTriggered: {
             const vol = (root._targetInputVolume / 100).toFixed(2);
-            setSourceVolProc.command = ["sh", "-c", "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ " + vol + " 2>/dev/null"];
+            setSourceVolProc.command = ["sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 0 2>/dev/null; wpctl set-volume @DEFAULT_AUDIO_SOURCE@ " + vol + " 2>/dev/null"];
             setSourceVolProc.running = true;
         }
     }
@@ -148,16 +168,18 @@ Item {
     Process {
         id: setSinkVolProc
 
-        onExited: root.refresh()
+        onExited: pollTimer.restart()
     }
 
     Process {
         id: setSourceVolProc
 
-        onExited: root.refresh()
+        onExited: pollTimer.restart()
     }
 
     Timer {
+        id: pollTimer
+
         interval: 2000
         running: true
         repeat: true

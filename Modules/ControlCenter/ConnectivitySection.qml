@@ -58,6 +58,11 @@ Column {
         expandedSection: root.expandedSection
         detailHeight: root.detailHeightForSection ? root.detailHeightForSection("bluetooth") : 300
         source: Qt.resolvedUrl("Widgets/BluetoothDetail.qml")
+        onItemChanged: {
+            if (item)
+                item.barWindow = root.barWindow;
+
+        }
     }
 
 }

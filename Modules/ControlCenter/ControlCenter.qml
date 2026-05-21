@@ -12,7 +12,7 @@ Item {
     property var barWindow: null
     property var settingsToggleFn: null
     property bool isOpen: false
-    readonly property int popupWidth: 360
+    readonly property int popupWidth: 380
     readonly property int popupMaxMargin: 80
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property string expandedSection: ""
