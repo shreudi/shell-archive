@@ -51,20 +51,6 @@ Item {
     onIsOpenChanged: {
         _animating = true;
     }
-    Component.onCompleted: {
-        // Pre-initialize window to avoid first-launch stutter
-        contentWindow.visible = true;
-        Qt.callLater(function() {
-            contentWindow.visible = false;
-        });
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
-        name: "launcher"
-        description: "Toggle app launcher"
-        onPressed: root.toggle()
-    }
 
     PanelWindow {
         id: contentWindow
@@ -114,13 +100,13 @@ Item {
             Shape {
                 id: blobShape
 
-                preferredRendererType: Shape.CurveRenderer
                 property real r: Theming.radiusLg
                 property real h: contentRect.height + contentRect._bounceOffset // increased with bounce offset to keep bottom fully sticked to bottom screen
                 property real nomX: root._baseBulge
                 property real nomY: root._baseBulge
                 property real nomW: root.panelWidth
 
+                preferredRendererType: Shape.CurveRenderer
                 anchors.fill: parent
 
                 ShapePath {

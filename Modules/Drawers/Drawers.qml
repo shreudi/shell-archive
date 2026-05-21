@@ -1,0 +1,57 @@
+import "../Launcher"
+import QtQuick
+import Quickshell.Hyprland
+import qs.Core
+
+Item {
+    id: root
+
+    property var barWindow: null
+
+    Loader {
+        id: launcherLoader
+
+        property bool _pendingToggle: false
+
+        function toggle() {
+            if (!active) {
+                _pendingToggle = true;
+                active = true;
+            } else if (item) {
+                item.toggle();
+            }
+        }
+
+        active: false
+        onLoaded: {
+            if (_pendingToggle) {
+                _pendingToggle = false;
+                _launcherInitTimer.start();
+            }
+        }
+
+        Timer {
+            id: _launcherInitTimer
+
+            interval: 100
+            onTriggered: {
+                if (launcherLoader.item)
+                    launcherLoader.item.toggle();
+
+            }
+        }
+
+        sourceComponent: Launcher {
+            barWindow: root.barWindow
+        }
+
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "launcher"
+        description: "Toggle app launcher"
+        onPressed: launcherLoader.toggle()
+    }
+
+}

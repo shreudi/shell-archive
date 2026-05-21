@@ -1,5 +1,5 @@
 import "Modules/Bar"
-import "Modules/Launcher"
+import "Modules/Drawers"
 import "Modules/Osd"
 import Quickshell
 
@@ -8,7 +8,7 @@ ShellRoot {
         id: bar
     }
 
-    Launcher {
+    Drawers {
         barWindow: bar
     }
 
