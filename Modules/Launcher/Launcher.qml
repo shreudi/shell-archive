@@ -12,7 +12,7 @@ Item {
     property bool isOpen: false
     readonly property int panelWidth: 520
     readonly property real _bulge: 10
-    readonly property real _baseBulge: 100
+    readonly property real _baseBulge: 50
     property real _openProgress: 0
     readonly property real _overshoot: Math.max(0, _openProgress - 1)
     property bool _animating: false
