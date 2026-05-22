@@ -127,6 +127,7 @@ Process {
 | MatusMemoryService | `free` / `/proc/meminfo` | No QS memory monitoring API |
 | MatusNightLightService | `wlsunset`, `hyprshade` | No QS API for night light / gamma |
 | MatusIdleService | `IdleInhibitor` + `IdleMonitor` (QS Wayland API), `Hyprland.dispatch` (DPMS), `systemctl` (suspend) | Hybrid: native Wayland protocols for idle detection/inhibition, Hyprland dispatch for DPMS, Process for suspend |
+| ClipboardView (Launcher) | `cliphist`, `wl-copy` | `Quickshell.clipboardText` is limited (empty unless QS window focused); `cliphist` + `wl-clipboard` is the standard Hyprland clipboard stack |
 
 ---
 
@@ -210,35 +211,66 @@ Process {
 
 #### 5.2 App launcher and file search
 
-**Approach:** Offload entirely to `fuzzel` (or `rofi`, `wofi`). Launch via `execDetached`.
+**Approach:** Built-in custom QML launcher using `Quickshell.DesktopEntries` API for application listing, combined with an integrated clipboard manager mode.
 
-```qml
-function launchFuzzel() {
-    Quickshell.execDetached(["fuzzel"]);
-}
-```
+**Key components:**
+- `Modules/Drawers/Drawers.qml`: GlobalShortcut handlers for toggling launcher and clipboard manager. Lazy-loads the Launcher component via Loader.
+- `Modules/Launcher/Launcher.qml`: PanelWindow with hugging shape, panel height animation, and keyboard focus management. Handles open/close/toggle/toggleClipboard entry points.
+- `Modules/Launcher/LauncherContent.qml`: Main content surface with search field, app list view, command prefix system (`>clipboard`), and Loader-hosted ClipboardView.
 
-**Why not build in QML:** Fuzzel/rofi are mature, fast, and handle fuzzy matching, desktop file parsing, and keyboard navigation out of the box. Building an equivalent in QML is a significant effort with little payoff. If a custom UI is needed later, fuzzel can be styled or replaced incrementally.
+**Command prefix system:**
+- Type `>cl` and press Enter to switch to clipboard mode
+- Type `>` for command suggestions (currently only clipboard)
+- Escape in command/clipboard modes returns to apps mode
+
+**Keyboard shortcuts:**
+- Up/Down: Navigate entries (apps, commands, or clipboard)
+- Enter: Launch selected app or activate command/copy clipboard entry
+- Escape: Close launcher or return to apps mode
+- Right (in clipboard mode): Delete selected entry
+
+**Integration notes:**
+- Apps are listed via `DesktopEntries.applications.values` and filtered client-side with JS
+- Clipboard manager is loaded as a sub-component via `clipboardLoader` with reactive filterText binding
+- Panel height animates based on content.implicitHeight (from docs/panel-height-animation.md)
+
+**Why not use fuzzel/rofi:** The built-in launcher provides a consistent Matushell UI/UX, integrates with the clipboard manager, and uses the same design tokens and animation system as the rest of the shell.
 
 #### 5.3 Clipboard management
 
-**Approach:** Use an existing clipboard manager (e.g., `cliphist`, `copyq`). Interact via Process.
+**Approach:** Built-in clipboard manager using `cliphist` for history storage and `wl-copy` (from wl-clipboard) for writing to the clipboard. Integrated as a mode within the Launcher, loaded via Loader.
 
-```qml
-Process {
-    id: clipHistProc
-    command: ["cliphist", "list"]
-    running: false
+**External dependencies:**
+- `cliphist`: Wayland clipboard manager that stores clipboard history in a database
+- `wl-copy`: Part of wl-clipboard, writes content to the Wayland clipboard
 
-    stdout: StdioCollector {
-        onStreamFinished: clipboardEntries = this.text.trim().split("\n")
-    }
-}
-```
+**Integration pattern:**
+- `Modules/Launcher/ClipboardView.qml`: Main component that fetches, displays, filters, and manages clipboard entries
+- Loaded by `LauncherContent.qml` via `clipboardLoader` (active property controls lifecycle)
+- Filter text is reactively forwarded from searchField via `Qt.binding` (set in clipboardLoader.onLoaded)
 
-**Notes:**
-- Quickshell provides `Quickshell.clipboardText` but it's limited — empty unless a QS window is focused. Not suitable for a full clipboard manager.
-- `cliphist` + `wl-clipboard` is the standard Hyprland clipboard stack. Use it directly.
+**External commands used:**
+- `cliphist list`: Lists all clipboard entries. Output format: `<id>\t<content>` or `<id>\t%%binary:<dimensions>:<mime>` for images.
+- `cliphist decode <id> | wl-copy [-t <mime>]`: Decodes an entry from the history and copies it to the clipboard. For images, the MIME type is passed to wl-copy.
+- `cliphist delete`: Deletes a specific entry from the history (via pipe from cliphist list output).
+- `cliphist wipe`: Clears all clipboard history.
+
+**Implementation details:**
+- Entry parsing: `fetchProc` runs `cliphist list`, parses stdout line-by-line, extracting id, content, isImage flag, imageType, and dimensions.
+- Image handling: Binary entries (prefixed with `%%binary:`) are decoded to temp files (`/tmp/matushell-clip-<id>.<ext>`) via `imageDecodeProc`. Decoding is lazy: only visible or near-visible images are decoded. On scroll, newly-visible images are queued.
+- Temp file cleanup: `rm -f /tmp/matushell-clip-*` runs on component destruction, when `clearAll()` is called, and before decoding new images.
+- Error handling: All three Processes (`fetchProc`, `actionProc`, `imageDecodeProc`) have `stderr: StdioCollector` and log non-zero exit codes via `MatusLogger.error()`.
+- Keyboard shortcuts: Up/Down (navigate), Enter (copy to clipboard and close), Right (delete), Escape (return to apps mode).
+- Search filtering: Text filtering only applies to text entries (not images), matches case-insensitively.
+
+**Why not use Quickshell.clipboardText:**
+- `Quickshell.clipboardText` is only populated when a Quickshell window has keyboard focus. This makes it unreliable for a full clipboard manager.
+- The cliphist + wl-copy stack is the standard for Hyprland Wayland setups and works regardless of focus.
+
+**Performance considerations:**
+- Image decoding uses a single sequential queue (`imageDecodeProc`). Decoding happens one-at-a-time to avoid overwhelming the system.
+- Lazy decoding: Only images in the visible viewport (plus a 2-row buffer) are decoded. As the user scrolls, newly-visible images are queued.
+- Temporary image files are cleaned up on destruction and before new decodes to avoid accumulation.
 
 #### 5.4 Color picker (hyprpicker)
 
@@ -376,8 +408,8 @@ Key rules:
 | Animate a property change | QML `Behavior` + `Theming` animation tokens |
 | Monitor CPU/memory usage | `Process` → `top`/`free` or read `/proc` |
 | Change display brightness | `Process` → `brightnessctl` or `ddcutil` |
-| Build an app launcher | `execDetached` → `fuzzel` |
-| Manage clipboard history | `Process` → `cliphist` |
+| Build an app launcher | `Quickshell.DesktopEntries` API + custom QML UI (see Modules/Launcher/) |
+| Manage clipboard history | `Process` → `cliphist` + `wl-copy` (integrated in Launcher clipboard mode) |
 | Pick a screen color | `Process` → `hyprpicker` |
 | Generate theme from wallpaper | `Process` → `matugen` + JS `JSON.parse()` |
 | Visualize audio frequencies | `Process` → `cava` + JS parsing + QML canvas |

@@ -11,87 +11,185 @@ Item {
 
     property list<DesktopEntry> foundEntries: DesktopEntries.applications.values
     property int maxVisibleItems: 8
+    property string mode: "apps"
+    property bool _modeSwitching: false
+
+    property var commands: [
+        {
+            "name": "clipboard",
+            "description": "Browse clipboard history",
+            "icon": "content_paste"
+        }
+    ]
+    property var filteredCommands: []
 
     signal closeRequested()
 
-    // Delays repopulating the results list so the height expand animation
-    // plays after the panel has partially slid into view (30% of open duration)
+    function updateFoundEntries() {
+        var query = searchField.text.toLowerCase().trim()
+        if (query.length === 0) {
+            foundEntries = DesktopEntries.applications.values
+        } else {
+            foundEntries = DesktopEntries.applications.values.filter(function(e) {
+                var name = e.name.toLowerCase()
+                var genericName = (e.genericName || "").toLowerCase()
+                var keywords = (e.keywords || []).join(" ").toLowerCase()
+                return name.indexOf(query) !== -1 || genericName.indexOf(query) !== -1 || keywords.indexOf(query) !== -1
+            })
+        }
+        entriesList.currentIndex = foundEntries.length > 0 ? 0 : -1
+        entriesList.positionViewAtIndex(0, ListView.Beginning)
+    }
+
+    function launchCurrent() {
+        if (entriesList.currentIndex >= 0 && entriesList.currentIndex < entriesList.count) {
+            var entry = entriesList.model[entriesList.currentIndex]
+            if (entry) {
+                entry.execute()
+                MatusLogger.log("Launcher", "Launched: " + entry.name)
+                root.closeRequested()
+            }
+        }
+    }
+
+    function _updateCommandSuggestions() {
+        var text = searchField.text
+        var query = text.length > 0 && text.charAt(0) === '>' ? text.substring(1).toLowerCase().trim() : ""
+        filteredCommands = commands.filter(function(c) {
+            return c.name.toLowerCase().indexOf(query) !== -1
+        })
+        commandList.currentIndex = filteredCommands.length > 0 ? 0 : -1
+    }
+
+    function _activateCommand() {
+        if (commandList.currentIndex >= 0 && commandList.currentIndex < filteredCommands.length) {
+            var cmd = filteredCommands[commandList.currentIndex]
+            _modeSwitching = true
+            if (cmd.name === "clipboard") {
+                mode = "clipboard"
+                searchField.text = ""
+                clipboardLoader.active = true
+            }
+            _modeSwitching = false
+            MatusLogger.log("Launcher", "Activated command: " + cmd.name)
+        }
+    }
+
+    function _switchToAppsMode() {
+        _modeSwitching = true
+        mode = "apps"
+        searchField.text = ""
+        clipboardLoader.active = false
+        _modeSwitching = false
+        foundEntries = []
+        repopulateTimer.start()
+    }
+
+    function _switchToClipboardMode() {
+        _modeSwitching = true
+        mode = "clipboard"
+        searchField.text = ""
+        clipboardLoader.active = true
+        _modeSwitching = false
+    }
+
+    function reset() {
+        _modeSwitching = true
+        searchField.text = ""
+        entriesList.currentIndex = -1
+        commandList.currentIndex = -1
+        mode = "apps"
+        filteredCommands = []
+        clipboardLoader.active = false
+        _modeSwitching = false
+        foundEntries = []
+        repopulateTimer.start()
+    }
+
+    function forceSearchFocus() {
+        searchField.forceActiveFocus()
+    }
+
+    implicitHeight: {
+        if (mode === "clipboard") {
+            if (clipboardLoader.active && clipboardLoader.item)
+                return clipboardLoader.item.implicitHeight + Theming.spacingMd + searchField.height
+
+            return searchField.height
+        }
+        if (mode === "commands") {
+            if (filteredCommands.length > 0)
+                return commandSuggestionsRect.height + Theming.spacingMd + searchField.height
+
+            return searchField.height
+        }
+        if (root.foundEntries.length > 0) {
+            return resultsRect.height + Theming.spacingMd + searchField.height
+        } else if (searchField.text.length > 0) {
+            return noResultsText.height + Theming.spacingMd + searchField.height
+        } else {
+            return searchField.height
+        }
+    }
+
+    Keys.onDownPressed: function(event) {
+        if (mode === "clipboard") {
+            if (clipboardLoader.item)
+                clipboardLoader.item.selectDown()
+
+        } else if (mode === "commands") {
+            if (commandList.count > 0) {
+                commandList.incrementCurrentIndex()
+                commandList.positionViewAtIndex(commandList.currentIndex, ListView.Contain)
+            }
+        } else {
+            if (entriesList.count > 0) {
+                entriesList.incrementCurrentIndex()
+                entriesList.positionViewAtIndex(entriesList.currentIndex, ListView.Contain)
+            }
+        }
+        event.accepted = true
+    }
+
+    Keys.onUpPressed: function(event) {
+        if (mode === "clipboard") {
+            if (clipboardLoader.item)
+                clipboardLoader.item.selectUp()
+
+        } else if (mode === "commands") {
+            if (commandList.count > 0) {
+                commandList.decrementCurrentIndex()
+                commandList.positionViewAtIndex(commandList.currentIndex, ListView.Contain)
+            }
+        } else {
+            if (entriesList.count > 0) {
+                entriesList.decrementCurrentIndex()
+                entriesList.positionViewAtIndex(entriesList.currentIndex, ListView.Contain)
+            }
+        }
+        event.accepted = true
+    }
+
+    Keys.onEscapePressed: function(event) {
+        if (mode === "clipboard" || mode === "commands") {
+            _switchToAppsMode()
+            event.accepted = true
+        }
+    }
+
+    Keys.onRightPressed: function(event) {
+        if (mode === "clipboard" && clipboardLoader.item) {
+            clipboardLoader.item.deleteCurrent()
+            event.accepted = true
+        }
+    }
+
     Timer {
         id: repopulateTimer
 
         interval: Theming.motionDurationFastSpatial * 0.3
         onTriggered: root.foundEntries = DesktopEntries.applications.values
     }
-
-    function updateFoundEntries() {
-        var query = searchField.text.toLowerCase().trim();
-        if (query.length === 0) {
-            foundEntries = DesktopEntries.applications.values;
-        } else {
-            foundEntries = DesktopEntries.applications.values.filter(function(e) {
-                var name = e.name.toLowerCase();
-                var genericName = (e.genericName || "").toLowerCase();
-                var keywords = (e.keywords || []).join(" ").toLowerCase();
-                return name.indexOf(query) !== -1 || genericName.indexOf(query) !== -1 || keywords.indexOf(query) !== -1;
-            });
-        }
-        entriesList.currentIndex = foundEntries.length > 0 ? 0 : -1;
-        entriesList.positionViewAtIndex(0, ListView.Beginning);
-    }
-
-    function launchCurrent() {
-        if (entriesList.currentIndex >= 0 && entriesList.currentIndex < entriesList.count) {
-            var entry = entriesList.model[entriesList.currentIndex];
-            if (entry) {
-                entry.execute();
-                MatusLogger.log("Launcher", "Launched: " + entry.name);
-                root.closeRequested();
-            }
-        }
-    }
-
-    function reset() {
-        searchField.text = "";
-        entriesList.currentIndex = -1;
-        // Clear immediately, then repopulate after the panel open animation
-        // finishes so the resultsRect height Behavior triggers smoothly
-        // this is a design choice making the content animate on open too
-        foundEntries = [];
-        repopulateTimer.start();
-    }
-
-    function forceSearchFocus() {
-        searchField.forceActiveFocus();
-    }
-
-    implicitHeight: {
-        if (root.foundEntries.length > 0) {
-            return resultsRect.height + Theming.spacingMd + searchField.height;
-        } else if (searchField.text.length > 0) {
-            return noResultsText.height + Theming.spacingMd + searchField.height;
-        } else {
-            return searchField.height;
-        }
-    }
-
-    Keys.onDownPressed: function(event) {
-        if (entriesList.count > 0) {
-            entriesList.incrementCurrentIndex();
-            entriesList.positionViewAtIndex(entriesList.currentIndex, ListView.Contain);
-        }
-        event.accepted = true;
-    }
-
-    Keys.onUpPressed: function(event) {
-        if (entriesList.count > 0) {
-            entriesList.decrementCurrentIndex();
-            entriesList.positionViewAtIndex(entriesList.currentIndex, ListView.Contain);
-        }
-        event.accepted = true;
-    }
-
-    // Enter/Return is handled by searchField.onAccepted to avoid double-firing
-
 
     TextField {
         id: searchField
@@ -100,11 +198,20 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: Theming.rowHeight
-        placeholderText: "Search applications..."
+        placeholderText: {
+            if (mode === "clipboard")
+                return "Search clipboard..."
+
+            if (mode === "commands")
+                return "Type a command..."
+
+            return "Search applications..."
+        }
         placeholderTextColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         color: Theming.surfaceOn
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeMd
+        font.pixelSize: Theming.fontSize
+        font.bold: true
         verticalAlignment: Text.AlignVCenter
         leftPadding: Theming.spacingMd
         rightPadding: Theming.spacingMd
@@ -128,8 +235,47 @@ Item {
                 }
             }
         }
-        onTextChanged: root.updateFoundEntries()
-        onAccepted: root.launchCurrent()
+        onTextChanged: {
+            if (_modeSwitching)
+                return
+
+            var text = searchField.text
+            if (mode === "clipboard") {
+                // filterText binding handles forwarding (see clipboardLoader.onLoaded)
+                return
+            }
+            if (text.length > 0 && text.charAt(0) === '>') {
+                if (mode !== "commands")
+                    mode = "commands"
+
+                _updateCommandSuggestions()
+            } else {
+                if (mode !== "apps")
+                    mode = "apps"
+
+                updateFoundEntries()
+            }
+        }
+        onAccepted: {
+            if (mode === "clipboard") {
+                if (clipboardLoader.item)
+                    clipboardLoader.item.activateCurrent()
+
+            } else if (mode === "commands") {
+                _activateCommand()
+            } else {
+                launchCurrent()
+            }
+        }
+
+        Keys.onEscapePressed: function(event) {
+            if (mode === "apps") {
+                root.closeRequested()
+                event.accepted = true
+            } else {
+                event.accepted = false
+            }
+        }
     }
 
     Rectangle {
@@ -140,7 +286,7 @@ Item {
         anchors.bottom: searchField.top
         anchors.bottomMargin: Theming.spacingMd
         height: Math.min(root.maxVisibleItems * Theming.rowHeight, entriesList.contentHeight)
-        visible: resultsRect.height > 0
+        visible: root.mode === "apps" && resultsRect.height > 0
         radius: Theming.radius
         color: "transparent"
         clip: true
@@ -181,15 +327,15 @@ Item {
                     radius: Theming.radiusSm
                     color: {
                         if (entryMouseArea.pressed)
-                            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
+                            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
 
                         if (entryDelegate.index === entriesList.currentIndex)
-                            return Theming.withAlpha(Theming.primary, Theming.opacityHover);
+                            return Theming.withAlpha(Theming.primary, Theming.opacityHover)
 
                         if (entryMouseArea.containsMouse)
-                            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
+                            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
 
-                        return "transparent";
+                        return "transparent"
                     }
 
                     Behavior on color {
@@ -222,7 +368,8 @@ Item {
                             text: entryDelegate.modelData.name
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeMd
+                            font.pixelSize: Theming.fontSize
+                            font.bold: true
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
@@ -247,11 +394,11 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     onClicked: {
-                        entriesList.currentIndex = entryDelegate.index;
-                        root.launchCurrent();
+                        entriesList.currentIndex = entryDelegate.index
+                        root.launchCurrent()
                     }
                     onEntered: {
-                        entriesList.currentIndex = entryDelegate.index;
+                        entriesList.currentIndex = entryDelegate.index
                     }
                 }
 
@@ -269,13 +416,165 @@ Item {
         anchors.bottom: searchField.top
         anchors.bottomMargin: Theming.spacingMd
         height: Theming.rowHeight
-        visible: root.foundEntries.length === 0 && searchField.text.length > 0
+        visible: root.mode === "apps" && root.foundEntries.length === 0 && searchField.text.length > 0
         text: "No applications found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeMd
+        font.pixelSize: Theming.fontSize
+        font.bold: true
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+    }
+
+    Rectangle {
+        id: commandSuggestionsRect
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: searchField.top
+        anchors.bottomMargin: Theming.spacingMd
+        height: Math.min(root.maxVisibleItems * Theming.rowHeight, commandList.contentHeight)
+        visible: root.mode === "commands" && commandSuggestionsRect.height > 0
+        radius: Theming.radius
+        color: "transparent"
+        clip: true
+
+        Behavior on height {
+            NumberAnimation {
+                duration: Theming.motionDurationFastSpatial
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveFastSpatial
+            }
+        }
+
+        ListView {
+            id: commandList
+
+            anchors.fill: parent
+            model: root.filteredCommands
+            currentIndex: -1
+            clip: true
+            spacing: 0
+            highlightMoveDuration: Theming.plainDurationShort2
+            highlightMoveVelocity: -1
+
+            delegate: Item {
+                id: cmdDelegate
+
+                required property int index
+                required property var modelData
+
+                width: ListView.view.width
+                height: Theming.rowHeight
+
+                Rectangle {
+                    id: cmdBg
+
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: Theming.radiusSm
+                    color: {
+                        if (cmdMouseArea.pressed)
+                            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
+
+                        if (cmdDelegate.index === commandList.currentIndex)
+                            return Theming.withAlpha(Theming.primary, Theming.opacityHover)
+
+                        if (cmdMouseArea.containsMouse)
+                            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
+
+                        return "transparent"
+                    }
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: Theming.plainDurationShort2
+                        }
+                    }
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Theming.spacing
+                    anchors.rightMargin: Theming.spacing
+                    spacing: Theming.spacing
+
+                    Text {
+                        text: cmdDelegate.modelData.icon
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        font.family: Theming.fontFamilyIcon
+                        font.pixelSize: Theming.iconSizeLg
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 0
+
+                        Text {
+                            text: cmdDelegate.modelData.name
+                            color: Theming.surfaceOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSize
+                            font.bold: true
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+
+                        Text {
+                            text: cmdDelegate.modelData.description
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSm
+                            elide: Text.ElideRight
+                            visible: text.length > 0
+                            Layout.fillWidth: true
+                        }
+
+                    }
+
+                }
+
+                MouseArea {
+                    id: cmdMouseArea
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        commandList.currentIndex = cmdDelegate.index
+                        root._activateCommand()
+                    }
+                    onEntered: {
+                        commandList.currentIndex = cmdDelegate.index
+                    }
+                }
+
+            }
+
+        }
+
+    }
+
+    Loader {
+        id: clipboardLoader
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: searchField.top
+        anchors.bottomMargin: Theming.spacingMd
+        active: false
+        visible: active && item !== null
+        height: active && item ? item.implicitHeight : 0
+        source: "ClipboardView.qml"
+
+        onLoaded: {
+            item.filterText = Qt.binding(function() {
+                return searchField.text
+            })
+            item.closeRequested.connect(root.closeRequested)
+            item.refresh()
+        }
     }
 
 }
