@@ -217,12 +217,12 @@ Item {
             Rectangle {
                 id: powerPanel
 
-                focus: true
                 property var actions: ["poweroff", "reboot", "suspend", "lock", "logout"]
                 readonly property int gridColumns: 3
                 readonly property int cellSize: Math.round(110 * Theming.paddingMultiplier)
                 readonly property int gridSpacing: Theming.spacing
 
+                focus: true
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: panelAnim.panelOffsetY
                 width: gridColumns * cellSize + (gridColumns - 1) * gridSpacing + Theming.spacingXl * 2
@@ -290,6 +290,15 @@ Item {
                             readonly property bool isHolding: root.holdAction === modelData && root.holdProgress > 0
                             readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot"
                             readonly property bool isActive: cellMouse.containsMouse || root.keyboardActiveAction === modelData
+                            readonly property color textColor: {
+                                if (showWarning && (isActive || isHolding))
+                                    return Theming.error;
+
+                                if (isActive || isHolding)
+                                    return Theming.primary;
+
+                                return Theming.surfaceOn;
+                            }
 
                             width: powerPanel.cellSize
                             height: powerPanel.cellSize
@@ -317,12 +326,6 @@ Item {
                                 anchors.fill: parent
                                 visible: cell.isHolding
                                 layer.enabled: cell.isHolding
-                                layer.effect: MultiEffect {
-                                    maskEnabled: true
-                                    maskSource: progressMask
-                                    maskSpreadAtMin: 1
-                                    maskThresholdMin: 0.5
-                                }
 
                                 Rectangle {
                                     anchors.fill: parent
@@ -342,6 +345,13 @@ Item {
                                     }
                                 }
 
+                                layer.effect: MultiEffect {
+                                    maskEnabled: true
+                                    maskSource: progressMask
+                                    maskSpreadAtMin: 1
+                                    maskThresholdMin: 0.5
+                                }
+
                             }
 
                             Column {
@@ -350,15 +360,7 @@ Item {
 
                                 Text {
                                     text: cell.actionData.icon
-                                    color: {
-                                        if (cell.showWarning && (cell.isActive || cell.isHolding))
-                                            return Theming.error;
-
-                                        if (cell.isActive || cell.isHolding)
-                                            return Theming.primary;
-
-                                        return Theming.surfaceOn;
-                                    }
+                                    color: cell.textColor
                                     font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeLg
                                     anchors.horizontalCenter: parent.horizontalCenter
@@ -374,15 +376,7 @@ Item {
 
                                 Text {
                                     text: cell.actionData.label
-                                    color: {
-                                        if (cell.showWarning && (cell.isActive || cell.isHolding))
-                                            return Theming.error;
-
-                                        if (cell.isActive || cell.isHolding)
-                                            return Theming.primary;
-
-                                        return Theming.surfaceOn;
-                                    }
+                                    color: cell.textColor
                                     font.family: Theming.fontFamily
                                     font.pixelSize: Theming.fontSizeSm
                                     anchors.horizontalCenter: parent.horizontalCenter
