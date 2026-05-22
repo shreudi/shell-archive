@@ -24,6 +24,7 @@ PanelWindow {
     readonly property int _rightSwipeBuffer: _overshootBuffer
     property real _dragX: 0
     property int _lastMarginScreenY: -1
+    property bool _snapping: false
 
     signal exitFinished()
     signal dismissRequested()
@@ -99,6 +100,8 @@ PanelWindow {
             height: layout.implicitHeight + Theming.panelPadding * 2
             radius: Theming.radiusLg
             color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, 0.95) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.95)
+            layer.enabled: swipeHandler.active || root.exiting || root._snapping
+            layer.smooth: true
 
             Rectangle {
                 visible: root.isCritical
@@ -254,13 +257,13 @@ PanelWindow {
                 if (Math.abs(root._dragX) > root.swipeThreshold) {
                     root.startExit();
                 } else {
-                    root._dragX = 0;
-                    contentItem.x = 0;
+                    root._snapping = true;
+                    snapBackAnim.start();
                 }
             }
         }
         onTranslationChanged: {
-            if (!root.exiting) {
+            if (!root.exiting && !root._snapping) {
                 root._dragX = translation.x;
                 contentItem.x = translation.x;
             }
@@ -271,6 +274,7 @@ PanelWindow {
         target: contentItem
         property: "opacity"
         value: 1 - Math.min(1, Math.max(0, -root._dragX) / root.cardWidth)
+        when: !root._snapping
     }
 
     Connections {
@@ -317,7 +321,35 @@ PanelWindow {
         to: 0
         duration: Theming.motionDurationFastSpatial
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        easing.bezierCurve: Theming.motionCurveFastSpatial
+    }
+
+    ParallelAnimation {
+        id: snapBackAnim
+
+        onStopped: {
+            root._dragX = 0;
+            root._snapping = false;
+        }
+
+        NumberAnimation {
+            target: contentItem
+            property: "x"
+            to: 0
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+
+        NumberAnimation {
+            target: contentItem
+            property: "opacity"
+            to: 1
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastEffects
+        }
+
     }
 
     ParallelAnimation {
