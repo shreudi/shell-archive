@@ -88,6 +88,13 @@ Item {
                     }
                 }
 
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: function(event) {
+                        event.accepted = true;
+                    }
+                }
+
                 Flickable {
                     id: flickable
 
