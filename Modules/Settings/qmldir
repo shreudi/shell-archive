@@ -8,3 +8,4 @@ NightLightSettings 1.0 NightLightSettings.qml
 NotificationSettings 1.0 NotificationSettings.qml
 TooltipSettings 1.0 TooltipSettings.qml
 WeatherSettings 1.0 WeatherSettings.qml
+WorkspaceSettings 1.0 WorkspaceSettings.qml
