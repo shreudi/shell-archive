@@ -9,11 +9,9 @@ Rectangle {
     property string text: ""
     property bool showIcon: true
     property bool showText: true
-    readonly property real leftMargin: Theming.spacingMd + Theming.spacingSm
-    readonly property real rightMargin: Theming.spacingLg
 
     implicitHeight: 50
-    implicitWidth: rowLayout.implicitWidth + leftMargin + rightMargin
+    implicitWidth: rowLayout.implicitWidth + Theming.spacingMd * 2
     radius: height / 2
     color: Theming.withAlpha(Theming.surfaceContainer, Theming.opacityOsBg)
 
@@ -21,14 +19,14 @@ Rectangle {
         id: rowLayout
 
         anchors.fill: parent
-        anchors.leftMargin: root.leftMargin
-        anchors.rightMargin: root.rightMargin
-        spacing: Theming.spacing
+        anchors.leftMargin: Theming.spacingMd
+        anchors.rightMargin: Theming.spacingMd
+        spacing: Theming.spacingSm
 
         Text {
             visible: root.showIcon && root.iconName !== ""
             text: root.iconName
-            color: Theming.surfaceOn
+            color: Theming.primary
             font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeXxl
             Layout.alignment: Qt.AlignVCenter
