@@ -187,7 +187,8 @@ Item {
     Timer {
         id: repopulateTimer
 
-        interval: Theming.motionDurationFastSpatial * 0.3
+        // on every open we repopulate app list to get the bouncy repopulate animation
+        interval: Theming.motionDurationFastSpatial * 0.2 // start a bit later than the open animation
         onTriggered: root.foundEntries = DesktopEntries.applications.values
     }
 
