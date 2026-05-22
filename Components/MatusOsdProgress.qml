@@ -32,29 +32,17 @@ Rectangle {
             Layout.rightMargin: Theming.spacingSm
         }
 
-        Rectangle {
+        MatusSlider {
             Layout.fillWidth: true
-            implicitHeight: 8
-            radius: Theming.radiusTrack
-            color: Theming.withAlpha(Theming.surfaceVariant, Theming.opacityScrim)
-
-            Rectangle {
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: parent.width * Math.max(0, Math.min(root.value, 1))
-                radius: parent.radius
-                color: Theming.primary
-
-                Behavior on width {
-                    NumberAnimation {
-                        duration: Theming.plainDurationShort3
-                    }
-
-                }
-
-            }
-
+            Layout.alignment: Qt.AlignVCenter
+            value: root.value
+            enabled: true
+            active: true
+            variant: MatusSlider.Variant.XXS
+            leftPadding: 0
+            rightPadding: 0
+            topPadding: 0
+            bottomPadding: 0
         }
 
         Text {
