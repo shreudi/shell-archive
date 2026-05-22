@@ -46,7 +46,7 @@ ColumnLayout {
 
         MatusButton {
             Layout.fillWidth: true
-            iconName: MatusServices.MatusIdleService.idleInhibited ? "visibility" : "visibility_off"
+            iconName: MatusServices.MatusIdleService.idleInhibited ? "coffee" : "flashlight_off"
             text: "Keep Awake"
             active: MatusServices.MatusIdleService.idleInhibited
             onClicked: MatusServices.MatusIdleService.toggle()

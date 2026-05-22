@@ -4,7 +4,7 @@ import qs.Core
 import qs.Services
 
 MatusIconButton {
-    iconName: MatusIdleService.idleInhibited ? "visibility" : "visibility_off"
+    iconName: MatusIdleService.idleInhibited ? "coffee" : "flashlight_off"
     // Slightly smaller than standard iconCircleSize to fit the bar
     buttonSize: Math.round(Theming.iconCircleSize * 0.8125)
     iconSize: Theming.fontSize

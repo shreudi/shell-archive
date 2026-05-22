@@ -9,7 +9,7 @@ MatusIconButton {
     property var notificationList: null
 
     iconName: MatusNotificationService.dndEnabled ? "do_not_disturb_on" : "notifications"
-    active: MatusNotificationService.notificationCount > 0 || MatusNotificationService.dndEnabled
+    active: true
     buttonSize: Math.round(Theming.iconCircleSize * 0.8125)
     iconSize: Theming.fontSize
     onClicked: notificationList && notificationList.toggle()
