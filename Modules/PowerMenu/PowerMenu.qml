@@ -12,6 +12,7 @@ Item {
     property bool isOpen: false
     property string holdAction: ""
     property real holdProgress: 0
+    property string keyboardActiveAction: ""
     readonly property int holdDurationMs: 1000
 
     function open() {
@@ -28,6 +29,7 @@ Item {
         root.isOpen = true;
         holdAction = "";
         holdProgress = 0;
+        powerPanel.forceActiveFocus();
     }
 
     function close() {
@@ -141,18 +143,23 @@ Item {
     function handleKeyAction(key) {
         switch (key) {
         case Qt.Key_P:
+            keyboardActiveAction = "poweroff";
             startHold("poweroff");
             break;
         case Qt.Key_R:
+            keyboardActiveAction = "reboot";
             startHold("reboot");
             break;
         case Qt.Key_S:
+            keyboardActiveAction = "suspend";
             startHold("suspend");
             break;
         case Qt.Key_L:
+            keyboardActiveAction = "lock";
             startHold("lock");
             break;
         case Qt.Key_X:
+            keyboardActiveAction = "logout";
             startHold("logout");
             break;
         }
@@ -209,6 +216,7 @@ Item {
             Rectangle {
                 id: powerPanel
 
+                focus: true
                 property var actions: ["poweroff", "reboot", "suspend", "lock", "logout"]
                 readonly property int gridColumns: 3
                 readonly property int cellSize: Math.round(110 * Theming.paddingMultiplier)
@@ -246,6 +254,7 @@ Item {
                         return ;
                     }
                     if (event.key === Qt.Key_P || event.key === Qt.Key_R || event.key === Qt.Key_S || event.key === Qt.Key_L || event.key === Qt.Key_X) {
+                        root.keyboardActiveAction = "";
                         root.cancelHold();
                         event.accepted = true;
                     }
@@ -279,15 +288,16 @@ Item {
                             readonly property var actionData: root.getActionData(modelData)
                             readonly property bool isHolding: root.holdAction === modelData && root.holdProgress > 0
                             readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot"
+                            readonly property bool isActive: cellMouse.containsMouse || root.keyboardActiveAction === modelData
 
                             width: powerPanel.cellSize
                             height: powerPanel.cellSize
                             radius: Theming.radius
                             color: {
-                                if (cellMouse.containsPress)
+                                if (cellMouse.containsPress || root.keyboardActiveAction === modelData)
                                     return cell.showWarning ? Theming.withAlpha(Theming.error, Theming.opacityPress) : Theming.withAlpha(Theming.primary, Theming.opacityPress);
 
-                                if (cellMouse.containsMouse)
+                                if (cell.isActive)
                                     return cell.showWarning ? Theming.withAlpha(Theming.error, Theming.opacityHover) : Theming.withAlpha(Theming.primary, Theming.opacityHover);
 
                                 return Theming.withAlpha(Theming.surfaceVariant, 0.08);
@@ -322,10 +332,10 @@ Item {
                                 Text {
                                     text: cell.actionData.icon
                                     color: {
-                                        if (cell.showWarning && (cellMouse.containsMouse || cell.isHolding))
+                                        if (cell.showWarning && (cell.isActive || cell.isHolding))
                                             return Theming.error;
 
-                                        if (cellMouse.containsMouse || cell.isHolding)
+                                        if (cell.isActive || cell.isHolding)
                                             return Theming.primary;
 
                                         return Theming.surfaceOn;
@@ -346,10 +356,10 @@ Item {
                                 Text {
                                     text: cell.actionData.label
                                     color: {
-                                        if (cell.showWarning && (cellMouse.containsMouse || cell.isHolding))
+                                        if (cell.showWarning && (cell.isActive || cell.isHolding))
                                             return Theming.error;
 
-                                        if (cellMouse.containsMouse || cell.isHolding)
+                                        if (cell.isActive || cell.isHolding)
                                             return Theming.primary;
 
                                         return Theming.surfaceOn;
