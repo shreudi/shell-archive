@@ -5,6 +5,27 @@ import QtQuick.Layouts
 import Quickshell.Io
 import qs.Core
 
+/**
+ * Clipboard history viewer integrated with the launcher.
+ *
+ * External dependencies:
+ * - cliphist: Wayland clipboard manager (stores history, decodes entries)
+ * - wl-copy: Part of wl-clipboard, writes content to clipboard
+ *
+ * Keyboard shortcuts:
+ * - Up/Down: Navigate through clipboard entries
+ * - Enter: Copy selected entry to clipboard and close
+ * - Right: Delete selected entry
+ * - Escape: Return to apps mode
+ *
+ * External commands used:
+ * - cliphist list: List all clipboard entries
+ * - cliphist decode <id> | wl-copy [-t mime]: Decode and copy an entry to clipboard
+ * - cliphist delete: Remove a specific entry from history
+ * - cliphist wipe: Clear all clipboard history
+ *
+ * Images are decoded to /tmp/matushell-clip-* files and cleaned up on destruction.
+ */
 Item {
     id: root
 
@@ -13,6 +34,7 @@ Item {
     property list<var> _entries: []
     property list<var> _filteredEntries: []
     property var _decodedImages: ({})
+    property var _queuedImages: ({})
 
     signal closeRequested()
 
@@ -66,6 +88,7 @@ Item {
         actionProc._pendingAction = "wipe"
         actionProc.running = true
         MatusLogger.log("Clip", "Cleared all entries")
+        _cleanupImages()
     }
 
     function _deleteEntry(id) {
@@ -102,7 +125,13 @@ Item {
         return "png"
     }
 
+    function _cleanupImages() {
+        _cleanupProc.running = true
+    }
+
     onFilterTextChanged: _updateFilteredEntries()
+
+    Component.onDestruction: _cleanupImages()
 
     implicitHeight: {
         if (_filteredEntries.length === 0) {
@@ -183,16 +212,24 @@ Item {
         }
 
         function queueAll(entries) {
+            _cleanupImages()
             _queue = []
+            var firstIdx = Math.floor(clipList.contentY / Theming.rowHeight)
+            var lastIdx = Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeight) + 2
             for (var i = 0; i < entries.length; i++) {
                 if (!entries[i].isImage)
                     continue
-
+                if (i < firstIdx || i > lastIdx)
+                    continue
+                if (root._decodedImages[entries[i].id] !== undefined || root._queuedImages[entries[i].id])
+                    continue
                 var ext = root._extForMime(entries[i].imageType)
                 _queue.push({
                     "id": entries[i].id,
                     "ext": ext
                 })
+                root._queuedImages = Object.assign({}, root._queuedImages)
+                root._queuedImages[entries[i].id] = true
             }
             if (!running && _queue.length > 0)
                 _startNext()
@@ -212,6 +249,13 @@ Item {
             if (_queue.length > 0)
                 _startNext()
         }
+    }
+
+    Process {
+        id: _cleanupProc
+
+        command: ["sh", "-c", "rm -f /tmp/matushell-clip-*"]
+        running: false
     }
 
     RowLayout {

@@ -241,6 +241,7 @@ Item {
 
             var text = searchField.text
             if (mode === "clipboard") {
+                // filterText binding handles forwarding (see clipboardLoader.onLoaded)
                 return
             }
             if (text.length > 0 && text.charAt(0) === '>') {
