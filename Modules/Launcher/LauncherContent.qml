@@ -428,6 +428,7 @@ Item {
 
     Rectangle {
         id: commandSuggestionsRect
+
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: searchField.top
