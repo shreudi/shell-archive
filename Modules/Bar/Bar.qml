@@ -1,5 +1,6 @@
 import "../ControlCenter"
 import "../Notifications"
+import "../PowerMenu"
 import "../Settings"
 import "Widgets"
 import QtQuick
@@ -47,6 +48,45 @@ PanelWindow {
         id: notificationPanel
 
         barWindow: root
+    }
+
+    Loader {
+        id: powerMenuLoader
+
+        property bool _pendingToggle: false
+
+        function toggle() {
+            if (!active) {
+                _pendingToggle = true;
+                active = true;
+            } else if (item) {
+                item.toggle();
+            }
+        }
+
+        active: false
+        onLoaded: {
+            if (_pendingToggle) {
+                _pendingToggle = false;
+                _powerMenuInitTimer.start();
+            }
+        }
+
+        Timer {
+            id: _powerMenuInitTimer
+
+            interval: 100
+            onTriggered: {
+                if (powerMenuLoader.item)
+                    powerMenuLoader.item.toggle();
+
+            }
+        }
+
+        sourceComponent: PowerMenu {
+            barWindow: root
+        }
+
     }
 
     // Lazy-loaded: Settings is rarely opened, so deferring its creation
@@ -99,12 +139,17 @@ PanelWindow {
         anchors.topMargin: Theming.barPadding
         anchors.bottomMargin: Theming.barPadding
 
+        // Left Section
         RowLayout {
             id: leftSection
 
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theming.spacing
+
+            PowerMenuToggle {
+                powerMenuLoader: powerMenuLoader
+            }
 
             SystemMonitor {
             }
@@ -117,6 +162,7 @@ PanelWindow {
 
         }
 
+        // Middle Section
         RowLayout {
             id: middleSection
 
@@ -135,6 +181,7 @@ PanelWindow {
 
         }
 
+        // Right Section
         RowLayout {
             id: rightSection
 
@@ -154,7 +201,7 @@ PanelWindow {
             }
 
             NotificationToggle {
-                notificationList: notificationPanel
+                notificationPanel: notificationPanel
             }
 
         }
@@ -199,6 +246,13 @@ PanelWindow {
         name: "toggleDnd"
         description: "Toggle Do Not Disturb"
         onPressed: MatusNotificationService.toggleDnd()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "powerMenu"
+        description: "Toggle power menu"
+        onPressed: powerMenuLoader.toggle()
     }
 
 }
