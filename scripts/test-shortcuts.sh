@@ -88,4 +88,15 @@ sleep 3
 echo "    (move mouse or press a key to cancel countdown)"
 
 echo ""
+echo "=== Keyboard state OSD ==="
+echo ""
+echo "--- Caps lock ---"
+dispatch "capslock"
+sleep 2
+
+echo "--- Num lock ---"
+dispatch "numlock"
+sleep 2
+
+echo ""
 echo "Done. All shortcuts tested."
