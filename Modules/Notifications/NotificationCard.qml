@@ -16,7 +16,7 @@ Item {
             h += bodyText.implicitHeight + Theming.spacing;
 
         if (expanded && notifData && notifData.actions && notifData.actions.length > 0)
-            h += Theming.rowHeightSlim * 0.7 + Theming.spacingSm;
+            h += Theming.rowHeight * 0.7 + Theming.spacingSm;
 
         return h + Theming.spacing;
     }
@@ -64,7 +64,7 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Theming.spacing
+                spacing: Theming.spacingMd
 
                 NotificationIcon {
                     Layout.alignment: root.expanded ? Qt.AlignTop : Qt.AlignVCenter
@@ -137,7 +137,7 @@ Item {
                 id: bodyText
 
                 Layout.fillWidth: true
-                Layout.leftMargin: Theming.iconCircleSize + Theming.spacing
+                Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
                 Layout.topMargin: Theming.spacingSm
                 text: root.notifData ? root.notifData.body : ""
                 visible: root.expanded && text !== ""
@@ -158,7 +158,7 @@ Item {
 
             NotificationActions {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theming.iconCircleSize + Theming.spacing
+                Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
                 Layout.topMargin: Theming.spacing
                 visible: root.expanded && root.notifData && root.notifData.actions && root.notifData.actions.length > 0
                 notifData: root.notifData
