@@ -74,6 +74,11 @@ Item {
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
+        Qt.callLater(function() {
+            if (contentLoader.item)
+                contentLoader.item.forceActiveFocus();
+
+        });
     }
 
     function close() {
@@ -159,6 +164,16 @@ Item {
                 width: root.popupWidth + root._overshootBuffer
                 height: root._sessionMaxHeight
                 implicitHeight: contentInner.implicitHeight + Theming.panelPadding * 2
+                focus: true
+                Keys.onPressed: function(event) {
+                    if (event.key === Qt.Key_Escape) {
+                        if (root.expandedSection !== "")
+                            root.expandedSection = "";
+                        else
+                            root.close();
+                        event.accepted = true;
+                    }
+                }
 
                 Rectangle {
                     id: contentRect
@@ -175,15 +190,6 @@ Item {
                     y: panelAnim.panelOffsetY
                     layer.enabled: panelAnim._animating
                     layer.smooth: panelAnim._animating
-                    Keys.onPressed: function(event) {
-                        if (event.key === Qt.Key_Escape) {
-                            if (root.expandedSection !== "")
-                                root.expandedSection = "";
-                            else
-                                root.close();
-                            event.accepted = true;
-                        }
-                    }
 
                     Column {
                         id: contentInner

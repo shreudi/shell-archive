@@ -54,6 +54,9 @@ Item {
         bgWindow.visible = true;
         listWindow.visible = true;
         isOpen = true;
+        Qt.callLater(function() {
+            contentRect.forceActiveFocus();
+        });
     }
 
     function close() {
@@ -143,6 +146,7 @@ Item {
                 y: panelAnim.panelOffsetY
                 layer.enabled: panelAnim._animating
                 layer.smooth: panelAnim._animating
+                focus: true
                 Keys.onPressed: function(event) {
                     if (event.key === Qt.Key_Escape) {
                         root.close();
