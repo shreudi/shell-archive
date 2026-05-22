@@ -183,6 +183,18 @@ Item {
                 MatusLogger.log("Clip", "Loaded " + parsed.length + " entries")
             }
         }
+
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (text.trim().length > 0)
+                    MatusLogger.error("Clip", "cliphist list failed: " + text.trim())
+            }
+        }
+
+        onExited: {
+            if (exitCode !== 0)
+                MatusLogger.error("Clip", "cliphist list exited with code " + exitCode)
+        }
     }
 
     Process {
@@ -193,9 +205,19 @@ Item {
         running: false
 
         onExited: {
+            if (exitCode !== 0) {
+                MatusLogger.error("Clip", "Action failed with code " + exitCode)
+            }
             if (_pendingAction === "delete" || _pendingAction === "wipe") {
                 _pendingAction = ""
                 fetchProc.running = true
+            }
+        }
+
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (text.trim().length > 0)
+                    MatusLogger.error("Clip", "Action stderr: " + text.trim())
             }
         }
     }
@@ -243,11 +265,20 @@ Item {
                 var updated = Object.assign({}, root._decodedImages)
                 updated[item.id] = item.ext
                 root._decodedImages = updated
+            } else if (exitCode !== 0 && _queue.length > 0) {
+                MatusLogger.error("Clip", "Decode failed for entry " + _queue[0].id + " with code " + exitCode)
             }
             if (_queue.length > 0)
                 _queue.shift()
             if (_queue.length > 0)
                 _startNext()
+        }
+
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (text.trim().length > 0)
+                    MatusLogger.error("Clip", "Decode stderr: " + text.trim())
+            }
         }
     }
 
@@ -330,6 +361,9 @@ Item {
             spacing: 0
             highlightMoveDuration: Theming.plainDurationShort2
             highlightMoveVelocity: -1
+
+            onContentYChanged: imageDecodeProc.queueAll(_filteredEntries)
+            onHeightChanged: imageDecodeProc.queueAll(_filteredEntries)
 
             delegate: Item {
                 id: clipDelegate
