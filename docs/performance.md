@@ -14,11 +14,14 @@ How to keep Matushell responsive and avoid main-thread jank. The QML thread is s
 
 ### 1. `layer.enabled` — only when needed
 
-`layer.enabled: true` promotes an item to an offscreen GPU texture. This is expensive — it forces a GPU texture allocation and an extra compositing pass every frame. Only enable it when the item actually needs GPU-composited transforms (scale, opacity) during a transition.
+`layer.enabled: true` promotes an item to an offscreen GPU texture. This is expensive — it forces a GPU texture allocation and an extra compositing pass every frame. Only enable it when the item actually needs GPU-composited transforms (scale, opacity) during a transition, or when used as a mask source for `MultiEffect`.
 
 ```qml
 // Correct: only enable during panel open/close animation
 layer.enabled: panelAnim._animating
+
+// Correct: only enable while the masked effect is visible
+layer.enabled: cell.isHolding
 
 // Wrong: always-on texture allocation
 layer.enabled: true
@@ -29,6 +32,52 @@ Rules:
 - **Detail expand/collapse**: Do NOT use `layer.enabled`. The transform range is small enough for software rendering.
 - **Simple rectangles** (scrim overlays, solid-color backgrounds): Never use `layer.enabled`. They render faster without it.
 - **Icons in animated containers**: If the parent already has `layer.enabled`, the child inherits the GPU compositing. Don't duplicate it.
+
+---
+
+### 1b. Masking with `MultiEffect`
+
+Use `QtQuick.Effects.MultiEffect` to mask items to rounded shapes (progress fills, overlays). The pattern: an invisible `Rectangle` with `layer.enabled: true` as the mask source, and a `MultiEffect` on the visible item.
+
+```qml
+import QtQuick.Effects
+
+// Mask shape (invisible, promoted to texture)
+Rectangle {
+    id: progressMask
+    anchors.fill: parent
+    radius: parent.radius
+    visible: false
+    layer.enabled: true
+}
+
+// Content masked to the rounded shape
+Item {
+    anchors.fill: parent
+    visible: isHolding
+    layer.enabled: isHolding
+    layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: progressMask
+        maskSpreadAtMin: 1
+        maskThresholdMin: 0.5
+    }
+
+    Rectangle {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: parent.width * holdProgress
+        color: Theming.withAlpha(Theming.primary, 0.3)
+    }
+}
+```
+
+Rules:
+- **Mask source**: Always `visible: false` + `layer.enabled: true`. The mask is static — no performance cost beyond the initial texture.
+- **Content item**: Use `layer.enabled: visibleCondition` so the GPU texture is only allocated while the effect is shown.
+- **Only for non-rectangular clipping**: If you just need rectangular clipping, `clip: true` is cheaper. Use `MultiEffect` masking only when rounded corners or complex shapes are involved.
+- **One mask per shape**: If multiple items share the same rounded shape, they can share the same mask source.
 
 ---
 
