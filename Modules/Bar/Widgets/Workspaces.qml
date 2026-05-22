@@ -6,14 +6,17 @@ import qs.Core
 Item {
     id: root
 
-    Layout.alignment: Qt.AlignVCenter
+    readonly property real s: Theming.paddingMultiplier
+    readonly property real fs: Theming.fontMultiplier
+
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
+    Layout.alignment: Qt.AlignVCenter
 
     RowLayout {
         id: row
 
-        spacing: 4
+        spacing: Math.round(6 * root.s)
 
         Repeater {
             model: Hyprland.workspaces
@@ -27,8 +30,8 @@ Item {
                 property bool isActive: wsDot.ws?.active ?? false
 
                 visible: isRelevant
-                Layout.preferredWidth: isRelevant ? (isActive ? 24 : 6) : 0
-                Layout.preferredHeight: isRelevant ? 6 : 0
+                Layout.preferredWidth: isRelevant ? (isActive ? Math.round(32 * root.s) : Math.round(8 * root.s)) : 0
+                Layout.preferredHeight: isRelevant ? Math.round(8 * root.fs) : 0
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
                 color: wsDot.isActive ? Theming.primary : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
@@ -51,7 +54,7 @@ Item {
 
                 MouseArea {
                     anchors.fill: parent
-                    anchors.margins: -6
+                    anchors.margins: -Math.round(8 * root.s)
                     z: 2
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
