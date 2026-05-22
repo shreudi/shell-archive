@@ -106,7 +106,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theming.spacing
 
-            Workspaces {
+            SystemMonitor {
             }
 
             ThemeToggle {
@@ -127,7 +127,7 @@ PanelWindow {
             Clock {
             }
 
-            Date {
+            Workspaces {
             }
 
             Weather {
@@ -142,11 +142,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theming.spacing
 
-            SystemMonitor {
-            }
-
-            NotificationToggle {
-                notificationList: notificationPanel
+            Date {
             }
 
             ControlCenterToggle {
@@ -155,6 +151,10 @@ PanelWindow {
 
             SettingsToggle {
                 settingsLoader: settingsLoader
+            }
+
+            NotificationToggle {
+                notificationList: notificationPanel
             }
 
         }
