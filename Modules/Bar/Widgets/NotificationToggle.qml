@@ -6,13 +6,13 @@ import qs.Services
 MatusIconButton {
     id: root
 
-    property var notificationList: null
+    property var notificationPanel: null
 
     iconName: MatusNotificationService.dndEnabled ? "do_not_disturb_on" : "notifications"
     active: true
     buttonSize: Math.round(Theming.iconCircleSize * 0.8125)
     iconSize: Theming.fontSize
-    onClicked: notificationList && notificationList.toggle()
+    onClicked: notificationPanel && notificationPanel.toggle()
 
     Rectangle {
         id: badge
