@@ -175,6 +175,13 @@ PanelWindow {
 
     GlobalShortcut {
         appid: "matushell"
+        name: "notifications"
+        description: "Toggle notification panel"
+        onPressed: notificationPanel.toggle()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
         name: "controlCenter"
         description: "Toggle control center"
         onPressed: controlCenter.toggle()

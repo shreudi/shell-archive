@@ -88,7 +88,7 @@ Item {
 
         visible: false
         color: "transparent"
-        WlrLayershell.namespace: "matushell:notification-list:bg"
+        WlrLayershell.namespace: "matushell:notifpanel:bg"
         WlrLayershell.layer: WlrLayershell.Top
         WlrLayershell.exclusiveZone: -1
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
@@ -112,7 +112,7 @@ Item {
 
         visible: false
         color: "transparent"
-        WlrLayershell.namespace: "matushell:notification-list"
+        WlrLayershell.namespace: "matushell:notifpanel"
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
         WlrLayershell.keyboardFocus: listWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None

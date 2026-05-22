@@ -29,6 +29,13 @@ dispatch "controlCenter"
 sleep 0.5
 
 echo ""
+echo "--- Notification panel toggle ---"
+dispatch "notifications"
+sleep 1.5
+dispatch "notifications"
+sleep 0.5
+
+echo ""
 echo "--- Theme toggle ---"
 dispatch "themeToggle"
 sleep 1

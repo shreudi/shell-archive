@@ -126,7 +126,9 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Bar | `matushell:bar` |
 | Control Center (background) | `matushell:cc:bg` |
 | Control Center (content) | `matushell:cc` |
-| Notifications (popups) | `matushell:notif` |
+| Notifications (popups) | `matushell:notifpopup` |
+| Notifications (panel bg) | `matushell:notifpanel:bg` |
+| Notifications (panel) | `matushell:notifpanel` |
 | OSD | `matushell:osd` |
 | Settings | `matushell:settings` |
 | Launcher | `matushell:launcher` |

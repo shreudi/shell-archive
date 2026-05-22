@@ -67,7 +67,7 @@ PanelWindow {
         exitFinished();
     }
 
-    WlrLayershell.namespace: "matushell:notifications"
+    WlrLayershell.namespace: "matushell:notifpopup"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.exclusiveZone: -1
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
