@@ -151,13 +151,13 @@ PanelWindow {
                 powerMenuLoader: powerMenuLoader
             }
 
-            SystemMonitor {
-            }
-
             ThemeToggle {
             }
 
             IdleToggle {
+            }
+
+            SystemMonitor {
             }
 
         }
