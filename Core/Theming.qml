@@ -127,6 +127,7 @@ Item {
     readonly property int barMargin: Math.round(10 * paddingMultiplier)
     readonly property int barMarginSide: Math.round(20 * paddingMultiplier)
     readonly property int panelPadding: Math.round(14 * paddingMultiplier)
+    readonly property int panelPaddingLg: Math.round(18 * paddingMultiplier)
 
     // --- Opacity Tokens (unscaled) ---
 

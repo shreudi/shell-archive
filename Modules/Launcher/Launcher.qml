@@ -25,7 +25,7 @@ Item {
         contentWindow.visible = true;
         // Bind height dynamically based on content + margins
         contentRect.height = Qt.binding(() => {
-            return launcherContent.implicitHeight + Theming.panelPadding * 2 + root._baseBulge;
+            return launcherContent.implicitHeight + Theming.panelPaddingLg * 2 + root._baseBulge;
         });
         isOpen = true;
         _openProgress = 1;
@@ -44,7 +44,7 @@ Item {
         contentWindow.screen = screen;
         contentWindow.visible = true;
         contentRect.height = Qt.binding(() => {
-            return launcherContent.implicitHeight + Theming.panelPadding * 2 + root._baseBulge;
+            return launcherContent.implicitHeight + Theming.panelPaddingLg * 2 + root._baseBulge;
         });
         isOpen = true;
         _openProgress = 1;
@@ -238,7 +238,7 @@ Item {
                     id: launcherContent
 
                     anchors.fill: parent
-                    anchors.margins: Theming.panelPadding
+                    anchors.margins: Theming.panelPaddingLg
                     onCloseRequested: root.close()
                 }
 

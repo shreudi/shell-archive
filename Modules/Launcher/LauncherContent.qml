@@ -197,7 +197,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: Theming.rowHeight
+        height: Theming.rowHeight // search should be slightly shorter than entries for better visual hierarchy
         placeholderText: {
             if (mode === "clipboard")
                 return "Search clipboard..."
@@ -285,7 +285,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: searchField.top
         anchors.bottomMargin: Theming.spacingMd
-        height: Math.min(root.maxVisibleItems * Theming.rowHeight, entriesList.contentHeight)
+        height: Math.min(root.maxVisibleItems * Theming.rowHeightTall, entriesList.contentHeight)
         visible: root.mode === "apps" && resultsRect.height > 0
         radius: Theming.radius
         color: "transparent"
@@ -317,7 +317,7 @@ Item {
                 required property DesktopEntry modelData
 
                 width: ListView.view.width
-                height: Theming.rowHeight
+                height: Theming.rowHeightTall
 
                 Rectangle {
                     id: entryBg
@@ -347,9 +347,9 @@ Item {
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: Theming.spacing
-                    anchors.rightMargin: Theming.spacing
-                    spacing: Theming.spacing
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.rightMargin: Theming.spacingMd
+                    spacing: Theming.spacingMd
 
                     Image {
                         source: Quickshell.iconPath(entryDelegate.modelData.icon, true)
@@ -415,7 +415,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: searchField.top
         anchors.bottomMargin: Theming.spacingMd
-        height: Theming.rowHeight
+        height: Theming.rowHeightTall
         visible: root.mode === "apps" && root.foundEntries.length === 0 && searchField.text.length > 0
         text: "No applications found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
@@ -428,12 +428,11 @@ Item {
 
     Rectangle {
         id: commandSuggestionsRect
-
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: searchField.top
         anchors.bottomMargin: Theming.spacingMd
-        height: Math.min(root.maxVisibleItems * Theming.rowHeight, commandList.contentHeight)
+        height: Math.min(root.maxVisibleItems * Theming.rowHeightTall, commandList.contentHeight)
         visible: root.mode === "commands" && commandSuggestionsRect.height > 0
         radius: Theming.radius
         color: "transparent"
@@ -465,7 +464,7 @@ Item {
                 required property var modelData
 
                 width: ListView.view.width
-                height: Theming.rowHeight
+                height: Theming.rowHeightTall
 
                 Rectangle {
                     id: cmdBg
@@ -495,9 +494,9 @@ Item {
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: Theming.spacing
-                    anchors.rightMargin: Theming.spacing
-                    spacing: Theming.spacing
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.rightMargin: Theming.spacingMd
+                    spacing: Theming.spacingMd
 
                     Text {
                         text: cmdDelegate.modelData.icon

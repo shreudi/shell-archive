@@ -236,8 +236,8 @@ Item {
         function queueAll(entries) {
             _cleanupImages()
             _queue = []
-            var firstIdx = Math.floor(clipList.contentY / Theming.rowHeight)
-            var lastIdx = Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeight) + 2
+            var firstIdx = Math.floor(clipList.contentY / Theming.rowHeightTall)
+            var lastIdx = Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2
             for (var i = 0; i < entries.length; i++) {
                 if (!entries[i].isImage)
                     continue
@@ -294,8 +294,8 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        height: Theming.rowHeightSlim
-        spacing: Theming.spacing
+        height: Theming.rowHeight
+        spacing: Theming.spacingMd
 
         Text {
             text: "Clipboard"
@@ -337,7 +337,7 @@ Item {
         anchors.right: parent.right
         anchors.top: headerRow.bottom
         anchors.topMargin: Theming.spacingMd
-        height: _filteredEntries.length > 0 ? Math.min(maxVisibleItems * Theming.rowHeight, clipList.contentHeight) : 0
+        height: _filteredEntries.length > 0 ? Math.min(maxVisibleItems * Theming.rowHeightTall, clipList.contentHeight) : 0
         visible: height > 0
         radius: Theming.radius
         color: "transparent"
@@ -375,7 +375,7 @@ Item {
                 readonly property string _imageExt: root._decodedImages[modelData.id] || "png"
 
                 width: ListView.view.width
-                height: modelData.isImage && clipDelegate._hasImage ? Theming.rowHeight * 3 : Theming.rowHeight
+                height: modelData.isImage && clipDelegate._hasImage ? Theming.rowHeightTall * 3 : Theming.rowHeightTall
 
                 Rectangle {
                     id: clipBg
@@ -405,9 +405,9 @@ Item {
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: Theming.spacing
-                    anchors.rightMargin: Theming.spacing + deleteBtn.width + Theming.spacing
-                    spacing: Theming.spacing
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.rightMargin: Theming.spacingMd + deleteBtn.width + Theming.spacingMd
+                    spacing: Theming.spacingMd
 
                     Text {
                         text: clipDelegate.modelData.isImage ? "image" : "content_paste"
@@ -423,7 +423,7 @@ Item {
                         source: visible ? "file:///tmp/matushell-clip-" + clipDelegate.modelData.id + "." + clipDelegate._imageExt : ""
                         fillMode: Image.PreserveAspectFit
                         Layout.fillWidth: true
-                        Layout.preferredHeight: visible ? parent.height - Theming.spacing * 2 : 0
+                        Layout.preferredHeight: visible ? parent.height - Theming.spacingMd * 2 : 0
                         Layout.alignment: Qt.AlignVCenter
 
                         Rectangle {
@@ -472,7 +472,7 @@ Item {
                     id: deleteBtn
 
                     anchors.right: parent.right
-                    anchors.rightMargin: Theming.spacing
+                    anchors.rightMargin: Theming.spacingMd
                     anchors.verticalCenter: parent.verticalCenter
                     width: Theming.iconSizeXl
                     height: width
@@ -514,7 +514,7 @@ Item {
         anchors.right: parent.right
         anchors.top: headerRow.bottom
         anchors.topMargin: Theming.spacingMd
-        height: Theming.rowHeight
+        height: Theming.rowHeightTall
         visible: _filteredEntries.length === 0
         text: _entries.length === 0 ? "No clipboard history" : "No matches found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
