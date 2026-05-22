@@ -191,7 +191,7 @@ Item {
             }
         }
 
-        onExited: {
+        onExited: function(exitCode) {
             if (exitCode !== 0)
                 MatusLogger.error("Clip", "cliphist list exited with code " + exitCode)
         }
@@ -204,7 +204,7 @@ Item {
 
         running: false
 
-        onExited: {
+        onExited: function(exitCode) {
             if (exitCode !== 0) {
                 MatusLogger.error("Clip", "Action failed with code " + exitCode)
             }
@@ -259,7 +259,7 @@ Item {
 
         running: false
 
-        onExited: {
+        onExited: function(exitCode) {
             if (exitCode === 0 && _queue.length > 0) {
                 var item = _queue[0]
                 var updated = Object.assign({}, root._decodedImages)
