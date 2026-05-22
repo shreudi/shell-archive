@@ -222,6 +222,10 @@ Item {
                 "notification": notif
             });
 
+            notifData.closeRequested.connect(function() {
+                root._removeFromList(notifData);
+            });
+
             notifications = [notifData].concat(notifications);
             notificationAdded(notifData);
             _recalcCount();
