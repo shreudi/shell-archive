@@ -36,6 +36,8 @@ Item {
     property alias dndEnabled: adapter.dndEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
     property alias launcherHuggingStrength: adapter.launcherHuggingStrength
+    property alias wsPillBg: adapter.wsPillBg
+    property alias wsPillPad: adapter.wsPillPad
 
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
@@ -59,6 +61,8 @@ Item {
         readonly property bool dndEnabled: false
         readonly property bool notifFullscreenPopups: true
         readonly property int launcherHuggingStrength: 50
+        readonly property bool wsPillBg: false
+        readonly property int wsPillPad: 8
     }
 
     FileView {
@@ -101,6 +105,8 @@ Item {
             property bool dndEnabled: false
             property bool notifFullscreenPopups: true
             property int launcherHuggingStrength: 50
+            property bool wsPillBg: false
+            property int wsPillPad: 8
         }
     }
 }

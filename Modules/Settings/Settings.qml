@@ -136,6 +136,10 @@ Item {
                             width: parent.width
                         }
 
+                        WorkspaceSettings {
+                            width: parent.width
+                        }
+
                         TooltipSettings {
                             width: parent.width
                         }

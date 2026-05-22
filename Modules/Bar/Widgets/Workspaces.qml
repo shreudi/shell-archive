@@ -8,14 +8,24 @@ Item {
 
     readonly property real s: Theming.paddingMultiplier
     readonly property real fs: Theming.fontMultiplier
+    readonly property int pillPadH: Math.round(MatusConfig.wsPillPad * s)
+    readonly property int pillPadV: Math.round(MatusConfig.wsPillPad * 0.5 * s)
 
-    implicitWidth: row.implicitWidth
-    implicitHeight: row.implicitHeight
+    implicitWidth: MatusConfig.wsPillBg ? row.implicitWidth + pillPadH * 2 : row.implicitWidth
+    implicitHeight: MatusConfig.wsPillBg ? row.implicitHeight + pillPadV * 2 : row.implicitHeight
     Layout.alignment: Qt.AlignVCenter
+
+    Rectangle {
+        visible: MatusConfig.wsPillBg
+        anchors.fill: parent
+        radius: Theming.radiusPill
+        color: Theming.surfaceContainerHighest
+    }
 
     RowLayout {
         id: row
 
+        anchors.centerIn: parent
         spacing: Math.round(6 * root.s)
 
         Repeater {
