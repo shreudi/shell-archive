@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.Components
 import qs.Core
@@ -14,6 +15,11 @@ Item {
     property real osdValue: 0
     property bool osdMuted: false
     property string countdownText: "Suspending in 10s"
+    property bool shouldShowText: false
+    property string textOsdIcon: ""
+    property string textOsdText: ""
+    property bool _capslockOn: false
+    property bool _numlockOn: true
 
     function showOsd(icon, value, muted) {
         root.osdIcon = icon;
@@ -23,11 +29,25 @@ Item {
         hideTimer.restart();
     }
 
+    function showTextOsd(icon, text) {
+        root.textOsdIcon = icon;
+        root.textOsdText = text;
+        root.shouldShowText = true;
+        textHideTimer.restart();
+    }
+
     Timer {
         id: hideTimer
 
         interval: 1500
         onTriggered: root.shouldShow = false
+    }
+
+    Timer {
+        id: textHideTimer
+
+        interval: 1500
+        onTriggered: root.shouldShowText = false
     }
 
     GlobalShortcut {
@@ -99,6 +119,63 @@ Item {
         }
     }
 
+    GlobalShortcut {
+        appid: "matushell"
+        name: "capslock"
+        description: "Caps lock state"
+        onPressed: {
+            root._capslockOn = !root._capslockOn;
+            showTextOsd(root._capslockOn ? "shift_lock" : "shift_lock_off", "Caps Lock: " + (root._capslockOn ? "On" : "Off"));
+            MatusLogger.log("OSD", "Caps lock: " + (root._capslockOn ? "on" : "off"));
+        }
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "numlock"
+        description: "Num lock state"
+        onPressed: {
+            root._numlockOn = !root._numlockOn;
+            showTextOsd("keyboard_lock", "Num Lock: " + (root._numlockOn ? "On" : "Off"));
+            MatusLogger.log("OSD", "Num lock: " + (root._numlockOn ? "on" : "off"));
+        }
+    }
+
+    Process {
+        id: initLockStateProc
+
+        command: ["sh", "-c", "c=$(cat /sys/class/leds/*::capslock/brightness 2>/dev/null | head -1); n=$(cat /sys/class/leds/*::numlock/brightness 2>/dev/null | head -1); echo \"$c $n\""]
+        running: true
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var parts = this.text.trim().split(" ");
+                if (parts.length >= 1)
+                    root._capslockOn = parts[0] === "1";
+
+                if (parts.length >= 2)
+                    root._numlockOn = parts[1] === "1";
+
+            }
+        }
+
+    }
+
+    Connections {
+        function onRawEvent(event) {
+            if (event.name === "activelayout") {
+                var parts = event.data.split(",");
+                if (parts.length >= 2) {
+                    var layout = parts[1].trim();
+                    showTextOsd("keyboard", layout);
+                    MatusLogger.log("OSD", "Layout changed: " + layout);
+                }
+            }
+        }
+
+        target: Hyprland
+    }
+
     Connections {
         function onSuspendCountdownTick(remaining) {
             root.countdownText = "Suspending in " + remaining + "s";
@@ -132,6 +209,42 @@ Item {
                 iconName: root.osdMuted ? "volume_off" : root.osdIcon
                 value: root.osdMuted ? 0 : root.osdValue / 100
                 label: root.osdMuted ? "Mute" : Math.round(root.osdValue) + "%"
+                opacity: 0
+                Component.onCompleted: opacity = 1
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theming.plainDurationShort3
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+    LazyLoader {
+        active: root.shouldShowText
+
+        PanelWindow {
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            exclusiveZone: 0
+            WlrLayershell.namespace: "matushell:osd"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            anchors.top: true
+            margins.top: Theming.barHeight + Theming.barPadding + Theming.spacingMd
+            implicitWidth: textOsdInner.implicitWidth
+            implicitHeight: textOsdInner.implicitHeight
+
+            MatusOsdText {
+                id: textOsdInner
+
+                iconName: root.textOsdIcon
+                text: root.textOsdText
                 opacity: 0
                 Component.onCompleted: opacity = 1
 
