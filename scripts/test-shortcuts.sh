@@ -57,6 +57,13 @@ dispatch "launcher"
 sleep 0.5
 
 echo ""
+echo "--- Power menu toggle ---"
+dispatch "powerMenu"
+sleep 1.5
+dispatch "powerMenu"
+sleep 0.5
+
+echo ""
 echo "=== OSD shortcuts ==="
 echo ""
 echo "--- Volume up ---"
