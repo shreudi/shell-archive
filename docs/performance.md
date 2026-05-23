@@ -100,8 +100,9 @@ Match the update frequency to what the user can actually perceive:
 | Memory usage | FileView on `/proc/meminfo` at 2.5s | Zero-cost kernel file read |
 | Network state | Event-driven or 5s+ | Only matters when connectivity changes |
 | Audio volume | API-driven (`PwObjectTracker`) | Zero-cost reactive properties |
-| Backlight brightness | FileView on `/sys/class/backlight/*/brightness` | Zero-cost kernel file read |
-| External monitor brightness | On-demand `ddcutil` only | I2C bus access is extremely slow — never poll |
+| Backlight brightness | `FileView` on `/sys/class/backlight/*/brightness` with `watchChanges: true` | Zero-cost kernel file read, inotify-based — no Timer needed |
+| External monitor brightness (DDC/CI) | On-demand `ddcutil` only | I2C bus access is extremely slow — never poll |
+| Apple Studio Display brightness | On-demand `asdbctl` only | USB HID — fast, but still startup-only to avoid unnecessary spawns |
 | Bluetooth state | Process at 10s+ | No kernel file alternative |
 
 #### CRITICAL: Avoid timer convergence
@@ -119,8 +120,8 @@ Timer { interval: 3000; repeat: true; onTriggered: brightnessRefresh() }
 
 // Correct: eliminate the polling entirely
 // - Audio: use Pipewire PwObjectTracker (reactive properties)
-// - Backlight: use FileView on /sys/class/backlight (inotify)
-// - External monitor: read once at startup, trust optimistic updates
+// - Backlight: use FileView on /sys/class/backlight with watchChanges: true (inotify)
+// - External monitor: read once at startup, trust optimistic updates (ddcutil/asdbctl)
 ```
 
 Prevention strategies (in order of preference):
@@ -128,9 +129,11 @@ Prevention strategies (in order of preference):
 2. **Stagger intervals** — if polling is unavoidable, use different intervals (3s, 4s, 5s) so they don't converge as frequently
 3. **Consolidate into a single timer** — one timer that refreshes multiple services sequentially, avoiding parallel spawns
 
-#### CRITICAL: Never poll ddcutil on a timer
+#### CRITICAL: Never poll ddcutil or asdbctl on a timer
 
 `ddcutil getvcp` reads monitor brightness via the I2C bus. I2C communication is inherently slow (10-100ms per read) compared to local file or API access. **Polling ddcutil on a timer causes consistent stuttering**, especially during GPU-intensive tasks like gaming.
+
+`asdbctl get` reads Apple Studio Display brightness via USB HID. While faster than I2C, it is still an external process spawn and should follow the same startup-only pattern to avoid unnecessary overhead.
 
 ```qml
 // CRITICAL WRONG: polling ddcutil every 5 seconds
@@ -141,16 +144,16 @@ Timer {
 }
 
 // Correct: read once at startup, trust optimistic updates
+// Uses Quickshell.execDetached() for fire-and-forget writes
 Process {
     id: ddcReadProc
-    command: ["sh", "-c", "ddcutil getvcp 10 --bus " + bus + " --brief"]
+    command: ["ddcutil", "-b", bus, "getvcp", "10", "--brief"]
     // Only runs at startup, never on a timer
 }
 
 function setBrightness(percent) {
     root.brightness = percent;  // Optimistic local update
-    ddcSetProc.command = ["sh", "-c", "ddcutil setvcp 10 " + percent + " --bus " + bus + " --noverify"];
-    ddcSetProc.running = true;
+    Quickshell.execDetached(["ddcutil", "-b", bus, "setvcp", "10", String(percent)]);
     // Do NOT read back after write — the I2C bus is too slow
     // Trust the optimistic update
 }
@@ -158,9 +161,10 @@ function setBrightness(percent) {
 
 Rules:
 - **Read once at startup** via `Component.onCompleted` or after backend detection
-- **Trust optimistic updates** — `setBrightness()` updates the local property immediately, then spawns the write process in the background
-- **Never read-back after write** — the monitor may not have applied the change yet, and the I2C read will return stale data that overwrites the optimistic update
-- **Use `--noverify`** on writes to skip the read-back verification step
+- **Trust optimistic updates** — `setBrightness()` updates the local property immediately, then writes in the background
+- **Never read-back after write** — the monitor may not have applied the change yet, and the read will return stale data that overwrites the optimistic update
+- **Use `Quickshell.execDetached()`** for writes — fire-and-forget, no managed Process objects needed
+- **DDC rate limiting** — use a 500ms debounce timer for DDC writes to coalesce rapid slider/scroll events into a single I2C command
 
 #### Consolidate cascading Process chains
 
@@ -503,7 +507,7 @@ Before submitting a new feature or service, verify:
 - [ ] Animated `PanelWindow` positions throttle margin updates to integer changes
 - [ ] ListModels updated incrementally, not rebuilt from JS arrays
 - [ ] Counters maintained incrementally, not computed by iterating arrays
-- [ ] No ddcutil polling on a timer — startup-only reads, optimistic writes, no read-back
+- [ ] No ddcutil/asdbctl polling on a timer — startup-only reads, optimistic writes via `Quickshell.execDetached()`, no read-back
 - [ ] No Process polling where a Quickshell API is available (Pipewire for audio, etc.)
 - [ ] Polling timers at similar intervals are staggered to avoid convergence
 - [ ] Clock/date uses `SystemClock` (native QS API), not streaming Processes or `new Date()` + Timer

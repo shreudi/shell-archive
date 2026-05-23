@@ -28,7 +28,7 @@ When connecting to any system service or external tool, follow this priority ord
 
 **Example — Audio service** (`Services/MatusAudioService.qml`): Previously polled `wpctl` via Process every 3 seconds. Now uses `Pipewire` + `PwObjectTracker` for reactive volume/mute properties — zero Process spawns, instant response to changes.
 
-**Example — Display service** (`Services/MatusDisplayService.qml`): Uses `FileView` on `/sys/class/backlight/*/brightness` for local backlight (zero-cost kernel file reads). For external monitors via `ddcutil`, reads once at startup and trusts optimistic updates after writes — never polls the slow I2C bus on a timer.
+**Example — Display service** (`Services/MatusDisplayService.qml`): Three-tier fallback backend — `asdbctl` (Apple Studio Display), `ddcutil` (DDC/CI external monitors), `brightnessctl` (laptop/internal backlights). Detection runs sequentially at startup: asdbctl → ddcutil → backlight. All backends use optimistic local updates after writes — never polls. The backlight backend uses `FileView` with `watchChanges: true` (inotify) instead of a polling timer. External monitor backends (asdbctl, ddcutil) read once at startup only. All writes use `Quickshell.execDetached()` (fire-and-forget). DDC writes are rate-limited to 500ms to coalesce rapid slider/scroll events.
 
 **Example — Bluetooth service** (`Services/MatusBluetoothService.qml`): Uses `Quickshell.Bluetooth` API for adapter enumeration and device listing (works reliably), but shells out to `bluetoothctl` via Process for connection state tracking (more reliable than the API for that specific task). This hybrid approach is the recommended pattern.
 
@@ -146,21 +146,57 @@ Timer {
 }
 ```
 
-**On-demand Process (ddcutil for external monitors):**
+**Display brightness — 3-tier fallback (MatusDisplayService):**
 
 ```qml
-// Read once at startup — never poll on a timer
+// Detection runs sequentially at startup: asdbctl → ddcutil → backlight
+// Step 1: Try asdbctl (Apple Studio Display via USB HID)
 Process {
-    id: ddcReadProc
-    command: ["sh", "-c", "ddcutil getvcp 10 --bus " + bus + " --brief"]
-    // Only triggered at startup, not on a timer
+    id: asdbDetectProc
+    command: ["sh", "-c", "asdbctl get"]
+    stdout: StdioCollector {
+        onStreamFinished: {
+            if (text.trim().length > 0) {
+                // Studio Display found — use asdbctl backend
+                root.brightness = Math.round(parseInt(text) * 100 / 101);
+            } else {
+                ddcDetectProc.running = true; // Fall through to step 2
+            }
+        }
+    }
 }
 
+// Step 2: Try ddcutil (external DDC/CI monitors)
+// ddcutil detect --brief maps I2C bus to DRM connector
+Process {
+    id: ddcDetectProc
+    command: ["ddcutil", "detect", "--brief"]
+    stdout: StdioCollector {
+        onStreamFinished: {
+            // Parse I2C bus number, read initial brightness
+            // Falls through to step 3 if no DDC monitors found
+        }
+    }
+}
+
+// Step 3: Try backlight (FileView with inotify — zero polling)
+FileView {
+    path: "/sys/class/backlight/" + device + "/brightness"
+    watchChanges: true  // inotify — zero-cost, no timer
+    onFileChanged: reload()
+    onLoaded: { root.brightness = Math.round(parseInt(text()) / max * 100); }
+}
+
+// Writes: all backends use fire-and-forget + optimistic local updates
 function setBrightness(percent) {
     root.brightness = percent;  // Optimistic update
-    ddcSetProc.command = ["ddcutil", "setvcp", "10", String(percent), "--bus", bus, "--noverify"];
-    ddcSetProc.running = true;
-    // Do NOT read back after write — I2C is too slow, read returns stale data
+    if (backend === "asdbctl")
+        Quickshell.execDetached(["asdbctl", "set", String(percent)]);
+    else if (backend === "ddcutil")
+        Quickshell.execDetached(["ddcutil", "-b", bus, "setvcp", "10", String(percent)]);
+    else if (backend === "backlight")
+        Quickshell.execDetached(["brightnessctl", "s", percent + "%"]);
+    // Do NOT read back after write — trust the optimistic update
 }
 ```
 
@@ -169,7 +205,7 @@ function setBrightness(percent) {
 | Service | External commands | Why not API |
 |---------|------------------|-------------|
 | MatusAudioService | None (uses Pipewire API) | Previously used `wpctl`; now uses `PwObjectTracker` for reactive volume/mute properties |
-| MatusDisplayService | `brightnessctl` (writes only), `ddcutil` (startup + writes) | No QS API for display brightness; FileView for local backlight reads, on-demand ddcutil for external monitors |
+| MatusDisplayService | `asdbctl` (Apple Studio Display), `ddcutil` (DDC/CI monitors), `brightnessctl` (laptop backlights) | No QS API for display brightness; 3-tier fallback: asdbctl → ddcutil → backlight; FileView with `watchChanges` for backlight, startup-only reads + optimistic writes for asdbctl/ddcutil |
 | MatusNetworkService | `nmcli` | More feature-complete than any QS network API |
 | MatusBluetoothService | `bluetoothctl` (supplement) | API good for listing, Process for connection state |
 | MatusWeatherService | `curl` + `python3` (JSON pipeline) | No QS weather API; shell pipeline is simpler |
@@ -459,9 +495,10 @@ Key rules:
 | Animate a property change | QML `Behavior` + `Theming` animation tokens |
 | Monitor CPU usage | `FileView` on `/proc/stat` + Timer (zero Process spawns) |
 | Monitor memory usage | `FileView` on `/proc/meminfo` + Timer (zero Process spawns) |
-| Read local backlight brightness | `FileView` on `/sys/class/backlight/*/brightness` (zero Process spawns) |
-| Read external monitor brightness | `Process` → `ddcutil getvcp` (startup only, never poll) |
-| Set display brightness | `Process` → `brightnessctl` (local) or `ddcutil setvcp --noverify` (external), trust optimistic updates |
+| Read local backlight brightness | `FileView` on `/sys/class/backlight/*/brightness` with `watchChanges: true` (inotify, zero Timer, zero Process) |
+| Read external monitor brightness (DDC/CI) | `Process` → `ddcutil getvcp` (startup only, never poll) |
+| Read Apple Studio Display brightness | `Process` → `asdbctl get` (startup only, never poll) |
+| Set display brightness | `Quickshell.execDetached()` — `asdbctl set` (Apple), `ddcutil setvcp` (DDC/CI), or `brightnessctl s` (backlight). Trust optimistic local updates |
 | Display clock/date | `Quickshell.SystemClock` (reactive `date` property, use `Qt.formatTime()`/`Qt.formatDate()` for formatting) |
 | Display timezone | `Qt.formatDateTime(systemClock.date, "t")` (derived from SystemClock) |
 | Build an app launcher | `Quickshell.DesktopEntries` API + custom QML UI (see Modules/Launcher/) |
