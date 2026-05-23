@@ -8,6 +8,7 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The core arch
 
 - **Composability over complexity**: Build small, focused pieces that compose at higher levels. Avoid monolithic components that do too much.
 - **Consistent patterns**: Follow existing conventions for naming, structure, animation, and data flow. When a pattern exists, use it — don't reinvent.
+- **Respect inline comments**: Inline comments (`// ...`) encode the author's reasoning, constraints, or intent behind an implementation. Never remove them. Read and understand them before modifying the surrounding code — they explain *why* something is done a certain way, which the code alone cannot convey.
 - **Read docs first**: Before implementing anything, read the relevant doc in `docs/`. The docs encode decisions that aren't obvious from code alone.
 - **Tokens over hardcoded values**: Every visual property (font, spacing, radius, color, duration, easing) must use a `Theming.*` token. Never hardcode visual values.
 

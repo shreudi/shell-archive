@@ -1,0 +1,74 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import qs.Components
+import qs.Core
+
+MatusBarWidget {
+    id: root
+
+    readonly property string dateString: Qt.formatDate(systemClock.date, "ddd, MMM d")
+    readonly property string fullDateString: Qt.formatDate(systemClock.date, "dddd, MMMM d, yyyy")
+    readonly property string weekString: {
+        var d = systemClock.date;
+        var start = new Date(d.getFullYear(), 0, 1);
+        var dayOfYear = Math.floor((d - start) / 86400000) + 1;
+        var weekNum = Math.ceil((dayOfYear + start.getDay()) / 7);
+        return "W" + weekNum;
+    }
+
+    tooltipContent: Component {
+        ColumnLayout {
+            spacing: Theming.spacingSm
+
+            RowLayout {
+                spacing: Theming.spacingSm
+
+                Text {
+                    text: "event"
+                    color: Theming.primary
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.fontSizeSm
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
+                    text: "Today"
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                    Layout.alignment: Qt.AlignVCenter
+                }
+            }
+
+            Text {
+                text: root.fullDateString
+                color: Theming.surfaceOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSm
+                font.bold: true
+            }
+
+            Text {
+                text: root.weekString
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSm
+            }
+        }
+    }
+
+    SystemClock {
+        id: systemClock
+
+        precision: SystemClock.Hours
+    }
+
+    Text {
+        text: root.dateString
+        color: Theming.primary
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSize
+        font.bold: true
+    }
+}

@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import qs.Core
 
@@ -10,56 +11,56 @@ Item {
 
     property int brightness: 0
     property bool available: false
-    property bool updating: false
 
     property string _backend: "none"
+    property string _backlightDevice: ""
+    property int _backlightMax: 1
     property string _ddcBus: ""
-    property int _pendingDdcValue: 0
-
-    function refresh() {
-        if (updating)
-            return;
-        updating = true;
-        if (_backend === "brightnessctl") {
-            bctlReadProc.running = true;
-        } else if (_backend === "ddcutil") {
-            ddcReadProc.running = true;
-        }
-        Qt.callLater(() => {
-            updating = false;
-        });
-    }
+    property bool _appleDisplayPresent: false
+    property int _queuedDdcValue: -1
 
     function setBrightness(percent) {
         const clamped = Math.max(1, Math.min(100, percent));
+        if (Math.round(root.brightness) === clamped)
+            return;
+
         root.brightness = clamped;
         MatusLogger.log("Bri", "Setting brightness to " + clamped + "% (" + _backend + ")");
-        pollTimer.restart();
-        if (_backend === "brightnessctl") {
-            bctlSetProc.command = ["sh", "-c", "brightnessctl set " + clamped + "% 2>/dev/null"];
-            bctlSetProc.running = true;
+
+        if (_backend === "asdbctl") {
+            Quickshell.execDetached(["asdbctl", "set", String(clamped)]);
         } else if (_backend === "ddcutil") {
-            _pendingDdcValue = clamped;
-            ddcWriteDebounce.restart();
+            if (ddcRateTimer.running) {
+                root._queuedDdcValue = clamped;
+                return;
+            }
+            Quickshell.execDetached(["ddcutil", "-b", _ddcBus, "setvcp", "10", String(clamped)]);
+            ddcRateTimer.restart();
+        } else if (_backend === "backlight") {
+            Quickshell.execDetached(["brightnessctl", "s", clamped + "%"]);
         }
     }
 
     Component.onCompleted: {
-        detectBackendProc.running = true;
+        asdbDetectProc.running = true;
     }
 
-    Process {
-        id: detectBackendProc
+    // --- Step 1: asdbctl detection (Apple Studio Display) ---
 
-        // Using 'sh -c' to ensure it works on all monitors
-        command: ["sh", "-c", "ls /sys/class/backlight/ 2>/dev/null | head -1"]
+    Process {
+        id: asdbDetectProc
+
+        command: ["sh", "-c", "asdbctl get"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const out = this.text.trim();
-                if (out.length > 0) {
-                    root._backend = "brightnessctl";
-                    MatusLogger.log("Bri", "Backend: brightnessctl (backlight: " + out + ")");
-                    root.refresh();
+                const out = text.trim();
+                if (out.length > 0 && /^\d+$/.test(out)) {
+                    root._backend = "asdbctl";
+                    root._appleDisplayPresent = true;
+                    const val = parseInt(out);
+                    root.brightness = Math.round(val * 100 / 101);
+                    root.available = true;
+                    MatusLogger.log("Bri", "Backend: asdbctl (Apple Studio Display, brightness: " + root.brightness + "%)");
                 } else {
                     ddcDetectProc.running = true;
                 }
@@ -67,19 +68,85 @@ Item {
         }
     }
 
+    // --- Step 2: ddcutil detection (external DDC/CI monitors) ---
+
     Process {
         id: ddcDetectProc
 
-        // Using 'sh -c' to ensure it works on all monitors
-        command: ["sh", "-c", "ddcutil detect --brief 2>/dev/null | grep 'I2C bus' | head -1 | grep -o '[0-9]*$'"]
+        command: ["ddcutil", "detect", "--brief"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const out = this.text.trim();
-                if (/^\d+$/.test(out)) {
-                    root._backend = "ddcutil";
-                    root._ddcBus = out;
-                    MatusLogger.log("Bri", "Backend: ddcutil (bus: " + out + ")");
-                    root.refresh();
+                const output = text.trim();
+                const displays = output.split("\n\n").filter(d => d.startsWith("Display "));
+                if (displays.length > 0) {
+                    const display = displays[0];
+                    const busMatch = display.match(/I2C bus:\s*\/dev\/i2c-([0-9]+)/);
+                    const connectorMatch = display.match(/DRM connector:\s+(.*)/);
+                    if (busMatch) {
+                        root._backend = "ddcutil";
+                        root._ddcBus = busMatch[1];
+                        const connector = connectorMatch ? connectorMatch[1] : "unknown";
+                        MatusLogger.log("Bri", "Backend: ddcutil (bus: " + root._ddcBus + ", connector: " + connector + ")");
+                        ddcReadProc.running = true;
+                    } else {
+                        backlightDetectProc.running = true;
+                    }
+                } else {
+                    backlightDetectProc.running = true;
+                }
+            }
+        }
+    }
+
+    Process {
+        id: ddcReadProc
+
+        command: ["ddcutil", "-b", root._ddcBus, "getvcp", "10", "--brief"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const out = text.trim();
+                const parts = out.split(/\s+/);
+                const cur = parseInt(parts[3] || "0");
+                const max = parseInt(parts[4] || "100");
+                if (!isNaN(cur) && !isNaN(max) && max > 0) {
+                    root.brightness = Math.round(cur / max * 100);
+                    root.available = true;
+                    MatusLogger.log("Bri", "DDC initial brightness: " + cur + "/" + max + " = " + root.brightness + "%");
+                } else {
+                    root.available = false;
+                }
+            }
+        }
+    }
+
+    Timer {
+        id: ddcRateTimer
+
+        interval: 500
+        onTriggered: {
+            if (root._queuedDdcValue >= 0) {
+                Quickshell.execDetached(["ddcutil", "-b", root._ddcBus, "setvcp", "10", String(root._queuedDdcValue)]);
+                root._queuedDdcValue = -1;
+                restart();
+            }
+        }
+    }
+
+    // --- Step 3: backlight detection (internal/laptop backlights) ---
+
+    Process {
+        id: backlightDetectProc
+
+        command: ["sh", "-c", "ls /sys/class/backlight/ 2>/dev/null | head -1"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const out = text.trim();
+                if (out.length > 0) {
+                    root._backend = "backlight";
+                    root._backlightDevice = out;
+                    maxBrightnessFile.path = "/sys/class/backlight/" + out + "/max_brightness";
+                    backlightFile.path = "/sys/class/backlight/" + out + "/brightness";
+                    maxBrightnessFile.reload();
                 } else {
                     root._backend = "none";
                     root.available = false;
@@ -89,71 +156,28 @@ Item {
         }
     }
 
-    Process {
-        id: bctlReadProc
+    FileView {
+        id: maxBrightnessFile
 
-        // Using 'sh -c' to ensure it works on all monitors
-        command: ["sh", "-c", "brightnessctl -m 2>/dev/null | grep -v 'leds' | head -1 | cut -d, -f4 | tr -d '%'"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const out = this.text.trim();
-                const value = parseInt(out || "0");
-                if (!isNaN(value) && value > 0) {
-                    root.brightness = value;
-                    root.available = true;
-                } else {
-                    root.available = false;
-                }
-            }
+        onLoaded: {
+            const val = parseInt(text().trim()) || 1;
+            root._backlightMax = Math.max(1, val);
+            MatusLogger.log("Bri", "Backend: backlight (device: " + root._backlightDevice + ", max: " + root._backlightMax + ")");
+            backlightFile.reload();
         }
     }
 
-    Process {
-        id: ddcReadProc
+    FileView {
+        id: backlightFile
 
-        // Using 'sh -c' to ensure it works on all monitors
-        command: ["sh", "-c", "ddcutil getvcp 10 --bus " + root._ddcBus + " --brief 2>/dev/null"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const out = this.text.trim();
-                const parts = out.split(/\s+/);
-                const value = parseInt(parts[3] || "0");
-                if (!isNaN(value) && parts.length >= 5) {
-                    root.brightness = value;
-                    root.available = true;
-                } else {
-                    root.available = false;
-                }
-            }
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            const raw = text().trim();
+            const value = parseInt(raw) || 0;
+            if (root._backlightMax > 0)
+                root.brightness = Math.round(value / root._backlightMax * 100);
+            root.available = true;
         }
-    }
-
-    Process {
-        id: bctlSetProc
-
-        onExited: pollTimer.restart()
-    }
-
-    Process {
-        id: ddcSetProc
-
-        command: ["sh", "-c", "ddcutil setvcp 10 " + root._pendingDdcValue + " --bus " + root._ddcBus + " --noverify 2>/dev/null"]
-        onExited: pollTimer.restart()
-    }
-
-    MatusDebounce {
-        id: ddcWriteDebounce
-
-        interval: 200
-        onTriggered: ddcSetProc.running = true
-    }
-
-    Timer {
-        id: pollTimer
-
-        interval: root._backend === "ddcutil" ? 5000 : 3000
-        running: root.available
-        repeat: true
-        onTriggered: root.refresh()
     }
 }

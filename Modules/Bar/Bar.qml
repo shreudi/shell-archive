@@ -189,7 +189,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theming.spacing
 
-            Date {
+            DateWidget {
             }
 
             ControlCenterToggle {

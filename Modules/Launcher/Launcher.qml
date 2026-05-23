@@ -115,6 +115,8 @@ Item {
             anchors.bottomMargin: contentRect._slideOffset + contentRect._bounceOffset
             opacity: Math.min(1, root._openProgress)
             visible: root._openProgress > 0.01
+            // use layer enabled when not animating to improve fps
+            layer.enabled: root._animating
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Escape) {
                     root.close();
@@ -248,17 +250,18 @@ Item {
 
     }
 
+    // use motion effects instead of spatial for a smoother animation for the actual launcher
+    // the content already bounces
     Behavior on _openProgress {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: Theming.motionDurationFastEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: Theming.motionCurveFastEffects
             onRunningChanged: {
                 if (!running && root._animating) {
                     root._animating = false;
                     if (!root.isOpen)
                         contentWindow.visible = false;
-
                 }
             }
         }

@@ -46,8 +46,7 @@ Item {
         }
         popupWindows.unshift(popup);
         _repositionAll();
-        if (!sweeper.running)
-            sweeper.start();
+        _scheduleSweeper();
 
         MatusLogger.log("Notif", "Created popup #" + _seqCounter + " for " + notifData.displayAppName);
     }
@@ -69,6 +68,7 @@ Item {
         }
         _scheduleDestroy(popup);
         _repositionAll();
+        _scheduleSweeper();
     }
 
     function _activePopups() {
@@ -137,6 +137,34 @@ Item {
 
     }
 
+    function _sweepOnce() {
+        var toRemove = [];
+        for (var i = 0; i < popupWindows.length; i++) {
+            var p = popupWindows[i];
+            if (!p || p.status === Component.Null || (!p.visible && !p.exiting)) {
+                toRemove.push(p);
+                if (p.forceExit)
+                    p.forceExit();
+
+            }
+        }
+        if (toRemove.length) {
+            popupWindows = popupWindows.filter(function(p) {
+                return toRemove.indexOf(p) === -1;
+            });
+            _repositionAll();
+        }
+        if (popupWindows.length === 0)
+            sweeper.stop();
+
+    }
+
+    function _scheduleSweeper() {
+        if (popupWindows.length > 0 && !sweeper.running)
+            sweeper.start();
+
+    }
+
     Component.onCompleted: {
         MatusLogger.log("Notif", "Notification popup manager ready");
     }
@@ -177,29 +205,9 @@ Item {
     Timer {
         id: sweeper
 
-        interval: 500
+        interval: 2000
         repeat: true
-        onTriggered: {
-            var toRemove = [];
-            for (var i = 0; i < popupWindows.length; i++) {
-                var p = popupWindows[i];
-                if (!p || p.status === Component.Null || (!p.visible && !p.exiting)) {
-                    toRemove.push(p);
-                    if (p.forceExit)
-                        p.forceExit();
-
-                }
-            }
-            if (toRemove.length) {
-                popupWindows = popupWindows.filter(function(p) {
-                    return toRemove.indexOf(p) === -1;
-                });
-                _repositionAll();
-            }
-            if (popupWindows.length === 0)
-                sweeper.stop();
-
-        }
+        onTriggered: root._sweepOnce()
     }
 
 }

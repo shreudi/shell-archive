@@ -128,6 +128,12 @@ echo -e "${BOLD}--- AUR packages ---${NC}"
 install_aur "$AUR_HELPER" "${AUR_PACKAGES[@]}"
 echo ""
 
+echo -e "${BOLD}--- Optional packages (manual) ---${NC}"
+echo ""
+echo "  asdbctl — Apple Studio Display brightness control"
+echo "    Install from AUR or source: https://github.com/juliuszint/asdbctl"
+echo ""
+
 echo -e "${BOLD}--- Summary ---${NC}"
 echo ""
 ALL_PACKAGES=("${PACMAN_PACKAGES[@]}" "${AUR_PACKAGES[@]}")
