@@ -62,7 +62,8 @@ Item {
             Quickshell.execDetached(["hyprctl", "dispatch", "exit"]);
             break;
         case "lock":
-            MatusLogger.log("PM", "Lock requested (not implemented)");
+            MatusLogger.log("PM", "Executing: lock");
+            Quickshell.execDetached(["hyprctl", "dispatch", "global", "matushell:lock"]);
             break;
         }
         close();
