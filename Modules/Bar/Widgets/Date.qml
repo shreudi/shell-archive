@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Io
 import qs.Components
 import qs.Core
 
@@ -11,53 +10,21 @@ MatusBarWidget {
     property string fullDateString: "--- ----"
     property string weekString: "--"
 
-    Text {
-        id: dateText
-
-        text: root.dateString
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
-
-        Process {
-            id: dateStream
-
-            property int _lineIndex: 0
-
-            command: ["sh", "-c", "while true; do date '+%a, %b %d'; date '+%A, %B %d, %Y'; date '+W%V'; sleep 60; done"]
-            running: true
-            onExited: (code, status) => {
-                return dateRestartTimer.start();
-            }
-
-            stdout: SplitParser {
-                onRead: (data) => {
-                    var line = data.trim();
-                    if (!line)
-                        return ;
-
-                    var idx = dateStream._lineIndex % 3;
-                    dateStream._lineIndex++;
-                    if (idx === 0)
-                        root.dateString = line;
-                    else if (idx === 1)
-                        root.fullDateString = line;
-                    else
-                        root.weekString = line;
-                }
-            }
-
-        }
-
-        Timer {
-            id: dateRestartTimer
-
-            interval: 5000
-            onTriggered: dateStream.running = true
-        }
-
+    function _updateDate() {
+        var d = new Date();
+        var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        var fullDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        var fullMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        root.dateString = days[d.getDay()] + ", " + months[d.getMonth()] + " " + d.getDate();
+        root.fullDateString = fullDays[d.getDay()] + ", " + fullMonths[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+        var start = new Date(d.getFullYear(), 0, 1);
+        var dayOfYear = Math.floor((d - start) / 86400000) + 1;
+        var weekNum = Math.ceil((dayOfYear + start.getDay()) / 7);
+        root.weekString = "W" + weekNum;
     }
+
+    Component.onCompleted: _updateDate()
 
     tooltipContent: Component {
         ColumnLayout {
@@ -99,6 +66,24 @@ MatusBarWidget {
                 font.pixelSize: Theming.fontSizeSm
             }
 
+        }
+
+    }
+
+    Text {
+        id: dateText
+
+        text: root.dateString
+        color: Theming.primary
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSize
+        font.bold: true
+
+        Timer {
+            interval: 60000
+            running: true
+            repeat: true
+            onTriggered: root._updateDate()
         }
 
     }
