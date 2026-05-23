@@ -100,7 +100,7 @@ PanelWindow {
             height: layout.implicitHeight + Theming.panelPadding * 2
             radius: Theming.radiusLg
             color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, 0.95) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.95)
-            layer.enabled: swipeHandler.active || root.exiting || root._snapping
+            layer.enabled: swipeHandler.active || root.exiting || root._snapping || entryAnim.running
             layer.smooth: true
 
             Rectangle {
@@ -321,7 +321,7 @@ PanelWindow {
         to: 0
         duration: Theming.motionDurationFastSpatial
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.motionCurveFastSpatial
+        easing.bezierCurve: Theming.motionCurveDefaultSpatial
     }
 
     ParallelAnimation {
