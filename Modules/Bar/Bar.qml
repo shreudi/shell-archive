@@ -170,9 +170,8 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theming.spacing
 
-            /* Disabled for now performance testing */
-            /* Clock {
-            } */
+            Clock {
+            }
 
             Workspaces {
             }
@@ -190,7 +189,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theming.spacing
 
-            Date {
+            DateWidget {
             }
 
             ControlCenterToggle {

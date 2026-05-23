@@ -20,7 +20,7 @@ When connecting to any system service or external tool, follow this priority ord
 1. Quickshell API    — first try (Pipewire, Bluetooth, Hyprland, IdleMonitor, etc.)
 2. FileView          — for file-based data (/proc/*, /sys/*, config files)
 3. Process           — reliable fallback for CLI tools (nmcli, bluetoothctl, ddcutil)
-4. JavaScript logic  — JSON parsing, math, data transformation, time/date via new Date()
+4. JavaScript logic  — JSON parsing, math, data transformation
 5. C++ / native      — last resort, generally unnecessary in practice
 ```
 
@@ -43,6 +43,7 @@ Quickshell provides native QML bindings for several system services. These shoul
 | Audio (Pipewire) | `Quickshell.Services.Pipewire` | Nodes, volumes, mute state, default sink/source, `PwObjectTracker` for bound properties | Stable — used directly in MatusAudioService via `PwObjectTracker` |
 | Bluetooth | `Quickshell.Bluetooth` | Adapters, devices, pairing, connecting | Adapter/device listing works well; connection state may need `bluetoothctl` supplement |
 | Hyprland | `Quickshell.Hyprland` | Workspaces, windows, monitors, dispatchers | Used directly for workspace bar widgets |
+| SystemClock | `Quickshell` (top-level) | Reactive `date` property, auto-updates at Seconds/Minutes/Hours precision | Stable — used in Clock and DateWidget bar widgets. Use `Qt.formatTime()`/`Qt.formatDate()` for formatting |
 | IPC | `Quickshell.Io.IpcHandler` | Inter-process communication, `qs ipc` commands | Stable, good for external scripting |
 | Process | `Quickshell.Io` | `Process`, `StdioCollector` for subprocess management | Extremely stable, workhorse of the shell |
 | Idle | `Quickshell.Wayland` | `IdleMonitor`, `IdleInhibitor` — native Wayland protocols | Stable — used in MatusIdleService |
@@ -461,7 +462,8 @@ Key rules:
 | Read local backlight brightness | `FileView` on `/sys/class/backlight/*/brightness` (zero Process spawns) |
 | Read external monitor brightness | `Process` → `ddcutil getvcp` (startup only, never poll) |
 | Set display brightness | `Process` → `brightnessctl` (local) or `ddcutil setvcp --noverify` (external), trust optimistic updates |
-| Display clock/date | QML Timer + `new Date()` (zero Process spawns, no streaming subprocess) |
+| Display clock/date | `Quickshell.SystemClock` (reactive `date` property, use `Qt.formatTime()`/`Qt.formatDate()` for formatting) |
+| Display timezone | `Qt.formatDateTime(systemClock.date, "t")` (derived from SystemClock) |
 | Build an app launcher | `Quickshell.DesktopEntries` API + custom QML UI (see Modules/Launcher/) |
 | Manage clipboard history | `Process` → `cliphist` + `wl-copy` (integrated in Launcher clipboard mode) |
 | Pick a screen color | `Process` → `hyprpicker` |

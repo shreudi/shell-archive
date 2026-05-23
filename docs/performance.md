@@ -93,9 +93,9 @@ Match the update frequency to what the user can actually perceive:
 
 | Data | Recommended approach | Why |
 |------|---------------------|-----|
-| Clock time | QML Timer + `new Date()` at 1s | No subprocess needed |
-| Date | QML Timer + `new Date()` at 60s | No subprocess needed |
-| Timezone | QML Timer + `new Date()` at 3600s | No subprocess needed |
+| Clock time | `SystemClock` (precision: `Seconds`) | Native QS API, reactive property, zero Timer |
+| Date | `SystemClock` (precision: `Hours`) | Native QS API, reactive property, zero Timer |
+| Timezone | `Qt.formatDateTime(systemClock.date, "t")` | Derived from SystemClock, no separate timer |
 | CPU usage | FileView on `/proc/stat` at 2s | Zero-cost kernel file read |
 | Memory usage | FileView on `/proc/meminfo` at 2.5s | Zero-cost kernel file read |
 | Network state | Event-driven or 5s+ | Only matters when connectivity changes |
@@ -283,15 +283,16 @@ Connections {
 
 Available Quickshell APIs that replace Process polling:
 - **Audio**: `Quickshell.Services.Pipewire` — `PwNode.audio.volume`, `PwNode.audio.muted` (requires `PwObjectTracker`)
+- **Clock/Date**: `Quickshell.SystemClock` — reactive `date` property with configurable precision (Seconds/Minutes/Hours)
 - **Bluetooth**: `Quickshell.Bluetooth` — adapter state, device listing
 - **Idle detection**: `Quickshell.Wayland.IdleMonitor` — native Wayland protocol
 - **Notifications**: `Quickshell.Services.Notifications` — full notification server
 
 ---
 
-### 4. Prefer QML Timer + JS over streaming Processes
+### 4. Use `SystemClock` for time/date display
 
-For simple time/date display, use QML `Timer` with JavaScript `new Date()` instead of persistent streaming subprocesses. This eliminates a running `sh` process and the `SplitParser` overhead.
+For clock and date display, use Quickshell's `SystemClock` type instead of streaming subprocesses or `new Date()` + Timer. `SystemClock` provides a reactive `date` property that auto-updates at the configured precision — zero Process spawns, zero Timers, zero JS overhead.
 
 ```qml
 // Wrong: persistent streaming subprocess, SplitParser fires every second
@@ -306,30 +307,41 @@ Process {
     }
 }
 
-// Correct: QML Timer + JS, zero subprocesses
+// Also wrong: new Date() + Timer (see naming collision note below)
 function _updateTime() {
     var d = new Date();
     var h = d.getHours().toString().padStart(2, "0");
     var m = d.getMinutes().toString().padStart(2, "0");
-    var s = d.getSeconds().toString().padStart(2, "0");
     timeString = h + ":" + m;
-    fullTimeString = h + ":" + m + ":" + s;
 }
 
-Component.onCompleted: _updateTime()
+Timer { interval: 1000; running: true; repeat: true; onTriggered: _updateTime() }
 
-Timer {
-    interval: 1000
-    running: true
-    repeat: true
-    onTriggered: _updateTime()
+// Correct: SystemClock — native Quickshell API, reactive property binding
+import Quickshell
+
+SystemClock {
+    id: systemClock
+    precision: SystemClock.Seconds  // or .Minutes, .Hours
 }
+
+readonly property string timeString: Qt.formatTime(systemClock.date, "hh:mm")
+readonly property string fullTimeString: Qt.formatTime(systemClock.date, "hh:mm:ss")
+readonly property string dateString: Qt.formatDate(systemClock.date, "ddd, MMM d")
+readonly property string fullDateString: Qt.formatDate(systemClock.date, "dddd, MMMM d, yyyy")
+readonly property string timezoneString: Qt.formatDateTime(systemClock.date, "t")
 ```
 
-`new Date()` works correctly in QML Timer callbacks, signal handlers, and regular function contexts. It does NOT work in `readonly property` bindings (which re-evaluate on every dependency change).
+**Why SystemClock over `new Date()` + Timer:**
+- **Reactive properties**: `systemClock.date` is a QML property — bind to it directly with `readonly property`, no imperative update functions or Timers needed.
+- **No naming collisions**: A QML file named `Date.qml` in the same directory shadows the JavaScript `Date` constructor. `SystemClock` avoids this entirely. If you must use `new Date()`, ensure no sibling QML file is named `Date.qml`.
+- **Automatic precision**: Updates arrive within 50ms of the system clock changing. No manual Timer intervals to tune.
+- **Formatting**: Use `Qt.formatTime()`, `Qt.formatDate()`, and `Qt.formatDateTime()` with standard Qt format strings — no manual `padStart()` or string concatenation needed.
+
+**Pitfall: `Date.qml` shadows `new Date()`**. If a QML file named `Date.qml` exists in the same directory as a component that calls `new Date()`, the QML engine resolves `Date` to the QML component instead of the JavaScript constructor, causing `TypeError: Type error` at runtime. Use `SystemClock` to avoid this, or rename the file (e.g. `DateWidget.qml`).
 
 Use streaming Processes only when:
-- The output format is not achievable with JS (complex `date` formatting not supported by Qt)
+- The output format is not achievable with `Qt.formatDateTime()` (very rare)
 - The data source is a continuous stream (e.g., `journalctl -f`)
 - The command produces output that cannot be replicated locally
 
@@ -494,5 +506,5 @@ Before submitting a new feature or service, verify:
 - [ ] No ddcutil polling on a timer — startup-only reads, optimistic writes, no read-back
 - [ ] No Process polling where a Quickshell API is available (Pipewire for audio, etc.)
 - [ ] Polling timers at similar intervals are staggered to avoid convergence
-- [ ] Clock/date uses QML Timer + JS, not streaming Processes
+- [ ] Clock/date uses `SystemClock` (native QS API), not streaming Processes or `new Date()` + Timer
 - [ ] OSD and infrequently-used PanelWindows use lazy-init-then-persist pattern
