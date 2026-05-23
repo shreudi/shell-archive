@@ -144,7 +144,7 @@ Item {
                 property real _showProgress: root._showing ? 1 : 0
 
                 radius: Theming.radiusSm
-                color: Theming.surfaceDim
+                color: Theming.surface
                 border.width: 1
                 border.color: Theming.outlineVariant
                 transformOrigin: Item.Top
