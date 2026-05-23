@@ -17,13 +17,18 @@ How Matushell connects to system services and external tools. Covers the integra
 When connecting to any system service or external tool, follow this priority order:
 
 ```
-1. Quickshell API    — first try, but be aware of stability gaps
-2. Process + StdioCollector  — reliable fallback, used for most Matushell services
-3. JavaScript logic  — JSON parsing, math, data transformation within QML
-4. C++ / native      — last resort, generally unnecessary in practice
+1. Quickshell API    — first try (Pipewire, Bluetooth, Hyprland, IdleMonitor, etc.)
+2. FileView          — for file-based data (/proc/*, /sys/*, config files)
+3. Process           — reliable fallback for CLI tools (nmcli, bluetoothctl, ddcutil)
+4. JavaScript logic  — JSON parsing, math, data transformation, time/date via new Date()
+5. C++ / native      — last resort, generally unnecessary in practice
 ```
 
-**Why API is not always the answer:** Quickshell's built-in service APIs (Pipewire, Bluetooth, etc.) are the cleanest integration path when they work, but some are incomplete, buggy, or lack features needed for a production shell. When an API misbehaves, fall back to `Quickshell.Io.Process` — it is stable, well-tested, and used throughout Matushell as the primary integration method.
+**Why API-first matters:** Every Process spawn is a `fork+exec` system call that stalls the QML main thread. Quickshell's built-in APIs provide reactive properties that update automatically — zero polling, zero subprocesses. Before adding any `Process` + `Timer` polling pattern, check if a Quickshell API exists for the data you need. See **`docs/performance.md`** section 3 for the full list of available APIs.
+
+**Example — Audio service** (`Services/MatusAudioService.qml`): Previously polled `wpctl` via Process every 3 seconds. Now uses `Pipewire` + `PwObjectTracker` for reactive volume/mute properties — zero Process spawns, instant response to changes.
+
+**Example — Display service** (`Services/MatusDisplayService.qml`): Uses `FileView` on `/sys/class/backlight/*/brightness` for local backlight (zero-cost kernel file reads). For external monitors via `ddcutil`, reads once at startup and trusts optimistic updates after writes — never polls the slow I2C bus on a timer.
 
 **Example — Bluetooth service** (`Services/MatusBluetoothService.qml`): Uses `Quickshell.Bluetooth` API for adapter enumeration and device listing (works reliably), but shells out to `bluetoothctl` via Process for connection state tracking (more reliable than the API for that specific task). This hybrid approach is the recommended pattern.
 
@@ -35,22 +40,44 @@ Quickshell provides native QML bindings for several system services. These shoul
 
 | Service | Import | What it provides | Stability |
 |---------|--------|-----------------|-----------|
-| Audio (Pipewire) | `Quickshell.Services.Pipewire` | Nodes, volumes, mute state, default sink/source | API works but Matushell uses `pactl`/`wpctl` via Process for reliability |
+| Audio (Pipewire) | `Quickshell.Services.Pipewire` | Nodes, volumes, mute state, default sink/source, `PwObjectTracker` for bound properties | Stable — used directly in MatusAudioService via `PwObjectTracker` |
 | Bluetooth | `Quickshell.Bluetooth` | Adapters, devices, pairing, connecting | Adapter/device listing works well; connection state may need `bluetoothctl` supplement |
 | Hyprland | `Quickshell.Hyprland` | Workspaces, windows, monitors, dispatchers | Used directly for workspace bar widgets |
 | IPC | `Quickshell.Io.IpcHandler` | Inter-process communication, `qs ipc` commands | Stable, good for external scripting |
 | Process | `Quickshell.Io` | `Process`, `StdioCollector` for subprocess management | Extremely stable, workhorse of the shell |
+| Idle | `Quickshell.Wayland` | `IdleMonitor`, `IdleInhibitor` — native Wayland protocols | Stable — used in MatusIdleService |
 
 **Pattern — check the API first, fall back to Process:**
 
 ```qml
-// Try the API
+// Example: Pipewire API for audio (preferred over wpctl Process polling)
+import Quickshell.Services.Pipewire
+
+// Bind the default sink and source so their audio properties are available
+PwObjectTracker {
+    objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource].filter(n => n !== null)
+}
+
+// React to volume changes via Connections — zero Process spawns
+Connections {
+    target: Pipewire.defaultAudioSink ? Pipewire.defaultAudioSink.audio : null
+    enabled: !!Pipewire.defaultAudioSink && !!Pipewire.defaultAudioSink.audio
+
+    function onVolumeChanged() {
+        root.outputVolume = Math.round(Pipewire.defaultAudioSink.audio.volume * 100);
+    }
+
+    function onMutedChanged() {
+        root.outputMuted = Pipewire.defaultAudioSink.audio.muted;
+    }
+}
+
+// Example: Bluetooth API for listing, Process for connection state
 import Quickshell.Bluetooth
 
 readonly property var adapter: Bluetooth.defaultAdapter
 readonly property bool available: adapter !== null
 
-// Supplement with Process where the API is insufficient
 Process {
     id: btConnectProc
     command: ["bluetoothctl", "connect", targetAddress]
@@ -72,15 +99,18 @@ The most reliable and widely used integration pattern in Matushell. `Quickshell.
 import Quickshell.Io
 
 Process {
-    id: volProc
-    command: ["sh", "-c", "wpctl get-volume @DEFAULT_AUDIO_SINK@"]
+    id: networkProc
+    command: ["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "dev", "status"]
     running: false
 
     stdout: StdioCollector {
         onStreamFinished: {
             // 'this.text' contains full stdout
-            var match = this.text.match(/Volume: ([\d.]+)/);
-            if (match) volume = Math.round(parseFloat(match[1]) * 100);
+            var lines = this.text.trim().split("\n");
+            for (var i = 0; i < lines.length; i++) {
+                var parts = lines[i].split(":");
+                // parse device type, state, connection
+            }
         }
     }
 }
@@ -93,24 +123,43 @@ Process {
 Quickshell.execDetached(["fuzzel", "--no-fuzzy-match"])
 ```
 
-**Polling with a Timer:**
+**Polling with FileView (preferred over Process for file reads):**
 
 ```qml
+import Quickshell.Io
+
+FileView {
+    path: "/proc/stat"
+    onLoaded: {
+        var line = text().split("\n")[0];
+        var p = line.trim().split(/\s+/);
+        // parse CPU usage from /proc/stat
+    }
+}
+
 Timer {
     interval: 2000
     running: true
     repeat: true
-    onTriggered: cpuProc.running = true
+    onTriggered: statFile.reload()
+}
+```
+
+**On-demand Process (ddcutil for external monitors):**
+
+```qml
+// Read once at startup — never poll on a timer
+Process {
+    id: ddcReadProc
+    command: ["sh", "-c", "ddcutil getvcp 10 --bus " + bus + " --brief"]
+    // Only triggered at startup, not on a timer
 }
 
-Process {
-    id: cpuProc
-    command: ["sh", "-c", "top -bn1 | grep 'Cpu(s)' | awk '{print $2}'"]
-    running: false
-
-    stdout: StdioCollector {
-        onStreamFinished: cpuUsage = parseFloat(this.text.trim())
-    }
+function setBrightness(percent) {
+    root.brightness = percent;  // Optimistic update
+    ddcSetProc.command = ["ddcutil", "setvcp", "10", String(percent), "--bus", bus, "--noverify"];
+    ddcSetProc.running = true;
+    // Do NOT read back after write — I2C is too slow, read returns stale data
 }
 ```
 
@@ -118,14 +167,14 @@ Process {
 
 | Service | External commands | Why not API |
 |---------|------------------|-------------|
-| MatusAudioService | `pactl`, `wpctl` | Pipewire API can be unreliable for volume/mute state |
-| MatusDisplayService | `brightnessctl`, `ddcutil` | No QS API for display brightness |
+| MatusAudioService | None (uses Pipewire API) | Previously used `wpctl`; now uses `PwObjectTracker` for reactive volume/mute properties |
+| MatusDisplayService | `brightnessctl` (writes only), `ddcutil` (startup + writes) | No QS API for display brightness; FileView for local backlight reads, on-demand ddcutil for external monitors |
 | MatusNetworkService | `nmcli` | More feature-complete than any QS network API |
 | MatusBluetoothService | `bluetoothctl` (supplement) | API good for listing, Process for connection state |
 | MatusWeatherService | `curl` + `python3` (JSON pipeline) | No QS weather API; shell pipeline is simpler |
-| MatusCpuService | `top` / `/proc/stat` | No QS CPU monitoring API |
-| MatusMemoryService | `free` / `/proc/meminfo` | No QS memory monitoring API |
-| MatusNightLightService | `wlsunset`, `hyprshade` | No QS API for night light / gamma |
+| MatusCpuService | None (uses FileView on `/proc/stat`) | No QS CPU monitoring API; FileView is zero-cost |
+| MatusMemoryService | None (uses FileView on `/proc/meminfo`) | No QS memory monitoring API; FileView is zero-cost |
+| MatusNightLightService | `hyprsunset` (long-running process) | No QS API for night light / gamma |
 | MatusIdleService | `IdleInhibitor` + `IdleMonitor` (QS Wayland API), `Hyprland.dispatch` (DPMS), `systemctl` (suspend) | Hybrid: native Wayland protocols for idle detection/inhibition, Hyprland dispatch for DPMS, Process for suspend |
 | ClipboardView (Launcher) | `cliphist`, `wl-copy` | `Quickshell.clipboardText` is limited (empty unless QS window focused); `cliphist` + `wl-clipboard` is the standard Hyprland clipboard stack |
 
@@ -396,7 +445,8 @@ Key rules:
 
 | "I want to..." | Use this |
 |---|---|
-| Read audio volume/mute state | `Quickshell.Io.Process` → `pactl`/`wpctl` |
+| Read audio volume/mute state | `Quickshell.Services.Pipewire` + `PwObjectTracker` (reactive properties, zero Process spawns) |
+| Set audio volume/mute | `Pipewire.defaultAudioSink.audio.volume = value` (direct API write) |
 | List bluetooth devices | `Quickshell.Bluetooth` API |
 | Track bluetooth connection state | `Quickshell.Io.Process` → `bluetoothctl` |
 | Read Hyprland workspaces | `Quickshell.Hyprland` API |
@@ -406,8 +456,12 @@ Key rules:
 | Add a blur behind a panel | Hyprland layer rules or `BackgroundEffect` |
 | Add a glow/ripple/hover effect | GLSL fragment shader (`Shaders/frag/`) |
 | Animate a property change | QML `Behavior` + `Theming` animation tokens |
-| Monitor CPU/memory usage | `Process` → `top`/`free` or read `/proc` |
-| Change display brightness | `Process` → `brightnessctl` or `ddcutil` |
+| Monitor CPU usage | `FileView` on `/proc/stat` + Timer (zero Process spawns) |
+| Monitor memory usage | `FileView` on `/proc/meminfo` + Timer (zero Process spawns) |
+| Read local backlight brightness | `FileView` on `/sys/class/backlight/*/brightness` (zero Process spawns) |
+| Read external monitor brightness | `Process` → `ddcutil getvcp` (startup only, never poll) |
+| Set display brightness | `Process` → `brightnessctl` (local) or `ddcutil setvcp --noverify` (external), trust optimistic updates |
+| Display clock/date | QML Timer + `new Date()` (zero Process spawns, no streaming subprocess) |
 | Build an app launcher | `Quickshell.DesktopEntries` API + custom QML UI (see Modules/Launcher/) |
 | Manage clipboard history | `Process` → `cliphist` + `wl-copy` (integrated in Launcher clipboard mode) |
 | Pick a screen color | `Process` → `hyprpicker` |

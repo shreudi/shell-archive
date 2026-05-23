@@ -7,8 +7,9 @@ How to keep Matushell responsive and avoid main-thread jank. The QML thread is s
 - Adding a new service that polls system state at an interval
 - Building a panel or component with animations, transitions, or complex visual trees
 - Experiencing stutter, frame drops, or sluggish UI
-- Deciding between Process, FileView, or API for reading system data
+- Deciding between Process, FileView, API, or QML Timer for reading system data
 - Creating ListViews, models, or counters that update frequently
+- Adding any new `Process` usage or polling timer
 
 ---
 
@@ -32,6 +33,7 @@ Rules:
 - **Detail expand/collapse**: Do NOT use `layer.enabled`. The transform range is small enough for software rendering.
 - **Simple rectangles** (scrim overlays, solid-color backgrounds): Never use `layer.enabled`. They render faster without it.
 - **Icons in animated containers**: If the parent already has `layer.enabled`, the child inherits the GPU compositing. Don't duplicate it.
+- **Circular clipping for icons**: Use `clip: true` on a `Rectangle` with `radius: width / 2` instead of `layer.enabled: true`. The FBO overhead of `layer.enabled` is not justified for simple shape clipping.
 
 ---
 
@@ -89,15 +91,76 @@ Every `Process { running: true }` is a `fork+exec` system call. Each spawn costs
 
 Match the update frequency to what the user can actually perceive:
 
-| Data | Recommended interval | Why |
+| Data | Recommended approach | Why |
 |------|---------------------|-----|
-| Clock time | 1s | Users notice sub-second drift |
-| Date | 60s | Day changes are rare |
-| Timezone | 3600s (1h) | Timezone changes are extremely rare |
-| CPU usage | 2s | Trend is more useful than per-second jitter |
-| Memory usage | 2s | Memory changes gradually |
+| Clock time | QML Timer + `new Date()` at 1s | No subprocess needed |
+| Date | QML Timer + `new Date()` at 60s | No subprocess needed |
+| Timezone | QML Timer + `new Date()` at 3600s | No subprocess needed |
+| CPU usage | FileView on `/proc/stat` at 2s | Zero-cost kernel file read |
+| Memory usage | FileView on `/proc/meminfo` at 2.5s | Zero-cost kernel file read |
 | Network state | Event-driven or 5s+ | Only matters when connectivity changes |
-| Audio volume | Event-driven | Poll only if no event system available |
+| Audio volume | API-driven (`PwObjectTracker`) | Zero-cost reactive properties |
+| Backlight brightness | FileView on `/sys/class/backlight/*/brightness` | Zero-cost kernel file read |
+| External monitor brightness | On-demand `ddcutil` only | I2C bus access is extremely slow — never poll |
+| Bluetooth state | Process at 10s+ | No kernel file alternative |
+
+#### CRITICAL: Avoid timer convergence
+
+**This is the most common cause of consistent stuttering in Quickshell shells.**
+
+When multiple polling timers run at similar intervals (e.g., 3s audio + 3s display + 2s CPU + 2.5s memory), they periodically converge on the same frame. Each timer fires independently, but their phases drift in and out of sync. When 2-4 timers fire in the same frame, the compound `fork+exec` cost can exceed the 8ms frame budget, causing a visible stutter.
+
+This creates a characteristic **consistent stutter every few seconds** that is especially noticeable during GPU-intensive tasks like gaming.
+
+```qml
+// Wrong: two timers at the same interval, unsynchronized
+Timer { interval: 3000; repeat: true; onTriggered: audioRefresh() }
+Timer { interval: 3000; repeat: true; onTriggered: brightnessRefresh() }
+
+// Correct: eliminate the polling entirely
+// - Audio: use Pipewire PwObjectTracker (reactive properties)
+// - Backlight: use FileView on /sys/class/backlight (inotify)
+// - External monitor: read once at startup, trust optimistic updates
+```
+
+Prevention strategies (in order of preference):
+1. **Eliminate the polling** — use Quickshell APIs, FileView, or event-driven patterns instead
+2. **Stagger intervals** — if polling is unavoidable, use different intervals (3s, 4s, 5s) so they don't converge as frequently
+3. **Consolidate into a single timer** — one timer that refreshes multiple services sequentially, avoiding parallel spawns
+
+#### CRITICAL: Never poll ddcutil on a timer
+
+`ddcutil getvcp` reads monitor brightness via the I2C bus. I2C communication is inherently slow (10-100ms per read) compared to local file or API access. **Polling ddcutil on a timer causes consistent stuttering**, especially during GPU-intensive tasks like gaming.
+
+```qml
+// CRITICAL WRONG: polling ddcutil every 5 seconds
+Timer {
+    interval: 5000
+    repeat: true
+    onTriggered: ddcReadProc.running = true  // fork+exec + I2C bus access
+}
+
+// Correct: read once at startup, trust optimistic updates
+Process {
+    id: ddcReadProc
+    command: ["sh", "-c", "ddcutil getvcp 10 --bus " + bus + " --brief"]
+    // Only runs at startup, never on a timer
+}
+
+function setBrightness(percent) {
+    root.brightness = percent;  // Optimistic local update
+    ddcSetProc.command = ["sh", "-c", "ddcutil setvcp 10 " + percent + " --bus " + bus + " --noverify"];
+    ddcSetProc.running = true;
+    // Do NOT read back after write — the I2C bus is too slow
+    // Trust the optimistic update
+}
+```
+
+Rules:
+- **Read once at startup** via `Component.onCompleted` or after backend detection
+- **Trust optimistic updates** — `setBrightness()` updates the local property immediately, then spawns the write process in the background
+- **Never read-back after write** — the monitor may not have applied the change yet, and the I2C read will return stale data that overwrites the optimistic update
+- **Use `--noverify`** on writes to skip the read-back verification step
 
 #### Consolidate cascading Process chains
 
@@ -175,37 +238,100 @@ When FileView is the right choice:
 - Reading `/proc/*` files that the kernel updates in-place
 - Watching config files that change on disk (e.g., matugen color output)
 - Any file where you only need to react to changes, not poll
+- Reading `/sys/class/backlight/*/brightness` and `/sys/class/backlight/*/max_brightness` for local backlight control
 
 When Process is still the right choice:
-- Running commands that do computation (`top`, `nmcli`, `wpctl`)
+- Running commands that do computation (`nmcli`, `ddcutil`)
 - One-shot commands with arguments that change each time
 - Commands that produce output and then exit
 
----
+#### Prefer Quickshell APIs over Process polling
 
-### 4. Quickshell JS engine limitations
-
-Quickshell's QML JS engine is a restricted subset. Key gotchas:
-
-- **`new Date()` throws TypeError inside QML functions and timers.** Use `Process` with the `date` command for any time formatting.
-- **`JSON.parse()` works** but should never be used in `readonly property` bindings (see section 5).
+Before spawning a Process to poll system state, check if Quickshell provides a native API with reactive properties. These are zero-cost — no `fork+exec`, no parsing, no timer — just property bindings that update automatically.
 
 ```qml
-// Wrong: crashes at runtime
+// CRITICAL WRONG: spawning wpctl every 3 seconds
 Timer {
+    interval: 3000
+    repeat: true
     onTriggered: {
-        var now = new Date(); // TypeError
+        sinkVolProc.running = true;   // fork+exec #1
+        sourceVolProc.running = true; // fork+exec #2
     }
 }
 
-// Correct: use Process with date command
-Process {
-    command: ["date", "+%H:%M:%S"]
-    stdout: StdioCollector {
-        onStreamFinished: clockText = this.text.trim()
+// Correct: use Pipewire PwObjectTracker for reactive audio properties
+import Quickshell.Services.Pipewire
+
+PwObjectTracker {
+    objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource].filter(n => n !== null)
+}
+
+Connections {
+    target: Pipewire.defaultAudioSink ? Pipewire.defaultAudioSink.audio : null
+    enabled: !!Pipewire.defaultAudioSink && !!Pipewire.defaultAudioSink.audio
+
+    function onVolumeChanged() {
+        root.outputVolume = Math.round(Pipewire.defaultAudioSink.audio.volume * 100);
+    }
+
+    function onMutedChanged() {
+        root.outputMuted = Pipewire.defaultAudioSink.audio.muted;
     }
 }
 ```
+
+Available Quickshell APIs that replace Process polling:
+- **Audio**: `Quickshell.Services.Pipewire` — `PwNode.audio.volume`, `PwNode.audio.muted` (requires `PwObjectTracker`)
+- **Bluetooth**: `Quickshell.Bluetooth` — adapter state, device listing
+- **Idle detection**: `Quickshell.Wayland.IdleMonitor` — native Wayland protocol
+- **Notifications**: `Quickshell.Services.Notifications` — full notification server
+
+---
+
+### 4. Prefer QML Timer + JS over streaming Processes
+
+For simple time/date display, use QML `Timer` with JavaScript `new Date()` instead of persistent streaming subprocesses. This eliminates a running `sh` process and the `SplitParser` overhead.
+
+```qml
+// Wrong: persistent streaming subprocess, SplitParser fires every second
+Process {
+    command: ["sh", "-c", "while true; do date '+%H:%M:%S'; sleep 1; done"]
+    running: true
+    stdout: SplitParser {
+        onRead: data => {
+            var t = data.trim();
+            timeString = t.substring(0, 5);
+        }
+    }
+}
+
+// Correct: QML Timer + JS, zero subprocesses
+function _updateTime() {
+    var d = new Date();
+    var h = d.getHours().toString().padStart(2, "0");
+    var m = d.getMinutes().toString().padStart(2, "0");
+    var s = d.getSeconds().toString().padStart(2, "0");
+    timeString = h + ":" + m;
+    fullTimeString = h + ":" + m + ":" + s;
+}
+
+Component.onCompleted: _updateTime()
+
+Timer {
+    interval: 1000
+    running: true
+    repeat: true
+    onTriggered: _updateTime()
+}
+```
+
+`new Date()` works correctly in QML Timer callbacks, signal handlers, and regular function contexts. It does NOT work in `readonly property` bindings (which re-evaluate on every dependency change).
+
+Use streaming Processes only when:
+- The output format is not achievable with JS (complex `date` formatting not supported by Qt)
+- The data source is a continuous stream (e.g., `journalctl -f`)
+- The command produces output that cannot be replicated locally
 
 ---
 
@@ -247,6 +373,39 @@ This pattern is especially important for:
 - Modal dialogs and popups (WifiPasswordPopup, ConfirmActionPopup)
 - Detail panels that load on expansion
 - Settings sections that the user may never visit
+
+#### Lazy-init-then-persist pattern
+
+For components like OSD overlays that are used infrequently but must respond instantly once activated, use the lazy-init-then-persist pattern: the Loader starts `active: false`, activates on first use, then stays `active: true` forever.
+
+```qml
+// Loader starts inactive — zero memory until first use
+Loader {
+    id: osdProgressLoader
+    active: false
+    visible: active && root.shouldShow
+
+    sourceComponent: PanelWindow {
+        visible: root.shouldShow
+        // ... OSD content
+    }
+}
+
+function showOsd(icon, value, muted) {
+    root.osdIcon = icon;
+    root.osdValue = value;
+    root.shouldShow = true;
+    // One-time activation — stays true forever after first keypress
+    if (!osdProgressLoader.active)
+        osdProgressLoader.active = true;
+    hideTimer.restart();
+}
+```
+
+Benefits:
+- **Deferred creation**: No PanelWindow registered with the compositor until first use
+- **No create/destroy cycles**: After first activation, visibility toggles instantly without Wayland surface churn
+- **Memory savings**: Components that are never triggered consume zero resources
 
 ---
 
@@ -325,10 +484,15 @@ Before submitting a new feature or service, verify:
 - [ ] `layer.enabled` is conditional on `panelAnim._animating` (or equivalent)
 - [ ] No cascading Process chains — consolidated into single commands
 - [ ] Timer intervals match user-perceivable update rates (see table in section 2)
-- [ ] No `new Date()` in QML functions (use `Process` with `date`)
+- [ ] No streaming `while true; sleep` Processes for data achievable with QML Timer + JS
 - [ ] No `JSON.parse()` in `readonly property` bindings
 - [ ] File-reading services use `FileView` with `watchChanges` instead of polling `cat` processes
 - [ ] Heavy sub-components use `Loader { active: false }`
 - [ ] Animated `PanelWindow` positions throttle margin updates to integer changes
 - [ ] ListModels updated incrementally, not rebuilt from JS arrays
 - [ ] Counters maintained incrementally, not computed by iterating arrays
+- [ ] No ddcutil polling on a timer — startup-only reads, optimistic writes, no read-back
+- [ ] No Process polling where a Quickshell API is available (Pipewire for audio, etc.)
+- [ ] Polling timers at similar intervals are staggered to avoid convergence
+- [ ] Clock/date uses QML Timer + JS, not streaming Processes
+- [ ] OSD and infrequently-used PanelWindows use lazy-init-then-persist pattern
