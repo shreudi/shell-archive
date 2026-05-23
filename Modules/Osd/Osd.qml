@@ -26,6 +26,9 @@ Item {
         root.osdValue = value;
         root.osdMuted = muted;
         root.shouldShow = true;
+        if (!osdProgressLoader.active)
+            osdProgressLoader.active = true;
+
         hideTimer.restart();
     }
 
@@ -33,6 +36,9 @@ Item {
         root.textOsdIcon = icon;
         root.textOsdText = text;
         root.shouldShowText = true;
+        if (!osdTextLoader.active)
+            osdTextLoader.active = true;
+
         textHideTimer.restart();
     }
 
@@ -188,10 +194,15 @@ Item {
         target: MatusIdleService
     }
 
-    LazyLoader {
-        active: root.shouldShow
+    Loader {
+        id: osdProgressLoader
 
-        PanelWindow {
+        active: false
+        visible: active && root.shouldShow
+
+        sourceComponent: PanelWindow {
+            id: osdProgressWindow
+
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             exclusiveZone: 0
@@ -202,6 +213,7 @@ Item {
             margins.top: Theming.barHeight + Theming.barPadding + Theming.spacingMd
             implicitWidth: osdBar.implicitWidth
             implicitHeight: osdBar.implicitHeight
+            visible: root.shouldShow
 
             MatusOsdProgress {
                 id: osdBar
@@ -209,8 +221,6 @@ Item {
                 iconName: root.osdMuted ? "volume_off" : root.osdIcon
                 value: root.osdMuted ? 0 : root.osdValue / 100
                 label: root.osdMuted ? "Mute" : Math.round(root.osdValue) + "%"
-                opacity: 0
-                Component.onCompleted: opacity = 1
 
                 Behavior on opacity {
                     NumberAnimation {
@@ -225,10 +235,15 @@ Item {
 
     }
 
-    LazyLoader {
-        active: root.shouldShowText
+    Loader {
+        id: osdTextLoader
 
-        PanelWindow {
+        active: false
+        visible: active && root.shouldShowText
+
+        sourceComponent: PanelWindow {
+            id: osdTextWindow
+
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             exclusiveZone: 0
@@ -239,14 +254,13 @@ Item {
             margins.top: Theming.barHeight + Theming.barPadding + Theming.spacingMd
             implicitWidth: textOsdInner.implicitWidth
             implicitHeight: textOsdInner.implicitHeight
+            visible: root.shouldShowText
 
             MatusOsdText {
                 id: textOsdInner
 
                 iconName: root.textOsdIcon
                 text: root.textOsdText
-                opacity: 0
-                Component.onCompleted: opacity = 1
 
                 Behavior on opacity {
                     NumberAnimation {
