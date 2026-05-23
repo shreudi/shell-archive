@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Io
 import qs.Components
 import qs.Core
 
@@ -11,6 +10,33 @@ MatusBarWidget {
     property string fullTimeString: "--:--:--"
     property string timezoneString: "--"
 
+    function _updateTime() {
+        var d = new Date();
+        var h = d.getHours().toString().padStart(2, "0");
+        var m = d.getMinutes().toString().padStart(2, "0");
+        var s = d.getSeconds().toString().padStart(2, "0");
+        root.fullTimeString = h + ":" + m + ":" + s;
+        root.timeString = h + ":" + m;
+    }
+
+    function _updateTimezone() {
+        try {
+            var d = new Date();
+            var tz = Qt.formatTimeZoneOffset(d.getTimezoneOffset());
+            var parts = d.toString().split("(");
+            if (parts.length > 1) {
+                var tzName = parts[1].replace(")", "").trim();
+                if (tzName)
+                    root.timezoneString = tzName;
+            }
+        } catch (e) {}
+    }
+
+    Component.onCompleted: {
+        _updateTime();
+        _updateTimezone();
+    }
+
     Text {
         id: clockText
 
@@ -20,59 +46,18 @@ MatusBarWidget {
         font.pixelSize: Theming.fontSize
         font.bold: true
 
-        Process {
-            id: clockStream
-
-            command: ["sh", "-c", "while true; do date '+%H:%M:%S'; sleep 1; done"]
+        Timer {
+            interval: 1000
             running: true
-            onExited: (code, status) => {
-                return clockRestartTimer.start();
-            }
-
-            stdout: SplitParser {
-                onRead: (data) => {
-                    var t = data.trim();
-                    if (t.length === 8) {
-                        root.fullTimeString = t;
-                        root.timeString = t.substring(0, 5);
-                    }
-                }
-            }
-
-        }
-
-        Process {
-            id: tzStream
-
-            command: ["sh", "-c", "while true; do date '+%Z'; sleep 3600; done"]
-            running: true
-            onExited: (code, status) => {
-                return tzRestartTimer.start();
-            }
-
-            stdout: SplitParser {
-                onRead: (data) => {
-                    var t = data.trim();
-                    if (t)
-                        root.timezoneString = t;
-
-                }
-            }
-
+            repeat: true
+            onTriggered: root._updateTime()
         }
 
         Timer {
-            id: clockRestartTimer
-
-            interval: 2000
-            onTriggered: clockStream.running = true
-        }
-
-        Timer {
-            id: tzRestartTimer
-
-            interval: 5000
-            onTriggered: tzStream.running = true
+            interval: 60000
+            running: true
+            repeat: true
+            onTriggered: root._updateTimezone()
         }
 
     }

@@ -170,8 +170,9 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theming.spacing
 
-            Clock {
-            }
+            /* Disabled for now performance testing */
+            /* Clock {
+            } */
 
             Workspaces {
             }
