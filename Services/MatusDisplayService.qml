@@ -152,7 +152,6 @@ Item {
         id: ddcSetProc
 
         command: ["sh", "-c", "ddcutil setvcp 10 " + root._pendingDdcValue + " --bus " + root._ddcBus + " --noverify 2>/dev/null"]
-        onExited: ddcReadProc.running = true
     }
 
     MatusDebounce {
