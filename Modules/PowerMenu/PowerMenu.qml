@@ -44,6 +44,11 @@ Item {
     }
 
     function executeAction(action) {
+        panelWindow.visible = false;
+        root.isOpen = false;
+        holdAction = "";
+        holdProgress = 0;
+        keyboardActiveAction = "";
         switch (action) {
         case "poweroff":
             MatusLogger.log("PM", "Executing: poweroff");
@@ -63,14 +68,9 @@ Item {
             break;
         case "lock":
             MatusLogger.log("PM", "Executing: lock");
-            panelWindow.visible = false;
-            root.isOpen = false;
-            holdAction = "";
-            holdProgress = 0;
             Quickshell.execDetached(["hyprctl", "dispatch", "global", "matushell:lock"]);
-            return ;
+            break;
         }
-        close();
     }
 
     function actionNeedsConfirm(action) {
@@ -294,7 +294,7 @@ Item {
                             readonly property var actionData: root.getActionData(modelData)
                             readonly property bool isHolding: root.holdAction === modelData && root.holdProgress > 0
                             readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot"
-                            readonly property bool isActive: cellMouse.containsMouse || root.keyboardActiveAction === modelData
+                            readonly property bool isActive: (root.isOpen && cellMouse.containsMouse) || root.keyboardActiveAction === modelData
                             readonly property color textColor: {
                                 if (showWarning && (isActive || isHolding))
                                     return Theming.error;
