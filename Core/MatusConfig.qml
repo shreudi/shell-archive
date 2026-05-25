@@ -63,7 +63,7 @@ Item {
         readonly property bool notifFullscreenPopups: true
         readonly property int launcherHuggingStrength: 50
         readonly property bool wsPillBg: false
-        readonly property int wsPillPad: 8
+        readonly property int wsPillPad: 10
         readonly property real lockTransparency: 0.85
     }
 
@@ -108,7 +108,7 @@ Item {
             property bool notifFullscreenPopups: true
             property int launcherHuggingStrength: 50
             property bool wsPillBg: false
-            property int wsPillPad: 8
+            property int wsPillPad: 10
             property real lockTransparency: 0.85
         }
     }
