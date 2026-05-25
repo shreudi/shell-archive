@@ -33,11 +33,14 @@ Rectangle {
             color: root.active ? Theming.primaryContainer : Theming.surfaceContainerHighest
 
             Text {
-                anchors.centerIn: parent
+                width: parent.width
+                height: parent.height
                 text: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
                 color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.iconSizeSm
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
             }
 
         }

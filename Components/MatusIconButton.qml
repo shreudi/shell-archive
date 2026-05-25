@@ -115,11 +115,14 @@ Rectangle {
     }
 
     Text {
-        anchors.centerIn: parent
+        width: parent.width
+        height: parent.height
         text: root.iconName
         color: root.active ? Theming.primary : Theming.surfaceVariantOn
         font.family: Theming.fontFamilyIcon
         font.pixelSize: root.iconSize
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
         z: 1
     }
 
