@@ -12,9 +12,23 @@ MatusBarWidget {
     readonly property string weekString: {
         var d = systemClock.date;
         var start = new Date(d.getFullYear(), 0, 1);
-        var dayOfYear = Math.floor((d - start) / 86400000) + 1;
+        var dayOfYear = Math.floor((d - start) / 8.64e+07) + 1;
         var weekNum = Math.ceil((dayOfYear + start.getDay()) / 7);
         return "W" + weekNum;
+    }
+
+    SystemClock {
+        id: systemClock
+
+        precision: SystemClock.Hours
+    }
+
+    Text {
+        text: root.dateString
+        color: Theming.primary
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSize
+        font.bold: true
     }
 
     tooltipContent: Component {
@@ -39,6 +53,7 @@ MatusBarWidget {
                     font.pixelSize: Theming.fontSizeSm
                     Layout.alignment: Qt.AlignVCenter
                 }
+
             }
 
             Text {
@@ -55,20 +70,9 @@ MatusBarWidget {
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSm
             }
+
         }
+
     }
 
-    SystemClock {
-        id: systemClock
-
-        precision: SystemClock.Hours
-    }
-
-    Text {
-        text: root.dateString
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
-    }
 }

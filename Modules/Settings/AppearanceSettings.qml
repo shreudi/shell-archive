@@ -118,4 +118,31 @@ Column {
         }
     }
 
+    MatusSliderRow {
+        id: lockTransparencySlider
+
+        width: parent.width
+        title: "Lock screen transparency"
+        subtitle: "Card background opacity"
+        iconName: "lock"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: Math.round(MatusConfig.lockTransparency * 100)
+        minValue: 50
+        maxValue: 100
+        unit: "%"
+        defaultValue: Math.round(MatusConfig.defaults.lockTransparency * 100)
+        onSliderValueChanged: function(newValue) {
+            MatusConfig.lockTransparency = newValue / 100;
+            MatusLogger.log("Set", "Lock transparency: " + MatusConfig.lockTransparency);
+        }
+        onResetClicked: {
+            MatusConfig.lockTransparency = MatusConfig.defaults.lockTransparency;
+            lockTransparencySlider.value = Qt.binding(function() {
+                return Math.round(MatusConfig.lockTransparency * 100);
+            });
+            MatusLogger.log("Set", "Lock transparency reset to " + MatusConfig.lockTransparency);
+        }
+    }
+
 }

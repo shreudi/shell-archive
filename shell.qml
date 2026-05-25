@@ -1,5 +1,6 @@
 import "Modules/Bar"
 import "Modules/Drawers"
+import "Modules/Lockscreen"
 import "Modules/Osd"
 import Quickshell
 
@@ -13,6 +14,10 @@ ShellRoot {
     }
 
     Osd {
+    }
+
+    Lockscreen {
+        id: lockscreen
     }
 
 }

@@ -38,6 +38,7 @@ Item {
     property alias launcherHuggingStrength: adapter.launcherHuggingStrength
     property alias wsPillBg: adapter.wsPillBg
     property alias wsPillPad: adapter.wsPillPad
+    property alias lockTransparency: adapter.lockTransparency
 
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
@@ -63,6 +64,7 @@ Item {
         readonly property int launcherHuggingStrength: 50
         readonly property bool wsPillBg: false
         readonly property int wsPillPad: 8
+        readonly property real lockTransparency: 0.85
     }
 
     FileView {
@@ -107,6 +109,7 @@ Item {
             property int launcherHuggingStrength: 50
             property bool wsPillBg: false
             property int wsPillPad: 8
+            property real lockTransparency: 0.85
         }
     }
 }

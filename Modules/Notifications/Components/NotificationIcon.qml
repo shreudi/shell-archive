@@ -12,7 +12,6 @@ Rectangle {
     implicitHeight: Theming.iconCircleSize
     radius: width / 2
     color: isCritical ? Theming.withAlpha(Theming.error, 0.15) : Theming.withAlpha(Theming.primary, 0.12)
-
     clip: true
 
     Image {

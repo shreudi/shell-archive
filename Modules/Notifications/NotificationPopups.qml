@@ -47,7 +47,6 @@ Item {
         popupWindows.unshift(popup);
         _repositionAll();
         _scheduleSweeper();
-
         MatusLogger.log("Notif", "Created popup #" + _seqCounter + " for " + notifData.displayAppName);
     }
 

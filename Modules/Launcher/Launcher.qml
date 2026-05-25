@@ -262,6 +262,7 @@ Item {
                     root._animating = false;
                     if (!root.isOpen)
                         contentWindow.visible = false;
+
                 }
             }
         }
