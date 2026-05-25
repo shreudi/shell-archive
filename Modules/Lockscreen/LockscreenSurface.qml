@@ -156,6 +156,8 @@ WlSessionLockSurface {
             id: mainCard
 
             anchors.fill: parent
+            // 75px at default scale — matches the original SDDM LoginCard cardRadius.
+            // Scales with the Appearance > Corner roundness setting.
             radius: Theming.radiusLockCard
             color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
             layer.enabled: true
@@ -273,6 +275,9 @@ WlSessionLockSurface {
                         Layout.preferredWidth: root.inputWidth
                         Layout.preferredHeight: Math.round(Theming.rowHeight * 1.15)
                         color: Theming.withAlpha(Theming.surface, 0.5)
+                        // Mimics the original SDDM PasswordInput: radius = elementRadius (25) clamped to height/2.
+                        // Theming.radius * 2 approximates elementRadius; Math.min prevents overflow.
+                        // Scales with the Appearance > Corner roundness setting.
                         radius: Math.min(Theming.radius * 2, Math.min(width, height) / 2)
                         border.color: {
                             if (root.lockModule.isError)
@@ -370,7 +375,9 @@ WlSessionLockSurface {
 
                         }
 
-                        // Submit button
+                        // Submit button — same pattern as the password input row above.
+                        // The 35×35 size means height/2 (17.5) always caps the radius, so it renders
+                        // as a circle. Scales with the Appearance > Corner roundness setting.
                         Rectangle {
                             radius: Math.min(Theming.radius * 2, Math.min(width, height) / 2)
                             width: 35
