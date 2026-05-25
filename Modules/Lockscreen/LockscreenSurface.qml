@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtCore
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.Core
 
 WlSessionLockSurface {
@@ -60,6 +61,15 @@ WlSessionLockSurface {
 
         ParallelAnimation {
             NumberAnimation {
+                target: background
+                property: "opacity"
+                to: 1
+                duration: Theming.plainDurationMedium4
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveDefaultEffects
+            }
+
+            NumberAnimation {
                 target: cardWrapper
                 property: "opacity"
                 from: 0
@@ -97,15 +107,6 @@ WlSessionLockSurface {
             blur: 1
             blurMax: 64
             blurMultiplier: 1
-        }
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theming.plainDurationMedium4
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveDefaultEffects
-            }
-
         }
 
     }
@@ -213,42 +214,46 @@ WlSessionLockSurface {
 
                     }
 
-                    Rectangle {
+                    Item {
                         Layout.alignment: Qt.AlignHCenter
                         width: 206
                         height: width
-                        radius: width / 2
-                        color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
-                        clip: true
 
-                        Image {
-                            id: avatarImage
-
+                        ClippingRectangle {
                             anchors.fill: parent
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            smooth: true
-                            mipmap: true
-                            source: root._avatarSource
-                            onStatusChanged: {
-                                if (status === Image.Error && root._avatarIndex < root._avatarCandidates.length - 1)
-                                    root._avatarIndex += 1;
+                            radius: width / 2
+                            color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
 
+                            Image {
+                                id: avatarImage
+
+                                anchors.fill: parent
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                smooth: true
+                                mipmap: true
+                                source: root._avatarSource
+                                onStatusChanged: {
+                                    if (status === Image.Error && root._avatarIndex < root._avatarCandidates.length - 1)
+                                        root._avatarIndex += 1;
+
+                                }
                             }
-                        }
 
-                        Text {
-                            anchors.centerIn: parent
-                            text: "person"
-                            font.family: Theming.fontFamilyIcon
-                            font.pixelSize: Math.round(parent.width * 0.35)
-                            color: Theming.surfaceOn
-                            visible: avatarImage.status !== Image.Ready
+                            Text {
+                                anchors.centerIn: parent
+                                text: "person"
+                                font.family: Theming.fontFamilyIcon
+                                font.pixelSize: Math.round(parent.width * 0.35)
+                                color: Theming.surfaceOn
+                                visible: avatarImage.status !== Image.Ready
+                            }
+
                         }
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: parent.radius
+                            radius: parent.width / 2
                             color: "transparent"
                             border.color: Theming.primary
                             border.width: 2

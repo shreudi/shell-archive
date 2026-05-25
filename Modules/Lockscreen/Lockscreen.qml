@@ -88,35 +88,17 @@ Scope {
         value: root.locked
     }
 
-    // Pre-warm ScreencopyView pipeline so the first capture works when locking
-    // (ICC backend loads async, compositor refuses captures once locked)
+    // Force a load of a screencopy so the one in the lock works
+    // My guess is the ICC backend loads async on first request, which if the lock is
+    // the first request it fails to capture (because it's async and the compositor
+    // refuses capture when locked)
     Loader {
-        id: warmLoader
-
-        active: Quickshell.screens.length > 0
-
-        Timer {
-            id: warmTimer
-
-            interval: 500
-            onTriggered: {
-                if (warmLoader.item && warmLoader.item.hasContent)
-                    warmLoader.active = false;
-                else if (warmLoader.item)
-                    warmLoader.item.captureFrame();
-            }
-        }
+        asynchronous: true
+        active: true
+        onLoaded: active = false
 
         sourceComponent: ScreencopyView {
             captureSource: Quickshell.screens[0]
-            opacity: 0
-            visible: false
-            onHasContentChanged: {
-                if (hasContent)
-                    warmLoader.active = false;
-
-            }
-            Component.onCompleted: warmTimer.start()
         }
 
     }
