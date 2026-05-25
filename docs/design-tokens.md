@@ -101,7 +101,8 @@ Scaled by `radiusMultiplier`. `radiusPill` is always 999 regardless of scale.
 | `radiusHandle` | 5 | 5 | 0-10 | Slider handles, scrollbar |
 | `radiusSm` | 8 | 8 | 0-16 | Tooltips, text inputs |
 | `radius` | 12 | 12 | 0-24 | Cards, buttons, rows, list items |
-| `radiusLg` | 18 | 18 | 0-36 | Panels, modals |
+| `radiusLg` | 20 | 20 | 0-40 | Panels, modals |
+| `radiusLockCard` | 75 | 75 | 0-150 | Lockscreen card |
 | `radiusPill` | 999 | 999 | always | Pills, scan buttons |
 
 ---
