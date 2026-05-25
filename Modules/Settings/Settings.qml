@@ -139,7 +139,11 @@ Item {
 
                         }
 
-                        AppearanceSettings {
+                        ScalingSettings {
+                            width: parent.width
+                        }
+
+                        TransparencySettings {
                             width: parent.width
                         }
 

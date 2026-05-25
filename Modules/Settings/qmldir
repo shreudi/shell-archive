@@ -1,11 +1,12 @@
 module qs.Settings
 Settings 1.0 Settings.qml
 AnimationSettings 1.0 AnimationSettings.qml
-AppearanceSettings 1.0 AppearanceSettings.qml
 IdleSettings 1.0 IdleSettings.qml
 LauncherSettings 1.0 LauncherSettings.qml
 NightLightSettings 1.0 NightLightSettings.qml
 NotificationSettings 1.0 NotificationSettings.qml
+ScalingSettings 1.0 ScalingSettings.qml
 TooltipSettings 1.0 TooltipSettings.qml
+TransparencySettings 1.0 TransparencySettings.qml
 WeatherSettings 1.0 WeatherSettings.qml
 WorkspaceSettings 1.0 WorkspaceSettings.qml
