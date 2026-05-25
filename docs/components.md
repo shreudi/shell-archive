@@ -256,6 +256,61 @@ MatusOsdProgress {
 }
 ```
 
+#### MatusSegmentedButton
+
+M3 connected segmented button group. Used for mutually exclusive mode selections (e.g. bar shape: Flat / Hugging).
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `model` | `var` | `[]` | Array of strings or objects with `text` property |
+| `currentIndex` | `int` | `0` | Index of the selected segment |
+
+| Signal | Description |
+|--------|-------------|
+| `selected(int index)` | Emitted when a segment is clicked |
+
+**Visual details:**
+- Selected segment: `secondaryContainer` background, `secondaryContainerOn` text
+- Unselected segments: `surfaceContainerHighest` background, `surfaceOn` text
+- Connected inner edges — no gap between segments (zero spacing in Row)
+- Outer corners use `Theming.radiusSm`; inner corners have 0 radius
+- Color transitions animated via `plainDurationShort3`
+- `implicitHeight` follows `Theming.rowHeightSlim`
+
+```qml
+MatusSegmentedButton {
+    model: ["Flat", "Hugging"]
+    currentIndex: MatusConfig.barMode === "hugging" ? 1 : 0
+    onSelected: function(index) {
+        MatusConfig.barMode = index === 0 ? "flat" : "hugging";
+    }
+}
+```
+
+#### RoundCorner
+
+Quarter-circle Shape element used to create curved corners on panel edges. Used by the bar's hugging mode to create smooth screen-edge curves.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `corner` | `CornerEnum` | `TopLeft` | Which corner: `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight` |
+| `implicitSize` | `int` | `Theming.radiusLg` | Pixel radius of the quarter circle |
+| `color` | `color` | `Theming.surface` | Fill color |
+
+**Visual details:**
+- Uses `Shape.CurveRenderer` for anti-aliased rendering — never use `layer.enabled` for this
+- `PathAngleArc` + `PathLine` to draw a 90-degree arc forming a quarter circle
+- Automatically anchors to the parent corner based on the `corner` property
+- Reusable for any panel that needs curved edges against screen boundaries
+
+```qml
+RoundCorner {
+    corner: RoundCorner.CornerEnum.TopLeft
+    implicitSize: MatusConfig.barHuggingStrength
+    color: Theming.surface
+}
+```
+
 #### MatusOsdText
 
 Text-only OSD overlay. Shows icon + label text (suspend countdown, notifications).

@@ -145,8 +145,8 @@ Not scaled — fixed values.
 | `opacityHint` | 0.6 | Hints, secondary elements |
 | `opacitySecondary` | 0.7 | Scrollbar, muted text |
 | `opacityScrim` | 0.4 | Connection state bars |
-| `opacityScrimHeavy` | 0.5 | Settings scrim |
-| `opacityScrimModal` | 0.45 | Modal scrims |
+| `opacityScrimHeavy` | 0.5 | *(currently unused — retained for future re-introduction)* |
+| `opacityScrimModal` | 0.45 | *(currently unused — retained for future re-introduction)* |
 | `opacityOsBg` | 0.85 | OSD backgrounds |
 
 #### Panel and bar transparency
@@ -173,7 +173,9 @@ User-configurable transparency for the status bar and all panel surfaces. These 
 - **Lockscreen** — has its own `lockTransparency` slider (different range, higher minimum)
 - **OSD** — uses fixed `Theming.opacityOsBg` (0.85), floating overlay
 - **Notification popups** — use hardcoded 0.95 alpha, independent floating elements
-- **Scrims/dim backgrounds** — functional overlays (`Theming.opacityScrim*`), not panel surfaces
+- **Scrims/dim backgrounds** — *(currently removed; see note below)*
+
+**Scrims removed:** All panel scrims (Settings, PowerMenu, WifiPasswordPopup, ConfirmActionPopup, and bar scrim overlay) have been temporarily removed during the bar overhaul. The `opacityScrimHeavy` and `opacityScrimModal` tokens and the compositor blur pattern in `docs/system-integration.md` are retained as reference for future re-introduction. See `docs/bar-modes.md` for the current bar architecture.
 
 **When adding a new panel or modal popup**, its content background must use `MatusConfig.panelTransparency` via `Theming.withAlpha()`:
 ```qml
@@ -183,6 +185,20 @@ If the surface uses `Theming.surface` instead of `surfaceContainer`, keep that d
 ```qml
 color: Theming.withAlpha(Theming.surface, MatusConfig.panelTransparency)
 ```
+
+#### Bar shape configuration
+
+User-configurable bar layout properties. These are **not** Theming tokens — they live in `MatusConfig` because they are persisted user preferences controlling bar layout behavior. See `docs/bar-modes.md` for the full architecture.
+
+| Config property | Type | Default | Range | Description |
+|----------------|---------|---------|-------|-------------|
+| `barMode` | `string` | `"flat"` | `"flat"`, `"hugging"` | Bar shape mode |
+| `barWidth` | `int` | `100` | 50–100 | Bar width as % of screen width (flat only) |
+| `barHuggingStrength` | `int` | `30` | 0–120 | Corner curve radius in px (hugging only) |
+| `barFlatTopMargin` | `int` | `0` | 0–30 | Top margin in px (flat only) |
+| `barFlatRounded` | `bool` | `false` | — | Enable rounded corners, uses `Theming.radiusLg` (flat only) |
+
+Settings UI is in `Modules/Settings/BarSettings.qml`.
 
 ---
 

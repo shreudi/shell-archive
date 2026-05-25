@@ -284,9 +284,11 @@ M3 Container Transform — the recommended animation for cards expanding into de
 
 Same spatial/effects split as MatusDetailHost for the same reason — collapse must not overshoot below 0.
 
-### 9. Scrims — Modal overlay opacity
+### 9. Scrims — Modal overlay opacity *(currently unused)*
 
-**Used by:** `Settings.qml`, `WifiPasswordPopup.qml`, `ConfirmActionPopup.qml`
+**Previously used by:** `Settings.qml`, `WifiPasswordPopup.qml`, `ConfirmActionPopup.qml`
+
+> **Note:** All panel scrims have been temporarily removed during the bar overhaul. This section is retained as a pattern reference for future re-introduction.
 
 Animates scrim (background overlay) opacity for modal dialogs.
 
