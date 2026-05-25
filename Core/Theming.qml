@@ -108,7 +108,8 @@ Item {
     readonly property int radiusHandle: Math.round(5 * radiusMultiplier)
     readonly property int radiusSm: Math.round(8 * radiusMultiplier)
     readonly property int radius: Math.round(12 * radiusMultiplier)
-    readonly property int radiusLg: Math.round(18 * radiusMultiplier)
+    readonly property int radiusLockCard: Math.round(75 * radiusMultiplier)
+    readonly property int radiusLg: Math.round(20 * radiusMultiplier)
     readonly property int radiusPill: 999
 
     // --- Padding / Dimension Tokens (scaled by paddingMultiplier) ---

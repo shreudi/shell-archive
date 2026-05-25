@@ -182,7 +182,7 @@ Item {
                     width: root.popupWidth
                     height: contentInner.implicitHeight + Theming.panelPadding * 2
                     radius: Theming.radiusLg
-                    color: Theming.surfaceContainer
+                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
                     clip: true
                     opacity: panelAnim.panelOpacity
                     scale: panelAnim.panelScale

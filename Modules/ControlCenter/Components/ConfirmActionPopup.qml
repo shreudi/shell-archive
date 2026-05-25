@@ -81,7 +81,7 @@ Item {
                 anchors.verticalCenterOffset: panelAnim.panelOffsetY
                 width: Math.min(parent.width - 80, 400)
                 height: modalContent.height + 40
-                color: Theming.surfaceContainer
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
                 radius: Theming.radiusLg
                 opacity: panelAnim.panelOpacity
                 scale: panelAnim.panelScale

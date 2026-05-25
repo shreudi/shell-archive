@@ -33,7 +33,6 @@ WlSessionLockSurface {
     readonly property real cardWidth: Math.round(Math.min(550, root.width * 0.4))
     readonly property real cardHeight: Math.round(Math.min(830, root.height * 0.85))
     readonly property real inputWidth: Math.round(cardWidth * 0.7)
-    readonly property real _cardRadius: 75
     readonly property real _subCardMargin: Math.round(16 * Theming.paddingMultiplier)
     readonly property real _contentMargin: Math.round(40 * Theming.paddingMultiplier)
     readonly property real _contentSpacing: Math.round(30 * Theming.spacingMultiplier)
@@ -157,7 +156,9 @@ WlSessionLockSurface {
             id: mainCard
 
             anchors.fill: parent
-            radius: root._cardRadius
+            // 75px at default scale — matches the original SDDM LoginCard cardRadius.
+            // Scales with the Appearance > Corner roundness setting.
+            radius: Theming.radiusLockCard
             color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
             layer.enabled: true
 
@@ -274,7 +275,10 @@ WlSessionLockSurface {
                         Layout.preferredWidth: root.inputWidth
                         Layout.preferredHeight: Math.round(Theming.rowHeight * 1.15)
                         color: Theming.withAlpha(Theming.surface, 0.5)
-                        radius: Math.min(Theming.radius, Math.min(width, height) / 2)
+                        // Mimics the original SDDM PasswordInput: radius = elementRadius (25) clamped to height/2.
+                        // Theming.radius * 2 approximates elementRadius; Math.min prevents overflow.
+                        // Scales with the Appearance > Corner roundness setting.
+                        radius: Math.min(Theming.radius * 2, Math.min(width, height) / 2)
                         border.color: {
                             if (root.lockModule.isError)
                                 return Theming.error;
@@ -371,9 +375,11 @@ WlSessionLockSurface {
 
                         }
 
-                        // Submit button
+                        // Submit button — same pattern as the password input row above.
+                        // The 35×35 size means height/2 (17.5) always caps the radius, so it renders
+                        // as a circle. Scales with the Appearance > Corner roundness setting.
                         Rectangle {
-                            radius: Math.min(Theming.radius, Math.min(width, height) / 2)
+                            radius: Math.min(Theming.radius * 2, Math.min(width, height) / 2)
                             width: 35
                             height: 35
                             anchors.right: parent.right
@@ -392,7 +398,6 @@ WlSessionLockSurface {
                                     ColorAnimation {
                                         duration: Theming.plainDurationShort4
                                     }
-
                                 }
 
                             }

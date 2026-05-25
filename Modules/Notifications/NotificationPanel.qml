@@ -138,7 +138,7 @@ Item {
                 width: root.panelWidth
                 height: root._contentHeight
                 radius: Theming.radiusLg
-                color: Theming.surfaceContainer
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
                 clip: true
                 opacity: panelAnim.panelOpacity
                 scale: panelAnim.panelScale

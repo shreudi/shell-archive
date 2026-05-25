@@ -232,7 +232,7 @@ Item {
                 anchors.verticalCenterOffset: panelAnim.panelOffsetY
                 width: gridColumns * cellSize + (gridColumns - 1) * gridSpacing + Theming.spacingXl * 2
                 height: hintRow.height + Theming.spacingLg + 2 * cellSize + gridSpacing + Theming.spacingXl * 2
-                color: Theming.surfaceContainer
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
                 radius: Theming.radiusLg
                 opacity: panelAnim.panelOpacity
                 scale: panelAnim.panelScale

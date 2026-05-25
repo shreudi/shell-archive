@@ -20,7 +20,7 @@ PanelWindow {
     property bool debugEnabled: true
 
     WlrLayershell.namespace: "matushell:bar"
-    color: Theming.surface
+    color: "transparent"
     anchors.top: true
     anchors.left: true
     anchors.right: true
@@ -132,76 +132,82 @@ PanelWindow {
 
     }
 
-    Item {
+    Rectangle {
         anchors.fill: parent
-        anchors.leftMargin: Theming.barPadding
-        anchors.rightMargin: Theming.barPadding
-        anchors.topMargin: Theming.barPadding
-        anchors.bottomMargin: Theming.barPadding
+        color: Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)
 
-        // Left Section
-        RowLayout {
-            id: leftSection
+        Item {
+            anchors.fill: parent
+            anchors.leftMargin: Theming.barPadding
+            anchors.rightMargin: Theming.barPadding
+            anchors.topMargin: Theming.barPadding
+            anchors.bottomMargin: Theming.barPadding
 
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theming.spacing
+            // Left Section
+            RowLayout {
+                id: leftSection
 
-            PowerMenuToggle {
-                powerMenuLoader: powerMenuLoader
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Theming.spacing
+
+                PowerMenuToggle {
+                    powerMenuLoader: powerMenuLoader
+                }
+
+                ThemeToggle {
+                }
+
+                IdleToggle {
+                }
+
+                SystemMonitor {
+                }
+
             }
 
-            ThemeToggle {
+            // Middle Section
+            RowLayout {
+                id: middleSection
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Theming.spacing
+
+                Clock {
+                }
+
+                Workspaces {
+                }
+
+                Weather {
+                }
+
             }
 
-            IdleToggle {
-            }
+            // Right Section
+            RowLayout {
+                id: rightSection
 
-            SystemMonitor {
-            }
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Theming.spacing
 
-        }
+                DateWidget {
+                }
 
-        // Middle Section
-        RowLayout {
-            id: middleSection
+                ControlCenterToggle {
+                    controlCenter: controlCenter
+                }
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theming.spacing
+                SettingsToggle {
+                    settingsLoader: settingsLoader
+                }
 
-            Clock {
-            }
+                NotificationToggle {
+                    notificationPanel: notificationPanel
+                }
 
-            Workspaces {
-            }
-
-            Weather {
-            }
-
-        }
-
-        // Right Section
-        RowLayout {
-            id: rightSection
-
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theming.spacing
-
-            DateWidget {
-            }
-
-            ControlCenterToggle {
-                controlCenter: controlCenter
-            }
-
-            SettingsToggle {
-                settingsLoader: settingsLoader
-            }
-
-            NotificationToggle {
-                notificationPanel: notificationPanel
             }
 
         }

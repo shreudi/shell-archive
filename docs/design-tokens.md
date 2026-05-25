@@ -2,7 +2,7 @@
 
 Single source of truth for all visual tokens in Matushell. Every font size, spacing, radius, dimension, opacity, duration, and easing curve must come from `Core/Theming.qml` — never hardcode visual values.
 
-User-configurable scales are persisted in `Core/MatusConfig.qml` → `~/.config/Matushell/settings.json` and exposed via the Appearance settings panel (`Modules/Settings/AppearanceSettings.qml`).
+User-configurable scales are persisted in `Core/MatusConfig.qml` → `~/.config/Matushell/settings.json` and exposed via the Scaling and Transparency settings panels (`Modules/Settings/ScalingSettings.qml`, `Modules/Settings/TransparencySettings.qml`).
 
 ### When to read this doc
 
@@ -101,7 +101,8 @@ Scaled by `radiusMultiplier`. `radiusPill` is always 999 regardless of scale.
 | `radiusHandle` | 5 | 5 | 0-10 | Slider handles, scrollbar |
 | `radiusSm` | 8 | 8 | 0-16 | Tooltips, text inputs |
 | `radius` | 12 | 12 | 0-24 | Cards, buttons, rows, list items |
-| `radiusLg` | 18 | 18 | 0-36 | Panels, modals |
+| `radiusLg` | 20 | 20 | 0-40 | Panels, modals |
+| `radiusLockCard` | 75 | 75 | 0-150 | Lockscreen card |
 | `radiusPill` | 999 | 999 | always | Pills, scan buttons |
 
 ---
@@ -147,6 +148,41 @@ Not scaled — fixed values.
 | `opacityScrimHeavy` | 0.5 | Settings scrim |
 | `opacityScrimModal` | 0.45 | Modal scrims |
 | `opacityOsBg` | 0.85 | OSD backgrounds |
+
+#### Panel and bar transparency
+
+User-configurable transparency for the status bar and all panel surfaces. These are **not** Theming tokens — they live in `MatusConfig` because they are persisted user preferences, not design-system values.
+
+| Config property | Default | Range | Applied to |
+|----------------|---------|-------|------------|
+| `barTransparency` | 1.0 (opaque) | 0.1–1.0 | `Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)` on a child `Rectangle` inside the Bar's transparent `PanelWindow` |
+| `panelTransparency` | 1.0 (opaque) | 0.1–1.0 | `Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)` on all panel content backgrounds |
+| `lockTransparency` | 0.85 | 0.5–1.0 | `Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)` on lockscreen card |
+
+**Which surfaces use `panelTransparency`:**
+- Control Center content panel
+- Notification Panel content
+- Settings panel
+- Launcher drawer (ShapePath `fillColor`)
+- Power Menu
+- Confirm action popup (modal)
+- Wi-Fi password popup (modal)
+- Tooltip popup
+
+**Which surfaces are excluded:**
+- **Lockscreen** — has its own `lockTransparency` slider (different range, higher minimum)
+- **OSD** — uses fixed `Theming.opacityOsBg` (0.85), floating overlay
+- **Notification popups** — use hardcoded 0.95 alpha, independent floating elements
+- **Scrims/dim backgrounds** — functional overlays (`Theming.opacityScrim*`), not panel surfaces
+
+**When adding a new panel or modal popup**, its content background must use `MatusConfig.panelTransparency` via `Theming.withAlpha()`:
+```qml
+color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+```
+If the surface uses `Theming.surface` instead of `surfaceContainer`, keep that distinction:
+```qml
+color: Theming.withAlpha(Theming.surface, MatusConfig.panelTransparency)
+```
 
 ---
 
