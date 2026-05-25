@@ -46,7 +46,7 @@ Item {
         listWindow.screen = screen;
         bgWindow.screen = screen;
         const pX = screen.width - panelWidth - Theming.barPadding - root._overshootBuffer;
-        const pY = barWindow.implicitHeight + Theming.barPadding * 2;
+        const pY = barWindow.barContentHeight + Theming.barPadding * 2;
         listWindow.WlrLayershell.margins.left = pX;
         listWindow.WlrLayershell.margins.top = pY;
         _sessionMaxHeight = Math.min(_maxHeight, 600 + root._overshootBuffer);

@@ -22,6 +22,7 @@ PanelWindow {
     readonly property real _contentHeight: Theming.barHeight + Theming.barPadding
     readonly property bool _isFlat: MatusConfig.barMode !== "hugging"
     readonly property color _barColor: Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)
+    property real barContentHeight: _contentHeight
 
     WlrLayershell.namespace: "matushell:bar"
     color: "transparent"

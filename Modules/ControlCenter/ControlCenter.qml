@@ -64,7 +64,7 @@ Item {
         contentWindow.screen = screen;
         bgWindow.screen = screen;
         const pX = screen.width - popupWidth - Theming.barPadding - root._overshootBuffer;
-        const pY = barWindow.implicitHeight + Theming.barPadding * 2;
+        const pY = barWindow.barContentHeight + Theming.barPadding * 2;
         contentWindow.WlrLayershell.margins.left = pX;
         contentWindow.WlrLayershell.margins.top = pY;
         if (contentLoader.item && expandedSection === "")
