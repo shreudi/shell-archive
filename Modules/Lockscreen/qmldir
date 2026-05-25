@@ -1,3 +1,5 @@
 module qs.Lockscreen
 Lockscreen 1.0 Lockscreen.qml
 LockscreenSurface 1.0 LockscreenSurface.qml
+LockToast 1.0 Components/LockToast.qml
+LockPowerButton 1.0 Components/LockPowerButton.qml

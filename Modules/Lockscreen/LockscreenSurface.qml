@@ -126,7 +126,7 @@ WlSessionLockSurface {
                 return ;
             }
             if (event.key === Qt.Key_Backspace) {
-                toast.clear();
+                toast.dismiss();
                 root.lockModule.buffer = root.lockModule.buffer.slice(0, -1);
                 return ;
             }
@@ -135,7 +135,7 @@ WlSessionLockSurface {
                 return ;
             }
             if (event.text && event.text !== "" && event.text.length === 1) {
-                toast.clear();
+                toast.dismiss();
                 root.lockModule.buffer += event.text;
             }
         }
@@ -509,163 +509,32 @@ WlSessionLockSurface {
                         Layout.alignment: Qt.AlignHCenter
                         spacing: Theming.spacingLg
 
-                        // Power off
-                        Rectangle {
-                            width: 70
-                            height: 70
-                            radius: width / 2
-                            color: Theming.withAlpha(Theming.surface, 0.2)
-                            border.color: powerOffMouse.containsMouse ? Theming.withAlpha(Theming.error, 0.7) : Theming.withAlpha(Theming.outline, 0.4)
-                            border.width: 2
-
-                            Text {
-                                anchors.centerIn: parent
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.iconSizeLg
-                                text: "\ue8ac"
-                                color: powerOffMouse.containsMouse ? Theming.error : Theming.surfaceOn
-
-                                Behavior on color {
-                                    ColorAnimation {
-                                        duration: Theming.plainDurationShort4
-                                    }
-
-                                }
-
+                        // power off
+                        LockPowerButton {
+                            iconText: "\ue8ac"
+                            hoverColor: Theming.error
+                            onClickedAction: function() {
+                                Quickshell.execDetached(["systemctl", "poweroff"]);
                             }
-
-                            MouseArea {
-                                id: powerOffMouse
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    Quickshell.execDetached(["systemctl", "poweroff"]);
-                                    root.restoreFocus();
-                                }
-                            }
-
-                            Behavior on color {
-                                ColorAnimation {
-                                    duration: Theming.plainDurationShort4
-                                }
-
-                            }
-
-                            Behavior on border.color {
-                                ColorAnimation {
-                                    duration: Theming.plainDurationShort4
-                                }
-
-                            }
-
+                            onRestoreFocus: root.restoreFocus
                         }
 
-                        // Reboot
-                        Rectangle {
-                            width: 70
-                            height: 70
-                            radius: width / 2
-                            color: Theming.withAlpha(Theming.surface, 0.2)
-                            border.color: rebootMouse.containsMouse ? Theming.withAlpha(Theming.primary, 0.7) : Theming.withAlpha(Theming.outline, 0.4)
-                            border.width: 2
-
-                            Text {
-                                anchors.centerIn: parent
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.iconSizeLg
-                                text: "\uf053"
-                                color: rebootMouse.containsMouse ? Theming.primary : Theming.surfaceOn
-
-                                Behavior on color {
-                                    ColorAnimation {
-                                        duration: Theming.plainDurationShort4
-                                    }
-
-                                }
-
+                        // reboot
+                        LockPowerButton {
+                            iconText: "\uf053"
+                            onClickedAction: function() {
+                                Quickshell.execDetached(["systemctl", "reboot"]);
                             }
-
-                            MouseArea {
-                                id: rebootMouse
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    Quickshell.execDetached(["systemctl", "reboot"]);
-                                    root.restoreFocus();
-                                }
-                            }
-
-                            Behavior on color {
-                                ColorAnimation {
-                                    duration: Theming.plainDurationShort4
-                                }
-
-                            }
-
-                            Behavior on border.color {
-                                ColorAnimation {
-                                    duration: Theming.plainDurationShort4
-                                }
-
-                            }
-
+                            onRestoreFocus: root.restoreFocus
                         }
 
-                        // Suspend
-                        Rectangle {
-                            width: 70
-                            height: 70
-                            radius: width / 2
-                            color: Theming.withAlpha(Theming.surface, 0.2)
-                            border.color: suspendMouse.containsMouse ? Theming.withAlpha(Theming.primary, 0.7) : Theming.withAlpha(Theming.outline, 0.4)
-                            border.width: 2
-
-                            Text {
-                                anchors.centerIn: parent
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.iconSizeLg
-                                text: "bedtime"
-                                color: suspendMouse.containsMouse ? Theming.primary : Theming.surfaceOn
-
-                                Behavior on color {
-                                    ColorAnimation {
-                                        duration: Theming.plainDurationShort4
-                                    }
-
-                                }
-
+                        // suspend
+                        LockPowerButton {
+                            iconText: "bedtime"
+                            onClickedAction: function() {
+                                Quickshell.execDetached(["systemctl", "suspend"]);
                             }
-
-                            MouseArea {
-                                id: suspendMouse
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    Quickshell.execDetached(["systemctl", "suspend"]);
-                                    root.restoreFocus();
-                                }
-                            }
-
-                            Behavior on color {
-                                ColorAnimation {
-                                    duration: Theming.plainDurationShort4
-                                }
-
-                            }
-
-                            Behavior on border.color {
-                                ColorAnimation {
-                                    duration: Theming.plainDurationShort4
-                                }
-
-                            }
-
+                            onRestoreFocus: root.restoreFocus
                         }
 
                     }
@@ -687,79 +556,13 @@ WlSessionLockSurface {
 
         }
 
-        Rectangle {
+        LockToast {
             id: toast
-
-            property string message: ""
-            property bool isOpen: false
-
-            function show(msg) {
-                toast.message = msg;
-                toast.isOpen = true;
-                dismissTimer.restart();
-            }
-
-            function clear() {
-                toast.isOpen = false;
-                toast.message = "";
-            }
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: -Theming.spacingMd
-            implicitWidth: toastContent.implicitWidth + 48
-            implicitHeight: toastContent.implicitHeight + 24
-            color: Theming.withAlpha(Theming.error, 0.95)
-            radius: Math.min(Theming.radius, Math.min(width, height) / 2)
-            opacity: isOpen ? 1 : 0
-            scale: isOpen ? 1 : 0.6
-            visible: opacity > 0
-
-            RowLayout {
-                id: toastContent
-
-                anchors.centerIn: parent
-                spacing: Theming.spacing
-
-                Text {
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Math.round(Theming.iconSize * 1.1)
-                    text: "\ue000"
-                    color: Theming.errorOn
-                }
-
-                Text {
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(Theming.fontSize * 1.1)
-                    text: toast.message
-                    color: Theming.errorOn
-                }
-
-            }
-
-            Timer {
-                id: dismissTimer
-
-                interval: 3000
-                onTriggered: toast.isOpen = false
-            }
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Theming.plainDurationMedium1
-                    easing.type: toast.isOpen ? Easing.OutCubic : Easing.InCubic
-                }
-
-            }
-
-            Behavior on scale {
-                NumberAnimation {
-                    duration: Theming.plainDurationMedium1
-                    easing.type: toast.isOpen ? Easing.OutCubic : Easing.InBack
-                }
-
-            }
-
+            onDismissed: root.lockModule.clearBuffer()
         }
 
     }
