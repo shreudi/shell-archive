@@ -127,7 +127,7 @@ Column {
         iconName: "lock"
         sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
-        value: MatusConfig.lockTransparency
+        value: Math.round(MatusConfig.lockTransparency * 100)
         minValue: 50
         maxValue: 100
         unit: "%"
