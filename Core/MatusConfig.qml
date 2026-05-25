@@ -75,7 +75,7 @@ Item {
         readonly property real panelTransparency: 1.0
         readonly property string barMode: "flat"
         readonly property int barWidth: 100
-        readonly property int barHuggingStrength: 50
+        readonly property int barHuggingStrength: 30
     }
 
     FileView {
@@ -125,7 +125,7 @@ Item {
             property real panelTransparency: 1.0
             property string barMode: "flat"
             property int barWidth: 100
-            property int barHuggingStrength: 50
+            property int barHuggingStrength: 30
         }
     }
 }
