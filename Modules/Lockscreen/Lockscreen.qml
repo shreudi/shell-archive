@@ -94,17 +94,6 @@ Scope {
         id: warmLoader
 
         active: Quickshell.screens.length > 0
-        sourceComponent: ScreencopyView {
-            captureSource: Quickshell.screens[0]
-            opacity: 0
-            visible: false
-            onHasContentChanged: {
-                if (hasContent)
-                    warmLoader.active = false;
-
-            }
-            Component.onCompleted: warmTimer.start()
-        }
 
         Timer {
             id: warmTimer
@@ -116,6 +105,18 @@ Scope {
                 else if (warmLoader.item)
                     warmLoader.item.captureFrame();
             }
+        }
+
+        sourceComponent: ScreencopyView {
+            captureSource: Quickshell.screens[0]
+            opacity: 0
+            visible: false
+            onHasContentChanged: {
+                if (hasContent)
+                    warmLoader.active = false;
+
+            }
+            Component.onCompleted: warmTimer.start()
         }
 
     }

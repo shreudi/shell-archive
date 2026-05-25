@@ -19,9 +19,9 @@ WlSessionLockSurface {
     required property Scope lockModule
     readonly property var _avatarCandidates: {
         var list = [];
-        var home = StandardPaths.writableLocation(StandardPaths.HomeLocation);
+        var home = StandardPaths.writableLocation(StandardPaths.HomeLocation).toString();
         if (home && home !== "") {
-            var path = home.startsWith("file://") ? home : "file://" + home;
+            var path = home.startsWith("file://") ? home.substring(7) : home;
             list.push(path + "/.face.icon");
             list.push(path + "/.face");
         }
@@ -32,7 +32,7 @@ WlSessionLockSurface {
     readonly property real cardWidth: Math.round(Math.min(550, root.width * 0.4))
     readonly property real cardHeight: Math.round(Math.min(830, root.height * 0.85))
     readonly property real inputWidth: Math.round(cardWidth * 0.7)
-    readonly property real _cardRadius: Theming.radiusLg
+    readonly property real _cardRadius: 75
     readonly property real _subCardMargin: Math.round(16 * Theming.paddingMultiplier)
     readonly property real _contentMargin: Math.round(40 * Theming.paddingMultiplier)
     readonly property real _contentSpacing: Math.round(30 * Theming.spacingMultiplier)
@@ -187,12 +187,6 @@ WlSessionLockSurface {
             radius: root._cardRadius
             color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
             layer.enabled: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: Theming.withAlpha(Theming.shadow, 0.25)
-                shadowVerticalOffset: 4
-                shadowBlur: 0.5
-            }
 
             // Inner card
             Rectangle {
@@ -249,7 +243,7 @@ WlSessionLockSurface {
 
                     Rectangle {
                         Layout.alignment: Qt.AlignHCenter
-                        width: Math.round(Theming.iconCircleSize * 3.5)
+                        width: 120
                         height: width
                         radius: width / 2
                         color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
@@ -315,11 +309,6 @@ WlSessionLockSurface {
                             return Theming.outline;
                         }
                         border.width: 2
-                        transform: Translate {
-                            id: shakeTransform
-
-                            x: 0
-                        }
 
                         // Lock icon
                         Text {
@@ -489,6 +478,12 @@ WlSessionLockSurface {
                                 duration: 50
                             }
 
+                        }
+
+                        transform: Translate {
+                            id: shakeTransform
+
+                            x: 0
                         }
 
                         Behavior on border.color {
@@ -704,6 +699,13 @@ WlSessionLockSurface {
 
             }
 
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: Theming.withAlpha(Theming.shadow, 0.25)
+                shadowVerticalOffset: 4
+                shadowBlur: 0.5
+            }
+
         }
 
         Rectangle {
@@ -776,7 +778,7 @@ WlSessionLockSurface {
             Behavior on opacity {
                 NumberAnimation {
                     duration: Theming.plainDurationMedium1
-                    easing.type: isOpen ? Easing.OutCubic : Easing.InCubic
+                    easing.type: toast.isOpen ? Easing.OutCubic : Easing.InCubic
                 }
 
             }
@@ -784,7 +786,7 @@ WlSessionLockSurface {
             Behavior on scale {
                 NumberAnimation {
                     duration: Theming.plainDurationMedium1
-                    easing.type: isOpen ? Easing.OutCubic : Easing.InBack
+                    easing.type: toast.isOpen ? Easing.OutCubic : Easing.InBack
                 }
 
             }
