@@ -574,7 +574,7 @@ WlSessionLockSurface {
 
         function onIsErrorChanged() {
             if (root.lockModule.isError) {
-                toast.show(root.lockModule.errorMessage);
+                toast.show();
                 root.lockModule.clearBuffer();
                 root.restoreFocus();
             }

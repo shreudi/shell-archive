@@ -13,7 +13,6 @@ Scope {
     property string buffer: ""
     property bool isError: false
     property bool isAuthenticating: false
-    property string errorMessage: ""
     property string userName: ""
 
     function lock() {
@@ -23,7 +22,6 @@ Scope {
         root.buffer = "";
         root.isError = false;
         root.isAuthenticating = false;
-        root.errorMessage = "";
         root.locked = true;
         MatusLogger.log("Lock", "Screen locked");
     }
@@ -35,7 +33,6 @@ Scope {
         root.buffer = "";
         root.isError = false;
         root.isAuthenticating = false;
-        root.errorMessage = "";
         root.locked = false;
         MatusLogger.log("Lock", "Screen unlocked");
     }
@@ -53,7 +50,6 @@ Scope {
     function clearBuffer() {
         root.buffer = "";
         root.isError = false;
-        root.errorMessage = "";
     }
 
     Component.onCompleted: {
@@ -121,15 +117,13 @@ Scope {
                 root.unlock();
             } else {
                 root.isError = true;
-                root.errorMessage = result === PamResult.MaxTries ? "Too many attempts" : "Incorrect password";
                 MatusLogger.log("Lock", "Auth failed: " + result);
             }
         }
         onMessageChanged: {
-            if (messageIsError && message !== "") {
+            if (messageIsError && message !== "")
                 root.isError = true;
-                root.errorMessage = message;
-            }
+
         }
     }
 

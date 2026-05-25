@@ -5,13 +5,13 @@ import qs.Core
 Rectangle {
     id: root
 
-    property string message: ""
     property bool isOpen: false
+    readonly property real _hPad: Theming.spacingXl
+    readonly property real _vPad: Math.round(Theming.spacingMd * 1.25)
 
     signal dismissed()
 
-    function show(msg) {
-        root.message = msg;
+    function show() {
         root.isOpen = true;
         dismissTimer.restart();
     }
@@ -20,8 +20,10 @@ Rectangle {
         root.isOpen = false;
     }
 
-    implicitWidth: toastContent.implicitWidth + 48
-    implicitHeight: toastContent.implicitHeight + 24
+    implicitWidth: contentRow.implicitWidth + root._hPad * 2
+    implicitHeight: contentRow.implicitHeight + root._vPad * 2
+    width: implicitWidth
+    height: implicitHeight
     color: Theming.withAlpha(Theming.error, 0.95)
     radius: Math.min(Theming.radius, Math.min(width, height) / 2)
     opacity: isOpen ? 1 : 0
@@ -29,7 +31,7 @@ Rectangle {
     visible: opacity > 0
 
     RowLayout {
-        id: toastContent
+        id: contentRow
 
         anchors.centerIn: parent
         spacing: Theming.spacing
@@ -43,8 +45,9 @@ Rectangle {
 
         Text {
             font.family: Theming.fontFamily
-            font.pixelSize: Math.round(Theming.fontSize * 1.1)
-            text: root.message
+            font.pixelSize: Theming.fontSizeMd
+            font.weight: Font.Medium
+            text: "Incorrect password"
             color: Theming.errorOn
         }
 
