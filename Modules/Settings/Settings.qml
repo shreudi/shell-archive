@@ -147,6 +147,10 @@ Item {
                             width: parent.width
                         }
 
+                        BarSettings {
+                            width: parent.width
+                        }
+
                         WorkspaceSettings {
                             width: parent.width
                         }

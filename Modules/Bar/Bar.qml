@@ -18,17 +18,19 @@ PanelWindow {
     id: root
 
     property bool debugEnabled: true
+    readonly property real _bulge: MatusConfig.barMode === "hugging" ? MatusConfig.barHuggingStrength : 0
+    readonly property real _contentHeight: Theming.barHeight + Theming.barPadding
+    readonly property bool _isFlat: MatusConfig.barMode !== "hugging"
+    readonly property color _barColor: Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)
 
     WlrLayershell.namespace: "matushell:bar"
     color: "transparent"
     anchors.top: true
     anchors.left: true
     anchors.right: true
-    implicitHeight: Theming.barHeight + Theming.barPadding
+    implicitHeight: _contentHeight + _bulge
+    exclusiveZone: _contentHeight
 
-    // Directly instantiated (not lazy-loaded): the services it depends on
-    // (Network, Bluetooth, Display brightness) need to be initialised at
-    // startup so they're ready before the user interacts with them.
     ControlCenter {
         id: controlCenter
 
@@ -89,10 +91,6 @@ PanelWindow {
 
     }
 
-    // Lazy-loaded: Settings is rarely opened, so deferring its creation
-    // (and its child services) saves startup time. The _pendingToggle +
-    // Timer pattern handles the async Loader lifecycle — the toggle is
-    // queued on first request and fired once the component is fully incubated.
     Loader {
         id: settingsLoader
 
@@ -132,9 +130,17 @@ PanelWindow {
 
     }
 
+    // Flat mode: centered Rectangle with configurable width and rounded corners
     Rectangle {
-        anchors.fill: parent
-        color: Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)
+        id: flatBg
+
+        visible: root._isFlat
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        width: root.width * (MatusConfig.barWidth / 100)
+        height: root._contentHeight
+        radius: Theming.radiusLg
+        color: root._barColor
 
         Item {
             anchors.fill: parent
@@ -208,6 +214,131 @@ PanelWindow {
                     notificationPanel: notificationPanel
                 }
 
+            }
+
+        }
+
+    }
+
+    // Hugging mode: flat full-width bar with RoundCorner decorators below
+    Item {
+        id: huggingContainer
+
+        visible: !root._isFlat
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: root._contentHeight + root._bulge
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: root._contentHeight
+            color: root._barColor
+
+            Item {
+                anchors.fill: parent
+                anchors.leftMargin: Theming.barPadding
+                anchors.rightMargin: Theming.barPadding
+                anchors.topMargin: Theming.barPadding
+                anchors.bottomMargin: Theming.barPadding
+
+                // Left Section
+                RowLayout {
+                    id: leftSectionHug
+
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theming.spacing
+
+                    PowerMenuToggle {
+                        powerMenuLoader: powerMenuLoader
+                    }
+
+                    ThemeToggle {
+                    }
+
+                    IdleToggle {
+                    }
+
+                    SystemMonitor {
+                    }
+
+                }
+
+                // Middle Section
+                RowLayout {
+                    id: middleSectionHug
+
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theming.spacing
+
+                    Clock {
+                    }
+
+                    Workspaces {
+                    }
+
+                    Weather {
+                    }
+
+                }
+
+                // Right Section
+                RowLayout {
+                    id: rightSectionHug
+
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theming.spacing
+
+                    DateWidget {
+                    }
+
+                    ControlCenterToggle {
+                        controlCenter: controlCenter
+                    }
+
+                    SettingsToggle {
+                        settingsLoader: settingsLoader
+                    }
+
+                    NotificationToggle {
+                        notificationPanel: notificationPanel
+                    }
+
+                }
+
+            }
+
+        }
+
+        // Round corner decorators below the bar
+        Item {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.topMargin: root._contentHeight
+            height: root._bulge
+
+            RoundCorner {
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                implicitSize: root._bulge
+                color: root._barColor
+                corner: RoundCorner.CornerEnum.TopLeft
+            }
+
+            RoundCorner {
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.right: parent.right
+                implicitSize: root._bulge
+                color: root._barColor
+                corner: RoundCorner.CornerEnum.TopRight
             }
 
         }

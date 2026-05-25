@@ -42,6 +42,10 @@ Item {
     property alias barTransparency: adapter.barTransparency
     property alias panelTransparency: adapter.panelTransparency
 
+    property alias barMode: adapter.barMode
+    property alias barWidth: adapter.barWidth
+    property alias barHuggingStrength: adapter.barHuggingStrength
+
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
         readonly property string weatherLocation: ""
@@ -69,6 +73,9 @@ Item {
         readonly property real lockTransparency: 0.85
         readonly property real barTransparency: 1.0
         readonly property real panelTransparency: 1.0
+        readonly property string barMode: "flat"
+        readonly property int barWidth: 100
+        readonly property int barHuggingStrength: 50
     }
 
     FileView {
@@ -116,6 +123,9 @@ Item {
             property real lockTransparency: 0.85
             property real barTransparency: 1.0
             property real panelTransparency: 1.0
+            property string barMode: "flat"
+            property int barWidth: 100
+            property int barHuggingStrength: 50
         }
     }
 }

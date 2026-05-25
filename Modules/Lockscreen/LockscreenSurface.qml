@@ -398,6 +398,7 @@ WlSessionLockSurface {
                                     ColorAnimation {
                                         duration: Theming.plainDurationShort4
                                     }
+
                                 }
 
                             }
