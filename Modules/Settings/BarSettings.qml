@@ -60,6 +60,51 @@ Column {
     }
 
     MatusSliderRow {
+        id: barTopMarginSlider
+
+        width: parent.width
+        visible: MatusConfig.barMode === "flat"
+        title: "Top margin"
+        subtitle: "Shift the bar down from the screen edge"
+        iconName: "vertical_align_top"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: MatusConfig.barFlatTopMargin
+        minValue: 0
+        maxValue: 30
+        unit: " px"
+        defaultValue: MatusConfig.defaults.barFlatTopMargin
+        onSliderValueChanged: function(newValue) {
+            MatusConfig.barFlatTopMargin = newValue;
+            MatusLogger.log("Set", "Bar top margin: " + newValue + "px");
+        }
+        onResetClicked: {
+            MatusConfig.barFlatTopMargin = MatusConfig.defaults.barFlatTopMargin;
+            barTopMarginSlider.value = Qt.binding(function() {
+                return MatusConfig.barFlatTopMargin;
+            });
+            MatusLogger.log("Set", "Bar top margin reset to " + MatusConfig.defaults.barFlatTopMargin + "px");
+        }
+    }
+
+    MatusSettingsRow {
+        visible: MatusConfig.barMode === "flat"
+        iconName: "rounded_corner"
+        title: "Rounded corners"
+        subtitle: "Round the bar corners"
+        active: MatusConfig.barFlatRounded
+
+        MatusToggleSwitch {
+            checked: MatusConfig.barFlatRounded
+            onToggled: {
+                MatusConfig.barFlatRounded = !MatusConfig.barFlatRounded;
+                MatusLogger.log("Set", "Bar flat rounded: " + MatusConfig.barFlatRounded);
+            }
+        }
+
+    }
+
+    MatusSliderRow {
         id: huggingSlider
 
         width: parent.width

@@ -19,6 +19,7 @@ PanelWindow {
 
     property bool debugEnabled: true
     readonly property real _bulge: MatusConfig.barMode === "hugging" ? MatusConfig.barHuggingStrength : 0
+    readonly property real _topPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0
     readonly property real _contentHeight: Theming.barHeight + Theming.barPadding
     readonly property bool _isFlat: MatusConfig.barMode !== "hugging"
     readonly property color _barColor: Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)
@@ -29,7 +30,7 @@ PanelWindow {
     anchors.top: true
     anchors.left: true
     anchors.right: true
-    implicitHeight: _contentHeight + _bulge
+    implicitHeight: _contentHeight + _bulge + _topPad
     exclusiveZone: _contentHeight
 
     ControlCenter {
@@ -138,9 +139,10 @@ PanelWindow {
         visible: root._isFlat
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
+        anchors.topMargin: MatusConfig.barFlatTopMargin
         width: root.width * (MatusConfig.barWidth / 100)
         height: root._contentHeight
-        radius: Theming.radiusLg
+        radius: MatusConfig.barFlatRounded ? Theming.radiusLg : 0
         color: root._barColor
 
         Item {
@@ -316,7 +318,7 @@ PanelWindow {
 
         }
 
-        // Round corner decorators below the bar
+        // Round corner decorators below the bar for hug mode
         Item {
             anchors.left: parent.left
             anchors.right: parent.right

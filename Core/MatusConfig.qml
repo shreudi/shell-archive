@@ -45,6 +45,8 @@ Item {
     property alias barMode: adapter.barMode
     property alias barWidth: adapter.barWidth
     property alias barHuggingStrength: adapter.barHuggingStrength
+    property alias barFlatTopMargin: adapter.barFlatTopMargin
+    property alias barFlatRounded: adapter.barFlatRounded
 
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
@@ -76,6 +78,8 @@ Item {
         readonly property string barMode: "flat"
         readonly property int barWidth: 100
         readonly property int barHuggingStrength: 30
+        readonly property int barFlatTopMargin: 0
+        readonly property bool barFlatRounded: false
     }
 
     FileView {
@@ -126,6 +130,8 @@ Item {
             property string barMode: "flat"
             property int barWidth: 100
             property int barHuggingStrength: 30
+            property int barFlatTopMargin: 0
+            property bool barFlatRounded: false
         }
     }
 }
