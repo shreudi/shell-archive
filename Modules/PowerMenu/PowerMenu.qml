@@ -63,8 +63,12 @@ Item {
             break;
         case "lock":
             MatusLogger.log("PM", "Executing: lock");
+            panelWindow.visible = false;
+            root.isOpen = false;
+            holdAction = "";
+            holdProgress = 0;
             Quickshell.execDetached(["hyprctl", "dispatch", "global", "matushell:lock"]);
-            break;
+            return ;
         }
         close();
     }
