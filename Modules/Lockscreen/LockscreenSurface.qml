@@ -89,15 +89,14 @@ WlSessionLockSurface {
         anchors.fill: parent
         captureSource: root.screen
         opacity: 0
+        layer.enabled: true
 
-        Connections {
-            function onLockedChanged() {
-                if (root.lockModule.locked)
-                    background.captureFrame();
-
-            }
-
-            target: root.lockModule
+        layer.effect: MultiEffect {
+            autoPaddingEnabled: false
+            blurEnabled: true
+            blur: 1
+            blurMax: 64
+            blurMultiplier: 1
         }
 
         Behavior on opacity {
@@ -109,33 +108,6 @@ WlSessionLockSurface {
 
         }
 
-    }
-
-    MultiEffect {
-        anchors.fill: background
-        source: background
-        autoPaddingEnabled: false
-        blurEnabled: true
-        blur: 1
-        blurMax: 64
-        opacity: background.opacity
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theming.plainDurationMedium4
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveDefaultEffects
-            }
-
-        }
-
-    }
-
-    // Dim overlay on top of blurred background for readability
-    Rectangle {
-        anchors.fill: parent
-        color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimHeavy)
-        opacity: cardWrapper.opacity
     }
 
     Item {
@@ -243,7 +215,7 @@ WlSessionLockSurface {
 
                     Rectangle {
                         Layout.alignment: Qt.AlignHCenter
-                        width: 120
+                        width: 206
                         height: width
                         radius: width / 2
                         color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
@@ -255,6 +227,8 @@ WlSessionLockSurface {
                             anchors.fill: parent
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
+                            smooth: true
+                            mipmap: true
                             source: root._avatarSource
                             onStatusChanged: {
                                 if (status === Image.Error && root._avatarIndex < root._avatarCandidates.length - 1)
@@ -267,7 +241,7 @@ WlSessionLockSurface {
                             anchors.centerIn: parent
                             text: "person"
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: Theming.iconSizeXl * 2
+                            font.pixelSize: Math.round(parent.width * 0.35)
                             color: Theming.surfaceOn
                             visible: avatarImage.status !== Image.Ready
                         }
@@ -728,8 +702,8 @@ WlSessionLockSurface {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: -Theming.spacingMd
-            width: toastContent.implicitWidth + 48
-            height: toastContent.implicitHeight + 24
+            implicitWidth: toastContent.implicitWidth + 48
+            implicitHeight: toastContent.implicitHeight + 24
             color: Theming.withAlpha(Theming.error, 0.95)
             radius: Math.min(Theming.radius, Math.min(width, height) / 2)
             opacity: isOpen ? 1 : 0
@@ -765,16 +739,6 @@ WlSessionLockSurface {
                 onTriggered: toast.isOpen = false
             }
 
-            Connections {
-                function onIsOpenChanged() {
-                    if (!toast.isOpen)
-                        toast.message = "";
-
-                }
-
-                target: toast
-            }
-
             Behavior on opacity {
                 NumberAnimation {
                     duration: Theming.plainDurationMedium1
@@ -796,20 +760,16 @@ WlSessionLockSurface {
     }
 
     Connections {
+        function onLockedChanged() {
+            background.opacity = root.lockModule.locked ? 1 : 0;
+        }
+
         function onIsErrorChanged() {
             if (root.lockModule.isError) {
                 toast.show(root.lockModule.errorMessage);
                 root.lockModule.clearBuffer();
                 root.restoreFocus();
             }
-        }
-
-        target: root.lockModule
-    }
-
-    Connections {
-        function onLockedChanged() {
-            background.opacity = root.lockModule.locked ? 1 : 0;
         }
 
         target: root.lockModule
