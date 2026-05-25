@@ -64,18 +64,13 @@ Item {
             right: true
         }
 
-        Rectangle {
+        MouseArea {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimModal)
-            opacity: root.isOpen ? 1 : 0
+            onClicked: root.close()
+        }
 
-            MouseArea {
-                anchors.fill: parent
-                onClicked: root.close()
-            }
-
-            Rectangle {
-                id: modal
+        Rectangle {
+            id: modal
 
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: panelAnim.panelOffsetY
@@ -215,17 +210,6 @@ Item {
 
             }
 
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Theming.plainDurationShort4
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastSpatial
-                }
-
-            }
-
         }
 
     }
-
-}

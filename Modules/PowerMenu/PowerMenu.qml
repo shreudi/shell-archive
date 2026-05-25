@@ -209,261 +209,215 @@ Item {
             right: true
         }
 
-        Rectangle {
+        MouseArea {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimHeavy)
-            opacity: root.isOpen ? 1 : 0
+            onClicked: root.close()
+        }
+
+        Rectangle {
+            id: powerPanel
+
+            property var actions: ["poweroff", "reboot", "suspend", "lock", "logout"]
+            readonly property int gridColumns: 3
+            readonly property int cellSize: Math.round(110 * Theming.paddingMultiplier)
+            readonly property int gridSpacing: Theming.spacing
+
+            focus: true
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: panelAnim.panelOffsetY
+            width: gridColumns * cellSize + (gridColumns - 1) * gridSpacing + Theming.spacingXl * 2
+            height: hintRow.height + Theming.spacingLg + 2 * cellSize + gridSpacing + Theming.spacingXl * 2
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+            radius: Theming.radiusLg
+            opacity: panelAnim.panelOpacity
+            scale: panelAnim.panelScale
+            transformOrigin: Item.Center
+            Keys.onPressed: function(event) {
+                if (event.isAutoRepeat) {
+                    event.accepted = true;
+                    return ;
+                }
+                if (event.key === Qt.Key_Escape) {
+                    root.close();
+                    event.accepted = true;
+                    return ;
+                }
+                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    event.accepted = true;
+                    return ;
+                }
+                root.handleKeyAction(event.key);
+                event.accepted = true;
+            }
+            Keys.onReleased: function(event) {
+                if (event.isAutoRepeat) {
+                    event.accepted = true;
+                    return ;
+                }
+                if (event.key === Qt.Key_P || event.key === Qt.Key_R || event.key === Qt.Key_S || event.key === Qt.Key_L || event.key === Qt.Key_X) {
+                    root.keyboardActiveAction = "";
+                    root.cancelHold();
+                    event.accepted = true;
+                }
+            }
 
             MouseArea {
                 anchors.fill: parent
-                onClicked: root.close()
-            }
-
-            Rectangle {
-                id: powerPanel
-
-                property var actions: ["poweroff", "reboot", "suspend", "lock", "logout"]
-                readonly property int gridColumns: 3
-                readonly property int cellSize: Math.round(110 * Theming.paddingMultiplier)
-                readonly property int gridSpacing: Theming.spacing
-
-                focus: true
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: panelAnim.panelOffsetY
-                width: gridColumns * cellSize + (gridColumns - 1) * gridSpacing + Theming.spacingXl * 2
-                height: hintRow.height + Theming.spacingLg + 2 * cellSize + gridSpacing + Theming.spacingXl * 2
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
-                radius: Theming.radiusLg
-                opacity: panelAnim.panelOpacity
-                scale: panelAnim.panelScale
-                transformOrigin: Item.Center
-                Keys.onPressed: function(event) {
-                    if (event.isAutoRepeat) {
-                        event.accepted = true;
-                        return ;
-                    }
-                    if (event.key === Qt.Key_Escape) {
-                        root.close();
-                        event.accepted = true;
-                        return ;
-                    }
-                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        event.accepted = true;
-                        return ;
-                    }
-                    root.handleKeyAction(event.key);
+                onClicked: function(event) {
                     event.accepted = true;
                 }
-                Keys.onReleased: function(event) {
-                    if (event.isAutoRepeat) {
-                        event.accepted = true;
-                        return ;
-                    }
-                    if (event.key === Qt.Key_P || event.key === Qt.Key_R || event.key === Qt.Key_S || event.key === Qt.Key_L || event.key === Qt.Key_X) {
-                        root.keyboardActiveAction = "";
-                        root.cancelHold();
-                        event.accepted = true;
-                    }
-                }
+            }
 
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: function(event) {
-                        event.accepted = true;
-                    }
-                }
+            Grid {
+                id: actionGrid
 
-                Grid {
-                    id: actionGrid
+                anchors.top: parent.top
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.topMargin: Theming.spacingXl
+                columns: powerPanel.gridColumns
+                columnSpacing: powerPanel.gridSpacing
+                rowSpacing: powerPanel.gridSpacing
 
-                    anchors.top: parent.top
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.topMargin: Theming.spacingXl
-                    columns: powerPanel.gridColumns
-                    columnSpacing: powerPanel.gridSpacing
-                    rowSpacing: powerPanel.gridSpacing
+                Repeater {
+                    model: powerPanel.actions
 
-                    Repeater {
-                        model: powerPanel.actions
+                    Rectangle {
+                        id: cell
+
+                        required property string modelData
+                        required property int index
+                        readonly property var actionData: root.getActionData(modelData)
+                        readonly property bool isHolding: root.holdAction === modelData && root.holdProgress > 0
+                        readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot"
+                        readonly property bool isActive: (root.isOpen && cellMouse.containsMouse) || root.keyboardActiveAction === modelData
+                        readonly property color textColor: {
+                            if (showWarning && (isActive || isHolding))
+                                return Theming.error;
+
+                            if (isActive || isHolding)
+                                return Theming.primary;
+
+                            return Theming.surfaceOn;
+                        }
+
+                        width: powerPanel.cellSize
+                        height: powerPanel.cellSize
+                        radius: Theming.radius
+                        color: {
+                            if (cellMouse.containsPress || root.keyboardActiveAction === modelData)
+                                return cell.showWarning ? Theming.withAlpha(Theming.error, Theming.opacityPress) : Theming.withAlpha(Theming.primary, Theming.opacityPress);
+
+                            if (cell.isActive)
+                                return cell.showWarning ? Theming.withAlpha(Theming.error, Theming.opacityHover) : Theming.withAlpha(Theming.primary, Theming.opacityHover);
+
+                            return Theming.withAlpha(Theming.surfaceVariant, 0.08);
+                        }
 
                         Rectangle {
-                            id: cell
+                            id: progressMask
 
-                            required property string modelData
-                            required property int index
-                            readonly property var actionData: root.getActionData(modelData)
-                            readonly property bool isHolding: root.holdAction === modelData && root.holdProgress > 0
-                            readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot"
-                            readonly property bool isActive: (root.isOpen && cellMouse.containsMouse) || root.keyboardActiveAction === modelData
-                            readonly property color textColor: {
-                                if (showWarning && (isActive || isHolding))
-                                    return Theming.error;
+                            anchors.fill: parent
+                            radius: parent.radius
+                            visible: false
+                            layer.enabled: true
+                        }
 
-                                if (isActive || isHolding)
-                                    return Theming.primary;
+                        Item {
+                            anchors.fill: parent
+                            visible: cell.isHolding
+                            layer.enabled: cell.isHolding
 
-                                return Theming.surfaceOn;
-                            }
-
-                            width: powerPanel.cellSize
-                            height: powerPanel.cellSize
-                            radius: Theming.radius
-                            color: {
-                                if (cellMouse.containsPress || root.keyboardActiveAction === modelData)
-                                    return cell.showWarning ? Theming.withAlpha(Theming.error, Theming.opacityPress) : Theming.withAlpha(Theming.primary, Theming.opacityPress);
-
-                                if (cell.isActive)
-                                    return cell.showWarning ? Theming.withAlpha(Theming.error, Theming.opacityHover) : Theming.withAlpha(Theming.primary, Theming.opacityHover);
-
-                                return Theming.withAlpha(Theming.surfaceVariant, 0.08);
+                            Rectangle {
+                                anchors.fill: parent
+                                color: cell.showWarning ? Theming.withAlpha(Theming.error, 0.12) : Theming.withAlpha(Theming.primary, 0.12)
                             }
 
                             Rectangle {
-                                id: progressMask
+                                anchors.left: parent.left
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                width: parent.width * root.holdProgress
+                                color: {
+                                    if (cell.showWarning)
+                                        return Theming.withAlpha(Theming.error, 0.25);
 
-                                anchors.fill: parent
-                                radius: parent.radius
-                                visible: false
-                                layer.enabled: true
+                                    return Theming.withAlpha(Theming.primary, 0.25);
+                                }
                             }
 
-                            Item {
-                                anchors.fill: parent
-                                visible: cell.isHolding
-                                layer.enabled: cell.isHolding
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    color: cell.showWarning ? Theming.withAlpha(Theming.error, 0.12) : Theming.withAlpha(Theming.primary, 0.12)
-                                }
-
-                                Rectangle {
-                                    anchors.left: parent.left
-                                    anchors.top: parent.top
-                                    anchors.bottom: parent.bottom
-                                    width: parent.width * root.holdProgress
-                                    color: {
-                                        if (cell.showWarning)
-                                            return Theming.withAlpha(Theming.error, 0.25);
-
-                                        return Theming.withAlpha(Theming.primary, 0.25);
-                                    }
-                                }
-
-                                layer.effect: MultiEffect {
-                                    maskEnabled: true
-                                    maskSource: progressMask
-                                    maskSpreadAtMin: 1
-                                    maskThresholdMin: 0.5
-                                }
-
+                            layer.effect: MultiEffect {
+                                maskEnabled: true
+                                maskSource: progressMask
+                                maskSpreadAtMin: 1
+                                maskThresholdMin: 0.5
                             }
 
-                            Column {
-                                anchors.centerIn: parent
-                                spacing: Theming.spacingSm
+                        }
 
-                                Text {
-                                    text: cell.actionData.icon
-                                    color: cell.textColor
-                                    font.family: Theming.fontFamilyIcon
-                                    font.pixelSize: Theming.iconSizeLg
-                                    anchors.horizontalCenter: parent.horizontalCenter
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: Theming.spacingSm
 
-                                    Behavior on color {
-                                        ColorAnimation {
-                                            duration: Theming.plainDurationShort3
-                                        }
+                            Text {
+                                text: cell.actionData.icon
+                                color: cell.textColor
+                                font.family: Theming.fontFamilyIcon
+                                font.pixelSize: Theming.iconSizeLg
+                                anchors.horizontalCenter: parent.horizontalCenter
 
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: Theming.plainDurationShort3
                                     }
 
                                 }
 
+                            }
+
+                            Text {
+                                text: cell.actionData.label
+                                color: cell.textColor
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSm
+                                anchors.horizontalCenter: parent.horizontalCenter
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: Theming.plainDurationShort3
+                                    }
+
+                                }
+
+                            }
+
+                            Rectangle {
+                                width: 20
+                                height: 16
+                                radius: Theming.radiusTrack
+                                color: Theming.withAlpha(Theming.surfaceOn, 0.1)
+                                anchors.horizontalCenter: parent.horizontalCenter
+
                                 Text {
-                                    text: cell.actionData.label
-                                    color: cell.textColor
+                                    text: cell.actionData.key
+                                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                     font.family: Theming.fontFamily
                                     font.pixelSize: Theming.fontSizeSm
-                                    anchors.horizontalCenter: parent.horizontalCenter
-
-                                    Behavior on color {
-                                        ColorAnimation {
-                                            duration: Theming.plainDurationShort3
-                                        }
-
-                                    }
-
-                                }
-
-                                Rectangle {
-                                    width: 20
-                                    height: 16
-                                    radius: Theming.radiusTrack
-                                    color: Theming.withAlpha(Theming.surfaceOn, 0.1)
-                                    anchors.horizontalCenter: parent.horizontalCenter
-
-                                    Text {
-                                        text: cell.actionData.key
-                                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                        font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
-                                        anchors.centerIn: parent
-                                    }
-
+                                    anchors.centerIn: parent
                                 }
 
                             }
 
-                            MouseArea {
-                                id: cellMouse
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onPressed: root.startHold(cell.modelData)
-                                onReleased: root.cancelHold()
-                                onCanceled: root.cancelHold()
-                            }
-
                         }
 
-                    }
+                        MouseArea {
+                            id: cellMouse
 
-                }
-
-                Row {
-                    id: hintRow
-
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: Theming.spacingLg
-                    spacing: Theming.spacingSm
-                    opacity: root.holdProgress > 0 ? 1 : Theming.opacityHint
-
-                    Text {
-                        text: "touch_app"
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.fontSizeSm
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    Text {
-                        text: {
-                            if (root.holdProgress > 0)
-                                return "Hold to confirm...";
-
-                            return "Hold destructive actions to confirm";
-                        }
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Theming.plainDurationShort3
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onPressed: root.startHold(cell.modelData)
+                            onReleased: root.cancelHold()
+                            onCanceled: root.cancelHold()
                         }
 
                     }
@@ -472,11 +426,41 @@ Item {
 
             }
 
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Theming.motionDurationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+            Row {
+                id: hintRow
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: Theming.spacingLg
+                spacing: Theming.spacingSm
+                opacity: root.holdProgress > 0 ? 1 : Theming.opacityHint
+
+                Text {
+                    text: "touch_app"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.fontSizeSm
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Text {
+                    text: {
+                        if (root.holdProgress > 0)
+                            return "Hold to confirm...";
+
+                        return "Hold destructive actions to confirm";
+                    }
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theming.plainDurationShort3
+                    }
+
                 }
 
             }
