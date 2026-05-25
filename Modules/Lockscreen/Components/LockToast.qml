@@ -6,8 +6,8 @@ Rectangle {
     id: root
 
     property bool isOpen: false
-    readonly property real _hPad: Theming.spacingXl
-    readonly property real _vPad: Math.round(Theming.spacingMd * 1.25)
+    readonly property real _hPad: Theming.spacingMd
+    readonly property real _vPad: Theming.spacingMd
 
     signal dismissed()
 
@@ -25,7 +25,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     color: Theming.withAlpha(Theming.error, 0.95)
-    radius: Math.min(Theming.radius, Math.min(width, height) / 2)
+    radius: Math.min(Theming.radiusMultiplier * height / 2, height / 2)
     opacity: isOpen ? 1 : 0
     scale: isOpen ? 1 : 0.6
     visible: opacity > 0
