@@ -149,6 +149,41 @@ Not scaled — fixed values.
 | `opacityScrimModal` | 0.45 | Modal scrims |
 | `opacityOsBg` | 0.85 | OSD backgrounds |
 
+#### Panel and bar transparency
+
+User-configurable transparency for the status bar and all panel surfaces. These are **not** Theming tokens — they live in `MatusConfig` because they are persisted user preferences, not design-system values.
+
+| Config property | Default | Range | Applied to |
+|----------------|---------|-------|------------|
+| `barTransparency` | 1.0 (opaque) | 0.1–1.0 | `Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)` on the Bar `PanelWindow` |
+| `panelTransparency` | 1.0 (opaque) | 0.1–1.0 | `Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)` on all panel content backgrounds |
+| `lockTransparency` | 0.85 | 0.5–1.0 | `Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)` on lockscreen card |
+
+**Which surfaces use `panelTransparency`:**
+- Control Center content panel
+- Notification Panel content
+- Settings panel
+- Launcher drawer (ShapePath `fillColor`)
+- Power Menu
+- Confirm action popup (modal)
+- Wi-Fi password popup (modal)
+- Tooltip popup
+
+**Which surfaces are excluded:**
+- **Lockscreen** — has its own `lockTransparency` slider (different range, higher minimum)
+- **OSD** — uses fixed `Theming.opacityOsBg` (0.85), floating overlay
+- **Notification popups** — use hardcoded 0.95 alpha, independent floating elements
+- **Scrims/dim backgrounds** — functional overlays (`Theming.opacityScrim*`), not panel surfaces
+
+**When adding a new panel or modal popup**, its content background must use `MatusConfig.panelTransparency` via `Theming.withAlpha()`:
+```qml
+color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+```
+If the surface uses `Theming.surface` instead of `surfaceContainer`, keep that distinction:
+```qml
+color: Theming.withAlpha(Theming.surface, MatusConfig.panelTransparency)
+```
+
 ---
 
 ### 8. Animation tokens

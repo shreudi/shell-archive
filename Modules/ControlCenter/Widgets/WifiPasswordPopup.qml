@@ -123,7 +123,7 @@ Item {
                 anchors.verticalCenterOffset: panelAnim.panelOffsetY
                 width: Math.min(parent.width - 80, 420)
                 height: Math.min(parent.height - 80, 220)
-                color: Theming.surfaceContainer
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
                 radius: Theming.radiusLg
                 opacity: panelAnim.panelOpacity
                 scale: panelAnim.panelScale

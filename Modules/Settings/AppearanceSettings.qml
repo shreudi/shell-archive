@@ -145,4 +145,58 @@ Column {
         }
     }
 
+    MatusSliderRow {
+        id: barTransparencySlider
+
+        width: parent.width
+        title: "Bar transparency"
+        subtitle: "Status bar background opacity"
+        iconName: "dock_to_bottom"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: Math.round(MatusConfig.barTransparency * 100)
+        minValue: 10
+        maxValue: 100
+        unit: "%"
+        defaultValue: Math.round(MatusConfig.defaults.barTransparency * 100)
+        onSliderValueChanged: function(newValue) {
+            MatusConfig.barTransparency = newValue / 100;
+            MatusLogger.log("Set", "Bar transparency: " + MatusConfig.barTransparency);
+        }
+        onResetClicked: {
+            MatusConfig.barTransparency = MatusConfig.defaults.barTransparency;
+            barTransparencySlider.value = Qt.binding(function() {
+                return Math.round(MatusConfig.barTransparency * 100);
+            });
+            MatusLogger.log("Set", "Bar transparency reset to " + MatusConfig.barTransparency);
+        }
+    }
+
+    MatusSliderRow {
+        id: panelTransparencySlider
+
+        width: parent.width
+        title: "Panels transparency"
+        subtitle: "Control center, notifications, settings, launcher"
+        iconName: "dashboard"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: Math.round(MatusConfig.panelTransparency * 100)
+        minValue: 10
+        maxValue: 100
+        unit: "%"
+        defaultValue: Math.round(MatusConfig.defaults.panelTransparency * 100)
+        onSliderValueChanged: function(newValue) {
+            MatusConfig.panelTransparency = newValue / 100;
+            MatusLogger.log("Set", "Panels transparency: " + MatusConfig.panelTransparency);
+        }
+        onResetClicked: {
+            MatusConfig.panelTransparency = MatusConfig.defaults.panelTransparency;
+            panelTransparencySlider.value = Qt.binding(function() {
+                return Math.round(MatusConfig.panelTransparency * 100);
+            });
+            MatusLogger.log("Set", "Panels transparency reset to " + MatusConfig.panelTransparency);
+        }
+    }
+
 }

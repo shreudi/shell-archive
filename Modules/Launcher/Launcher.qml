@@ -139,7 +139,7 @@ Item {
                 anchors.fill: parent
 
                 ShapePath {
-                    fillColor: Theming.surfaceContainer
+                    fillColor: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
                     strokeColor: "transparent"
 
                     // 1. FLOOR START: Start far to the bottom-left
