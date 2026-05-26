@@ -1,6 +1,7 @@
 module qs.Settings
 Settings 1.0 Settings.qml
 AnimationSettings 1.0 AnimationSettings.qml
+AppearanceSettings 1.0 AppearanceSettings.qml
 BarSettings 1.0 BarSettings.qml
 IdleSettings 1.0 IdleSettings.qml
 LauncherSettings 1.0 LauncherSettings.qml

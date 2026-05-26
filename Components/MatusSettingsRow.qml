@@ -30,7 +30,7 @@ Rectangle {
             Layout.preferredWidth: Theming.iconCircleSize
             Layout.preferredHeight: Theming.iconCircleSize
             radius: Theming.iconCircleSize / 2
-            color: root.active ? Theming.primaryContainer : Theming.surfaceContainerHighest
+            color: Theming.primaryContainer
 
             Text {
                 width: parent.width

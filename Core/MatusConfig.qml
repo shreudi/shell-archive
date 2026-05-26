@@ -48,6 +48,9 @@ Item {
     property alias barFlatTopMargin: adapter.barFlatTopMargin
     property alias barFlatRounded: adapter.barFlatRounded
 
+    property alias screenCornerMode: adapter.screenCornerMode
+    property alias screenCornerRadius: adapter.screenCornerRadius
+
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
         readonly property string weatherLocation: ""
@@ -77,9 +80,11 @@ Item {
         readonly property real panelTransparency: 1.0
         readonly property string barMode: "flat"
         readonly property int barWidth: 100
-        readonly property int barHuggingStrength: 30
+        readonly property int barHuggingStrength: 25
         readonly property int barFlatTopMargin: 0
         readonly property bool barFlatRounded: false
+        readonly property int screenCornerMode: 2
+        readonly property int screenCornerRadius: 23
     }
 
     FileView {
@@ -129,9 +134,11 @@ Item {
             property real panelTransparency: 1.0
             property string barMode: "flat"
             property int barWidth: 100
-            property int barHuggingStrength: 30
+            property int barHuggingStrength: 25
             property int barFlatTopMargin: 0
             property bool barFlatRounded: false
+            property int screenCornerMode: 2
+            property int screenCornerRadius: 23
         }
     }
 }

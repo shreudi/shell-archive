@@ -146,6 +146,10 @@ Item {
                         width: parent.width
                     }
 
+                    AppearanceSettings {
+                        width: parent.width
+                    }
+
                     WorkspaceSettings {
                         width: parent.width
                     }
