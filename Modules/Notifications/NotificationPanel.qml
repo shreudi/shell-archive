@@ -45,8 +45,8 @@ Item {
         MatusLogger.log("Notif", "Opening notification panel");
         listWindow.screen = screen;
         bgWindow.screen = screen;
-        const pX = screen.width - panelWidth - Theming.barPadding - root._overshootBuffer;
-        const pY = barWindow.barContentHeight + Theming.barPadding * 2;
+        var pX = barWindow.getSectionAnchorX("right", panelWidth, root._overshootBuffer);
+        var pY = barWindow.barBottomY + Theming.barPadding * 2;
         listWindow.WlrLayershell.margins.left = pX;
         listWindow.WlrLayershell.margins.top = pY;
         _sessionMaxHeight = Math.min(_maxHeight, 600 + root._overshootBuffer);

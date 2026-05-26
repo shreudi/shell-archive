@@ -63,8 +63,8 @@ Item {
         MatusLogger.log("CC", "Opening control center");
         contentWindow.screen = screen;
         bgWindow.screen = screen;
-        const pX = screen.width - popupWidth - Theming.barPadding - root._overshootBuffer;
-        const pY = barWindow.barContentHeight + Theming.barPadding * 2;
+        var pX = barWindow.getSectionAnchorX("right", popupWidth, root._overshootBuffer);
+        var pY = barWindow.barBottomY + Theming.barPadding * 2;
         contentWindow.WlrLayershell.margins.left = pX;
         contentWindow.WlrLayershell.margins.top = pY;
         if (contentLoader.item && expandedSection === "")

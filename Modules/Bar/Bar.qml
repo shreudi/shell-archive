@@ -13,8 +13,6 @@ import qs.Core
 import qs.Services
 
 PanelWindow {
-    // Reference MatusIdleService to ensure it starts at startup
-
     id: root
 
     property bool debugEnabled: true
@@ -24,6 +22,27 @@ PanelWindow {
     readonly property bool _isFlat: MatusConfig.barMode !== "hugging"
     readonly property color _barColor: Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)
     property real barContentHeight: _contentHeight
+    readonly property real barBottomY: _contentHeight + _topPad
+
+    // Computes the WlrLayershell left margin for a panel anchored to a bar section.
+    // section: "left" | "middle" | "right" — which bar section the panel belongs to
+    // panelWidth: total panel width including overshoot buffer
+    // overshootBuffer: extra space for bounce animation (0 when overshoot disabled)
+    // Panels call this in open() to position themselves relative to bar content edges.
+    function getSectionAnchorX(section, panelWidth, overshootBuffer) {
+        var barW = _isFlat ? (width * MatusConfig.barWidth / 100) : width;
+        var barLeft = _isFlat ? ((width - barW) / 2) : 0;
+        var contentLeft = barLeft + Theming.barPadding;
+        var contentRight = barLeft + barW - Theming.barPadding;
+        var contentCenter = barLeft + barW / 2;
+
+        if (section === "right")
+            return Math.max(Theming.barPadding, contentRight - panelWidth - overshootBuffer);
+        else if (section === "middle")
+            return Math.max(Theming.barPadding, contentCenter - panelWidth / 2);
+        else
+            return Math.min(width - panelWidth - Theming.barPadding, contentLeft + overshootBuffer);
+    }
 
     WlrLayershell.namespace: "matushell:bar"
     color: "transparent"
@@ -350,6 +369,7 @@ PanelWindow {
 
     IdleInhibitor {
         window: root
+        // Reference MatusIdleService to ensure it starts at startup
         enabled: MatusIdleService.idleInhibited
     }
 
