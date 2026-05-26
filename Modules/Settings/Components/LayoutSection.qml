@@ -81,7 +81,7 @@ Rectangle {
         Flow {
             id: widgetFlow
 
-            Layout.fillWidth: true
+            width: parent.width
             spacing: root._pillSpacing
 
             Repeater {
