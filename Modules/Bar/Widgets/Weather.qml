@@ -7,9 +7,12 @@ import qs.Services
 MatusBarWidget {
     id: root
 
+    implicitWidth: Theming.spacing * 6
+
     Row {
         id: weatherRow
 
+        x: root.width > 0 ? (root.width - width) / 2 : 0
         spacing: Theming.spacingSm
 
         Text {
@@ -17,7 +20,6 @@ MatusBarWidget {
             color: Theming.primary
             font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSize
-            anchors.verticalCenter: parent.verticalCenter
         }
 
         Text {
@@ -26,7 +28,6 @@ MatusBarWidget {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSize
             font.bold: true
-            anchors.verticalCenter: parent.verticalCenter
         }
 
     }

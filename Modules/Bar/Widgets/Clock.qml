@@ -11,18 +11,29 @@ MatusBarWidget {
     readonly property string fullTimeString: Qt.formatTime(systemClock.date, "hh:mm:ss")
     readonly property string timezoneString: Qt.formatDateTime(systemClock.date, "t")
 
+    implicitWidth: Theming.spacing * 6
+
     SystemClock {
         id: systemClock
 
         precision: SystemClock.Seconds
     }
 
-    Text {
-        text: root.timeString
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
+    Item {
+        width: root.width
+        height: clockText.implicitHeight
+
+        Text {
+            id: clockText
+
+            anchors.centerIn: parent
+            text: root.timeString
+            color: Theming.primary
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSize
+            font.bold: true
+        }
+
     }
 
     tooltipContent: Component {
