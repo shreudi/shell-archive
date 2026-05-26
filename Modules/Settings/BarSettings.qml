@@ -55,12 +55,20 @@ Column {
         "icon": "notifications"
     }]
 
+    // Shared expanded-section state for accordion behavior across LayoutSection cards
+    // (opening one collapses any others). Reset when Settings closes.
+    property string expandedSection: ""
+
     // Returns widgets not yet placed in any section
     function availableFor() {
         var used = [].concat(MatusConfig.barLeftLayout, MatusConfig.barMiddleLayout, MatusConfig.barRightLayout);
         return root.allWidgets.filter(function(w) {
             return !used.includes(w.id);
         });
+    }
+
+    function resetDropdowns() {
+        expandedSection = "";
     }
 
     function getWidgetName(id) {
@@ -223,12 +231,15 @@ Column {
     }
 
     // Each LayoutSection card manages the widgets for one bar position
+    // Accordion: opening one collapses any others via shared expandedSection
     LayoutSection {
         sectionTitle: "Left"
         layout: MatusConfig.barLeftLayout
         availableWidgets: root.availableFor()
         getWidgetName: root.getWidgetName
         getWidgetIcon: root.getWidgetIcon
+        expandedSection: root.expandedSection
+        onToggleRequest: root.expandedSection = root.expandedSection === "Left" ? "" : "Left"
         onUpdate: function(list) {
             MatusConfig.barLeftLayout = list;
         }
@@ -240,6 +251,8 @@ Column {
         availableWidgets: root.availableFor()
         getWidgetName: root.getWidgetName
         getWidgetIcon: root.getWidgetIcon
+        expandedSection: root.expandedSection
+        onToggleRequest: root.expandedSection = root.expandedSection === "Middle" ? "" : "Middle"
         onUpdate: function(list) {
             MatusConfig.barMiddleLayout = list;
         }
@@ -251,6 +264,8 @@ Column {
         availableWidgets: root.availableFor()
         getWidgetName: root.getWidgetName
         getWidgetIcon: root.getWidgetIcon
+        expandedSection: root.expandedSection
+        onToggleRequest: root.expandedSection = root.expandedSection === "Right" ? "" : "Right"
         onUpdate: function(list) {
             MatusConfig.barRightLayout = list;
         }

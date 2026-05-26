@@ -18,17 +18,20 @@ Rectangle {
     }
     property var onUpdate: function(list) {
     }
+    property string expandedSection: ""
+
     // --- Internal state ---
-    readonly property bool _dropdownOpen: _expandedSection === sectionTitle
+    readonly property bool _dropdownOpen: expandedSection === sectionTitle
     readonly property int _innerPad: Theming.spacingMd
     readonly property int _pillHPad: Theming.spacingMd
     readonly property int _pillVPad: Theming.spacing
     readonly property int _pillSpacing: Theming.spacingSm
     property real _pickerHeight: 50
-    property string _expandedSection: ""
+
+    signal toggleRequest()
 
     function toggleDropdown() {
-        _expandedSection = _expandedSection === sectionTitle ? "" : sectionTitle;
+        toggleRequest();
     }
 
     // --- Card root ---
@@ -329,8 +332,8 @@ Rectangle {
 
         // --- Widget picker dropdown (animated detail panel) ---
         MatusDetailHost {
-            section: root.sectionTitle
-            expandedSection: root._expandedSection
+                section: root.sectionTitle
+            expandedSection: root.expandedSection
             detailHeight: root._pickerHeight
             source: Qt.resolvedUrl("WidgetPickerDropdown.qml")
             // Injects available widget data + callbacks via the model, and binds
@@ -357,9 +360,10 @@ Rectangle {
                         });
                     });
                     root._pickerHeight = Qt.binding(function() {
-                        var h = item.implicitHeight;
-                        return h > 0 ? h : 50;
-                    });
+                         if (!item) return 50;
+                         var h = item.implicitHeight;
+                         return h > 0 ? h : 50;
+                     });
                 }
             }
         }

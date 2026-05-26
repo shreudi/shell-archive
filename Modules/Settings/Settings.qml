@@ -28,6 +28,7 @@ Item {
 
     function close() {
         MatusLogger.log("Set", "Closing settings");
+        barSettings.resetDropdowns();
         isOpen = false;
     }
 
@@ -143,6 +144,8 @@ Item {
                     }
 
                     BarSettings {
+                        id: barSettings
+
                         width: parent.width
                     }
 
