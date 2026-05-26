@@ -2,7 +2,6 @@ import "../ControlCenter"
 import "../Notifications"
 import "../PowerMenu"
 import "../Settings"
-import "Widgets"
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -42,6 +41,34 @@ PanelWindow {
             return Math.max(Theming.barPadding, contentCenter - panelWidth / 2);
         else
             return Math.min(width - panelWidth - Theming.barPadding, contentLeft + overshootBuffer);
+    }
+
+    function getWidgetUrl(widgetId) {
+        var formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
+        return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
+    }
+
+    function wireWidgetProps(widget, widgetId) {
+        if (!widget)
+            return ;
+        switch (widgetId) {
+        case "controlCenterToggle":
+            if (widget.controlCenter !== undefined)
+                widget.controlCenter = controlCenter;
+            break;
+        case "notificationToggle":
+            if (widget.notificationPanel !== undefined)
+                widget.notificationPanel = notificationPanel;
+            break;
+        case "powerMenuToggle":
+            if (widget.powerMenuLoader !== undefined)
+                widget.powerMenuLoader = powerMenuLoader;
+            break;
+        case "settingsToggle":
+            if (widget.settingsLoader !== undefined)
+                widget.settingsLoader = settingsLoader;
+            break;
+        }
     }
 
     WlrLayershell.namespace: "matushell:bar"
@@ -151,7 +178,7 @@ PanelWindow {
 
     }
 
-    // Flat mode: centered Rectangle with configurable width and rounded corners
+    // Flat mode background
     Rectangle {
         id: flatBg
 
@@ -163,204 +190,118 @@ PanelWindow {
         height: root._contentHeight
         radius: MatusConfig.barFlatRounded ? Theming.radiusLg : 0
         color: root._barColor
-
-        Item {
-            anchors.fill: parent
-            anchors.leftMargin: Theming.barPadding
-            anchors.rightMargin: Theming.barPadding
-            anchors.topMargin: Theming.barPadding
-            anchors.bottomMargin: Theming.barPadding
-
-            // Left Section
-            RowLayout {
-                id: leftSection
-
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theming.spacing
-
-                PowerMenuToggle {
-                    powerMenuLoader: powerMenuLoader
-                }
-
-                ThemeToggle {
-                }
-
-                IdleToggle {
-                }
-
-                SystemMonitor {
-                }
-
-            }
-
-            // Middle Section
-            RowLayout {
-                id: middleSection
-
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theming.spacing
-
-                Clock {
-                }
-
-                Workspaces {
-                }
-
-                Weather {
-                }
-
-            }
-
-            // Right Section
-            RowLayout {
-                id: rightSection
-
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theming.spacing
-
-                DateWidget {
-                }
-
-                ControlCenterToggle {
-                    controlCenter: controlCenter
-                }
-
-                SettingsToggle {
-                    settingsLoader: settingsLoader
-                }
-
-                NotificationToggle {
-                    notificationPanel: notificationPanel
-                }
-
-            }
-
-        }
-
     }
 
-    // Hugging mode: flat full-width bar with RoundCorner decorators below
-    Item {
-        id: huggingContainer
+    // Hugging mode background
+    Rectangle {
+        id: huggingBg
 
         visible: !root._isFlat
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: root._contentHeight + root._bulge
+        height: root._contentHeight
+        color: root._barColor
+    }
 
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
+    // Hugging mode round corner decorators
+    Item {
+        visible: !root._isFlat
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.topMargin: root._contentHeight
+        height: root._bulge
+
+        RoundCorner {
             anchors.top: parent.top
-            height: root._contentHeight
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            implicitSize: root._bulge
             color: root._barColor
+            corner: RoundCorner.CornerEnum.TopLeft
+        }
 
-            Item {
-                anchors.fill: parent
-                anchors.leftMargin: Theming.barPadding
-                anchors.rightMargin: Theming.barPadding
-                anchors.topMargin: Theming.barPadding
-                anchors.bottomMargin: Theming.barPadding
+        RoundCorner {
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            implicitSize: root._bulge
+            color: root._barColor
+            corner: RoundCorner.CornerEnum.TopRight
+        }
 
-                // Left Section
-                RowLayout {
-                    id: leftSectionHug
+    }
 
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Theming.spacing
+    // Widget content area — single instance, positioned dynamically per mode
+    Item {
+        id: contentArea
 
-                    PowerMenuToggle {
-                        powerMenuLoader: powerMenuLoader
-                    }
+        anchors.top: parent.top
+        // needs to add the topPad so flat mode content is pushed down to match the bulge+topPad height of hugging mode
+        anchors.topMargin: root._topPad + Math.floor(Theming.barPadding / 2)
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: root._isFlat ? (root.width * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.width - 2 * Theming.barPadding)
+        height: Theming.barHeight
 
-                    ThemeToggle {
-                    }
+        Row {
+            id: leftSection
 
-                    IdleToggle {
-                    }
+            anchors.left: parent.left
+            anchors.leftMargin: Theming.spacingMd
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Theming.spacing
 
-                    SystemMonitor {
-                    }
+            Repeater {
+                model: MatusConfig.barLeftLayout
+                delegate: Loader {
+                    required property string modelData
 
+                    y: (leftSection.height - height) / 2
+                    source: root.getWidgetUrl(modelData)
+                    onLoaded: root.wireWidgetProps(item, modelData)
                 }
-
-                // Middle Section
-                RowLayout {
-                    id: middleSectionHug
-
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Theming.spacing
-
-                    Clock {
-                    }
-
-                    Workspaces {
-                    }
-
-                    Weather {
-                    }
-
-                }
-
-                // Right Section
-                RowLayout {
-                    id: rightSectionHug
-
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Theming.spacing
-
-                    DateWidget {
-                    }
-
-                    ControlCenterToggle {
-                        controlCenter: controlCenter
-                    }
-
-                    SettingsToggle {
-                        settingsLoader: settingsLoader
-                    }
-
-                    NotificationToggle {
-                        notificationPanel: notificationPanel
-                    }
-
-                }
-
             }
 
         }
 
-        // Round corner decorators below the bar for hug mode
-        Item {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.topMargin: root._contentHeight
-            height: root._bulge
+        Row {
+            id: middleSection
 
-            RoundCorner {
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                implicitSize: root._bulge
-                color: root._barColor
-                corner: RoundCorner.CornerEnum.TopLeft
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Theming.spacing
+
+            Repeater {
+                model: MatusConfig.barMiddleLayout
+                delegate: Loader {
+                    required property string modelData
+
+                    y: (middleSection.height - height) / 2
+                    source: root.getWidgetUrl(modelData)
+                    onLoaded: root.wireWidgetProps(item, modelData)
+                }
             }
 
-            RoundCorner {
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.right: parent.right
-                implicitSize: root._bulge
-                color: root._barColor
-                corner: RoundCorner.CornerEnum.TopRight
+        }
+
+        Row {
+            id: rightSection
+
+            anchors.right: parent.right
+            anchors.rightMargin: Theming.spacingMd
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Theming.spacing
+
+            Repeater {
+                model: MatusConfig.barRightLayout
+                delegate: Loader {
+                    required property string modelData
+
+                    y: (rightSection.height - height) / 2
+                    source: root.getWidgetUrl(modelData)
+                    onLoaded: root.wireWidgetProps(item, modelData)
+                }
             }
 
         }

@@ -8,6 +8,7 @@ Item {
     property string expandedSection: ""
     property real detailHeight: 300
     property alias source: detailLoader.source
+    property alias sourceComponent: detailLoader.sourceComponent
     property alias item: detailLoader.item
     property string _retainedSection: ""
     readonly property bool _isActive: section !== "" && expandedSection === section

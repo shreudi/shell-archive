@@ -48,6 +48,10 @@ Item {
     property alias barFlatTopMargin: adapter.barFlatTopMargin
     property alias barFlatRounded: adapter.barFlatRounded
 
+    property alias barLeftLayout: adapter.barLeftLayout
+    property alias barMiddleLayout: adapter.barMiddleLayout
+    property alias barRightLayout: adapter.barRightLayout
+
     property alias screenCornerMode: adapter.screenCornerMode
     property alias screenCornerRadius: adapter.screenCornerRadius
 
@@ -83,6 +87,9 @@ Item {
         readonly property int barHuggingStrength: 25
         readonly property int barFlatTopMargin: 0
         readonly property bool barFlatRounded: false
+        readonly property var barLeftLayout: ["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]
+        readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
+        readonly property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
     }
@@ -137,6 +144,9 @@ Item {
             property int barHuggingStrength: 25
             property int barFlatTopMargin: 0
             property bool barFlatRounded: false
+            property var barLeftLayout: ["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]
+            property var barMiddleLayout: ["clock", "workspaces", "weather"]
+            property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
             property int screenCornerMode: 2
             property int screenCornerRadius: 23
         }

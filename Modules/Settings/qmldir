@@ -1,5 +1,7 @@
 module qs.Settings
 Settings 1.0 Settings.qml
+LayoutSection 1.0 Components/LayoutSection.qml
+WidgetPickerDropdown 1.0 Components/WidgetPickerDropdown.qml
 AnimationSettings 1.0 AnimationSettings.qml
 AppearanceSettings 1.0 AppearanceSettings.qml
 BarSettings 1.0 BarSettings.qml

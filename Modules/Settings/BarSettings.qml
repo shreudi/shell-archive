@@ -1,8 +1,42 @@
 import QtQuick
+import "Components"
 import qs.Components
 import qs.Core
 
 Column {
+    id: root
+
+    property var allWidgets: [
+        {id: "powerMenuToggle", name: "Power Menu", icon: "power_settings_new"},
+        {id: "themeToggle", name: "Theme", icon: "light_mode"},
+        {id: "idleToggle", name: "Idle", icon: "visibility"},
+        {id: "systemMonitor", name: "System Monitor", icon: "memory"},
+        {id: "clock", name: "Clock", icon: "schedule"},
+        {id: "workspaces", name: "Workspaces", icon: "apps"},
+        {id: "weather", name: "Weather", icon: "cloudy"},
+        {id: "dateWidget", name: "Date", icon: "calendar_month"},
+        {id: "controlCenterToggle", name: "Control Center", icon: "tune"},
+        {id: "settingsToggle", name: "Settings", icon: "settings"},
+        {id: "notificationToggle", name: "Notifications", icon: "notifications"}
+    ]
+
+    function availableFor() {
+        var used = [].concat(MatusConfig.barLeftLayout, MatusConfig.barMiddleLayout, MatusConfig.barRightLayout);
+        return root.allWidgets.filter(function(w) {
+            return !used.includes(w.id);
+        });
+    }
+
+    function getWidgetName(id) {
+        var w = root.allWidgets.find(function(w) { return w.id === id; });
+        return w ? w.name : id;
+    }
+
+    function getWidgetIcon(id) {
+        var w = root.allWidgets.find(function(w) { return w.id === id; });
+        return w ? w.icon : "";
+    }
+
     width: parent.width
     spacing: Theming.spacing
 
@@ -130,6 +164,47 @@ Column {
             });
             MatusLogger.log("Set", "Bar hugging strength reset to " + MatusConfig.defaults.barHuggingStrength + "%");
         }
+    }
+
+    Rectangle {
+        width: parent.width
+        height: 1
+        color: Theming.outlineVariant
+    }
+
+    Text {
+        text: "Widget layout"
+        color: Theming.primary
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSize
+        font.bold: true
+    }
+
+    LayoutSection {
+        sectionTitle: "Left"
+        layout: MatusConfig.barLeftLayout
+        availableWidgets: root.availableFor()
+        getWidgetName: root.getWidgetName
+        getWidgetIcon: root.getWidgetIcon
+        onUpdate: function(list) { MatusConfig.barLeftLayout = list; }
+    }
+
+    LayoutSection {
+        sectionTitle: "Middle"
+        layout: MatusConfig.barMiddleLayout
+        availableWidgets: root.availableFor()
+        getWidgetName: root.getWidgetName
+        getWidgetIcon: root.getWidgetIcon
+        onUpdate: function(list) { MatusConfig.barMiddleLayout = list; }
+    }
+
+    LayoutSection {
+        sectionTitle: "Right"
+        layout: MatusConfig.barRightLayout
+        availableWidgets: root.availableFor()
+        getWidgetName: root.getWidgetName
+        getWidgetIcon: root.getWidgetIcon
+        onUpdate: function(list) { MatusConfig.barRightLayout = list; }
     }
 
 }
