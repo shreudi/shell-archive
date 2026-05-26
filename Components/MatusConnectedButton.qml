@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.Components
 import qs.Core
 
 Item {
@@ -44,7 +45,6 @@ Item {
                 topRightRadius: isLast || isSelected ? height / 2 : Theming.radiusTrack
                 bottomLeftRadius: isFirst || isSelected ? height / 2 : Theming.radiusTrack
                 bottomRightRadius: isLast || isSelected ? height / 2 : Theming.radiusTrack
-                // color follows ii implementation
                 color: {
                     if (isSelected) {
                         if (segmentMouse.containsPress)
@@ -75,7 +75,6 @@ Item {
                     font.pixelSize: Theming.fontSize
                     font.bold: true
 
-                    // color change m3 animation
                     Behavior on color {
                         ColorAnimation {
                             duration: Theming.motionDurationFastEffects
@@ -85,25 +84,33 @@ Item {
 
                 }
 
+                MatusRipple {
+                    id: ripple
+
+                    anchors.fill: parent
+                    rippleColor: isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
+                    cornerRadius: segment.height / 2
+                }
+
                 MouseArea {
                     id: segmentMouse
 
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onPressed: function(mouse) {
+                        ripple.triggerRipple(mouse.x, mouse.y);
+                    }
                     onClicked: root.selected(index)
                 }
 
-                // m3 shape animation change
                 Behavior on color {
                     ColorAnimation {
-                        duration: Theming.motionDurationFastSpatial
-                        easing.bezierCurve: Theming.motionCurveFastSpatial
+                        duration: Theming.motionDurationFastEffects
                     }
 
                 }
 
-                // radius change
                 Behavior on topLeftRadius {
                     NumberAnimation {
                         duration: Theming.plainDurationShort3

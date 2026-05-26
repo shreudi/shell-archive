@@ -14,4 +14,5 @@ MatusBarWidget 1.0 MatusBarWidget.qml
 MatusButton 1.0 MatusButton.qml
 MatusDetailHost 1.0 MatusDetailHost.qml
 MatusConnectedButton 1.0 MatusConnectedButton.qml
+MatusRipple 1.0 MatusRipple.qml
 RoundCorner 1.0 RoundCorner.qml

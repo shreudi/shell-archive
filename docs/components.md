@@ -272,11 +272,11 @@ M3 connected segmented button group. Used for mutually exclusive mode selections
 | `selected(int index)` | Emitted when a segment is clicked |
 
 **Visual details (M3 connected button style):**
-- Selected segment: `primary` background, `primaryOn` text; hover/press via color mixing with `primaryOn` (0.87 / 0.7 ratio)
-- Unselected segments: `secondaryContainer` background, `secondaryContainerOn` text; hover/press via color mixing with `secondaryContainerOn` (0.9 / 0.54 ratio)
+- Selected segment: `primary` background, `primaryOn` text + ripple; hover/press via color mixing with `primaryOn` (0.87 / 0.7 ratio)
+- Unselected segments: `secondaryContainer` background, `secondaryContainerOn` text + ripple; hover/press via color mixing with `secondaryContainerOn` (0.9 / 0.54 ratio)
 - Radius: pill (`height / 2`) on outer edges and selected segment edges; `Theming.radiusTrack` on interior unselected edges — selected segment morphs its corners to pill shape
 - 2px spacing between segments
-- Color transitions animated via `motionDurationFastEffects`; radius transitions via `plainDurationShort3` + `plainEasingStandardDecel`
+- Color transitions animated via `motionDurationFastEffects`; ripple via `MatusRipple`; radius transitions via `plainDurationShort3` + `plainEasingStandardDecel`
 - `implicitHeight` follows `Theming.rowHeightSlim`
 
 ```qml
@@ -286,6 +286,32 @@ MatusConnectedButton {
     onSelected: function(index) {
         MatusConfig.barMode = index === 0 ? "flat" : "hugging";
     }
+}
+```
+
+#### MatusRipple
+
+Shared ripple overlay component. Used internally by `MatusButton`, `MatusIconButton`, `MatusConnectedButton`, and `ControlCenterToggle`. Attach with `anchors.fill: parent` and call `triggerRipple(mouse.x, mouse.y)` on mouse press.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `rippleColor` | `color` | `Theming.primary` | Ripple fill color |
+| `cornerRadius` | `real` | `0` | Rounded-rect mask radius (clips ripple to parent shape) |
+| `rippleEnabled` | `bool` | `true` | Enable/disable ripple |
+
+| Function | Description |
+|----------|-------------|
+| `triggerRipple(real px, real py)` | Start a ripple from the given pixel coordinates |
+
+**Implementation details:**
+- Uses `ShaderEffect` with `Shaders/qsb/ripple.frag.qsb` for GPU-accelerated rendering
+- Ripple expands from click point to max corner distance over `plainDurationLong2` (500ms) with `Easing.OutQuad`, then fades out after a `plainDurationMedium2` (300ms) pause
+
+```qml
+MatusRipple {
+    anchors.fill: parent
+    rippleColor: isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
+    cornerRadius: parent.radius
 }
 ```
 
