@@ -9,29 +9,6 @@ MatusBarWidget {
 
     implicitWidth: Theming.spacing * 6
 
-    Row {
-        id: weatherRow
-
-        x: root.width > 0 ? (root.width - width) / 2 : 0
-        spacing: Theming.spacingSm
-
-        Text {
-            text: MatusWeatherService.iconName
-            color: Theming.primary
-            font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.fontSize
-        }
-
-        Text {
-            text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
-            color: Theming.primary
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
-            font.bold: true
-        }
-
-    }
-
     tooltipContent: Component {
         ColumnLayout {
             spacing: Theming.spacingSm
@@ -130,6 +107,29 @@ MatusBarWidget {
 
             }
 
+        }
+
+    }
+
+    Row {
+        id: weatherRow
+
+        x: root.width > 0 ? (root.width - width) / 2 : 0
+        spacing: Theming.spacingSm
+
+        Text {
+            text: MatusWeatherService.iconName
+            color: Theming.primary
+            font.family: Theming.fontFamilyIcon
+            font.pixelSize: Theming.fontSize
+        }
+
+        Text {
+            text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
+            color: Theming.primary
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSize
+            font.bold: true
         }
 
     }

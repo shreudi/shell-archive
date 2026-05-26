@@ -157,6 +157,10 @@ PanelWindow {
             }
         }
 
+        sourceComponent: PowerMenu {
+            barWindow: root
+        }
+
         Timer {
             id: _powerMenuInitTimer
 
@@ -166,10 +170,6 @@ PanelWindow {
                     powerMenuLoader.item.toggle();
 
             }
-        }
-
-        sourceComponent: PowerMenu {
-            barWindow: root
         }
 
     }
@@ -197,6 +197,10 @@ PanelWindow {
             }
         }
 
+        sourceComponent: Settings {
+            barWindow: root
+        }
+
         Timer {
             id: _settingsInitTimer
 
@@ -206,10 +210,6 @@ PanelWindow {
                     settingsLoader.item.toggle();
 
             }
-        }
-
-        sourceComponent: Settings {
-            barWindow: root
         }
 
     }

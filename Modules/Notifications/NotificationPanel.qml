@@ -255,25 +255,6 @@ Item {
                             clip: true
                             model: root._notifModel
 
-                            Connections {
-                                function onNotificationAdded(notifData) {
-                                    if (!notifData.closed)
-                                        root._notifModel = [notifData].concat(root._notifModel);
-
-                                }
-
-                                function onNotificationRemoved(notifData) {
-                                    var idx = root._notifModel.indexOf(notifData);
-                                    if (idx >= 0) {
-                                        var newList = root._notifModel.slice();
-                                        newList.splice(idx, 1);
-                                        root._notifModel = newList;
-                                    }
-                                }
-
-                                target: MatusNotificationService
-                            }
-
                             delegate: NotificationCard {
                                 width: ListView.view.width
                                 onDismissClicked: {
@@ -334,6 +315,25 @@ Item {
                                     easing.bezierCurve: Theming.motionCurveFastSpatial
                                 }
 
+                            }
+
+                            Connections {
+                                function onNotificationAdded(notifData) {
+                                    if (!notifData.closed)
+                                        root._notifModel = [notifData].concat(root._notifModel);
+
+                                }
+
+                                function onNotificationRemoved(notifData) {
+                                    var idx = root._notifModel.indexOf(notifData);
+                                    if (idx >= 0) {
+                                        var newList = root._notifModel.slice();
+                                        newList.splice(idx, 1);
+                                        root._notifModel = newList;
+                                    }
+                                }
+
+                                target: MatusNotificationService
                             }
 
                         }

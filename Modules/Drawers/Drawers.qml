@@ -31,6 +31,10 @@ Item {
             }
         }
 
+        sourceComponent: Launcher {
+            barWindow: root.barWindow
+        }
+
         Timer {
             id: _launcherInitTimer
 
@@ -40,10 +44,6 @@ Item {
                     launcherLoader.item.toggle();
 
             }
-        }
-
-        sourceComponent: Launcher {
-            barWindow: root.barWindow
         }
 
     }

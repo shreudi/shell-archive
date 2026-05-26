@@ -18,7 +18,7 @@ Item {
     // _anchorSection is set in open() to the bar section currently containing
     // the "controlCenterToggle" widget (left / middle / right). All computed
     // properties below adapt to match which side the panel should anchor to.
-    property string _anchorSection: "right"
+    property string _anchorSection: "right" // default to right
     // Extra window width for bounce animation overshoot.
     //   right: buffer on left of content → window = panelWidth + buffer
     //   left:  buffer on right of content → window = panelWidth + buffer

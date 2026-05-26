@@ -231,6 +231,39 @@ Item {
         consolidatedRefresh.running = true;
     }
 
+    // Active connections - used for connection name lookups only
+    function updateActiveConnections() {
+        getActiveConnections.running = true;
+    }
+
+    // WiFi state
+    function updateWifiState() {
+        checkWifiEnabled.running = true;
+    }
+
+    function scanWifiNetworks() {
+        if (!root.wifiInterface) {
+            root.isScanning = false;
+            return;
+        }
+
+        getWifiNetworks.running = true;
+    }
+
+    onConnectionStatusChanged: {
+        const done = connectionStatus === "connected" || connectionStatus === "failed" || connectionStatus === "timeout" || connectionStatus === "invalid_password";
+        if (done)
+            statusClearTimer.restart();
+
+    }
+
+    // Initial refresh on startup
+    Component.onCompleted: {
+        MatusLogger.log("Net", "Initializing network service");
+        getInitialState.running = true;
+        startupRefreshTimer.start();
+    }
+
     // Consolidated refresh: single nmcli call replaces getEthernetDevice + getWifiDevice + getActiveConnections
     Process {
         id: consolidatedRefresh
@@ -306,13 +339,6 @@ Item {
                 checkWifiEnabled.running = true;
             }
         }
-    }
-
-    onConnectionStatusChanged: {
-        const done = connectionStatus === "connected" || connectionStatus === "failed" || connectionStatus === "timeout" || connectionStatus === "invalid_password";
-        if (done)
-            statusClearTimer.restart();
-
     }
 
     // Auto-clear transient status
@@ -400,24 +426,7 @@ Item {
         }
     }
 
-    // Active connections - used for connection name lookups only
-    function updateActiveConnections() {
-        getActiveConnections.running = true;
-    }
 
-    // WiFi state
-    function updateWifiState() {
-        checkWifiEnabled.running = true;
-    }
-
-    function scanWifiNetworks() {
-        if (!root.wifiInterface) {
-            root.isScanning = false;
-            return;
-        }
-
-        getWifiNetworks.running = true;
-    }
 
     Process {
         id: getActiveConnections
@@ -855,13 +864,6 @@ Item {
         running: root.refCount > 0
         repeat: true
         onTriggered: root.refresh()
-    }
-
-    // Initial refresh on startup
-    Component.onCompleted: {
-        MatusLogger.log("Net", "Initializing network service");
-        getInitialState.running = true;
-        startupRefreshTimer.start();
     }
 
     Timer {

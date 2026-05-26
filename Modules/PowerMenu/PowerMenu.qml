@@ -326,6 +326,12 @@ Item {
                             anchors.fill: parent
                             visible: cell.isHolding
                             layer.enabled: cell.isHolding
+                            layer.effect: MultiEffect {
+                                maskEnabled: true
+                                maskSource: progressMask
+                                maskSpreadAtMin: 1
+                                maskThresholdMin: 0.5
+                            }
 
                             Rectangle {
                                 anchors.fill: parent
@@ -343,13 +349,6 @@ Item {
 
                                     return Theming.withAlpha(Theming.primary, 0.25);
                                 }
-                            }
-
-                            layer.effect: MultiEffect {
-                                maskEnabled: true
-                                maskSource: progressMask
-                                maskSpreadAtMin: 1
-                                maskThresholdMin: 0.5
                             }
 
                         }
