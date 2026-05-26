@@ -1,25 +1,61 @@
-import QtQuick
 import "Components"
+import QtQuick
 import qs.Components
 import qs.Core
 
 Column {
+    // --- Helpers used by LayoutSection cards ---
+
     id: root
 
-    property var allWidgets: [
-        {id: "powerMenuToggle", name: "Power Menu", icon: "power_settings_new"},
-        {id: "themeToggle", name: "Theme", icon: "light_mode"},
-        {id: "idleToggle", name: "Idle", icon: "visibility"},
-        {id: "systemMonitor", name: "System Monitor", icon: "memory"},
-        {id: "clock", name: "Clock", icon: "schedule"},
-        {id: "workspaces", name: "Workspaces", icon: "apps"},
-        {id: "weather", name: "Weather", icon: "cloudy"},
-        {id: "dateWidget", name: "Date", icon: "calendar_month"},
-        {id: "controlCenterToggle", name: "Control Center", icon: "tune"},
-        {id: "settingsToggle", name: "Settings", icon: "settings"},
-        {id: "notificationToggle", name: "Notifications", icon: "notifications"}
-    ]
+    // --- Widget catalog (all available bar widgets, their display names and icons) ---
+    property var allWidgets: [{
+        "id": "powerMenuToggle",
+        "name": "Power Menu",
+        "icon": "power_settings_new"
+    }, {
+        "id": "themeToggle",
+        "name": "Theme",
+        "icon": "light_mode"
+    }, {
+        "id": "idleToggle",
+        "name": "Idle",
+        "icon": "visibility"
+    }, {
+        "id": "systemMonitor",
+        "name": "System Monitor",
+        "icon": "memory"
+    }, {
+        "id": "clock",
+        "name": "Clock",
+        "icon": "schedule"
+    }, {
+        "id": "workspaces",
+        "name": "Workspaces",
+        "icon": "apps"
+    }, {
+        "id": "weather",
+        "name": "Weather",
+        "icon": "cloudy"
+    }, {
+        "id": "dateWidget",
+        "name": "Date",
+        "icon": "calendar_month"
+    }, {
+        "id": "controlCenterToggle",
+        "name": "Control Center",
+        "icon": "tune"
+    }, {
+        "id": "settingsToggle",
+        "name": "Settings",
+        "icon": "settings"
+    }, {
+        "id": "notificationToggle",
+        "name": "Notifications",
+        "icon": "notifications"
+    }]
 
+    // Returns widgets not yet placed in any section
     function availableFor() {
         var used = [].concat(MatusConfig.barLeftLayout, MatusConfig.barMiddleLayout, MatusConfig.barRightLayout);
         return root.allWidgets.filter(function(w) {
@@ -28,18 +64,23 @@ Column {
     }
 
     function getWidgetName(id) {
-        var w = root.allWidgets.find(function(w) { return w.id === id; });
+        var w = root.allWidgets.find(function(w) {
+            return w.id === id;
+        });
         return w ? w.name : id;
     }
 
     function getWidgetIcon(id) {
-        var w = root.allWidgets.find(function(w) { return w.id === id; });
+        var w = root.allWidgets.find(function(w) {
+            return w.id === id;
+        });
         return w ? w.icon : "";
     }
 
     width: parent.width
     spacing: Theming.spacing
 
+    // --- Section: bar layout settings ---
     Text {
         text: "Bar"
         color: Theming.primary
@@ -48,6 +89,7 @@ Column {
         font.bold: true
     }
 
+    // Bar shape mode: Flat vs Hugging
     MatusSettingsRow {
         iconName: "crop_square"
         title: "Bar shape"
@@ -65,6 +107,7 @@ Column {
 
     }
 
+    // Flat-mode: bar width percentage
     MatusSliderRow {
         id: barWidthSlider
 
@@ -93,6 +136,7 @@ Column {
         }
     }
 
+    // Flat-mode: top margin from screen edge
     MatusSliderRow {
         id: barTopMarginSlider
 
@@ -121,6 +165,7 @@ Column {
         }
     }
 
+    // Flat-mode: rounded corners toggle
     MatusSettingsRow {
         visible: MatusConfig.barMode === "flat"
         iconName: "rounded_corner"
@@ -138,6 +183,7 @@ Column {
 
     }
 
+    // Hugging-mode: corner curve strength
     MatusSliderRow {
         id: huggingSlider
 
@@ -166,27 +212,25 @@ Column {
         }
     }
 
-    Rectangle {
-        width: parent.width
-        height: 1
-        color: Theming.outlineVariant
-    }
-
+    // --- Section: bar widget layout ---
     Text {
-        text: "Widget layout"
+        text: "Bar Widgets"
         color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSize
         font.bold: true
     }
 
+    // Each LayoutSection card manages the widgets for one bar position
     LayoutSection {
         sectionTitle: "Left"
         layout: MatusConfig.barLeftLayout
         availableWidgets: root.availableFor()
         getWidgetName: root.getWidgetName
         getWidgetIcon: root.getWidgetIcon
-        onUpdate: function(list) { MatusConfig.barLeftLayout = list; }
+        onUpdate: function(list) {
+            MatusConfig.barLeftLayout = list;
+        }
     }
 
     LayoutSection {
@@ -195,7 +239,9 @@ Column {
         availableWidgets: root.availableFor()
         getWidgetName: root.getWidgetName
         getWidgetIcon: root.getWidgetIcon
-        onUpdate: function(list) { MatusConfig.barMiddleLayout = list; }
+        onUpdate: function(list) {
+            MatusConfig.barMiddleLayout = list;
+        }
     }
 
     LayoutSection {
@@ -204,7 +250,9 @@ Column {
         availableWidgets: root.availableFor()
         getWidgetName: root.getWidgetName
         getWidgetIcon: root.getWidgetIcon
-        onUpdate: function(list) { MatusConfig.barRightLayout = list; }
+        onUpdate: function(list) {
+            MatusConfig.barRightLayout = list;
+        }
     }
 
 }

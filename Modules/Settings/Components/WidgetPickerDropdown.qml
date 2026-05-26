@@ -4,53 +4,45 @@ import qs.Core
 Rectangle {
     id: picker
 
+    // Populated by LayoutSection via onItemChanged — each item carries
+    // _onAdd / _onClose callbacks embedded in the model data
     property var availableWidgets: []
-    property var currentLayout: []
-
+    // Layout constants (must match LayoutSection for visual consistency)
     readonly property int _innerPad: Theming.spacing
-    readonly property int _pillHPad: Math.round(Theming.spacingMd * 0.75)
-    readonly property int _pillVPad: Math.round(Theming.spacingSm * 0.75)
+    readonly property int _pillHPad: Theming.spacingMd
+    readonly property int _pillVPad: Theming.spacing
     readonly property int _pillSpacing: Theming.spacingSm
-
-    property var onWidgetAdded: function (id) {}
-    property var onDropdownClose: function () {}
 
     radius: Theming.radius
     color: Theming.surfaceContainer
-    border.width: 1
-    border.color: Theming.outlineVariant
     implicitHeight: availFlow.implicitHeight + _innerPad * 2
 
+    // --- Available widgets (wraps to new rows) ---
     Flow {
         id: availFlow
+
+        spacing: picker._pillSpacing
 
         anchors {
             fill: parent
             margins: picker._innerPad
         }
-        spacing: picker._pillSpacing
 
         Repeater {
             model: picker.availableWidgets
 
+            // --- Clickable "add this widget" chip ---
             delegate: Rectangle {
                 id: pill
 
                 required property var modelData
-
                 readonly property string _addIcon: modelData.icon
                 readonly property string _addName: modelData.name
 
-                implicitWidth: addRow.implicitWidth + Theming.spacingMd * 0.75 * 2
-                implicitHeight: addRow.implicitHeight + Theming.spacingSm * 0.75 * 2
+                implicitWidth: addRow.implicitWidth + picker._pillHPad * 2
+                implicitHeight: addRow.implicitHeight + picker._pillVPad * 2
                 radius: Theming.radiusPill
-                color: addMa.containsPress ? Theming.surfaceContainerHighest : addMa.containsMouse ? Theming.surfaceContainer : Theming.surfaceContainer
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.plainDurationShort3
-                    }
-                }
+                color: addMa.containsPress ? Theming.surfaceContainerHighest : addMa.containsMouse ? Theming.surfaceContainerHigh : Theming.surfaceContainer
 
                 Row {
                     id: addRow
@@ -63,7 +55,7 @@ Rectangle {
                         text: pill._addIcon
                         color: Theming.primary
                         font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.fontSizeSm
+                        font.pixelSize: Theming.iconSizeSm
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -72,6 +64,7 @@ Rectangle {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSm
+                        font.bold: true
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                     }
@@ -96,15 +89,23 @@ Rectangle {
                     }
                 }
 
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theming.plainDurationShort3
+                    }
+
+                }
+
             }
 
         }
 
+        // --- Empty state ---
         Text {
             text: "No widgets available"
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSm
+            font.pixelSize: Theming.fontSize
             visible: picker.availableWidgets.length === 0
         }
 

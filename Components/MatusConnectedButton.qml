@@ -44,7 +44,6 @@ Item {
                 topRightRadius: isLast || isSelected ? height / 2 : Theming.radiusTrack
                 bottomLeftRadius: isFirst || isSelected ? height / 2 : Theming.radiusTrack
                 bottomRightRadius: isLast || isSelected ? height / 2 : Theming.radiusTrack
-
                 // color follows ii implementation
                 color: {
                     if (isSelected) {

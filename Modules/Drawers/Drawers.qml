@@ -8,6 +8,7 @@ Item {
 
     property var barWindow: null
 
+    // Lazy Load Launcher
     Loader {
         id: launcherLoader
 
@@ -47,6 +48,7 @@ Item {
 
     }
 
+    // Global shortcuts for launcher and clipboard manager
     GlobalShortcut {
         appid: "matushell"
         name: "launcher"

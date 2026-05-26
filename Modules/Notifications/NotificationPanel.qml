@@ -12,28 +12,23 @@ Item {
     property var barWindow: null
     property bool isOpen: false
     readonly property int panelWidth: 380
-
     // --- Section-aware panel positioning ---
     // _anchorSection is set in open() to the bar section currently containing
     // the "notificationToggle" widget (left / middle / right). All computed
     // properties below adapt to match which side the panel should anchor to.
     property string _anchorSection: "right"
-
     // Extra window width for bounce animation overshoot.
     //   right: buffer on left of content → window = panelWidth + buffer
     //   left:  buffer on right of content → window = panelWidth + buffer
     //   middle: buffer on both sides     → window = panelWidth + buffer * 2
     readonly property int _effectiveOvershoot: _anchorSection === "middle" ? _overshootBuffer * 2 : _overshootBuffer
-
     // Horizontal offset of the visible content rect within the wider window.
     //   right:  content pushed right by buffer (bounces rightward)
     //   left:   content flush left (bounces leftward)
     //   middle: content centered by buffer (bounces outward)
     readonly property int _contentX: _anchorSection === "right" || _anchorSection === "middle" ? _overshootBuffer : 0
-
     // Animation scale origin: the panel scales from the edge it anchors to.
     readonly property int _transformOrigin: _anchorSection === "right" ? Item.TopRight : _anchorSection === "left" ? Item.TopLeft : Item.Top
-
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     readonly property int _maxHeight: {
         if (!barWindow || !barWindow.screen)
@@ -165,7 +160,7 @@ Item {
                 clip: true
                 opacity: panelAnim.panelOpacity
                 scale: panelAnim.panelScale
-                    transformOrigin: root._transformOrigin
+                transformOrigin: root._transformOrigin
                 y: panelAnim.panelOffsetY
                 layer.enabled: panelAnim._animating
                 layer.smooth: panelAnim._animating

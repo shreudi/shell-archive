@@ -12,8 +12,15 @@ import qs.Core
 import qs.Services
 
 PanelWindow {
+    // --- Panel anchor helpers (used by ControlCenter, NotificationPanel) ---
+    // --- Bar widget loading ---
+    // --- Sub-panels (always-instantiated, positioned relative to the bar) ---
+    // --- Lazy-loaded panels (PowerMenu, Settings) ---
+    // --- Bar backgrounds ---
+
     id: root
 
+    // --- Geometry and mode properties ---
     property bool debugEnabled: true
     readonly property real _bulge: MatusConfig.barMode === "hugging" ? MatusConfig.barHuggingStrength : 0
     readonly property real _topPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0
@@ -37,7 +44,6 @@ PanelWindow {
         var contentLeft = barLeft + Theming.barPadding;
         var contentRight = barLeft + barW - Theming.barPadding;
         var contentCenter = barLeft + barW / 2;
-
         if (section === "right")
             return Math.max(Theming.barPadding, contentRight - panelWidth - overshootBuffer);
         else if (section === "middle")
@@ -61,34 +67,42 @@ PanelWindow {
         return "right";
     }
 
+    // Converts a widget ID (e.g. "clock") to a resolved file URL ("Widgets/Clock.qml")
     function getWidgetUrl(widgetId) {
         var formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
         return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
     }
 
+    // Injects external references (controlCenter, notificationPanel, etc.) into a loaded widget
     function wireWidgetProps(widget, widgetId) {
         if (!widget)
             return ;
+
         switch (widgetId) {
         case "controlCenterToggle":
             if (widget.controlCenter !== undefined)
                 widget.controlCenter = controlCenter;
+
             break;
         case "notificationToggle":
             if (widget.notificationPanel !== undefined)
                 widget.notificationPanel = notificationPanel;
+
             break;
         case "powerMenuToggle":
             if (widget.powerMenuLoader !== undefined)
                 widget.powerMenuLoader = powerMenuLoader;
+
             break;
         case "settingsToggle":
             if (widget.settingsLoader !== undefined)
                 widget.settingsLoader = settingsLoader;
+
             break;
         }
     }
 
+    // --- PanelWindow configuration ---
     WlrLayershell.namespace: "matushell:bar"
     color: "transparent"
     anchors.top: true
@@ -97,6 +111,8 @@ PanelWindow {
     implicitHeight: _contentHeight + _bulge + _topPad
     exclusiveZone: _contentHeight + _topPad
 
+    // --- Control Center is NOT Lazy Loaded so services are available immediately ---
+    // Since control center holds references to various services (wifi, bluetooth, brightness, nightlight, pipewire audios)
     ControlCenter {
         id: controlCenter
 
@@ -118,6 +134,7 @@ PanelWindow {
         barWindow: root
     }
 
+    // Lazy Load Power Menu
     Loader {
         id: powerMenuLoader
 
@@ -157,6 +174,7 @@ PanelWindow {
 
     }
 
+    // Lazy Load Settings
     Loader {
         id: settingsLoader
 
@@ -196,7 +214,7 @@ PanelWindow {
 
     }
 
-    // Flat mode background
+    // Flat mode: centered rectangle with configurable width, top margin, and rounded corners
     Rectangle {
         id: flatBg
 
@@ -210,7 +228,7 @@ PanelWindow {
         color: root._barColor
     }
 
-    // Hugging mode background
+    // Hugging mode: full-width flat bar
     Rectangle {
         id: huggingBg
 
@@ -222,7 +240,7 @@ PanelWindow {
         color: root._barColor
     }
 
-    // Hugging mode round corner decorators
+    // Hugging mode: jelly-drop quarter-circle decorators at screen-edge corners
     Item {
         visible: !root._isFlat
         anchors.left: parent.left
@@ -251,7 +269,8 @@ PanelWindow {
 
     }
 
-    // Widget content area — single instance, positioned dynamically per mode
+    // --- Widget content area (placed above the background) ---
+    // Single instance, positioned dynamically per mode
     Item {
         id: contentArea
 
@@ -262,6 +281,7 @@ PanelWindow {
         width: root._isFlat ? (root.width * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.width - 2 * Theming.barPadding)
         height: Theming.barHeight
 
+        // Left section — widgets anchored to the left edge
         Row {
             id: leftSection
 
@@ -272,6 +292,7 @@ PanelWindow {
 
             Repeater {
                 model: MatusConfig.barLeftLayout
+
                 delegate: Loader {
                     required property string modelData
 
@@ -279,10 +300,12 @@ PanelWindow {
                     source: root.getWidgetUrl(modelData)
                     onLoaded: root.wireWidgetProps(item, modelData)
                 }
+
             }
 
         }
 
+        // Middle section — widgets centered horizontally
         Row {
             id: middleSection
 
@@ -292,6 +315,7 @@ PanelWindow {
 
             Repeater {
                 model: MatusConfig.barMiddleLayout
+
                 delegate: Loader {
                     required property string modelData
 
@@ -299,10 +323,12 @@ PanelWindow {
                     source: root.getWidgetUrl(modelData)
                     onLoaded: root.wireWidgetProps(item, modelData)
                 }
+
             }
 
         }
 
+        // Right section — widgets anchored to the right edge
         Row {
             id: rightSection
 
@@ -313,6 +339,7 @@ PanelWindow {
 
             Repeater {
                 model: MatusConfig.barRightLayout
+
                 delegate: Loader {
                     required property string modelData
 
@@ -320,18 +347,21 @@ PanelWindow {
                     source: root.getWidgetUrl(modelData)
                     onLoaded: root.wireWidgetProps(item, modelData)
                 }
+
             }
 
         }
 
     }
 
+    // --- Service references (startup + idle) ---
     IdleInhibitor {
         window: root
         // Reference MatusIdleService to ensure it starts at startup
         enabled: MatusIdleService.idleInhibited
     }
 
+    // --- Global shortcuts ---
     GlobalShortcut {
         appid: "matushell"
         name: "settings"
