@@ -93,6 +93,7 @@ Column {
     MatusSettingsRow {
         iconName: "crop_square"
         title: "Bar shape"
+        active: true
         subtitle: MatusConfig.barMode === "hugging" ? "Hugging screen edges" : "Flat with adjustable width"
 
         MatusConnectedButton {

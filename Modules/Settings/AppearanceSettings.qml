@@ -17,6 +17,7 @@ Column {
     MatusSettingsRow {
         iconName: "crop_square"
         title: "Screen corners"
+        active: true
         subtitle: {
             switch (MatusConfig.screenCornerMode) {
             case 0:

@@ -30,7 +30,7 @@ Rectangle {
             Layout.preferredWidth: Theming.iconCircleSize
             Layout.preferredHeight: Theming.iconCircleSize
             radius: Theming.iconCircleSize / 2
-            color: Theming.primaryContainer
+            color: root.active ? Theming.primaryContainer : Theming.surfaceContainerHighest
 
             Text {
                 width: parent.width
@@ -48,7 +48,7 @@ Rectangle {
         Text {
             visible: !root.showIconCircle && root.iconName !== ""
             text: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
-            color: Theming.primary
+            color: root.active ? Theming.primary : Theming.surfaceVariantOn
             font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.iconSizeSm
             Layout.alignment: Qt.AlignVCenter

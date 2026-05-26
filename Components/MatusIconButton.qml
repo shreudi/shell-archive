@@ -33,7 +33,7 @@ Rectangle {
     implicitWidth: width
     implicitHeight: height
     radius: width / 2
-    color: Theming.surfaceContainerHighest
+    color: root.active ? Theming.surfaceContainerHighest : "transparent"
 
     Rectangle {
         anchors.fill: parent
