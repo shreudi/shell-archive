@@ -99,7 +99,7 @@ Item {
                 Behavior on color {
                     ColorAnimation {
                         duration: Theming.motionDurationFastSpatial
-                        easing.type: Theming.motionCurveFastSpatial
+                        easing.bezierCurve: Theming.motionCurveFastSpatial
                     }
 
                 }
@@ -108,7 +108,8 @@ Item {
                 Behavior on topLeftRadius {
                     NumberAnimation {
                         duration: Theming.plainDurationShort3
-                        easing.type: Theming.plainEasingStandardDecel
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.plainEasingStandardDecel
                     }
 
                 }
@@ -116,7 +117,8 @@ Item {
                 Behavior on topRightRadius {
                     NumberAnimation {
                         duration: Theming.plainDurationShort3
-                        easing.type: Theming.plainEasingStandardDecel
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.plainEasingStandardDecel
                     }
 
                 }
@@ -124,7 +126,8 @@ Item {
                 Behavior on bottomLeftRadius {
                     NumberAnimation {
                         duration: Theming.plainDurationShort3
-                        easing.type: Theming.plainEasingStandardDecel
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.plainEasingStandardDecel
                     }
 
                 }
@@ -132,7 +135,8 @@ Item {
                 Behavior on bottomRightRadius {
                     NumberAnimation {
                         duration: Theming.plainDurationShort3
-                        easing.type: Theming.plainEasingStandardDecel
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.plainEasingStandardDecel
                     }
 
                 }
