@@ -53,7 +53,7 @@ readonly property int _transformOrigin: _anchorSection === "right"
 ```
 
 1. Set `_anchorSection` from `barWindow.getSectionForWidget("...")` in `open()`
-2. Widen the `PanelWindow` surface by `_effectiveOvershoot`)
+2. Widen the `PanelWindow` surface by `_effectiveOvershoot`
 3. Set `contentRect.x = _contentX` and `contentRect.transformOrigin = _transformOrigin`
 4. Call `barWindow.getSectionAnchorX(_anchorSection, panelWidth, overshootBuffer)` to get the correct `WlrLayershell.margins.left` — the function already accounts for the buffer placement per section
 

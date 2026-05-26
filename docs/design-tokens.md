@@ -194,7 +194,7 @@ User-configurable bar layout properties. These are **not** Theming tokens — th
 |----------------|---------|---------|-------|-------------|
 | `barMode` | `string` | `"flat"` | `"flat"`, `"hugging"` | Bar shape mode |
 | `barWidth` | `int` | `100` | 50–100 | Bar width as % of screen width (flat only) |
-| `barHuggingStrength` | `int` | `30` | 0–120 | Corner curve radius in px (hugging only) |
+| `barHuggingStrength` | `int` | `25` | 0–120 | Corner curve radius in px (hugging only) |
 | `barFlatTopMargin` | `int` | `0` | 0–30 | Top margin in px (flat only) |
 | `barFlatRounded` | `bool` | `false` | — | Enable rounded corners, uses `Theming.radiusLg` (flat only) |
 | `barLeftLayout` | `var` | `["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]` | — | Left section widget IDs (JS array) |

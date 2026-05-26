@@ -41,7 +41,7 @@ A centered `Rectangle` positioned at the top of the screen with configurable pro
 - **Top margin**: `barFlatTopMargin` in px (0–30, default 0) — shifts the bar down from the screen edge
 - **Rounded corners**: `barFlatRounded` toggle — when true, uses `Theming.radiusLg`; when false, sharp (0)
 - **Color**: `Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)`
-- **Exclusive zone**: equals `_contentHeight` regardless of top margin — windows tile behind empty space above the bar
+- **Exclusive zone**: equals `_contentHeight + _topPad` — the top margin is reserved, windows never render above the bar
 
 #### 2.2 Hugging mode
 
@@ -49,7 +49,7 @@ A full-width flat bar with `RoundCorner` quarter-circle decorators positioned be
 
 - **Width**: always full screen width
 - **Top margin**: not applicable (always 0)
-- **Corner curves**: `RoundCorner` elements at bottom-left and bottom-right, with `implicitSize` controlled by `barHuggingStrength` (0–120px, default 30)
+- **Corner curves**: `RoundCorner` elements at bottom-left and bottom-right, with `implicitSize` controlled by `barHuggingStrength` (0–120px, default 25)
 - **Color**: bar uses `Theming.surface`; `RoundCorner` elements use matching colors to blend with the screen edge
 - **Bulge**: the `implicitHeight` includes the `barHuggingStrength` value as a bottom bulge for the corners to render into
 
@@ -266,7 +266,7 @@ All bar config properties are in `MatusConfig` with defaults in `MatusConfig.def
 | `barWidth` | `int` | `100` | 50–100 | flat | Bar width as % of screen width |
 | `barFlatTopMargin` | `int` | `0` | 0–30 | flat | Top margin in px |
 | `barFlatRounded` | `bool` | `false` | — | flat | Enable rounded corners (`Theming.radiusLg`) |
-| `barHuggingStrength` | `int` | `30` | 0–120 | hugging | Corner curve radius in px |
+| `barHuggingStrength` | `int` | `25` | 0–120 | hugging | Corner curve radius in px |
 | `barLeftLayout` | `var` | see below | — | — | Left section widget IDs (JS array) |
 | `barMiddleLayout` | `var` | see below | — | — | Middle section widget IDs (JS array) |
 | `barRightLayout` | `var` | see below | — | — | Right section widget IDs (JS array) |

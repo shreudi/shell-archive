@@ -13,6 +13,7 @@ Rectangle {
     readonly property int _pillVPad: Theming.spacing
     readonly property int _pillSpacing: Theming.spacingSm
 
+    width: parent.width
     radius: Theming.radius
     color: Theming.surfaceContainer
     implicitHeight: availFlow.implicitHeight + _innerPad * 2
