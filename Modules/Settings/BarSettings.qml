@@ -19,7 +19,7 @@ Column {
         title: "Bar shape"
         subtitle: MatusConfig.barMode === "hugging" ? "Hugging screen edges" : "Flat with adjustable width"
 
-        MatusSegmentedButton {
+        MatusConnectedButton {
             model: ["Flat", "Hugging"]
             currentIndex: MatusConfig.barMode === "hugging" ? 1 : 0
             onSelected: function(index) {

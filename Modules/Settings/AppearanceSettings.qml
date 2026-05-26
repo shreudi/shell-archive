@@ -29,7 +29,7 @@ Column {
             return "Unknown";
         }
 
-        MatusSegmentedButton {
+        MatusConnectedButton {
             model: ["Off", "Always", "Auto"]
             currentIndex: MatusConfig.screenCornerMode
             onSelected: function(index) {
