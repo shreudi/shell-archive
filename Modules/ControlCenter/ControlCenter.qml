@@ -14,6 +14,28 @@ Item {
     property bool isOpen: false
     readonly property int popupWidth: 380
     readonly property int popupMaxMargin: 80
+
+    // --- Section-aware panel positioning ---
+    // _anchorSection is set in open() to the bar section currently containing
+    // the "controlCenterToggle" widget (left / middle / right). All computed
+    // properties below adapt to match which side the panel should anchor to.
+    property string _anchorSection: "right"
+
+    // Extra window width for bounce animation overshoot.
+    //   right: buffer on left of content → window = panelWidth + buffer
+    //   left:  buffer on right of content → window = panelWidth + buffer
+    //   middle: buffer on both sides     → window = panelWidth + buffer * 2
+    readonly property int _effectiveOvershoot: _anchorSection === "middle" ? _overshootBuffer * 2 : _overshootBuffer
+
+    // Horizontal offset of the visible content rect within the wider window.
+    //   right:  content pushed right by buffer (bounces rightward)
+    //   left:   content flush left (bounces leftward)
+    //   middle: content centered by buffer (bounces outward)
+    readonly property int _contentX: _anchorSection === "right" || _anchorSection === "middle" ? _overshootBuffer : 0
+
+    // Animation scale origin: the panel scales from the edge it anchors to.
+    readonly property int _transformOrigin: _anchorSection === "right" ? Item.TopRight : _anchorSection === "left" ? Item.TopLeft : Item.Top
+
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property string expandedSection: ""
     property real _collapsedContentHeight: 400
@@ -61,9 +83,10 @@ Item {
             return ;
 
         MatusLogger.log("CC", "Opening control center");
+        _anchorSection = barWindow.getSectionForWidget("controlCenterToggle");
         contentWindow.screen = screen;
         bgWindow.screen = screen;
-        var pX = barWindow.getSectionAnchorX("right", popupWidth, root._overshootBuffer);
+        var pX = barWindow.getSectionAnchorX(_anchorSection, popupWidth, root._overshootBuffer);
         var pY = barWindow.barBottomY + Theming.barPadding * 2;
         contentWindow.WlrLayershell.margins.left = pX;
         contentWindow.WlrLayershell.margins.top = pY;
@@ -143,7 +166,7 @@ Item {
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
         WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-        implicitWidth: root.popupWidth + root._overshootBuffer
+        implicitWidth: root.popupWidth + root._effectiveOvershoot
         implicitHeight: root._sessionMaxHeight
 
         anchors {
@@ -155,13 +178,13 @@ Item {
             id: contentLoader
 
             active: true
-            width: root.popupWidth + root._overshootBuffer
+            width: root.popupWidth + root._effectiveOvershoot
             height: root._sessionMaxHeight
 
             sourceComponent: Item {
                 id: contentHost
 
-                width: root.popupWidth + root._overshootBuffer
+                width: root.popupWidth + root._effectiveOvershoot
                 height: root._sessionMaxHeight
                 implicitHeight: contentInner.implicitHeight + Theming.panelPadding * 2
                 focus: true
@@ -178,7 +201,7 @@ Item {
                 Rectangle {
                     id: contentRect
 
-                    x: root._overshootBuffer
+                    x: root._contentX
                     width: root.popupWidth
                     height: contentInner.implicitHeight + Theming.panelPadding * 2
                     radius: Theming.radiusLg
@@ -186,7 +209,7 @@ Item {
                     clip: true
                     opacity: panelAnim.panelOpacity
                     scale: panelAnim.panelScale
-                    transformOrigin: Item.TopRight
+                    transformOrigin: root._transformOrigin
                     y: panelAnim.panelOffsetY
                     layer.enabled: panelAnim._animating
                     layer.smooth: panelAnim._animating

@@ -23,11 +23,14 @@ PanelWindow {
     property real barContentHeight: _contentHeight
     readonly property real barBottomY: _contentHeight + _topPad
 
-    // Computes the WlrLayershell left margin for a panel anchored to a bar section.
-    // section: "left" | "middle" | "right" — which bar section the panel belongs to
-    // panelWidth: total panel width including overshoot buffer
-    // overshootBuffer: extra space for bounce animation (0 when overshoot disabled)
-    // Panels call this in open() to position themselves relative to bar content edges.
+    // Returns the WlrLayershell left margin for a panel anchored to a bar section.
+    // The panel window is wider than the visible panel by `overshootBuffer` on one side:
+    //   right → buffer on left side of window (panel bounces rightward)
+    //   left  → buffer on right side of window (panel bounces leftward)
+    //   middle→ buffer on both sides (panel bounces outward from center)
+    // `panelWidth` is the visible panel width (the caller's popupWidth/panelWidth).
+    // The returned margin positions the **window's** left edge so the visible panel
+    // aligns flush with the bar section's anchor point.
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
         var barW = _isFlat ? (width * MatusConfig.barWidth / 100) : width;
         var barLeft = _isFlat ? ((width - barW) / 2) : 0;
@@ -38,9 +41,24 @@ PanelWindow {
         if (section === "right")
             return Math.max(Theming.barPadding, contentRight - panelWidth - overshootBuffer);
         else if (section === "middle")
-            return Math.max(Theming.barPadding, contentCenter - panelWidth / 2);
+            return Math.max(Theming.barPadding, contentCenter - panelWidth / 2 - overshootBuffer);
         else
-            return Math.min(width - panelWidth - Theming.barPadding, contentLeft + overshootBuffer);
+            return contentLeft;
+    }
+
+    // Returns which bar section a widget ID currently occupies, or "right" as fallback.
+    // Panels call this in open() to anchor themselves relative to their toggle widget's section.
+    function getSectionForWidget(widgetId) {
+        if (MatusConfig.barLeftLayout.indexOf(widgetId) >= 0)
+            return "left";
+
+        if (MatusConfig.barMiddleLayout.indexOf(widgetId) >= 0)
+            return "middle";
+
+        if (MatusConfig.barRightLayout.indexOf(widgetId) >= 0)
+            return "right";
+
+        return "right";
     }
 
     function getWidgetUrl(widgetId) {
