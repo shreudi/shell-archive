@@ -31,7 +31,7 @@ PanelWindow {
     anchors.left: true
     anchors.right: true
     implicitHeight: _contentHeight + _bulge + _topPad
-    exclusiveZone: _contentHeight
+    exclusiveZone: _contentHeight + _topPad
 
     ControlCenter {
         id: controlCenter

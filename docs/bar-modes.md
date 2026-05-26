@@ -63,12 +63,10 @@ This property represents the visual content height only — it excludes top marg
 
 #### `exclusiveZone`
 
-The bar's `exclusiveZone` always equals `_contentHeight`, regardless of mode:
+The bar's `exclusiveZone` equals `_contentHeight + _topPad`:
 
-- **Flat**: windows respect a zone equal to the bar content height, then tile behind the top margin area
-- **Hugging**: windows respect a zone equal to the bar content height, then tile behind the bulge area where `RoundCorner` decorators render
-
-This keeps window tiling predictable — the extra space (margin/bulge) is purely visual and doesn't affect window layout.
+- **Flat**: windows are pushed down by `contentHeight + topMargin` — the gap above the bar is respected as reserved space, windows never render behind it
+- **Hugging**: windows are pushed down by `contentHeight` only — the RoundCorner bulge is not reserved, so windows tile behind the corner curves. This maximizes usable screen space in hugging mode since the curves are small visual decorations
 
 #### `implicitHeight`
 
