@@ -5,7 +5,7 @@
 - Modifying bar layout, positioning, or dimensions
 - Adding new bar configuration settings
 - Understanding how the bar interacts with other panels (Control Center, Notifications, Settings)
-- Working with `RoundCorner` or `MatusSegmentedButton` in bar context
+- Working with `RoundCorner` or `MatusConnectedButton` in bar context
 
 ---
 
@@ -18,7 +18,7 @@ The bar supports two shape modes, selected via `MatusConfig.barMode` (configured
 | **Flat** | `"flat"` (default) | Centered rectangle with adjustable width, top margin, and optional rounded corners |
 | **Hugging** | `"hugging"` | Full-width bar with `RoundCorner` decorators creating curved screen-edge transitions |
 
-The mode switch is in `Modules/Settings/BarSettings.qml` using `MatusSegmentedButton`. The implementation is in `Modules/Bar/Bar.qml`.
+The mode switch is in `Modules/Settings/BarSettings.qml` using `MatusConnectedButton`. The implementation is in `Modules/Bar/Bar.qml`.
 
 ---
 
@@ -118,3 +118,34 @@ To add a new bar configuration property:
 
 5. **`docs/bar-modes.md`**:
    - Update the configuration properties table and relevant sections
+
+---
+
+### 7. Screen corners
+
+Separate from bar shape modes, the screen corners module (`Modules/ScreenCorners/ScreenCorners.qml`) renders black quarter-circle shapes at all four screen corners to simulate a laptop bezel with rounded edges.
+
+#### Architecture
+
+- 4 `PanelWindow`s per monitor (one per corner), created via `Variants { model: Quickshell.screens }`
+- Each window uses `WlrLayershell.layer: WlrLayer.Overlay` (above all app windows)
+- Namespace: `matusshell:screencorners` (caught by existing `^matushell:.*` Hyprland layer rules)
+- Contains a `RoundCorner` component with `color: "#000000"` and `implicitSize: MatusConfig.screenCornerRadius`
+- Fullscreen detection via `Quickshell.Hyprland` — monitors workspace toplevels for fullscreen windows
+
+#### Visibility modes
+
+| Mode | Value | Behavior |
+|------|-------|----------|
+| Off | `0` | Corners never shown |
+| Always | `1` | Corners always visible |
+| Auto | `2` (default) | Corners hidden when any window is fullscreen on that monitor |
+
+#### Configuration
+
+Settings UI is in `Modules/Settings/AppearanceSettings.qml`.
+
+| Property | Type | Default | Range | Description |
+|----------|------|---------|-------|-------------|
+| `screenCornerMode` | `int` | `2` | 0=Off, 1=Always, 2=Auto | Visibility mode |
+| `screenCornerRadius` | `int` | `23` | 5–50 | Corner curve radius in px |

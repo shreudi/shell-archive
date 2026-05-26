@@ -59,6 +59,7 @@ Matushell/
 │   │   └── Components/ # Notification sub-components (NotificationIcon, NotificationActions)
 │   ├── Osd/            # On-screen display (volume, brightness)
 │   ├── Lockscreen/     # Lock screen (WlSessionLock + PAM authentication)
+│   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
 │   └── Settings/       # Settings panel
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
 ├── scripts/            # Build/check/test scripts
@@ -133,6 +134,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Notifications (panel) | `matushell:notifpanel` |
 | OSD | `matushell:osd` |
 | Lockscreen | `matushell:lockscreen` |
+| Screen Corners | `matushell:screencorners` |
 | Settings | `matushell:settings` |
 | Launcher | `matushell:launcher` |
 | Tooltip | `matushell:tooltip` |

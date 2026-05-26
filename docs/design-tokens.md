@@ -200,6 +200,17 @@ User-configurable bar layout properties. These are **not** Theming tokens — th
 
 Settings UI is in `Modules/Settings/BarSettings.qml`.
 
+#### Screen corner configuration
+
+User-configurable screen corner rounding properties. These are **not** Theming tokens — they live in `MatusConfig` because they are persisted user preferences. See `docs/bar-modes.md` section 7 for details.
+
+| Config property | Type | Default | Range | Description |
+|----------------|---------|---------|-------|-------------|
+| `screenCornerMode` | `int` | `2` | 0=Off, 1=Always, 2=Auto | Visibility mode (auto hides on fullscreen) |
+| `screenCornerRadius` | `int` | `23` | 5–50 | Corner curve radius in px |
+
+Settings UI is in `Modules/Settings/AppearanceSettings.qml`. The screen corners module is in `Modules/ScreenCorners/ScreenCorners.qml`.
+
 ---
 
 ### 8. Animation tokens

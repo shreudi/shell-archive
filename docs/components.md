@@ -256,9 +256,9 @@ MatusOsdProgress {
 }
 ```
 
-#### MatusSegmentedButton
+#### MatusConnectedButton
 
-M3 connected segmented button group. Used for mutually exclusive mode selections (e.g. bar shape: Flat / Hugging).
+M3 connected segmented button group. Used for mutually exclusive mode selections (e.g. bar shape: Flat / Hugging, screen corners: Off / Always / Auto).
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
@@ -269,16 +269,16 @@ M3 connected segmented button group. Used for mutually exclusive mode selections
 |--------|-------------|
 | `selected(int index)` | Emitted when a segment is clicked |
 
-**Visual details:**
-- Selected segment: `secondaryContainer` background, `secondaryContainerOn` text
-- Unselected segments: `surfaceContainerHighest` background, `surfaceOn` text
-- Connected inner edges — no gap between segments (zero spacing in Row)
-- Outer corners use `Theming.radiusSm`; inner corners have 0 radius
-- Color transitions animated via `plainDurationShort3`
+**Visual details (M3 connected button style):**
+- Selected segment: `primary` background, `primaryOn` text; hover/press via color mixing with `primaryOn` (0.87 / 0.7 ratio)
+- Unselected segments: `secondaryContainer` background, `secondaryContainerOn` text; hover/press via color mixing with `secondaryContainerOn` (0.9 / 0.54 ratio)
+- Radius: pill (`height / 2`) on outer edges and selected segment edges; `Theming.radiusTrack` on interior unselected edges — selected segment morphs its corners to pill shape
+- 2px spacing between segments
+- Color transitions animated via `motionDurationFastEffects`; radius transitions via `plainDurationShort3` + `plainEasingStandardDecel`
 - `implicitHeight` follows `Theming.rowHeightSlim`
 
 ```qml
-MatusSegmentedButton {
+MatusConnectedButton {
     model: ["Flat", "Hugging"]
     currentIndex: MatusConfig.barMode === "hugging" ? 1 : 0
     onSelected: function(index) {
