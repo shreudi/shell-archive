@@ -8,6 +8,8 @@ Item {
     property string expandedSection: ""
     property real detailHeight: 300
     property alias source: detailLoader.source
+    // Prefer source: (URL) over sourceComponent: to avoid Quickshell Loader
+    // scoping issues with Repeater delegates — see docs/components.md.
     property alias item: detailLoader.item
     property string _retainedSection: ""
     readonly property bool _isActive: section !== "" && expandedSection === section

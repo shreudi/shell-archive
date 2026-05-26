@@ -2,7 +2,6 @@ import "../ControlCenter"
 import "../Notifications"
 import "../PowerMenu"
 import "../Settings"
-import "Widgets"
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -13,22 +12,107 @@ import qs.Core
 import qs.Services
 
 PanelWindow {
-    // Reference MatusIdleService to ensure it starts at startup
+    // --- Panel anchor helpers (used by ControlCenter, NotificationPanel) ---
+    // --- Bar widget loading ---
+    // --- Sub-panels (always-instantiated, positioned relative to the bar) ---
+    // --- Lazy-loaded panels (PowerMenu, Settings) ---
+    // --- Bar backgrounds ---
 
     id: root
 
+    // --- Geometry and mode properties ---
     property bool debugEnabled: true
+    readonly property real _bulge: MatusConfig.barMode === "hugging" ? MatusConfig.barHuggingStrength : 0
+    readonly property real _topPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0
+    readonly property real _contentHeight: Theming.barHeight + Theming.barPadding
+    readonly property bool _isFlat: MatusConfig.barMode !== "hugging"
+    readonly property color _barColor: Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)
+    property real barContentHeight: _contentHeight
+    readonly property real barBottomY: _contentHeight + _topPad
 
+    // Returns the WlrLayershell left margin for a panel anchored to a bar section.
+    // The panel window is wider than the visible panel by `overshootBuffer` on one side:
+    //   right → buffer on left side of window (panel bounces rightward)
+    //   left  → buffer on right side of window (panel bounces leftward)
+    //   middle→ buffer on both sides (panel bounces outward from center)
+    // `panelWidth` is the visible panel width (the caller's popupWidth/panelWidth).
+    // The returned margin positions the **window's** left edge so the visible panel
+    // aligns flush with the bar section's anchor point.
+    function getSectionAnchorX(section, panelWidth, overshootBuffer) {
+        var barW = _isFlat ? (width * MatusConfig.barWidth / 100) : width;
+        var barLeft = _isFlat ? ((width - barW) / 2) : 0;
+        var contentLeft = barLeft + Theming.barPadding;
+        var contentRight = barLeft + barW - Theming.barPadding;
+        var contentCenter = barLeft + barW / 2;
+        if (section === "right")
+            return Math.max(Theming.barPadding, contentRight - panelWidth - overshootBuffer);
+        else if (section === "middle")
+            return Math.max(Theming.barPadding, contentCenter - panelWidth / 2 - overshootBuffer);
+        else
+            return contentLeft;
+    }
+
+    // Returns which bar section a widget ID currently occupies, or "right" as fallback.
+    // Panels call this in open() to anchor themselves relative to their toggle widget's section.
+    function getSectionForWidget(widgetId) {
+        if (MatusConfig.barLeftLayout.indexOf(widgetId) >= 0)
+            return "left";
+
+        if (MatusConfig.barMiddleLayout.indexOf(widgetId) >= 0)
+            return "middle";
+
+        if (MatusConfig.barRightLayout.indexOf(widgetId) >= 0)
+            return "right";
+
+        return "right";
+    }
+
+    // Converts a widget ID (e.g. "clock") to a resolved file URL ("Widgets/Clock.qml")
+    function getWidgetUrl(widgetId) {
+        var formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
+        return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
+    }
+
+    // Injects external references (controlCenter, notificationPanel, etc.) into a loaded widget
+    function wireWidgetProps(widget, widgetId) {
+        if (!widget)
+            return ;
+
+        switch (widgetId) {
+        case "controlCenterToggle":
+            if (widget.controlCenter !== undefined)
+                widget.controlCenter = controlCenter;
+
+            break;
+        case "notificationToggle":
+            if (widget.notificationPanel !== undefined)
+                widget.notificationPanel = notificationPanel;
+
+            break;
+        case "powerMenuToggle":
+            if (widget.powerMenuLoader !== undefined)
+                widget.powerMenuLoader = powerMenuLoader;
+
+            break;
+        case "settingsToggle":
+            if (widget.settingsLoader !== undefined)
+                widget.settingsLoader = settingsLoader;
+
+            break;
+        }
+    }
+
+    // --- PanelWindow configuration ---
     WlrLayershell.namespace: "matushell:bar"
     color: "transparent"
     anchors.top: true
     anchors.left: true
     anchors.right: true
-    implicitHeight: Theming.barHeight + Theming.barPadding
+    implicitHeight: _contentHeight + _bulge + _topPad
+    exclusiveZone: _contentHeight + _topPad
 
-    // Directly instantiated (not lazy-loaded): the services it depends on
-    // (Network, Bluetooth, Display brightness) need to be initialised at
-    // startup so they're ready before the user interacts with them.
+    // --- Control Center is NOT Lazy Loaded so services are available immediately ---
+    // Since control center holds references to various services (wifi, bluetooth, brightness, nightlight, pipewire audios)
     ControlCenter {
         id: controlCenter
 
@@ -50,6 +134,7 @@ PanelWindow {
         barWindow: root
     }
 
+    // Lazy Load Power Menu
     Loader {
         id: powerMenuLoader
 
@@ -72,6 +157,10 @@ PanelWindow {
             }
         }
 
+        sourceComponent: PowerMenu {
+            barWindow: root
+        }
+
         Timer {
             id: _powerMenuInitTimer
 
@@ -83,16 +172,9 @@ PanelWindow {
             }
         }
 
-        sourceComponent: PowerMenu {
-            barWindow: root
-        }
-
     }
 
-    // Lazy-loaded: Settings is rarely opened, so deferring its creation
-    // (and its child services) saves startup time. The _pendingToggle +
-    // Timer pattern handles the async Loader lifecycle — the toggle is
-    // queued on first request and fired once the component is fully incubated.
+    // Lazy Load Settings
     Loader {
         id: settingsLoader
 
@@ -115,6 +197,10 @@ PanelWindow {
             }
         }
 
+        sourceComponent: Settings {
+            barWindow: root
+        }
+
         Timer {
             id: _settingsInitTimer
 
@@ -126,86 +212,140 @@ PanelWindow {
             }
         }
 
-        sourceComponent: Settings {
-            barWindow: root
-        }
-
     }
 
+    // Flat mode: centered rectangle with configurable width, top margin, and rounded corners
     Rectangle {
-        anchors.fill: parent
-        color: Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)
+        id: flatBg
 
-        Item {
-            anchors.fill: parent
-            anchors.leftMargin: Theming.barPadding
-            anchors.rightMargin: Theming.barPadding
-            anchors.topMargin: Theming.barPadding
-            anchors.bottomMargin: Theming.barPadding
+        visible: root._isFlat
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: MatusConfig.barFlatTopMargin
+        width: root.width * (MatusConfig.barWidth / 100)
+        height: root._contentHeight
+        radius: MatusConfig.barFlatRounded ? Theming.radiusLg : 0
+        color: root._barColor
+    }
 
-            // Left Section
-            RowLayout {
-                id: leftSection
+    // Hugging mode: full-width flat bar
+    Rectangle {
+        id: huggingBg
 
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theming.spacing
+        visible: !root._isFlat
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: root._contentHeight
+        color: root._barColor
+    }
 
-                PowerMenuToggle {
-                    powerMenuLoader: powerMenuLoader
-                }
+    // Hugging mode: jelly-drop quarter-circle decorators at screen-edge corners
+    Item {
+        visible: !root._isFlat
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.topMargin: root._contentHeight
+        height: root._bulge
 
-                ThemeToggle {
-                }
+        RoundCorner {
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            implicitSize: root._bulge
+            color: root._barColor
+            corner: RoundCorner.CornerEnum.TopLeft
+        }
 
-                IdleToggle {
-                }
+        RoundCorner {
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            implicitSize: root._bulge
+            color: root._barColor
+            corner: RoundCorner.CornerEnum.TopRight
+        }
 
-                SystemMonitor {
+    }
+
+    // --- Widget content area (placed above the background) ---
+    // Single instance, positioned dynamically per mode
+    Item {
+        id: contentArea
+
+        anchors.top: parent.top
+        // needs to add the topPad so flat mode content is pushed down to match the bulge+topPad height of hugging mode
+        anchors.topMargin: root._topPad + Math.floor(Theming.barPadding / 2)
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: root._isFlat ? (root.width * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.width - 2 * Theming.barPadding)
+        height: Theming.barHeight
+
+        // Left section — widgets anchored to the left edge
+        Row {
+            id: leftSection
+
+            anchors.left: parent.left
+            anchors.leftMargin: Theming.spacingMd
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Theming.spacing
+
+            Repeater {
+                model: MatusConfig.barLeftLayout
+
+                delegate: Loader {
+                    required property string modelData
+
+                    y: (leftSection.height - height) / 2
+                    source: root.getWidgetUrl(modelData)
+                    onLoaded: root.wireWidgetProps(item, modelData)
                 }
 
             }
 
-            // Middle Section
-            RowLayout {
-                id: middleSection
+        }
 
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theming.spacing
+        // Middle section — widgets centered horizontally
+        Row {
+            id: middleSection
 
-                Clock {
-                }
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Theming.spacing
 
-                Workspaces {
-                }
+            Repeater {
+                model: MatusConfig.barMiddleLayout
 
-                Weather {
+                delegate: Loader {
+                    required property string modelData
+
+                    y: (middleSection.height - height) / 2
+                    source: root.getWidgetUrl(modelData)
+                    onLoaded: root.wireWidgetProps(item, modelData)
                 }
 
             }
 
-            // Right Section
-            RowLayout {
-                id: rightSection
+        }
 
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theming.spacing
+        // Right section — widgets anchored to the right edge
+        Row {
+            id: rightSection
 
-                DateWidget {
-                }
+            anchors.right: parent.right
+            anchors.rightMargin: Theming.spacingMd
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Theming.spacing
 
-                ControlCenterToggle {
-                    controlCenter: controlCenter
-                }
+            Repeater {
+                model: MatusConfig.barRightLayout
 
-                SettingsToggle {
-                    settingsLoader: settingsLoader
-                }
+                delegate: Loader {
+                    required property string modelData
 
-                NotificationToggle {
-                    notificationPanel: notificationPanel
+                    y: (rightSection.height - height) / 2
+                    source: root.getWidgetUrl(modelData)
+                    onLoaded: root.wireWidgetProps(item, modelData)
                 }
 
             }
@@ -214,11 +354,14 @@ PanelWindow {
 
     }
 
+    // --- Service references (startup + idle) ---
     IdleInhibitor {
         window: root
+        // Reference MatusIdleService to ensure it starts at startup
         enabled: MatusIdleService.idleInhibited
     }
 
+    // --- Global shortcuts ---
     GlobalShortcut {
         appid: "matushell"
         name: "settings"

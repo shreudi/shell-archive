@@ -1,0 +1,156 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.Components
+import qs.Core
+
+Item {
+    id: root
+
+    property var model: []
+    property int currentIndex: 0
+
+    signal selected(int index)
+
+    function _mix(c1, c2, ratio) {
+        var a = Qt.color(c1);
+        var b = Qt.color(c2);
+        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
+    }
+
+    implicitHeight: Theming.rowHeightSlim
+    implicitWidth: row.implicitWidth
+
+    Row {
+        id: row
+
+        anchors.fill: parent
+        spacing: 2
+
+        Repeater {
+            model: root.model
+
+            delegate: Rectangle {
+                id: segment
+
+                required property var modelData
+                required property int index
+                readonly property bool isSelected: index === root.currentIndex
+                readonly property bool isFirst: index === 0
+                readonly property bool isLast: index === root.model.length - 1
+
+                width: label.implicitWidth + Theming.spacingMd * 2
+                height: root.height - row.spacing
+                y: row.spacing / 2
+                topLeftRadius: isFirst || isSelected ? height / 2 : Theming.radiusTrack
+                topRightRadius: isLast || isSelected ? height / 2 : Theming.radiusTrack
+                bottomLeftRadius: isFirst || isSelected ? height / 2 : Theming.radiusTrack
+                bottomRightRadius: isLast || isSelected ? height / 2 : Theming.radiusTrack
+                color: {
+                    if (isSelected) {
+                        if (segmentMouse.containsPress)
+                            return root._mix(Theming.primary, Theming.primaryOn, 0.7);
+
+                        if (segmentMouse.containsMouse)
+                            return root._mix(Theming.primary, Theming.primaryOn, 0.87);
+
+                        return Theming.primary;
+                    } else {
+                        if (segmentMouse.containsPress)
+                            return root._mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.54);
+
+                        if (segmentMouse.containsMouse)
+                            return root._mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.9);
+
+                        return Theming.secondaryContainer;
+                    }
+                }
+
+                Text {
+                    id: label
+
+                    anchors.centerIn: parent
+                    text: typeof modelData === "string" ? modelData : modelData.text
+                    color: isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSize
+                    font.bold: true
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: Theming.motionDurationFastEffects
+                        }
+
+                    }
+
+                }
+
+                MatusRipple {
+                    id: ripple
+
+                    anchors.fill: parent
+                    rippleColor: isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
+                    cornerRadius: segment.height / 2
+                }
+
+                MouseArea {
+                    id: segmentMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onPressed: function(mouse) {
+                        ripple.triggerRipple(mouse.x, mouse.y);
+                    }
+                    onClicked: root.selected(index)
+                }
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theming.motionDurationFastEffects
+                    }
+
+                }
+
+                Behavior on topLeftRadius {
+                    NumberAnimation {
+                        duration: Theming.plainDurationShort3
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.plainEasingStandardDecel
+                    }
+
+                }
+
+                Behavior on topRightRadius {
+                    NumberAnimation {
+                        duration: Theming.plainDurationShort3
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.plainEasingStandardDecel
+                    }
+
+                }
+
+                Behavior on bottomLeftRadius {
+                    NumberAnimation {
+                        duration: Theming.plainDurationShort3
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.plainEasingStandardDecel
+                    }
+
+                }
+
+                Behavior on bottomRightRadius {
+                    NumberAnimation {
+                        duration: Theming.plainDurationShort3
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.plainEasingStandardDecel
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+}

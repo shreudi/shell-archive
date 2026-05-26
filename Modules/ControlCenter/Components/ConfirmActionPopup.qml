@@ -64,145 +64,138 @@ Item {
             right: true
         }
 
-        Rectangle {
+        MouseArea {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimModal)
-            opacity: root.isOpen ? 1 : 0
+            onClicked: root.close()
+        }
 
-            MouseArea {
-                anchors.fill: parent
-                onClicked: root.close()
+        Rectangle {
+            id: modal
+
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: panelAnim.panelOffsetY
+            width: Math.min(parent.width - 80, 400)
+            height: modalContent.height + 40
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+            radius: Theming.radiusLg
+            opacity: panelAnim.panelOpacity
+            scale: panelAnim.panelScale
+            transformOrigin: Item.Center
+            Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_Escape) {
+                    root.close();
+                    event.accepted = true;
+                }
             }
 
-            Rectangle {
-                id: modal
+            Column {
+                id: modalContent
 
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: panelAnim.panelOffsetY
-                width: Math.min(parent.width - 80, 400)
-                height: modalContent.height + 40
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
-                radius: Theming.radiusLg
-                opacity: panelAnim.panelOpacity
-                scale: panelAnim.panelScale
-                transformOrigin: Item.Center
-                Keys.onPressed: function(event) {
-                    if (event.key === Qt.Key_Escape) {
-                        root.close();
-                        event.accepted = true;
-                    }
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Theming.spacingXl
+                spacing: Theming.spacingMd
+
+                Text {
+                    text: root.title
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeLg
+                    font.bold: true
                 }
 
-                Column {
-                    id: modalContent
+                Text {
+                    visible: root.subtitle !== ""
+                    text: root.subtitle
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                    elide: Text.ElideRight
+                    width: parent.width
+                }
 
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: Theming.spacingXl
-                    spacing: Theming.spacingMd
+                Text {
+                    visible: root.description !== ""
+                    text: root.description
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                }
 
-                    Text {
-                        text: root.title
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeLg
-                        font.bold: true
-                    }
+                Item {
+                    width: parent.width
+                    height: 36
 
-                    Text {
-                        visible: root.subtitle !== ""
-                        text: root.subtitle
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                        elide: Text.ElideRight
-                        width: parent.width
-                    }
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: Theming.spacingSm
 
-                    Text {
-                        visible: root.description !== ""
-                        text: root.description
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                        width: parent.width
-                        wrapMode: Text.WordWrap
-                    }
+                        Rectangle {
+                            // Fixed compact height — inline action button
+                            width: Math.max(70, cancelText.contentWidth + Theming.spacingMd * 2)
+                            height: 32
+                            radius: Theming.radius
+                            color: cancelArea.containsMouse ? Theming.surfaceContainerHigh : "transparent"
 
-                    Item {
-                        width: parent.width
-                        height: 36
+                            Text {
+                                id: cancelText
 
-                        Row {
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: Theming.spacingSm
-
-                            Rectangle {
-                                // Fixed compact height — inline action button
-                                width: Math.max(70, cancelText.contentWidth + Theming.spacingMd * 2)
-                                height: 32
-                                radius: Theming.radius
-                                color: cancelArea.containsMouse ? Theming.surfaceContainerHigh : "transparent"
-
-                                Text {
-                                    id: cancelText
-
-                                    anchors.centerIn: parent
-                                    text: "Cancel"
-                                    color: Theming.surfaceOn
-                                    font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSm
-                                    font.bold: true
-                                }
-
-                                MouseArea {
-                                    id: cancelArea
-
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.close()
-                                }
-
+                                anchors.centerIn: parent
+                                text: "Cancel"
+                                color: Theming.surfaceOn
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSm
+                                font.bold: true
                             }
 
-                            Rectangle {
-                                // Fixed compact height — inline action button
-                                width: Math.max(80, confirmBtnText.contentWidth + Theming.spacingMd * 2)
-                                height: 32
-                                radius: Theming.radius
-                                color: confirmArea.containsMouse ? Qt.darker(Theming.error, 1.2) : Theming.error
+                            MouseArea {
+                                id: cancelArea
 
-                                Text {
-                                    id: confirmBtnText
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.close()
+                            }
 
-                                    anchors.centerIn: parent
-                                    text: root.confirmLabel
-                                    color: Theming.errorOn
-                                    font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSm
-                                    font.bold: true
+                        }
+
+                        Rectangle {
+                            // Fixed compact height — inline action button
+                            width: Math.max(80, confirmBtnText.contentWidth + Theming.spacingMd * 2)
+                            height: 32
+                            radius: Theming.radius
+                            color: confirmArea.containsMouse ? Qt.darker(Theming.error, 1.2) : Theming.error
+
+                            Text {
+                                id: confirmBtnText
+
+                                anchors.centerIn: parent
+                                text: root.confirmLabel
+                                color: Theming.errorOn
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSm
+                                font.bold: true
+                            }
+
+                            MouseArea {
+                                id: confirmArea
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    root.confirmed();
+                                    root.close();
                                 }
+                            }
 
-                                MouseArea {
-                                    id: confirmArea
-
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        root.confirmed();
-                                        root.close();
-                                    }
-                                }
-
-                                Behavior on color {
-                                    ColorAnimation {
-                                        duration: Theming.plainDurationShort4
-                                    }
-
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Theming.plainDurationShort4
                                 }
 
                             }
@@ -211,15 +204,6 @@ Item {
 
                     }
 
-                }
-
-            }
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Theming.plainDurationShort4
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastSpatial
                 }
 
             }

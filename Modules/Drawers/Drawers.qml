@@ -8,6 +8,7 @@ Item {
 
     property var barWindow: null
 
+    // Lazy Load Launcher
     Loader {
         id: launcherLoader
 
@@ -30,6 +31,10 @@ Item {
             }
         }
 
+        sourceComponent: Launcher {
+            barWindow: root.barWindow
+        }
+
         Timer {
             id: _launcherInitTimer
 
@@ -41,12 +46,9 @@ Item {
             }
         }
 
-        sourceComponent: Launcher {
-            barWindow: root.barWindow
-        }
-
     }
 
+    // Global shortcuts for launcher and clipboard manager
     GlobalShortcut {
         appid: "matushell"
         name: "launcher"

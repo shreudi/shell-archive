@@ -1,0 +1,274 @@
+import "Components"
+import QtQuick
+import qs.Components
+import qs.Core
+
+Column {
+    // --- Helpers used by LayoutSection cards ---
+
+    id: root
+
+    // --- Widget catalog (all available bar widgets, their display names and icons) ---
+    property var allWidgets: [{
+        "id": "powerMenuToggle",
+        "name": "Power Menu",
+        "icon": "power_settings_new"
+    }, {
+        "id": "themeToggle",
+        "name": "Theme",
+        "icon": "light_mode"
+    }, {
+        "id": "idleToggle",
+        "name": "Idle",
+        "icon": "visibility"
+    }, {
+        "id": "systemMonitor",
+        "name": "System Monitor",
+        "icon": "memory"
+    }, {
+        "id": "clock",
+        "name": "Clock",
+        "icon": "schedule"
+    }, {
+        "id": "workspaces",
+        "name": "Workspaces",
+        "icon": "apps"
+    }, {
+        "id": "weather",
+        "name": "Weather",
+        "icon": "cloudy"
+    }, {
+        "id": "dateWidget",
+        "name": "Date",
+        "icon": "calendar_month"
+    }, {
+        "id": "controlCenterToggle",
+        "name": "Control Center",
+        "icon": "tune"
+    }, {
+        "id": "settingsToggle",
+        "name": "Settings",
+        "icon": "settings"
+    }, {
+        "id": "notificationToggle",
+        "name": "Notifications",
+        "icon": "notifications"
+    }]
+
+    // Shared expanded-section state for accordion behavior across LayoutSection cards
+    // (opening one collapses any others). Reset when Settings closes.
+    property string expandedSection: ""
+
+    // Returns widgets not yet placed in any section
+    function availableFor() {
+        var used = [].concat(MatusConfig.barLeftLayout, MatusConfig.barMiddleLayout, MatusConfig.barRightLayout);
+        return root.allWidgets.filter(function(w) {
+            return !used.includes(w.id);
+        });
+    }
+
+    function resetDropdowns() {
+        expandedSection = "";
+    }
+
+    function getWidgetName(id) {
+        var w = root.allWidgets.find(function(w) {
+            return w.id === id;
+        });
+        return w ? w.name : id;
+    }
+
+    function getWidgetIcon(id) {
+        var w = root.allWidgets.find(function(w) {
+            return w.id === id;
+        });
+        return w ? w.icon : "";
+    }
+
+    width: parent.width
+    spacing: Theming.spacing
+
+    // --- Section: bar layout settings ---
+    Text {
+        text: "Bar"
+        color: Theming.primary
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSize
+        font.bold: true
+    }
+
+    // Bar shape mode: Flat vs Hugging
+    MatusSettingsRow {
+        iconName: "crop_square"
+        title: "Bar shape"
+        active: true
+        subtitle: MatusConfig.barMode === "hugging" ? "Hugging screen edges" : "Flat with adjustable width"
+
+        MatusConnectedButton {
+            model: ["Flat", "Hugging"]
+            currentIndex: MatusConfig.barMode === "hugging" ? 1 : 0
+            onSelected: function(index) {
+                const mode = index === 0 ? "flat" : "hugging";
+                MatusConfig.barMode = mode;
+                MatusLogger.log("Set", "Bar mode: " + mode);
+            }
+        }
+
+    }
+
+    // Flat-mode: bar width percentage
+    MatusSliderRow {
+        id: barWidthSlider
+
+        width: parent.width
+        visible: MatusConfig.barMode === "flat"
+        title: "Bar width"
+        subtitle: "Percentage of screen width"
+        iconName: "unfold_less"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: MatusConfig.barWidth
+        minValue: 50
+        maxValue: 100
+        unit: "%"
+        defaultValue: MatusConfig.defaults.barWidth
+        onSliderValueChanged: function(newValue) {
+            MatusConfig.barWidth = newValue;
+            MatusLogger.log("Set", "Bar width: " + newValue + "%");
+        }
+        onResetClicked: {
+            MatusConfig.barWidth = MatusConfig.defaults.barWidth;
+            barWidthSlider.value = Qt.binding(function() {
+                return MatusConfig.barWidth;
+            });
+            MatusLogger.log("Set", "Bar width reset to " + MatusConfig.defaults.barWidth + "%");
+        }
+    }
+
+    // Flat-mode: top margin from screen edge
+    MatusSliderRow {
+        id: barTopMarginSlider
+
+        width: parent.width
+        visible: MatusConfig.barMode === "flat"
+        title: "Top margin"
+        subtitle: "Shift the bar down from the screen edge"
+        iconName: "vertical_align_top"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: MatusConfig.barFlatTopMargin
+        minValue: 0
+        maxValue: 30
+        unit: " px"
+        defaultValue: MatusConfig.defaults.barFlatTopMargin
+        onSliderValueChanged: function(newValue) {
+            MatusConfig.barFlatTopMargin = newValue;
+            MatusLogger.log("Set", "Bar top margin: " + newValue + "px");
+        }
+        onResetClicked: {
+            MatusConfig.barFlatTopMargin = MatusConfig.defaults.barFlatTopMargin;
+            barTopMarginSlider.value = Qt.binding(function() {
+                return MatusConfig.barFlatTopMargin;
+            });
+            MatusLogger.log("Set", "Bar top margin reset to " + MatusConfig.defaults.barFlatTopMargin + "px");
+        }
+    }
+
+    // Flat-mode: rounded corners toggle
+    MatusSettingsRow {
+        visible: MatusConfig.barMode === "flat"
+        iconName: "rounded_corner"
+        title: "Rounded corners"
+        subtitle: "Round the bar corners"
+        active: MatusConfig.barFlatRounded
+
+        MatusToggleSwitch {
+            checked: MatusConfig.barFlatRounded
+            onToggled: {
+                MatusConfig.barFlatRounded = !MatusConfig.barFlatRounded;
+                MatusLogger.log("Set", "Bar flat rounded: " + MatusConfig.barFlatRounded);
+            }
+        }
+
+    }
+
+    // Hugging-mode: corner curve strength
+    MatusSliderRow {
+        id: huggingSlider
+
+        width: parent.width
+        visible: MatusConfig.barMode === "hugging"
+        title: "Corner rounding"
+        subtitle: "Rounding size of the bar corner curves"
+        iconName: "line_curve"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: MatusConfig.barHuggingStrength
+        minValue: 0
+        maxValue: 120
+        unit: " %"
+        defaultValue: MatusConfig.defaults.barHuggingStrength
+        onSliderValueChanged: function(newValue) {
+            MatusConfig.barHuggingStrength = newValue;
+            MatusLogger.log("Set", "Bar hugging strength: " + newValue + "%");
+        }
+        onResetClicked: {
+            MatusConfig.barHuggingStrength = MatusConfig.defaults.barHuggingStrength;
+            huggingSlider.value = Qt.binding(function() {
+                return MatusConfig.barHuggingStrength;
+            });
+            MatusLogger.log("Set", "Bar hugging strength reset to " + MatusConfig.defaults.barHuggingStrength + "%");
+        }
+    }
+
+    // --- Section: bar widget layout ---
+    Text {
+        text: "Bar Widgets"
+        color: Theming.primary
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSize
+        font.bold: true
+    }
+
+    // Each LayoutSection card manages the widgets for one bar position
+    // Accordion: opening one collapses any others via shared expandedSection
+    LayoutSection {
+        sectionTitle: "Left"
+        layout: MatusConfig.barLeftLayout
+        availableWidgets: root.availableFor()
+        getWidgetName: root.getWidgetName
+        getWidgetIcon: root.getWidgetIcon
+        expandedSection: root.expandedSection
+        onToggleRequest: root.expandedSection = root.expandedSection === "Left" ? "" : "Left"
+        onUpdate: function(list) {
+            MatusConfig.barLeftLayout = list;
+        }
+    }
+
+    LayoutSection {
+        sectionTitle: "Middle"
+        layout: MatusConfig.barMiddleLayout
+        availableWidgets: root.availableFor()
+        getWidgetName: root.getWidgetName
+        getWidgetIcon: root.getWidgetIcon
+        expandedSection: root.expandedSection
+        onToggleRequest: root.expandedSection = root.expandedSection === "Middle" ? "" : "Middle"
+        onUpdate: function(list) {
+            MatusConfig.barMiddleLayout = list;
+        }
+    }
+
+    LayoutSection {
+        sectionTitle: "Right"
+        layout: MatusConfig.barRightLayout
+        availableWidgets: root.availableFor()
+        getWidgetName: root.getWidgetName
+        getWidgetIcon: root.getWidgetIcon
+        expandedSection: root.expandedSection
+        onToggleRequest: root.expandedSection = root.expandedSection === "Right" ? "" : "Right"
+        onUpdate: function(list) {
+            MatusConfig.barRightLayout = list;
+        }
+    }
+
+}

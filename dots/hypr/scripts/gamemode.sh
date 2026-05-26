@@ -16,8 +16,8 @@ if [ ! -s "$TOGGLE_FILE" ]; then
 \$windowRounding = 0
 \$workspaceGaps = 0
 \$windowGapsIn = 0
-\$windowGapsOut = 6
-\$singleWindowGapsOut = 6
+\$windowGapsOut = 10
+\$singleWindowGapsOut = 10
 \$input:accelProfile = flat
 EOF
   nvibrant 0 0 0 0 0 0 0 800 0

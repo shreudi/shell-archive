@@ -87,9 +87,6 @@ Item {
     }
 
     Connections {
-        target: root.notification
-        enabled: !!root.notification
-
         function onSummaryChanged() {
             root.summary = target.summary;
         }
@@ -143,5 +140,8 @@ Item {
             root.popup = false;
             root.closeRequested();
         }
+
+        target: root.notification
+        enabled: !!root.notification
     }
 }

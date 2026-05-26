@@ -161,6 +161,12 @@ WlSessionLockSurface {
             radius: Theming.radiusLockCard
             color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
             layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: Theming.withAlpha(Theming.shadow, 0.25)
+                shadowVerticalOffset: 4
+                shadowBlur: 0.5
+            }
 
             // Inner card
             Rectangle {
@@ -293,6 +299,12 @@ WlSessionLockSurface {
                         }
                         border.width: 2
 
+                        transform: Translate {
+                            id: shakeTransform
+
+                            x: 0
+                        }
+
                         // Lock icon
                         Text {
                             anchors.left: parent.left
@@ -398,6 +410,7 @@ WlSessionLockSurface {
                                     ColorAnimation {
                                         duration: Theming.plainDurationShort4
                                     }
+
                                 }
 
                             }
@@ -462,12 +475,6 @@ WlSessionLockSurface {
                                 duration: 50
                             }
 
-                        }
-
-                        transform: Translate {
-                            id: shakeTransform
-
-                            x: 0
                         }
 
                         Behavior on border.color {
@@ -550,13 +557,6 @@ WlSessionLockSurface {
 
                 }
 
-            }
-
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: Theming.withAlpha(Theming.shadow, 0.25)
-                shadowVerticalOffset: 4
-                shadowBlur: 0.5
             }
 
         }

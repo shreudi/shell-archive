@@ -232,7 +232,9 @@ Shared panel open/close animation state, used by Control Center and Settings pan
 
 #### MatusDetailHost
 
-Animated detail panel host with retained state, used for expandable detail views in the Control Center. See `docs/global-animation.md` section 7 for details.
+Animated detail panel host with retained state, used for expandable detail views in the Control Center and Settings panel. See `docs/global-animation.md` section 7 for details.
+
+**Important Quickshell Loader caveat:** Always use `source:` (URL to a separate .qml file) rather than `sourceComponent:` (inline Component) for the loaded content. In Quickshell, loaded a component's `id:` is NOT accessible from Repeater delegates inside that loaded component — property bindings to the loaded component's ids fail from delegate context. Using a separate .qml file with `source:` avoids this by giving the loaded component its own root scope. Pass callbacks through model data properties (e.g., `_onAdd`, `_onClose`) rather than relying on id references.
 
 #### MatusOsdProgress
 
@@ -253,6 +255,87 @@ MatusOsdProgress {
     iconName: muted ? "volume_off" : "volume_up"
     value: muted ? 0 : volume / 100
     label: muted ? "Mute" : Math.round(volume) + "%"
+}
+```
+
+#### MatusConnectedButton
+
+M3 connected segmented button group. Used for mutually exclusive mode selections (e.g. bar shape: Flat / Hugging, screen corners: Off / Always / Auto).
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `model` | `var` | `[]` | Array of strings or objects with `text` property |
+| `currentIndex` | `int` | `0` | Index of the selected segment |
+
+| Signal | Description |
+|--------|-------------|
+| `selected(int index)` | Emitted when a segment is clicked |
+
+**Visual details (M3 connected button style):**
+- Selected segment: `primary` background, `primaryOn` text + ripple; hover/press via color mixing with `primaryOn` (0.87 / 0.7 ratio)
+- Unselected segments: `secondaryContainer` background, `secondaryContainerOn` text + ripple; hover/press via color mixing with `secondaryContainerOn` (0.9 / 0.54 ratio)
+- Radius: pill (`height / 2`) on outer edges and selected segment edges; `Theming.radiusTrack` on interior unselected edges — selected segment morphs its corners to pill shape
+- 2px spacing between segments
+- Color transitions animated via `motionDurationFastEffects`; ripple via `MatusRipple`; radius transitions via `plainDurationShort3` + `plainEasingStandardDecel`
+- `implicitHeight` follows `Theming.rowHeightSlim`
+
+```qml
+MatusConnectedButton {
+    model: ["Flat", "Hugging"]
+    currentIndex: MatusConfig.barMode === "hugging" ? 1 : 0
+    onSelected: function(index) {
+        MatusConfig.barMode = index === 0 ? "flat" : "hugging";
+    }
+}
+```
+
+#### MatusRipple
+
+Shared ripple overlay component. Used internally by `MatusButton`, `MatusIconButton`, `MatusConnectedButton`, and `ControlCenterToggle`. Attach with `anchors.fill: parent` and call `triggerRipple(mouse.x, mouse.y)` on mouse press.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `rippleColor` | `color` | `Theming.primary` | Ripple fill color |
+| `cornerRadius` | `real` | `0` | Rounded-rect mask radius (clips ripple to parent shape) |
+| `rippleEnabled` | `bool` | `true` | Enable/disable ripple |
+
+| Function | Description |
+|----------|-------------|
+| `triggerRipple(real px, real py)` | Start a ripple from the given pixel coordinates |
+
+**Implementation details:**
+- Uses `ShaderEffect` with `Shaders/qsb/ripple.frag.qsb` for GPU-accelerated rendering
+- Ripple expands from click point to max corner distance over `plainDurationLong2` (500ms) with `Easing.OutQuad`, then fades out after a `plainDurationMedium2` (300ms) pause
+
+```qml
+MatusRipple {
+    anchors.fill: parent
+    rippleColor: isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
+    cornerRadius: parent.radius
+}
+```
+
+#### RoundCorner
+
+Quarter-circle Shape element used to create curved corners on panel edges. Used by the bar's hugging mode to create smooth screen-edge curves.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `corner` | `CornerEnum` | `TopLeft` | Which corner: `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight` |
+| `implicitSize` | `int` | `Theming.radiusLg` | Pixel radius of the quarter circle |
+| `color` | `color` | `Theming.surface` | Fill color |
+
+**Visual details:**
+- Uses `Shape.CurveRenderer` for anti-aliased rendering — never use `layer.enabled` for this
+- `PathAngleArc` + `PathLine` to draw a 90-degree arc forming a quarter circle
+- Automatically anchors to the parent corner based on the `corner` property
+- Reusable for any panel that needs curved edges against screen boundaries
+
+```qml
+RoundCorner {
+    corner: RoundCorner.CornerEnum.TopLeft
+    implicitSize: MatusConfig.barHuggingStrength
+    color: Theming.surface
 }
 ```
 

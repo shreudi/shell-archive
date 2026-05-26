@@ -59,6 +59,7 @@ Matushell/
 │   │   └── Components/ # Notification sub-components (NotificationIcon, NotificationActions)
 │   ├── Osd/            # On-screen display (volume, brightness)
 │   ├── Lockscreen/     # Lock screen (WlSessionLock + PAM authentication)
+│   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
 │   └── Settings/       # Settings panel
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
 ├── scripts/            # Build/check/test scripts
@@ -69,7 +70,7 @@ Matushell/
 
 - `Components/` holds reusable UI primitives (`MatusBarWidget`, `MatusToggleSwitch`, `MatusSettingsRow`, etc.). Import via `import qs.Components`. Components accept props and emit signals — they do not access services directly.
 - When a repeated UI pattern appears in 3+ places, extract it to a shared component.
-- Module main files handle only panel window management (scrim, positioning, animation) and compose section components. Each section is its own file registered in the module's `qmldir`.
+- Module main files handle only panel window management (positioning, animation) and compose section components. Each section is its own file registered in the module's `qmldir`.
 - Module-specific detail panels live in `Widgets/` subdirectories, loaded via `source: "Widgets/..."` in Loaders.
 - Module-specific sub-components (non-detail) live in `Components/` subdirectories.
 - Bar widgets use `MatusBarWidget` as root for built-in `MouseArea` + `MatusTooltip` wiring.
@@ -133,6 +134,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Notifications (panel) | `matushell:notifpanel` |
 | OSD | `matushell:osd` |
 | Lockscreen | `matushell:lockscreen` |
+| Screen Corners | `matushell:screencorners` |
 | Settings | `matushell:settings` |
 | Launcher | `matushell:launcher` |
 | Tooltip | `matushell:tooltip` |
@@ -161,6 +163,7 @@ The `docs/` folder contains best-practice guides for common implementation patte
 
 - **`docs/design-tokens.md`** — Token system reference (fonts, spacing, radius, dimensions, opacity, color, rules for adding tokens). Read before creating any new UI or modifying visual properties.
 - **`docs/global-animation.md`** — Animation token system in three parts: token reference (motion curves, plain durations, plain easings, overshoot), implementation patterns (panel open/close, detail expansion, container transform, scrims), and guidelines (choosing tokens, expand/collapse rules, small-range motion, user configuration). Read before adding any animation or transition.
+- **`docs/bar.md`** — Bar shape modes (flat/hugging), configuration properties, layout positioning, `RoundCorner` usage, and how to add new bar settings. Read before modifying bar layout or adding bar configuration.
 - **`docs/panel-height-animation.md`** — PanelWindow height management, animated content resize, clipping with padding, retained state for Loaders, and circular dependency avoidance. Read before working on any panel that animates its content height, uses detail expansion, or combines clipping with animations.
 - **`docs/system-integration.md`** — Integration priority ladder (QS API → Process → JS → C++), Quickshell built-in services, Process-based patterns, feature implementation guides. Read before adding new services, integrating external tools, or deciding which approach to use for system interaction.
 - **`docs/performance.md`** — Performance best practices covering `layer.enabled` usage, Process spawn costs, `FileView` vs Process, JS engine limitations, `JSON.parse` patterns, lazy loading, incremental model updates, and more. Read before adding new services, animations, or frequently-updating components.

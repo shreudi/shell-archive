@@ -106,239 +106,232 @@ Item {
             right: true
         }
 
-        Rectangle {
+        MouseArea {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrimModal)
-            opacity: root.isOpen ? 1 : 0
+            onClicked: root.close()
+        }
 
-            MouseArea {
-                anchors.fill: parent
-                onClicked: root.close()
+        Rectangle {
+            id: modal
+
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: panelAnim.panelOffsetY
+            width: Math.min(parent.width - 80, 420)
+            height: Math.min(parent.height - 80, 220)
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+            radius: Theming.radiusLg
+            opacity: panelAnim.panelOpacity
+            scale: panelAnim.panelScale
+            transformOrigin: Item.Center
+            Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_Escape) {
+                    root.close();
+                    event.accepted = true;
+                }
             }
 
-            Rectangle {
-                id: modal
-
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: panelAnim.panelOffsetY
-                width: Math.min(parent.width - 80, 420)
-                height: Math.min(parent.height - 80, 220)
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
-                radius: Theming.radiusLg
-                opacity: panelAnim.panelOpacity
-                scale: panelAnim.panelScale
-                transformOrigin: Item.Center
-                Keys.onPressed: function(event) {
-                    if (event.key === Qt.Key_Escape) {
-                        root.close();
-                        event.accepted = true;
-                    }
-                }
+            Column {
+                anchors.fill: parent
+                anchors.margins: Theming.spacingXl
+                spacing: Theming.spacingMd
 
                 Column {
-                    anchors.fill: parent
-                    anchors.margins: Theming.spacingXl
-                    spacing: Theming.spacingMd
+                    width: parent.width
+                    spacing: Theming.spacingSm
 
-                    Column {
-                        width: parent.width
-                        spacing: Theming.spacingSm
-
-                        Text {
-                            text: "Wi-Fi Password"
-                            color: Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeLg
-                            font.bold: true
-                        }
-
-                        Text {
-                            text: ssid
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
-                            elide: Text.ElideRight
-                            width: parent.width
-                        }
-
-                    }
-
-                    Column {
-                        width: parent.width
-                        spacing: Theming.spacingSm
-
-                        Text {
-                            text: "Password"
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
-                        }
-
-                        Rectangle {
-                            width: parent.width
-                            height: 44
-                            radius: Theming.radius
-                            color: Theming.surfaceContainerHigh
-                            border.color: passwordInput.activeFocus ? Theming.primary : Theming.outlineVariant
-                            border.width: passwordInput.activeFocus ? 2 : 1
-
-                            TextInput {
-                                id: passwordInput
-
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                enabled: !root.isSubmitting
-                                anchors.leftMargin: Theming.spacingMd
-                                anchors.rightMargin: 44
-                                color: Theming.surfaceOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSize
-                                echoMode: root.passwordVisible ? TextInput.Normal : TextInput.Password
-                                objectName: "wifiPasswordInput"
-                                text: root.password
-                                onTextEdited: root.password = text
-                                Keys.onReturnPressed: {
-                                    if (root.password.length > 0 && !root.isSubmitting) {
-                                        root.isSubmitting = true;
-                                        root.errorMessage = "";
-                                        MatusServices.MatusNetworkService.connectToWifi(root.ssid, root.password, root.bssid);
-                                    }
-                                }
-                            }
-
-                            MatusIconButton {
-                                id: toggleVisibility
-
-                                anchors.right: parent.right
-                                anchors.rightMargin: Theming.spacingSm
-                                anchors.verticalCenter: parent.verticalCenter
-                                // Fixed compact size — inline visibility toggle
-                                buttonSize: 28
-                                iconSize: 14
-                                active: true
-                                iconName: root.passwordVisible ? "visibility_off" : "visibility"
-                                onClicked: root.passwordVisible = !root.passwordVisible
-                            }
-
-                        }
-
+                    Text {
+                        text: "Wi-Fi Password"
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeLg
+                        font.bold: true
                     }
 
                     Text {
-                        visible: root.errorMessage !== ""
-                        text: root.errorMessage
-                        color: Theming.error
+                        text: ssid
+                        color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm - 1
+                        font.pixelSize: Theming.fontSizeSm
+                        elide: Text.ElideRight
                         width: parent.width
-                        wrapMode: Text.WordWrap
                     }
 
-                    Item {
-                        width: parent.width
-                        height: 36
+                }
 
-                        Row {
+                Column {
+                    width: parent.width
+                    spacing: Theming.spacingSm
+
+                    Text {
+                        text: "Password"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSm
+                    }
+
+                    Rectangle {
+                        width: parent.width
+                        height: 44
+                        radius: Theming.radius
+                        color: Theming.surfaceContainerHigh
+                        border.color: passwordInput.activeFocus ? Theming.primary : Theming.outlineVariant
+                        border.width: passwordInput.activeFocus ? 2 : 1
+
+                        TextInput {
+                            id: passwordInput
+
+                            anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: Theming.spacingSm
+                            enabled: !root.isSubmitting
+                            anchors.leftMargin: Theming.spacingMd
+                            anchors.rightMargin: 44
+                            color: Theming.surfaceOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSize
+                            echoMode: root.passwordVisible ? TextInput.Normal : TextInput.Password
+                            objectName: "wifiPasswordInput"
+                            text: root.password
+                            onTextEdited: root.password = text
+                            Keys.onReturnPressed: {
+                                if (root.password.length > 0 && !root.isSubmitting) {
+                                    root.isSubmitting = true;
+                                    root.errorMessage = "";
+                                    MatusServices.MatusNetworkService.connectToWifi(root.ssid, root.password, root.bssid);
+                                }
+                            }
+                        }
 
-                            Rectangle {
-                                // Fixed compact height — inline action button
-                                width: Math.max(70, cancelText.contentWidth + Theming.spacingMd * 2)
-                                height: 32
-                                radius: Theming.radius
-                                color: cancelArea.containsMouse ? Theming.surfaceContainerHigh : "transparent"
+                        MatusIconButton {
+                            id: toggleVisibility
+
+                            anchors.right: parent.right
+                            anchors.rightMargin: Theming.spacingSm
+                            anchors.verticalCenter: parent.verticalCenter
+                            // Fixed compact size — inline visibility toggle
+                            buttonSize: 28
+                            iconSize: 14
+                            active: true
+                            iconName: root.passwordVisible ? "visibility_off" : "visibility"
+                            onClicked: root.passwordVisible = !root.passwordVisible
+                        }
+
+                    }
+
+                }
+
+                Text {
+                    visible: root.errorMessage !== ""
+                    text: root.errorMessage
+                    color: Theming.error
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm - 1
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                }
+
+                Item {
+                    width: parent.width
+                    height: 36
+
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: Theming.spacingSm
+
+                        Rectangle {
+                            // Fixed compact height — inline action button
+                            width: Math.max(70, cancelText.contentWidth + Theming.spacingMd * 2)
+                            height: 32
+                            radius: Theming.radius
+                            color: cancelArea.containsMouse ? Theming.surfaceContainerHigh : "transparent"
+
+                            Text {
+                                id: cancelText
+
+                                anchors.centerIn: parent
+                                text: "Cancel"
+                                color: Theming.surfaceOn
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSm
+                                font.bold: true
+                            }
+
+                            MouseArea {
+                                id: cancelArea
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.close()
+                            }
+
+                        }
+
+                        Rectangle {
+                            // Fixed compact height — inline action button
+                            width: Math.max(80, connectRow.width + Theming.spacingMd * 2)
+                            height: 32
+                            radius: Theming.radius
+                            color: root.isSubmitting ? Theming.primary : (connectArea.containsMouse ? Qt.darker(Theming.primary, 1.1) : Theming.primary)
+                            enabled: root.password.length > 0 && !root.isSubmitting
+                            opacity: enabled ? 1 : Theming.opacityDisabled
+
+                            Row {
+                                id: connectRow
+
+                                anchors.centerIn: parent
+                                spacing: Theming.spacingSm
 
                                 Text {
-                                    id: cancelText
+                                    visible: root.isSubmitting
+                                    text: "sync"
+                                    color: Theming.primaryOn
+                                    font.family: Theming.fontFamilyIcon
+                                    font.pixelSize: Theming.fontSizeSm
 
-                                    anchors.centerIn: parent
-                                    text: "Cancel"
-                                    color: Theming.surfaceOn
+                                    RotationAnimator on rotation {
+                                        running: root.isSubmitting
+                                        loops: Animation.Infinite
+                                        from: 0
+                                        to: 360
+                                        duration: 1000
+                                    }
+
+                                }
+
+                                Text {
+                                    id: connectText
+
+                                    text: root.isSubmitting ? "Connecting..." : "Connect"
+                                    color: Theming.primaryOn
                                     font.family: Theming.fontFamily
                                     font.pixelSize: Theming.fontSizeSm
                                     font.bold: true
                                 }
 
-                                MouseArea {
-                                    id: cancelArea
-
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.close()
-                                }
-
                             }
 
-                            Rectangle {
-                                // Fixed compact height — inline action button
-                                width: Math.max(80, connectRow.width + Theming.spacingMd * 2)
-                                height: 32
-                                radius: Theming.radius
-                                color: root.isSubmitting ? Theming.primary : (connectArea.containsMouse ? Qt.darker(Theming.primary, 1.1) : Theming.primary)
-                                enabled: root.password.length > 0 && !root.isSubmitting
-                                opacity: enabled ? 1 : Theming.opacityDisabled
+                            MouseArea {
+                                id: connectArea
 
-                                Row {
-                                    id: connectRow
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                enabled: parent.enabled
+                                onClicked: {
+                                    if (!root.password.length || root.isSubmitting)
+                                        return ;
 
-                                    anchors.centerIn: parent
-                                    spacing: Theming.spacingSm
-
-                                    Text {
-                                        visible: root.isSubmitting
-                                        text: "sync"
-                                        color: Theming.primaryOn
-                                        font.family: Theming.fontFamilyIcon
-                                        font.pixelSize: Theming.fontSizeSm
-
-                                        RotationAnimator on rotation {
-                                            running: root.isSubmitting
-                                            loops: Animation.Infinite
-                                            from: 0
-                                            to: 360
-                                            duration: 1000
-                                        }
-
-                                    }
-
-                                    Text {
-                                        id: connectText
-
-                                        text: root.isSubmitting ? "Connecting..." : "Connect"
-                                        color: Theming.primaryOn
-                                        font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
-                                        font.bold: true
-                                    }
-
+                                    root.isSubmitting = true;
+                                    root.errorMessage = "";
+                                    MatusServices.MatusNetworkService.connectToWifi(root.ssid, root.password, root.bssid);
                                 }
+                            }
 
-                                MouseArea {
-                                    id: connectArea
-
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    enabled: parent.enabled
-                                    onClicked: {
-                                        if (!root.password.length || root.isSubmitting)
-                                            return ;
-
-                                        root.isSubmitting = true;
-                                        root.errorMessage = "";
-                                        MatusServices.MatusNetworkService.connectToWifi(root.ssid, root.password, root.bssid);
-                                    }
-                                }
-
-                                Behavior on color {
-                                    ColorAnimation {
-                                        duration: Theming.plainDurationShort4
-                                    }
-
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Theming.plainDurationShort4
                                 }
 
                             }
@@ -347,15 +340,6 @@ Item {
 
                     }
 
-                }
-
-            }
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Theming.plainDurationShort4
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastSpatial
                 }
 
             }
