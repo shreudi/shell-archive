@@ -143,9 +143,7 @@ Item {
                         width: parent.width
                     }
 
-                    BarSettings {
-                        id: barSettings
-
+                    AnimationSettings {
                         width: parent.width
                     }
 
@@ -153,7 +151,17 @@ Item {
                         width: parent.width
                     }
 
+                    BarSettings {
+                        id: barSettings
+
+                        width: parent.width
+                    }
+
                     WorkspaceSettings {
+                        width: parent.width
+                    }
+
+                    LauncherSettings {
                         width: parent.width
                     }
 
@@ -161,7 +169,7 @@ Item {
                         width: parent.width
                     }
 
-                    AnimationSettings {
+                    IdleSettings {
                         width: parent.width
                     }
 
@@ -173,15 +181,7 @@ Item {
                         width: parent.width
                     }
 
-                    IdleSettings {
-                        width: parent.width
-                    }
-
                     NotificationSettings {
-                        width: parent.width
-                    }
-
-                    LauncherSettings {
                         width: parent.width
                     }
 
