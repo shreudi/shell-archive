@@ -175,7 +175,7 @@ User-configurable transparency for the status bar and all panel surfaces. These 
 - **Notification popups** — use hardcoded 0.95 alpha, independent floating elements
 - **Scrims/dim backgrounds** — *(currently removed; see note below)*
 
-**Scrims removed:** All panel scrims (Settings, PowerMenu, WifiPasswordPopup, ConfirmActionPopup, and bar scrim overlay) have been temporarily removed during the bar overhaul. The `opacityScrimHeavy` and `opacityScrimModal` tokens and the compositor blur pattern in `docs/system-integration.md` are retained as reference for future re-introduction. See `docs/bar-modes.md` for the current bar architecture.
+**Scrims removed:** All panel scrims (Settings, PowerMenu, WifiPasswordPopup, ConfirmActionPopup, and bar scrim overlay) have been temporarily removed during the bar overhaul. The `opacityScrimHeavy` and `opacityScrimModal` tokens and the compositor blur pattern in `docs/system-integration.md` are retained as reference for future re-introduction. See `docs/bar.md` for the current bar architecture.
 
 **When adding a new panel or modal popup**, its content background must use `MatusConfig.panelTransparency` via `Theming.withAlpha()`:
 ```qml
@@ -188,7 +188,7 @@ color: Theming.withAlpha(Theming.surface, MatusConfig.panelTransparency)
 
 #### Bar shape configuration
 
-User-configurable bar layout properties. These are **not** Theming tokens — they live in `MatusConfig` because they are persisted user preferences controlling bar layout behavior. See `docs/bar-modes.md` for the full architecture.
+User-configurable bar layout properties. These are **not** Theming tokens — they live in `MatusConfig` because they are persisted user preferences controlling bar layout behavior. See `docs/bar.md` for the full architecture.
 
 | Config property | Type | Default | Range | Description |
 |----------------|---------|---------|-------|-------------|
@@ -197,12 +197,15 @@ User-configurable bar layout properties. These are **not** Theming tokens — th
 | `barHuggingStrength` | `int` | `30` | 0–120 | Corner curve radius in px (hugging only) |
 | `barFlatTopMargin` | `int` | `0` | 0–30 | Top margin in px (flat only) |
 | `barFlatRounded` | `bool` | `false` | — | Enable rounded corners, uses `Theming.radiusLg` (flat only) |
+| `barLeftLayout` | `var` | `["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]` | — | Left section widget IDs (JS array) |
+| `barMiddleLayout` | `var` | `["clock", "workspaces", "weather"]` | — | Middle section widget IDs (JS array) |
+| `barRightLayout` | `var` | `["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]` | — | Right section widget IDs (JS array) |
 
-Settings UI is in `Modules/Settings/BarSettings.qml`.
+Settings UI is in `Modules/Settings/BarSettings.qml`. Widgets are added/removed/reordered via `LayoutSection` and `WidgetPickerDropdown` components in `Modules/Settings/Components/`.
 
 #### Screen corner configuration
 
-User-configurable screen corner rounding properties. These are **not** Theming tokens — they live in `MatusConfig` because they are persisted user preferences. See `docs/bar-modes.md` section 7 for details.
+User-configurable screen corner rounding properties. These are **not** Theming tokens — they live in `MatusConfig` because they are persisted user preferences. See `docs/bar.md` section 9 for details.
 
 | Config property | Type | Default | Range | Description |
 |----------------|---------|---------|-------|-------------|

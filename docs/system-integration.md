@@ -421,7 +421,7 @@ PanelWindow {
 
 **The scrim + compositor blur pattern:**
 
-> **Note:** All panel scrims have been temporarily removed during the bar overhaul (Settings, PowerMenu, WifiPasswordPopup, ConfirmActionPopup, and bar scrim overlay). The pattern below is retained as reference for future re-introduction. See `docs/bar-modes.md` for the current bar architecture.
+> **Note:** All panel scrims have been temporarily removed during the bar overhaul (Settings, PowerMenu, WifiPasswordPopup, ConfirmActionPopup, and bar scrim overlay). The pattern below is retained as reference for future re-introduction. See `docs/bar.md` for the current bar architecture.
 
 All `matushell:*` PanelWindows get compositor blur from Hyprland. To create frosted/frosted-glass backgrounds within panels, use a semi-transparent `scrim` color — the compositor handles the actual blurring. This is the standard pattern for overlays, modals, and status bars inside panels:
 

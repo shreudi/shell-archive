@@ -232,7 +232,9 @@ Shared panel open/close animation state, used by Control Center and Settings pan
 
 #### MatusDetailHost
 
-Animated detail panel host with retained state, used for expandable detail views in the Control Center. See `docs/global-animation.md` section 7 for details.
+Animated detail panel host with retained state, used for expandable detail views in the Control Center and Settings panel. See `docs/global-animation.md` section 7 for details.
+
+**Important Quickshell Loader caveat:** Always use `source:` (URL to a separate .qml file) rather than `sourceComponent:` (inline Component) for the loaded content. In Quickshell, loaded a component's `id:` is NOT accessible from Repeater delegates inside that loaded component — property bindings to the loaded component's ids fail from delegate context. Using a separate .qml file with `source:` avoids this by giving the loaded component its own root scope. Pass callbacks through model data properties (e.g., `_onAdd`, `_onClose`) rather than relying on id references.
 
 #### MatusOsdProgress
 

@@ -31,12 +31,33 @@ Patterns for QML PanelWindow height management, animated content resize, and lay
 
 **Overshoot buffer (only when `MatusConfig.animOvershootEnabled`):** When overshoot is enabled, the content rect scales past 1.0 during the bounce, extending beyond its normal bounds on the side opposite the `transformOrigin`. The buffer size is computed as `Theming.panelOvershootBuffer` (scales with `animOvershootStrength`, default 30px at 100%). To prevent clipping:
 
-1. Widen the `PanelWindow` surface by the buffer amount (e.g. `_overshootBuffer: Theming.panelOvershootBuffer`)
-2. Widen internal containers (`Loader`, content `Item`) by the same amount
-3. Position the content rect so its `transformOrigin` edge aligns with the surface edge, with the buffer on the opposite side. For `transformOrigin: Item.TopRight`, set `contentRect.x: overshootBuffer` — this right-aligns the rect, leaving transparent buffer on the left for the overshoot to expand into
-4. Reduce the `WlrLayershell.margins.left` by the buffer amount so the surface starts further left, keeping the content's visible right edge at the same screen position
+The buffer placement depends on which bar section the panel's toggle widget occupies (see `docs/bar.md` section 4):
 
-Example from Control Center: surface is `popupWidth + Theming.panelOvershootBuffer`, content rect at `x: _overshootBuffer` with `transformOrigin: Item.TopRight`. The buffer scales with overshoot strength — higher strength means more bounce, so more buffer is needed.
+| Section | Buffer placement | `contentRect.x` | `transformOrigin` | Window width |
+|---------|-----------------|-----------------|-------------------|--------------|
+| Right   | LEFT of visible content | `_overshootBuffer` | `Item.TopRight` | `panelWidth + buffer` |
+| Left    | RIGHT of visible content | `0` | `Item.TopLeft` | `panelWidth + buffer` |
+| Middle  | BOTH sides | `_overshootBuffer` | `Item.Top` | `panelWidth + buffer * 2` |
+
+Implementation pattern in each panel (ControlCenter, NotificationPanel):
+
+```qml
+property string _anchorSection: "right"  // set in open() via getSectionForWidget()
+
+readonly property int _effectiveOvershoot: _anchorSection === "middle"
+    ? _overshootBuffer * 2 : _overshootBuffer
+readonly property int _contentX: _anchorSection === "right" || _anchorSection === "middle"
+    ? _overshootBuffer : 0
+readonly property int _transformOrigin: _anchorSection === "right"
+    ? Item.TopRight : _anchorSection === "left" ? Item.TopLeft : Item.Top
+```
+
+1. Set `_anchorSection` from `barWindow.getSectionForWidget("...")` in `open()`
+2. Widen the `PanelWindow` surface by `_effectiveOvershoot`)
+3. Set `contentRect.x = _contentX` and `contentRect.transformOrigin = _transformOrigin`
+4. Call `barWindow.getSectionAnchorX(_anchorSection, panelWidth, overshootBuffer)` to get the correct `WlrLayershell.margins.left` — the function already accounts for the buffer placement per section
+
+The buffer scales with overshoot strength — higher strength means more bounce, so more buffer is needed.
 
 ---
 
