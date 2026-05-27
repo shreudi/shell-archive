@@ -120,8 +120,9 @@ Scaled by `paddingMultiplier`. These define component heights, icon circles, tog
 | `rowHeightSliderTall` | 60 | 60 | Slider row (title only) |
 | `rowHeightSliderXtall` | 82 | 82 | Slider row (title + subtitle) |
 | `iconCircleSize` | 32 | 32 | Icon circle diameter |
-| `toggleWidth` | 46 | 46 | Toggle switch width |
-| `toggleHeight` | 26 | 26 | Toggle switch height |
+| `toggleWidth` | 47 | 47 | Toggle switch width |
+| `toggleHeight` | 29 | 29 | Toggle switch height |
+| `toggleOutlineWidth` | 2 (unscaled) | 2 | Toggle switch outline width (off state only) |
 | `barHeight` | 35 | 35 | Status bar height |
 | `barPadding` | 8 | 8 | Bar inner padding |
 | `barMargin` | 10 | 10 | Bar outer margin |
