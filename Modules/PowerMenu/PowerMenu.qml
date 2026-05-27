@@ -62,6 +62,10 @@ Item {
             MatusLogger.log("PM", "Executing: suspend");
             Quickshell.execDetached(["systemctl", "suspend"]);
             break;
+        case "hibernate":
+            MatusLogger.log("PM", "Executing: hibernate");
+            Quickshell.execDetached(["systemctl", "hibernate"]);
+            break;
         case "logout":
             MatusLogger.log("PM", "Executing: logout");
             Quickshell.execDetached(["hyprctl", "dispatch", "exit"]);
@@ -74,7 +78,7 @@ Item {
     }
 
     function actionNeedsConfirm(action) {
-        return action === "poweroff" || action === "reboot";
+        return action === "poweroff" || action === "reboot" || action === "hibernate";
     }
 
     function startHold(action) {
@@ -125,6 +129,12 @@ Item {
                 "label": "Suspend",
                 "key": "S"
             };
+        case "hibernate":
+            return {
+                "icon": "mode_standby",
+                "label": "Hibernate",
+                "key": "H"
+            };
         case "lock":
             return {
                 "icon": "lock",
@@ -159,6 +169,10 @@ Item {
         case Qt.Key_S:
             keyboardActiveAction = "suspend";
             startHold("suspend");
+            break;
+        case Qt.Key_H:
+            keyboardActiveAction = "hibernate";
+            startHold("hibernate");
             break;
         case Qt.Key_L:
             keyboardActiveAction = "lock";
@@ -217,7 +231,7 @@ Item {
         Rectangle {
             id: powerPanel
 
-            property var actions: ["poweroff", "reboot", "suspend", "lock", "logout"]
+            property var actions: ["poweroff", "reboot", "suspend", "hibernate", "lock", "logout"]
             readonly property int gridColumns: 3
             readonly property int cellSize: Math.round(110 * Theming.paddingMultiplier)
             readonly property int gridSpacing: Theming.spacing
@@ -254,7 +268,7 @@ Item {
                     event.accepted = true;
                     return ;
                 }
-                if (event.key === Qt.Key_P || event.key === Qt.Key_R || event.key === Qt.Key_S || event.key === Qt.Key_L || event.key === Qt.Key_X) {
+                if (event.key === Qt.Key_P || event.key === Qt.Key_R || event.key === Qt.Key_S || event.key === Qt.Key_H || event.key === Qt.Key_L || event.key === Qt.Key_X) {
                     root.keyboardActiveAction = "";
                     root.cancelHold();
                     event.accepted = true;
@@ -288,7 +302,7 @@ Item {
                         required property int index
                         readonly property var actionData: root.getActionData(modelData)
                         readonly property bool isHolding: root.holdAction === modelData && root.holdProgress > 0
-                        readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot"
+                                readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot" || modelData === "hibernate"
                         readonly property bool isActive: (root.isOpen && cellMouse.containsMouse) || root.keyboardActiveAction === modelData
                         readonly property color textColor: {
                             if (showWarning && (isActive || isHolding))
