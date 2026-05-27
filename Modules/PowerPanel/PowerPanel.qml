@@ -348,13 +348,13 @@ Item {
                                     // Full labels (340px) vs icon-only (155px) — determined by battery presence
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     model: [{
-                                        "text": MatusBatteryService.isPresent ? "Power Saver" : "",
+                                        "text": MatusBatteryService.isPresent ? "Saver" : "",
                                         "icon": "energy_savings_leaf"
                                     }, {
                                         "text": MatusBatteryService.isPresent ? "Balanced" : "",
                                         "icon": "balance"
                                     }, {
-                                        "text": MatusBatteryService.isPresent ? "Performance" : "",
+                                        "text": MatusBatteryService.isPresent ? "Perf" : "",
                                         "icon": "bolt"
                                     }]
                                     currentIndex: {
