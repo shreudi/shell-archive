@@ -73,6 +73,13 @@ PanelWindow {
         return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
     }
 
+    function isWidgetVisible(widgetId) {
+        if (widgetId === "battery")
+            return MatusBatteryService.isPresent;
+
+        return true;
+    }
+
     // Injects external references (controlCenter, notificationPanel, etc.) into a loaded widget
     function wireWidgetProps(widget, widgetId) {
         if (!widget)
@@ -296,6 +303,7 @@ PanelWindow {
                 delegate: Loader {
                     required property string modelData
 
+                    active: root.isWidgetVisible(modelData)
                     y: (leftSection.height - height) / 2
                     source: root.getWidgetUrl(modelData)
                     onLoaded: root.wireWidgetProps(item, modelData)
@@ -319,6 +327,7 @@ PanelWindow {
                 delegate: Loader {
                     required property string modelData
 
+                    active: root.isWidgetVisible(modelData)
                     y: (middleSection.height - height) / 2
                     source: root.getWidgetUrl(modelData)
                     onLoaded: root.wireWidgetProps(item, modelData)
@@ -343,6 +352,7 @@ PanelWindow {
                 delegate: Loader {
                     required property string modelData
 
+                    active: root.isWidgetVisible(modelData)
                     y: (rightSection.height - height) / 2
                     source: root.getWidgetUrl(modelData)
                     onLoaded: root.wireWidgetProps(item, modelData)

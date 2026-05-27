@@ -269,6 +269,18 @@ Item {
                             color: Theming.outlineVariant
                         }
 
+                        BatterySection {
+                            width: parent.width
+                            visible: MatusServices.MatusBatteryService.isPresent
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theming.outlineVariant
+                            visible: MatusServices.MatusBatteryService.isPresent
+                        }
+
                         QuickActions {
                             width: parent.width
                             settingsToggleFn: root.settingsToggleFn

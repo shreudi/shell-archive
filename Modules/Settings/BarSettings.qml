@@ -42,6 +42,10 @@ Column {
         "name": "Date",
         "icon": "calendar_month"
     }, {
+        "id": "battery",
+        "name": "Battery",
+        "icon": "battery_5_bar"
+    }, {
         "id": "controlCenterToggle",
         "name": "Control Center",
         "icon": "tune"
