@@ -2,6 +2,7 @@ module ControlCenter
 ControlCenter 1.0 ControlCenter.qml
 ConnectivitySection 1.0 ConnectivitySection.qml
 MediaSection 1.0 MediaSection.qml
+MediaPlayerSection 1.0 MediaPlayerSection.qml
 QuickActions 1.0 QuickActions.qml
 AudioDeviceList 1.0 Components/AudioDeviceList.qml
 ConfirmActionPopup 1.0 Components/ConfirmActionPopup.qml

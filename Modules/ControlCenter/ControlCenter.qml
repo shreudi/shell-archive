@@ -109,6 +109,12 @@ Item {
         isOpen ? close() : open();
     }
 
+    function openSection(section) {
+        open();
+        if (section === "mediaPlayer")
+            expandedSection = "";
+    }
+
     Component.onCompleted: {
         bgWindow.visible = true;
         contentWindow.visible = true;
@@ -261,6 +267,16 @@ Item {
                             onExpandRequested: function(section) {
                                 root._toggleExpand(section);
                             }
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theming.outlineVariant
+                        }
+
+                        MediaPlayerSection {
+                            width: parent.width
                         }
 
                         Rectangle {

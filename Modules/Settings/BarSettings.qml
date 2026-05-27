@@ -38,6 +38,10 @@ Column {
         "name": "Weather",
         "icon": "cloudy"
     }, {
+        "id": "mediaPlayer",
+        "name": "Media Player",
+        "icon": "music_note"
+    }, {
         "id": "dateWidget",
         "name": "Date",
         "icon": "calendar_month"

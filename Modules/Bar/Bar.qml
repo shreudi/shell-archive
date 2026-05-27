@@ -99,6 +99,11 @@ PanelWindow {
                 widget.settingsLoader = settingsLoader;
 
             break;
+        case "mediaPlayer":
+            if (widget.controlCenter !== undefined)
+                widget.controlCenter = controlCenter;
+
+            break;
         }
     }
 
