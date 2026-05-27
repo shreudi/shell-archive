@@ -145,8 +145,6 @@ Item {
 
                 radius: Theming.radiusSm
                 color: Theming.withAlpha(Theming.surface, MatusConfig.panelTransparency)
-                border.width: 1
-                border.color: Theming.outlineVariant
                 transformOrigin: Item.Top
                 opacity: _showProgress
                 scale: _showProgress * (MatusConfig.animOvershootEnabled ? 0.14 : 0.08) + (MatusConfig.animOvershootEnabled ? 0.86 : 0.92)
