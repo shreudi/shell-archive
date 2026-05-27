@@ -114,6 +114,10 @@ WlSessionLockSurface {
         id: keyHandler
 
         focus: true
+        onActiveFocusChanged: {
+            if (!activeFocus && root.lockModule.locked)
+                Qt.callLater(() => keyHandler.forceActiveFocus());
+        }
         Component.onCompleted: forceActiveFocus()
         Keys.onPressed: function(event) {
             event.accepted = true;
