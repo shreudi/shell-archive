@@ -18,10 +18,10 @@ Item {
 
         // No battery — only the profile selector, more compact
         if (MatusPowerProfileService.available)
-            return 150;
+            return 170;
 
         // Unreachable: bar widget hides when neither battery nor profile exists
-        return 150;
+        return 170;
     }
     readonly property int popupMaxMargin: 80
     property string _anchorSection: "right"
@@ -47,7 +47,7 @@ Item {
             sections++;
         }
         if (MatusPowerProfileService.available) {
-            h += Theming.fontSize + Theming.spacing + Theming.rowHeightSlim;
+            h += Theming.rowHeightSlim;
             sections++;
         }
         h += Theming.spacingMd * Math.max(0, sections - 1);
@@ -201,7 +201,7 @@ Item {
                             spacing: Theming.spacingMd
 
                             Text {
-                                text: "Power"
+                                text: MatusBatteryService.isPresent ? "Battery & Power" : "Power Profiles"
                                 color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeLg
@@ -331,21 +331,19 @@ Item {
 
                         }
 
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theming.outlineVariant
+                            visible: MatusBatteryService.isPresent && MatusPowerProfileService.available
+                        }
+
                         Column {
                             id: profileSection
 
                             width: parent.width
                             spacing: Theming.spacing
                             visible: MatusPowerProfileService.available
-
-                            Text {
-                                text: "Power Profile"
-                                color: Theming.surfaceOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSize
-                                font.bold: true
-                                visible: MatusBatteryService.isPresent
-                            }
 
                             Item {
                                 width: parent.width
@@ -382,6 +380,11 @@ Item {
                                     }
                                 }
 
+                            }
+
+                            Item {
+                                width: 1
+                                height: Theming.spacingSm
                             }
 
                         }
