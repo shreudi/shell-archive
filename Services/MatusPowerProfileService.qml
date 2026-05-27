@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import qs.Core
 
@@ -67,6 +68,9 @@ Item {
         if (profiles.length === 0)
             return false;
 
+        if (profiles.indexOf(active) < 0)
+            profiles.push(active);
+
         root.availableProfiles = profiles;
         root.activeProfile = active;
         root.backend = "powerprofilesctl";
@@ -125,7 +129,9 @@ Item {
         }
         stderr: StdioCollector {
             onStreamFinished: {
-                tlpDetectProc.running = true;
+                if (text.trim().length > 0 && !root.available)
+                    MatusLogger.log("Pow", "powerprofilesctl stderr (ignored): " + text.trim());
+
             }
         }
     }
@@ -136,6 +142,9 @@ Item {
         command: ["sh", "-c", "tlp-stat -p 2>/dev/null || tlp-stat -s 2>/dev/null | grep -i 'power\\|profile\\|mode' || true"]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (root.available)
+                    return ;
+
                 var out = text.trim();
                 if (out.length > 0 && root._parseTlp(out))
                     return ;

@@ -1,4 +1,3 @@
-import "../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -261,24 +260,6 @@ Item {
                             onExpandRequested: function(section) {
                                 root._toggleExpand(section);
                             }
-                        }
-
-                        Rectangle {
-                            width: parent.width
-                            height: 1
-                            color: Theming.outlineVariant
-                        }
-
-                        BatterySection {
-                            width: parent.width
-                            visible: MatusServices.MatusBatteryService.isPresent
-                        }
-
-                        Rectangle {
-                            width: parent.width
-                            height: 1
-                            color: Theming.outlineVariant
-                            visible: MatusServices.MatusBatteryService.isPresent
                         }
 
                         QuickActions {

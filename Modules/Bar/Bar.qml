@@ -1,6 +1,7 @@
 import "../ControlCenter"
 import "../Notifications"
 import "../PowerMenu"
+import "../PowerPanel"
 import "../Settings"
 import QtQuick
 import QtQuick.Layouts
@@ -74,9 +75,6 @@ PanelWindow {
     }
 
     function isWidgetVisible(widgetId) {
-        if (widgetId === "battery")
-            return MatusBatteryService.isPresent;
-
         return true;
     }
 
@@ -104,6 +102,11 @@ PanelWindow {
         case "settingsToggle":
             if (widget.settingsLoader !== undefined)
                 widget.settingsLoader = settingsLoader;
+
+            break;
+        case "powerPanel":
+            if (widget.powerPanel !== undefined)
+                widget.powerPanel = powerPanel;
 
             break;
         }
@@ -137,6 +140,12 @@ PanelWindow {
 
     NotificationPanel {
         id: notificationPanel
+
+        barWindow: root
+    }
+
+    PowerPanel {
+        id: powerPanel
 
         barWindow: root
     }

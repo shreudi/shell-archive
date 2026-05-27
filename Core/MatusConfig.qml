@@ -91,7 +91,7 @@ Item {
         readonly property bool barFlatRounded: false
         readonly property var barLeftLayout: ["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
-        readonly property var barRightLayout: ["dateWidget", "battery", "controlCenterToggle", "settingsToggle", "notificationToggle"]
+        readonly property var barRightLayout: ["dateWidget", "powerPanel", "controlCenterToggle", "settingsToggle", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
     }
