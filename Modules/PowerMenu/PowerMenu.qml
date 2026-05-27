@@ -92,7 +92,7 @@ Item {
     }
 
     function actionNeedsConfirm(action) {
-        return action === "poweroff" || action === "reboot" || action === "hibernate";
+        return action === "poweroff" || action === "reboot";
     }
 
     function startHold(action) {
@@ -262,7 +262,7 @@ Item {
         Rectangle {
             id: powerPanel
 
-            property var actions: ["poweroff", "reboot", "suspend", "hibernate", "lock", "logout"]
+            property var actions: ["poweroff", "reboot", "hibernate", "suspend", "lock", "logout"]
             readonly property int gridColumns: 3
             readonly property int cellSize: Math.round(110 * Theming.paddingMultiplier)
             readonly property int gridSpacing: Theming.spacing
@@ -333,7 +333,7 @@ Item {
                         required property int index
                         readonly property var actionData: root.getActionData(modelData)
                         readonly property bool isHolding: root.holdAction === modelData && root.holdProgress > 0
-                                readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot" || modelData === "hibernate"
+                                readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot"
                         readonly property bool isActive: (root.isOpen && cellMouse.containsMouse) || root.keyboardActiveAction === modelData
                         readonly property color textColor: {
                             if (showWarning && (isActive || isHolding))
