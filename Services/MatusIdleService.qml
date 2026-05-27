@@ -44,6 +44,7 @@ Item {
             return;
 
         countdownTimer.stop();
+        suspendDelayTimer.stop();
         root.suspendCountdownActive = false;
         root.suspendCountdownRemaining = 0;
         root.suspendCountdownCancelled();
@@ -68,10 +69,31 @@ Item {
             root.suspendCountdownTick(root.suspendCountdownRemaining);
             if (root.suspendCountdownRemaining <= 0) {
                 countdownTimer.stop();
-                root.suspendCountdownActive = false;
                 MatusLogger.log("Idle", "Suspend countdown finished, suspending");
-                suspendProc.running = true;
+                if (MatusConfig.idleLockBeforeSleep) {
+                    // dispatch lock then delay suspend to give WlSessionLock time to establish
+                    Hyprland.dispatch("global matushell:lock");
+                    suspendDelayTimer.start();
+                } else {
+                    root.suspendCountdownActive = false;
+                    root.suspendCountdownRemaining = 0;
+                    suspendProc.running = true;
+                }
             }
+        }
+    }
+
+    Timer {
+        id: suspendDelayTimer
+
+        // 200ms delay allows the compositor to establish WlSessionLock surfaces
+        // before systemctl suspend cuts power; Hyprland.dispatch is async
+        interval: 200
+        repeat: false
+        onTriggered: {
+            root.suspendCountdownActive = false;
+            root.suspendCountdownRemaining = 0;
+            suspendProc.running = true;
         }
     }
 

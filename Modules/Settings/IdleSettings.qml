@@ -11,11 +11,27 @@ Column {
     spacing: Theming.spacing
 
     Text {
-        text: "Idle & Suspend"
+        text: "Idle Settings"
         color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSize
         font.bold: true
+    }
+
+    MatusSettingsRow {
+        iconName: "lock"
+        title: "Lock Before Sleep"
+        subtitle: MatusConfig.idleLockBeforeSleep ? "Locks screen on suspend" : "Disabled"
+        active: MatusConfig.idleLockBeforeSleep
+
+        MatusToggleSwitch {
+            checked: MatusConfig.idleLockBeforeSleep
+            onToggled: {
+                MatusConfig.idleLockBeforeSleep = !MatusConfig.idleLockBeforeSleep;
+                MatusLogger.log("Set", "Lock before sleep " + (MatusConfig.idleLockBeforeSleep ? "enabled" : "disabled"));
+            }
+        }
+
     }
 
     MatusSettingsRow {
