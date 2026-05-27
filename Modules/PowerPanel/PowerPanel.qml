@@ -35,6 +35,9 @@ Item {
         if (MatusBatteryService.isPresent) {
             h += Theming.iconCircleSize * 2.5;
             sections++;
+        } else {
+            h += Theming.rowHeightTall;
+            sections++;
         }
 
         if (MatusBatteryService.isPresent && MatusPowerProfileService.available) {
@@ -211,6 +214,49 @@ Item {
                                 color: Theming.outlineVariant
                             }
 
+                        }
+
+                        Column {
+                            width: parent.width
+                            spacing: Theming.spacingSm
+                            visible: !MatusBatteryService.isPresent
+
+                            Item {
+                                width: parent.width
+                                height: Theming.rowHeightTall
+
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: Theming.spacing
+
+                                    Text {
+                                        font.family: Theming.fontFamilyIcon
+                                        font.pixelSize: Theming.iconSizeXl
+                                        text: "battery_unknown"
+                                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
+
+                                    Column {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: Theming.spacingSm
+
+                                        Text {
+                                            text: "No battery detected"
+                                            font.family: Theming.fontFamily
+                                            font.pixelSize: Theming.fontSize
+                                            color: Theming.surfaceOn
+                                        }
+
+                                        Text {
+                                            text: "Plug into your device for battery info"
+                                            font.family: Theming.fontFamily
+                                            font.pixelSize: Theming.fontSizeSm
+                                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                        }
+                                    }
+                                }
+                            }
                         }
 
                         Column {
