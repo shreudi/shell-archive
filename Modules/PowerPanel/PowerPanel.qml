@@ -9,6 +9,7 @@ import qs.Services
 Item {
     id: root
 
+    // Root item — power panel controller
     property var barWindow: null
     property bool isOpen: false
     readonly property int popupWidth: {
@@ -23,12 +24,12 @@ Item {
         // Unreachable: bar widget hides when neither battery nor profile exists
         return 170;
     }
-    readonly property int popupMaxMargin: 80
-    property string _anchorSection: "right"
-    readonly property int _effectiveOvershoot: _anchorSection === "middle" ? _overshootBuffer * 2 : _overshootBuffer
-    readonly property int _contentX: _anchorSection === "right" || _anchorSection === "middle" ? _overshootBuffer : 0
-    readonly property int _transformOrigin: _anchorSection === "right" ? Item.TopRight : _anchorSection === "left" ? Item.TopLeft : Item.Top
-    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property int popupMaxMargin: 80 // Popup distance from screen top
+    property string _anchorSection: "right" // Bar section anchor (left/middle/right)
+    readonly property int _effectiveOvershoot: _anchorSection === "middle" ? _overshootBuffer * 2 : _overshootBuffer // Overshoot for bounce animation
+    readonly property int _contentX: _anchorSection === "right" || _anchorSection === "middle" ? _overshootBuffer : 0 // Content X offset from overshoot
+    readonly property int _transformOrigin: _anchorSection === "right" ? Item.TopRight : _anchorSection === "left" ? Item.TopLeft : Item.Top // Transform origin for scale anim
+    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0 // Overshoot buffer if expressive anims enabled
     readonly property int _verticalBuffer: Theming.panelPadding * 2 + _overshootBuffer
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
@@ -38,6 +39,7 @@ Item {
     }
     property real _sessionMaxHeight: 400
 
+    // Estimate content height before opening
     function _estimateContentHeight() {
         var sections = 1;
         var h = Theming.panelPadding * 2;
@@ -81,15 +83,18 @@ Item {
         });
     }
 
+    // Close the power panel
     function close() {
         MatusLogger.log("Pow", "Closing power panel");
         isOpen = false;
     }
 
+    // Toggle open/close
     function toggle() {
         isOpen ? close() : open();
     }
 
+    // Preregister surfaces with compositor (flash prevention)
     Component.onCompleted: {
         bgWindow.visible = true;
         contentWindow.visible = true;
@@ -99,6 +104,7 @@ Item {
         });
     }
 
+    // Panel open/close animation controller
     MatusPanelAnimation {
         id: panelAnim
 
@@ -109,6 +115,7 @@ Item {
         }
     }
 
+    // Background scrim — click to close
     PanelWindow {
         id: bgWindow
 
@@ -133,6 +140,7 @@ Item {
 
     }
 
+    // Popup content window
     PanelWindow {
         id: contentWindow
 
@@ -150,6 +158,7 @@ Item {
             top: true
         }
 
+        // Content loader
         Loader {
             id: contentLoader
 
@@ -157,6 +166,7 @@ Item {
             width: root.popupWidth + root._effectiveOvershoot
             height: root._sessionMaxHeight
 
+            // Content root — Escape closes
             sourceComponent: Item {
                 id: contentHost
 
@@ -171,6 +181,7 @@ Item {
                     }
                 }
 
+                // Popup background card
                 Rectangle {
                     id: contentRect
 
@@ -187,6 +198,7 @@ Item {
                     layer.enabled: panelAnim._animating
                     layer.smooth: panelAnim._animating
 
+                    // Main content column
                     Column {
                         id: contentInner
 
@@ -196,6 +208,7 @@ Item {
                         anchors.margins: Theming.panelPadding
                         spacing: Theming.spacingMd
 
+                        // Header: title + divider
                         Column {
                             width: parent.width
                             spacing: Theming.spacingMd
@@ -216,9 +229,11 @@ Item {
 
                         }
 
+                        // Battery gauge section
                         Column {
                             id: batterySection
 
+                            // Dynamic icon color by battery state
                             readonly property color _iconColor: {
                                 if (MatusBatteryService.status === "Discharging" && MatusBatteryService.percentage < 20)
                                     return Theming.error;
@@ -231,6 +246,7 @@ Item {
 
                                 return Theming.primary;
                             }
+                            // Dynamic icon name by charge level
                             readonly property string _iconName: {
                                 if (MatusBatteryService.isCharging)
                                     return "battery_charging_full";
@@ -262,6 +278,7 @@ Item {
                                 width: parent.width
                                 spacing: Theming.spacing
 
+                                // Circular battery progress indicator
                                 MatusCircularProgress {
                                     value: MatusBatteryService.percentage / 100
                                     indicatorColor: batterySection._iconColor
@@ -281,6 +298,7 @@ Item {
 
                                 }
 
+                                // Battery percentage + status column
                                 ColumnLayout {
                                     spacing: Theming.spacingSm
                                     Layout.fillWidth: true
@@ -290,7 +308,7 @@ Item {
                                         text: MatusBatteryService.percentage + "%"
                                         color: batterySection._iconColor
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeXl + Theming.fontSizeXl
+                                        font.pixelSize: Theming.fontSizeMd + Theming.fontSizeMd
                                         font.bold: true
                                     }
 
@@ -304,6 +322,7 @@ Item {
 
                                 }
 
+                                // Time remaining + health column
                                 ColumnLayout {
                                     spacing: Theming.spacingSm
                                     Layout.alignment: Qt.AlignVCenter
@@ -331,6 +350,7 @@ Item {
 
                         }
 
+                        // Divider between battery and profiles
                         Rectangle {
                             width: parent.width
                             height: 1
@@ -338,6 +358,7 @@ Item {
                             visible: MatusBatteryService.isPresent && MatusPowerProfileService.available
                         }
 
+                        // Power profile selector section
                         Column {
                             id: profileSection
 
@@ -382,6 +403,7 @@ Item {
 
                             }
 
+                            // some spacing
                             Item {
                                 width: 1
                                 height: Theming.spacingSm
@@ -393,6 +415,7 @@ Item {
 
                 }
 
+                // Click-to-close area below content
                 MouseArea {
                     anchors.top: contentRect.bottom
                     anchors.left: parent.left
