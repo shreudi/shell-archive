@@ -23,6 +23,7 @@ Item {
     property alias idleScreenOffTimeout: adapter.idleScreenOffTimeout
     property alias idleSuspendEnabled: adapter.idleSuspendEnabled
     property alias idleSuspendTimeout: adapter.idleSuspendTimeout
+    property alias idleLockBeforeSleep: adapter.idleLockBeforeSleep
 
     property alias animOvershootEnabled: adapter.animOvershootEnabled
     property alias animSpeedScale: adapter.animSpeedScale
@@ -67,6 +68,7 @@ Item {
         readonly property int idleScreenOffTimeout: 300
         readonly property bool idleSuspendEnabled: true
         readonly property int idleSuspendTimeout: 600
+        readonly property bool idleLockBeforeSleep: true
         readonly property bool animOvershootEnabled: true
         readonly property int animSpeedScale: 100
         readonly property int animOvershootStrength: 100
@@ -122,6 +124,7 @@ Item {
             property int idleScreenOffTimeout: 300
             property bool idleSuspendEnabled: true
             property int idleSuspendTimeout: 600
+            property bool idleLockBeforeSleep: true
 
             property bool animOvershootEnabled: true
             property int animSpeedScale: 100

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Components
 import qs.Core
@@ -14,6 +15,7 @@ Item {
     property string holdAction: ""
     property real holdProgress: 0
     property string keyboardActiveAction: ""
+    property string _pendingSleepAction: ""
     readonly property int holdDurationMs: 1000
 
     function open() {
@@ -60,11 +62,23 @@ Item {
             break;
         case "suspend":
             MatusLogger.log("PM", "Executing: suspend");
-            Quickshell.execDetached(["systemctl", "suspend"]);
+            if (MatusConfig.idleLockBeforeSleep) {
+                Hyprland.dispatch("global matushell:lock");
+                root._pendingSleepAction = "suspend";
+                pmSuspendDelayTimer.start();
+            } else {
+                Quickshell.execDetached(["systemctl", "suspend"]);
+            }
             break;
         case "hibernate":
             MatusLogger.log("PM", "Executing: hibernate");
-            Quickshell.execDetached(["systemctl", "hibernate"]);
+            if (MatusConfig.idleLockBeforeSleep) {
+                Hyprland.dispatch("global matushell:lock");
+                root._pendingSleepAction = "hibernate";
+                pmSuspendDelayTimer.start();
+            } else {
+                Quickshell.execDetached(["systemctl", "hibernate"]);
+            }
             break;
         case "logout":
             MatusLogger.log("PM", "Executing: logout");
@@ -196,6 +210,23 @@ Item {
                 stop();
                 root.completeHold();
             }
+        }
+    }
+
+    // 200ms delay allows WlSessionLock to establish before systemctl suspend/hibernate
+    // Hyprland.dispatch is async — the compositor needs time to set up lock surfaces
+    Timer {
+        id: pmSuspendDelayTimer
+
+        interval: 200
+        repeat: false
+        onTriggered: {
+            var action = root._pendingSleepAction;
+            root._pendingSleepAction = "";
+            if (action === "suspend")
+                Quickshell.execDetached(["systemctl", "suspend"]);
+            else if (action === "hibernate")
+                Quickshell.execDetached(["systemctl", "hibernate"]);
         }
     }
 
