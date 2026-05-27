@@ -57,10 +57,6 @@ Item {
         if (h === 0)
             return 0;
 
-        // UPower may return 0-1 or 0-100 depending on the system
-        if (h < 1)
-            return Math.round(h * 100);
-
         return Math.round(h);
     }
 

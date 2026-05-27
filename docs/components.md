@@ -258,6 +258,47 @@ MatusOsdProgress {
 }
 ```
 
+#### MatusCircularProgress
+
+M3-style circular progress indicator using `QtQuick.Shapes`. Supports determinate progress (0–1 value) and indeterminate spinning modes. Used internally by the Power Panel's battery gauge, generic enough for any circular progress use case.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `value` | `real` | `0` | Determinate progress (0–1 range, mapped to 0–360° sweep) |
+| `indeterminate` | `bool` | `false` | When `true`, shows a spinning 270° arc via `RotationAnimator` |
+| `size` | `real` | `Theming.progressSize` | Outer diameter of the circle |
+| `thickness` | `real` | `Theming.progressThickness` | Stroke width of the arc |
+| `indicatorColor` | `color` | `Theming.primary` | Active arc stroke color |
+| `trackColor` | `color` | `Theming.surfaceContainerHighest` | Full-circle track stroke color |
+| `stopColor` | `color` | `indicatorColor` | Color of the stop dot at the arc endpoint |
+| `showStopIndicator` | `bool` | `true` | Toggle the stop dot at the arc's leading edge |
+| `contentItem` | `alias` | — | `sourceComponent` alias for a centered content overlay (icon/text inside the circle) |
+
+**Visual details:**
+- Uses `Shape` with `CurveRenderer` for anti-aliased arcs — three `ShapePath` layers: track (360°), active arc (sweepAngle), and stop dot (circle at arc endpoint)
+- Sweep angle animates on value change via `Behavior` on `_sweepAngle` with `plainDurationMedium2` + `plainEasingStandard`
+- Indeterminate mode uses `RotationAnimator` on the Shape node with `plainDurationExtraLong2` (800ms) infinite loop
+- The stop dot is hidden when `showStopIndicator` is false, when sweep is 0°, or when sweep is 360° (full circle)
+- All dimensions scale with `paddingMultiplier` via Theming tokens
+
+```qml
+MatusCircularProgress {
+    value: batteryPercentage / 100
+    indicatorColor: batterySection._iconColor
+    trackColor: Theming.withAlpha(batterySection._iconColor, Theming.opacityHover)
+    size: Theming.iconCircleSize * 2.5
+    thickness: Theming.progressThickness + 2
+    showStopIndicator: false
+
+    contentItem: Text {
+        text: "battery_full"
+        color: Theming.primary
+        font.family: Theming.fontFamilyIcon
+        font.pixelSize: Theming.iconSizeXl
+    }
+}
+```
+
 #### MatusConnectedButton
 
 M3 connected segmented button group. Used for mutually exclusive mode selections (e.g. bar shape: Flat / Hugging, screen corners: Off / Always / Auto).

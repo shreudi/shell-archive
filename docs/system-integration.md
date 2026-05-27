@@ -47,6 +47,7 @@ Quickshell provides native QML bindings for several system services. These shoul
 | IPC | `Quickshell.Io.IpcHandler` | Inter-process communication, `qs ipc` commands | Stable, good for external scripting |
 | Process | `Quickshell.Io` | `Process`, `StdioCollector` for subprocess management | Extremely stable, workhorse of the shell |
 | Idle | `Quickshell.Wayland` | `IdleMonitor`, `IdleInhibitor` — native Wayland protocols | Stable — used in MatusIdleService |
+| UPower | `Quickshell.Services.UPower` | `UPower` singleton with `displayDevice` (battery summary), `devices` (per-battery details), `UPowerDeviceState` enum. Properties: `percentage`, `state`, `timeToFull`/`timeToEmpty`, `isLaptopBattery`, `healthPercentage`, `healthSupported` | Stable — used in MatusBatteryService |
 
 **Pattern — check the API first, fall back to Process:**
 
@@ -213,6 +214,8 @@ function setBrightness(percent) {
 | MatusMemoryService | None (uses FileView on `/proc/meminfo`) | No QS memory monitoring API; FileView is zero-cost |
 | MatusNightLightService | `hyprsunset` (long-running process) | No QS API for night light / gamma |
 | MatusIdleService | `IdleInhibitor` + `IdleMonitor` (QS Wayland API), `Hyprland.dispatch` (DPMS), `systemctl` (suspend) | Hybrid: native Wayland protocols for idle detection/inhibition, Hyprland dispatch for DPMS, Process for suspend |
+| MatusBatteryService | None (uses Quickshell UPower API) | Quickshell `Services.UPower` provides reactive `displayDevice` with `percentage`, `state`, `timeToFull`/`timeToEmpty`, and per-device `healthPercentage` via `UPower.devices`. No Process spawns. See `Services/MatusBatteryService.qml` |
+| MatusPowerProfileService | `busctl` (D-Bus), `cpupower` (sysfs) | 2-tier fallback: D-Bus `org.freedesktop.UPower.PowerProfiles` → `net.hadess.PowerProfiles`, then sysfs `cpufreq` governors via `pkexec cpupower`. D-Bus monitor via `gdbus monitor` for live profile changes; sysfs uses `FileView` with `watchChanges` for governor detection. No polling timers. See `Services/MatusPowerProfileService.qml` |
 | ClipboardView (Launcher) | `cliphist`, `wl-copy` | `Quickshell.clipboardText` is limited (empty unless QS window focused); `cliphist` + `wl-clipboard` is the standard Hyprland clipboard stack |
 
 ---
@@ -512,3 +515,9 @@ Key rules:
 | Prevent screen idle/sleep | `Quickshell.Wayland.IdleInhibitor` + `IdleMonitor` (native Wayland protocol) |
 | Turn screen off on idle | `IdleMonitor` → `Hyprland.dispatch("dpms off/on")` |
 | Auto-suspend on idle | `IdleMonitor` → `Process` → `systemctl suspend` |
+| Read battery percentage/state | `Quickshell.Services.UPower.displayDevice` (reactive, zero Process) |
+| Read battery health | `UPower.devices` → `healthPercentage` (per-device via QS UPower API) |
+| Set power profile (D-Bus) | `Process` → `busctl set-property ... ActiveProfile` |
+| Set CPU governor (sysfs fallback) | `Process` → `pkexec cpupower frequency-set -g <governor>` |
+| Monitor power profile changes (D-Bus) | `Process` → `gdbus monitor` (`SplitParser` on stdout) |
+| Monitor CPU governor changes (sysfs) | `FileView` on `scaling_governor` with `watchChanges: true` |

@@ -47,8 +47,8 @@ Item {
 
         NumberAnimation {
             duration: Theming.plainDurationMedium2
-            easing.type: Easing.Bezier
-            easing.bezierCurve: [0.2, 0, 0, 1, 1, 1]
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.plainEasingStandard
         }
     }
 

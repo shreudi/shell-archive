@@ -27,12 +27,15 @@ Item {
         if (root.availableProfiles.indexOf(profile) < 0) return;
 
         MatusLogger.log("Pow", "Setting profile to " + profile + " (" + root.backend + ")");
+        var previousProfile = root.activeProfile;
         root.activeProfile = profile;
 
         if (root.backend === "dbus") {
+            dbusSetProfileProc._rollbackProfile = previousProfile;
             dbusSetProfileProc.command = ["busctl", "set-property", "--system", root.dbusInterface, root.dbusPath, root.dbusInterface, "ActiveProfile", "s", profile];
             dbusSetProfileProc.running = true;
         } else if (root.backend === "sysfs") {
+            sysfsSetProfileProc._rollbackProfile = previousProfile;
             var governor = _profileToGovernor(profile);
             sysfsSetProfileProc.command = ["pkexec", "cpupower", "frequency-set", "-g", governor];
             sysfsSetProfileProc.running = true;
@@ -76,8 +79,31 @@ Item {
         dbusReadActiveProc.running = true;
     }
 
-    Process { id: dbusSetProfileProc }
-    Process { id: sysfsSetProfileProc }
+    Process {
+        id: dbusSetProfileProc
+
+        property string _rollbackProfile: ""
+
+        onExited: exitCode => {
+            if (exitCode !== 0 && _rollbackProfile && root.activeProfile !== _rollbackProfile) {
+                root.activeProfile = _rollbackProfile;
+                MatusLogger.warn("Pow", "D-Bus set failed, reverting to " + _rollbackProfile);
+            }
+        }
+    }
+
+    Process {
+        id: sysfsSetProfileProc
+
+        property string _rollbackProfile: ""
+
+        onExited: exitCode => {
+            if (exitCode !== 0 && _rollbackProfile && root.activeProfile !== _rollbackProfile) {
+                root.activeProfile = _rollbackProfile;
+                MatusLogger.warn("Pow", "sysfs set failed, reverting to " + _rollbackProfile);
+            }
+        }
+    }
 
     // --- Tier 1: Cascading D-Bus Check ---
 

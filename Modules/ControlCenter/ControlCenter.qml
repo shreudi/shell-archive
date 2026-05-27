@@ -262,6 +262,12 @@ Item {
                             }
                         }
 
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theming.outlineVariant
+                        }
+
                         QuickActions {
                             width: parent.width
                             settingsToggleFn: root.settingsToggleFn
