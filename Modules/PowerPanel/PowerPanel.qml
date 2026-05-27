@@ -12,13 +12,16 @@ Item {
     property var barWindow: null
     property bool isOpen: false
     readonly property int popupWidth: {
+        // Battery gauge needs more horizontal space for the circular indicator + stats
         if (MatusBatteryService.isPresent)
             return 340;
 
+        // No battery — only the profile selector, more compact
         if (MatusPowerProfileService.available)
-            return 300;
+            return 150;
 
-        return 240;
+        // Unreachable: bar widget hides when neither battery nor profile exists
+        return 150;
     }
     readonly property int popupMaxMargin: 80
     property string _anchorSection: "right"
@@ -39,25 +42,14 @@ Item {
         var sections = 1;
         var h = Theming.panelPadding * 2;
         h += Theming.fontSizeLg + Theming.spacingMd + 1;
-
         if (MatusBatteryService.isPresent) {
             h += Theming.iconCircleSize * 2.5;
             sections++;
-        } else {
-            h += Theming.rowHeightSlim;
-            sections++;
         }
-
-        if (MatusBatteryService.isPresent && MatusPowerProfileService.available) {
-            h += 1;
-            sections++;
-        }
-
         if (MatusPowerProfileService.available) {
             h += Theming.fontSize + Theming.spacing + Theming.rowHeightSlim;
             sections++;
         }
-
         h += Theming.spacingMd * Math.max(0, sections - 1);
         return h;
     }
@@ -224,34 +216,6 @@ Item {
 
                         }
 
-                        Item {
-                            width: parent.width
-                            height: Theming.rowHeightSlim
-                            visible: !MatusBatteryService.isPresent
-
-                            Row {
-                                anchors.centerIn: parent
-                                spacing: Theming.spacingSm
-                                opacity: Theming.opacityHint
-
-                                Text {
-                                    font.family: Theming.fontFamilyIcon
-                                    font.pixelSize: Theming.fontSize
-                                    text: "battery_unknown"
-                                    color: Theming.surfaceOn
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-
-                                Text {
-                                    text: "No battery"
-                                    color: Theming.surfaceOn
-                                    font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSize
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                            }
-                        }
-
                         Column {
                             id: batterySection
 
@@ -267,7 +231,6 @@ Item {
 
                                 return Theming.primary;
                             }
-
                             readonly property string _iconName: {
                                 if (MatusBatteryService.isCharging)
                                     return "battery_charging_full";
@@ -359,13 +322,6 @@ Item {
 
                         }
 
-                        Rectangle {
-                            width: parent.width
-                            height: 1
-                            color: Theming.outlineVariant
-                            visible: MatusBatteryService.isPresent && MatusPowerProfileService.available
-                        }
-
                         Column {
                             id: profileSection
 
@@ -379,34 +335,44 @@ Item {
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSize
                                 font.bold: true
+                                visible: MatusBatteryService.isPresent
                             }
 
-                            MatusConnectedButton {
+                            Item {
                                 width: parent.width
-                                model: [{
-                                    "text": "Saver",
-                                    "icon": "energy_savings_leaf"
-                                }, {
-                                    "text": "Balanced",
-                                    "icon": "balance"
-                                }, {
-                                    "text": "Perf",
-                                    "icon": "bolt"
-                                }]
-                                currentIndex: {
-                                    var p = MatusPowerProfileService.activeProfile;
-                                    if (p === "power-saver")
-                                        return 0;
+                                height: profileBtn.implicitHeight
 
-                                    if (p === "performance")
-                                        return 2;
+                                MatusConnectedButton {
+                                    id: profileBtn
 
-                                    return 1;
+                                    // Full labels (340px) vs icon-only (155px) — determined by battery presence
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    model: [{
+                                        "text": MatusBatteryService.isPresent ? "Power Saver" : "",
+                                        "icon": "energy_savings_leaf"
+                                    }, {
+                                        "text": MatusBatteryService.isPresent ? "Balanced" : "",
+                                        "icon": "balance"
+                                    }, {
+                                        "text": MatusBatteryService.isPresent ? "Performance" : "",
+                                        "icon": "bolt"
+                                    }]
+                                    currentIndex: {
+                                        var p = MatusPowerProfileService.activeProfile;
+                                        if (p === "power-saver")
+                                            return 0;
+
+                                        if (p === "performance")
+                                            return 2;
+
+                                        return 1;
+                                    }
+                                    onSelected: function(index) {
+                                        var profiles = ["power-saver", "balanced", "performance"];
+                                        MatusPowerProfileService.setProfile(profiles[index]);
+                                    }
                                 }
-                                onSelected: function(index) {
-                                    var profiles = ["power-saver", "balanced", "performance"];
-                                    MatusPowerProfileService.setProfile(profiles[index]);
-                                }
+
                             }
 
                         }

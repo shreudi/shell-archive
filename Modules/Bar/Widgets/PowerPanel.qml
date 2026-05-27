@@ -13,10 +13,10 @@ Item {
     readonly property int padH: Math.round(Theming.spacingMd * s)
     readonly property int padV: Math.round(Theming.spacingSm * s)
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
-
     readonly property string _profileIcon: {
         if (!MatusPowerProfileService.available)
             return "";
+
         var p = MatusPowerProfileService.activeProfile;
         if (p === "power-saver")
             return "energy_savings_leaf";
@@ -26,7 +26,6 @@ Item {
 
         return "balance";
     }
-
     readonly property string _batteryIcon: {
         if (!MatusBatteryService.isPresent)
             return "cable";
@@ -52,7 +51,6 @@ Item {
 
         return "battery_4_bar";
     }
-
     readonly property color _batteryIconColor: {
         if (!MatusBatteryService.isPresent)
             return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint);
@@ -68,7 +66,6 @@ Item {
 
         return Theming.primary;
     }
-
     readonly property color _profileIconColor: MatusPowerProfileService.available ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
     implicitWidth: row.implicitWidth + padH * 2

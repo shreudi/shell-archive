@@ -74,8 +74,16 @@ PanelWindow {
         return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
     }
 
+    // Returns whether a widget should be loaded in the bar.
+    // Widgets that depend on hardware capabilities (battery, power profile) are
+    // hidden when the hardware isn't available, avoiding unnecessary instantiation.
     function isWidgetVisible(widgetId) {
-        return true;
+        switch (widgetId) {
+        case "powerPanel":
+            return MatusBatteryService.isPresent || MatusPowerProfileService.available;
+        default:
+            return true;
+        }
     }
 
     // Injects external references (controlCenter, notificationPanel, etc.) into a loaded widget
