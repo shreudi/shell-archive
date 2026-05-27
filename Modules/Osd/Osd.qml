@@ -20,6 +20,9 @@ Item {
     property string textOsdText: ""
     property bool _capslockOn: false
     property bool _numlockOn: true
+    // Suppresses reactive OSD during startup while services read initial values.
+    // Prevents OSD from firing when Pipewire/backlight report initial state.
+    property bool _suppressOsd: true
 
     function showOsd(icon, value, muted) {
         root.osdIcon = icon;
@@ -42,6 +45,15 @@ Item {
         textHideTimer.restart();
     }
 
+    // 2-second grace period after shell startup — Pipewire and FileView report
+    // initial values which would trigger false OSD popups. After this timer fires,
+    // the reactive Connections below are enabled and show OSD for real changes.
+    Timer {
+        interval: 2000
+        running: true
+        onTriggered: root._suppressOsd = false
+    }
+
     Timer {
         id: hideTimer
 
@@ -56,6 +68,38 @@ Item {
         onTriggered: root.shouldShowText = false
     }
 
+    // Reactive volume OSD — watches Pipewire-driven property changes in
+    // MatusAudioService. This covers all external volume changes (wireplumber
+    // handling laptop XF86Audio keys, wpctl, pavucontrol, etc.). For PC users
+    // who bind volume to non-XF86 keys (Super+up/down), the GlobalShortcuts
+    // below handle both volume change and OSD display — the reactive show
+    // here is redundant but harmless (just restarts the hide timer).
+    // See docs/system-integration.md section 5.8 for the full OSD architecture.
+    Connections {
+        function onOutputVolumeChanged() {
+            if (MatusAudioService._osdSuppressed)
+                return;
+
+            showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
+            MatusLogger.log("OSD", "Volume changed: " + MatusAudioService.outputVolume);
+        }
+
+        function onOutputMutedChanged() {
+            if (MatusAudioService._osdSuppressed)
+                return;
+
+            showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
+            MatusLogger.log("OSD", "Mute changed: " + MatusAudioService.outputMuted);
+        }
+
+        enabled: !root._suppressOsd
+        target: MatusAudioService
+    }
+
+    // Volume GlobalShortcuts — used by PC fallback binds (Super+up/down/m).
+    // XF86Audio binds are intentionally NOT registered in Hyprland config
+    // to avoid double-stepping on laptops where wireplumber also handles
+    // those keys. See binds-matus.conf and docs/system-integration.md 5.8.
     GlobalShortcut {
         appid: "matushell"
         name: "volumeUp"

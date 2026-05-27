@@ -11,6 +11,8 @@ Item {
 
     property int brightness: 0
     property bool available: false
+    // Same purpose as MatusAudioService._osdSuppressed — see that file for docs.
+    property bool _osdSuppressed: false
 
     property string _backend: "none"
     property string _backlightDevice: ""
@@ -18,6 +20,11 @@ Item {
     property string _ddcBus: ""
     property bool _appleDisplayPresent: false
     property int _queuedDdcValue: -1
+
+    function suppressOsd() {
+        root._osdSuppressed = true;
+        osdSuppressTimer.restart();
+    }
 
     function setBrightness(percent) {
         const clamped = Math.max(1, Math.min(100, percent));
@@ -179,5 +186,12 @@ Item {
                 root.brightness = Math.round(value / root._backlightMax * 100);
             root.available = true;
         }
+    }
+
+    Timer {
+        id: osdSuppressTimer
+
+        interval: 500
+        onTriggered: root._osdSuppressed = false
     }
 }

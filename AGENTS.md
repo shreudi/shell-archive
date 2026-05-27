@@ -118,7 +118,11 @@ The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`doc
 - Test script: `./scripts/test-shortcuts.sh` — tests all registered GlobalShortcuts (shell toggles + OSD)
 - Keybinds are defined in `dots/hypr/conf/binds-matus.conf` using `bind`/`bindel`
 - When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in `binds-matus.conf`, and add a test case in `test-shortcuts.sh`
-- OSD is triggered only by GlobalShortcut keybinds, not by service poll changes
+- OSD architecture uses a split approach — see `docs/system-integration.md` section 5.8 for details:
+  - **Audio**: XF86Audio Hyprland binds intentionally omitted (wireplumber handles natively, causes double-step). OSD reacts to Pipewire changes via `Connections` on `MatusAudioService`. PC users bind volume to non-XF86 keys (Super+up/down) via `GlobalShortcut`.
+  - **Brightness**: GlobalShortcut-based (no double-fire issue on laptops). Both XF86 and fallback binds use GlobalShortcuts.
+  - **CC sliders**: call `suppressOsd()` on the service before changing values to prevent redundant OSD when user is already interacting with a visible control.
+  - **Startup**: `_suppressOsd` flag with 2s timer prevents false OSD from initial service reads.
 
 ### Wayland namespaces
 

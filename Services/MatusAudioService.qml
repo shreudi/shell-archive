@@ -14,9 +14,19 @@ Item {
     property bool outputMuted: false
     property int inputVolume: 0
     property bool inputMuted: false
+    // Used by CC sliders to suppress reactive OSD while the user is
+    // interacting with a visible control. CC calls suppressOsd() before
+    // changing volume; the reactive Connections in Osd.qml checks this flag.
+    // Auto-resets after 500ms so external changes still show OSD.
+    property bool _osdSuppressed: false
 
     readonly property string defaultSinkDescription: Pipewire.defaultAudioSink ? (Pipewire.defaultAudioSink.description || Pipewire.defaultAudioSink.name || "") : ""
     readonly property string defaultSourceDescription: Pipewire.defaultAudioSource ? (Pipewire.defaultAudioSource.description || Pipewire.defaultAudioSource.name || "") : ""
+
+    function suppressOsd() {
+        root._osdSuppressed = true;
+        osdSuppressTimer.restart();
+    }
 
     function setOutputVolume(percent) {
         const clamped = Math.max(0, Math.min(100, percent));
@@ -121,5 +131,12 @@ Item {
 
         target: Pipewire.defaultAudioSource ? Pipewire.defaultAudioSource.audio : null
         enabled: !!Pipewire.defaultAudioSource && !!Pipewire.defaultAudioSource.audio
+    }
+
+    Timer {
+        id: osdSuppressTimer
+
+        interval: 500
+        onTriggered: root._osdSuppressed = false
     }
 }

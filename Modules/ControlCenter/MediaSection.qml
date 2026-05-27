@@ -28,6 +28,7 @@ Column {
         expandable: true
         expanded: root.expandedSection === "audioOutput"
         onSliderValueChanged: function(v) {
+            MatusServices.MatusAudioService.suppressOsd();
             MatusServices.MatusAudioService.setOutputVolume(v);
         }
         onIconClicked: MatusServices.MatusAudioService.toggleOutputMute()
@@ -55,6 +56,7 @@ Column {
         expandable: true
         expanded: root.expandedSection === "audioInput"
         onSliderValueChanged: function(v) {
+            MatusServices.MatusAudioService.suppressOsd();
             MatusServices.MatusAudioService.setInputVolume(v);
         }
         onIconClicked: MatusServices.MatusAudioService.toggleInputMute()
@@ -79,6 +81,7 @@ Column {
         active: MatusServices.MatusDisplayService.available === true && MatusServices.MatusDisplayService.brightness > 0
         unit: "%"
         onSliderValueChanged: function(v) {
+            MatusServices.MatusDisplayService.suppressOsd();
             MatusServices.MatusDisplayService.setBrightness(v);
         }
     }

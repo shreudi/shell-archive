@@ -482,6 +482,42 @@ Key rules:
 - Only one `Behavior` per animated property chain; let bindings propagate
 - For expand/collapse animations, use spatial curves for expand but effects curves for collapse (no overshoot below 0)
 
+#### 5.8 OSD and media key architecture
+
+**Problem:** On laptops with dedicated media keys, `XF86Audio*` keys are intercepted by both wireplumber (which changes volume directly via Pipewire) AND Hyprland (which would trigger a GlobalShortcut). This causes the volume to step twice per keypress (e.g. +10% instead of +5%). Brightness keys (`XF86MonBrightness*`) do NOT have this issue on most laptops — they are typically handled entirely by systemd-logind at the kernel level and never reach Hyprland.
+
+**Solution — split approach by input type:**
+
+**Audio — reactive OSD, no XF86Audio Hyprland binds:**
+- XF86Audio keybinds are intentionally **omitted** from `binds-matus.conf` — wireplumber handles these keys natively and changes volume via Pipewire
+- `Osd.qml` has a `Connections` block watching `MatusAudioService.outputVolume`/`outputMuted` — any Pipewire-driven change (from wireplumber, wpctl, pavucontrol, etc.) triggers the OSD reactively
+- PC users without laptop media keys use `Super+up/down/m` binds which trigger `GlobalShortcut`s that change volume AND show OSD
+- The reactive OSD also fires for GlobalShortcut-triggered changes, which is harmless (just restarts the 1.5s hide timer)
+
+**Brightness — GlobalShortcut (proven to work, no double-fire):**
+- Brightness keys work reliably through `GlobalShortcut` with no double-fire issue
+- Both XF86MonBrightness and PC fallback binds (`Super+right/left`) use `GlobalShortcut`s that change brightness AND show OSD
+
+**CC slider suppression:**
+- Both `MatusAudioService` and `MatusDisplayService` expose a `suppressOsd()` function that sets `_osdSuppressed = true` with a 500ms auto-reset timer
+- CC sliders call `suppressOsd()` before changing volume/brightness, preventing the OSD from showing when the user is already interacting with a visible control
+- This suppression is checked in both the reactive Connections and does not affect keyboard-triggered OSD (GlobalShortcuts bypass it by calling `showOsd` directly)
+
+**Startup suppression:**
+- `Osd.qml` has `_suppressOsd: true` with a 2s timer — prevents false OSD popups when Pipewire and FileView report initial values during shell startup
+
+```
+Volume flow (laptop):
+  XF86AudioRaiseVolume → wireplumber intercepts → Pipewire volume change →
+  MatusAudioService.outputVolume updates → Osd Connections fires → OSD shows
+
+Volume flow (PC):
+  Super+up → Hyprland bind → GlobalShortcut → setOutputVolume() → OSD shows
+
+Brightness flow (any):
+  XF86MonBrightnessUp → Hyprland bind → GlobalShortcut → setBrightness() → OSD shows
+```
+
 ---
 
 ### 6. Quick-reference decision table
