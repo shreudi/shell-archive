@@ -14,7 +14,7 @@ Item {
     readonly property int popupWidth: {
         // Battery gauge needs more horizontal space for the circular indicator + stats
         if (MatusBatteryService.isPresent)
-            return 340;
+            return 330;
 
         // No battery — only the profile selector, more compact
         if (MatusPowerProfileService.available)
@@ -290,7 +290,7 @@ Item {
                                         text: MatusBatteryService.percentage + "%"
                                         color: batterySection._iconColor
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeXxl + Theming.fontSizeMd
+                                        font.pixelSize: Theming.fontSizeXl + Theming.fontSizeXl
                                         font.bold: true
                                     }
 
@@ -314,6 +314,15 @@ Item {
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSm
                                         Layout.alignment: Qt.AlignRight
+                                    }
+
+                                    Text {
+                                        text: MatusBatteryService.healthSupported ? "Health: " + MatusBatteryService.healthPercentage + "%" : ""
+                                        color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSizeSm
+                                        Layout.alignment: Qt.AlignRight
+                                        visible: MatusBatteryService.healthSupported
                                     }
 
                                 }

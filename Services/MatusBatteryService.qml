@@ -37,6 +37,33 @@ Item {
         }
     }
 
+    readonly property var _batteryDevice: {
+        var devList = UPower.devices.values;
+        for (var i = 0; i < devList.length; ++i) {
+            var dev = devList[i];
+            if (dev.isLaptopBattery)
+                return dev;
+        }
+        return null;
+    }
+
+    property bool healthSupported: _batteryDevice != null && _batteryDevice.healthSupported
+
+    property int healthPercentage: {
+        if (!_batteryDevice || !_batteryDevice.healthSupported)
+            return 0;
+
+        var h = _batteryDevice.healthPercentage;
+        if (h === 0)
+            return 0;
+
+        // UPower may return 0-1 or 0-100 depending on the system
+        if (h < 1)
+            return Math.round(h * 100);
+
+        return Math.round(h);
+    }
+
     property string timeRemaining: {
         if (!_device || !_device.ready)
             return "--";
