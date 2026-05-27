@@ -102,7 +102,7 @@ When adding a new service that needs to run at startup, add a property binding t
 ### Linting and formatting
 
 - Run `./scripts/check.sh` after meaningful QML changes and address warnings.
-- Auto-fix formatting and convention violations with `./scripts/fix.sh`.
+- NEVER run the Auto-fix formatting `./scripts/fix.sh`, this is because this formats but breaks lint conventions, only use when user asks.
 - Two-stage pipeline: `qmlformat` (whitespace/indentation, runs first) → `qml-lint-conventions.py` (Qt coding conventions, runs second and has final authority on ordering).
 - `check.sh` treats qmlformat differences as non-failing hints; only convention violations cause failure.
 - Convention rules: file structure, import ordering, section ordering, section separators, blank lines around braces.

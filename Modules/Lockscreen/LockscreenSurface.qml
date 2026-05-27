@@ -140,7 +140,6 @@ WlSessionLockSurface {
         layer.enabled: true
 
         layer.effect: MultiEffect {
-
             autoPaddingEnabled: false
             blurEnabled: true
             blur: root._bgBlur
@@ -156,7 +155,10 @@ WlSessionLockSurface {
         focus: true
         onActiveFocusChanged: {
             if (!activeFocus && root.lockModule.locked)
-                Qt.callLater(() => keyHandler.forceActiveFocus());
+                Qt.callLater(() => {
+                return keyHandler.forceActiveFocus();
+            });
+
         }
         Component.onCompleted: forceActiveFocus()
         Keys.onPressed: function(event) {
@@ -205,6 +207,7 @@ WlSessionLockSurface {
             radius: Theming.radiusLockCard
             color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
             layer.enabled: true
+
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: Theming.withAlpha(Theming.shadow, 0.25)
@@ -347,6 +350,44 @@ WlSessionLockSurface {
                             id: shakeTransform
 
                             x: 0
+                        }
+
+                        Behavior on border.color {
+                            ColorAnimation {
+                                duration: Theming.plainDurationShort4
+                            }
+
+                        }
+
+                        // Pulse border while authenticating
+                        SequentialAnimation on border.color {
+                            id: authPulseAnim
+
+                            running: root.lockModule.isAuthenticating && !root.lockModule.isError
+                            loops: Animation.Infinite
+
+                            ColorAnimation {
+                                to: Theming.primary
+                                duration: 250
+                                easing.type: Easing.InSine
+                            }
+
+                            ColorAnimation {
+                                to: Qt.lighter(Theming.primary, 1.3)
+                                duration: 400
+                                easing.type: Easing.InOutSine
+                            }
+
+                            ColorAnimation {
+                                to: Qt.darker(Theming.primary, 1.4)
+                                duration: 500
+                                easing.type: Easing.InOutSine
+                            }
+
+                            PauseAnimation {
+                                duration: 500
+                            }
+
                         }
 
                         // Lock icon
@@ -521,44 +562,6 @@ WlSessionLockSurface {
 
                         }
 
-                        Behavior on border.color {
-                            ColorAnimation {
-                                duration: Theming.plainDurationShort4
-                            }
-
-                        }
-
-                        // Pulse border while authenticating
-                        SequentialAnimation on border.color {
-                            id: authPulseAnim
-
-                            running: root.lockModule.isAuthenticating && !root.lockModule.isError
-                            loops: Animation.Infinite
-
-                            ColorAnimation {
-                                to: Theming.primary
-                                duration: 250
-                                easing.type: Easing.InSine
-                            }
-
-                            ColorAnimation {
-                                to: Qt.lighter(Theming.primary, 1.3)
-                                duration: 400
-                                easing.type: Easing.InOutSine
-                            }
-
-                            ColorAnimation {
-                                to: Qt.darker(Theming.primary, 1.4)
-                                duration: 500
-                                easing.type: Easing.InOutSine
-                            }
-
-                            PauseAnimation {
-                                duration: 500
-                            }
-
-                        }
-
                     }
 
                     Row {
@@ -620,6 +623,7 @@ WlSessionLockSurface {
         function onUnlockingChanged() {
             if (root.lockModule.unlocking)
                 unlockAnim.restart();
+
         }
 
         function onLockedChanged() {

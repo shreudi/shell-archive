@@ -39,13 +39,15 @@ Rectangle {
         readonly property real uncheckedSize: 14
         readonly property real checkedSize: 24
         readonly property real currentSize: uncheckedSize + (checkedSize - uncheckedSize) * Math.min(1, Math.max(0, root._progress))
-
         readonly property string _icon: {
-            if (root.checked && root._progress >= 0.9) return "check";
-            if (root._progress > 0) return "check_indeterminate_small";
+            if (root.checked && root._progress >= 0.9)
+                return "check";
+
+            if (root._progress > 0)
+                return "check_indeterminate_small";
+
             return "";
         }
-
         readonly property real _iconOpacity: Math.min(1, Math.max(0, (root._progress - 0.3) / 0.7))
 
         width: currentSize
@@ -63,6 +65,7 @@ Rectangle {
             color: Theming.primary
             opacity: parent._iconOpacity
         }
+
     }
 
     MouseArea {

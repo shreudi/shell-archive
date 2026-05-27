@@ -78,7 +78,7 @@ Item {
     Connections {
         function onOutputVolumeChanged() {
             if (MatusAudioService._osdSuppressed)
-                return;
+                return ;
 
             showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
             MatusLogger.log("OSD", "Volume changed: " + MatusAudioService.outputVolume);
@@ -86,7 +86,7 @@ Item {
 
         function onOutputMutedChanged() {
             if (MatusAudioService._osdSuppressed)
-                return;
+                return ;
 
             showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
             MatusLogger.log("OSD", "Mute changed: " + MatusAudioService.outputMuted);

@@ -333,7 +333,7 @@ Item {
                         required property int index
                         readonly property var actionData: root.getActionData(modelData)
                         readonly property bool isHolding: root.holdAction === modelData && root.holdProgress > 0
-                                readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot"
+                        readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot"
                         readonly property bool isActive: (root.isOpen && cellMouse.containsMouse) || root.keyboardActiveAction === modelData
                         readonly property color textColor: {
                             if (showWarning && (isActive || isHolding))
@@ -371,6 +371,7 @@ Item {
                             anchors.fill: parent
                             visible: cell.isHolding
                             layer.enabled: cell.isHolding
+
                             layer.effect: MultiEffect {
                                 maskEnabled: true
                                 maskSource: progressMask

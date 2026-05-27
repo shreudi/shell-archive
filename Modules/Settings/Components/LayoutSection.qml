@@ -19,7 +19,6 @@ Rectangle {
     property var onUpdate: function(list) {
     }
     property string expandedSection: ""
-
     // --- Internal state ---
     readonly property bool _dropdownOpen: expandedSection === sectionTitle
     readonly property int _innerPad: Theming.spacingMd
@@ -332,7 +331,7 @@ Rectangle {
 
         // --- Widget picker dropdown (animated detail panel) ---
         MatusDetailHost {
-                section: root.sectionTitle
+            section: root.sectionTitle
             expandedSection: root.expandedSection
             detailHeight: root._pickerHeight
             source: Qt.resolvedUrl("WidgetPickerDropdown.qml")
@@ -360,10 +359,12 @@ Rectangle {
                         });
                     });
                     root._pickerHeight = Qt.binding(function() {
-                         if (!item) return 50;
-                         var h = item.implicitHeight;
-                         return h > 0 ? h : 50;
-                     });
+                        if (!item)
+                            return 50;
+
+                        var h = item.implicitHeight;
+                        return h > 0 ? h : 50;
+                    });
                 }
             }
         }

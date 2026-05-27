@@ -116,6 +116,6 @@ MatusBarWidget {
             font.bold: true
         }
 
-    }
+}
 
 }

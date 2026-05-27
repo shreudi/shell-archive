@@ -58,7 +58,6 @@ Column {
         "name": "Notifications",
         "icon": "notifications"
     }]
-
     // Shared expanded-section state for accordion behavior across LayoutSection cards
     // (opening one collapses any others). Reset when Settings closes.
     property string expandedSection: ""

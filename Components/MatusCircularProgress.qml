@@ -13,43 +13,29 @@ Item {
     property color trackColor: Theming.surfaceContainerHighest
     property color stopColor: indicatorColor
     property bool showStopIndicator: true
-
     readonly property real _radius: (size - thickness) / 2
     readonly property real _cx: size / 2
     readonly property real _cy: size / 2
-
     readonly property real _targetSweep: {
         if (indeterminate)
             return 270;
 
         return Math.max(0, Math.min(360, value * 360));
     }
-
     property real _sweepAngle: _targetSweep
-
     property alias contentItem: centerLoader.sourceComponent
 
     implicitWidth: size
     implicitHeight: size
-
     on_TargetSweepChanged: {
         if (!indeterminate)
             _sweepAngle = _targetSweep;
-    }
 
+    }
     onIndeterminateChanged: {
         if (indeterminate)
             _sweepAngle = 270;
-    }
 
-    Behavior on _sweepAngle {
-        enabled: !indeterminate
-
-        NumberAnimation {
-            duration: Theming.plainDurationMedium2
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.plainEasingStandard
-        }
     }
 
     Shape {
@@ -137,6 +123,17 @@ Item {
 
         anchors.centerIn: parent
         active: sourceComponent != null
+    }
+
+    Behavior on _sweepAngle {
+        enabled: !indeterminate
+
+        NumberAnimation {
+            duration: Theming.plainDurationMedium2
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.plainEasingStandard
+        }
+
     }
 
 }
