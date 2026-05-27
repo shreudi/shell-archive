@@ -1,4 +1,3 @@
-import "../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
 import Quickshell

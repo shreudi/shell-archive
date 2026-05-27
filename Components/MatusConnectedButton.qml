@@ -37,8 +37,11 @@ Item {
                 readonly property bool isSelected: index === root.currentIndex
                 readonly property bool isFirst: index === 0
                 readonly property bool isLast: index === root.model.length - 1
+                readonly property string _labelText: typeof modelData === "string" ? modelData : modelData.text
+                readonly property string _iconName: typeof modelData === "object" && modelData.icon ? modelData.icon : ""
+                readonly property bool _hasIcon: _iconName !== ""
 
-                width: label.implicitWidth + Theming.spacingMd * 2
+                width: contentRow.implicitWidth + Theming.spacingMd * 2
                 height: root.height - row.spacing
                 y: row.spacing / 2
                 topLeftRadius: isFirst || isSelected ? height / 2 : Theming.radiusTrack
@@ -65,19 +68,42 @@ Item {
                     }
                 }
 
-                Text {
-                    id: label
+                Row {
+                    id: contentRow
 
                     anchors.centerIn: parent
-                    text: typeof modelData === "string" ? modelData : modelData.text
-                    color: isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSize
-                    font.bold: true
+                    spacing: Theming.spacingSm
 
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: Theming.motionDurationFastEffects
+                    Text {
+                        visible: segment._hasIcon
+                        text: segment._iconName
+                        color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
+                        font.family: Theming.fontFamilyIcon
+                        font.pixelSize: Theming.iconSizeSm
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theming.motionDurationFastEffects
+                            }
+
+                        }
+
+                    }
+
+                    Text {
+                        id: label
+
+                        text: segment._labelText
+                        color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSize
+                        font.bold: true
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theming.motionDurationFastEffects
+                            }
+
                         }
 
                     }

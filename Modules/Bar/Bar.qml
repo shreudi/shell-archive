@@ -1,6 +1,7 @@
 import "../ControlCenter"
 import "../Notifications"
 import "../PowerMenu"
+import "../PowerPanel"
 import "../Settings"
 import QtQuick
 import QtQuick.Layouts
@@ -73,6 +74,18 @@ PanelWindow {
         return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
     }
 
+    // Returns whether a widget should be loaded in the bar.
+    // Widgets that depend on hardware capabilities (battery, power profile) are
+    // hidden when the hardware isn't available, avoiding unnecessary instantiation.
+    function isWidgetVisible(widgetId) {
+        switch (widgetId) {
+        case "powerPanel":
+            return MatusBatteryService.isPresent || MatusPowerProfileService.available;
+        default:
+            return true;
+        }
+    }
+
     // Injects external references (controlCenter, notificationPanel, etc.) into a loaded widget
     function wireWidgetProps(widget, widgetId) {
         if (!widget)
@@ -97,6 +110,11 @@ PanelWindow {
         case "settingsToggle":
             if (widget.settingsLoader !== undefined)
                 widget.settingsLoader = settingsLoader;
+
+            break;
+        case "powerPanel":
+            if (widget.powerPanel !== undefined)
+                widget.powerPanel = powerPanel;
 
             break;
         }
@@ -130,6 +148,12 @@ PanelWindow {
 
     NotificationPanel {
         id: notificationPanel
+
+        barWindow: root
+    }
+
+    PowerPanel {
+        id: powerPanel
 
         barWindow: root
     }
@@ -296,6 +320,7 @@ PanelWindow {
                 delegate: Loader {
                     required property string modelData
 
+                    active: root.isWidgetVisible(modelData)
                     y: (leftSection.height - height) / 2
                     source: root.getWidgetUrl(modelData)
                     onLoaded: root.wireWidgetProps(item, modelData)
@@ -319,6 +344,7 @@ PanelWindow {
                 delegate: Loader {
                     required property string modelData
 
+                    active: root.isWidgetVisible(modelData)
                     y: (middleSection.height - height) / 2
                     source: root.getWidgetUrl(modelData)
                     onLoaded: root.wireWidgetProps(item, modelData)
@@ -343,6 +369,7 @@ PanelWindow {
                 delegate: Loader {
                     required property string modelData
 
+                    active: root.isWidgetVisible(modelData)
                     y: (rightSection.height - height) / 2
                     source: root.getWidgetUrl(modelData)
                     onLoaded: root.wireWidgetProps(item, modelData)
