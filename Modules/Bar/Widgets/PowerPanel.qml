@@ -69,19 +69,7 @@ Item {
         return Theming.primary;
     }
 
-    readonly property color _profileIconColor: {
-        if (!MatusPowerProfileService.available)
-            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint);
-
-        var p = MatusPowerProfileService.activeProfile;
-        if (p === "power-saver")
-            return Theming.tertiary;
-
-        if (p === "performance")
-            return Theming.primary;
-
-        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint);
-    }
+    readonly property color _profileIconColor: MatusPowerProfileService.available ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
     implicitWidth: row.implicitWidth + padH * 2
     implicitHeight: row.implicitHeight + padV * 2
@@ -126,24 +114,6 @@ Item {
         Text {
             font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSize
-            text: root._profileIcon
-            color: root._profileIconColor
-            visible: root._profileIcon !== ""
-
-            Behavior on color {
-                ColorAnimation {
-                    duration: Theming.motionDurationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
-                }
-
-            }
-
-        }
-
-        Text {
-            font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.fontSize
             text: root._batteryIcon
             color: root._batteryIconColor
 
@@ -165,6 +135,39 @@ Item {
             text: MatusBatteryService.percentage + "%"
             color: root._batteryIconColor
             font.bold: true
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theming.motionDurationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
+                }
+
+            }
+
+        }
+
+        Item {
+            visible: MatusBatteryService.isPresent && root._profileIcon !== ""
+            implicitWidth: Math.round(Theming.spacing * root.s)
+            implicitHeight: row.height
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: 1
+                height: parent.height * 0.6
+                color: Theming.outlineVariant
+                radius: 0.5
+            }
+
+        }
+
+        Text {
+            font.family: Theming.fontFamilyIcon
+            font.pixelSize: Theming.fontSize
+            text: root._profileIcon
+            color: root._profileIconColor
+            visible: root._profileIcon !== ""
 
             Behavior on color {
                 ColorAnimation {

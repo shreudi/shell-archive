@@ -18,6 +18,7 @@ Item {
     readonly property int _contentX: _anchorSection === "right" || _anchorSection === "middle" ? _overshootBuffer : 0
     readonly property int _transformOrigin: _anchorSection === "right" ? Item.TopRight : _anchorSection === "left" ? Item.TopLeft : Item.Top
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property int _verticalBuffer: Theming.panelPadding * 2 + _overshootBuffer
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
@@ -27,17 +28,26 @@ Item {
     property real _sessionMaxHeight: 400
 
     function _estimateContentHeight() {
+        var sections = 1;
         var h = Theming.panelPadding * 2;
-        h += Theming.fontSizeLg + Theming.spacingMd + 1 + Theming.spacingMd;
-        if (MatusBatteryService.isPresent)
-            h += Theming.iconSizeXl + Theming.spacingMd * 2 + Theming.spacingSm + Theming.spacingMd;
+        h += Theming.fontSizeLg + Theming.spacingMd + 1;
 
-        if (MatusBatteryService.isPresent && MatusPowerProfileService.available)
-            h += 1 + Theming.spacingMd;
+        if (MatusBatteryService.isPresent) {
+            h += Theming.iconCircleSize * 2.5;
+            sections++;
+        }
 
-        if (MatusPowerProfileService.available)
-            h += Theming.fontSize + Theming.spacing + Theming.rowHeightSlim + Theming.spacing;
+        if (MatusBatteryService.isPresent && MatusPowerProfileService.available) {
+            h += 1;
+            sections++;
+        }
 
+        if (MatusPowerProfileService.available) {
+            h += Theming.fontSize + Theming.spacing + Theming.rowHeightSlim;
+            sections++;
+        }
+
+        h += Theming.spacingMd * Math.max(0, sections - 1);
         return h;
     }
 
@@ -57,7 +67,7 @@ Item {
         var pY = barWindow.barBottomY + Theming.barPadding * 2;
         contentWindow.WlrLayershell.margins.left = pX;
         contentWindow.WlrLayershell.margins.top = pY;
-        _sessionMaxHeight = Math.min(_maxHeight, _estimateContentHeight() + Theming.panelPadding);
+        _sessionMaxHeight = Math.min(_maxHeight, _estimateContentHeight() + _verticalBuffer);
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
@@ -250,15 +260,17 @@ Item {
                                 width: parent.width
                                 spacing: Theming.spacing
 
-                                Rectangle {
-                                    color: Theming.primaryContainer
-                                    radius: Theming.radius
-                                    implicitWidth: Theming.iconSizeXl + Theming.spacingMd * 2
-                                    implicitHeight: Theming.iconSizeXl + Theming.spacingMd * 2
+                                MatusCircularProgress {
+                                    value: MatusBatteryService.percentage / 100
+                                    indicatorColor: batterySection._iconColor
+                                    trackColor: Theming.withAlpha(batterySection._iconColor, Theming.opacityHover)
+                                    size: Theming.iconCircleSize * 2.5
+                                    thickness: Theming.progressThickness + 2
+                                    showStopIndicator: false
+                                    Layout.leftMargin: Theming.spacingSm
                                     Layout.alignment: Qt.AlignVCenter
 
-                                    Text {
-                                        anchors.centerIn: parent
+                                    contentItem: Text {
                                         text: batterySection._iconName
                                         color: batterySection._iconColor
                                         font.family: Theming.fontFamilyIcon
@@ -268,15 +280,15 @@ Item {
                                 }
 
                                 ColumnLayout {
-                                    spacing: 0
+                                    spacing: Theming.spacingSm
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
 
                                     Text {
                                         text: MatusBatteryService.percentage + "%"
-                                        color: Theming.surfaceOn
+                                        color: batterySection._iconColor
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeXxl
+                                        font.pixelSize: Theming.fontSizeXxl + Theming.fontSizeMd
                                         font.bold: true
                                     }
 
@@ -285,26 +297,27 @@ Item {
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSize
+                                        font.weight: Font.Medium
                                     }
 
                                 }
 
                                 ColumnLayout {
-                                    spacing: 0
-                                    Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+                                    spacing: Theming.spacingSm
+                                    Layout.alignment: Qt.AlignVCenter
 
                                     Text {
                                         text: MatusBatteryService.timeRemaining === "Charged" ? "Fully charged" : MatusBatteryService.timeRemaining === "--" ? "" : MatusBatteryService.timeRemaining + " left"
-                                        color: Theming.surfaceVariantOn
+                                        color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSize
+                                        font.pixelSize: Theming.fontSizeSm
                                         Layout.alignment: Qt.AlignRight
                                     }
 
                                     Text {
                                         visible: MatusBatteryService.cycleCount >= 0
                                         text: MatusBatteryService.cycleCount + " cycles"
-                                        color: Theming.surfaceVariantOn
+                                        color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSm
                                         Layout.alignment: Qt.AlignRight

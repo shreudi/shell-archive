@@ -149,7 +149,7 @@ Item {
             property bool barFlatRounded: false
             property var barLeftLayout: ["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]
             property var barMiddleLayout: ["clock", "workspaces", "weather"]
-            property var barRightLayout: ["dateWidget", "battery", "controlCenterToggle", "settingsToggle", "notificationToggle"]
+            property var barRightLayout: ["dateWidget", "powerPanel", "controlCenterToggle", "settingsToggle", "notificationToggle"]
             property int screenCornerMode: 2
             property int screenCornerRadius: 23
         }

@@ -129,6 +129,8 @@ Scaled by `paddingMultiplier`. These define component heights, icon circles, tog
 | `barMarginSide` | 20 | 20 | Bar side margin |
 | `panelPadding` | 14 | 14 | Panel inner padding (Control Center, Notification Panel) |
 | `panelPaddingLg` | 18 | 18 | Launcher panel inner padding |
+| `progressSize` | 48 | 48 | Circular progress indicator outer diameter |
+| `progressThickness` | 4 | 4 | Circular/linear progress indicator track thickness |
 
 Icon circle radius is always `iconCircleSize / 2`. Reset button size is `iconCircleSize * 0.75`.
 
