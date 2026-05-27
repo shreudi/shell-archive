@@ -11,7 +11,15 @@ Item {
 
     property var barWindow: null
     property bool isOpen: false
-    readonly property int popupWidth: 340
+    readonly property int popupWidth: {
+        if (MatusBatteryService.isPresent)
+            return 340;
+
+        if (MatusPowerProfileService.available)
+            return 300;
+
+        return 240;
+    }
     readonly property int popupMaxMargin: 80
     property string _anchorSection: "right"
     readonly property int _effectiveOvershoot: _anchorSection === "middle" ? _overshootBuffer * 2 : _overshootBuffer
@@ -36,7 +44,7 @@ Item {
             h += Theming.iconCircleSize * 2.5;
             sections++;
         } else {
-            h += Theming.rowHeightTall;
+            h += Theming.rowHeightSlim;
             sections++;
         }
 
@@ -216,45 +224,30 @@ Item {
 
                         }
 
-                        Column {
+                        Item {
                             width: parent.width
-                            spacing: Theming.spacingSm
+                            height: Theming.rowHeightSlim
                             visible: !MatusBatteryService.isPresent
 
-                            Item {
-                                width: parent.width
-                                height: Theming.rowHeightTall
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: Theming.spacingSm
+                                opacity: Theming.opacityHint
 
-                                Row {
-                                    anchors.centerIn: parent
-                                    spacing: Theming.spacing
+                                Text {
+                                    font.family: Theming.fontFamilyIcon
+                                    font.pixelSize: Theming.fontSize
+                                    text: "battery_unknown"
+                                    color: Theming.surfaceOn
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
 
-                                    Text {
-                                        font.family: Theming.fontFamilyIcon
-                                        font.pixelSize: Theming.iconSizeXl
-                                        text: "battery_unknown"
-                                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
-
-                                    Column {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        spacing: Theming.spacingSm
-
-                                        Text {
-                                            text: "No battery detected"
-                                            font.family: Theming.fontFamily
-                                            font.pixelSize: Theming.fontSize
-                                            color: Theming.surfaceOn
-                                        }
-
-                                        Text {
-                                            text: "Plug into your device for battery info"
-                                            font.family: Theming.fontFamily
-                                            font.pixelSize: Theming.fontSizeSm
-                                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                        }
-                                    }
+                                Text {
+                                    text: "No battery"
+                                    color: Theming.surfaceOn
+                                    font.family: Theming.fontFamily
+                                    font.pixelSize: Theming.fontSize
+                                    anchors.verticalCenter: parent.verticalCenter
                                 }
                             }
                         }

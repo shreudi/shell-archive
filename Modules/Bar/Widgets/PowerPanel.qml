@@ -29,7 +29,7 @@ Item {
 
     readonly property string _batteryIcon: {
         if (!MatusBatteryService.isPresent)
-            return "power";
+            return "cable";
 
         if (MatusBatteryService.isCharging)
             return "battery_charging_full";
@@ -74,6 +74,7 @@ Item {
     implicitWidth: row.implicitWidth + padH * 2
     implicitHeight: row.implicitHeight + padV * 2
     Layout.alignment: Qt.AlignVCenter
+    visible: MatusBatteryService.isPresent || MatusPowerProfileService.available
 
     Rectangle {
         id: bg
