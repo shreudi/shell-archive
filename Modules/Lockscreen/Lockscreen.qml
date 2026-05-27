@@ -10,13 +10,14 @@ Scope {
     id: root
 
     property bool locked: false
+    property bool unlocking: false
     property string buffer: ""
     property bool isError: false
     property bool isAuthenticating: false
     property string userName: ""
 
     function lock() {
-        if (root.locked)
+        if (root.locked || root.unlocking)
             return ;
 
         root.buffer = "";
@@ -27,14 +28,12 @@ Scope {
     }
 
     function unlock() {
-        if (!root.locked)
+        if (!root.locked || root.unlocking)
             return ;
 
-        root.buffer = "";
-        root.isError = false;
-        root.isAuthenticating = false;
-        root.locked = false;
-        MatusLogger.log("Lock", "Screen unlocked");
+        root.unlocking = true;
+        MatusLogger.log("Lock", "Unlocking with transition");
+        unlockDelayTimer.start();
     }
 
     function submitPassword() {
@@ -97,6 +96,23 @@ Scope {
             captureSource: Quickshell.screens[0]
         }
 
+    }
+
+    // Delay unlocking so the surface can play its exit transition (blur clear, card fade)
+    // before WlSessionLock destroys the surface on locked = false
+    Timer {
+        id: unlockDelayTimer
+
+        interval: 450
+        repeat: false
+        onTriggered: {
+            root.unlocking = false;
+            root.buffer = "";
+            root.isError = false;
+            root.isAuthenticating = false;
+            root.locked = false;
+            MatusLogger.log("Lock", "Screen unlocked");
+        }
     }
 
     PamContext {

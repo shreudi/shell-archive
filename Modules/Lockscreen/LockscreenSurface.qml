@@ -36,6 +36,7 @@ WlSessionLockSurface {
     readonly property real _subCardMargin: Math.round(16 * Theming.paddingMultiplier)
     readonly property real _contentMargin: Math.round(40 * Theming.paddingMultiplier)
     readonly property real _contentSpacing: Math.round(30 * Theming.spacingMultiplier)
+    property real _bgBlur: 1
 
     function restoreFocus() {
         if (!keyHandler.activeFocus)
@@ -92,6 +93,44 @@ WlSessionLockSurface {
 
     }
 
+    // Exit animation: unblur screencopy + fade card before WlSessionLock destroys the surface
+    SequentialAnimation {
+        id: unlockAnim
+
+        running: false
+
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "_bgBlur"
+                to: 0
+                duration: Theming.plainDurationMedium4
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.plainEasingStandardDecel
+            }
+
+            NumberAnimation {
+                target: cardWrapper
+                property: "opacity"
+                to: 0
+                duration: Theming.plainDurationMedium3
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveFastEffects
+            }
+
+            NumberAnimation {
+                target: cardWrapper
+                property: "scale"
+                to: 0.95
+                duration: Theming.plainDurationMedium3
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveFastSpatial
+            }
+
+        }
+
+    }
+
     ScreencopyView {
         id: background
 
@@ -101,9 +140,10 @@ WlSessionLockSurface {
         layer.enabled: true
 
         layer.effect: MultiEffect {
+
             autoPaddingEnabled: false
             blurEnabled: true
-            blur: 1
+            blur: root._bgBlur
             blurMax: 64
             blurMultiplier: 1
         }
@@ -577,7 +617,13 @@ WlSessionLockSurface {
     }
 
     Connections {
+        function onUnlockingChanged() {
+            if (root.lockModule.unlocking)
+                unlockAnim.restart();
+        }
+
         function onLockedChanged() {
+            root._bgBlur = 1;
             background.opacity = root.lockModule.locked ? 1 : 0;
         }
 
