@@ -353,15 +353,6 @@ Item {
                                         Layout.alignment: Qt.AlignRight
                                     }
 
-                                    Text {
-                                        visible: MatusBatteryService.cycleCount >= 0
-                                        text: MatusBatteryService.cycleCount + " cycles"
-                                        color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
-                                        font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
-                                        Layout.alignment: Qt.AlignRight
-                                    }
-
                                 }
 
                             }

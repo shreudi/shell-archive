@@ -2,34 +2,56 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Io
-import qs.Core
+import Quickshell.Services.UPower
 
 Item {
     id: root
 
-    property int percentage: 0
-    property bool isCharging: false
-    property bool isFull: false
-    property string status: "Unknown"
-    property string timeRemaining: "--"
-    property bool isPresent: false
-    property int cycleCount: -1
+    property var _device: UPower.displayDevice
 
-    function _clampPercentage(value) {
-        if (isNaN(value))
-            return 0;
+    property bool isPresent: _device != null && _device.ready && _device.isLaptopBattery
 
-        return Math.max(0, Math.min(100, value));
+    // Multiply the float by 100 before rounding to get a 0-100 integer
+    property int percentage: _device && _device.ready ? Math.round(_device.percentage * 100) : 0
+
+    property bool isCharging: _device ? _device.state === UPowerDeviceState.Charging : false
+    property bool isFull: _device ? _device.state === UPowerDeviceState.FullyCharged : false
+
+    property string status: {
+        if (!_device || !_device.ready)
+            return "Unknown";
+
+        switch (_device.state) {
+        case UPowerDeviceState.Charging:
+            return "Charging";
+        case UPowerDeviceState.Discharging:
+            return "Discharging";
+        case UPowerDeviceState.FullyCharged:
+            return "Full";
+        case UPowerDeviceState.PendingCharge:
+            return "Pending Charge";
+        case UPowerDeviceState.PendingDischarge:
+            return "Pending Discharge";
+        default:
+            return "Unknown";
+        }
     }
 
-    function _formatDuration(hours) {
-        if (isNaN(hours) || !isFinite(hours) || hours <= 0)
+    property string timeRemaining: {
+        if (!_device || !_device.ready)
             return "--";
 
-        var totalMinutes = Math.round(hours * 60);
+        if (isFull)
+            return "Charged";
+
+        var seconds = isCharging ? _device.timeToFull : _device.timeToEmpty;
+        if (seconds <= 0)
+            return "--";
+
+        var totalMinutes = Math.round(seconds / 60);
         var h = Math.floor(totalMinutes / 60);
         var m = totalMinutes % 60;
+
         if (h <= 0)
             return m + "m";
 
@@ -37,86 +59,5 @@ Item {
             return h + "h";
 
         return h + "h " + m + "m";
-    }
-
-    function _parseAndApply(raw) {
-        var lines = raw.trim().split("\n");
-        var data = {};
-        for (var i = 0; i < lines.length; i++) {
-            var line = lines[i];
-            var idx = line.indexOf("=");
-            if (idx <= 0)
-                continue;
-
-            var key = line.slice(0, idx);
-            var value = line.slice(idx + 1).trim();
-            data[key] = value;
-        }
-
-        var present = data.present === "1";
-        root.isPresent = present;
-        if (!present) {
-            root.percentage = 0;
-            root.isCharging = false;
-            root.isFull = false;
-            root.status = "Unknown";
-            root.timeRemaining = "--";
-            root.cycleCount = -1;
-            return;
-        }
-
-        var parsedPercentage = parseInt(data.capacity || "0");
-        var parsedStatus = data.status || "Unknown";
-        var parsedCycle = parseInt(data.cycle_count || "-1");
-        var energyNow = parseFloat(data.energy_now || data.charge_now || "0");
-        var energyFull = parseFloat(data.energy_full || data.charge_full || "0");
-        var powerNow = parseFloat(data.power_now || data.current_now || "0");
-
-        root.percentage = root._clampPercentage(parsedPercentage);
-        root.status = parsedStatus;
-        root.isCharging = parsedStatus === "Charging";
-        root.isFull = parsedStatus === "Full";
-        root.cycleCount = isNaN(parsedCycle) ? -1 : parsedCycle;
-
-        if (root.isFull) {
-            root.timeRemaining = "Charged";
-            return;
-        }
-
-        if (powerNow > 0) {
-            if (root.isCharging && energyFull > energyNow)
-                root.timeRemaining = root._formatDuration((energyFull - energyNow) / powerNow);
-            else if (parsedStatus === "Discharging" && energyNow > 0)
-                root.timeRemaining = root._formatDuration(energyNow / powerNow);
-            else
-                root.timeRemaining = "--";
-        } else {
-            root.timeRemaining = "--";
-        }
-    }
-
-    function poll() {
-        if (!batteryProc.running)
-            batteryProc.running = true;
-    }
-
-    Component.onCompleted: poll()
-
-    Process {
-        id: batteryProc
-
-        command: ["sh", "-c", "bat=\"\"; for b in /sys/class/power_supply/BAT0 /sys/class/power_supply/BAT1 /sys/class/power_supply/BAT*; do [ -d \"$b\" ] || continue; [ -r \"$b/capacity\" ] || continue; bat=\"$b\"; break; done; if [ -z \"$bat\" ]; then echo \"present=0\"; exit 0; fi; echo \"present=1\"; for f in status capacity energy_now energy_full power_now charge_now charge_full current_now cycle_count; do if [ -r \"$bat/$f\" ]; then printf \"%s=%s\\n\" \"$f\" \"$(cat \"$bat/$f\" 2>/dev/null)\"; fi; done"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root._parseAndApply(text);
-            }
-        }
-    }
-
-    Timer {
-        interval: 15000
-        running: true
-        repeat: true
-        onTriggered: root.poll()
     }
 }
