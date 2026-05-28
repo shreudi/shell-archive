@@ -76,66 +76,10 @@ Item {
 
             width: Math.min(implicitWidth, 140 * root.s)
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
+            font.pixelSize: Theming.fontSizeSm
             color: Theming.surfaceOn
             elide: Text.ElideRight
-
-            states: State {
-                name: "scrolling"
-                when: titleText.implicitWidth > titleDisplay.width
-
-                PropertyChanges {
-                    target: titleScrollAnim
-                    running: true
-                }
-            }
-
-            Behavior on color {
-                ColorAnimation {
-                    duration: Theming.motionDurationFastEffects
-                }
-            }
-
-            SequentialAnimation on x {
-                id: titleScrollAnim
-
-                loops: Animation.Infinite
-                running: false
-                paused: running && !ma.containsMouse
-                alwaysRunToEnd: true
-
-                PauseAnimation {
-                    duration: 2000
-                }
-
-                NumberAnimation {
-                    from: 0
-                    to: -(titleText.implicitWidth - titleDisplay.width)
-                    duration: Math.max(500, titleText.implicitWidth * 5)
-                    easing.type: Easing.Linear
-                }
-
-                PauseAnimation {
-                    duration: 2000
-                }
-
-                NumberAnimation {
-                    from: -(titleText.implicitWidth - titleDisplay.width)
-                    to: 0
-                    duration: Math.max(500, titleText.implicitWidth * 5)
-                    easing.type: Easing.Linear
-                }
-            }
-
-            Text {
-                id: titleText
-
-                text: root._player ? (root._player.trackTitle || "No Track") : "No Player"
-                font.family: parent.font.family
-                font.pixelSize: parent.font.pixelSize
-                color: parent.color
-                visible: false
-            }
+            text: root._player ? (root._player.trackTitle || "No Track") : "No Player"
         }
 
         Row {
