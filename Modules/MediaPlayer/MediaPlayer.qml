@@ -186,6 +186,7 @@ Item {
                     Item {
                         anchors.fill: parent
                         layer.enabled: root._artUrl.length > 0
+                        opacity: MatusConfig.panelTransparency
 
                         layer.effect: MultiEffect {
                             maskEnabled: true
@@ -217,7 +218,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: Theming.withAlpha(Theming.surface, 0.75)
+                        color: Theming.withAlpha(Theming.surface, MatusConfig.panelTransparency * 0.75)
                         radius: Theming.radiusLg
                         visible: root._artUrl.length > 0
                     }
