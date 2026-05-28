@@ -12,12 +12,15 @@ Item {
 
     readonly property var _player: MatusMprisService.activePlayer
     readonly property string _artUrl: _player ? _player.trackArtUrl : ""
+    readonly property bool _lyricsActive: MatusLyricsService.lyricsVisible
+    property bool _lyricsExpanding: false
 
-    // Height chain: implicitHeight flows up to MediaPlayer.qml's contentRect
-    // contentColumn.implicitHeight = sum of all children heights + spacing between them
-    // This implicitHeight is used by the outer panel to size the visible rectangle
     implicitHeight: contentColumn.implicitHeight
     height: implicitHeight
+
+    on_LyricsActiveChanged: {
+        _lyricsExpanding = _lyricsActive
+    }
 
     // Content Column: holds all media player UI elements
     // Previously: anchors.fill: parent with margins created contentColumn.height < contentColumn.implicitHeight by 2*panelPadding
@@ -26,7 +29,7 @@ Item {
     Column {
         id: contentColumn
 
-        anchors.fill: parent
+        width: parent.width
         spacing: Theming.spacingMd
 
         RowLayout {
@@ -175,6 +178,11 @@ Item {
                 height: width
                 iconSize: Theming.iconSizeLg
                 Layout.alignment: Qt.AlignVCenter
+                onClicked: {
+                    if (root._player)
+                        root._player.togglePlaying()
+
+                }
 
                 Behavior on width {
                     NumberAnimation {
@@ -182,12 +190,6 @@ Item {
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.motionCurveFastEffects
                     }
-                }
-
-                onClicked: {
-                    if (root._player)
-                        root._player.togglePlaying()
-
                 }
             }
 
@@ -264,30 +266,43 @@ Item {
 
             MatusButton {
                 iconName: "lyrics"
-                text: MatusLyricsService.lyricsVisible ? "Hide lyrics" : "Show lyrics"
-                active: MatusLyricsService.lyricsVisible
+                text: root._lyricsActive ? "Hide lyrics" : "Show lyrics"
+                active: root._lyricsActive
                 buttonHeight: Theming.rowHeightSlim
                 Layout.preferredWidth: contentWidth
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: MatusLyricsService.toggleVisibility()
             }
+
+            MatusIconButton {
+                iconName: "refresh"
+                buttonSize: Theming.iconCircleSize * 0.75
+                iconSize: Theming.iconSizeSm
+                Layout.alignment: Qt.AlignVCenter
+                onClicked: {
+                    if (!root._lyricsActive)
+                        MatusLyricsService.toggleVisibility()
+
+                    MatusLyricsService.loadLyrics()
+                }
+            }
         }
 
-        // Lyrics view: scrollable list of lyrics, animates height when toggled
-        // Height is 0 when hidden, 180 * paddingMultiplier when visible
-        // Behavior animates height changes using fast effects curve (no overshoot on collapse)
-        // The visible property tracks height > 0 to avoid rendering empty views
+        // Lyrics view: follows MatusDetailHost pattern — binding-driven height
+        // with Behavior on height for animation and direction tracking via _lyricsExpanding
         LyricsView {
+            id: lyricsView
+
             width: parent.width
-            height: MatusLyricsService.lyricsVisible ? 180 * Theming.paddingMultiplier : 0
-            visible: height > 0
+            height: root._lyricsActive ? 180 * Theming.paddingMultiplier : 0
+            visible: root._lyricsActive || height > 0.5
             clip: true
 
             Behavior on height {
                 NumberAnimation {
-                    duration: Theming.motionDurationFastSpatial
+                    duration: root._lyricsExpanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: root._lyricsExpanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
                 }
             }
         }
