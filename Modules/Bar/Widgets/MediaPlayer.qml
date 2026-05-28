@@ -76,7 +76,7 @@ Item {
 
             width: Math.min(implicitWidth, 140 * root.s)
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSm
+            font.pixelSize: Theming.fontSize
             color: Theming.surfaceOn
             elide: Text.ElideRight
 
@@ -143,7 +143,7 @@ Item {
 
             Text {
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: Theming.iconSizeSm
+                font.pixelSize: Theming.fontSize
                 text: "skip_previous"
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 visible: root._player && root._player.canGoPrevious
@@ -158,7 +158,7 @@ Item {
 
             Text {
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: Theming.iconSizeSm
+                font.pixelSize: Theming.fontSize
                 text: root._player && root._player.isPlaying ? "pause" : "play_arrow"
                 color: root._player && root._player.isPlaying ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 visible: root._player
@@ -183,7 +183,7 @@ Item {
 
             Text {
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: Theming.iconSizeSm
+                font.pixelSize: Theming.fontSize
                 text: "skip_next"
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 visible: root._player && root._player.canGoNext
