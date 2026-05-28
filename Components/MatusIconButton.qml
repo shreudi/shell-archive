@@ -4,12 +4,24 @@ import qs.Core
 Rectangle {
     id: root
 
+    enum Variant {
+        Default,
+        Filled
+    }
+
     property string iconName: ""
     property bool active: true
+    property int variant: MatusIconButton.Variant.Default
     property int buttonSize: Theming.iconCircleSize
     property int iconSize: Theming.iconSizeSm
     property alias hovered: ma.containsMouse
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
+    readonly property color _bgColor: variant === MatusIconButton.Variant.Filled
+        ? Theming.primary
+        : (root.active ? Theming.surfaceContainerHighest : "transparent")
+    readonly property color _overlayColor: variant === MatusIconButton.Variant.Filled
+        ? Theming.primaryOn
+        : Theming.primary
 
     signal clicked()
 
@@ -18,12 +30,13 @@ Rectangle {
     implicitWidth: width
     implicitHeight: height
     radius: width / 2
-    color: root.active ? Theming.surfaceContainerHighest : "transparent"
+    color: root._bgColor
 
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
-        color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, root._stateOpacity)
+        color: Qt.rgba(_overlayColor.r, _overlayColor.g, _overlayColor.b, root._stateOpacity)
+        visible: root._stateOpacity > 0
 
         Behavior on color {
             ColorAnimation {
@@ -39,13 +52,15 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.radius
+        rippleColor: root.variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : Theming.primary
+        z: 1
     }
 
     Text {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: root.active ? Theming.primary : Theming.surfaceVariantOn
+        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (root.active ? Theming.primary : Theming.surfaceVariantOn)
         font.family: Theming.fontFamilyIcon
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter

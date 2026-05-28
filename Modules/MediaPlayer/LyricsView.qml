@@ -22,7 +22,6 @@ ListView {
             Qt.callLater(function() {
                 positionViewAtIndex(currentIndex, ListView.Center)
             })
-
     }
 
     delegate: Item {
@@ -69,5 +68,15 @@ ListView {
             cursorShape: Qt.PointingHandCursor
             onClicked: MatusLyricsService.jumpTo(delegateRoot.index, delegateRoot.time)
         }
+    }
+
+    Text {
+        anchors.centerIn: parent
+        text: "Sorry, couldn't load lyrics"
+        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSize
+        horizontalAlignment: Text.AlignHCenter
+        visible: root.model && root.model.count === 0
     }
 }
