@@ -1,0 +1,4 @@
+module qs.MediaPlayer
+MediaPlayer 1.0 MediaPlayer.qml
+MediaPlayerContent 1.0 MediaPlayerContent.qml
+LyricsView 1.0 LyricsView.qml

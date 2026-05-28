@@ -17,3 +17,4 @@ MatusConnectedButton 1.0 MatusConnectedButton.qml
 MatusRipple 1.0 MatusRipple.qml
 MatusCircularProgress 1.0 MatusCircularProgress.qml
 RoundCorner 1.0 RoundCorner.qml
+MatusWaveSlider 1.0 MatusWaveSlider.qml
