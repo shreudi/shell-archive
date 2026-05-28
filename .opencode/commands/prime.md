@@ -11,11 +11,10 @@ Run the commands under the `Execute` section to gather information about the pro
 - `git ls-files`
 
 ## Read
-- README.md
-- docs/m3-specs.md
+- AGENTS.md
+- .opencode/skills
 - docs/design-tokens.md
 - docs/components.md
-- docs/bar.md
 
 ## Report
 
