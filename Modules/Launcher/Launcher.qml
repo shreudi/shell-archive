@@ -18,7 +18,7 @@ Item {
 
     function open() {
         if (!barWindow || !barWindow.screen)
-            return ;
+            return;
 
         const screen = barWindow.screen;
         contentWindow.screen = screen;
@@ -37,35 +37,24 @@ Item {
     }
 
     function openClipboard() {
-        if (!barWindow || !barWindow.screen)
-            return ;
-
-        const screen = barWindow.screen;
-        contentWindow.screen = screen;
-        contentWindow.visible = true;
-        contentRect.height = Qt.binding(() => {
-            return launcherContent.implicitHeight + Theming.panelPaddingLg * 2 + root._baseBulge;
-        });
-        isOpen = true;
-        _openProgress = 1;
-        launcherContent.reset();
-        launcherContent._switchToClipboardMode();
-        Qt.callLater(function() {
-            launcherContent.forceSearchFocus();
-        });
-        MatusLogger.log("Launcher", "Opened clipboard");
+        openCommand("clipboard", "");
     }
 
     function toggleClipboard() {
-        if (isOpen && launcherContent.mode === "clipboard")
-            close();
-        else
-            openClipboard();
+        toggleCommand("clipboard");
     }
 
     function openCalculator() {
+        openCommand("calculator", "");
+    }
+
+    function toggleCalculator() {
+        toggleCommand("calculator");
+    }
+
+    function openCommand(commandName, initialText) {
         if (!barWindow || !barWindow.screen)
-            return ;
+            return;
 
         const screen = barWindow.screen;
         contentWindow.screen = screen;
@@ -76,18 +65,18 @@ Item {
         isOpen = true;
         _openProgress = 1;
         launcherContent.reset();
-        launcherContent._switchToCalculatorMode("");
+        launcherContent.openCommand(commandName, initialText || "");
         Qt.callLater(function() {
             launcherContent.forceSearchFocus();
         });
-        MatusLogger.log("Launcher", "Opened calculator");
+        MatusLogger.log("Launcher", "Opened " + commandName);
     }
 
-    function toggleCalculator() {
-        if (isOpen && launcherContent.mode === "calculator")
+    function toggleCommand(commandName) {
+        if (isOpen && launcherContent.mode === commandName)
             close();
         else
-            openCalculator();
+            openCommand(commandName, "");
     }
 
     function close() {

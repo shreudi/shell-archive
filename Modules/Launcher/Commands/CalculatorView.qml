@@ -5,6 +5,11 @@ import QtQuick.Layouts
 import Quickshell.Io
 import qs.Core
 
+/**
+ * Calculator command view for the launcher.
+ * Evaluates expressions via qalc and copies results with wl-copy.
+ */
+
 Item {
     id: root
 

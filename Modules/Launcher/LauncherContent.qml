@@ -18,16 +18,23 @@ Item {
         {
             "name": "clipboard",
             "description": "Browse clipboard history",
-            "icon": "content_paste"
+            "icon": "content_paste",
+            "placeholder": "Search clipboard...",
+            "source": "Commands/ClipboardView.qml",
+            "shorthands": ["clip", "clipboard"]
         },
         {
             "name": "calculator",
             "description": "Evaluate math expressions",
-            "icon": "calculate"
+            "icon": "calculate",
+            "placeholder": "Type a math expression...",
+            "source": "Commands/CalculatorView.qml",
+            "shorthands": ["calc", "calculator"]
         }
     ]
     property var filteredCommands: []
-    property string _calcExpression: ""
+    property var _activeCommand: null
+    property string _commandFilterText: ""
 
     signal closeRequested()
 
@@ -62,7 +69,11 @@ Item {
         var text = searchField.text
         var query = text.length > 0 && text.charAt(0) === '>' ? text.substring(1).toLowerCase().trim() : ""
         filteredCommands = commands.filter(function(c) {
-            return c.name.toLowerCase().indexOf(query) !== -1
+            var nameMatch = c.name.toLowerCase().indexOf(query) !== -1
+            var shorthandMatch = (c.shorthands || []).some(function(s) {
+                return s.toLowerCase().indexOf(query) !== -1
+            })
+            return nameMatch || shorthandMatch
         })
         commandList.currentIndex = filteredCommands.length > 0 ? 0 : -1
     }
@@ -70,16 +81,7 @@ Item {
     function _activateCommand() {
         if (commandList.currentIndex >= 0 && commandList.currentIndex < filteredCommands.length) {
             var cmd = filteredCommands[commandList.currentIndex]
-            _modeSwitching = true
-            if (cmd.name === "clipboard") {
-                mode = "clipboard"
-                searchField.text = ""
-                clipboardLoader.active = true
-            } else if (cmd.name === "calculator") {
-                _switchToCalculatorMode("")
-            }
-            _modeSwitching = false
-            MatusLogger.log("Launcher", "Activated command: " + cmd.name)
+            _switchToCommandMode(cmd, "")
         }
     }
 
@@ -87,30 +89,70 @@ Item {
         _modeSwitching = true
         mode = "apps"
         searchField.text = ""
-        clipboardLoader.active = false
-        calculatorLoader.active = false
-        _calcExpression = ""
+        commandLoader.source = ""
+        commandLoader.active = false
+        _activeCommand = null
+        _commandFilterText = ""
         _modeSwitching = false
         foundEntries = []
         repopulateTimer.start()
     }
 
-    function _switchToClipboardMode() {
+    function _switchToCommandMode(cmd, initialText) {
         _modeSwitching = true
-        mode = "clipboard"
-        searchField.text = ""
-        clipboardLoader.active = true
+        mode = cmd.name
+        searchField.text = initialText || ""
+        _activeCommand = cmd
+        _commandFilterText = initialText || ""
+        commandLoader.source = cmd.source
+        if (!commandLoader.active)
+            commandLoader.active = true
         _modeSwitching = false
+        MatusLogger.log("Launcher", "Activated command: " + cmd.name)
     }
 
-    function _switchToCalculatorMode(expression) {
-        _modeSwitching = true
-        mode = "calculator"
-        searchField.text = expression || ""
-        clipboardLoader.active = false
-        calculatorLoader.active = true
-        _calcExpression = expression || ""
-        _modeSwitching = false
+    function openCommand(commandName, initialText) {
+        var cmd = null
+        for (var i = 0; i < commands.length; i++) {
+            if (commands[i].name === commandName) {
+                cmd = commands[i]
+                break
+            }
+        }
+        if (!cmd)
+            return
+
+        _switchToCommandMode(cmd, initialText || "")
+    }
+
+    function _matchCommandShorthand(text) {
+        if (!text || text.charAt(0) !== '>')
+            return null
+
+        for (var i = 0; i < commands.length; i++) {
+            var cmd = commands[i]
+            var shorthands = cmd.shorthands || [cmd.name]
+            for (var j = 0; j < shorthands.length; j++) {
+                var prefix = ">" + shorthands[j]
+                if (text.indexOf(prefix) !== 0)
+                    continue
+
+                var nextChar = text.length > prefix.length ? text.charAt(prefix.length) : ""
+                var shouldSwitch = nextChar === "" || nextChar === " " || /[0-9().,+\-*/%^]/.test(nextChar)
+                if (!shouldSwitch)
+                    continue
+
+                var expr = text.substring(prefix.length)
+                if (expr.indexOf(" ") === 0)
+                    expr = expr.substring(1)
+                return {
+                    "command": cmd,
+                    "arg": expr
+                }
+            }
+        }
+
+        return null
     }
 
     function reset() {
@@ -120,9 +162,10 @@ Item {
         commandList.currentIndex = -1
         mode = "apps"
         filteredCommands = []
-        clipboardLoader.active = false
-        calculatorLoader.active = false
-        _calcExpression = ""
+        commandLoader.source = ""
+        commandLoader.active = false
+        _activeCommand = null
+        _commandFilterText = ""
         _modeSwitching = false
         foundEntries = []
         repopulateTimer.start()
@@ -133,15 +176,9 @@ Item {
     }
 
     implicitHeight: {
-        if (mode === "clipboard") {
-            if (clipboardLoader.active && clipboardLoader.item)
-                return clipboardLoader.item.implicitHeight + Theming.spacingMd + searchField.height
-
-            return searchField.height
-        }
-        if (mode === "calculator") {
-            if (calculatorLoader.active && calculatorLoader.item)
-                return calculatorLoader.item.implicitHeight + Theming.spacingMd + searchField.height
+        if (_activeCommand) {
+            if (commandLoader.active && commandLoader.item)
+                return commandLoader.item.implicitHeight + Theming.spacingMd + searchField.height
 
             return searchField.height
         }
@@ -161,12 +198,10 @@ Item {
     }
 
     Keys.onDownPressed: function(event) {
-        if (mode === "clipboard") {
-            if (clipboardLoader.item)
-                clipboardLoader.item.selectDown()
+        if (_activeCommand) {
+            if (commandLoader.item && typeof commandLoader.item.selectDown === "function")
+                commandLoader.item.selectDown()
 
-        } else if (mode === "calculator") {
-            // Single result, no navigation
         } else if (mode === "commands") {
             if (commandList.count > 0) {
                 commandList.incrementCurrentIndex()
@@ -182,12 +217,10 @@ Item {
     }
 
     Keys.onUpPressed: function(event) {
-        if (mode === "clipboard") {
-            if (clipboardLoader.item)
-                clipboardLoader.item.selectUp()
+        if (_activeCommand) {
+            if (commandLoader.item && typeof commandLoader.item.selectUp === "function")
+                commandLoader.item.selectUp()
 
-        } else if (mode === "calculator") {
-            // Single result, no navigation
         } else if (mode === "commands") {
             if (commandList.count > 0) {
                 commandList.decrementCurrentIndex()
@@ -203,18 +236,15 @@ Item {
     }
 
     Keys.onEscapePressed: function(event) {
-        if (mode === "clipboard" || mode === "commands") {
-            _switchToAppsMode()
-            event.accepted = true
-        } else if (mode === "calculator") {
+        if (_activeCommand || mode === "commands") {
             _switchToAppsMode()
             event.accepted = true
         }
     }
 
     Keys.onRightPressed: function(event) {
-        if (mode === "clipboard" && clipboardLoader.item) {
-            clipboardLoader.item.deleteCurrent()
+        if (_activeCommand && commandLoader.item && typeof commandLoader.item.deleteCurrent === "function") {
+            commandLoader.item.deleteCurrent()
             event.accepted = true
         }
     }
@@ -235,14 +265,11 @@ Item {
         anchors.bottom: parent.bottom
         height: Theming.rowHeight // search should be slightly shorter than entries for better visual hierarchy
         placeholderText: {
-            if (mode === "clipboard")
-                return "Search clipboard..."
-
-            if (mode === "calculator")
-                return "Type a math expression..."
-
             if (mode === "commands")
                 return "Type a command..."
+
+            if (_activeCommand && _activeCommand.placeholder)
+                return _activeCommand.placeholder
 
             return "Search applications..."
         }
@@ -279,31 +306,14 @@ Item {
                 return
 
             var text = searchField.text
-            if (mode === "clipboard") {
-                // filterText binding handles forwarding (see clipboardLoader.onLoaded)
+            if (_activeCommand) {
+                _commandFilterText = text
                 return
             }
-            if (mode === "calculator") {
-                _calcExpression = text
+            var matched = _matchCommandShorthand(text)
+            if (matched) {
+                _switchToCommandMode(matched.command, matched.arg)
                 return
-            }
-            if (text.indexOf(">calculator") === 0) {
-                var exprLong = text.substring(11)
-                if (exprLong.indexOf(" ") === 0)
-                    exprLong = exprLong.substring(1)
-                _switchToCalculatorMode(exprLong)
-                return
-            }
-            if (text.indexOf(">calc") === 0) {
-                var nextChar = text.length > 5 ? text.charAt(5) : ""
-                var shouldSwitch = nextChar === "" || nextChar === " " || /[0-9().,+\-*/%^]/.test(nextChar)
-                if (shouldSwitch) {
-                    var expr = text.substring(5)
-                    if (expr.indexOf(" ") === 0)
-                        expr = expr.substring(1)
-                    _switchToCalculatorMode(expr)
-                    return
-                }
             }
             if (text.length > 0 && text.charAt(0) === '>') {
                 if (mode !== "commands")
@@ -318,16 +328,11 @@ Item {
             }
         }
         onAccepted: {
-            if (mode === "clipboard") {
-                if (clipboardLoader.item)
-                    clipboardLoader.item.activateCurrent()
-
-            } else if (mode === "calculator") {
-                if (calculatorLoader.item)
-                    calculatorLoader.item.activateCurrent()
-
-            } else if (mode === "commands") {
+            if (mode === "commands") {
                 _activateCommand()
+            } else if (_activeCommand) {
+                if (commandLoader.item)
+                    commandLoader.item.activateCurrent()
             } else {
                 launchCurrent()
             }
@@ -622,7 +627,7 @@ Item {
     }
 
     Loader {
-        id: clipboardLoader
+        id: commandLoader
 
         anchors.left: parent.left
         anchors.right: parent.right
@@ -631,34 +636,14 @@ Item {
         active: false
         visible: active && item !== null
         height: active && item ? item.implicitHeight : 0
-        source: "ClipboardView.qml"
 
         onLoaded: {
             item.filterText = Qt.binding(function() {
-                return searchField.text
+                return root._commandFilterText
             })
             item.closeRequested.connect(root.closeRequested)
-            item.refresh()
-        }
-    }
-
-    Loader {
-        id: calculatorLoader
-
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: searchField.top
-        anchors.bottomMargin: Theming.spacingMd
-        active: false
-        visible: active && item !== null
-        height: active && item ? item.implicitHeight : 0
-        source: "CalculatorView.qml"
-
-        onLoaded: {
-            item.filterText = Qt.binding(function() {
-                return root._calcExpression
-            })
-            item.closeRequested.connect(root.closeRequested)
+            if (typeof item.refresh === "function")
+                item.refresh()
         }
     }
 
