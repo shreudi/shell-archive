@@ -19,9 +19,15 @@ Item {
             "name": "clipboard",
             "description": "Browse clipboard history",
             "icon": "content_paste"
+        },
+        {
+            "name": "calculator",
+            "description": "Evaluate math expressions",
+            "icon": "calculate"
         }
     ]
     property var filteredCommands: []
+    property string _calcExpression: ""
 
     signal closeRequested()
 
@@ -69,6 +75,8 @@ Item {
                 mode = "clipboard"
                 searchField.text = ""
                 clipboardLoader.active = true
+            } else if (cmd.name === "calculator") {
+                _switchToCalculatorMode("")
             }
             _modeSwitching = false
             MatusLogger.log("Launcher", "Activated command: " + cmd.name)
@@ -80,6 +88,8 @@ Item {
         mode = "apps"
         searchField.text = ""
         clipboardLoader.active = false
+        calculatorLoader.active = false
+        _calcExpression = ""
         _modeSwitching = false
         foundEntries = []
         repopulateTimer.start()
@@ -93,6 +103,16 @@ Item {
         _modeSwitching = false
     }
 
+    function _switchToCalculatorMode(expression) {
+        _modeSwitching = true
+        mode = "calculator"
+        searchField.text = expression || ""
+        clipboardLoader.active = false
+        calculatorLoader.active = true
+        _calcExpression = expression || ""
+        _modeSwitching = false
+    }
+
     function reset() {
         _modeSwitching = true
         searchField.text = ""
@@ -101,6 +121,8 @@ Item {
         mode = "apps"
         filteredCommands = []
         clipboardLoader.active = false
+        calculatorLoader.active = false
+        _calcExpression = ""
         _modeSwitching = false
         foundEntries = []
         repopulateTimer.start()
@@ -114,6 +136,12 @@ Item {
         if (mode === "clipboard") {
             if (clipboardLoader.active && clipboardLoader.item)
                 return clipboardLoader.item.implicitHeight + Theming.spacingMd + searchField.height
+
+            return searchField.height
+        }
+        if (mode === "calculator") {
+            if (calculatorLoader.active && calculatorLoader.item)
+                return calculatorLoader.item.implicitHeight + Theming.spacingMd + searchField.height
 
             return searchField.height
         }
@@ -137,6 +165,8 @@ Item {
             if (clipboardLoader.item)
                 clipboardLoader.item.selectDown()
 
+        } else if (mode === "calculator") {
+            // Single result, no navigation
         } else if (mode === "commands") {
             if (commandList.count > 0) {
                 commandList.incrementCurrentIndex()
@@ -156,6 +186,8 @@ Item {
             if (clipboardLoader.item)
                 clipboardLoader.item.selectUp()
 
+        } else if (mode === "calculator") {
+            // Single result, no navigation
         } else if (mode === "commands") {
             if (commandList.count > 0) {
                 commandList.decrementCurrentIndex()
@@ -172,6 +204,9 @@ Item {
 
     Keys.onEscapePressed: function(event) {
         if (mode === "clipboard" || mode === "commands") {
+            _switchToAppsMode()
+            event.accepted = true
+        } else if (mode === "calculator") {
             _switchToAppsMode()
             event.accepted = true
         }
@@ -202,6 +237,9 @@ Item {
         placeholderText: {
             if (mode === "clipboard")
                 return "Search clipboard..."
+
+            if (mode === "calculator")
+                return "Type a math expression..."
 
             if (mode === "commands")
                 return "Type a command..."
@@ -245,6 +283,28 @@ Item {
                 // filterText binding handles forwarding (see clipboardLoader.onLoaded)
                 return
             }
+            if (mode === "calculator") {
+                _calcExpression = text
+                return
+            }
+            if (text.indexOf(">calculator") === 0) {
+                var exprLong = text.substring(11)
+                if (exprLong.indexOf(" ") === 0)
+                    exprLong = exprLong.substring(1)
+                _switchToCalculatorMode(exprLong)
+                return
+            }
+            if (text.indexOf(">calc") === 0) {
+                var nextChar = text.length > 5 ? text.charAt(5) : ""
+                var shouldSwitch = nextChar === "" || nextChar === " " || /[0-9().,+\-*/%^]/.test(nextChar)
+                if (shouldSwitch) {
+                    var expr = text.substring(5)
+                    if (expr.indexOf(" ") === 0)
+                        expr = expr.substring(1)
+                    _switchToCalculatorMode(expr)
+                    return
+                }
+            }
             if (text.length > 0 && text.charAt(0) === '>') {
                 if (mode !== "commands")
                     mode = "commands"
@@ -261,6 +321,10 @@ Item {
             if (mode === "clipboard") {
                 if (clipboardLoader.item)
                     clipboardLoader.item.activateCurrent()
+
+            } else if (mode === "calculator") {
+                if (calculatorLoader.item)
+                    calculatorLoader.item.activateCurrent()
 
             } else if (mode === "commands") {
                 _activateCommand()
@@ -575,6 +639,26 @@ Item {
             })
             item.closeRequested.connect(root.closeRequested)
             item.refresh()
+        }
+    }
+
+    Loader {
+        id: calculatorLoader
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: searchField.top
+        anchors.bottomMargin: Theming.spacingMd
+        active: false
+        visible: active && item !== null
+        height: active && item ? item.implicitHeight : 0
+        source: "CalculatorView.qml"
+
+        onLoaded: {
+            item.filterText = Qt.binding(function() {
+                return root._calcExpression
+            })
+            item.closeRequested.connect(root.closeRequested)
         }
     }
 

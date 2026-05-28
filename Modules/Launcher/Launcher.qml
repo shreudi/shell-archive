@@ -63,6 +63,33 @@ Item {
             openClipboard();
     }
 
+    function openCalculator() {
+        if (!barWindow || !barWindow.screen)
+            return ;
+
+        const screen = barWindow.screen;
+        contentWindow.screen = screen;
+        contentWindow.visible = true;
+        contentRect.height = Qt.binding(() => {
+            return launcherContent.implicitHeight + Theming.panelPaddingLg * 2 + root._baseBulge;
+        });
+        isOpen = true;
+        _openProgress = 1;
+        launcherContent.reset();
+        launcherContent._switchToCalculatorMode("");
+        Qt.callLater(function() {
+            launcherContent.forceSearchFocus();
+        });
+        MatusLogger.log("Launcher", "Opened calculator");
+    }
+
+    function toggleCalculator() {
+        if (isOpen && launcherContent.mode === "calculator")
+            close();
+        else
+            openCalculator();
+    }
+
     function close() {
         // Break the binding to freeze height during close animation
         contentRect.height = contentRect.height;

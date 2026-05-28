@@ -2,3 +2,4 @@ module Launcher
 Launcher 1.0 Launcher.qml
 LauncherContent 1.0 LauncherContent.qml
 ClipboardView 1.0 ClipboardView.qml
+CalculatorView 1.0 CalculatorView.qml
