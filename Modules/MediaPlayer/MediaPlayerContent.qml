@@ -139,9 +139,10 @@ Item {
             }
         }
 
-        Row {
+        RowLayout {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: Theming.spacing
+            height: Theming.iconCircleSize * 1.50 + 10
 
             MatusIconButton {
                 iconName: "shuffle"
@@ -149,6 +150,7 @@ Item {
                 buttonSize: Theming.iconCircleSize * 0.85
                 iconSize: Theming.iconSizeSm
                 visible: root._player && root._player.shuffleSupported
+                Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (root._player)
                         root._player.shuffle = !root._player.shuffle
@@ -158,46 +160,42 @@ Item {
 
             MatusIconButton {
                 iconName: "skip_previous"
-                buttonSize: Theming.iconCircleSize * 0.85
+                buttonSize: Theming.iconCircleSize * 1.50
                 iconSize: Theming.iconSizeSm
+                Layout.alignment: Qt.AlignVCenter
                 onClicked: MatusMprisService.previousOrRewind()
             }
 
-            Rectangle {
-                width: Theming.iconCircleSize * 1.50
+            MatusIconButton {
+                iconName: root._player && root._player.isPlaying ? "pause" : "play_arrow"
+                variant: MatusIconButton.Variant.Filled
+                buttonSize: root._player && root._player.isPlaying
+                    ? Theming.iconCircleSize * 1.50 + 10
+                    : Theming.iconCircleSize * 1.50
                 height: width
-                radius: width / 2
-                color: Theming.primary
+                iconSize: Theming.iconSizeLg
+                Layout.alignment: Qt.AlignVCenter
 
-                Text {
-                    anchors.centerIn: parent
-                    text: root._player && root._player.isPlaying ? "pause" : "play_arrow"
-                    color: Theming.primaryOn
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.iconSizeLg
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (root._player)
-                            root._player.togglePlaying()
-
-                    }
-                }
-
-                Behavior on color {
-                    ColorAnimation {
+                Behavior on width {
+                    NumberAnimation {
                         duration: Theming.motionDurationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
                     }
+                }
+
+                onClicked: {
+                    if (root._player)
+                        root._player.togglePlaying()
+
                 }
             }
 
             MatusIconButton {
                 iconName: "skip_next"
-                buttonSize: Theming.iconCircleSize * 0.85
+                buttonSize: Theming.iconCircleSize * 1.50
                 iconSize: Theming.iconSizeSm
+                Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (root._player)
                         root._player.next()
@@ -211,6 +209,7 @@ Item {
                 buttonSize: Theming.iconCircleSize * 0.85
                 iconSize: Theming.iconSizeSm
                 visible: root._player && root._player.loopSupported
+                Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (root._player) {
                         if (root._player.loopState === MprisLoopState.None)
@@ -224,19 +223,17 @@ Item {
             }
         }
 
-        // Player selector row: shown when multiple MPRIS players are available
-        // This was the row that overflowed when lyrics were hidden due to the double-padding height mismatch
-        Row {
+        // Player selector row with lyrics toggle
+        RowLayout {
             width: parent.width
             spacing: Theming.spacingSm
-            visible: MatusMprisService.availablePlayers.length > 1
 
             Text {
                 text: "music_note"
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                 font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.iconSizeSm
-                anchors.verticalCenter: parent.verticalCenter
+                Layout.alignment: Qt.AlignVCenter
             }
 
             MatusConnectedButton {
@@ -260,28 +257,19 @@ Item {
 
                 }
             }
-        }
 
-        // Lyrics toggle row: shown when lyrics are available for the current track
-        Row {
-            width: parent.width
-            spacing: Theming.spacingSm
-            visible: MatusLyricsService.model.count > 0
-
-            MatusIconButton {
-                iconName: "lyrics"
-                active: MatusLyricsService.lyricsVisible
-                buttonSize: Theming.iconCircleSize * 0.75
-                iconSize: Theming.iconSizeSm
-                onClicked: MatusLyricsService.toggleVisibility()
+            Item {
+                Layout.fillWidth: true
             }
 
-            Text {
-                text: MatusLyricsService.lyricsVisible ? "Lyrics visible" : "Show lyrics"
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-                anchors.verticalCenter: parent.verticalCenter
+            MatusButton {
+                iconName: "lyrics"
+                text: MatusLyricsService.lyricsVisible ? "Hide lyrics" : "Show lyrics"
+                active: MatusLyricsService.lyricsVisible
+                buttonHeight: Theming.rowHeightSlim
+                Layout.preferredWidth: contentWidth
+                Layout.alignment: Qt.AlignVCenter
+                onClicked: MatusLyricsService.toggleVisibility()
             }
         }
 
@@ -291,7 +279,7 @@ Item {
         // The visible property tracks height > 0 to avoid rendering empty views
         LyricsView {
             width: parent.width
-            height: MatusLyricsService.lyricsVisible && MatusLyricsService.model.count > 0 ? 180 * Theming.paddingMultiplier : 0
+            height: MatusLyricsService.lyricsVisible ? 180 * Theming.paddingMultiplier : 0
             visible: height > 0
             clip: true
 

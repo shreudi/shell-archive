@@ -12,6 +12,7 @@ Rectangle {
     property bool showText: true
     property int textAlignment: Text.AlignLeft
     property real buttonHeight: Theming.rowHeightSlim + Theming.spacingSm
+    readonly property real contentWidth: contentRow.implicitWidth + Theming.spacingLg * 2
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
 
     signal clicked()
@@ -42,6 +43,8 @@ Rectangle {
     }
 
     RowLayout {
+        id: contentRow
+
         anchors.fill: parent
         anchors.leftMargin: Theming.spacingLg
         anchors.rightMargin: Theming.spacingLg
