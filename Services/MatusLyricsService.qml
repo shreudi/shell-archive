@@ -24,7 +24,8 @@ Item {
     property int currentRequestId: 0
     property var lyricsMap: ({})
 
-    readonly property string lyricsDir: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/lyrics"
+    readonly property string _configBase: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation).toString().replace(/^file:\/\//, "")
+    readonly property string lyricsDir: _configBase + "/Matushell/lyrics"
     readonly property string lyricsMapFile: lyricsDir + "/lyrics_map.json"
 
     readonly property alias model: lyricsModel
