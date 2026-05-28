@@ -217,6 +217,7 @@ function setBrightness(percent) {
 | MatusBatteryService | None (uses Quickshell UPower API) | Quickshell `Services.UPower` provides reactive `displayDevice` with `percentage`, `state`, `timeToFull`/`timeToEmpty`, and per-device `healthPercentage` via `UPower.devices`. No Process spawns. See `Services/MatusBatteryService.qml` |
 | MatusPowerProfileService | `busctl` (D-Bus), `cpupower` (sysfs) | 2-tier fallback: D-Bus `org.freedesktop.UPower.PowerProfiles` → `net.hadess.PowerProfiles`, then sysfs `cpufreq` governors via `pkexec cpupower`. D-Bus monitor via `gdbus monitor` for live profile changes; sysfs uses `FileView` with `watchChanges` for governor detection. No polling timers. See `Services/MatusPowerProfileService.qml` |
 | ClipboardView (Launcher) | `cliphist`, `wl-copy` | `Quickshell.clipboardText` is limited (empty unless QS window focused); `cliphist` + `wl-clipboard` is the standard Hyprland clipboard stack |
+| CalculatorView (Launcher) | `qalc` (`libqalculate`), `wl-copy` | No QS API for math evaluation; `qalc -t` via Process with 300ms debounce for live-as-you-type evaluation. Copy result to clipboard on Enter |
 
 ---
 
@@ -309,18 +310,21 @@ Process {
 
 **Command prefix system:**
 - Type `>cl` and press Enter to switch to clipboard mode
-- Type `>` for command suggestions (currently only clipboard)
-- Escape in command/clipboard modes returns to apps mode
+- Type `>calc 2+2` or `>calculator 2+2` to directly enter calculator mode with an expression
+- Type `>` for command suggestions (clipboard, calculator)
+- Escape in command/clipboard/calculator modes returns to apps mode
 
 **Keyboard shortcuts:**
 - Up/Down: Navigate entries (apps, commands, or clipboard)
-- Enter: Launch selected app or activate command/copy clipboard entry
+- Enter: Launch selected app, activate command, copy clipboard entry, or copy calculator result
 - Escape: Close launcher or return to apps mode
 - Right (in clipboard mode): Delete selected entry
 
 **Integration notes:**
 - Apps are listed via `DesktopEntries.applications.values` and filtered client-side with JS
 - Clipboard manager is loaded as a sub-component via `clipboardLoader` with reactive filterText binding
+- Calculator is loaded as a sub-component via `calculatorLoader` with reactive expression binding
+- Both sub-components use the same Loader pattern: `active` controls lifecycle, `source:` for separate scope
 - Panel height animates based on content.implicitHeight (from docs/panel-height-animation.md)
 
 **Why not use fuzzel/rofi:** The built-in launcher provides a consistent Matushell UI/UX, integrates with the clipboard manager, and uses the same design tokens and animation system as the rest of the shell.
@@ -543,6 +547,7 @@ Brightness flow (any):
 | Set display brightness | `Quickshell.execDetached()` — `asdbctl set` (Apple), `ddcutil setvcp` (DDC/CI), or `brightnessctl s` (backlight). Trust optimistic local updates |
 | Display clock/date | `Quickshell.SystemClock` (reactive `date` property, use `Qt.formatTime()`/`Qt.formatDate()` for formatting) |
 | Display timezone | `Qt.formatDateTime(systemClock.date, "t")` (derived from SystemClock) |
+| Evaluate math expressions | `Process` → `qalc -t` with 300ms debounce (integrated in Launcher calculator mode). `wl-copy` for result clipboard on Enter |
 | Build an app launcher | `Quickshell.DesktopEntries` API + custom QML UI (see Modules/Launcher/) |
 | Manage clipboard history | `Process` → `cliphist` + `wl-copy` (integrated in Launcher clipboard mode) |
 | Pick a screen color | `Process` → `hyprpicker` |
