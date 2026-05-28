@@ -5,7 +5,9 @@
 - Modifying bar layout, positioning, or dimensions
 - Adding new bar configuration settings
 - Adding new bar widgets or understanding the widget system
-- Understanding how panels (Control Center, Notifications) position themselves relative to the bar's widget sections
+- Understanding how panels (Control Center, Notifications, Power Panel) position themselves relative to the bar's widget sections
+- Working with hardware-dependent widgets (battery, power profile)
+- Understanding which sub-panels are always-loaded vs lazy-loaded
 - Working with `RoundCorner`, `MatusConnectedButton`, or screen corners in bar context
 
 ---
@@ -17,6 +19,7 @@ The bar is the primary shell component — a `PanelWindow` anchored at the top o
 - **Bar shape modes**: Flat (centered, adjustable size) or Hugging (full-width with curved edges)
 - **Dynamic widget layout**: Rearrangeable widgets in three sections (left / middle / right) via live settings
 - **Section-based panel anchoring**: Panels align to the bar section containing their toggle widget
+- **Hardware-aware widget visibility**: Widgets that depend on hardware (battery, power profile) are hidden when unavailable
 
 The bar window itself is transparent (`PanelWindow.color: "transparent"`) — visual backgrounds are drawn internally by mode-specific `Rectangle` elements, keeping the surface invisible and allowing child panels to layer cleanly.
 
@@ -45,11 +48,11 @@ A centered `Rectangle` positioned at the top of the screen with configurable pro
 
 #### 2.2 Hugging mode
 
-A full-width flat bar with `RoundCorner` quarter-circle decorators positioned below the bar edges, creating smooth curved transitions into the screen.
+A full-width flat bar with `RoundCorner` quarter-circle decorators positioned in an Item below the bar, creating smooth curved transitions into the screen.
 
 - **Width**: always full screen width
 - **Top margin**: not applicable (always 0)
-- **Corner curves**: `RoundCorner` elements at bottom-left and bottom-right, with `implicitSize` controlled by `barHuggingStrength` (0–120px, default 25)
+- **Corner curves**: `RoundCorner` elements using `TopLeft`/`TopRight` corner enums inside an Item anchored below the bar, with `implicitSize` controlled by `barHuggingStrength` (0–120px, default 25). The corners face upward to create the bulge below the bar
 - **Color**: bar uses `Theming.surface`; `RoundCorner` elements use matching colors to blend with the screen edge
 - **Bulge**: the `implicitHeight` includes the `barHuggingStrength` value as a bottom bulge for the corners to render into
 
@@ -81,19 +84,22 @@ function getWidgetUrl(widgetId) {
 
 #### 3.2 Dynamic loading
 
-Each section is a `Row` containing a `Repeater` that creates `Loader` delegates. Each Loader loads the widget .qml file dynamically:
+Each section is a `Row` containing a `Repeater` that creates `Loader` delegates. Each Loader loads the widget .qml file dynamically. Widgets that depend on hardware capabilities are conditionally hidden via `isWidgetVisible()`:
 
 ```qml
 Repeater {
     model: MatusConfig.barLeftLayout
     delegate: Loader {
         required property string modelData
+        active: root.isWidgetVisible(modelData)
         y: (leftSection.height - height) / 2
         source: root.getWidgetUrl(modelData)
         onLoaded: root.wireWidgetProps(item, modelData)
     }
 }
 ```
+
+`isWidgetVisible(widgetId)` returns `false` for widgets whose hardware isn't present (e.g. `powerPanel` hidden when no battery and no power profile service). This avoids instantiating widgets that have nothing to display.
 
 The `y: (leftSection.height - height) / 2` binding vertically centers each widget within the Row's tallest-widget height, ensuring consistent alignment regardless of individual widget heights.
 
@@ -120,11 +126,14 @@ function wireWidgetProps(widget, widgetId) {
         if (widget.settingsLoader !== undefined)
             widget.settingsLoader = settingsLoader;
         break;
+    case "powerPanel":
+        if (widget.powerPanel !== undefined)
+            widget.powerPanel = powerPanel;
+        break;
     }
-}
 ```
 
-All assignments use `hasOwnProperty` guards (`if (widget.property !== undefined)`) so widgets that don't need a reference don't require API changes.
+All assignments use `undefined` guards (`if (widget.property !== undefined)`) so widgets that don't need a reference don't require API changes.
 
 #### 3.4 Settings UI
 
@@ -135,7 +144,7 @@ Bar widget layout is configured in Settings > Bar > Widget layout. Each section 
 - **Placed widget pills**: M3 chip-style pills showing `drag_indicator` icon, widget icon, widget name, and a `close` X button
 - **Widget picker dropdown**: Animated `MatusDetailHost` containing a `WidgetPickerDropdown` (`Modules/Settings/Components/WidgetPickerDropdown.qml`) with available widget chips
 - **Drag reorder**: `DragHandler` on each placed pill — drag to a different position drops at the nearest centroid. A blue indicator line shows the drop target
-- **Widget catalog**: 11 bar widgets defined in `BarSettings.qml` via `allWidgets` array with `{id, name, icon}` entries
+- **Widget catalog**: 12 bar widgets defined in `BarSettings.qml` via `allWidgets` array with `{id, name, icon}` entries
 
 The `LayoutSection` receives callbacks embedded in each model object (`_onAdd`, `_onClose`) to avoid QML Loader scope issues with inline Components. The dropdown content file (`WidgetPickerDropdown.qml`) accesses callbacks via `modelData._onAdd(id)` / `modelData._onClose()`.
 
@@ -216,9 +225,54 @@ User moves `controlCenterToggle` from right section to left section in settings 
 
 ---
 
-### 5. Bar geometry and layout
+### 5. Hardware-aware widget visibility
 
-#### 5.1 Content area
+Widgets that depend on hardware capabilities are conditionally hidden via `isWidgetVisible(widgetId)` in `Bar.qml`. This prevents instantiating widgets that have nothing to display.
+
+| Widget ID | Visibility condition | Rationale |
+|-----------|---------------------|-----------|
+| `powerPanel` | `MatusBatteryService.isPresent \|\| MatusPowerProfileService.available` | No battery and no power profile service means nothing to show |
+| All others | Always visible | — |
+
+The `Loader` delegates use `active: root.isWidgetVisible(modelData)` so unloaded widgets consume zero resources. Adding a new hardware-dependent widget requires adding a case to the `switch` in `isWidgetVisible`.
+
+---
+
+### 6. Sub-panels
+
+Several panels are instantiated as children of `Bar.qml` and positioned relative to the bar. Each uses section-aware anchoring (see section 4) and `MatusPanelAnimation` for open/close transitions.
+
+#### 6.1 Always-instantiated sub-panels
+
+These panels are created at shell startup because their services must be available immediately:
+
+| Panel | File | Namespace | Why always-loaded |
+|-------|------|-----------|-------------------|
+| Control Center | `Modules/ControlCenter/ControlCenter.qml` | `matushell:cc` / `matushell:cc:bg` | Holds references to Network, Bluetooth, Display, Audio services — must be ready for reactive updates |
+| Notification Popups | `Modules/Notifications/NotificationPopups.qml` | `matushell:notifpopup` | Must respond to incoming notifications instantly |
+| Notification Panel | `Modules/Notifications/NotificationPanel.qml` | `matushell:notifpanel` / `matushell:notifpanel:bg` | Must be ready to show notification history |
+| Power Panel | `Modules/PowerPanel/PowerPanel.qml` | `matushell:powerpanel` / `matushell:powerpanel:bg` | Battery state and power profiles must be available immediately |
+
+Each sub-panel has a background `PanelWindow` (full-screen click-to-close scrim) and a content `PanelWindow` (the actual popup). Both are pre-registered with the compositor on `Component.onCompleted` via a brief show/hide cycle.
+
+The Power Panel follows the same section-aware positioning pattern as Control Center — it anchors to whichever bar section contains the `powerPanel` widget and adapts overshoot buffers per section.
+
+#### 6.2 Lazy-loaded sub-panels
+
+These panels use `Loader { active: false }` with a `_pendingToggle` flag and 100ms `Timer` to handle the async Loader lifecycle:
+
+| Panel | File | Namespace | Why lazy |
+|-------|------|-----------|----------|
+| Power Menu | `Modules/PowerMenu/PowerMenu.qml` | `matushell:powermenu` | Rarely accessed, heavy UI with hold-to-confirm actions |
+| Settings | `Modules/Settings/Settings.qml` | `matushell:settings` | Rarely accessed, large module tree |
+
+The Launcher (`Modules/Launcher/Launcher.qml`, namespace `matushell:launcher`) is also lazy-loaded but lives in `Modules/Drawers/Drawers.qml` rather than `Bar.qml`, since it uses a bottom-anchored hugging shape instead of bar-relative positioning.
+
+---
+
+### 7. Bar geometry and layout
+
+#### 7.1 Content area
 
 The widget content lives inside a single `Item { id: contentArea }` positioned dynamically per mode:
 
@@ -227,28 +281,29 @@ The widget content lives inside a single `Item { id: contentArea }` positioned d
 
 `contentArea` has `height: Theming.barHeight`. Three `Row` containers (leftSection, middleSection, rightSection) are anchored inside it using `anchors.verticalCenter: parent.verticalCenter`.
 
-#### 5.2 `barContentHeight`
+#### 7.2 `barContentHeight`
 
 The bar exposes `barContentHeight` as a public property, equal to `_contentHeight` (`Theming.barHeight + Theming.barPadding`). Other modules use this for vertical positioning:
 
 - `ControlCenter.qml`: `WlrLayershell.margins.top = barWindow.barBottomY + padding`
 - `NotificationPanel.qml`: same pattern
+- `PowerPanel.qml`: same pattern
 
 This property represents the visual content height only — it excludes top margin (flat) and bulge (hugging), so panels position against the visible bar edge.
 
-#### 5.3 `barBottomY`
+#### 7.3 `barBottomY`
 
 `barBottomY` = `_contentHeight + _topPad`. Used by panels as the Y anchor below the bar:
 - Flat: `contentHeight + flatTopMargin` (the visible bottom of the bar background)
 - Hugging: `contentHeight` (the flat bar bottom, above the RoundCorner bulge)
 
-#### 5.4 `exclusiveZone`
+#### 7.4 `exclusiveZone`
 
 The bar's `exclusiveZone` equals `_contentHeight + _topPad`:
 - **Flat**: windows pushed down by `contentHeight + topMargin` — the gap above the bar is reserved, windows never render behind it
 - **Hugging**: windows pushed down by `contentHeight` only — the RoundCorner bulge is not reserved, windows tile behind the corner curves
 
-#### 5.5 `implicitHeight`
+#### 7.5 `implicitHeight`
 
 The `PanelWindow.implicitHeight` is `_contentHeight + _bulge + _topPad`:
 - Flat: `_contentHeight + barFlatTopMargin`
@@ -256,7 +311,7 @@ The `PanelWindow.implicitHeight` is `_contentHeight + _bulge + _topPad`:
 
 ---
 
-### 6. Configuration properties
+### 8. Configuration properties
 
 All bar config properties are in `MatusConfig` with defaults in `MatusConfig.defaults`. Settings UI is in `Modules/Settings/BarSettings.qml`.
 
@@ -274,7 +329,7 @@ All bar config properties are in `MatusConfig` with defaults in `MatusConfig.def
 Default widget layouts:
 - **Left**: `["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]`
 - **Middle**: `["clock", "workspaces", "weather"]`
-- **Right**: `["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]`
+- **Right**: `["dateWidget", "powerPanel", "controlCenterToggle", "settingsToggle", "notificationToggle"]`
 
 Settings are conditionally shown based on active mode:
 - Flat-only: Bar width, Top margin, Rounded corners
@@ -282,7 +337,7 @@ Settings are conditionally shown based on active mode:
 
 ---
 
-### 7. Adding new bar widgets
+### 9. Adding new bar widgets
 
 To add a new bar widget:
 
@@ -300,42 +355,48 @@ To add a new bar widget:
    ```
 
 3. **Wire external props** in `wireWidgetProps` in `Bar.qml` if the widget needs references:
-   ```js
-   case "myWidget":
-       if (widget.myRef !== undefined)
-           widget.myRef = myRef;
-       break;
-   ```
+    ```js
+    case "myWidget":
+        if (widget.myRef !== undefined)
+            widget.myRef = myRef;
+        break;
+    ```
 
-4. **Add config alias** in `MatusConfig.qml` if the widget adds user-configurable behavior
+4. **Add hardware visibility guard** in `isWidgetVisible` in `Bar.qml` if the widget depends on hardware:
+    ```js
+    case "myWidget":
+        return MyService.isAvailable;
+    ```
+
+5. **Add config alias** in `MatusConfig.qml` if the widget adds user-configurable behavior
 
 ---
 
-### 8. Adding new bar settings
+### 10. Adding new bar settings
 
 To add a new bar configuration property:
 
 1. **`Core/MatusConfig.qml`**:
-   - Add property alias in the `property alias` section
-   - Add default value in the `defaults` group
-   - Add persisted property in the `adapter` group
+    - Add property alias in the `property alias` section
+    - Add default value in the `defaults` group
+    - Add persisted property in the `adapter` group
 
 2. **`Modules/Settings/BarSettings.qml`**:
-   - Add the UI control (use `MatusSliderRow`, `MatusSettingsRow`, or `MatusToggleSwitch`)
-   - Set `visible: MatusConfig.barMode === "flat"` or `"hugging"` if mode-specific
-   - Add a `defaultValue` binding for the reset button
-   - Log changes with `MatusLogger.log("Set", ...)`
+    - Add the UI control (use `MatusSliderRow`, `MatusSettingsRow`, or `MatusToggleSwitch`)
+    - Set `visible: MatusConfig.barMode === "flat"` or `"hugging"` if mode-specific
+    - Add a `defaultValue` binding for the reset button
+    - Log changes with `MatusLogger.log("Set", ...)`
 
 3. **`Modules/Bar/Bar.qml`**:
-   - Add a `readonly property` that reads from `MatusConfig`
-   - Wire it into the bar's layout (width, height, anchors, color, etc.)
+    - Add a `readonly property` that reads from `MatusConfig`
+    - Wire it into the bar's layout (width, height, anchors, color, etc.)
 
 4. **`docs/design-tokens.md`** (if it's a user-facing config):
-   - Add to the "Bar shape configuration" table
+    - Add to the "Bar shape configuration" table
 
 ---
 
-### 9. Screen corners
+### 11. Screen corners
 
 Separate from bar shape modes, the screen corners module (`Modules/ScreenCorners/ScreenCorners.qml`) renders black quarter-circle shapes at all four screen corners to simulate a laptop bezel with rounded edges.
 
