@@ -202,7 +202,7 @@ User-configurable bar layout properties. These are **not** Theming tokens — th
 | `barFlatRounded` | `bool` | `false` | — | Enable rounded corners, uses `Theming.radiusLg` (flat only) |
 | `barLeftLayout` | `var` | `["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]` | — | Left section widget IDs (JS array) |
 | `barMiddleLayout` | `var` | `["clock", "workspaces", "weather"]` | — | Middle section widget IDs (JS array) |
-| `barRightLayout` | `var` | `["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]` | — | Right section widget IDs (JS array) |
+| `barRightLayout` | `var` | `["dateWidget", "powerPanel", "controlCenterToggle", "settingsToggle", "notificationToggle"]` | — | Right section widget IDs (JS array) |
 
 Settings UI is in `Modules/Settings/BarSettings.qml`. Widgets are added/removed/reordered via `LayoutSection` and `WidgetPickerDropdown` components in `Modules/Settings/Components/`.
 

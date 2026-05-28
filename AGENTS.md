@@ -8,23 +8,67 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The core arch
 
 - **Composability over complexity**: Build small, focused pieces that compose at higher levels. Avoid monolithic components that do too much.
 - **Consistent patterns**: Follow existing conventions for naming, structure, animation, and data flow. When a pattern exists, use it — don't reinvent.
-- **Respect inline comments**: Inline comments (`// ...`) encode the author's reasoning, constraints, or intent behind an implementation. Never remove them. Read and understand them before modifying the surrounding code — they explain *why* something is done a certain way, which the code alone cannot convey.
-- **Read docs first**: Before implementing anything, read the relevant doc in `docs/`. The docs encode decisions that aren't obvious from code alone.
+- **Never second-guess**: When unsure if Quickshell supports something, fetch the source (`npx opensrc fetch https://github.com/quickshell-mirror/quickshell`) and check. Don't assume limitations — the API surface is larger than it appears. Ask the user if still uncertain.
+- **Reference before implementing**: Before building a component or pattern from scratch, check if a reference project already solved it. Fetch end4 for M3 components, DankMaterial for architecture, Caelestia for design patterns.
+- **Respect local docs**: `docs/` contains the author's design decisions and findings — they explain *why* things are done a certain way. Read before modifying. Inline comments (`//`) serve the same purpose in code — never remove them.
 - **Tokens over hardcoded values**: Every visual property (font, spacing, radius, color, duration, easing) must use a `Theming.*` token. Never hardcode visual values.
 
-### Implementation guidance
+### Research & Reference
 
-- Prefer small, composable QML components with clear prop/signal APIs.
-- Favor explicit data flow and service singletons.
-- Only introduce abstractions when a real need appears — but when 3+ places repeat a pattern, extract it.
-- Read relevant docs in `docs/` before implementing new features or debugging existing ones.
+Research priority ladder (always try higher first):
 
-### Architecture notes
+1. **opensrc** — Fetch and search GitHub repos for source code and implementation reference
+2. **context7** — MCP doc queries for libraries/frameworks not in opensrc repos
+3. **webfetch** — Final fallback for web-based research
 
-- Name custom types with a `Matus` prefix **only** for global components (`Components/`) and services (`Services/`). Module-specific files (`Modules/`) use plain descriptive names (e.g. `ConnectivitySection`, `BluetoothDetail`, `AnimationSettings`).
-- Keep modules scoped to a single feature; compose them at higher levels.
-- Prefer explicit imports over implicit globals.
-- All `PanelWindow` instances must set `WlrLayershell.namespace: "matushell:<component>"` via `Quickshell.Wayland`. This ensures Hyprland layer rules in `dots/hypr/conf/rules-matus.conf` apply consistently (no_anim, blur, ignore_alpha).
+#### opensrc tool
+
+Clones repos into `~/.opensrc/repos/` for local source code access. After fetching, search the downloaded source to understand APIs, patterns, and implementations.
+
+```bash
+npx opensrc fetch <github-url>       # Fetch/update a repo
+npx opensrc -h                        # Full usage help
+```
+
+Reference repositories:
+
+| Repo | Fetch command | Purpose |
+|------|--------------|---------|
+| quickshell-mirror/quickshell | `npx opensrc fetch https://github.com/quickshell-mirror/quickshell` | **Primary source of truth** for all Quickshell APIs. Search before assuming a feature doesn't exist. Use for: understanding QS built-in services, checking API signatures, reading C++ source for exact behavior. |
+| pctrade/end4-pC | `npx opensrc fetch https://github.com/pctrade/end4-pC` | **M3 Expressive component reference** — chips, checkboxes, connected buttons, material shapes, and full M3 UI patterns. Use when building any M3-styled component. |
+| AvengeMedia/DankMaterialShell | `npx opensrc fetch https://github.com/AvengeMedia/DankMaterialShell` | **Architecture & service best practices** — service structuring, process patterns, data flow. Use when designing new services or refactoring architecture. |
+| caelestia-dots/shell | `npx opensrc fetch https://github.com/caelestia-dots/shell` | **Unique design patterns** — blob frag features, jelly-drop hugging panels, creative panel shapes. Use when building panels with curved screen-edge transitions. |
+
+Rules:
+- Refetch repos with `npx opensrc fetch` periodically to keep them updated
+- Never second-guess a Quickshell feature — search the quickshell source first
+- When the user points to a reference project for a feature, fetch it and study the relevant code
+- The fetched source is static and local — search it with grep/read tools for exact API understanding
+
+### Skills & Documentation
+
+Agent skills (`.opencode/skills/`) provide specialized workflows. Load the relevant skill before starting a task:
+
+| Skill | When to load |
+|-------|-------------|
+| `code-structure` | Adding new services, refactoring shared logic, deciding where code belongs (Services vs Components vs Modules), extracting repeated patterns |
+| `frontend-design` | Creating new UI components, choosing design tokens, implementing animations, building M3 Expressive layouts, using the component catalog |
+| `docs-writer` | Solved a non-obvious problem, discovered a reusable pattern, or made a design decision worth capturing for future reference |
+
+Local documentation (`docs/`) encodes design decisions and findings specific to Matushell. These are NOT suggestions — they are the author's documented choices. Read the relevant doc before modifying any code it covers:
+
+| Doc | Read before |
+|-----|------------|
+| `docs/design-tokens.md` | Creating any new UI or modifying visual properties |
+| `docs/global-animation.md` | Adding any animation or transition |
+| `docs/components.md` | Creating new UI elements or using existing components |
+| `docs/bar.md` | Modifying bar layout or adding bar configuration |
+| `docs/panel-height-animation.md` | Working on panels that animate content height or use detail expansion |
+| `docs/system-integration.md` | Adding new services, integrating external tools |
+| `docs/performance.md` | Adding new services, animations, or frequently-updating components |
+| `docs/m3-specs.md` | Needing authoritative M3 spec values (springs, durations, easings) |
+| `docs/panel-swipe-buffer.md` | Building panels that scale past 1.0 or support drag-to-dismiss |
+| `docs/hugging-shape.md` | Building panels/drawers that curve into a screen edge |
 
 ### Project structure
 
@@ -66,14 +110,14 @@ Matushell/
 └── shell.qml           # Entry point
 ```
 
-### Component reuse and decomposition
+### Architecture conventions
 
-- `Components/` holds reusable UI primitives (`MatusBarWidget`, `MatusToggleSwitch`, `MatusSettingsRow`, etc.). Import via `import qs.Components`. Components accept props and emit signals — they do not access services directly.
-- When a repeated UI pattern appears in 3+ places, extract it to a shared component.
-- Module main files handle only panel window management (positioning, animation) and compose section components. Each section is its own file registered in the module's `qmldir`.
-- Module-specific detail panels live in `Widgets/` subdirectories, loaded via `source: "Widgets/..."` in Loaders.
-- Module-specific sub-components (non-detail) live in `Components/` subdirectories.
-- Bar widgets use `MatusBarWidget` as root for built-in `MouseArea` + `MatusTooltip` wiring.
+- Name global types with `Matus` prefix (Components/, Services/). Module files use plain descriptive names (e.g. `ConnectivitySection`, `BluetoothDetail`).
+- Components accept props and emit signals — they do not access services directly.
+- When a pattern repeats in 3+ places, extract it. See `code-structure` skill for the full four-tier component hierarchy and extraction decision flowchart.
+- Keep modules scoped to a single feature; compose them at higher levels.
+- All `PanelWindow` instances must set `WlrLayershell.namespace: "matushell:<component>"` via `Quickshell.Wayland`.
+- Import group order: QtQuick > Qt* > Quickshell > qs.* > relative imports.
 
 ### Lazy loading
 
@@ -106,7 +150,6 @@ When adding a new service that needs to run at startup, add a property binding t
 - Two-stage pipeline: `qmlformat` (whitespace/indentation, runs first) → `qml-lint-conventions.py` (Qt coding conventions, runs second and has final authority on ordering).
 - `check.sh` treats qmlformat differences as non-failing hints; only convention violations cause failure.
 - Convention rules: file structure, import ordering, section ordering, section separators, blank lines around braces.
-- Import group order: QtQuick > Qt* > Quickshell > qs.* > relative imports.
 
 ### Performance considerations
 
@@ -150,28 +193,9 @@ Layer rules are defined in `dots/hypr/conf/rules-matus.conf` and target the `^ma
 
 ### Design tokens
 
-All visual properties must use tokens from `Core/Theming.qml`. Never hardcode visual values in components or modules. See `docs/design-tokens.md` for the complete token reference.
+All visual properties must use tokens from `Core/Theming.qml`. Never hardcode visual values. See `frontend-design` skill for the complete token reference and usage patterns.
 
-- **Font sizes**: Use `Theming.fontSize*` / `Theming.iconSize*` tokens. Minimum is `fontSizeSm` (12px). All sizes step by 2.
-- **Spacing**: Use `Theming.spacing*` tokens. Tight layouts (0-2px) are allowed inline for sub-element columns.
-- **Radius**: Use `Theming.radius*` tokens. `radiusPill` is always 999 regardless of scale.
-- **Dimensions**: Use `Theming.rowHeight*`, `Theming.iconCircleSize`, `Theming.toggleWidth/Height`, `Theming.bar*` tokens.
-- **Opacity**: Use `Theming.opacity*` tokens. Only add a new token if the value semantically differs from existing ones.
-- **Animation**: Use `Theming.motionCurve*` / `Theming.motionDuration*` tokens for scheme-aware motion (expressive vs standard), `Theming.plainDuration*` for non-spring durations, and `Theming.plainEasing*` for non-spring easing curves. See `docs/global-animation.md` for the full system.
-- **Colors**: Use `Theming.*` color tokens. Colors come from `matugen` and are not scaled. Use `Theming.withAlpha(color, opacity)` for semi-transparent colors.
-- **Adding tokens**: New tokens go in `Core/Theming.qml` with a clear name in the correct section. Scale-appropriate tokens must use the correct multiplier (`fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`). Document in `docs/design-tokens.md`.
-
-### Documentation and best practices
-
-The `docs/` folder contains best-practice guides for common implementation patterns. Read the relevant doc before implementing new features or debugging existing ones:
-
-- **`docs/design-tokens.md`** — Token system reference (fonts, spacing, radius, dimensions, opacity, color, rules for adding tokens). Read before creating any new UI or modifying visual properties.
-- **`docs/global-animation.md`** — Animation token system in three parts: token reference (motion curves, plain durations, plain easings, overshoot), implementation patterns (panel open/close, detail expansion, container transform, scrims), and guidelines (choosing tokens, expand/collapse rules, small-range motion, user configuration). Read before adding any animation or transition.
-- **`docs/bar.md`** — Bar shape modes (flat/hugging), configuration properties, layout positioning, `RoundCorner` usage, and how to add new bar settings. Read before modifying bar layout or adding bar configuration.
-- **`docs/panel-height-animation.md`** — PanelWindow height management, animated content resize, clipping with padding, retained state for Loaders, and circular dependency avoidance. Read before working on any panel that animates its content height, uses detail expansion, or combines clipping with animations.
-- **`docs/system-integration.md`** — Integration priority ladder (QS API → Process → JS → C++), Quickshell built-in services, Process-based patterns, feature implementation guides. Read before adding new services, integrating external tools, or deciding which approach to use for system interaction.
-- **`docs/performance.md`** — Performance best practices covering `layer.enabled` usage, Process spawn costs, `FileView` vs Process, JS engine limitations, `JSON.parse` patterns, lazy loading, incremental model updates, and more. Read before adding new services, animations, or frequently-updating components.
-- **`docs/components.md`** — Shared component catalog, API reference, and usage patterns for all `Components/` building blocks. Read before creating new UI elements or using existing components.
-- **`docs/m3-specs.md`** — Raw M3 (Material Design 3) specification reference (spring curves, durations, easing, transitions, shapes). Read when you need the authoritative M3 spec values.
-- **`docs/panel-swipe-buffer.md`** — Surface padding patterns for overshoot and swipeable popups. Read when building panels that scale past 1.0 or support drag-to-dismiss.
-- **`docs/hugging-shape.md`** — Hugging shape path pattern for panels with jelly-drop bezier curves at screen edges. Covers container sizing, CurveRenderer, bounce offset compensation, path anatomy, and configurable strength. Read before building any panel/drawer that curves into a screen edge.
+- **Adding tokens**: New tokens go in `Core/Theming.qml` with correct multiplier, documented in `docs/design-tokens.md`
+- **Scale multipliers**: `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier` (all 0–10, default 5)
+- **Colors**: from `matugen`, not scaled. Use `Theming.withAlpha(color, opacity)` for transparency
+- **Animation**: `motionCurve*`/`motionDuration*` for scheme-aware motion, `plainDuration*`/`plainEasing*` for non-spring

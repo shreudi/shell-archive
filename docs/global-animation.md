@@ -32,9 +32,10 @@ Token Computation (Theming.qml)
          │
          ▼
 Consumers
-    MatusPanelAnimation.qml  ──► ControlCenter, Settings (panel open/close)
+    MatusPanelAnimation.qml  ──► ControlCenter, Settings, PowerPanel (panel open/close)
     MatusDetailHost.qml      ──► Detail panels (expand/collapse)
     NotificationCard.qml     ──► Notification list cards (container transform)
+    Launcher.qml             ──► Bottom drawer (effects curve, not spatial — shape handles bounce)
     MatusTooltip.qml         ──► Tooltips (show/hide)
     Scrims                   ──► Modal overlays (opacity)
 ```
@@ -307,6 +308,12 @@ Small overlay panels use a fast, smooth spatial motion curve with a short durati
 **Duration:** `plainDurationShort4` (200ms)
 
 These panels are small overlays, so the fast motion curve keeps them expressive without feeling sluggish.
+
+### 10b. Launcher — effects curve exception
+
+**File:** `Modules/Launcher/Launcher.qml`
+
+The Launcher uses `motionCurveFastEffects` + `motionDurationFastEffects` instead of spatial curves. This is intentional: the hugging shape already provides spatial bounce via `_bounceOffset` (the shape floor extends downward during overshoot), so a spatial spring on `_openProgress` would cause double-bounce. Effects curves give a clean fade+slide without competing with the shape animation.
 
 ---
 
