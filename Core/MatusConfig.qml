@@ -93,25 +93,33 @@ Item {
         readonly property int barHuggingStrength: 25
         readonly property int barFlatTopMargin: 0
         readonly property bool barFlatRounded: false
-        readonly property var barLeftLayout: ["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]
+        readonly property var barLeftLayout: ["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
-        readonly property var barRightLayout: ["dateWidget", "powerPanel", "controlCenterToggle", "settingsToggle", "notificationToggle"]
+        readonly property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
         readonly property string lastPlayerIdentity: ""
         readonly property string lyricsBackend: "Auto"
-        readonly property bool lyricsVisible: true
+        readonly property bool lyricsVisible: false
     }
 
     FileView {
+        property bool _fileLoaded: false
+
         path: root.configPath
         watchChanges: true
         blockLoading: true
         onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        onLoaded: _fileLoaded = true
+        onAdapterUpdated: {
+            if (_fileLoaded)
+                writeAdapter()
+        }
         onLoadFailed: function(error) {
-            if (error === FileViewError.FileNotFound)
-                writeAdapter();
+            if (error === FileViewError.FileNotFound) {
+                _fileLoaded = true
+                writeAdapter()
+            }
         }
 
         JsonAdapter {
@@ -154,14 +162,14 @@ Item {
             property int barHuggingStrength: 25
             property int barFlatTopMargin: 0
             property bool barFlatRounded: false
-            property var barLeftLayout: ["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]
+            property var barLeftLayout: ["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]
             property var barMiddleLayout: ["clock", "workspaces", "weather"]
-            property var barRightLayout: ["dateWidget", "powerPanel", "controlCenterToggle", "settingsToggle", "notificationToggle"]
+            property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
             property int screenCornerMode: 2
             property int screenCornerRadius: 23
             property string lastPlayerIdentity: ""
             property string lyricsBackend: "Auto"
-            property bool lyricsVisible: true
+            property bool lyricsVisible: false
         }
     }
 }
