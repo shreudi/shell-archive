@@ -53,6 +53,7 @@ Agent skills (`.opencode/skills/`) provide specialized workflows. Load the relev
 |-------|-------------|
 | `code-structure` | Adding new services, refactoring shared logic, deciding where code belongs (Services vs Components vs Modules), extracting repeated patterns |
 | `frontend-design` | Creating new UI components, choosing design tokens, implementing animations, building M3 Expressive layouts, using the component catalog |
+| `docs-writer` | Solved a non-obvious problem, discovered a reusable pattern, or made a design decision worth capturing for future reference |
 
 Local documentation (`docs/`) encodes design decisions and findings specific to Matushell. These are NOT suggestions — they are the author's documented choices. Read the relevant doc before modifying any code it covers:
 
