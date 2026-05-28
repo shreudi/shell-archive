@@ -56,6 +56,10 @@ Item {
     property alias screenCornerMode: adapter.screenCornerMode
     property alias screenCornerRadius: adapter.screenCornerRadius
 
+    property alias lastPlayerIdentity: adapter.lastPlayerIdentity
+    property alias lyricsBackend: adapter.lyricsBackend
+    property alias lyricsVisible: adapter.lyricsVisible
+
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
         readonly property string weatherLocation: ""
@@ -94,6 +98,9 @@ Item {
         readonly property var barRightLayout: ["dateWidget", "powerPanel", "controlCenterToggle", "settingsToggle", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
+        readonly property string lastPlayerIdentity: ""
+        readonly property string lyricsBackend: "Auto"
+        readonly property bool lyricsVisible: true
     }
 
     FileView {
@@ -152,6 +159,9 @@ Item {
             property var barRightLayout: ["dateWidget", "powerPanel", "controlCenterToggle", "settingsToggle", "notificationToggle"]
             property int screenCornerMode: 2
             property int screenCornerRadius: 23
+            property string lastPlayerIdentity: ""
+            property string lyricsBackend: "Auto"
+            property bool lyricsVisible: true
         }
     }
 }
