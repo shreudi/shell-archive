@@ -380,10 +380,10 @@ Item {
                                         "icon": "energy_savings_leaf"
                                     }, {
                                         "text": MatusBatteryService.isPresent ? "Balanced" : "",
-                                        "icon": "balance"
+                                        "icon": "cable"
                                     }, {
                                         "text": MatusBatteryService.isPresent ? "Perf" : "",
-                                        "icon": "bolt"
+                                        "icon": "rocket_launch"
                                     }]
                                     currentIndex: {
                                         var p = MatusPowerProfileService.activeProfile;

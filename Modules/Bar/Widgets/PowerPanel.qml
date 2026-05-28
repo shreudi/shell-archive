@@ -18,17 +18,20 @@ Item {
             return "";
 
         var p = MatusPowerProfileService.activeProfile;
+        // power saver icon
         if (p === "power-saver")
             return "energy_savings_leaf";
 
+        // performance icon
         if (p === "performance")
-            return "bolt";
+            return "rocket_launch";
 
-        return "balance";
+        // balance icon
+        return "cable";
     }
     readonly property string _batteryIcon: {
         if (!MatusBatteryService.isPresent)
-            return "cable";
+            return "electrical_services";
 
         if (MatusBatteryService.isCharging)
             return "battery_charging_full";
