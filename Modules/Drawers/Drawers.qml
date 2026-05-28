@@ -48,7 +48,7 @@ Item {
 
     }
 
-    // Global shortcuts for launcher and clipboard manager
+    // Global shortcuts for launcher and its commands
     GlobalShortcut {
         appid: "matushell"
         name: "launcher"
@@ -66,6 +66,20 @@ Item {
                 launcherLoader.active = true;
             } else if (launcherLoader.item) {
                 launcherLoader.item.toggleClipboard();
+            }
+        }
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "calculator"
+        description: "Toggle calculator"
+        onPressed: {
+            if (!launcherLoader.active) {
+                launcherLoader._pendingToggle = true;
+                launcherLoader.active = true;
+            } else if (launcherLoader.item) {
+                launcherLoader.item.toggleCalculator();
             }
         }
     }

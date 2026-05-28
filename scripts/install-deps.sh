@@ -106,6 +106,7 @@ PACMAN_PACKAGES=(
   ddcutil
   libnotify
   jq
+  libqalculate
   papirus-icon-theme
   ttf-jetbrains-mono-nerd
 )

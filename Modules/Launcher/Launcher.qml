@@ -18,7 +18,7 @@ Item {
 
     function open() {
         if (!barWindow || !barWindow.screen)
-            return ;
+            return;
 
         const screen = barWindow.screen;
         contentWindow.screen = screen;
@@ -37,8 +37,24 @@ Item {
     }
 
     function openClipboard() {
+        openCommand("clipboard", "");
+    }
+
+    function toggleClipboard() {
+        toggleCommand("clipboard");
+    }
+
+    function openCalculator() {
+        openCommand("calculator", "");
+    }
+
+    function toggleCalculator() {
+        toggleCommand("calculator");
+    }
+
+    function openCommand(commandName, initialText) {
         if (!barWindow || !barWindow.screen)
-            return ;
+            return;
 
         const screen = barWindow.screen;
         contentWindow.screen = screen;
@@ -49,18 +65,18 @@ Item {
         isOpen = true;
         _openProgress = 1;
         launcherContent.reset();
-        launcherContent._switchToClipboardMode();
+        launcherContent.openCommand(commandName, initialText || "");
         Qt.callLater(function() {
             launcherContent.forceSearchFocus();
         });
-        MatusLogger.log("Launcher", "Opened clipboard");
+        MatusLogger.log("Launcher", "Opened " + commandName);
     }
 
-    function toggleClipboard() {
-        if (isOpen && launcherContent.mode === "clipboard")
+    function toggleCommand(commandName) {
+        if (isOpen && launcherContent.mode === commandName)
             close();
         else
-            openClipboard();
+            openCommand(commandName, "");
     }
 
     function close() {
