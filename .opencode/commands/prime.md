@@ -12,9 +12,10 @@ Run the commands under the `Execute` section to gather information about the pro
 
 ## Read
 - AGENTS.md
-- .opencode/skills
+- docs/m3-specs.md
 - docs/design-tokens.md
 - docs/components.md
+- docs/bar.md
 
 ## Report
 
