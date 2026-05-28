@@ -57,6 +57,10 @@ Column {
         "id": "notificationToggle",
         "name": "Notifications",
         "icon": "notifications"
+    }, {
+        "id": "mediaPlayer",
+        "name": "Media Player",
+        "icon": "music_note"
     }]
     // Shared expanded-section state for accordion behavior across LayoutSection cards
     // (opening one collapses any others). Reset when Settings closes.

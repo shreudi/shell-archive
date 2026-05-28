@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import "lrcparser.js" as Lrc
 import QtQuick
+import QtCore
 import Quickshell
 import Quickshell.Io
 import qs.Core
@@ -25,6 +26,7 @@ Item {
 
     readonly property string lyricsDir: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/lyrics"
     readonly property string lyricsMapFile: lyricsDir + "/lyrics_map.json"
+
     readonly property alias model: lyricsModel
     readonly property alias candidatesModel: fetchedCandidatesModel
 
@@ -104,10 +106,9 @@ Item {
             return
         }
 
-        // Auto mode: try local first, then NetEase
+        // Auto mode: try local first, then fall back to NetEase
         root.backend = "Local"
         _searchLocalFiles(meta.artist, meta.title, requestId)
-        fetchNetEaseCandidates(meta.title, meta.artist, requestId)
     }
 
     function _searchLocalFiles(artist, title, requestId) {
@@ -240,12 +241,14 @@ Item {
 
     Timer {
         id: seekTimer
+
         interval: 500
         onTriggered: root.isManualSeeking = false
     }
 
     Timer {
         id: fallbackTimer
+
         interval: 200
         onTriggered: {
             if (lyricsModel.count === 0) {
@@ -257,28 +260,32 @@ Item {
 
     Timer {
         id: loadDebounce
+
         interval: 50
         onTriggered: root._doLoadLyrics()
     }
 
     Connections {
-        target: MatusMprisService
         function onActivePlayerChanged() {
             root.player = MatusMprisService.activePlayer
             loadLyrics()
         }
+
+        target: MatusMprisService
     }
 
     Connections {
-        target: root.player
-        ignoreUnknownSignals: true
         function onMetadataChanged() {
             loadLyrics()
         }
+
+        target: root.player
+        ignoreUnknownSignals: true
     }
 
     FileView {
         id: lyricsMapFileView
+
         path: root.lyricsMapFile
         printErrors: false
         onLoaded: {
@@ -292,6 +299,7 @@ Item {
 
     FileView {
         id: lrcFile
+
         printErrors: false
         onLoaded: {
             fallbackTimer.stop()
@@ -310,6 +318,7 @@ Item {
 
     Process {
         id: saveLyricsMap
+
         command: ["sh", "-c", "true"]
     }
 

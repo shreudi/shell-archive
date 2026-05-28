@@ -1,4 +1,5 @@
 import "../ControlCenter"
+import "../MediaPlayer"
 import "../Notifications"
 import "../PowerMenu"
 import "../PowerPanel"
@@ -30,6 +31,10 @@ PanelWindow {
     readonly property color _barColor: Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)
     property real barContentHeight: _contentHeight
     readonly property real barBottomY: _contentHeight + _topPad
+
+    // Reference MatusMprisService so it starts tracking players at boot
+    // MatusLyricsService follows via its player binding
+    property bool _mprisReady: MatusMprisService.activePlayer !== undefined
 
     // Returns the WlrLayershell left margin for a panel anchored to a bar section.
     // The panel window is wider than the visible panel by `overshootBuffer` on one side:
@@ -81,6 +86,8 @@ PanelWindow {
         switch (widgetId) {
         case "powerPanel":
             return MatusBatteryService.isPresent || MatusPowerProfileService.available;
+        case "mediaPlayer":
+            return MatusMprisService.availablePlayers.length > 0;
         default:
             return true;
         }
@@ -115,6 +122,11 @@ PanelWindow {
         case "powerPanel":
             if (widget.powerPanel !== undefined)
                 widget.powerPanel = powerPanel;
+
+            break;
+        case "mediaPlayer":
+            if (widget.mediaPlayer !== undefined)
+                widget.mediaPlayer = mediaPlayer;
 
             break;
         }
@@ -154,6 +166,12 @@ PanelWindow {
 
     PowerPanel {
         id: powerPanel
+
+        barWindow: root
+    }
+
+    MediaPlayer {
+        id: mediaPlayer
 
         barWindow: root
     }
@@ -429,6 +447,13 @@ PanelWindow {
         name: "powerMenu"
         description: "Toggle power menu"
         onPressed: powerMenuLoader.toggle()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "mediaPlayer"
+        description: "Toggle media player"
+        onPressed: mediaPlayer.toggle()
     }
 
 }

@@ -13,53 +13,6 @@ Item {
     property MprisPlayer activePlayer: null
     property real activePlayerStableLength: 0
 
-    Connections {
-        target: root.activePlayer
-        function onTrackTitleChanged() {
-            root.activePlayerStableLength = (root.activePlayer && root.activePlayer.lengthSupported && root.activePlayer.length > 1) ? root.activePlayer.length : 0
-            if (root.isIdle(root.activePlayer))
-                root._resolveActivePlayer()
-
-        }
-        function onTrackArtistChanged() {
-            if (root.isIdle(root.activePlayer))
-                root._resolveActivePlayer()
-
-        }
-        function onLengthChanged() {
-            if (root.activePlayer && root.activePlayer.lengthSupported && root.activePlayer.length > 1)
-                root.activePlayerStableLength = root.activePlayer.length
-
-        }
-        function onPlaybackStateChanged() {
-            if (root.isIdle(root.activePlayer))
-                root._resolveActivePlayer()
-
-        }
-    }
-
-    onActivePlayerChanged: {
-        activePlayerStableLength = (activePlayer && activePlayer.lengthSupported && activePlayer.length > 1) ? activePlayer.length : 0
-    }
-
-    onAvailablePlayersChanged: _resolveActivePlayer()
-    Component.onCompleted: _resolveActivePlayer()
-
-    Instantiator {
-        model: root.availablePlayers
-
-        delegate: Connections {
-            required property MprisPlayer modelData
-
-            target: modelData
-            function onIsPlayingChanged() {
-                if (modelData.isPlaying)
-                    root._resolveActivePlayer()
-
-            }
-        }
-    }
-
     function isIdle(player) {
         return player && player.playbackState === MprisPlaybackState.Stopped && !player.trackTitle && !player.trackArtist
     }
@@ -124,6 +77,59 @@ Item {
             return hours + ":" + mins.toString().padStart(2, "0") + ":" + secs
 
         return mins + ":" + secs
+    }
+
+    onActivePlayerChanged: {
+        activePlayerStableLength = (activePlayer && activePlayer.lengthSupported && activePlayer.length > 1) ? activePlayer.length : 0
+    }
+
+    onAvailablePlayersChanged: _resolveActivePlayer()
+
+    Component.onCompleted: _resolveActivePlayer()
+
+    Connections {
+        function onTrackTitleChanged() {
+            root.activePlayerStableLength = (root.activePlayer && root.activePlayer.lengthSupported && root.activePlayer.length > 1) ? root.activePlayer.length : 0
+            if (root.isIdle(root.activePlayer))
+                root._resolveActivePlayer()
+
+        }
+
+        function onTrackArtistChanged() {
+            if (root.isIdle(root.activePlayer))
+                root._resolveActivePlayer()
+
+        }
+
+        function onLengthChanged() {
+            if (root.activePlayer && root.activePlayer.lengthSupported && root.activePlayer.length > 1)
+                root.activePlayerStableLength = root.activePlayer.length
+
+        }
+
+        function onPlaybackStateChanged() {
+            if (root.isIdle(root.activePlayer))
+                root._resolveActivePlayer()
+
+        }
+
+        target: root.activePlayer
+    }
+
+    Instantiator {
+        model: root.availablePlayers
+
+        delegate: Connections {
+            required property MprisPlayer modelData
+
+            function onIsPlayingChanged() {
+                if (modelData.isPlaying)
+                    root._resolveActivePlayer()
+
+            }
+
+            target: modelData
+        }
     }
 
     Timer {
