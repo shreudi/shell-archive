@@ -1,15 +1,20 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.Components
 import qs.Core
+import qs.Services
 
 Item {
     id: root
 
     property var barWindow: null
     property bool isOpen: false
+
+    readonly property var _player: MatusMprisService.activePlayer
+    readonly property string _artUrl: _player ? _player.trackArtUrl : ""
 
     readonly property int popupWidth: 550
     readonly property int popupMaxMargin: 80
@@ -103,6 +108,9 @@ Item {
         }
     }
 
+    // Fixed-surface pattern: pre-size the PanelWindow to max needed height, never resize during animation
+    // Animations only affect inner content (scale, opacity), not the surface itself
+    // This avoids Wayland compositor jitter from asynchronous surface resize
     PanelWindow {
         id: contentWindow
 
@@ -143,6 +151,11 @@ Item {
                     }
                 }
 
+                // Height chain: contentRect.height = contentInner.implicitHeight + 2*panelPadding
+                // contentInner.implicitHeight = MediaPlayerContent.implicitHeight = contentColumn.implicitHeight
+                // So contentRect.height = contentColumn.implicitHeight + 2*panelPadding
+                // Note: contentInner provides outer padding, MediaPlayerContent provides inner padding
+                // This works because MediaPlayerContent.height = contentColumn.implicitHeight (includes all content)
                 Rectangle {
                     id: contentRect
 
@@ -159,6 +172,58 @@ Item {
                     layer.enabled: panelAnim._animating
                     layer.smooth: panelAnim._animating
 
+                    // Background art mask: rounded rectangle for clipping the blurred art
+                    Rectangle {
+                        id: bgArtMask
+
+                        anchors.fill: parent
+                        radius: Theming.radiusLg
+                        visible: false
+                        layer.enabled: true
+                    }
+
+                    // Blurred album art background: masked to rounded corners
+                    Item {
+                        anchors.fill: parent
+                        layer.enabled: root._artUrl.length > 0
+
+                        layer.effect: MultiEffect {
+                            maskEnabled: true
+                            maskSource: bgArtMask
+                            maskSpreadAtMin: 1
+                            maskThresholdMin: 0.5
+                        }
+
+                        // Album art image: only used as source for blur MultiEffect, not rendered directly
+                        Image {
+                            id: bgArt
+
+                            anchors.fill: parent
+                            source: root._artUrl
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            visible: false
+                        }
+
+                        MultiEffect {
+                            anchors.fill: bgArt
+                            source: bgArt
+                            blurEnabled: true
+                            blur: 1.0
+                            saturation: 0.3
+                            brightness: -0.3
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        color: Theming.withAlpha(Theming.surface, 0.75)
+                        radius: Theming.radiusLg
+                        visible: root._artUrl.length > 0
+                    }
+
+                    // Outer padding container: provides margin between contentRect edge and actual content
+                    // Only one child (MediaPlayerContent), so no Column spacing contribution to implicitHeight
                     Column {
                         id: contentInner
 
@@ -168,6 +233,8 @@ Item {
                         anchors.margins: Theming.panelPadding
                         spacing: Theming.spacingMd
 
+                        // MediaPlayerContent handles the actual media player UI
+                        // It reads implicitHeight from its internal contentColumn
                         MediaPlayerContent {
                             width: parent.width
                         }
