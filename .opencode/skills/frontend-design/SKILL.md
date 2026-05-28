@@ -49,6 +49,59 @@ color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
 
 ---
 
+## M3 Component Research
+
+Before building a new M3 component, research existing implementations in reference Quickshell projects. The end4 shell has the most comprehensive M3 Expressive component library ported to Quickshell.
+
+### Research workflow
+
+1. **Fetch the reference repo** (if not already fetched):
+   ```bash
+   npx opensrc fetch https://github.com/pctrade/end4-pC
+   ```
+
+2. **Launch an explore subagent** to search the fetched source for relevant components:
+   - Search `~/.opensrc/repos/github.com/pctrade/end4-pC/` for QML files matching the component type
+   - Look for patterns: color usage, animation curves, state management, visual structure
+   - Return the relevant file paths, key implementation details, and M3 patterns used
+
+3. **Adapt, don't copy** — Reference implementations use different theming systems. Adapt:
+   - Replace their theme tokens with `Theming.*` tokens
+   - Replace their color references with Matushell's surface tier system
+   - Replace their animation curves with `Theming.motionCurve*` tokens
+   - Follow Matushell's props/signals API conventions (no service imports in components)
+
+4. **If end4 doesn't have it**, try other repos:
+   - DankMaterial: `npx opensrc fetch https://github.com/AvengeMedia/DankMaterialShell`
+   - Caelestia: `npx opensrc fetch https://github.com/caelestia-dots/shell`
+
+### What's available in end4
+
+end4's shell has M3 Expressive implementations for common components:
+
+- **Chips** (input, filter, suggestion, assist)
+- **Checkboxes**
+- **Connected/segmented buttons**
+- **Material shape paths**
+- **Cards** (elevated, filled, outlined)
+- **FABs** (floating action buttons)
+- **Bottom sheets**
+- **Navigation bars/rails**
+- **Dialogs**
+- **Snackbars**
+- **Text fields**
+- **Dropdown menus**
+- **Tooltips**
+- **Switches**
+- **Sliders**
+- **Progress indicators**
+- **Toggle buttons**
+- **Lists** (1-line, 2-line, 3-line)
+
+Search for these in `~/.opensrc/repos/github.com/pctrade/end4-pC/` using the explore subagent. Use keywords like the component name (e.g. "chip", "checkbox", "fab", "snackbar") to find the relevant QML files.
+
+---
+
 ## Required Imports
 
 Standard import order (enforced by lint): QtQuick > Qt* > Quickshell > qs.* > relative.
@@ -681,6 +734,16 @@ Rectangle {
 
 ## Creating New Components
 
+### Building a new M3 component
+
+**Step 0: Research first.** Before writing any code:
+1. Fetch end4: `npx opensrc fetch https://github.com/pctrade/end4-pC`
+2. Launch an explore subagent to search `~/.opensrc/repos/github.com/pctrade/end4-pC/` for the component type
+3. Study the implementation — understand how they handle states, colors, animations, visual structure
+4. Plan the adaptation to Matushell's token system
+
+Then proceed with creating the component following the conventions below.
+
 ### Global component (`Components/MatusName.qml`)
 
 Use when a visual/interaction pattern appears across 3+ modules.
@@ -772,6 +835,7 @@ Name 1.0 Components/Name.qml
 | `duration: 300` | Hardcoded | `duration: Theming.plainDurationMedium2` |
 | `console.log(...)` | Bypasses structured logging | `MatusLogger.log("Tag", "message")` |
 | `width: parent.width` in a Layout | Ignored by Layout | `Layout.fillWidth: true` |
+| Building M3 component without checking end4 | Reinventing patterns that already exist | Research via opensrc first, then adapt |
 
 ---
 
