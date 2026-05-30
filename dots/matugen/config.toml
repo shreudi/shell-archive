@@ -113,5 +113,8 @@ pre_hook = 'mkdir -p ~/.config/matugen/spicetify/Material/ && cp -r ~/.config/ma
 input_path = '~/.config/matugen/templates/papirus-color'
 output_path = '~/.cache/matugen/papirus-color'
 post_hook = '~/.config/matugen/scripts/papirus-sync.sh'
-index=1
+index = 1
 
+[templates.zen]
+input_path = '~/.config/matugen/templates/zen-browser.css'
+output_path = '~/.cache/matugen/zen-browser.css'
