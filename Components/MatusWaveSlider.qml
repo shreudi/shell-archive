@@ -22,7 +22,9 @@ Item {
     property real phase: 0.0
     property real dpr: root.window ? root.window.devicePixelRatio : 1
 
-    readonly property real _effectiveValue: (value - from) / Math.max(1e-6, to - from)
+    property bool _dragging: false
+    property real _dragValue: 0
+    readonly property real _effectiveValue: _dragging ? (_dragValue - from) / Math.max(1e-6, to - from) : (value - from) / Math.max(1e-6, to - from)
     readonly property real k: (2 * Math.PI) / Math.max(1e-6, wavelength)
 
     readonly property real waveOffsetX: {
@@ -210,14 +212,6 @@ Item {
     }
 
     MouseArea {
-        property bool _dragging: false
-
-        function _updateSeek(x) {
-            var ratio = Math.max(0, Math.min(1, x / root.width))
-            var pos = root.from + ratio * (root.to - root.from)
-            root.seekRequested(pos)
-        }
-
         anchors.fill: parent
         hoverEnabled: true
         enabled: root.seekEnabled
@@ -225,17 +219,28 @@ Item {
 
         onPressed: function(mouse) {
             _dragging = true
-            _updateSeek(mouse.x)
+            _updateDragValue(mouse.x)
         }
 
         onPositionChanged: function(mouse) {
             if (_dragging)
-                _updateSeek(mouse.x)
+                _updateDragValue(mouse.x)
 
         }
 
-        onReleased: _dragging = false
+        onReleased: function(mouse) {
+            if (_dragging) {
+                _updateDragValue(mouse.x)
+                root.seekRequested(_dragValue)
+                _dragging = false
+            }
+        }
 
         onCanceled: _dragging = false
+
+        function _updateDragValue(x) {
+            var ratio = Math.max(0, Math.min(1, x / root.width))
+            _dragValue = root.from + ratio * (root.to - root.from)
+        }
     }
 }
