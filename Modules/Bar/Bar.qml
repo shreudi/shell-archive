@@ -32,10 +32,6 @@ PanelWindow {
     property real barContentHeight: _contentHeight
     readonly property real barBottomY: _contentHeight + _topPad
 
-    // Reference MatusMprisService so it starts tracking players at boot
-    // MatusLyricsService follows via its player binding
-    property bool _mprisReady: MatusMprisService.activePlayer !== undefined
-
     // Returns the WlrLayershell left margin for a panel anchored to a bar section.
     // The panel window is wider than the visible panel by `overshootBuffer` on one side:
     //   right → buffer on left side of window (panel bounces rightward)
