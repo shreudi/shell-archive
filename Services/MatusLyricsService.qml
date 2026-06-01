@@ -145,7 +145,7 @@ Item {
     }
 
     function _searchNetEase(title, artist, reqId, onResults) {
-        var query = encodeURIComponent(title + " " + artist)
+        var query = encodeURIComponent(title + " " + artist).replace(/'/g, "%27")
         var url = "https://music.163.com/api/search/get?s=" + query + "&type=1&limit=5"
         var headers = "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0\r\nReferer: https://music.163.com/"
         searchNetEase.command = ["sh", "-c", "curl -s -H '" + headers + "' '" + url + "'"]
@@ -169,8 +169,10 @@ Item {
                     break
                 }
             }
-            if (!bestMatch)
+            if (!bestMatch) {
+                loading = false
                 return
+            }
 
             var key = artist + " - " + title
             root.lyricsMap[key] = {
@@ -318,9 +320,11 @@ Item {
                 root.loadedLocalFile = path
                 updateModel(parsed)
                 loading = false
-            } else if (root.preferredBackend === "Local") {
+            } else if (root.preferredBackend !== "Local") {
                 root.backend = "NetEase"
                 fallbackToOnline()
+            } else {
+                loading = false
             }
         }
     }
@@ -390,6 +394,7 @@ Item {
 
                 } catch (e) {
                     MatusLogger.warn("Lyrics", "NetEase search parse error: " + e)
+                    loading = false
                 }
             }
         }
@@ -410,9 +415,12 @@ Item {
                     if (res.lrc && res.lrc.lyric) {
                         updateModel(Lrc.parseLrc(res.lrc.lyric))
                         loading = false
+                    } else {
+                        loading = false
                     }
                 } catch (e) {
                     MatusLogger.warn("Lyrics", "NetEase lyrics parse error: " + e)
+                    loading = false
                 }
             }
         }
