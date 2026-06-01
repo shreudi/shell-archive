@@ -494,73 +494,78 @@ function onNotificationRead(index) {
 
 ### 10. Debounce continuous UI input (sliders, drags)
 
-When a slider is bound to a reactive service property (MPRIS position, Pipewire volume, brightness), emitting updates on every drag frame spams the service with IPC calls. This causes main-thread stalls, visual stutter, and "fighting" — the slider snaps between the dragged value and the service's echoed value arriving asynchronously.
+When a slider is bound to a reactive service property (MPRIS position, Pipewire volume, brightness), emitting updates on every drag frame can spam the service with IPC calls. This causes main-thread stalls, visual stutter, and "fighting" — the slider snaps between the dragged value and the service's echoed value arriving asynchronously.
 
-**The problem:** `MouseArea.onPositionChanged` fires ~60 times/second during a drag. Each call to `player.position = pos` is an MPRIS D-Bus call that echos back as a property update, creating a feedback loop that stutters the UI.
+**However, not all sliders should be debounced.** Live updates are a core part of the Material Expressive feel — watching the UI respond instantly to font scaling, corner rounding, and volume changes is intentional and desirable. The decision to debounce depends on the cost of the underlying write.
 
-**The fix:** Decouple the visual drag state from the service emission. Track drag position in a local property, only emit the expensive service call on release.
+#### When to use live updates (default)
+
+Live updates (`updateOnRelease: false`, the default) should be used when the write target is fast enough to handle continuous updates without degrading the UI:
+
+| Target | Why live is safe |
+|--------|-----------------|
+| Pipewire volume | In-process IPC, sub-millisecond. The `PwObjectTracker` echo is handled by the `Binding { when: !slider.pressed }` guard in `MatusSliderRow`. |
+| `brightnessctl` (backlight) | Writes to `/sys/class/backlight`, kernel handles natively. |
+| `MatusConfig` visual properties (font, radius, padding, spacing) | JsonAdapter writes are buffered. Visual feedback is critical — the entire UI tree restructures as you drag. |
+| `MatusConfig` layout properties (bar width, hugging strength) | Same as above — live visual feedback is the point. |
+
+The `Binding { when: !slider.pressed; delayed: true }` in `MatusSliderRow` prevents reactive service echoes from overwriting the user's drag position. The slider visual stays locked to the user's finger/mouse until release.
+
+#### When to use release-only updates (`updateOnRelease: true`)
+
+Release-only updates should be used when the write target is expensive or has side effects that compound under continuous writes:
+
+| Target | Why release-only |
+|--------|-----------------|
+| `MatusConfig` + `hyprsunset` restart | Each temperature change kills and restarts a Wayland protocol client process. Doing this 60 times/second would cause process churn. |
+| `ddcutil` brightness (external monitors) | I2C bus access, 10-100ms per write. Service already has a 500ms DDC rate limiter, but preventing the initial flood is still important. |
+| Any slider that triggers `Process` spawns | `fork+exec` on every frame exceeds the 8ms budget. |
+
+Set `updateOnRelease: true` on the `MatusSliderRow` instance. The slider visual and label still update in real-time during the drag (they bind to `slider.value` directly), but `sliderValueChanged` only fires once on release.
 
 ```qml
-// Wrong: spams service on every drag frame
-MouseArea {
-    onPressed: function(mouse) {
-        _dragging = true
-        _updateSeek(mouse.x)  // emits seekRequested immediately
-    }
-    onPositionChanged: function(mouse) {
-        if (_dragging) _updateSeek(mouse.x)  // 60 IPC calls/second
-    }
-    onReleased: _dragging = false
-}
-
-// Correct: visual-only during drag, service call only on release
-Item {
-    property bool _dragging: false
-    property real _dragValue: 0
-    // Switch between service value (idle) and local drag value (active)
-    readonly property real _effectiveValue: _dragging
-        ? (_dragValue - from) / Math.max(1e-6, to - from)
-        : (value - from) / Math.max(1e-6, to - from)
-
-    // All visual elements bind to _effectiveValue, not value directly
-
-    MouseArea {
-        onPressed: function(mouse) {
-            _dragging = true
-            _updateDragValue(mouse.x)  // local property only
-        }
-        onPositionChanged: function(mouse) {
-            if (_dragging) _updateDragValue(mouse.x)  // no IPC
-        }
-        onReleased: function(mouse) {
-            if (_dragging) {
-                _updateDragValue(mouse.x)
-                seekRequested(_dragValue)  // single IPC call on release
-                _dragging = false
-            }
-        }
-        onCanceled: _dragging = false
-
-        function _updateDragValue(x) {
-            var ratio = Math.max(0, Math.min(1, x / root.width))
-            _dragValue = root.from + ratio * (root.to - root.from)
-        }
+// NightLight temperature slider — restarts hyprsunset process on change
+MatusSliderRow {
+    title: "Night Temperature"
+    updateOnRelease: true
+    onSliderValueChanged: function(v) {
+        MatusConfig.nightLightNightTemp = v;
+        MatusNightLightService.applySettings();
     }
 }
 ```
 
-**Why this matters:**
-- MPRIS `position` writes are D-Bus IPC — each call blocks the QML thread
-- Pipewire volume changes trigger property echo via `PwObjectTracker` — rapid writes cause visual flicker
-- `ddcutil` brightness writes are I2C bus access — 10-100ms per call (see section 2)
-- The slider must remain visually responsive during drag — local state avoids round-trip latency
+#### Custom drag components (MatusWaveSlider)
+
+For custom drag interactions outside `MatusSliderRow` (like the media player seek bar), use the `_dragging` / `_dragValue` / `_effectiveValue` pattern to decouple visual state from service writes:
+
+```qml
+property bool _dragging: false
+property real _dragValue: 0
+readonly property real _effectiveValue: _dragging
+    ? (_dragValue - from) / Math.max(1e-6, to - from)
+    : (value - from) / Math.max(1e-6, to - from)
+
+MouseArea {
+    onPressed: function(mouse) {
+        _dragging = true
+        _updateDragValue(mouse.x)
+    }
+    onPositionChanged: function(mouse) {
+        if (_dragging) _updateDragValue(mouse.x)
+    }
+    onReleased: function(mouse) {
+        if (_dragging) {
+            _updateDragValue(mouse.x)
+            seekRequested(_dragValue)  // single IPC call on release
+            _dragging = false
+        }
+    }
+    onCanceled: _dragging = false
+}
+```
 
 **Reference implementation:** `Components/MatusWaveSlider.qml` — the media player seek slider uses this pattern.
-
-**When to use this pattern:**
-- Any slider bound to a reactive service (audio volume, brightness, media position)
-- Any drag gesture that writes to an external service
-- Any continuous input where the service echoes back property updates
 
 ---
 
@@ -584,4 +589,4 @@ Before submitting a new feature or service, verify:
 - [ ] Polling timers at similar intervals are staggered to avoid convergence
 - [ ] Clock/date uses `SystemClock` (native QS API), not streaming Processes or `new Date()` + Timer
 - [ ] OSD and infrequently-used PanelWindows use lazy-init-then-persist pattern
-- [ ] Sliders and drag inputs debounce service writes — visual state is local, IPC only on release
+- [ ] Sliders use `updateOnRelease: true` when writes trigger Process spawns or heavy I/O; live updates for visual properties and fast IPC
