@@ -7,6 +7,8 @@ import qs.Services
 ListView {
     id: root
 
+    readonly property bool _isPlaying: MatusMprisService.activePlayer ? MatusMprisService.activePlayer.isPlaying : false
+
     clip: true
     model: MatusLyricsService.model
     currentIndex: MatusLyricsService.currentIndex
@@ -17,11 +19,28 @@ ListView {
     highlightMoveDuration: MatusLyricsService.isManualSeeking ? 0 : Theming.plainDurationMedium2
     spacing: Theming.spacingSm
 
+    Component.onCompleted: {
+        if (model && model.count > 0 && currentIndex > 0)
+            Qt.callLater(function() {
+                positionViewAtIndex(currentIndex, ListView.Center)
+            })
+
+    }
+
+    on_IsPlayingChanged: {
+        if (_isPlaying && model && model.count > 0)
+            Qt.callLater(function() {
+                positionViewAtIndex(currentIndex, ListView.Center)
+            })
+
+    }
+
     onModelChanged: {
         if (model && model.count > 0)
             Qt.callLater(function() {
                 positionViewAtIndex(currentIndex, ListView.Center)
             })
+
     }
 
     delegate: Item {

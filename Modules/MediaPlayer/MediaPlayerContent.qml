@@ -288,23 +288,14 @@ Item {
             }
         }
 
-        // Lyrics view: follows MatusDetailHost pattern — binding-driven height
-        // with Behavior on height for animation and direction tracking via _lyricsExpanding
-        LyricsView {
-            id: lyricsView
+        MatusDetailHost {
+            id: lyricsHost
 
             width: parent.width
-            height: root._lyricsActive ? 180 * Theming.paddingMultiplier : 0
-            visible: root._lyricsActive || height > 0.5
-            clip: true
-
-            Behavior on height {
-                NumberAnimation {
-                    duration: root._lyricsExpanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root._lyricsExpanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
-                }
-            }
+            section: "lyrics"
+            expandedSection: root._lyricsActive ? "lyrics" : ""
+            detailHeight: 220 * Theming.paddingMultiplier
+            source: Qt.resolvedUrl("LyricsView.qml")
         }
 
         // Bottom spacer: adds 1px margin at the bottom of the panel
