@@ -165,10 +165,11 @@ Compact mode rows are variant-aware because the slider IS the row (no text overh
 | `sliderIconMode` | `enum` | `None` | `MatusSlider.IconMode` passed to the inner slider |
 | `trackIcon` | `string` | `""` | Icon that floats inside the slider track (for Inset mode) |
 | `rowHeightOverride` | `int` | `0` | Manual height override (0 = use mode-based defaults) |
+| `updateOnRelease` | `bool` | `false` | When `true`, `sliderValueChanged` only fires on mouse release instead of every drag frame. Use for sliders that trigger expensive writes (Process spawns, I2C/DDC, hyprsunset restart). Visual position and label text still update in real-time during drag. |
 
 | Signal | Description |
 |--------|-------------|
-| `sliderValueChanged(int newValue)` | Emitted on user interaction |
+| `sliderValueChanged(int newValue)` | Emitted on user interaction — continuously during drag (default) or on release only (`updateOnRelease: true`) |
 | `iconClicked()` | Emitted when icon circle or track icon is clicked |
 | `resetClicked()` | Emitted when reset button is clicked |
 | `expandClicked()` | Emitted when expand chevron is clicked |
@@ -189,7 +190,7 @@ MatusSliderRow {
     onIconClicked: audioService.toggleOutputMute()
 }
 
-// Settings slider — Title + XXS variant
+// Settings slider — Title + XXS variant (release-only for heavy writes)
 MatusSliderRow {
     mode: MatusSliderRow.Mode.Title
     title: "Night Temperature"
@@ -200,7 +201,11 @@ MatusSliderRow {
     maxValue: 6500
     unit: "K"
     defaultValue: MatusConfig.defaults.nightLightNightTemp
-    onSliderValueChanged: v => MatusConfig.nightLightNightTemp = v
+    updateOnRelease: true
+    onSliderValueChanged: v => {
+        MatusConfig.nightLightNightTemp = v;
+        MatusNightLightService.applySettings();
+    }
     onResetClicked: MatusConfig.nightLightNightTemp = MatusConfig.defaults.nightLightNightTemp
 }
 

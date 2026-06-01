@@ -61,6 +61,7 @@ Column {
         active: MatusNightLightService.nightLightEnabled
         unit: "K"
         defaultValue: MatusConfig.defaults.nightLightNightTemp
+        updateOnRelease: true
         onSliderValueChanged: function(v) {
             MatusConfig.nightLightNightTemp = v;
             MatusNightLightService.applySettings();
@@ -90,6 +91,7 @@ Column {
         active: MatusNightLightService.nightLightEnabled
         unit: "K"
         defaultValue: MatusConfig.defaults.nightLightDayTemp
+        updateOnRelease: true
         onSliderValueChanged: function(v) {
             MatusConfig.nightLightDayTemp = v;
             MatusNightLightService.applySettings();

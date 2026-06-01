@@ -30,6 +30,7 @@ Rectangle {
     property string trackIcon: ""
     property int sliderVariant: MatusSlider.Variant.XS
     property int rowHeightOverride: 0
+    property bool updateOnRelease: false
     readonly property bool _hasTitle: root.mode !== MatusSliderRow.Mode.Compact && root.title !== ""
     readonly property bool _hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
     readonly property bool _hideLeftIcon: root.sliderIconMode === MatusSlider.IconMode.Inset
@@ -150,7 +151,14 @@ Rectangle {
                 iconMode: root.sliderIconMode
                 iconClickable: root.iconClickable
                 onMoved: {
-                    root.sliderValueChanged(Math.round(slider.value));
+                    if (!root.updateOnRelease)
+                        root.sliderValueChanged(Math.round(slider.value));
+
+                }
+                onPressedChanged: {
+                    if (!slider.pressed && root.updateOnRelease)
+                        root.sliderValueChanged(Math.round(slider.value));
+
                 }
                 onIconClicked: root.iconClicked()
 
@@ -168,7 +176,7 @@ Rectangle {
 
         Text {
             Layout.alignment: Qt.AlignVCenter
-            text: root.value + root.unit
+            text: Math.round(slider.value) + root.unit
             color: Theming.surfaceVariantOn
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSize
