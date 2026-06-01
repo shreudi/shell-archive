@@ -2,6 +2,7 @@ import "../../../Services" as MatusServices
 import "../"
 import QtQuick
 import QtQuick.Layouts
+import qs.Components
 import qs.Core
 
 Rectangle {
@@ -12,6 +13,7 @@ Rectangle {
     property string _pendingPasswordSsid: ""
     property string _pendingPasswordBssid: ""
     property int _lastScanTime: 0
+    property int _currentTab: 0
 
     function showPasswordPopup(targetSsid, targetBssid) {
         if (!wifiPasswordPopupLoader.active) {
@@ -34,6 +36,9 @@ Rectangle {
     clip: true
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail widget initialized");
+        if (MatusServices.MatusNetworkService.networkStatus === "ethernet")
+            _currentTab = 1;
+
         var now = Date.now();
         if (now - _lastScanTime > 10000)
             MatusServices.MatusNetworkService.scanWifi();
@@ -47,14 +52,20 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 30
 
-            Text {
-                text: "Wi-Fi Networks"
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSize
-                font.bold: true
+            MatusConnectedButton {
+                buttonHeight: 35
+                fontSize: Theming.fontSizeSm
+                iconSize: Theming.iconSizeSm
+                model: [{text: "Wi-Fi", icon: "wifi"}, {text: "Ethernet", icon: "settings_ethernet"}]
+                currentIndex: root._currentTab
+                onSelected: function(index) {
+                    root._currentTab = index;
+                    MatusLogger.log("NetDetail", "Switched to tab: " + (index === 0 ? "Wi-Fi" : "Ethernet"));
+                }
+            }
+
+            Item {
                 Layout.fillWidth: true
             }
 
@@ -67,13 +78,13 @@ Rectangle {
 
                 Text {
                     anchors.centerIn: parent
-                    text: MatusServices.MatusNetworkService.isScanning ? "sync" : "refresh"
+                    text: root._currentTab === 0 ? (MatusServices.MatusNetworkService.isScanning ? "sync" : "refresh") : "refresh"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.iconSizeSm
 
                     RotationAnimator on rotation {
-                        running: MatusServices.MatusNetworkService.isScanning
+                        running: root._currentTab === 0 && MatusServices.MatusNetworkService.isScanning
                         loops: Animation.Infinite
                         from: 0
                         to: 360
@@ -87,7 +98,11 @@ Rectangle {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         MatusLogger.log("NetDetail", "Manual refresh triggered");
-                        MatusServices.MatusNetworkService.scanWifi();
+                        if (root._currentTab === 0)
+                            MatusServices.MatusNetworkService.scanWifi();
+                        else
+                            MatusServices.MatusNetworkService.refresh();
+
                     }
                 }
 
@@ -98,6 +113,7 @@ Rectangle {
         Flickable {
             id: networksFlickable
 
+            visible: root._currentTab === 0
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: width
@@ -482,6 +498,66 @@ Rectangle {
 
                     }
 
+                }
+
+            }
+
+        }
+
+        Item {
+            visible: root._currentTab === 1
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+
+            Column {
+                anchors.centerIn: parent
+                spacing: Theming.spacingMd
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "settings_ethernet"
+                    color: MatusServices.MatusNetworkService.ethernetConnected ? Theming.primary : Theming.surfaceVariantOn
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.iconSizeXl
+                    opacity: MatusServices.MatusNetworkService.ethernetConnected ? 1.0 : Theming.opacityHint
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: MatusServices.MatusNetworkService.ethernetConnected ? "Ethernet Connected" : "Ethernet Disconnected"
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                }
+
+                Text {
+                    visible: MatusServices.MatusNetworkService.ethernetConnected && MatusServices.MatusNetworkService.ethernetName
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: MatusServices.MatusNetworkService.ethernetName || ""
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                    opacity: Theming.opacitySecondary
+                }
+
+                Text {
+                    visible: MatusServices.MatusNetworkService.ethernetConnected && MatusServices.MatusNetworkService.ethernetIP
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: MatusServices.MatusNetworkService.ethernetIP || ""
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamilyMono
+                    font.pixelSize: Theming.fontSizeSm
+                    opacity: Theming.opacitySecondary
+                }
+
+                Text {
+                    visible: !MatusServices.MatusNetworkService.ethernetConnected
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Connect an Ethernet cable"
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSm
+                    opacity: Theming.opacitySecondary
                 }
 
             }
