@@ -238,6 +238,10 @@ Item {
                         // It reads implicitHeight from its internal contentColumn
                         MediaPlayerContent {
                             width: parent.width
+                            onFocusRequested: {
+                                if (root.isOpen)
+                                    root.close()
+                            }
                         }
                     }
                 }

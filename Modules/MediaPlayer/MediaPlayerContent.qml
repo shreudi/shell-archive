@@ -15,6 +15,8 @@ Item {
     readonly property bool _lyricsActive: MatusLyricsService.lyricsVisible
     property bool _lyricsExpanding: false
 
+    signal focusRequested()
+
     implicitHeight: contentColumn.implicitHeight
     height: implicitHeight
 
@@ -254,9 +256,15 @@ Item {
                     return idx >= 0 ? idx : 0
                 }
                 onSelected: function(index) {
-                    if (index >= 0 && index < MatusMprisService.availablePlayers.length)
-                        MatusMprisService.setActivePlayer(MatusMprisService.availablePlayers[index])
-
+                    if (index >= 0 && index < MatusMprisService.availablePlayers.length) {
+                        var clickedPlayer = MatusMprisService.availablePlayers[index]
+                        if (clickedPlayer === root._player) {
+                            clickedPlayer.raise()
+                            root.focusRequested()
+                        } else {
+                            MatusMprisService.setActivePlayer(clickedPlayer)
+                        }
+                    }
                 }
             }
 
