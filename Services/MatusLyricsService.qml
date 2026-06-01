@@ -6,6 +6,7 @@ import QtQuick
 import QtCore
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Mpris
 import qs.Core
 
 Item {
@@ -238,6 +239,13 @@ Item {
 
     ListModel {
         id: fetchedCandidatesModel
+    }
+
+    Timer {
+        interval: 100
+        running: player ? player.isPlaying : false
+        repeat: true
+        onTriggered: updatePosition()
     }
 
     Timer {
