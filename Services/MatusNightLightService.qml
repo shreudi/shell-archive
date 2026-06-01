@@ -91,9 +91,9 @@ Item {
             root.currentMode = _determineMode();
         }
         root.currentTemp = _getTargetTemp();
+        root._crashCount = 0;
         hyprsunsetProc.command = ["hyprsunset", "--temperature", root.currentTemp.toString()];
         hyprsunsetProc.running = true;
-        root._crashCount = 0;
         MatusLogger.log("NL", "Started hyprsunset at " + root.currentTemp + "K (mode: " + root.currentMode + ")");
     }
 
@@ -157,6 +157,16 @@ Item {
                 hyprsunsetProc.command = ["hyprsunset", "--temperature", root.currentTemp.toString()];
                 hyprsunsetProc.running = true;
                 MatusLogger.log("NL", "Restarted hyprsunset at " + root.currentTemp + "K");
+            } else if (root.nightLightEnabled) {
+                if (root._crashCount >= root._maxCrashRetries) {
+                    MatusLogger.warn("NL", "Max retries reached (" + root._crashCount + "), stopping night light");
+                    root.nightLightEnabled = false;
+                    MatusConfig.nightLightEnabled = false;
+                    return;
+                }
+                root._crashCount++;
+                MatusLogger.warn("NL", "Process exited unexpectedly, restarting (attempt " + root._crashCount + "/" + root._maxCrashRetries + ")");
+                _startNightLight();
             }
         }
     }
@@ -196,22 +206,5 @@ Item {
         }
     }
 
-    Timer {
-        interval: 10000
-        running: root.available && root.nightLightEnabled
-        repeat: true
-        onTriggered: {
-            if (!hyprsunsetProc.running && root.nightLightEnabled) {
-                if (root._crashCount >= root._maxCrashRetries) {
-                    MatusLogger.warn("NL", "Max retries reached (" + root._crashCount + "), stopping night light");
-                    root.nightLightEnabled = false;
-                    MatusConfig.nightLightEnabled = false;
-                    return;
-                }
-                root._crashCount++;
-                MatusLogger.warn("NL", "Process died unexpectedly, restarting (attempt " + root._crashCount + "/" + root._maxCrashRetries + ")");
-                _startNightLight();
-            }
-        }
-    }
+
 }
