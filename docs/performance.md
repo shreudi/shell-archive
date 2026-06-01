@@ -492,7 +492,79 @@ function onNotificationRead(index) {
 
 ---
 
-### 10. Quick-reference checklist
+### 10. Debounce continuous UI input (sliders, drags)
+
+When a slider is bound to a reactive service property (MPRIS position, Pipewire volume, brightness), emitting updates on every drag frame spams the service with IPC calls. This causes main-thread stalls, visual stutter, and "fighting" — the slider snaps between the dragged value and the service's echoed value arriving asynchronously.
+
+**The problem:** `MouseArea.onPositionChanged` fires ~60 times/second during a drag. Each call to `player.position = pos` is an MPRIS D-Bus call that echos back as a property update, creating a feedback loop that stutters the UI.
+
+**The fix:** Decouple the visual drag state from the service emission. Track drag position in a local property, only emit the expensive service call on release.
+
+```qml
+// Wrong: spams service on every drag frame
+MouseArea {
+    onPressed: function(mouse) {
+        _dragging = true
+        _updateSeek(mouse.x)  // emits seekRequested immediately
+    }
+    onPositionChanged: function(mouse) {
+        if (_dragging) _updateSeek(mouse.x)  // 60 IPC calls/second
+    }
+    onReleased: _dragging = false
+}
+
+// Correct: visual-only during drag, service call only on release
+Item {
+    property bool _dragging: false
+    property real _dragValue: 0
+    // Switch between service value (idle) and local drag value (active)
+    readonly property real _effectiveValue: _dragging
+        ? (_dragValue - from) / Math.max(1e-6, to - from)
+        : (value - from) / Math.max(1e-6, to - from)
+
+    // All visual elements bind to _effectiveValue, not value directly
+
+    MouseArea {
+        onPressed: function(mouse) {
+            _dragging = true
+            _updateDragValue(mouse.x)  // local property only
+        }
+        onPositionChanged: function(mouse) {
+            if (_dragging) _updateDragValue(mouse.x)  // no IPC
+        }
+        onReleased: function(mouse) {
+            if (_dragging) {
+                _updateDragValue(mouse.x)
+                seekRequested(_dragValue)  // single IPC call on release
+                _dragging = false
+            }
+        }
+        onCanceled: _dragging = false
+
+        function _updateDragValue(x) {
+            var ratio = Math.max(0, Math.min(1, x / root.width))
+            _dragValue = root.from + ratio * (root.to - root.from)
+        }
+    }
+}
+```
+
+**Why this matters:**
+- MPRIS `position` writes are D-Bus IPC — each call blocks the QML thread
+- Pipewire volume changes trigger property echo via `PwObjectTracker` — rapid writes cause visual flicker
+- `ddcutil` brightness writes are I2C bus access — 10-100ms per call (see section 2)
+- The slider must remain visually responsive during drag — local state avoids round-trip latency
+
+**Reference implementation:** `Components/MatusWaveSlider.qml` — the media player seek slider uses this pattern.
+
+**When to use this pattern:**
+- Any slider bound to a reactive service (audio volume, brightness, media position)
+- Any drag gesture that writes to an external service
+- Any continuous input where the service echoes back property updates
+
+---
+
+### 11. Quick-reference checklist
 
 Before submitting a new feature or service, verify:
 
@@ -512,3 +584,4 @@ Before submitting a new feature or service, verify:
 - [ ] Polling timers at similar intervals are staggered to avoid convergence
 - [ ] Clock/date uses `SystemClock` (native QS API), not streaming Processes or `new Date()` + Timer
 - [ ] OSD and infrequently-used PanelWindows use lazy-init-then-persist pattern
+- [ ] Sliders and drag inputs debounce service writes — visual state is local, IPC only on release
