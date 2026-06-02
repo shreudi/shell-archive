@@ -69,41 +69,21 @@ Rectangle {
                 Layout.fillWidth: true
             }
 
-            Rectangle {
+            MatusResetButton {
+                id: refreshBtn
+
                 Layout.alignment: Qt.AlignVCenter
-                width: Theming.iconSizeMd
-                height: Theming.iconSizeMd
-                radius: Theming.radiusSm
-                color: "transparent"
+                isModified: true
+                showCursor: true
+                iconName: "sync"
+                spinning: root._currentTab === 0 && MatusServices.MatusNetworkService.isScanning
+                onClicked: {
+                    MatusLogger.log("NetDetail", "Manual refresh triggered");
+                    if (root._currentTab === 0)
+                        MatusServices.MatusNetworkService.scanWifi();
+                    else
+                        MatusServices.MatusNetworkService.refresh();
 
-                Text {
-                    anchors.centerIn: parent
-                    text: root._currentTab === 0 ? (MatusServices.MatusNetworkService.isScanning ? "sync" : "refresh") : "refresh"
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.iconSizeSm
-
-                    RotationAnimator on rotation {
-                        running: root._currentTab === 0 && MatusServices.MatusNetworkService.isScanning
-                        loops: Animation.Infinite
-                        from: 0
-                        to: 360
-                        duration: 1000
-                    }
-
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        MatusLogger.log("NetDetail", "Manual refresh triggered");
-                        if (root._currentTab === 0)
-                            MatusServices.MatusNetworkService.scanWifi();
-                        else
-                            MatusServices.MatusNetworkService.refresh();
-
-                    }
                 }
 
             }
