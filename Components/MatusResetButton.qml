@@ -1,37 +1,23 @@
 import QtQuick
 import qs.Core
+import qs.Components
 
-Rectangle {
+// Thin wrapper around MatusIconButton sized for settings reset use.
+// Shows only when isModified is true, dims when not hovered.
+// iconName defaults to "restart_alt" but can be overridden by the caller.
+MatusIconButton {
     id: root
 
     property bool isModified: false
+    // Kept for API compatibility — MatusIconButton always shows PointingHandCursor when visible.
     property bool showCursor: false
 
-    signal clicked()
-
-    width: Math.round(Theming.iconCircleSize * 0.75)
-    height: Math.round(Theming.iconCircleSize * 0.75)
-    radius: Math.round(Theming.iconCircleSize * 0.375)
-    color: ma.containsMouse ? Theming.surfaceContainerHighest : "transparent"
+    iconName: "restart_alt"
+    buttonSize: Math.round(Theming.iconCircleSize * 0.75)
+    iconSize: Theming.fontSize
+    active: true
     visible: root.isModified
-    opacity: visible ? (ma.containsMouse ? 1 : Theming.opacityHint) : 0
-
-    Text {
-        anchors.centerIn: parent
-        text: "restart_alt"
-        color: Theming.surfaceVariantOn
-        font.family: Theming.fontFamilyIcon
-        font.pixelSize: Theming.fontSize
-    }
-
-    MouseArea {
-        id: ma
-
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: root.showCursor ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: root.clicked()
-    }
+    opacity: visible ? (hovered ? 1 : Theming.opacityHint) : 0
 
     Behavior on opacity {
         NumberAnimation {

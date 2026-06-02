@@ -282,10 +282,11 @@ Item {
                 onClicked: MatusLyricsService.toggleVisibility()
             }
 
-            MatusIconButton {
-                iconName: "refresh"
-                buttonSize: Theming.iconCircleSize * 0.75
-                iconSize: Theming.iconSizeSm
+            MatusResetButton {
+                isModified: true
+                showCursor: true
+                iconName: "sync"
+                spinning: MatusLyricsService.loading
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (!root._lyricsActive)
@@ -293,6 +294,7 @@ Item {
 
                     MatusLyricsService.loadLyrics()
                 }
+
             }
         }
 

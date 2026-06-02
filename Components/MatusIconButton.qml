@@ -14,6 +14,7 @@ Rectangle {
     property int variant: MatusIconButton.Variant.Default
     property int buttonSize: Theming.iconCircleSize
     property int iconSize: Theming.iconSizeSm
+    property bool spinning: false
     property alias hovered: ma.containsMouse
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
     readonly property color _bgColor: variant === MatusIconButton.Variant.Filled
@@ -22,6 +23,8 @@ Rectangle {
     readonly property color _overlayColor: variant === MatusIconButton.Variant.Filled
         ? Theming.primaryOn
         : Theming.primary
+
+    property alias iconRotation: iconText.rotation
 
     signal clicked()
 
@@ -57,6 +60,8 @@ Rectangle {
     }
 
     Text {
+        id: iconText
+
         width: parent.width
         height: parent.height
         text: root.iconName
@@ -65,7 +70,18 @@ Rectangle {
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+        transformOrigin: Item.Center
         z: 1
+
+        RotationAnimator on rotation {
+            running: root.spinning
+            loops: Animation.Infinite
+            from: 0
+            to: 360
+            duration: 1000
+            onRunningChanged: if (!running) iconText.rotation = 0
+        }
+
     }
 
     MouseArea {

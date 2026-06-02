@@ -8,6 +8,9 @@ Item {
 
     property var model: []
     property int currentIndex: 0
+    property real buttonHeight: Theming.rowHeightSlim
+    property real fontSize: Theming.fontSize
+    property real iconSize: Theming.iconSizeSm
 
     signal selected(int index)
 
@@ -17,7 +20,7 @@ Item {
         return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
     }
 
-    implicitHeight: Theming.rowHeightSlim
+    implicitHeight: root.buttonHeight
     implicitWidth: row.implicitWidth
 
     Row {
@@ -79,7 +82,8 @@ Item {
                         text: segment._iconName
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
                         font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.iconSizeSm
+                        font.pixelSize: root.iconSize
+                        anchors.verticalCenter: parent.verticalCenter
 
                         Behavior on color {
                             ColorAnimation {
@@ -96,8 +100,9 @@ Item {
                         text: segment._labelText
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSize
+                        font.pixelSize: root.fontSize
                         font.bold: true
+                        anchors.verticalCenter: parent.verticalCenter
 
                         Behavior on color {
                             ColorAnimation {
