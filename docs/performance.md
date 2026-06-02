@@ -31,9 +31,20 @@ layer.enabled: true
 Rules:
 - **Panel open/close animation**: `layer.enabled: panelAnim._animating` on the content that scales/fades.
 - **Detail expand/collapse**: Do NOT use `layer.enabled`. The transform range is small enough for software rendering.
+- **Items with animated height**: Do NOT use `layer.enabled` on items whose height changes during animation (`MatusDetailHost` expand/collapse, results list population, lyrics expand). The GPU texture is re-allocated on every frame as the item resizes — this causes visual artifacts ("weird bounces") and lower effective frame rate. The clip rect during height changes is handled by the GPU's scissor test without re-rasterizing clipped children, so direct rendering is already efficient.
 - **Simple rectangles** (scrim overlays, solid-color backgrounds): Never use `layer.enabled`. They render faster without it.
 - **Icons in animated containers**: If the parent already has `layer.enabled`, the child inherits the GPU compositing. Don't duplicate it.
 - **Circular clipping for icons**: Use `clip: true` on a `Rectangle` with `radius: width / 2` instead of `layer.enabled: true`. The FBO overhead of `layer.enabled` is not justified for simple shape clipping.
+
+#### Failed approaches: layer.enabled on resizing content
+
+Tried extending `layer.enabled` to cover the entire time a panel is visible, not just during open/close:
+
+- **Launcher** (`contentRect`): `layer.enabled: root._animating || root.isOpen` — caused "weird bounces" during the repopulate animation. The height changes dramatically (searchField-only → full results list), forcing GPU texture re-allocation on every resize frame. The rapid texture churn creates visible artifacts.
+- **MediaPlayer** (`contentRect`): `layer.enabled: panelAnim._animating || root.isOpen` — caused "low hertz" feel during lyrics expand/collapse (`MatusDetailHost` height animation). The texture re-allocation overhead per frame is slower than direct rendering, making the animation look like it's running at a low frame rate.
+- **LauncherContent** (root `Item`): `layer.enabled: true` — content changes on every keystroke (filter results), forcing constant re-renders to texture. Also redundant when parent `contentRect` has `layer.enabled` during animation.
+
+**Key insight**: `layer.enabled` helps when the item's **transform** (scale, opacity, position) is animated on a **fixed-size** surface. It hurts when the item's **size** itself is animated — the texture re-allocation cost exceeds the rendering savings. The ControlCenter's `NetworkDetail` expand/collapse proves that direct rendering handles height animations smoothly without `layer.enabled`.
 
 ---
 

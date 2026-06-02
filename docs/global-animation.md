@@ -313,7 +313,7 @@ These panels are small overlays, so the fast motion curve keeps them expressive 
 
 **File:** `Modules/Launcher/Launcher.qml`
 
-The Launcher uses `motionCurveFastEffects` + `motionDurationFastEffects` instead of spatial curves. This is intentional: the hugging shape already provides spatial bounce via `_bounceOffset` (the shape floor extends downward during overshoot), so a spatial spring on `_openProgress` would cause double-bounce. Effects curves give a clean fade+slide without competing with the shape animation.
+The Launcher uses `motionCurveFastEffects` + `plainDurationMedium1` (250ms, matching `MatusPanelAnimation`'s duration). The effects curve (no overshoot) is intentional: the content already has a bouncy visual effect from the repopulate animation (`foundEntries` is reset then repopulated on open, causing the results list to animate in with a spring height transition). Using a spatial curve with overshoot on top of this would create a bouncy slide-in competing with the bouncy content appearance — too much spring in one interaction. Effects curves give a clean slide-in that lets the content's own bounce be the expressive element.
 
 ---
 

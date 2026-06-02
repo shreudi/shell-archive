@@ -361,6 +361,7 @@ Item {
         color: "transparent"
         clip: true
 
+        // animation for content height changes
         Behavior on height {
             NumberAnimation {
                 duration: Theming.motionDurationFastSpatial

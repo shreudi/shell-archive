@@ -169,6 +169,8 @@ Item {
                     scale: panelAnim.panelScale
                     transformOrigin: root._transformOrigin
                     y: panelAnim.panelOffsetY
+                    // layer.enabled only during panel open/close to avoid GPU texture re-allocation
+                    // overhead on every frame when contentRect height changes (lyrics expand/collapse)
                     layer.enabled: panelAnim._animating
                     layer.smooth: panelAnim._animating
 

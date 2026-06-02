@@ -131,8 +131,10 @@ Item {
             anchors.bottomMargin: contentRect._slideOffset + contentRect._bounceOffset
             opacity: Math.min(1, root._openProgress)
             visible: root._openProgress > 0.01
-            // use layer enabled when not animating to improve fps
+            // layer.enabled only during open/close to avoid GPU texture re-allocation
+            // overhead when contentRect height changes (repopulate results animation)
             layer.enabled: root._animating
+            layer.smooth: root._animating
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Escape) {
                     root.close();
@@ -270,9 +272,9 @@ Item {
     // the content already bounces
     Behavior on _openProgress {
         NumberAnimation {
-            duration: Theming.motionDurationFastEffects
+            duration: Theming.plainDurationMedium1
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: Theming.motionCurveFastEffects // dont need overshoot
             onRunningChanged: {
                 if (!running && root._animating) {
                     root._animating = false;
