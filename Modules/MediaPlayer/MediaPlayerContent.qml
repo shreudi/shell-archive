@@ -298,22 +298,31 @@ Item {
             }
         }
 
-        MatusDetailHost {
-            id: lyricsHost
-
+        // Wrap lyricsHost and bottom spacer in a Column with spacing: 0
+        // This prevents a 12px layout jump during collapse when lyricsHost becomes visible: false.
+        // The outer Column's spacingMd is permanently applied to this wrapper,
+        // so no spacing suddenly disappears when lyricsHost visibility toggles.
+        Column {
             width: parent.width
-            section: "lyrics"
-            expandedSection: root._lyricsActive ? "lyrics" : ""
-            detailHeight: 220 * Theming.paddingMultiplier
-            source: Qt.resolvedUrl("LyricsView.qml")
-        }
+            spacing: 0
 
-        // Bottom spacer: adds 1px margin at the bottom of the panel
-        // Prevents the last pixel of content from being clipped by the contentRect edge
-        // Without this, items like the connected button row can be partially cut off
-        Item {
-            width: parent.width
-            height: 1
+            MatusDetailHost {
+                id: lyricsHost
+
+                width: parent.width
+                section: "lyrics"
+                expandedSection: root._lyricsActive ? "lyrics" : ""
+                detailHeight: 220 * Theming.paddingMultiplier
+                source: Qt.resolvedUrl("LyricsView.qml")
+            }
+
+            // Bottom spacer: adds 1px margin at the bottom of the panel
+            // Prevents the last pixel of content from being clipped by the contentRect edge
+            // Without this, items like the connected button row can be partially cut off
+            Item {
+                width: parent.width
+                height: 1
+            }
         }
 
     }

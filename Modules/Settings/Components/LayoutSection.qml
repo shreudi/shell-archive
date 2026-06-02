@@ -79,7 +79,24 @@ Rectangle {
 
         }
 
-        // --- Placed widget pills (Flow wraps when it hits the edge) ---
+        // Wrap widget pills + DetailHost in Column { spacing: 0 } to prevent
+        // a layout jump during collapse when DetailHost becomes visible: false.
+        // The outer contentCol's pillSpacing is permanently applied to this wrapper,
+        // so no spacing suddenly disappears when DetailHost visibility toggles.
+        Item {
+            width: parent.width
+            // childrenRect.height reports the true physical height of all children,
+            // including MatusDetailHost whose animated height is not reflected in
+            // implicitHeight. Without this, contentCol.implicitHeight underreports
+            // causing the card background to shrink and eat the bottom padding.
+            height: childrenRect.height
+            implicitHeight: childrenRect.height
+
+            Column {
+                width: parent.width
+                spacing: 0
+
+            // --- Placed widget pills (Flow wraps when it hits the edge) ---
         // Wrapper Item isolates the Flow from the drop indicator overlay so the
         // indicator's manual x/y positioning doesn't conflict with Flow layout.
         Item {
@@ -329,44 +346,56 @@ Rectangle {
 
         }
 
-        // --- Widget picker dropdown (animated detail panel) ---
-        MatusDetailHost {
-            section: root.sectionTitle
-            expandedSection: root.expandedSection
-            detailHeight: root._pickerHeight
-            source: Qt.resolvedUrl("WidgetPickerDropdown.qml")
-            // Injects available widget data + callbacks via the model, and binds
-            // the host height to the loaded content's implicitHeight for auto-sizing
-            onItemChanged: {
-                if (item) {
-                    item.availableWidgets = Qt.binding(function() {
-                        var onAdd = function onAdd(id) {
-                            var list = root.layout.slice();
-                            list.push(id);
-                            root.onUpdate(list);
-                        };
-                        var onClose = function onClose() {
-                            root.toggleDropdown();
-                        };
-                        return root.availableWidgets.map(function(w) {
-                            return {
-                                "id": w.id,
-                                "name": w.name,
-                                "icon": w.icon,
-                                "_onAdd": onAdd,
-                                "_onClose": onClose
-                            };
-                        });
-                    });
-                    root._pickerHeight = Qt.binding(function() {
-                        if (!item)
-                            return 50;
+            // Permanent spacer to maintain the consistent visual gap.
+            // Because it's always here and Column spacing is 0, there is no jump
+            // when the DetailHost becomes visible: false.
+            Item {
+                width: parent.width
+                height: root._innerPad
+            }
 
-                        var h = item.implicitHeight;
-                        return h > 0 ? h : 50;
-                    });
+            // --- Widget picker dropdown (animated detail panel) ---
+            MatusDetailHost {
+                section: root.sectionTitle
+                expandedSection: root.expandedSection
+                detailHeight: root._pickerHeight
+                source: Qt.resolvedUrl("WidgetPickerDropdown.qml")
+                // Injects available widget data + callbacks via the model, and binds
+                // the host height to the loaded content's implicitHeight for auto-sizing
+                onItemChanged: {
+                    if (item) {
+                        item.availableWidgets = Qt.binding(function() {
+                            var onAdd = function onAdd(id) {
+                                var list = root.layout.slice();
+                                list.push(id);
+                                root.onUpdate(list);
+                            };
+                            var onClose = function onClose() {
+                                root.toggleDropdown();
+                            };
+                            return root.availableWidgets.map(function(w) {
+                                return {
+                                    "id": w.id,
+                                    "name": w.name,
+                                    "icon": w.icon,
+                                    "_onAdd": onAdd,
+                                    "_onClose": onClose
+                                };
+                            });
+                        });
+                        root._pickerHeight = Qt.binding(function() {
+                            if (!item)
+                                return 50;
+
+                            var h = item.implicitHeight;
+                            return h > 0 ? h : 50;
+                        });
+                    }
                 }
             }
+
+            }
+
         }
 
     }
