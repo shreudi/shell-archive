@@ -79,6 +79,7 @@ Rectangle {
             from: 0
             to: 360
             duration: 1000
+            onRunningChanged: if (!running) iconText.rotation = 0
         }
 
     }

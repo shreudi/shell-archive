@@ -54,7 +54,7 @@ Rectangle {
             Layout.fillWidth: true
 
             MatusConnectedButton {
-                buttonHeight: 35
+                buttonHeight: Theming.barHeight // I like height 35, barHeight is exactly 35 with scaling
                 fontSize: Theming.fontSizeSm
                 iconSize: Theming.iconSizeSm
                 model: [{text: "Wi-Fi", icon: "wifi"}, {text: "Ethernet", icon: "settings_ethernet"}]
