@@ -264,8 +264,7 @@ Animates height between 0 and `detailHeight` for expandable detail sections.
 **Motion curve (expand):** `motionCurveFastSpatial` — bounces upward (overshoot past target height)
 **Motion curve (collapse):** `motionCurveFastEffects` — smooth exit, no overshoot below 0
 
-**Duration (expand):** `motionDurationFastSpatial` (350ms)
-**Duration (collapse):** `plainDurationShort4` (200ms) — faster than expand for snappy dismissal
+**Duration (expand & collapse):** `motionDurationFastSpatial` (350ms) — consistent duration in both directions
 
 **Why different curves:** When collapsing, a spatial spring would push height below 0 (clamped by QML). The overshoot phase is invisible but the settle phase still runs, making the animation feel like it finishes early then has a dead pause. Effects curves don't overshoot, so collapse reaches 0 cleanly. This also prevents "double bounce" when switching sections — only the expanding section bounces, the collapsing one exits smoothly.
 
@@ -344,11 +343,11 @@ Rules for choosing tokens, handling expand/collapse, and exposing settings to us
 When an item expands and collapses inside a Column or list (detail sections, cards), always use **spatial** for expand but **effects** for collapse:
 
 - **Expand:** `motionCurveFastSpatial` + `motionDurationFastSpatial` (350ms) — bounces upward
-- **Collapse:** `motionCurveFastEffects` + `plainDurationShort4` (200ms) — clean exit, no overshoot below 0
+- **Collapse:** `motionCurveFastEffects` + `motionDurationFastSpatial` (350ms) — clean exit, no overshoot below 0
 
-The collapse duration is shorter than expand for snappy dismissal. The effects curve on collapse prevents visual artifacts from height being clamped at 0 and eliminates double-bounce when switching sections.
+The effects curve on collapse prevents visual artifacts from height being clamped at 0 and eliminates double-bounce when switching sections.
 
-This is the one case where bidirectional motion does not apply — direction tracking is required. Use a boolean property to capture direction before the height binding re-evaluates, then select the correct easing curve inside the `Behavior on height`.
+This is the one case where bidirectional motion does not apply to easing curves — direction tracking is required. Use a boolean property to capture direction before the height binding re-evaluates, then select the correct easing curve inside the `Behavior on height`.
 
 ### 13. Small-range UI motion (switches, sliders, compact controls)
 

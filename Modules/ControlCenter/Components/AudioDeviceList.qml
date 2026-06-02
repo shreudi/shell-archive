@@ -35,6 +35,7 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
+            Layout.minimumHeight: 20
 
             Text {
                 text: root.title

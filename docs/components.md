@@ -280,6 +280,10 @@ Item {
         spacing: 0
 
         Item { ... }          // always-visible sibling
+        // If a visual gap is needed between the sibling and the detail host, insert
+        // a permanent spacer Item here. Because spacing is 0, a permanent spacer
+        // provides the gap without causing a layout jump on collapse.
+        Item { height: Theming.spacing }
         MatusDetailHost { ... }
     }
 }

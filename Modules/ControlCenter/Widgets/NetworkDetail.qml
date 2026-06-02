@@ -53,6 +53,7 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
+            Layout.minimumHeight: 20
 
             MatusConnectedButton {
                 buttonHeight: Theming.barHeight // I like height 35, barHeight is exactly 35 with scaling
