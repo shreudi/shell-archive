@@ -21,7 +21,7 @@ QtObject {
 
     Behavior on _openProgress {
         NumberAnimation {
-            duration: Theming.plainDurationMedium1
+            duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveDefaultSpatial
             onRunningChanged: {

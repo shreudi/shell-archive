@@ -14,62 +14,103 @@ Column {
     width: parent.width
     spacing: Theming.spacingSm
 
-    MatusSliderRow {
+    // Single outer bubble: the Rectangle is the background for both the
+    // SliderRow and the DetailHost. Its height tracks the Column's
+    // implicitHeight, so it stretches smoothly as the detail animates open —
+    // one seamless rounded card with no internal seams or masking tricks.
+    Rectangle {
         width: parent.width
-        mode: MatusSliderRow.Mode.Compact
-        sliderVariant: MatusSlider.Variant.M
-        trackIcon: MatusServices.MatusAudioService.outputMuted === true || MatusServices.MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
-        sliderIconMode: MatusSlider.IconMode.Inset
-        value: MatusServices.MatusAudioService.outputVolume || 0
-        sliderEnabled: MatusServices.MatusAudioService.hasOutput === true
-        active: MatusServices.MatusAudioService.hasOutput === true && !MatusServices.MatusAudioService.outputMuted && MatusServices.MatusAudioService.outputVolume > 0
-        unit: "%"
-        iconClickable: true
-        expandable: true
-        expanded: root.expandedSection === "audioOutput"
-        onSliderValueChanged: function(v) {
-            MatusServices.MatusAudioService.suppressOsd();
-            MatusServices.MatusAudioService.setOutputVolume(v);
+        height: audioOutputPairCol.implicitHeight
+        radius: Theming.radius
+        color: Theming.surfaceContainerHigh
+
+        Column {
+            id: audioOutputPairCol
+
+            width: parent.width
+            spacing: 0
+
+            MatusSliderRow {
+                width: parent.width
+                // Transparent — background comes from the outer Rectangle
+                color: "transparent"
+                mode: MatusSliderRow.Mode.Compact
+                sliderVariant: MatusSlider.Variant.M
+                trackIcon: MatusServices.MatusAudioService.outputMuted === true || MatusServices.MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
+                sliderIconMode: MatusSlider.IconMode.Inset
+                value: MatusServices.MatusAudioService.outputVolume || 0
+                sliderEnabled: MatusServices.MatusAudioService.hasOutput === true
+                active: MatusServices.MatusAudioService.hasOutput === true && !MatusServices.MatusAudioService.outputMuted && MatusServices.MatusAudioService.outputVolume > 0
+                unit: "%"
+                iconClickable: true
+                expandable: true
+                expanded: root.expandedSection === "audioOutput"
+                onSliderValueChanged: function(v) {
+                    MatusServices.MatusAudioService.suppressOsd();
+                    MatusServices.MatusAudioService.setOutputVolume(v);
+                }
+                onIconClicked: MatusServices.MatusAudioService.toggleOutputMute()
+                onExpandClicked: root.expandRequested("audioOutput")
+            }
+
+            MatusDetailHost {
+                section: "audioOutput"
+                expandedSection: root.expandedSection
+                detailHeight: root.detailHeightForSection ? root.detailHeightForSection("audioOutput") : 250
+                source: Qt.resolvedUrl("Widgets/AudioOutputDetail.qml")
+            }
+
         }
-        onIconClicked: MatusServices.MatusAudioService.toggleOutputMute()
-        onExpandClicked: root.expandRequested("audioOutput")
+
     }
 
-    MatusDetailHost {
-        section: "audioOutput"
-        expandedSection: root.expandedSection
-        detailHeight: root.detailHeightForSection ? root.detailHeightForSection("audioOutput") : 250
-        source: Qt.resolvedUrl("Widgets/AudioOutputDetail.qml")
-    }
-
-    MatusSliderRow {
+    Rectangle {
         width: parent.width
-        mode: MatusSliderRow.Mode.Compact
-        sliderVariant: MatusSlider.Variant.M
-        trackIcon: MatusServices.MatusAudioService.inputMuted === true || MatusServices.MatusAudioService.inputVolume === 0 ? "mic_off" : "mic"
-        sliderIconMode: MatusSlider.IconMode.Inset
-        value: MatusServices.MatusAudioService.inputVolume || 0
-        sliderEnabled: MatusServices.MatusAudioService.hasInput === true
-        active: MatusServices.MatusAudioService.hasInput === true && !MatusServices.MatusAudioService.inputMuted && MatusServices.MatusAudioService.inputVolume > 0
-        unit: "%"
-        iconClickable: true
-        expandable: true
-        expanded: root.expandedSection === "audioInput"
-        onSliderValueChanged: function(v) {
-            MatusServices.MatusAudioService.suppressOsd();
-            MatusServices.MatusAudioService.setInputVolume(v);
+        height: audioInputPairCol.implicitHeight
+        radius: Theming.radius
+        color: Theming.surfaceContainerHigh
+
+        Column {
+            id: audioInputPairCol
+
+            width: parent.width
+            spacing: 0
+
+            MatusSliderRow {
+                width: parent.width
+                // Transparent — background comes from the outer Rectangle
+                color: "transparent"
+                mode: MatusSliderRow.Mode.Compact
+                sliderVariant: MatusSlider.Variant.M
+                trackIcon: MatusServices.MatusAudioService.inputMuted === true || MatusServices.MatusAudioService.inputVolume === 0 ? "mic_off" : "mic"
+                sliderIconMode: MatusSlider.IconMode.Inset
+                value: MatusServices.MatusAudioService.inputVolume || 0
+                sliderEnabled: MatusServices.MatusAudioService.hasInput === true
+                active: MatusServices.MatusAudioService.hasInput === true && !MatusServices.MatusAudioService.inputMuted && MatusServices.MatusAudioService.inputVolume > 0
+                unit: "%"
+                iconClickable: true
+                expandable: true
+                expanded: root.expandedSection === "audioInput"
+                onSliderValueChanged: function(v) {
+                    MatusServices.MatusAudioService.suppressOsd();
+                    MatusServices.MatusAudioService.setInputVolume(v);
+                }
+                onIconClicked: MatusServices.MatusAudioService.toggleInputMute()
+                onExpandClicked: root.expandRequested("audioInput")
+            }
+
+            MatusDetailHost {
+                section: "audioInput"
+                expandedSection: root.expandedSection
+                detailHeight: root.detailHeightForSection ? root.detailHeightForSection("audioInput") : 250
+                source: Qt.resolvedUrl("Widgets/AudioInputDetail.qml")
+            }
+
         }
-        onIconClicked: MatusServices.MatusAudioService.toggleInputMute()
-        onExpandClicked: root.expandRequested("audioInput")
+
     }
 
-    MatusDetailHost {
-        section: "audioInput"
-        expandedSection: root.expandedSection
-        detailHeight: root.detailHeightForSection ? root.detailHeightForSection("audioInput") : 250
-        source: Qt.resolvedUrl("Widgets/AudioInputDetail.qml")
-    }
-
+    // Brightness has no expandable detail — keeps its own background
     MatusSliderRow {
         width: parent.width
         mode: MatusSliderRow.Mode.Compact

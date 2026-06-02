@@ -298,22 +298,37 @@ Item {
             }
         }
 
-        MatusDetailHost {
-            id: lyricsHost
-
-            width: parent.width
-            section: "lyrics"
-            expandedSection: root._lyricsActive ? "lyrics" : ""
-            detailHeight: 220 * Theming.paddingMultiplier
-            source: Qt.resolvedUrl("LyricsView.qml")
-        }
-
-        // Bottom spacer: adds 1px margin at the bottom of the panel
-        // Prevents the last pixel of content from being clipped by the contentRect edge
-        // Without this, items like the connected button row can be partially cut off
+        // Wrap lyricsHost and bottom spacer in an Item with implicitHeight tracking
+        // childrenRect to prevent a 12px layout jump during collapse when lyricsHost
+        // becomes visible: false. The implicitHeight override is critical so the
+        // outer MediaPlayer window height grows as the lyrics expand.
         Item {
             width: parent.width
-            height: 1
+            height: childrenRect.height
+            implicitHeight: childrenRect.height
+
+            Column {
+                width: parent.width
+                spacing: 0
+
+                MatusDetailHost {
+                    id: lyricsHost
+
+                    width: parent.width
+                    section: "lyrics"
+                    expandedSection: root._lyricsActive ? "lyrics" : ""
+                    detailHeight: 220 * Theming.paddingMultiplier
+                    source: Qt.resolvedUrl("LyricsView.qml")
+                }
+
+                // Bottom spacer: adds 1px margin at the bottom of the panel
+                // Prevents the last pixel of content from being clipped by the contentRect edge
+                // Without this, items like the connected button row can be partially cut off
+                Item {
+                    width: parent.width
+                    height: 1
+                }
+            }
         }
 
     }

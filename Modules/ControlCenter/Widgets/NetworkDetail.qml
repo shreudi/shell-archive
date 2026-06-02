@@ -31,8 +31,9 @@ Rectangle {
     }
 
     anchors.fill: parent
-    radius: Theming.radius
-    color: Theming.surfaceContainerHigh
+    // No background — the outer bubble Rectangle in ConnectivitySection
+    // provides the single rounded background that stretches as we expand.
+    color: "transparent"
     clip: true
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail widget initialized");
@@ -52,6 +53,7 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
+            Layout.minimumHeight: 20
 
             MatusConnectedButton {
                 buttonHeight: Theming.barHeight // I like height 35, barHeight is exactly 35 with scaling
@@ -133,44 +135,13 @@ Rectangle {
                             font.pixelSize: Theming.fontSizeSm
                         }
 
-                        Rectangle {
+                        Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            width: enableWifiText.contentWidth + Theming.spacingMd * 2
-                            height: enableWifiText.contentHeight + Theming.spacingSm * 2
-                            radius: height / 2
-                            color: enableWifiArea.containsMouse ? Qt.darker(Theming.primary, 1.1) : Theming.primary
-                            border.width: 0
-
-                            Text {
-                                id: enableWifiText
-
-                                anchors.centerIn: parent
-                                text: "Enable Wi-Fi"
-                                color: Theming.primaryOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
-                                font.bold: true
-                            }
-
-                            MouseArea {
-                                id: enableWifiArea
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    MatusLogger.log("NetDetail", "Enable Wi-Fi clicked");
-                                    MatusServices.MatusNetworkService.enableWifiDevice();
-                                }
-                            }
-
-                            Behavior on color {
-                                ColorAnimation {
-                                    duration: Theming.plainDurationShort3
-                                }
-
-                            }
-
+                            text: "Turn Wi-Fi on to scan"
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSm
+                            opacity: Theming.opacitySecondary
                         }
 
                     }

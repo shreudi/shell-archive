@@ -2,6 +2,7 @@ import "../../../Services" as MatusServices
 import "../"
 import QtQuick
 import QtQuick.Layouts
+import qs.Components
 import qs.Core
 
 Rectangle {
@@ -15,8 +16,9 @@ Rectangle {
     }
 
     anchors.fill: parent
-    radius: Theming.radius
-    color: Theming.surfaceContainerHigh
+    // No background — the outer bubble Rectangle in ConnectivitySection
+    // provides the single rounded background that stretches as we expand.
+    color: "transparent"
     clip: true
 
     ColumnLayout {
@@ -26,7 +28,7 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 30
+            Layout.minimumHeight: 20
 
             Text {
                 text: "Bluetooth Devices"
@@ -37,50 +39,18 @@ Rectangle {
                 Layout.fillWidth: true
             }
 
-            Rectangle {
+            MatusResetButton {
                 id: scanButton
 
-                visible: MatusServices.MatusBluetoothService.btEnabled
                 Layout.alignment: Qt.AlignVCenter
-                Layout.preferredWidth: 96
-                Layout.minimumWidth: 80
-                // Fixed compact height — pill-shaped scan button
-                height: 28
-                radius: Theming.radiusPill
-                color: scanMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainer
-
-                Row {
-                    anchors.centerIn: parent
-                    spacing: Theming.spacingSm
-
-                    Text {
-                        text: MatusServices.MatusBluetoothService.discovering ? "stop" : "bluetooth_searching"
-                        color: Theming.primary
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.fontSize
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    Text {
-                        text: MatusServices.MatusBluetoothService.discovering ? "Stop" : "Scan"
-                        color: Theming.primary
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                        font.bold: true
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
+                isModified: true
+                showCursor: true
+                iconName: "sync"
+                spinning: MatusServices.MatusBluetoothService.discovering
+                onClicked: {
+                    if (MatusServices.MatusBluetoothService.btEnabled)
+                        MatusServices.MatusBluetoothService.toggleDiscovery();
                 }
-
-                MouseArea {
-                    id: scanMouseArea
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: MatusServices.MatusBluetoothService.toggleDiscovery()
-                }
-
             }
 
         }

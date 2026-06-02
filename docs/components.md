@@ -241,6 +241,56 @@ Animated detail panel host with retained state, used for expandable detail views
 
 **Important Quickshell Loader caveat:** Always use `source:` (URL to a separate .qml file) rather than `sourceComponent:` (inline Component) for the loaded content. In Quickshell, loaded a component's `id:` is NOT accessible from Repeater delegates inside that loaded component — property bindings to the loaded component's ids fail from delegate context. Using a separate .qml file with `source:` avoids this by giving the loaded component its own root scope. Pass callbacks through model data properties (e.g., `_onAdd`, `_onClose`) rather than relying on id references.
 
+**Spacing jump gotcha — two patterns depending on context:**
+
+When `MatusDetailHost` is placed inside a `Column` with `spacing`, the parent Column instantly removes the spacing when `MatusDetailHost` becomes `visible: false` at the end of collapse, causing a visible layout jump.
+
+**Pattern A — Outer Rectangle bubble (preferred for CC rows):** Replace the wrapper `Column` with a single `Rectangle` whose `height` tracks the inner `Column`'s `implicitHeight`. This gives one seamless rounded card that stretches as the detail animates — no seams, no timing bugs. Set `color: "transparent"` on the row and detail content so the outer Rectangle is the sole background:
+
+```qml
+Rectangle {
+    width: parent.width
+    height: pairCol.implicitHeight
+    radius: Theming.radius
+    color: Theming.surfaceContainerHigh
+
+    Column {
+        id: pairCol
+        width: parent.width
+        spacing: 0
+
+        MatusControlRow { color: "transparent"; ... }
+        MatusDetailHost { ... }
+    }
+}
+```
+
+Applied in: `ConnectivitySection.qml`, `MediaSection.qml`.
+
+**Pattern B — Item wrapper with `implicitHeight: childrenRect.height` (for card-embedded hosts):** When the detail host lives inside a card that already has its own outer Rectangle (like `LayoutSection.qml`), wrap the always-visible sibling and the detail host together in an `Item` with both `height` and `implicitHeight` set to `childrenRect.height`. A `Column { spacing: 0 }` sits inside to do the actual layout. Using `Item` is required because `implicitHeight` is read-only on `Column`. The override is critical — without it, `MatusDetailHost`'s animated `height` is not reflected in the column's size, causing the parent card to shrink and eat its bottom padding:
+
+```qml
+Item {
+    width: parent.width
+    height: childrenRect.height
+    implicitHeight: childrenRect.height // required — Column.implicitHeight is read-only
+
+    Column {
+        width: parent.width
+        spacing: 0
+
+        Item { ... }          // always-visible sibling
+        // If a visual gap is needed between the sibling and the detail host, insert
+        // a permanent spacer Item here. Because spacing is 0, a permanent spacer
+        // provides the gap without causing a layout jump on collapse.
+        Item { height: Theming.spacing }
+        MatusDetailHost { ... }
+    }
+}
+```
+
+Applied in: `LayoutSection.qml`, `MediaPlayerContent.qml`.
+
 #### MatusOsdProgress
 
 Progress bar OSD overlay. Shows icon + animated progress bar + label text.
