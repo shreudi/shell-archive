@@ -31,8 +31,9 @@ Rectangle {
     }
 
     anchors.fill: parent
-    radius: Theming.radius
-    color: Theming.surfaceContainerHigh
+    // No background — the outer bubble Rectangle in ConnectivitySection
+    // provides the single rounded background that stretches as we expand.
+    color: "transparent"
     clip: true
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail widget initialized");
