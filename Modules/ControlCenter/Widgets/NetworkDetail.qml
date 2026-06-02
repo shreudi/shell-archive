@@ -508,6 +508,7 @@ Rectangle {
             visible: root._currentTab === 1
             Layout.fillWidth: true
             Layout.fillHeight: true
+            clip: true
 
             Column {
                 anchors.centerIn: parent
