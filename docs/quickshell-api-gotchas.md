@@ -56,42 +56,71 @@ Loader {
 ### 2. IdleMonitor & Session Locks (The Seat Grab Reset)
 
 **Problem/Context**
-In Wayland, creating a `WlSessionLock` surface (to lock the screen) grabs the input seat to ensure security. Compositors like Hyprland treat this seat grab as "user activity." This instantly resets the global idle timer to `0` and emits `isIdle: false` to all active `IdleMonitor`s. If you have cascading timeouts (e.g., 300s Lock, 330s Screen Off), this fake wake event will accidentally trigger "wake up" actions (like `dpms on`), permanently stalling the sleep cycle.
+In Wayland, creating a `WlSessionLock` surface (to lock the screen) grabs the input seat to ensure security. Compositors like Hyprland treat this seat grab as "user activity." This instantly resets the global idle timer to `0` and emits `isIdle: false` to all active `IdleMonitor`s. If you have a screen-off monitor alongside a lock monitor, this fake wake event will fire the `!isIdle` branch, accidentally calling `dpms on` or cancelling a suspend countdown while the lock surface is still being established.
+
+**Failed Approach — The Debounce Timer (Do Not Use)**
+The intuitive fix is to start a debounce timer when the lock is requested, and in the `screenOffMonitor`'s `!isIdle` branch, swallow the event with `return;` if the timer is still running:
+
+```qml
+// BROKEN — do not copy this pattern
+if (!isIdle) {
+    if (lockWakeDebounceTimer.running) {
+        return; // "ignore the fake wake"
+    }
+    Hyprland.dispatch("dpms on");
+}
+```
+
+This causes the **"Black Screen Trap"**: swallowing the `isIdle: false` event without changing the underlying QML property leaves the `IdleMonitor` state permanently stuck at `false`. Because `onIsIdleChanged` only fires when the boolean *flips*, subsequent real user input is silently ignored — the screen stays black until the monitor times out again from scratch.
 
 **Solution/Pattern**
-Use a debounce timer to mask the fake wake event immediately after requesting a screen lock.
+Separate the turn-off monitor from the wake monitor. Use a dedicated short-timeout `wakeMonitor` that is only `enabled` when the screen is actually off. This guarantees that real activity is always caught regardless of whatever lock surface events are in flight.
 
 ```qml
 // Services/MatusIdleService.qml
-Timer {
-    id: lockWakeDebounceTimer
-    interval: 1500
-}
-
-IdleMonitor {
-    id: lockMonitor
-    timeout: root._lockTimeout
-    onIsIdleChanged: {
-        if (isIdle) {
-            lockWakeDebounceTimer.start(); // Start the shield
-            root.lockRequested();          // Creates the WlSessionLock surface
-        }
-    }
-}
+// Tracks dpms state so wakeMonitor only runs when needed
+property bool screenIsOff: false
 
 IdleMonitor {
     id: screenOffMonitor
+    timeout: root._screenOffTimeout
+    respectInhibitors: true
+    enabled: root._screenOffEnabled && root._screenOffTimeout > 0 && !root.idleInhibited
+    onIsIdleChanged: {
+        if (isIdle) {
+            if (MatusConfig.idleLockBeforeSleep) {
+                root.lockRequested();
+                dpmsOffTimer.start(); // 200ms delay for WlSessionLock to establish
+            } else {
+                Hyprland.dispatch("dpms off");
+                root.screenIsOff = true;
+            }
+        }
+        // No !isIdle branch here — wakeMonitor handles waking
+    }
+}
+
+// Only active when screen is off; short timeout catches any real input
+IdleMonitor {
+    id: wakeMonitor
+    timeout: 100
+    respectInhibitors: false
+    enabled: root.screenIsOff
     onIsIdleChanged: {
         if (!isIdle) {
-            if (lockWakeDebounceTimer.running) {
-                // Ignore the fake wake caused by the seat grab!
-                return;
-            }
+            MatusLogger.log("Idle", "User activity detected, dpms on");
             Hyprland.dispatch("dpms on");
+            root.screenIsOff = false; // Disables this monitor until next screen-off
         }
     }
 }
 ```
+
+The `dpmsOffTimer` sets `root.screenIsOff = true` in its `onTriggered`, activating the `wakeMonitor` only after the screen has actually turned off.
+
+**Gotchas:**
+*   **`respectInhibitors: false` on `wakeMonitor`:** The wake monitor must not respect idle inhibitors, otherwise a running inhibitor would also suppress the wake detection and leave the screen stuck off.
+*   **State is reset on monitor reload:** `screenIsOff` is a property on the service root, not inside the `Loader`. It survives monitor reloads correctly. If it were inside the `sourceComponent`, a settings change triggering `restartMonitors()` would reset it to `false` while the screen is off, preventing wake detection.
 
 ---
 
