@@ -73,9 +73,9 @@ Item {
         readonly property string nightLightDayTime: "06:00"
         readonly property bool idleInhibited: false
         readonly property bool idleLockEnabled: true
-        readonly property int idleLockTimeout: 300
+        readonly property int idleLockTimeout: 180
         readonly property bool idleScreenOffEnabled: true
-        readonly property int idleScreenOffTimeout: 330
+        readonly property int idleScreenOffTimeout: 300
         readonly property bool idleSuspendEnabled: true
         readonly property int idleSuspendTimeout: 600
         readonly property bool idleLockBeforeSleep: true
@@ -175,9 +175,9 @@ Item {
             property bool idleInhibited: false
 
             property bool idleLockEnabled: true
-            property int idleLockTimeout: 300
+            property int idleLockTimeout: 180
             property bool idleScreenOffEnabled: true
-            property int idleScreenOffTimeout: 330
+            property int idleScreenOffTimeout: 300
             property bool idleSuspendEnabled: true
             property int idleSuspendTimeout: 600
             property bool idleLockBeforeSleep: true
