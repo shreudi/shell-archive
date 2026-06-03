@@ -11,4 +11,4 @@ pkill -x wayvibes
 sleep 4
 
 # 4. Start wayvibes in the background
-env PIPEWIRE_LATENCY="128/48000" "$WAYVIBES_EXEC" -v 0.3 "$SOUNDPACK" -bg &
+env PIPEWIRE_LATENCY="128/48000" "$WAYVIBES_EXEC" -v 0.15 "$SOUNDPACK" -bg &
