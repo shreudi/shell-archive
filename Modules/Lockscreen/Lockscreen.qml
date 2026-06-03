@@ -54,6 +54,7 @@ Scope {
 
     Component.onCompleted: {
         MatusLogger.log("Lock", "Lockscreen module initialized");
+        MatusIdleService.lockRequested.connect(root.lock);
     }
 
     Process {
@@ -142,14 +143,6 @@ Scope {
                 root.isError = true;
 
         }
-    }
-
-    Connections {
-        function onLockRequested() {
-            root.lock();
-        }
-
-        target: MatusIdleService
     }
 
     GlobalShortcut {
