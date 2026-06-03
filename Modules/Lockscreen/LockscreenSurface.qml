@@ -577,6 +577,7 @@ WlSessionLockSurface {
                             iconText: "\ue8ac"
                             hoverColor: Theming.error
                             onClickedAction: function() {
+                                MatusLogger.log("Lock", "Executing poweroff");
                                 Quickshell.execDetached(["systemctl", "poweroff"]);
                             }
                             onRestoreFocus: root.restoreFocus
@@ -586,6 +587,7 @@ WlSessionLockSurface {
                         LockPowerButton {
                             iconText: "\uf053"
                             onClickedAction: function() {
+                                MatusLogger.log("Lock", "Executing reboot");
                                 Quickshell.execDetached(["systemctl", "reboot"]);
                             }
                             onRestoreFocus: root.restoreFocus
@@ -595,6 +597,7 @@ WlSessionLockSurface {
                         LockPowerButton {
                             iconText: "bedtime"
                             onClickedAction: function() {
+                                MatusLogger.log("Lock", "Executing suspend");
                                 Quickshell.execDetached(["systemctl", "suspend"]);
                             }
                             onRestoreFocus: root.restoreFocus
