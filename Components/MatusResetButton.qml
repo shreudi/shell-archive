@@ -1,6 +1,6 @@
 import QtQuick
-import qs.Components
 import qs.Core
+import qs.Components
 
 // Thin wrapper around MatusIconButton sized for settings reset use.
 // Shows only when isModified is true, dims when not hovered.
@@ -23,7 +23,5 @@ MatusIconButton {
         NumberAnimation {
             duration: Theming.plainDurationShort3
         }
-
     }
-
 }

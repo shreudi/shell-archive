@@ -1,8 +1,8 @@
 import "../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
+import qs.Components
 
 ColumnLayout {
     id: root
@@ -26,7 +26,6 @@ ColumnLayout {
                 root.closeRequested();
                 if (root.settingsToggleFn)
                     root.settingsToggleFn();
-
             }
         }
 
@@ -37,7 +36,6 @@ ColumnLayout {
             active: MatusServices.MatusNightLightService.nightLightEnabled
             onClicked: MatusServices.MatusNightLightService.toggle()
         }
-
     }
 
     RowLayout {
@@ -59,7 +57,5 @@ ColumnLayout {
             active: MatusServices.MatusNotificationService.dndEnabled
             onClicked: MatusServices.MatusNotificationService.toggleDnd()
         }
-
     }
-
 }

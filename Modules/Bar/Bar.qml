@@ -9,9 +9,9 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 PanelWindow {
     // --- Panel anchor helpers (used by ControlCenter, NotificationPanel) ---
@@ -188,9 +188,6 @@ PanelWindow {
         }
 
         active: false
-        sourceComponent: PowerMenu {
-            barWindow: root
-        }
         onLoaded: {
             if (_pendingToggle) {
                 _pendingToggle = false;
@@ -205,10 +202,12 @@ PanelWindow {
             onTriggered: {
                 if (powerMenuLoader.item)
                     powerMenuLoader.item.toggle();
-
             }
         }
 
+        sourceComponent: PowerMenu {
+            barWindow: root
+        }
     }
 
     // Lazy Load Settings
@@ -227,9 +226,6 @@ PanelWindow {
         }
 
         active: false
-        sourceComponent: Settings {
-            barWindow: root
-        }
         onLoaded: {
             if (_pendingToggle) {
                 _pendingToggle = false;
@@ -244,10 +240,12 @@ PanelWindow {
             onTriggered: {
                 if (settingsLoader.item)
                     settingsLoader.item.toggle();
-
             }
         }
 
+        sourceComponent: Settings {
+            barWindow: root
+        }
     }
 
     // Flat mode: centered rectangle with configurable width, top margin, and rounded corners
@@ -302,7 +300,6 @@ PanelWindow {
             color: root._barColor
             corner: RoundCorner.CornerEnum.TopRight
         }
-
     }
 
     // --- Widget content area (placed above the background) ---
@@ -337,9 +334,7 @@ PanelWindow {
                     source: root.getWidgetUrl(modelData)
                     onLoaded: root.wireWidgetProps(item, modelData)
                 }
-
             }
-
         }
 
         // Middle section — widgets centered horizontally
@@ -361,9 +356,7 @@ PanelWindow {
                     source: root.getWidgetUrl(modelData)
                     onLoaded: root.wireWidgetProps(item, modelData)
                 }
-
             }
-
         }
 
         // Right section — widgets anchored to the right edge
@@ -386,11 +379,8 @@ PanelWindow {
                     source: root.getWidgetUrl(modelData)
                     onLoaded: root.wireWidgetProps(item, modelData)
                 }
-
             }
-
         }
-
     }
 
     // --- Service references (startup + idle) ---
@@ -449,5 +439,4 @@ PanelWindow {
         description: "Toggle media player"
         onPressed: mediaPlayer.toggle()
     }
-
 }

@@ -1,6 +1,6 @@
 import QtQuick
-import qs.Components
 import qs.Core
+import qs.Components
 
 Column {
     width: parent.width
@@ -27,7 +27,6 @@ Column {
                 MatusLogger.log("Set", "Expressive motion: " + MatusConfig.animOvershootEnabled);
             }
         }
-
     }
 
     MatusSliderRow {
@@ -82,5 +81,4 @@ Column {
             MatusLogger.log("Set", "Duration scale reset to " + MatusConfig.defaults.animSpeedScale + "%");
         }
     }
-
 }

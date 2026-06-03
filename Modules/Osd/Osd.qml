@@ -3,9 +3,9 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 Item {
     id: root
@@ -99,7 +99,6 @@ Item {
         function onConfigReloadedExternally() {
             if (!root._suppressOsd)
                 root.showTextOsd("sync", "Config Reloaded");
-
         }
 
         target: MatusConfig
@@ -204,10 +203,8 @@ Item {
 
                 if (parts.length >= 2)
                     root._numlockOn = parts[1] === "1";
-
             }
         }
-
     }
 
     Connections {
@@ -257,13 +254,9 @@ Item {
                     NumberAnimation {
                         duration: Theming.plainDurationShort3
                     }
-
                 }
-
             }
-
         }
-
     }
 
     Loader {
@@ -297,13 +290,8 @@ Item {
                     NumberAnimation {
                         duration: Theming.plainDurationShort3
                     }
-
                 }
-
             }
-
         }
-
     }
-
 }

@@ -1,6 +1,6 @@
 import QtQuick
-import qs.Components
 import qs.Core
+import qs.Components
 
 Column {
     width: parent.width
@@ -117,5 +117,4 @@ Column {
             MatusLogger.log("Set", "Radius scale reset to " + MatusConfig.radiusScale);
         }
     }
-
 }

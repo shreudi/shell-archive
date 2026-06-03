@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
+import qs.Components
 
 MouseArea {
     id: root
@@ -24,5 +24,4 @@ MouseArea {
     MatusTooltip {
         id: tooltip
     }
-
 }

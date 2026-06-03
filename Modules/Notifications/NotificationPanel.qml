@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 Item {
     id: root
@@ -46,7 +46,6 @@ Item {
         for (var i = 0; i < src.length; i++) {
             if (!src[i].closed)
                 active.push(src[i]);
-
         }
         root._notifModel = active;
     }
@@ -125,7 +124,6 @@ Item {
             anchors.fill: parent
             onClicked: root.close()
         }
-
     }
 
     PanelWindow {
@@ -209,7 +207,6 @@ Item {
                                 font.pixelSize: Theming.fontSizeSm
                                 font.weight: Font.Medium
                             }
-
                         }
 
                         Item {
@@ -229,9 +226,7 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: MatusNotificationService.clearAll()
                             }
-
                         }
-
                     }
 
                     Rectangle {
@@ -254,6 +249,25 @@ Item {
                             spacing: Theming.spacing
                             clip: true
                             model: root._notifModel
+
+                            Connections {
+                                function onNotificationAdded(notifData) {
+                                    if (!notifData.closed)
+                                        root._notifModel = [notifData].concat(root._notifModel);
+                                }
+
+                                function onNotificationRemoved(notifData) {
+                                    var idx = root._notifModel.indexOf(notifData);
+                                    if (idx >= 0) {
+                                        var newList = root._notifModel.slice();
+                                        newList.splice(idx, 1);
+                                        root._notifModel = newList;
+                                    }
+                                }
+
+                                target: MatusNotificationService
+                            }
+
                             delegate: NotificationCard {
                                 width: ListView.view.width
                                 onDismissClicked: {
@@ -284,7 +298,6 @@ Item {
                                     easing.type: Easing.BezierSpline
                                     easing.bezierCurve: Theming.motionCurveFastSpatial
                                 }
-
                             }
 
                             remove: Transition {
@@ -303,7 +316,6 @@ Item {
                                     easing.type: Easing.BezierSpline
                                     easing.bezierCurve: Theming.motionCurveFastEffects
                                 }
-
                             }
 
                             displaced: Transition {
@@ -313,30 +325,8 @@ Item {
                                     easing.type: Easing.BezierSpline
                                     easing.bezierCurve: Theming.motionCurveFastSpatial
                                 }
-
                             }
-
-                            Connections {
-                                function onNotificationAdded(notifData) {
-                                    if (!notifData.closed)
-                                        root._notifModel = [notifData].concat(root._notifModel);
-
-                                }
-
-                                function onNotificationRemoved(notifData) {
-                                    var idx = root._notifModel.indexOf(notifData);
-                                    if (idx >= 0) {
-                                        var newList = root._notifModel.slice();
-                                        newList.splice(idx, 1);
-                                        root._notifModel = newList;
-                                    }
-                                }
-
-                                target: MatusNotificationService
-                            }
-
                         }
-
                     }
 
                     Item {
@@ -365,13 +355,9 @@ Item {
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSize
                             }
-
                         }
-
                     }
-
                 }
-
             }
 
             MouseArea {
@@ -381,9 +367,6 @@ Item {
                 anchors.bottom: parent.bottom
                 onClicked: root.close()
             }
-
         }
-
     }
-
 }

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
+import qs.Components
 
 Item {
     id: root
@@ -89,9 +89,7 @@ Item {
                             ColorAnimation {
                                 duration: Theming.motionDurationFastEffects
                             }
-
                         }
-
                     }
 
                     Text {
@@ -108,11 +106,8 @@ Item {
                             ColorAnimation {
                                 duration: Theming.motionDurationFastEffects
                             }
-
                         }
-
                     }
-
                 }
 
                 MatusRipple {
@@ -139,7 +134,6 @@ Item {
                     ColorAnimation {
                         duration: Theming.motionDurationFastEffects
                     }
-
                 }
 
                 Behavior on topLeftRadius {
@@ -148,7 +142,6 @@ Item {
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.plainEasingStandardDecel
                     }
-
                 }
 
                 Behavior on topRightRadius {
@@ -157,7 +150,6 @@ Item {
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.plainEasingStandardDecel
                     }
-
                 }
 
                 Behavior on bottomLeftRadius {
@@ -166,7 +158,6 @@ Item {
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.plainEasingStandardDecel
                     }
-
                 }
 
                 Behavior on bottomRightRadius {
@@ -175,13 +166,8 @@ Item {
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.plainEasingStandardDecel
                     }
-
                 }
-
             }
-
         }
-
     }
-
 }

@@ -3,8 +3,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.Components
 import qs.Core
+import qs.Components
 
 Item {
     id: root
@@ -132,7 +132,6 @@ Item {
                             height: 1
                             color: Theming.outlineVariant
                         }
-
                     }
 
                     ScalingSettings {
@@ -184,7 +183,6 @@ Item {
                     NotificationSettings {
                         width: parent.width
                     }
-
                 }
 
                 ScrollBar.vertical: ScrollBar {
@@ -204,17 +202,10 @@ Item {
                             NumberAnimation {
                                 duration: Theming.plainDurationShort3
                             }
-
                         }
-
                     }
-
                 }
-
             }
-
         }
-
     }
-
 }

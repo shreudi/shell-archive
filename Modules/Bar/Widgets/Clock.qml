@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Components
 import qs.Core
+import qs.Components
 
 MatusBarWidget {
     id: root
@@ -12,6 +12,28 @@ MatusBarWidget {
     readonly property string timezoneString: Qt.formatDateTime(systemClock.date, "t")
 
     implicitWidth: Theming.spacing * 6
+
+    SystemClock {
+        id: systemClock
+
+        precision: SystemClock.Seconds
+    }
+
+    Item {
+        width: root.width
+        height: clockText.implicitHeight
+
+        Text {
+            id: clockText
+
+            anchors.centerIn: parent
+            text: root.timeString
+            color: Theming.primary
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSize
+            font.bold: true
+        }
+    }
 
     tooltipContent: Component {
         ColumnLayout {
@@ -35,7 +57,6 @@ MatusBarWidget {
                     font.pixelSize: Theming.fontSizeSm
                     Layout.alignment: Qt.AlignVCenter
                 }
-
             }
 
             Text {
@@ -52,32 +73,6 @@ MatusBarWidget {
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSm
             }
-
         }
-
     }
-
-    SystemClock {
-        id: systemClock
-
-        precision: SystemClock.Seconds
-    }
-
-    Item {
-        width: root.width
-        height: clockText.implicitHeight
-
-        Text {
-            id: clockText
-
-            anchors.centerIn: parent
-            text: root.timeString
-            color: Theming.primary
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
-            font.bold: true
-        }
-
-    }
-
 }

@@ -38,14 +38,12 @@ Item {
         activePlayer = availablePlayers.find(p => p.canControl && !isIdle(p)) ?? null
         if (activePlayer)
             _persistIdentity(activePlayer.identity)
-
     }
 
     function setActivePlayer(player) {
         activePlayer = player
         if (player)
             _persistIdentity(player.identity)
-
     }
 
     function _persistIdentity(identity) {
@@ -63,7 +61,6 @@ Item {
             activePlayer.position = 0.1
         else if (activePlayer.canGoPrevious)
             activePlayer.previous()
-
     }
 
     function lengthStr(seconds) {
@@ -92,25 +89,21 @@ Item {
             root.activePlayerStableLength = (root.activePlayer && root.activePlayer.lengthSupported && root.activePlayer.length > 1) ? root.activePlayer.length : 0
             if (root.isIdle(root.activePlayer))
                 root._resolveActivePlayer()
-
         }
 
         function onTrackArtistChanged() {
             if (root.isIdle(root.activePlayer))
                 root._resolveActivePlayer()
-
         }
 
         function onLengthChanged() {
             if (root.activePlayer && root.activePlayer.lengthSupported && root.activePlayer.length > 1)
                 root.activePlayerStableLength = root.activePlayer.length
-
         }
 
         function onPlaybackStateChanged() {
             if (root.isIdle(root.activePlayer))
                 root._resolveActivePlayer()
-
         }
 
         target: root.activePlayer
@@ -125,7 +118,6 @@ Item {
             function onIsPlayingChanged() {
                 if (modelData.isPlaying)
                     root._resolveActivePlayer()
-
             }
 
             target: modelData

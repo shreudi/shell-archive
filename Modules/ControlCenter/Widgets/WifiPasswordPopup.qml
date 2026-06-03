@@ -2,8 +2,8 @@ import "../../../Services" as MatusServices
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.Components
 import qs.Core
+import qs.Components
 
 Item {
     id: root
@@ -51,7 +51,6 @@ Item {
         errorMessage = "";
         if (!wasSubmitting)
             MatusServices.MatusNetworkService.connectionStatus = "";
-
     }
 
     MatusPanelAnimation {
@@ -155,7 +154,6 @@ Item {
                         elide: Text.ElideRight
                         width: parent.width
                     }
-
                 }
 
                 Column {
@@ -215,9 +213,7 @@ Item {
                             iconName: root.passwordVisible ? "visibility_off" : "visibility"
                             onClicked: root.passwordVisible = !root.passwordVisible
                         }
-
                     }
-
                 }
 
                 Text {
@@ -265,7 +261,6 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: root.close()
                             }
-
                         }
 
                         Rectangle {
@@ -297,7 +292,6 @@ Item {
                                         to: 360
                                         duration: 1000
                                     }
-
                                 }
 
                                 Text {
@@ -309,7 +303,6 @@ Item {
                                     font.pixelSize: Theming.fontSizeSm
                                     font.bold: true
                                 }
-
                             }
 
                             MouseArea {
@@ -333,19 +326,11 @@ Item {
                                 ColorAnimation {
                                     duration: Theming.plainDurationShort4
                                 }
-
                             }
-
                         }
-
                     }
-
                 }
-
             }
-
         }
-
     }
-
 }

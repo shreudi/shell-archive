@@ -52,7 +52,6 @@ Rectangle {
             text: "Incorrect password"
             color: Theming.errorOn
         }
-
     }
 
     Timer {
@@ -66,7 +65,6 @@ Rectangle {
         function onIsOpenChanged() {
             if (!root.isOpen)
                 root.dismissed();
-
         }
 
         target: root
@@ -77,7 +75,6 @@ Rectangle {
             duration: Theming.plainDurationMedium1
             easing.type: isOpen ? Easing.OutCubic : Easing.InCubic
         }
-
     }
 
     Behavior on scale {
@@ -85,7 +82,5 @@ Rectangle {
             duration: Theming.plainDurationMedium1
             easing.type: isOpen ? Easing.OutCubic : Easing.InBack
         }
-
     }
-
 }

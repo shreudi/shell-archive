@@ -4,8 +4,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import qs.Components
 import qs.Core
+import qs.Components
 
 Item {
     id: root
@@ -371,12 +371,6 @@ Item {
                             anchors.fill: parent
                             visible: cell.isHolding
                             layer.enabled: cell.isHolding
-                            layer.effect: MultiEffect {
-                                maskEnabled: true
-                                maskSource: progressMask
-                                maskSpreadAtMin: 1
-                                maskThresholdMin: 0.5
-                            }
 
                             Rectangle {
                                 anchors.fill: parent
@@ -396,6 +390,12 @@ Item {
                                 }
                             }
 
+                            layer.effect: MultiEffect {
+                                maskEnabled: true
+                                maskSource: progressMask
+                                maskSpreadAtMin: 1
+                                maskThresholdMin: 0.5
+                            }
                         }
 
                         Column {
@@ -413,9 +413,7 @@ Item {
                                     ColorAnimation {
                                         duration: Theming.plainDurationShort3
                                     }
-
                                 }
-
                             }
 
                             Text {
@@ -429,9 +427,7 @@ Item {
                                     ColorAnimation {
                                         duration: Theming.plainDurationShort3
                                     }
-
                                 }
-
                             }
 
                             Rectangle {
@@ -448,9 +444,7 @@ Item {
                                     font.pixelSize: Theming.fontSizeSm
                                     anchors.centerIn: parent
                                 }
-
                             }
-
                         }
 
                         MouseArea {
@@ -463,11 +457,8 @@ Item {
                             onReleased: root.cancelHold()
                             onCanceled: root.cancelHold()
                         }
-
                     }
-
                 }
-
             }
 
             Row {
@@ -504,13 +495,8 @@ Item {
                     NumberAnimation {
                         duration: Theming.plainDurationShort3
                     }
-
                 }
-
             }
-
         }
-
     }
-
 }

@@ -1,7 +1,7 @@
 import "../../Services" as MatusServices
 import QtQuick
-import qs.Components
 import qs.Core
+import qs.Components
 
 Column {
     id: root
@@ -59,9 +59,7 @@ Column {
                 detailHeight: root.detailHeightForSection ? root.detailHeightForSection("audioOutput") : 250
                 source: Qt.resolvedUrl("Widgets/AudioOutputDetail.qml")
             }
-
         }
-
     }
 
     Rectangle {
@@ -105,9 +103,7 @@ Column {
                 detailHeight: root.detailHeightForSection ? root.detailHeightForSection("audioInput") : 250
                 source: Qt.resolvedUrl("Widgets/AudioInputDetail.qml")
             }
-
         }
-
     }
 
     // Brightness has no expandable detail — keeps its own background
@@ -126,5 +122,4 @@ Column {
             MatusServices.MatusDisplayService.setBrightness(v);
         }
     }
-
 }

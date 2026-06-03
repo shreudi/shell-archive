@@ -30,12 +30,10 @@ Item {
     on_TargetSweepChanged: {
         if (!indeterminate)
             _sweepAngle = _targetSweep;
-
     }
     onIndeterminateChanged: {
         if (indeterminate)
             _sweepAngle = 270;
-
     }
 
     Shape {
@@ -62,7 +60,6 @@ Item {
                 startAngle: -90
                 sweepAngle: 360
             }
-
         }
 
         ShapePath {
@@ -81,7 +78,6 @@ Item {
                 startAngle: -90
                 sweepAngle: root._sweepAngle
             }
-
         }
 
         ShapePath {
@@ -105,7 +101,6 @@ Item {
                 startAngle: 0
                 sweepAngle: 360
             }
-
         }
 
         RotationAnimator on rotation {
@@ -115,7 +110,6 @@ Item {
             duration: Theming.plainDurationExtraLong2
             loops: Animation.Infinite
         }
-
     }
 
     Loader {
@@ -133,7 +127,5 @@ Item {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.plainEasingStandard
         }
-
     }
-
 }

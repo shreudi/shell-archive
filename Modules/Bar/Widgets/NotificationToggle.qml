@@ -1,7 +1,7 @@
 import QtQuick
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 MatusIconButton {
     id: root
@@ -38,7 +38,5 @@ MatusIconButton {
             font.pixelSize: 10
             font.weight: Font.Bold
         }
-
     }
-
 }

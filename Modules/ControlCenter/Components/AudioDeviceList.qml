@@ -45,7 +45,6 @@ Rectangle {
                 font.bold: true
                 Layout.fillWidth: true
             }
-
         }
 
         ListView {
@@ -125,7 +124,6 @@ Rectangle {
                         font.pixelSize: Theming.iconSizeSm
                         Layout.alignment: Qt.AlignVCenter
                     }
-
                 }
 
                 MouseArea {
@@ -141,9 +139,7 @@ Rectangle {
                         }
                     }
                 }
-
             }
-
         }
 
         Column {
@@ -174,9 +170,6 @@ Rectangle {
                 font.pixelSize: Theming.fontSizeSm
                 opacity: 0.9
             }
-
         }
-
     }
-
 }

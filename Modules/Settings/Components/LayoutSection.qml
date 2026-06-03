@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
+import qs.Components
 
 Rectangle {
     id: root
@@ -76,7 +76,6 @@ Rectangle {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: root.toggleDropdown()
             }
-
         }
 
         // Wrap widget pills + DetailHost in Column { spacing: 0 } to prevent
@@ -138,9 +137,7 @@ Rectangle {
                                         ColorAnimation {
                                             duration: Theming.plainDurationShort3
                                         }
-
                                     }
-
                                 }
 
                                 // --- Drag to reorder ---
@@ -263,9 +260,7 @@ Rectangle {
                                                 root.onUpdate(list);
                                             }
                                         }
-
                                     }
-
                                 }
 
                                 // Tracks hover/press state for the primary overlay
@@ -281,13 +276,9 @@ Rectangle {
                                     ColorAnimation {
                                         duration: Theming.plainDurationShort3
                                     }
-
                                 }
-
                             }
-
                         }
-
                     }
 
                     // --- Drop position indicator (blue line with dots) ---
@@ -331,7 +322,6 @@ Rectangle {
                                 duration: Theming.plainDurationShort3
                                 easing.type: Easing.OutCubic
                             }
-
                         }
 
                         Behavior on y {
@@ -339,11 +329,8 @@ Rectangle {
                                 duration: Theming.plainDurationShort3
                                 easing.type: Easing.OutCubic
                             }
-
                         }
-
                     }
-
                 }
 
                 // Permanent spacer to maintain the consistent visual gap.
@@ -393,11 +380,7 @@ Rectangle {
                         }
                     }
                 }
-
             }
-
         }
-
     }
-
 }

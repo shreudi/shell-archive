@@ -133,7 +133,6 @@ Item {
                 time: parsedArray[i].time,
                 lyricLine: parsedArray[i].text
             })
-
     }
 
     function fallbackToOnline() {
@@ -223,7 +222,6 @@ Item {
         }
         if (newIdx !== currentIndex)
             root.currentIndex = newIdx
-
     }
 
     function jumpTo(index, time) {
@@ -358,7 +356,6 @@ Item {
             if (requestId === root.currentRequestId && !foundFile && root.preferredBackend === "Auto") {
                 if (lyricsModel.count === 0)
                     fallbackTimer.restart()
-
             }
             foundFile = false
         }
@@ -391,7 +388,6 @@ Item {
 
                     if (searchNetEase._onResults)
                         searchNetEase._onResults(songs)
-
                 } catch (e) {
                     MatusLogger.warn("Lyrics", "NetEase search parse error: " + e)
                     loading = false

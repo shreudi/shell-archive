@@ -66,7 +66,6 @@ Scope {
                 root.userName = this.text.trim();
             }
         }
-
     }
 
     WlSessionLock {
@@ -76,7 +75,6 @@ Scope {
             lock: sessionLock
             lockModule: root
         }
-
     }
 
     Binding {
@@ -97,7 +95,6 @@ Scope {
         sourceComponent: ScreencopyView {
             captureSource: Quickshell.screens[0]
         }
-
     }
 
     // Delay unlocking so the surface can play its exit transition (blur clear, card fade)
@@ -141,7 +138,6 @@ Scope {
         onMessageChanged: {
             if (messageIsError && message !== "")
                 root.isError = true;
-
         }
     }
 
@@ -151,5 +147,4 @@ Scope {
         description: "Lock screen"
         onPressed: root.lock()
     }
-
 }

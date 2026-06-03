@@ -44,7 +44,6 @@ Item {
             var line = lines[i].trim();
             if (line.length > 0)
                 return line;
-
         }
         return "";
     }

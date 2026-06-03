@@ -2,8 +2,8 @@ import "../../../Services" as MatusServices
 import "../"
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
+import qs.Components
 
 Rectangle {
     id: root
@@ -43,7 +43,6 @@ Rectangle {
         var now = Date.now();
         if (now - _lastScanTime > 10000)
             MatusServices.MatusNetworkService.scanWifi();
-
     }
 
     ColumnLayout {
@@ -93,7 +92,6 @@ Rectangle {
                         MatusServices.MatusNetworkService.refresh();
                 }
             }
-
         }
 
         Flickable {
@@ -147,9 +145,7 @@ Rectangle {
                             font.pixelSize: Theming.fontSizeSm
                             opacity: Theming.opacitySecondary
                         }
-
                     }
-
                 }
 
                 Item {
@@ -175,7 +171,6 @@ Rectangle {
                                 to: 360
                                 duration: 1500
                             }
-
                         }
 
                         Text {
@@ -185,9 +180,7 @@ Rectangle {
                             font.pixelSize: Theming.fontSizeSm
                             anchors.verticalCenter: parent.verticalCenter
                         }
-
                     }
-
                 }
 
                 Repeater {
@@ -295,9 +288,7 @@ Rectangle {
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSm
                                     }
-
                                 }
-
                             }
 
                             Text {
@@ -315,7 +306,6 @@ Rectangle {
                                     to: 360
                                     duration: 1000
                                 }
-
                             }
 
                             Text {
@@ -366,7 +356,6 @@ Rectangle {
                                         MatusServices.MatusNetworkService.disconnectWifi();
                                     }
                                 }
-
                             }
 
                             Text {
@@ -389,9 +378,7 @@ Rectangle {
                                         root.showConfirmPopup("Forget Network?", modelData.ssid, "This device will not connect to this network automatically.", "Forget");
                                     }
                                 }
-
                             }
-
                         }
 
                         MouseArea {
@@ -411,9 +398,7 @@ Rectangle {
                                     MatusServices.MatusNetworkService.connectToWifi(modelData.ssid);
                             }
                         }
-
                     }
-
                 }
 
                 Item {
@@ -450,13 +435,9 @@ Rectangle {
                             font.pixelSize: Theming.fontSizeSm
                             opacity: Theming.opacitySecondary
                         }
-
                     }
-
                 }
-
             }
-
         }
 
         Item {
@@ -515,11 +496,8 @@ Rectangle {
                     font.pixelSize: Theming.fontSizeSm
                     opacity: Theming.opacitySecondary
                 }
-
             }
-
         }
-
     }
 
     Loader {
@@ -628,7 +606,6 @@ Rectangle {
                     to: 360
                     duration: 1000
                 }
-
             }
 
             Text {
@@ -659,16 +636,12 @@ Rectangle {
                 font.pixelSize: Theming.fontSizeSm
                 anchors.verticalCenter: parent.verticalCenter
             }
-
         }
 
         Behavior on opacity {
             NumberAnimation {
                 duration: Theming.plainDurationShort4
             }
-
         }
-
     }
-
 }

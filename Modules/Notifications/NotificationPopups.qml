@@ -32,7 +32,6 @@ Item {
             }, pool[0]);
             if (oldest)
                 oldest.startExit();
-
         }
         var popup = popupComponent.createObject(null, {
             "notifData": notifData,
@@ -76,7 +75,6 @@ Item {
             var p = popupWindows[i];
             if (p && !p.exiting && p.visible)
                 result.push(p);
-
         }
         return result;
     }
@@ -90,7 +88,6 @@ Item {
                 "y": active[i].screenY,
                 "end": active[i].screenY + active[i].popupHeight + Theming.spacingSm
             });
-
         }
         pinnedSlots.sort(function(a, b) {
             return a.y - b.y;
@@ -103,7 +100,6 @@ Item {
             for (var k = 0; k < pinnedSlots.length; k++) {
                 if (currentY >= pinnedSlots[k].y - 1 && currentY < pinnedSlots[k].end)
                     currentY = pinnedSlots[k].end;
-
             }
             active[j].screenY = currentY;
             currentY += active[j].popupHeight + Theming.spacingSm;
@@ -117,7 +113,6 @@ Item {
         pendingDestroys.push(p);
         if (!destroyTimer.running)
             destroyTimer.start();
-
     }
 
     function _processDestroyQueue() {
@@ -133,7 +128,6 @@ Item {
         }
         if (pendingDestroys.length > 0)
             destroyTimer.restart();
-
     }
 
     function _sweepOnce() {
@@ -144,7 +138,6 @@ Item {
                 toRemove.push(p);
                 if (p.forceExit)
                     p.forceExit();
-
             }
         }
         if (toRemove.length) {
@@ -155,13 +148,11 @@ Item {
         }
         if (popupWindows.length === 0)
             sweeper.stop();
-
     }
 
     function _scheduleSweeper() {
         if (popupWindows.length > 0 && !sweeper.running)
             sweeper.start();
-
     }
 
     Component.onCompleted: {
@@ -176,10 +167,8 @@ Item {
             onDismissRequested: {
                 if (notifData)
                     MatusNotificationService.dismissPopup(notifData);
-
             }
         }
-
     }
 
     Connections {
@@ -208,5 +197,4 @@ Item {
         repeat: true
         onTriggered: root._sweepOnce()
     }
-
 }

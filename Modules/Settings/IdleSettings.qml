@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 Column {
     id: root
@@ -31,7 +31,6 @@ Column {
                 MatusLogger.log("Set", "Auto lock " + (MatusConfig.idleLockEnabled ? "enabled" : "disabled"));
             }
         }
-
     }
 
     MatusSliderRow {
@@ -76,7 +75,6 @@ Column {
                 MatusLogger.log("Set", "Screen off " + (MatusConfig.idleScreenOffEnabled ? "enabled" : "disabled"));
             }
         }
-
     }
 
     MatusSliderRow {
@@ -122,7 +120,6 @@ Column {
                 MatusLogger.log("Set", "Auto suspend " + (MatusConfig.idleSuspendEnabled ? "enabled" : "disabled"));
             }
         }
-
     }
 
     MatusSliderRow {
@@ -167,7 +164,5 @@ Column {
                 MatusLogger.log("Set", "Lock before sleep " + (MatusConfig.idleLockBeforeSleep ? "enabled" : "disabled"));
             }
         }
-
     }
-
 }

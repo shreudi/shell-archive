@@ -1,6 +1,6 @@
 import QtQuick
-import qs.Components
 import qs.Core
+import qs.Components
 
 MatusIconButton {
     property var powerMenuLoader: null

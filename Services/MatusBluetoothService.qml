@@ -326,7 +326,6 @@ Item {
     onConnectionStatusChanged: {
         if (connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed")
             statusClearTimer.restart();
-
     }
 
     // Component initialization
@@ -361,7 +360,6 @@ Item {
             root.isPairing = false;
             if (addr)
                 refreshSingleDevice(addr);
-
         }
     }
 
@@ -518,7 +516,6 @@ Item {
                     const match = line.match(/^Device\s+([0-9A-F:]+)/i);
                     if (match)
                         newConnected[match[1]] = true;
-
                 }
                 root.connectedAddresses = newConnected;
                 root.stateRefreshed();
@@ -542,7 +539,6 @@ Item {
                     const match = line.match(/^Device\s+([0-9A-F:]+)/i);
                     if (match)
                         newPaired[match[1]] = true;
-
                 }
                 root.pairedAddresses = newPaired;
                 root.stateRefreshed();
@@ -570,7 +566,6 @@ Item {
         onTriggered: {
             if (root.connectionStatus === "connected" || root.connectionStatus === "disconnected" || root.connectionStatus === "failed")
                 root.connectionStatus = "";
-
         }
     }
 
@@ -580,7 +575,6 @@ Item {
             MatusLogger.log("BT", "Adapter enabled: " + root.adapter.enabled);
             if (root.adapter.enabled)
                 refreshDeviceState();
-
         }
 
         function onDiscoveringChanged() {

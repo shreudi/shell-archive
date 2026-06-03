@@ -29,11 +29,8 @@ QtObject {
                     root._animating = false;
                     if (!root.isOpen)
                         root.closeFinished();
-
                 }
             }
         }
-
     }
-
 }

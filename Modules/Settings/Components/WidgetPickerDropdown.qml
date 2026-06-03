@@ -69,7 +69,6 @@ Rectangle {
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                     }
-
                 }
 
                 MouseArea {
@@ -83,7 +82,6 @@ Rectangle {
                     onClicked: {
                         if (typeof _data._onAdd === "function")
                             _data._onAdd(_data.id);
-
                     }
                 }
 
@@ -91,11 +89,8 @@ Rectangle {
                     ColorAnimation {
                         duration: Theming.plainDurationShort3
                     }
-
                 }
-
             }
-
         }
 
         // --- Empty state ---
@@ -106,7 +101,5 @@ Rectangle {
             font.pixelSize: Theming.fontSize
             visible: picker.availableWidgets.length === 0
         }
-
     }
-
 }

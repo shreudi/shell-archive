@@ -32,9 +32,7 @@ Row {
                     ColorAnimation {
                         duration: Theming.plainDurationShort2
                     }
-
                 }
-
             }
 
             Text {
@@ -56,12 +54,8 @@ Row {
                 onClicked: {
                     if (parent.action)
                         parent.action.invoke();
-
                 }
             }
-
         }
-
     }
-
 }

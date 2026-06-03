@@ -1,8 +1,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.Components
 import qs.Core
+import qs.Components
 
 Item {
     id: root
@@ -160,7 +160,6 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: root.close()
                             }
-
                         }
 
                         Rectangle {
@@ -197,19 +196,11 @@ Item {
                                 ColorAnimation {
                                     duration: Theming.plainDurationShort4
                                 }
-
                             }
-
                         }
-
                     }
-
                 }
-
             }
-
         }
-
     }
-
 }

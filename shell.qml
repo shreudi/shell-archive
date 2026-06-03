@@ -23,5 +23,4 @@ ShellRoot {
     Lockscreen {
         id: lockscreen
     }
-
 }

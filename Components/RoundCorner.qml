@@ -82,9 +82,6 @@ Item {
                 x: shapePath.startX
                 y: shapePath.startY
             }
-
         }
-
     }
-
 }

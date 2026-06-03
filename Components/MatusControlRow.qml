@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
+import qs.Components
 
 Rectangle {
     id: root
@@ -52,7 +52,6 @@ Rectangle {
                     root.iconClicked();
                 }
             }
-
         }
 
         ColumnLayout {
@@ -78,7 +77,6 @@ Rectangle {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
-
         }
 
         Text {
@@ -104,9 +102,7 @@ Rectangle {
                 NumberAnimation {
                     duration: Theming.plainDurationShort3
                 }
-
             }
-
         }
 
         MatusToggleSwitch {
@@ -117,7 +113,6 @@ Rectangle {
                 root.toggleClicked();
             }
         }
-
     }
 
     MouseArea {
@@ -133,5 +128,4 @@ Rectangle {
             root.mainClicked();
         }
     }
-
 }

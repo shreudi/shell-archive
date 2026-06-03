@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 Column {
     id: root
@@ -29,7 +29,6 @@ Column {
             checked: MatusNightLightService.nightLightEnabled
             onToggled: MatusNightLightService.toggle()
         }
-
     }
 
     MatusSettingsRow {
@@ -43,7 +42,6 @@ Column {
             checked: MatusNightLightService.scheduleOverride
             onToggled: MatusNightLightService.scheduleOverride ? MatusNightLightService.clearOverride() : MatusNightLightService.enableNow()
         }
-
     }
 
     MatusSliderRow {
@@ -150,15 +148,12 @@ Column {
                         text = Qt.binding(function() {
                         return MatusConfig.nightLightNightTime;
                     });
-
                 }
 
                 validator: RegularExpressionValidator {
                     regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
                 }
-
             }
-
         }
 
         MatusResetButton {
@@ -174,7 +169,6 @@ Column {
                 MatusLogger.log("Set", "Reset night time to " + MatusConfig.defaults.nightLightNightTime);
             }
         }
-
     }
 
     MatusSettingsRow {
@@ -221,15 +215,12 @@ Column {
                         text = Qt.binding(function() {
                         return MatusConfig.nightLightDayTime;
                     });
-
                 }
 
                 validator: RegularExpressionValidator {
                     regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
                 }
-
             }
-
         }
 
         MatusResetButton {
@@ -245,7 +236,5 @@ Column {
                 MatusLogger.log("Set", "Reset day time to " + MatusConfig.defaults.nightLightDayTime);
             }
         }
-
     }
-
 }

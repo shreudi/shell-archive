@@ -56,7 +56,5 @@ Rectangle {
             Layout.minimumWidth: implicitWidth
             horizontalAlignment: Text.AlignHCenter
         }
-
     }
-
 }

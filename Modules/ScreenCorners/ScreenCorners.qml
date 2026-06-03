@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import qs.Components
 import qs.Core
+import qs.Components
 
 Item {
     id: screenCorners
@@ -52,9 +52,7 @@ Item {
                 corner: RoundCorner.CornerEnum.BottomRight
                 fullscreen: monitorScope.fullscreen
             }
-
         }
-
     }
 
     component CornerPanelWindow: PanelWindow {
@@ -86,7 +84,5 @@ Item {
             implicitSize: MatusConfig.screenCornerRadius
             color: "#000000"
         }
-
     }
-
 }

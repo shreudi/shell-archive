@@ -178,9 +178,7 @@ PanelWindow {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: root.startExit()
                                 }
-
                             }
-
                         }
 
                         Text {
@@ -193,9 +191,7 @@ PanelWindow {
                             elide: Text.ElideRight
                             maximumLineCount: 1
                         }
-
                     }
-
                 }
 
                 Text {
@@ -212,7 +208,6 @@ PanelWindow {
                     onLinkActivated: function(link) {
                         if (link.startsWith("http://") || link.startsWith("https://"))
                             Qt.openUrlExternally(link);
-
                     }
                 }
 
@@ -221,9 +216,7 @@ PanelWindow {
                     Layout.topMargin: Theming.spacingSm
                     notifData: root.notifData
                 }
-
             }
-
         }
 
         MouseArea {
@@ -235,15 +228,12 @@ PanelWindow {
             onEntered: {
                 if (root.notifData)
                     root.notifData.pauseTimer();
-
             }
             onExited: {
                 if (root.notifData && !root.exiting)
                     root.notifData.resumeTimer();
-
             }
         }
-
     }
 
     DragHandler {
@@ -349,7 +339,6 @@ PanelWindow {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastEffects
         }
-
     }
 
     ParallelAnimation {
@@ -376,7 +365,6 @@ PanelWindow {
             to: 0
             duration: Theming.plainDurationMedium1
         }
-
     }
 
     Behavior on screenY {
@@ -387,7 +375,5 @@ PanelWindow {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.plainEasingStandardDecel
         }
-
     }
-
 }

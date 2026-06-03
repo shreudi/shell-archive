@@ -43,7 +43,5 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
         }
-
     }
-
 }

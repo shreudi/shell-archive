@@ -98,7 +98,6 @@ Item {
                         maximumLineCount: 1
                         visible: true
                     }
-
                 }
 
                 Text {
@@ -113,7 +112,6 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.expanded = !root.expanded
                     }
-
                 }
 
                 Text {
@@ -128,9 +126,7 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.dismissClicked()
                     }
-
                 }
-
             }
 
             Text {
@@ -163,7 +159,6 @@ Item {
                 visible: root.expanded && root.notifData && root.notifData.actions && root.notifData.actions.length > 0
                 notifData: root.notifData
             }
-
         }
 
         MouseArea {
@@ -176,7 +171,6 @@ Item {
                 mouse.accepted = false;
             }
         }
-
     }
 
     DragHandler {
@@ -232,13 +226,11 @@ Item {
                 to: 0
                 duration: Theming.plainDurationShort4
             }
-
         }
 
         ScriptAction {
             script: root.dismissClicked()
         }
-
     }
 
     Binding {
@@ -254,7 +246,5 @@ Item {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
         }
-
     }
-
 }

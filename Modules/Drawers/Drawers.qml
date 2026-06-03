@@ -24,9 +24,6 @@ Item {
         }
 
         active: false
-        sourceComponent: Launcher {
-            barWindow: root.barWindow
-        }
         onLoaded: {
             if (_pendingToggle) {
                 _pendingToggle = false;
@@ -41,10 +38,12 @@ Item {
             onTriggered: {
                 if (launcherLoader.item)
                     launcherLoader.item.toggle();
-
             }
         }
 
+        sourceComponent: Launcher {
+            barWindow: root.barWindow
+        }
     }
 
     // Global shortcuts for launcher and its commands
@@ -82,5 +81,4 @@ Item {
             }
         }
     }
-
 }

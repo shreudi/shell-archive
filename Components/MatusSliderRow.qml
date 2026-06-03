@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
+import qs.Components
 
 Rectangle {
     id: root
@@ -105,7 +105,6 @@ Rectangle {
                     }
                 }
             }
-
         }
 
         ColumnLayout {
@@ -153,12 +152,10 @@ Rectangle {
                 onMoved: {
                     if (!root.updateOnRelease)
                         root.sliderValueChanged(Math.round(slider.value));
-
                 }
                 onPressedChanged: {
                     if (!slider.pressed && root.updateOnRelease)
                         root.sliderValueChanged(Math.round(slider.value));
-
                 }
                 onIconClicked: root.iconClicked()
 
@@ -169,9 +166,7 @@ Rectangle {
                     when: !slider.pressed
                     delayed: true
                 }
-
             }
-
         }
 
         Text {
@@ -214,11 +209,7 @@ Rectangle {
                 NumberAnimation {
                     duration: Theming.plainDurationShort3
                 }
-
             }
-
         }
-
     }
-
 }

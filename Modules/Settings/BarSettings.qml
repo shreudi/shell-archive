@@ -1,7 +1,7 @@
 import "Components"
 import QtQuick
-import qs.Components
 import qs.Core
+import qs.Components
 
 Column {
     // --- Helpers used by LayoutSection cards ---
@@ -120,7 +120,6 @@ Column {
                 MatusLogger.log("Set", "Bar mode: " + mode);
             }
         }
-
     }
 
     // Flat-mode: bar width percentage
@@ -196,7 +195,6 @@ Column {
                 MatusLogger.log("Set", "Bar flat rounded: " + MatusConfig.barFlatRounded);
             }
         }
-
     }
 
     // Hugging-mode: corner curve strength
@@ -277,5 +275,4 @@ Column {
             MatusConfig.barRightLayout = list;
         }
     }
-
 }

@@ -77,7 +77,6 @@ Item {
         onTriggered: {
             if (root._shouldShow)
                 _showTooltip();
-
         }
     }
 
@@ -113,7 +112,6 @@ Item {
             Component.onCompleted: {
                 if (root._pendingShow)
                     showAnimTimer.start();
-
             }
             WlrLayershell.margins.left: {
                 if (!root.parent || !root.QsWindow)
@@ -168,7 +166,6 @@ Item {
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSm
                     }
-
                 }
 
                 Behavior on _showProgress {
@@ -179,16 +176,10 @@ Item {
                         onRunningChanged: {
                             if (!running && !root._showing && !root._pendingShow)
                                 tooltipLoader.active = false;
-
                         }
                     }
-
                 }
-
             }
-
         }
-
     }
-
 }

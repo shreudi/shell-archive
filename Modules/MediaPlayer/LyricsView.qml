@@ -24,7 +24,6 @@ ListView {
             Qt.callLater(function() {
                 positionViewAtIndex(currentIndex, ListView.Center)
             })
-
     }
 
     on_IsPlayingChanged: {
@@ -32,7 +31,6 @@ ListView {
             Qt.callLater(function() {
                 positionViewAtIndex(currentIndex, ListView.Center)
             })
-
     }
 
     onModelChanged: {
@@ -40,7 +38,6 @@ ListView {
             Qt.callLater(function() {
                 positionViewAtIndex(currentIndex, ListView.Center)
             })
-
     }
 
     delegate: Item {

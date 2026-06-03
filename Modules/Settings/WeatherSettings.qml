@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 Column {
     width: parent.width
@@ -71,7 +71,6 @@ Column {
                     MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);
                 }
             }
-
         }
 
         MatusResetButton {
@@ -86,7 +85,5 @@ Column {
                 MatusLogger.log("Set", "Reset weather location");
             }
         }
-
     }
-
 }

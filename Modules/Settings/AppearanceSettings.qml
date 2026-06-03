@@ -1,6 +1,6 @@
 import QtQuick
-import qs.Components
 import qs.Core
+import qs.Components
 
 Column {
     width: parent.width
@@ -38,7 +38,6 @@ Column {
                 MatusLogger.log("Set", "Screen corner mode: " + index);
             }
         }
-
     }
 
     MatusSliderRow {
@@ -68,5 +67,4 @@ Column {
             MatusLogger.log("Set", "Screen corner radius reset to " + MatusConfig.defaults.screenCornerRadius + "px");
         }
     }
-
 }

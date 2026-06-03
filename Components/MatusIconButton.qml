@@ -40,9 +40,7 @@ Rectangle {
             ColorAnimation {
                 duration: Theming.plainDurationShort3
             }
-
         }
-
     }
 
     MatusRipple {
@@ -75,12 +73,10 @@ Rectangle {
             to: 360
             duration: 1000
             onRunningChanged: {
-                if (!running) {
+                if (!running)
                     iconText.rotation = 0;
-                }
             }
         }
-
     }
 
     MouseArea {
@@ -94,5 +90,4 @@ Rectangle {
         }
         onClicked: root.clicked()
     }
-
 }

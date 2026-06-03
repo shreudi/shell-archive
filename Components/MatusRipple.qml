@@ -80,11 +80,7 @@ Item {
                     to: 0
                     duration: Theming.plainDurationLong2
                 }
-
             }
-
         }
-
     }
-
 }

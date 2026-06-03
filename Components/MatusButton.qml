@@ -30,9 +30,7 @@ Rectangle {
             ColorAnimation {
                 duration: Theming.plainDurationShort3
             }
-
         }
-
     }
 
     MatusRipple {
@@ -71,7 +69,6 @@ Rectangle {
             elide: Text.ElideRight
             horizontalAlignment: root.textAlignment
         }
-
     }
 
     MouseArea {
@@ -85,5 +82,4 @@ Rectangle {
         }
         onClicked: root.clicked()
     }
-
 }

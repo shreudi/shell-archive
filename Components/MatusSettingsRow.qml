@@ -42,7 +42,6 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
-
         }
 
         Text {
@@ -78,7 +77,6 @@ Rectangle {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
-
         }
 
         RowLayout {
@@ -87,7 +85,5 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             spacing: Theming.spacingSm
         }
-
     }
-
 }

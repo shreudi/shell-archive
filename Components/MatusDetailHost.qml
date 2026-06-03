@@ -18,7 +18,6 @@ Item {
     function _retainActiveDetail() {
         if (_isActive && section !== "")
             _retainedSection = section;
-
     }
 
     width: parent ? parent.width : 0
@@ -34,7 +33,6 @@ Item {
     onHeightChanged: {
         if (!_isActive && height <= 0.5)
             _retainedSection = "";
-
     }
 
     Loader {
@@ -51,7 +49,5 @@ Item {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
         }
-
     }
-
 }

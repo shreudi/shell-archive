@@ -201,7 +201,6 @@ Item {
         if (_activeCommand) {
             if (commandLoader.item && typeof commandLoader.item.selectDown === "function")
                 commandLoader.item.selectDown()
-
         } else if (mode === "commands") {
             if (commandList.count > 0) {
                 commandList.incrementCurrentIndex()
@@ -220,7 +219,6 @@ Item {
         if (_activeCommand) {
             if (commandLoader.item && typeof commandLoader.item.selectUp === "function")
                 commandLoader.item.selectUp()
-
         } else if (mode === "commands") {
             if (commandList.count > 0) {
                 commandList.decrementCurrentIndex()
@@ -454,9 +452,7 @@ Item {
                             visible: text.length > 0
                             Layout.fillWidth: true
                         }
-
                     }
-
                 }
 
                 MouseArea {
@@ -472,11 +468,8 @@ Item {
                         entriesList.currentIndex = entryDelegate.index
                     }
                 }
-
             }
-
         }
-
     }
 
     Text {
@@ -602,9 +595,7 @@ Item {
                             visible: text.length > 0
                             Layout.fillWidth: true
                         }
-
                     }
-
                 }
 
                 MouseArea {
@@ -620,11 +611,8 @@ Item {
                         commandList.currentIndex = cmdDelegate.index
                     }
                 }
-
             }
-
         }
-
     }
 
     Loader {
@@ -647,5 +635,4 @@ Item {
                 item.refresh()
         }
     }
-
 }

@@ -1,6 +1,6 @@
 import QtQuick
-import qs.Components
 import qs.Core
+import qs.Components
 
 MatusIconButton {
     iconName: Theming.currentTheme === "dark" ? "light_mode" : "dark_mode"

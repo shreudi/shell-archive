@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Components
 import qs.Core
+import qs.Components
 
 MatusBarWidget {
     id: root
@@ -15,6 +15,20 @@ MatusBarWidget {
         var dayOfYear = Math.floor((d - start) / 8.64e+07) + 1;
         var weekNum = Math.ceil((dayOfYear + start.getDay()) / 7);
         return "W" + weekNum;
+    }
+
+    SystemClock {
+        id: systemClock
+
+        precision: SystemClock.Hours
+    }
+
+    Text {
+        text: root.dateString
+        color: Theming.primary
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSize
+        font.bold: true
     }
 
     tooltipContent: Component {
@@ -39,7 +53,6 @@ MatusBarWidget {
                     font.pixelSize: Theming.fontSizeSm
                     Layout.alignment: Qt.AlignVCenter
                 }
-
             }
 
             Text {
@@ -56,23 +69,6 @@ MatusBarWidget {
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSm
             }
-
         }
-
     }
-
-    SystemClock {
-        id: systemClock
-
-        precision: SystemClock.Hours
-    }
-
-    Text {
-        text: root.dateString
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
-    }
-
 }

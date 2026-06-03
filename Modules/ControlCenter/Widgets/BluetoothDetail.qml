@@ -2,8 +2,8 @@ import "../../../Services" as MatusServices
 import "../"
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
+import qs.Components
 
 Rectangle {
     id: root
@@ -50,10 +50,8 @@ Rectangle {
                 onClicked: {
                     if (MatusServices.MatusBluetoothService.btEnabled)
                         MatusServices.MatusBluetoothService.toggleDiscovery();
-
                 }
             }
-
         }
 
         Flickable {
@@ -151,7 +149,6 @@ Rectangle {
 
                                                 if (s === "connecting" || s === "disconnecting")
                                                     return "Connecting...";
-
                                             }
                                             return isConn ? "Connected" : "Paired";
                                         }
@@ -159,7 +156,6 @@ Rectangle {
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSm
                                     }
-
                                 }
 
                                 Text {
@@ -177,7 +173,6 @@ Rectangle {
                                         to: 360
                                         duration: 1000
                                     }
-
                                 }
 
                                 Text {
@@ -210,7 +205,6 @@ Rectangle {
                                             MatusServices.MatusBluetoothService.disconnectDevice(modelData);
                                         }
                                     }
-
                                 }
 
                                 Text {
@@ -235,9 +229,7 @@ Rectangle {
                                             root._pendingForgetModelData = modelData;
                                         }
                                     }
-
                                 }
-
                             }
 
                             MouseArea {
@@ -252,11 +244,8 @@ Rectangle {
                                     MatusServices.MatusBluetoothService.connectDevice(modelData);
                                 }
                             }
-
                         }
-
                     }
-
                 }
 
                 Rectangle {
@@ -328,7 +317,6 @@ Rectangle {
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSm
                                     }
-
                                 }
 
                                 Text {
@@ -338,7 +326,6 @@ Rectangle {
                                     font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
                                 }
-
                             }
 
                             MouseArea {
@@ -350,11 +337,8 @@ Rectangle {
                                 enabled: MatusServices.MatusBluetoothService.connectingDevice === ""
                                 onClicked: MatusServices.MatusBluetoothService.pairDevice(modelData)
                             }
-
                         }
-
                     }
-
                 }
 
                 Item {
@@ -380,7 +364,6 @@ Rectangle {
                                 to: 360
                                 duration: 1500
                             }
-
                         }
 
                         Text {
@@ -390,9 +373,7 @@ Rectangle {
                             font.pixelSize: Theming.fontSizeSm
                             anchors.verticalCenter: parent.verticalCenter
                         }
-
                     }
-
                 }
 
                 Item {
@@ -430,9 +411,7 @@ Rectangle {
                             font.pixelSize: Theming.fontSizeSm
                             opacity: Theming.opacitySecondary
                         }
-
                     }
-
                 }
 
                 Rectangle {
@@ -476,7 +455,6 @@ Rectangle {
                                 to: 360
                                 duration: 1000
                             }
-
                         }
 
                         Text {
@@ -511,16 +489,13 @@ Rectangle {
                             font.pixelSize: Theming.fontSizeSm
                             anchors.verticalCenter: parent.verticalCenter
                         }
-
                     }
 
                     Behavior on opacity {
                         NumberAnimation {
                             duration: Theming.plainDurationMedium1
                         }
-
                     }
-
                 }
 
                 Item {
@@ -558,15 +533,10 @@ Rectangle {
                             font.pixelSize: Theming.fontSizeSm
                             opacity: Theming.opacitySecondary
                         }
-
                     }
-
                 }
-
             }
-
         }
-
     }
 
     ConfirmActionPopup {
@@ -581,5 +551,4 @@ Rectangle {
             }
         }
     }
-
 }

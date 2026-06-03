@@ -3,9 +3,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 Item {
     id: root
@@ -118,7 +118,6 @@ Item {
                 onSeekRequested: function(pos) {
                     if (root._player && root._player.canSeek && root._player.positionSupported)
                         root._player.position = pos
-
                 }
             }
 
@@ -159,7 +158,6 @@ Item {
                 onClicked: {
                     if (root._player)
                         root._player.shuffle = !root._player.shuffle
-
                 }
             }
 
@@ -183,7 +181,6 @@ Item {
                 onClicked: {
                     if (root._player)
                         root._player.togglePlaying()
-
                 }
 
                 Behavior on width {
@@ -203,7 +200,6 @@ Item {
                 onClicked: {
                     if (root._player)
                         root._player.next()
-
                 }
             }
 
@@ -294,7 +290,6 @@ Item {
 
                     MatusLyricsService.loadLyrics()
                 }
-
             }
         }
 
@@ -330,6 +325,5 @@ Item {
                 }
             }
         }
-
     }
 }

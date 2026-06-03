@@ -233,9 +233,7 @@ Item {
                         x: blobShape.nomX - root._baseBulge
                         y: blobShape.h
                     }
-
                 }
-
             }
 
             MouseArea {
@@ -261,11 +259,8 @@ Item {
                     anchors.margins: Theming.panelPaddingLg
                     onCloseRequested: root.close()
                 }
-
             }
-
         }
-
     }
 
     // use motion effects instead of spatial for a smoother animation for the actual launcher
@@ -280,11 +275,8 @@ Item {
                     root._animating = false;
                     if (!root.isOpen)
                         contentWindow.visible = false;
-
                 }
             }
         }
-
     }
-
 }

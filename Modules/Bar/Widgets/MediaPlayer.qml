@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 Item {
     id: root
@@ -37,9 +37,7 @@ Item {
             ColorAnimation {
                 duration: Theming.plainDurationShort3
             }
-
         }
-
     }
 
     MatusRipple {
@@ -68,9 +66,7 @@ Item {
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theming.motionCurveFastEffects
                 }
-
             }
-
         }
 
         Text {
@@ -100,7 +96,6 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: MatusMprisService.previousOrRewind()
                 }
-
             }
 
             Text {
@@ -117,7 +112,6 @@ Item {
                     onClicked: {
                         if (root._player)
                             root._player.togglePlaying();
-
                     }
                 }
 
@@ -125,9 +119,7 @@ Item {
                     ColorAnimation {
                         duration: Theming.motionDurationFastEffects
                     }
-
                 }
-
             }
 
             Text {
@@ -144,14 +136,10 @@ Item {
                     onClicked: {
                         if (root._player)
                             root._player.next();
-
                     }
                 }
-
             }
-
         }
-
     }
 
     MouseArea {
@@ -165,5 +153,4 @@ Item {
         }
         onClicked: root.toggleFn ? root.toggleFn() : (root.mediaPlayer && root.mediaPlayer.toggle())
     }
-
 }

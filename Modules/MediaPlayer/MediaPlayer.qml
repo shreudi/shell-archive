@@ -3,9 +3,9 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 Item {
     id: root
@@ -50,7 +50,6 @@ Item {
         Qt.callLater(function() {
             if (contentLoader.item)
                 contentLoader.item.forceActiveFocus();
-
         });
     }
 
@@ -103,7 +102,6 @@ Item {
             anchors.fill: parent
             onClicked: root.close()
         }
-
     }
 
     // Fixed-surface pattern: pre-size the PanelWindow to max needed height, never resize during animation
@@ -185,12 +183,6 @@ Item {
                         anchors.fill: parent
                         layer.enabled: root._artUrl.length > 0
                         opacity: MatusConfig.panelTransparency
-                        layer.effect: MultiEffect {
-                            maskEnabled: true
-                            maskSource: bgArtMask
-                            maskSpreadAtMin: 1
-                            maskThresholdMin: 0.5
-                        }
 
                         // Album art image: only used as source for blur MultiEffect, not rendered directly
                         Image {
@@ -212,6 +204,12 @@ Item {
                             brightness: -0.3
                         }
 
+                        layer.effect: MultiEffect {
+                            maskEnabled: true
+                            maskSource: bgArtMask
+                            maskSpreadAtMin: 1
+                            maskThresholdMin: 0.5
+                        }
                     }
 
                     Rectangle {
@@ -239,12 +237,9 @@ Item {
                             onFocusRequested: {
                                 if (root.isOpen)
                                     root.close();
-
                             }
                         }
-
                     }
-
                 }
 
                 MouseArea {
@@ -254,11 +249,7 @@ Item {
                     anchors.bottom: parent.bottom
                     onClicked: root.close()
                 }
-
             }
-
         }
-
     }
-
 }

@@ -79,7 +79,6 @@ Item {
             var entry = _filteredEntries[clipList.currentIndex]
             if (entry)
                 _deleteEntry(entry.id)
-
         }
     }
 

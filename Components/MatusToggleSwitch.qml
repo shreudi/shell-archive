@@ -65,7 +65,6 @@ Rectangle {
             color: Theming.primary
             opacity: parent._iconOpacity
         }
-
     }
 
     MouseArea {
@@ -80,7 +79,6 @@ Rectangle {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastEffects
         }
-
     }
 
     Behavior on _progress {
@@ -89,7 +87,5 @@ Rectangle {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastSpatial
         }
-
     }
-
 }

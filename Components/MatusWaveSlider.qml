@@ -207,7 +207,6 @@ Item {
         onTriggered: {
             if (root.isPlaying)
                 root.phase += 0.03 * frameTime * 60
-
         }
     }
 
@@ -230,7 +229,6 @@ Item {
         onPositionChanged: function(mouse) {
             if (_dragging)
                 _updateDragValue(mouse.x)
-
         }
 
         onReleased: function(mouse) {

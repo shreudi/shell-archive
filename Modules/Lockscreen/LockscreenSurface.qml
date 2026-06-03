@@ -41,7 +41,6 @@ WlSessionLockSurface {
     function restoreFocus() {
         if (!keyHandler.activeFocus)
             keyHandler.forceActiveFocus();
-
     }
 
     color: "transparent"
@@ -88,9 +87,7 @@ WlSessionLockSurface {
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theming.motionCurveFastSpatial
             }
-
         }
-
     }
 
     // Exit animation: unblur screencopy + fade card before WlSessionLock destroys the surface
@@ -126,9 +123,7 @@ WlSessionLockSurface {
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theming.motionCurveFastSpatial
             }
-
         }
-
     }
 
     MouseArea {
@@ -157,7 +152,6 @@ WlSessionLockSurface {
             blurMax: 64
             blurMultiplier: 1
         }
-
     }
 
     FocusScope {
@@ -211,12 +205,6 @@ WlSessionLockSurface {
             radius: Theming.radiusLockCard
             color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
             layer.enabled: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: Theming.withAlpha(Theming.shadow, 0.25)
-                shadowVerticalOffset: 4
-                shadowBlur: 0.5
-            }
 
             // Inner card
             Rectangle {
@@ -268,7 +256,6 @@ WlSessionLockSurface {
                             font.pixelSize: Theming.fontSizeLg
                             color: Theming.primary
                         }
-
                     }
 
                     Item {
@@ -293,7 +280,6 @@ WlSessionLockSurface {
                                 onStatusChanged: {
                                     if (status === Image.Error && root._avatarIndex < root._avatarCandidates.length - 1)
                                         root._avatarIndex += 1;
-
                                 }
                             }
 
@@ -305,7 +291,6 @@ WlSessionLockSurface {
                                 color: Theming.surfaceOn
                                 visible: avatarImage.status !== Image.Ready
                             }
-
                         }
 
                         Rectangle {
@@ -315,7 +300,6 @@ WlSessionLockSurface {
                             border.color: Theming.primary
                             border.width: 2
                         }
-
                     }
 
                     Text {
@@ -367,11 +351,6 @@ WlSessionLockSurface {
                             width: parent.width * 0.55
                             height: parent.height
                             clip: true
-                            transform: Translate {
-                                id: shakeTransform
-
-                                x: 0
-                            }
 
                             Text {
                                 anchors.centerIn: parent
@@ -385,9 +364,7 @@ WlSessionLockSurface {
                                     NumberAnimation {
                                         duration: Theming.plainDurationShort4
                                     }
-
                                 }
-
                             }
 
                             RowLayout {
@@ -403,7 +380,6 @@ WlSessionLockSurface {
                                         height: 12
                                         color: Theming.surfaceOn
                                     }
-
                                 }
 
                                 // Blinking cursor
@@ -427,13 +403,15 @@ WlSessionLockSurface {
                                         NumberAnimation {
                                             duration: Theming.plainDurationShort4
                                         }
-
                                     }
-
                                 }
-
                             }
 
+                            transform: Translate {
+                                id: shakeTransform
+
+                                x: 0
+                            }
                         }
 
                         // Submit button — same pattern as the password input row above.
@@ -459,9 +437,7 @@ WlSessionLockSurface {
                                     ColorAnimation {
                                         duration: Theming.plainDurationShort4
                                     }
-
                                 }
-
                             }
 
                             MouseArea {
@@ -477,9 +453,7 @@ WlSessionLockSurface {
                                 ColorAnimation {
                                     duration: Theming.plainDurationShort4
                                 }
-
                             }
-
                         }
 
                         // Shake on error
@@ -523,14 +497,12 @@ WlSessionLockSurface {
                                 to: 0
                                 duration: 50
                             }
-
                         }
 
                         Behavior on border.color {
                             ColorAnimation {
                                 duration: Theming.plainDurationShort4
                             }
-
                         }
 
                         // Pulse border while authenticating
@@ -561,9 +533,7 @@ WlSessionLockSurface {
                             PauseAnimation {
                                 duration: 500
                             }
-
                         }
-
                     }
 
                     Row {
@@ -600,17 +570,20 @@ WlSessionLockSurface {
                             }
                             onRestoreFocus: root.restoreFocus
                         }
-
                     }
 
                     Item {
                         Layout.fillHeight: true
                     }
-
                 }
-
             }
 
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: Theming.withAlpha(Theming.shadow, 0.25)
+                shadowVerticalOffset: 4
+                shadowBlur: 0.5
+            }
         }
 
         LockToast {
@@ -621,14 +594,12 @@ WlSessionLockSurface {
             anchors.topMargin: -Theming.spacingMd
             onDismissed: root.lockModule.clearBuffer()
         }
-
     }
 
     Connections {
         function onUnlockingChanged() {
             if (root.lockModule.unlocking)
                 unlockAnim.restart();
-
         }
 
         function onLockedChanged() {
@@ -646,5 +617,4 @@ WlSessionLockSurface {
 
         target: root.lockModule
     }
-
 }

@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 Item {
     id: root
@@ -79,7 +79,6 @@ Item {
         Qt.callLater(function() {
             if (contentLoader.item)
                 contentLoader.item.forceActiveFocus();
-
         });
     }
 
@@ -137,7 +136,6 @@ Item {
             anchors.fill: parent
             onClicked: root.close()
         }
-
     }
 
     // Popup content window
@@ -226,7 +224,6 @@ Item {
                                 height: 1
                                 color: Theming.outlineVariant
                             }
-
                         }
 
                         // Battery gauge section
@@ -295,7 +292,6 @@ Item {
                                         font.family: Theming.fontFamilyIcon
                                         font.pixelSize: Theming.iconSizeXl
                                     }
-
                                 }
 
                                 // Battery percentage + status column
@@ -319,7 +315,6 @@ Item {
                                         font.pixelSize: Theming.fontSize
                                         font.weight: Font.Medium
                                     }
-
                                 }
 
                                 // Time remaining + health column
@@ -343,11 +338,8 @@ Item {
                                         Layout.alignment: Qt.AlignRight
                                         visible: MatusBatteryService.healthSupported
                                     }
-
                                 }
-
                             }
-
                         }
 
                         // Divider between battery and profiles
@@ -400,7 +392,6 @@ Item {
                                         MatusPowerProfileService.setProfile(profiles[index]);
                                     }
                                 }
-
                             }
 
                             // some spacing
@@ -408,11 +399,8 @@ Item {
                                 width: 1
                                 height: Theming.spacingSm
                             }
-
                         }
-
                     }
-
                 }
 
                 // Click-to-close area below content
@@ -423,11 +411,7 @@ Item {
                     anchors.bottom: parent.bottom
                     onClicked: root.close()
                 }
-
             }
-
         }
-
     }
-
 }

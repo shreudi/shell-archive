@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.Components
 import qs.Core
+import qs.Components
 
 Item {
     id: root
@@ -95,7 +95,6 @@ Item {
         Qt.callLater(function() {
             if (contentLoader.item)
                 contentLoader.item.forceActiveFocus();
-
         });
     }
 
@@ -149,7 +148,6 @@ Item {
             anchors.fill: parent
             onClicked: root.close()
         }
-
     }
 
     PanelWindow {
@@ -235,7 +233,6 @@ Item {
                                 height: 1
                                 color: Theming.outlineVariant
                             }
-
                         }
 
                         ConnectivitySection {
@@ -274,9 +271,7 @@ Item {
                             settingsToggleFn: root.settingsToggleFn
                             onCloseRequested: root.close()
                         }
-
                     }
-
                 }
 
                 MouseArea {
@@ -286,11 +281,7 @@ Item {
                     anchors.bottom: parent.bottom
                     onClicked: root.close()
                 }
-
             }
-
         }
-
     }
-
 }

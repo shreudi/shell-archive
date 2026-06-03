@@ -1,13 +1,35 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 MatusBarWidget {
     id: root
 
     implicitWidth: Theming.spacing * 6
+
+    Row {
+        id: weatherRow
+
+        x: root.width > 0 ? (root.width - width) / 2 : 0
+        spacing: Theming.spacingSm
+
+        Text {
+            text: MatusWeatherService.iconName
+            color: Theming.primary
+            font.family: Theming.fontFamilyIcon
+            font.pixelSize: Theming.fontSize
+        }
+
+        Text {
+            text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
+            color: Theming.primary
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSize
+            font.bold: true
+        }
+    }
 
     tooltipContent: Component {
         ColumnLayout {
@@ -32,7 +54,6 @@ MatusBarWidget {
                     font.bold: true
                     Layout.alignment: Qt.AlignVCenter
                 }
-
             }
 
             Rectangle {
@@ -66,7 +87,6 @@ MatusBarWidget {
                     font.pixelSize: Theming.fontSizeSm
                     Layout.alignment: Qt.AlignVCenter
                 }
-
             }
 
             RowLayout {
@@ -104,34 +124,7 @@ MatusBarWidget {
                     font.pixelSize: Theming.fontSizeSm
                     Layout.alignment: Qt.AlignVCenter
                 }
-
             }
-
         }
-
     }
-
-    Row {
-        id: weatherRow
-
-        x: root.width > 0 ? (root.width - width) / 2 : 0
-        spacing: Theming.spacingSm
-
-        Text {
-            text: MatusWeatherService.iconName
-            color: Theming.primary
-            font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.fontSize
-        }
-
-        Text {
-            text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
-            color: Theming.primary
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
-            font.bold: true
-        }
-
-    }
-
 }

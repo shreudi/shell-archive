@@ -1,7 +1,7 @@
 import QtQuick
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 MatusIconButton {
     iconName: MatusIdleService.idleInhibited ? "coffee" : "flashlight_off"

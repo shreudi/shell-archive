@@ -1,6 +1,6 @@
 import QtQuick
-import qs.Components
 import qs.Core
+import qs.Components
 
 Column {
     width: parent.width
@@ -39,5 +39,4 @@ Column {
             MatusLogger.log("Set", "Launcher hugging strength reset to " + MatusConfig.defaults.launcherHuggingStrength + "%");
         }
     }
-
 }

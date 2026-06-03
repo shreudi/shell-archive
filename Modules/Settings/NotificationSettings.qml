@@ -1,6 +1,6 @@
 import QtQuick
-import qs.Components
 import qs.Core
+import qs.Components
 
 Column {
     width: parent.width
@@ -29,7 +29,5 @@ Column {
                 MatusLogger.log("Set", "Fullscreen popups " + (MatusConfig.notifFullscreenPopups ? "enabled" : "disabled"));
             }
         }
-
     }
-
 }

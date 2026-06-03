@@ -151,7 +151,6 @@ T.Slider {
                     anchors.centerIn: parent
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-
                 }
 
                 MouseArea {

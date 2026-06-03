@@ -254,7 +254,6 @@ Item {
         const done = connectionStatus === "connected" || connectionStatus === "failed" || connectionStatus === "timeout" || connectionStatus === "invalid_password";
         if (done)
             statusClearTimer.restart();
-
     }
 
     // Initial refresh on startup
@@ -304,7 +303,6 @@ Item {
                         }
                         if (wasConnected !== root.ethernetConnected)
                             root.connectionChanged();
-
                     } else if (type === "wifi") {
                         foundWifi = true;
                         root.wifiInterface = device;
@@ -351,7 +349,6 @@ Item {
             const done = root.connectionStatus === "connected" || root.connectionStatus === "failed" || root.connectionStatus === "timeout" || root.connectionStatus === "invalid_password";
             if (done)
                 root.connectionStatus = "";
-
         }
     }
 
@@ -822,7 +819,6 @@ Item {
                         }
                         if (wasConnected !== root.wifiConnected)
                             root.connectionChanged();
-
                     } else if (type === "ethernet") {
                         foundEthernet = true;
                         root.ethernetInterface = device;

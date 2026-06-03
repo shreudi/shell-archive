@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.Components
 import qs.Core
 import qs.Services
+import qs.Components
 
 Item {
     id: root
@@ -35,9 +35,7 @@ Item {
             ColorAnimation {
                 duration: Theming.plainDurationShort3
             }
-
         }
-
     }
 
     MatusRipple {
@@ -66,9 +64,7 @@ Item {
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theming.motionCurveFastEffects
                 }
-
             }
-
         }
 
         Text {
@@ -83,9 +79,7 @@ Item {
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theming.motionCurveFastEffects
                 }
-
             }
-
         }
 
         Text {
@@ -100,11 +94,8 @@ Item {
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theming.motionCurveFastEffects
                 }
-
             }
-
         }
-
     }
 
     MouseArea {
@@ -118,5 +109,4 @@ Item {
         }
         onClicked: root.toggleFn ? root.toggleFn() : (root.controlCenter && root.controlCenter.toggle())
     }
-
 }

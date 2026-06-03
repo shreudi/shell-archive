@@ -1,6 +1,6 @@
 import QtQuick
-import qs.Components
 import qs.Core
+import qs.Components
 
 Column {
     width: parent.width
@@ -27,7 +27,6 @@ Column {
                 MatusLogger.log("Set", "Workspace pill bg: " + MatusConfig.wsPillBg);
             }
         }
-
     }
 
     MatusSliderRow {
@@ -56,5 +55,4 @@ Column {
             MatusLogger.log("Set", "Workspace pill padding reset to " + MatusConfig.defaults.wsPillPad + "px");
         }
     }
-
 }
