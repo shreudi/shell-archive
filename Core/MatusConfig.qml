@@ -10,6 +10,8 @@ Item {
 
     readonly property string configPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/settings.json"
 
+    readonly property bool configLoaded: configFile._fileLoaded
+
     property alias tooltipClickToShow: adapter.tooltipClickToShow
     property alias weatherLocation: adapter.weatherLocation
 
@@ -110,6 +112,8 @@ Item {
     }
 
     FileView {
+        id: configFile
+
         property bool _fileLoaded: false
 
         path: root.configPath
@@ -123,8 +127,10 @@ Item {
         }
         onLoadFailed: function(error) {
             if (error === FileViewError.FileNotFound) {
-                _fileLoaded = true
-                writeAdapter()
+                if (!_fileLoaded) {
+                    _fileLoaded = true
+                    writeAdapter()
+                }
             }
         }
 

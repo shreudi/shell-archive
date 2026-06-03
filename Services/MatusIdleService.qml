@@ -56,12 +56,24 @@ Item {
         MatusLogger.log("Idle", "Suspend countdown cancelled");
     }
 
-    Component.onCompleted: {
-        MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", lock: " + (_lockEnabled ? _lockTimeout + "s" : "disabled") + ", screenOff: " + (_screenOffEnabled ? _screenOffTimeout + "s" : "disabled") + ", suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")");
-    }
-
     onIdleInhibitedChanged: {
         MatusLogger.log("Idle", "Inhibitor changed, monitors will " + (root.idleInhibited ? "pause" : "resume"));
+    }
+
+    Component.onCompleted: {
+        if (MatusConfig.configLoaded) {
+            MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", lock: " + (_lockEnabled ? _lockTimeout + "s" : "disabled") + ", screenOff: " + (_screenOffEnabled ? _screenOffTimeout + "s" : "disabled") + ", suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")");
+        }
+    }
+
+    Connections {
+        function onConfigLoadedChanged() {
+            if (MatusConfig.configLoaded) {
+                MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", lock: " + (_lockEnabled ? _lockTimeout + "s" : "disabled") + ", screenOff: " + (_screenOffEnabled ? _screenOffTimeout + "s" : "disabled") + ", suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")");
+            }
+        }
+
+        target: MatusConfig
     }
 
     Timer {
@@ -113,15 +125,23 @@ Item {
         }
     }
 
+    Timer {
+        id: lockWakeDebounceTimer
+
+        interval: 1500
+        repeat: false
+    }
+
     IdleMonitor {
         id: lockMonitor
 
         timeout: root._lockTimeout
         respectInhibitors: true
-        enabled: root._lockEnabled && root._lockTimeout > 0 && !root.idleInhibited
+        enabled: MatusConfig.configLoaded && root._lockEnabled && root._lockTimeout > 0 && !root.idleInhibited
         onIsIdleChanged: {
             if (isIdle) {
                 MatusLogger.log("Idle", "Lock timeout reached, locking");
+                lockWakeDebounceTimer.start();
                 root.lockRequested();
             }
         }
@@ -132,11 +152,12 @@ Item {
 
         timeout: root._screenOffTimeout
         respectInhibitors: true
-        enabled: root._screenOffEnabled && root._screenOffTimeout > 0 && !root.idleInhibited
+        enabled: MatusConfig.configLoaded && root._screenOffEnabled && root._screenOffTimeout > 0 && !root.idleInhibited
         onIsIdleChanged: {
             if (isIdle) {
                 if (MatusConfig.idleLockBeforeSleep) {
                     MatusLogger.log("Idle", "Screen off timeout reached, locking before dpms off");
+                    lockWakeDebounceTimer.start();
                     root.lockRequested();
                     dpmsOffTimer.start();
                 } else {
@@ -144,6 +165,10 @@ Item {
                     Hyprland.dispatch("dpms off");
                 }
             } else {
+                if (lockWakeDebounceTimer.running) {
+                    MatusLogger.log("Idle", "Ignoring artificial wake from lock surface creation (Screen Off)");
+                    return;
+                }
                 dpmsOffTimer.stop();
                 MatusLogger.log("Idle", "User activity detected, dpms on");
                 Hyprland.dispatch("dpms on");
@@ -156,11 +181,15 @@ Item {
 
         timeout: root._suspendTimeout
         respectInhibitors: true
-        enabled: root._suspendEnabled && root._suspendTimeout > 0 && !root.idleInhibited
+        enabled: MatusConfig.configLoaded && root._suspendEnabled && root._suspendTimeout > 0 && !root.idleInhibited
         onIsIdleChanged: {
             if (isIdle) {
                 root.startSuspendCountdown();
             } else {
+                if (lockWakeDebounceTimer.running) {
+                    MatusLogger.log("Idle", "Ignoring artificial wake from lock surface creation (Suspend)");
+                    return;
+                }
                 root.cancelCountdown();
             }
         }

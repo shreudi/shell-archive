@@ -21,7 +21,7 @@ Column {
     MatusSettingsRow {
         iconName: "lock"
         title: "Auto Lock"
-        subtitle: MatusConfig.idleLockEnabled ? "After " + Math.round(MatusConfig.idleLockTimeout / 60) + " minutes idle" : "Disabled"
+        subtitle: MatusConfig.idleLockEnabled ? "After " + MatusConfig.idleLockTimeout + " seconds idle" : "Disabled"
         active: MatusConfig.idleLockEnabled
 
         MatusToggleSwitch {
@@ -41,30 +41,30 @@ Column {
         title: "Lock Timeout"
         iconName: "schedule"
         sliderVariant: MatusSlider.Variant.XXS
-        value: Math.round(MatusConfig.idleLockTimeout / 60)
-        minValue: 1
-        maxValue: 30
+        value: MatusConfig.idleLockTimeout
+        minValue: 10
+        maxValue: 3600
         sliderEnabled: MatusConfig.idleLockEnabled
         active: MatusConfig.idleLockEnabled
-        unit: "min"
-        defaultValue: Math.round(MatusConfig.defaults.idleLockTimeout / 60)
+        unit: "s"
+        defaultValue: MatusConfig.defaults.idleLockTimeout
         onSliderValueChanged: function(v) {
-            MatusConfig.idleLockTimeout = v * 60;
-            MatusLogger.log("Set", "Lock timeout set to " + v + " minutes");
+            MatusConfig.idleLockTimeout = v;
+            MatusLogger.log("Set", "Lock timeout set to " + v + " seconds");
         }
         onResetClicked: {
             MatusConfig.idleLockTimeout = MatusConfig.defaults.idleLockTimeout;
             lockTimeoutSlider.value = Qt.binding(function() {
-                return Math.round(MatusConfig.idleLockTimeout / 60);
+                return MatusConfig.idleLockTimeout;
             });
-            MatusLogger.log("Set", "Reset lock timeout to " + Math.round(MatusConfig.defaults.idleLockTimeout / 60) + " minutes");
+            MatusLogger.log("Set", "Reset lock timeout to " + MatusConfig.defaults.idleLockTimeout + " seconds");
         }
     }
 
     MatusSettingsRow {
         iconName: "bedtime"
         title: "Screen Off"
-        subtitle: MatusConfig.idleScreenOffEnabled ? "After " + Math.round(MatusConfig.idleScreenOffTimeout / 60) + " minutes idle" : "Disabled"
+        subtitle: MatusConfig.idleScreenOffEnabled ? "After " + MatusConfig.idleScreenOffTimeout + " seconds idle" : "Disabled"
         active: MatusConfig.idleScreenOffEnabled
 
         MatusToggleSwitch {
@@ -84,23 +84,23 @@ Column {
         title: "Screen Off Timeout"
         iconName: "schedule"
         sliderVariant: MatusSlider.Variant.XXS
-        value: Math.round(MatusConfig.idleScreenOffTimeout / 60)
-        minValue: 1
-        maxValue: 30
+        value: MatusConfig.idleScreenOffTimeout
+        minValue: 10
+        maxValue: 3600
         sliderEnabled: MatusConfig.idleScreenOffEnabled
         active: MatusConfig.idleScreenOffEnabled
-        unit: "min"
-        defaultValue: Math.round(MatusConfig.defaults.idleScreenOffTimeout / 60)
+        unit: "s"
+        defaultValue: MatusConfig.defaults.idleScreenOffTimeout
         onSliderValueChanged: function(v) {
-            MatusConfig.idleScreenOffTimeout = v * 60;
-            MatusLogger.log("Set", "Screen off timeout set to " + v + " minutes");
+            MatusConfig.idleScreenOffTimeout = v;
+            MatusLogger.log("Set", "Screen off timeout set to " + v + " seconds");
         }
         onResetClicked: {
             MatusConfig.idleScreenOffTimeout = MatusConfig.defaults.idleScreenOffTimeout;
             screenOffTimeoutSlider.value = Qt.binding(function() {
-                return Math.round(MatusConfig.idleScreenOffTimeout / 60);
+                return MatusConfig.idleScreenOffTimeout;
             });
-            MatusLogger.log("Set", "Reset screen off timeout to " + Math.round(MatusConfig.defaults.idleScreenOffTimeout / 60) + " minutes");
+            MatusLogger.log("Set", "Reset screen off timeout to " + MatusConfig.defaults.idleScreenOffTimeout + " seconds");
         }
     }
 
@@ -108,7 +108,7 @@ Column {
         iconName: "power_settings_new"
         iconActiveName: "bedtime"
         title: "Auto Suspend"
-        subtitle: MatusConfig.idleSuspendEnabled ? "After " + Math.round(MatusConfig.idleSuspendTimeout / 60) + " minutes idle" : "Disabled"
+        subtitle: MatusConfig.idleSuspendEnabled ? "After " + MatusConfig.idleSuspendTimeout + " seconds idle" : "Disabled"
         active: MatusConfig.idleSuspendEnabled
 
         MatusToggleSwitch {
@@ -128,23 +128,23 @@ Column {
         title: "Suspend Timeout"
         iconName: "schedule"
         sliderVariant: MatusSlider.Variant.XXS
-        value: Math.round(MatusConfig.idleSuspendTimeout / 60)
-        minValue: 1
-        maxValue: 60
+        value: MatusConfig.idleSuspendTimeout
+        minValue: 10
+        maxValue: 3600
         sliderEnabled: MatusConfig.idleSuspendEnabled
         active: MatusConfig.idleSuspendEnabled
-        unit: "min"
-        defaultValue: Math.round(MatusConfig.defaults.idleSuspendTimeout / 60)
+        unit: "s"
+        defaultValue: MatusConfig.defaults.idleSuspendTimeout
         onSliderValueChanged: function(v) {
-            MatusConfig.idleSuspendTimeout = v * 60;
-            MatusLogger.log("Set", "Suspend timeout set to " + v + " minutes");
+            MatusConfig.idleSuspendTimeout = v;
+            MatusLogger.log("Set", "Suspend timeout set to " + v + " seconds");
         }
         onResetClicked: {
             MatusConfig.idleSuspendTimeout = MatusConfig.defaults.idleSuspendTimeout;
             suspendTimeoutSlider.value = Qt.binding(function() {
-                return Math.round(MatusConfig.idleSuspendTimeout / 60);
+                return MatusConfig.idleSuspendTimeout;
             });
-            MatusLogger.log("Set", "Reset suspend timeout to " + Math.round(MatusConfig.defaults.idleSuspendTimeout / 60) + " minutes");
+            MatusLogger.log("Set", "Reset suspend timeout to " + MatusConfig.defaults.idleSuspendTimeout + " seconds");
         }
     }
 
