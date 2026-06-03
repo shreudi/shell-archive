@@ -105,7 +105,7 @@ Item {
     Timer {
         id: dpmsOffTimer
 
-        interval: 100
+        interval: 200
         repeat: false
         onTriggered: {
             MatusLogger.log("Idle", "dpms off");
@@ -135,7 +135,7 @@ Item {
         enabled: root._screenOffEnabled && root._screenOffTimeout > 0 && !root.idleInhibited
         onIsIdleChanged: {
             if (isIdle) {
-                if (MatusConfig.idleLockBeforeSleep && !MatusConfig.idleLockEnabled) {
+                if (MatusConfig.idleLockBeforeSleep) {
                     MatusLogger.log("Idle", "Screen off timeout reached, locking before dpms off");
                     root.lockRequested();
                     dpmsOffTimer.start();
