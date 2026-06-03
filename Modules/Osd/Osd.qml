@@ -14,7 +14,6 @@ Item {
     property string osdIcon: "volume_up"
     property real osdValue: 0
     property bool osdMuted: false
-    property string countdownText: "Suspending in 10s"
     property bool shouldShowText: false
     property string textOsdIcon: ""
     property string textOsdText: ""
@@ -96,6 +95,16 @@ Item {
         target: MatusAudioService
     }
 
+    Connections {
+        function onConfigReloadedExternally() {
+            if (!root._suppressOsd) {
+                root.showTextOsd("sync", "Config Reloaded");
+            }
+        }
+
+        target: MatusConfig
+    }
+
     // Volume GlobalShortcuts — used by PC fallback binds (Super+up/down/m).
     // XF86Audio binds are intentionally NOT registered in Hyprland config
     // to avoid double-stepping on laptops where wireplumber also handles
@@ -161,16 +170,6 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
-        name: "startSleepCountdown"
-        description: "Start sleep countdown"
-        onPressed: {
-            MatusIdleService.startSuspendCountdown();
-            MatusLogger.log("OSD", "Sleep countdown triggered via shortcut");
-        }
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
         name: "capslock"
         description: "Caps lock state"
         onPressed: {
@@ -224,18 +223,6 @@ Item {
         }
 
         target: Hyprland
-    }
-
-    Connections {
-        function onSuspendCountdownTick(remaining) {
-            root.countdownText = "Suspending in " + remaining + "s";
-        }
-
-        function onSuspendCountdownCancelled() {
-            root.countdownText = "Suspending in 10s";
-        }
-
-        target: MatusIdleService
     }
 
     Loader {
@@ -305,50 +292,6 @@ Item {
 
                 iconName: root.textOsdIcon
                 text: root.textOsdText
-
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Theming.plainDurationShort3
-                    }
-
-                }
-
-            }
-
-        }
-
-    }
-
-    Loader {
-        id: countdownOsdLoader
-
-        active: MatusIdleService.suspendCountdownActive
-
-        sourceComponent: PanelWindow {
-            color: "transparent"
-            exclusionMode: ExclusionMode.Ignore
-            exclusiveZone: 0
-            WlrLayershell.namespace: "matushell:osd"
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            anchors.top: true
-            margins.top: Theming.barHeight + Theming.barPadding + Theming.spacingMd
-            implicitWidth: countdownInner.implicitWidth
-            implicitHeight: countdownInner.implicitHeight
-
-            MatusOsdText {
-                id: countdownInner
-
-                iconName: "bedtime"
-                text: root.countdownText
-                opacity: 0
-                Component.onCompleted: opacity = 1
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: MatusIdleService.cancelCountdown()
-                }
 
                 Behavior on opacity {
                     NumberAnimation {

@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 import qs.Core
+import qs.Services
 
 Scope {
     id: root
@@ -53,6 +54,7 @@ Scope {
 
     Component.onCompleted: {
         MatusLogger.log("Lock", "Lockscreen module initialized");
+        MatusIdleService.lockRequested.connect(root.lock);
     }
 
     Process {

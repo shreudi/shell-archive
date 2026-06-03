@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
@@ -12,74 +13,69 @@ Item {
 
     property bool idleInhibited: MatusConfig.idleInhibited
 
+    readonly property bool _lockEnabled: MatusConfig.idleLockEnabled
+    readonly property int _lockTimeout: MatusConfig.idleLockTimeout
+    readonly property bool _screenOffEnabled: MatusConfig.idleScreenOffEnabled
     readonly property int _screenOffTimeout: MatusConfig.idleScreenOffTimeout
     readonly property bool _suspendEnabled: MatusConfig.idleSuspendEnabled
     readonly property int _suspendTimeout: MatusConfig.idleSuspendTimeout
 
-    property bool suspendCountdownActive: false
-    property int suspendCountdownRemaining: 0
+    // Tracks whether the screen is currently off via dpms, so the wakeMonitor
+    // can be enabled only when needed and dpms on is issued on real activity.
+    property bool screenIsOff: false
 
-    signal suspendCountdownStarted()
-    signal suspendCountdownTick(int remaining)
-    signal suspendCountdownCancelled()
+    signal lockRequested()
 
     function toggle() {
         MatusConfig.idleInhibited = !MatusConfig.idleInhibited;
         MatusLogger.log("Idle", root.idleInhibited ? "Idle inhibitor enabled" : "Idle inhibitor disabled");
     }
 
-    function startSuspendCountdown() {
-        if (root.suspendCountdownActive)
-            return;
-
-        root.suspendCountdownRemaining = 10;
-        root.suspendCountdownActive = true;
-        root.suspendCountdownStarted();
-        MatusLogger.log("Idle", "Suspend countdown started (10s)");
-        countdownTimer.start();
+    function restartMonitors() {
+        if (monitorLoader.active) {
+            monitorLoader.active = false;
+            reloadMonitorsTimer.start();
+        } else if (MatusConfig.configLoaded) {
+            reloadMonitorsTimer.start();
+        }
     }
 
-    function cancelCountdown() {
-        if (!root.suspendCountdownActive)
-            return;
-
-        countdownTimer.stop();
-        suspendDelayTimer.stop();
-        root.suspendCountdownActive = false;
-        root.suspendCountdownRemaining = 0;
-        root.suspendCountdownCancelled();
-        MatusLogger.log("Idle", "Suspend countdown cancelled");
-    }
-
-    Component.onCompleted: {
-        MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", screenOff: " + _screenOffTimeout + "s, suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")");
-    }
+    on_LockEnabledChanged: restartMonitors()
+    on_LockTimeoutChanged: restartMonitors()
+    on_ScreenOffEnabledChanged: restartMonitors()
+    on_ScreenOffTimeoutChanged: restartMonitors()
+    on_SuspendEnabledChanged: restartMonitors()
+    on_SuspendTimeoutChanged: restartMonitors()
 
     onIdleInhibitedChanged: {
         MatusLogger.log("Idle", "Inhibitor changed, monitors will " + (root.idleInhibited ? "pause" : "resume"));
     }
 
-    Timer {
-        id: countdownTimer
+    Component.onCompleted: {
+        if (MatusConfig.configLoaded) {
+            MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", lock: " + (_lockEnabled ? _lockTimeout + "s" : "disabled") + ", screenOff: " + (_screenOffEnabled ? _screenOffTimeout + "s" : "disabled") + ", suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")");
+        }
+    }
 
-        interval: 1000
-        repeat: true
-        onTriggered: {
-            root.suspendCountdownRemaining -= 1;
-            root.suspendCountdownTick(root.suspendCountdownRemaining);
-            if (root.suspendCountdownRemaining <= 0) {
-                countdownTimer.stop();
-                MatusLogger.log("Idle", "Suspend countdown finished, suspending");
-                if (MatusConfig.idleLockBeforeSleep) {
-                    // dispatch lock then delay suspend to give WlSessionLock time to establish
-                    Hyprland.dispatch("global matushell:lock");
-                    suspendDelayTimer.start();
-                } else {
-                    root.suspendCountdownActive = false;
-                    root.suspendCountdownRemaining = 0;
-                    suspendProc.running = true;
-                }
+    Connections {
+        function onConfigLoadedChanged() {
+            if (MatusConfig.configLoaded) {
+                MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", lock: " + (_lockEnabled ? _lockTimeout + "s" : "disabled") + ", screenOff: " + (_screenOffEnabled ? _screenOffTimeout + "s" : "disabled") + ", suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")");
             }
+        }
+
+        target: MatusConfig
+    }
+
+    Timer {
+        id: dpmsOffTimer
+
+        interval: 200
+        repeat: false
+        onTriggered: {
+            MatusLogger.log("Idle", "dpms off");
+            Hyprland.dispatch("dpms off");
+            root.screenIsOff = true;
         }
     }
 
@@ -91,48 +87,95 @@ Item {
         interval: 200
         repeat: false
         onTriggered: {
-            root.suspendCountdownActive = false;
-            root.suspendCountdownRemaining = 0;
-            suspendProc.running = true;
+            Quickshell.execDetached(["systemctl", "suspend"]);
         }
     }
 
-    IdleMonitor {
-        id: screenOffMonitor
+    Timer {
+        id: reloadMonitorsTimer
 
-        timeout: root._screenOffTimeout
-        respectInhibitors: true
-        enabled: root._screenOffTimeout > 0 && !root.idleInhibited
-        onIsIdleChanged: {
-            if (isIdle) {
-                MatusLogger.log("Idle", "Screen off timeout reached, dpms off");
-                Hyprland.dispatch("dpms off");
-            } else {
-                MatusLogger.log("Idle", "User activity detected, dpms on");
-                Hyprland.dispatch("dpms on");
+        interval: 50
+        repeat: false
+        onTriggered: monitorLoader.active = true
+    }
+
+    Loader {
+        id: monitorLoader
+
+        active: MatusConfig.configLoaded
+        sourceComponent: Item {
+            IdleMonitor {
+                id: lockMonitor
+
+                timeout: root._lockTimeout
+                respectInhibitors: true
+                enabled: root._lockEnabled && root._lockTimeout > 0 && !root.idleInhibited
+                onIsIdleChanged: {
+                    if (isIdle) {
+                        MatusLogger.log("Idle", "Lock timeout reached, locking");
+                        root.lockRequested();
+                    }
+                }
+            }
+
+            IdleMonitor {
+                id: screenOffMonitor
+
+                timeout: root._screenOffTimeout
+                respectInhibitors: true
+                enabled: root._screenOffEnabled && root._screenOffTimeout > 0 && !root.idleInhibited
+                onIsIdleChanged: {
+                    if (isIdle) {
+                        if (MatusConfig.idleLockBeforeSleep) {
+                            MatusLogger.log("Idle", "Screen off timeout reached, locking before dpms off");
+                            root.lockRequested();
+                            dpmsOffTimer.start();
+                        } else {
+                            MatusLogger.log("Idle", "Screen off timeout reached, dpms off");
+                            Hyprland.dispatch("dpms off");
+                            root.screenIsOff = true;
+                        }
+                    }
+                }
+            }
+
+            // Dedicated short-timeout monitor that only activates when the screen
+            // is off. This avoids the state-desync bug where screenOffMonitor's
+            // isIdle stays false after the lock surface triggers an artificial wake,
+            // preventing it from ever catching real user activity.
+            IdleMonitor {
+                id: wakeMonitor
+
+                timeout: 100
+                respectInhibitors: false
+                enabled: root.screenIsOff
+                onIsIdleChanged: {
+                    if (!isIdle) {
+                        MatusLogger.log("Idle", "User activity detected, dpms on");
+                        Hyprland.dispatch("dpms on");
+                        root.screenIsOff = false;
+                    }
+                }
+            }
+
+            IdleMonitor {
+                id: suspendMonitor
+
+                timeout: root._suspendTimeout
+                respectInhibitors: true
+                enabled: root._suspendEnabled && root._suspendTimeout > 0 && !root.idleInhibited
+                onIsIdleChanged: {
+                    if (isIdle) {
+                        MatusLogger.log("Idle", "Suspend timeout reached, suspending");
+                        if (MatusConfig.idleLockBeforeSleep) {
+                            root.lockRequested();
+                            suspendDelayTimer.start();
+                        } else {
+                            Quickshell.execDetached(["systemctl", "suspend"]);
+                        }
+                    }
+                }
             }
         }
-    }
-
-    IdleMonitor {
-        id: suspendMonitor
-
-        timeout: root._suspendTimeout
-        respectInhibitors: true
-        enabled: root._suspendEnabled && root._suspendTimeout > 0 && !root.idleInhibited
-        onIsIdleChanged: {
-            if (isIdle) {
-                root.startSuspendCountdown();
-            } else {
-                root.cancelCountdown();
-            }
-        }
-    }
-
-    Process {
-        id: suspendProc
-
-        command: ["systemctl", "suspend"]
-        running: false
     }
 }

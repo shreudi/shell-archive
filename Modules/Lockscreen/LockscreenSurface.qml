@@ -131,6 +131,17 @@ WlSessionLockSurface {
 
     }
 
+    MouseArea {
+        anchors.fill: parent
+        onClicked: root.restoreFocus()
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theming.withAlpha(Theming.surface, 0.95)
+        opacity: background.opacity
+    }
+
     ScreencopyView {
         id: background
 
@@ -149,17 +160,10 @@ WlSessionLockSurface {
 
     }
 
-    Item {
+    FocusScope {
         id: keyHandler
 
         focus: true
-        onActiveFocusChanged: {
-            if (!activeFocus && root.lockModule.locked)
-                Qt.callLater(() => {
-                return keyHandler.forceActiveFocus();
-            });
-
-        }
         Component.onCompleted: forceActiveFocus()
         Keys.onPressed: function(event) {
             event.accepted = true;
@@ -573,6 +577,7 @@ WlSessionLockSurface {
                             iconText: "\ue8ac"
                             hoverColor: Theming.error
                             onClickedAction: function() {
+                                MatusLogger.log("Lock", "Executing poweroff");
                                 Quickshell.execDetached(["systemctl", "poweroff"]);
                             }
                             onRestoreFocus: root.restoreFocus
@@ -582,6 +587,7 @@ WlSessionLockSurface {
                         LockPowerButton {
                             iconText: "\uf053"
                             onClickedAction: function() {
+                                MatusLogger.log("Lock", "Executing reboot");
                                 Quickshell.execDetached(["systemctl", "reboot"]);
                             }
                             onRestoreFocus: root.restoreFocus
@@ -591,6 +597,7 @@ WlSessionLockSurface {
                         LockPowerButton {
                             iconText: "bedtime"
                             onClickedAction: function() {
+                                MatusLogger.log("Lock", "Executing suspend");
                                 Quickshell.execDetached(["systemctl", "suspend"]);
                             }
                             onRestoreFocus: root.restoreFocus

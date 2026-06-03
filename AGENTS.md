@@ -69,6 +69,7 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 | `docs/m3-specs.md` | Needing authoritative M3 spec values (springs, durations, easings) |
 | `docs/panel-swipe-buffer.md` | Building panels that scale past 1.0 or support drag-to-dismiss |
 | `docs/hugging-shape.md` | Building panels/drawers that curve into a screen edge |
+| `docs/quickshell-api-gotchas.md` | Using `IdleMonitor`, hot-reloading JSON configs, or experiencing silent failures with QS APIs |
 
 ### Project structure
 
