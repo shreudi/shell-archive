@@ -54,6 +54,7 @@ RULE_COLOURS = {
     "import-order": GREEN,
     "section-order": YELLOW,
     "missing-section-separator": CYAN,
+    "brace-spacing": MAGENTA,
 }
 
 IMPORT_RE = re.compile(r"^import\s+(\S+)")
@@ -70,8 +71,16 @@ def import_group(module: str) -> tuple[int, int] | None:
         return (2, depth)
     if module == "Quickshell" or module.startswith("Quickshell."):
         return (3, depth)
-    if module.startswith("qs."):
+    if module == "qs.Core" or module.startswith("qs.Core."):
         return (4, depth)
+    if module == "qs.Services" or module.startswith("qs.Services."):
+        return (5, depth)
+    if module == "qs.Components" or module.startswith("qs.Components."):
+        return (6, depth)
+    if module == "qs.Modules" or module.startswith("qs.Modules."):
+        return (7, depth)
+    if module.startswith("qs."):
+        return (8, depth)
     return None
 
 
@@ -360,6 +369,35 @@ def fix_section_separators(lines: list[str]) -> list[str]:
     return result
 
 
+def fix_brace_spacing(lines: list[str]) -> list[str]:
+    """Remove blank lines immediately after { or before }."""
+    to_remove = set()
+    for i in range(len(lines)):
+        stripped = lines[i].strip()
+        if not stripped:
+            prev_line_idx = i - 1
+            while prev_line_idx >= 0 and prev_line_idx in to_remove:
+                prev_line_idx -= 1
+            while prev_line_idx >= 0 and not lines[prev_line_idx].strip() and prev_line_idx not in to_remove:
+                prev_line_idx -= 1
+                
+            next_line_idx = i + 1
+            while next_line_idx < len(lines) and not lines[next_line_idx].strip():
+                next_line_idx += 1
+                
+            is_after_open = (prev_line_idx >= 0 and lines[prev_line_idx].strip().endswith("{"))
+            is_before_close = (next_line_idx < len(lines) and lines[next_line_idx].strip().startswith("}"))
+            
+            if is_after_open or is_before_close:
+                to_remove.add(i)
+                
+    result = []
+    for i, line in enumerate(lines):
+        if i not in to_remove:
+            result.append(line)
+    return result
+
+
 def fix_file(filepath: Path) -> bool:
     """Fix auto-fixable violations. Returns True if file was modified."""
     try:
@@ -370,6 +408,7 @@ def fix_file(filepath: Path) -> bool:
     lines = text.splitlines()
     lines = fix_imports(lines)
     lines = fix_file_structure(lines)
+    lines = fix_brace_spacing(lines)
     lines = fix_section_separators(lines)
     new_text = "\n".join(lines)
     if text.endswith("\n"):
@@ -450,6 +489,33 @@ def classify_line(stripped: str) -> Section | None:
     return None
 
 
+def check_brace_spacing(lines: list[str], rel: str) -> list[Violation]:
+    """Check that there is no blank line immediately after { or before }."""
+    violations = []
+    
+    for i in range(len(lines)):
+        stripped = lines[i].strip()
+        if not stripped:
+            prev_line_idx = i - 1
+            while prev_line_idx >= 0 and not lines[prev_line_idx].strip():
+                prev_line_idx -= 1
+            
+            if prev_line_idx >= 0 and lines[prev_line_idx].strip().endswith("{"):
+                violations.append(
+                    Violation(rel, i + 1, "brace-spacing", "no blank line expected immediately after '{'")
+                )
+            
+            next_line_idx = i + 1
+            while next_line_idx < len(lines) and not lines[next_line_idx].strip():
+                next_line_idx += 1
+                
+            if next_line_idx < len(lines) and lines[next_line_idx].strip().startswith("}"):
+                violations.append(
+                    Violation(rel, i + 1, "brace-spacing", "no blank line expected immediately before '}'")
+                )
+    return violations
+
+
 def check_file(filepath: Path) -> list[Violation]:
     violations = []
     rel = str(filepath.relative_to(REPO_ROOT))
@@ -460,6 +526,7 @@ def check_file(filepath: Path) -> list[Violation]:
         return violations
 
     violations.extend(check_file_structure(lines, rel))
+    violations.extend(check_brace_spacing(lines, rel))
     violations.extend(check_imports(filepath, lines, rel))
 
     scopes: dict[str, ScopeTracker] = {}
