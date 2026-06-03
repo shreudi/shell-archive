@@ -56,6 +56,22 @@ Item {
         MatusLogger.log("Idle", "Suspend countdown cancelled");
     }
 
+    function restartMonitors() {
+        if (monitorLoader.active) {
+            monitorLoader.active = false;
+            reloadMonitorsTimer.start();
+        } else if (MatusConfig.configLoaded) {
+            reloadMonitorsTimer.start();
+        }
+    }
+
+    on_LockEnabledChanged: restartMonitors()
+    on_LockTimeoutChanged: restartMonitors()
+    on_ScreenOffEnabledChanged: restartMonitors()
+    on_ScreenOffTimeoutChanged: restartMonitors()
+    on_SuspendEnabledChanged: restartMonitors()
+    on_SuspendTimeoutChanged: restartMonitors()
+
     onIdleInhibitedChanged: {
         MatusLogger.log("Idle", "Inhibitor changed, monitors will " + (root.idleInhibited ? "pause" : "resume"));
     }
@@ -132,65 +148,80 @@ Item {
         repeat: false
     }
 
-    IdleMonitor {
-        id: lockMonitor
+    Timer {
+        id: reloadMonitorsTimer
 
-        timeout: root._lockTimeout
-        respectInhibitors: true
-        enabled: MatusConfig.configLoaded && root._lockEnabled && root._lockTimeout > 0 && !root.idleInhibited
-        onIsIdleChanged: {
-            if (isIdle) {
-                MatusLogger.log("Idle", "Lock timeout reached, locking");
-                lockWakeDebounceTimer.start();
-                root.lockRequested();
-            }
-        }
+        interval: 50
+        repeat: false
+        onTriggered: monitorLoader.active = true
     }
 
-    IdleMonitor {
-        id: screenOffMonitor
+    Loader {
+        id: monitorLoader
 
-        timeout: root._screenOffTimeout
-        respectInhibitors: true
-        enabled: MatusConfig.configLoaded && root._screenOffEnabled && root._screenOffTimeout > 0 && !root.idleInhibited
-        onIsIdleChanged: {
-            if (isIdle) {
-                if (MatusConfig.idleLockBeforeSleep) {
-                    MatusLogger.log("Idle", "Screen off timeout reached, locking before dpms off");
-                    lockWakeDebounceTimer.start();
-                    root.lockRequested();
-                    dpmsOffTimer.start();
-                } else {
-                    MatusLogger.log("Idle", "Screen off timeout reached, dpms off");
-                    Hyprland.dispatch("dpms off");
+        active: MatusConfig.configLoaded
+        sourceComponent: Item {
+            IdleMonitor {
+                id: lockMonitor
+
+                timeout: root._lockTimeout
+                respectInhibitors: true
+                enabled: root._lockEnabled && root._lockTimeout > 0 && !root.idleInhibited
+                onIsIdleChanged: {
+                    if (isIdle) {
+                        MatusLogger.log("Idle", "Lock timeout reached, locking");
+                        lockWakeDebounceTimer.start();
+                        root.lockRequested();
+                    }
                 }
-            } else {
-                if (lockWakeDebounceTimer.running) {
-                    MatusLogger.log("Idle", "Ignoring artificial wake from lock surface creation (Screen Off)");
-                    return;
-                }
-                dpmsOffTimer.stop();
-                MatusLogger.log("Idle", "User activity detected, dpms on");
-                Hyprland.dispatch("dpms on");
             }
-        }
-    }
 
-    IdleMonitor {
-        id: suspendMonitor
+            IdleMonitor {
+                id: screenOffMonitor
 
-        timeout: root._suspendTimeout
-        respectInhibitors: true
-        enabled: MatusConfig.configLoaded && root._suspendEnabled && root._suspendTimeout > 0 && !root.idleInhibited
-        onIsIdleChanged: {
-            if (isIdle) {
-                root.startSuspendCountdown();
-            } else {
-                if (lockWakeDebounceTimer.running) {
-                    MatusLogger.log("Idle", "Ignoring artificial wake from lock surface creation (Suspend)");
-                    return;
+                timeout: root._screenOffTimeout
+                respectInhibitors: true
+                enabled: root._screenOffEnabled && root._screenOffTimeout > 0 && !root.idleInhibited
+                onIsIdleChanged: {
+                    if (isIdle) {
+                        if (MatusConfig.idleLockBeforeSleep) {
+                            MatusLogger.log("Idle", "Screen off timeout reached, locking before dpms off");
+                            lockWakeDebounceTimer.start();
+                            root.lockRequested();
+                            dpmsOffTimer.start();
+                        } else {
+                            MatusLogger.log("Idle", "Screen off timeout reached, dpms off");
+                            Hyprland.dispatch("dpms off");
+                        }
+                    } else {
+                        if (lockWakeDebounceTimer.running) {
+                            MatusLogger.log("Idle", "Ignoring artificial wake from lock surface creation (Screen Off)");
+                            return;
+                        }
+                        dpmsOffTimer.stop();
+                        MatusLogger.log("Idle", "User activity detected, dpms on");
+                        Hyprland.dispatch("dpms on");
+                    }
                 }
-                root.cancelCountdown();
+            }
+
+            IdleMonitor {
+                id: suspendMonitor
+
+                timeout: root._suspendTimeout
+                respectInhibitors: true
+                enabled: root._suspendEnabled && root._suspendTimeout > 0 && !root.idleInhibited
+                onIsIdleChanged: {
+                    if (isIdle) {
+                        root.startSuspendCountdown();
+                    } else {
+                        if (lockWakeDebounceTimer.running) {
+                            MatusLogger.log("Idle", "Ignoring artificial wake from lock surface creation (Suspend)");
+                            return;
+                        }
+                        root.cancelCountdown();
+                    }
+                }
             }
         }
     }
