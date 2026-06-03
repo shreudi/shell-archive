@@ -77,7 +77,7 @@ Item {
                 } else {
                     root.suspendCountdownActive = false;
                     root.suspendCountdownRemaining = 0;
-                    suspendProc.running = true;
+                    Quickshell.execDetached(["systemctl", "suspend"]);
                 }
             }
         }
@@ -93,7 +93,18 @@ Item {
         onTriggered: {
             root.suspendCountdownActive = false;
             root.suspendCountdownRemaining = 0;
-            suspendProc.running = true;
+            Quickshell.execDetached(["systemctl", "suspend"]);
+        }
+    }
+
+    Timer {
+        id: dpmsOffTimer
+
+        interval: 100
+        repeat: false
+        onTriggered: {
+            MatusLogger.log("Idle", "dpms off");
+            Hyprland.dispatch("dpms off");
         }
     }
 
@@ -105,9 +116,16 @@ Item {
         enabled: root._screenOffTimeout > 0 && !root.idleInhibited
         onIsIdleChanged: {
             if (isIdle) {
-                MatusLogger.log("Idle", "Screen off timeout reached, dpms off");
-                Hyprland.dispatch("dpms off");
+                if (MatusConfig.idleLockBeforeSleep) {
+                    MatusLogger.log("Idle", "Screen off timeout reached, locking before dpms off");
+                    Hyprland.dispatch("global matushell:lock");
+                    dpmsOffTimer.start();
+                } else {
+                    MatusLogger.log("Idle", "Screen off timeout reached, dpms off");
+                    Hyprland.dispatch("dpms off");
+                }
             } else {
+                dpmsOffTimer.stop();
                 MatusLogger.log("Idle", "User activity detected, dpms on");
                 Hyprland.dispatch("dpms on");
             }
@@ -127,12 +145,5 @@ Item {
                 root.cancelCountdown();
             }
         }
-    }
-
-    Process {
-        id: suspendProc
-
-        command: ["systemctl", "suspend"]
-        running: false
     }
 }
