@@ -13,28 +13,6 @@ MatusBarWidget {
 
     implicitWidth: Theming.spacing * 6
 
-    SystemClock {
-        id: systemClock
-
-        precision: SystemClock.Seconds
-    }
-
-    Item {
-        width: root.width
-        height: clockText.implicitHeight
-
-        Text {
-            id: clockText
-
-            anchors.centerIn: parent
-            text: root.timeString
-            color: Theming.primary
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
-            font.bold: true
-        }
-    }
-
     tooltipContent: Component {
         ColumnLayout {
             spacing: Theming.spacingSm
@@ -73,6 +51,28 @@ MatusBarWidget {
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSm
             }
+        }
+    }
+
+    SystemClock {
+        id: systemClock
+
+        precision: SystemClock.Seconds
+    }
+
+    Item {
+        width: root.width
+        height: clockText.implicitHeight
+
+        Text {
+            id: clockText
+
+            anchors.centerIn: parent
+            text: root.timeString
+            color: Theming.primary
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSize
+            font.bold: true
         }
     }
 }

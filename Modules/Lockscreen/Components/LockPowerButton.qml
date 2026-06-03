@@ -49,6 +49,12 @@ Rectangle {
         anchors.fill: parent
         visible: root._holdProgress > 0
         layer.enabled: visible
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: progressMask
+            maskSpreadAtMin: 1
+            maskThresholdMin: 0.5
+        }
 
         Rectangle {
             anchors.fill: parent
@@ -61,13 +67,6 @@ Rectangle {
             anchors.bottom: parent.bottom
             width: parent.width * root._holdProgress
             color: Theming.withAlpha(root.hoverColor, 0.4)
-        }
-
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: progressMask
-            maskSpreadAtMin: 1
-            maskThresholdMin: 0.5
         }
     }
 

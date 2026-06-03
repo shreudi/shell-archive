@@ -183,6 +183,12 @@ Item {
                         anchors.fill: parent
                         layer.enabled: root._artUrl.length > 0
                         opacity: MatusConfig.panelTransparency
+                        layer.effect: MultiEffect {
+                            maskEnabled: true
+                            maskSource: bgArtMask
+                            maskSpreadAtMin: 1
+                            maskThresholdMin: 0.5
+                        }
 
                         // Album art image: only used as source for blur MultiEffect, not rendered directly
                         Image {
@@ -202,13 +208,6 @@ Item {
                             blur: 1
                             saturation: 0.3
                             brightness: -0.3
-                        }
-
-                        layer.effect: MultiEffect {
-                            maskEnabled: true
-                            maskSource: bgArtMask
-                            maskSpreadAtMin: 1
-                            maskThresholdMin: 0.5
                         }
                     }
 

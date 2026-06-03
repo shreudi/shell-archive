@@ -205,6 +205,12 @@ WlSessionLockSurface {
             radius: Theming.radiusLockCard
             color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
             layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: Theming.withAlpha(Theming.shadow, 0.25)
+                shadowVerticalOffset: 4
+                shadowBlur: 0.5
+            }
 
             // Inner card
             Rectangle {
@@ -352,6 +358,12 @@ WlSessionLockSurface {
                             height: parent.height
                             clip: true
 
+                            transform: Translate {
+                                id: shakeTransform
+
+                                x: 0
+                            }
+
                             Text {
                                 anchors.centerIn: parent
                                 font.family: Theming.fontFamily
@@ -405,12 +417,6 @@ WlSessionLockSurface {
                                         }
                                     }
                                 }
-                            }
-
-                            transform: Translate {
-                                id: shakeTransform
-
-                                x: 0
                             }
                         }
 
@@ -576,13 +582,6 @@ WlSessionLockSurface {
                         Layout.fillHeight: true
                     }
                 }
-            }
-
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: Theming.withAlpha(Theming.shadow, 0.25)
-                shadowVerticalOffset: 4
-                shadowBlur: 0.5
             }
         }
 

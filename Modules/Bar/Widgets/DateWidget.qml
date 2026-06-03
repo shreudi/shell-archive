@@ -17,20 +17,6 @@ MatusBarWidget {
         return "W" + weekNum;
     }
 
-    SystemClock {
-        id: systemClock
-
-        precision: SystemClock.Hours
-    }
-
-    Text {
-        text: root.dateString
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
-    }
-
     tooltipContent: Component {
         ColumnLayout {
             spacing: Theming.spacingSm
@@ -70,5 +56,19 @@ MatusBarWidget {
                 font.pixelSize: Theming.fontSizeSm
             }
         }
+    }
+
+    SystemClock {
+        id: systemClock
+
+        precision: SystemClock.Hours
+    }
+
+    Text {
+        text: root.dateString
+        color: Theming.primary
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSize
+        font.bold: true
     }
 }
