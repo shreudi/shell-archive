@@ -31,6 +31,7 @@ Column {
                 MatusLogger.log("Set", "Auto lock " + (MatusConfig.idleLockEnabled ? "enabled" : "disabled"));
             }
         }
+
     }
 
     MatusSliderRow {
@@ -75,6 +76,7 @@ Column {
                 MatusLogger.log("Set", "Screen off " + (MatusConfig.idleScreenOffEnabled ? "enabled" : "disabled"));
             }
         }
+
     }
 
     MatusSliderRow {
@@ -120,6 +122,7 @@ Column {
                 MatusLogger.log("Set", "Auto suspend " + (MatusConfig.idleSuspendEnabled ? "enabled" : "disabled"));
             }
         }
+
     }
 
     MatusSliderRow {
@@ -164,5 +167,7 @@ Column {
                 MatusLogger.log("Set", "Lock before sleep " + (MatusConfig.idleLockBeforeSleep ? "enabled" : "disabled"));
             }
         }
+
     }
+
 }

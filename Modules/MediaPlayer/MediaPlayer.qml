@@ -12,10 +12,8 @@ Item {
 
     property var barWindow: null
     property bool isOpen: false
-
     readonly property var _player: MatusMprisService.activePlayer
     readonly property string _artUrl: _player ? _player.trackArtUrl : ""
-
     readonly property int popupWidth: 550
     readonly property int popupMaxMargin: 80
     property string _anchorSection: "right"
@@ -25,53 +23,53 @@ Item {
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
-            return 700
+            return 700;
 
-        return Math.max(400, barWindow.screen.height - popupMaxMargin)
+        return Math.max(400, barWindow.screen.height - popupMaxMargin);
     }
 
     function open() {
         if (!barWindow)
-            return
+            return ;
 
-        var screen = barWindow.screen
+        var screen = barWindow.screen;
         if (!screen)
-            return
+            return ;
 
-        MatusLogger.log("MP", "Opening media player")
-        _anchorSection = barWindow.getSectionForWidget("mediaPlayer")
-        contentWindow.screen = screen
-        bgWindow.screen = screen
-        var pX = barWindow.getSectionAnchorX(_anchorSection, popupWidth, root._overshootBuffer)
-        var pY = barWindow.barBottomY + Theming.barPadding * 2
-        contentWindow.WlrLayershell.margins.left = pX
-        contentWindow.WlrLayershell.margins.top = pY
-        bgWindow.visible = true
-        contentWindow.visible = true
-        isOpen = true
+        MatusLogger.log("MP", "Opening media player");
+        _anchorSection = barWindow.getSectionForWidget("mediaPlayer");
+        contentWindow.screen = screen;
+        bgWindow.screen = screen;
+        var pX = barWindow.getSectionAnchorX(_anchorSection, popupWidth, root._overshootBuffer);
+        var pY = barWindow.barBottomY + Theming.barPadding * 2;
+        contentWindow.WlrLayershell.margins.left = pX;
+        contentWindow.WlrLayershell.margins.top = pY;
+        bgWindow.visible = true;
+        contentWindow.visible = true;
+        isOpen = true;
         Qt.callLater(function() {
             if (contentLoader.item)
-                contentLoader.item.forceActiveFocus()
+                contentLoader.item.forceActiveFocus();
 
-        })
+        });
     }
 
     function close() {
-        MatusLogger.log("MP", "Closing media player")
-        isOpen = false
+        MatusLogger.log("MP", "Closing media player");
+        isOpen = false;
     }
 
     function toggle() {
-        isOpen ? close() : open()
+        isOpen ? close() : open();
     }
 
     Component.onCompleted: {
-        bgWindow.visible = true
-        contentWindow.visible = true
+        bgWindow.visible = true;
+        contentWindow.visible = true;
         Qt.callLater(function() {
-            bgWindow.visible = false
-            contentWindow.visible = false
-        })
+            bgWindow.visible = false;
+            contentWindow.visible = false;
+        });
     }
 
     MatusPanelAnimation {
@@ -79,8 +77,8 @@ Item {
 
         isOpen: root.isOpen
         onCloseFinished: {
-            contentWindow.visible = false
-            bgWindow.visible = false
+            contentWindow.visible = false;
+            bgWindow.visible = false;
         }
     }
 
@@ -89,7 +87,6 @@ Item {
 
         visible: false
         color: "transparent"
-
         WlrLayershell.namespace: "matushell:mediaplayer:bg"
         WlrLayershell.layer: WlrLayershell.Top
         WlrLayershell.exclusiveZone: -1
@@ -106,6 +103,7 @@ Item {
             anchors.fill: parent
             onClicked: root.close()
         }
+
     }
 
     // Fixed-surface pattern: pre-size the PanelWindow to max needed height, never resize during animation
@@ -116,7 +114,6 @@ Item {
 
         visible: false
         color: "transparent"
-
         WlrLayershell.namespace: "matushell:mediaplayer"
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
@@ -143,11 +140,10 @@ Item {
                 height: root._maxHeight
                 implicitHeight: contentRect.height
                 focus: true
-
                 Keys.onPressed: function(event) {
                     if (event.key === Qt.Key_Escape) {
-                        root.close()
-                        event.accepted = true
+                        root.close();
+                        event.accepted = true;
                     }
                 }
 
@@ -189,7 +185,6 @@ Item {
                         anchors.fill: parent
                         layer.enabled: root._artUrl.length > 0
                         opacity: MatusConfig.panelTransparency
-
                         layer.effect: MultiEffect {
                             maskEnabled: true
                             maskSource: bgArtMask
@@ -212,10 +207,11 @@ Item {
                             anchors.fill: bgArt
                             source: bgArt
                             blurEnabled: true
-                            blur: 1.0
+                            blur: 1
                             saturation: 0.3
                             brightness: -0.3
                         }
+
                     }
 
                     Rectangle {
@@ -242,10 +238,13 @@ Item {
                             width: parent.width
                             onFocusRequested: {
                                 if (root.isOpen)
-                                    root.close()
+                                    root.close();
+
                             }
                         }
+
                     }
+
                 }
 
                 MouseArea {
@@ -255,7 +254,11 @@ Item {
                     anchors.bottom: parent.bottom
                     onClicked: root.close()
                 }
+
             }
+
         }
+
     }
+
 }

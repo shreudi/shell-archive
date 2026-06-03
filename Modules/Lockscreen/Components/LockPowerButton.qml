@@ -11,7 +11,6 @@ Rectangle {
     property color hoverColor: Theming.primary
     property var onClickedAction: null
     property var onRestoreFocus: null
-
     property real _holdProgress: 0
 
     signal clicked()
@@ -39,27 +38,6 @@ Rectangle {
 
     }
 
-    NumberAnimation on _holdProgress {
-        id: holdAnim
-
-        from: 0
-        to: 1
-        duration: 800
-        running: false
-        onFinished: {
-            if (hoverMA.holding) {
-                hoverMA.holding = false;
-                root._holdProgress = 0;
-
-                if (root.onClickedAction)
-                    root.onClickedAction();
-
-                if (root.onRestoreFocus)
-                    root.onRestoreFocus();
-            }
-        }
-    }
-
     Rectangle {
         id: progressMask
 
@@ -73,7 +51,6 @@ Rectangle {
         anchors.fill: parent
         visible: root._holdProgress > 0
         layer.enabled: visible
-
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: progressMask
@@ -93,6 +70,7 @@ Rectangle {
             width: parent.width * root._holdProgress
             color: Theming.withAlpha(root.hoverColor, 0.4)
         }
+
     }
 
     MouseArea {
@@ -103,22 +81,40 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-
         onPressed: {
             holding = true;
             holdAnim.start();
         }
-
         onReleased: {
             holding = false;
             holdAnim.stop();
             root._holdProgress = 0;
         }
-
         onExited: {
             holding = false;
             holdAnim.stop();
             root._holdProgress = 0;
+        }
+    }
+
+    NumberAnimation on _holdProgress {
+        id: holdAnim
+
+        from: 0
+        to: 1
+        duration: 800
+        running: false
+        onFinished: {
+            if (hoverMA.holding) {
+                hoverMA.holding = false;
+                root._holdProgress = 0;
+                if (root.onClickedAction)
+                    root.onClickedAction();
+
+                if (root.onRestoreFocus)
+                    root.onRestoreFocus();
+
+            }
         }
     }
 

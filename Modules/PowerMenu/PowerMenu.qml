@@ -371,7 +371,6 @@ Item {
                             anchors.fill: parent
                             visible: cell.isHolding
                             layer.enabled: cell.isHolding
-
                             layer.effect: MultiEffect {
                                 maskEnabled: true
                                 maskSource: progressMask

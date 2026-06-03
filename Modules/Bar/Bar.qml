@@ -188,15 +188,14 @@ PanelWindow {
         }
 
         active: false
+        sourceComponent: PowerMenu {
+            barWindow: root
+        }
         onLoaded: {
             if (_pendingToggle) {
                 _pendingToggle = false;
                 _powerMenuInitTimer.start();
             }
-        }
-
-        sourceComponent: PowerMenu {
-            barWindow: root
         }
 
         Timer {
@@ -228,15 +227,14 @@ PanelWindow {
         }
 
         active: false
+        sourceComponent: Settings {
+            barWindow: root
+        }
         onLoaded: {
             if (_pendingToggle) {
                 _pendingToggle = false;
                 _settingsInitTimer.start();
             }
-        }
-
-        sourceComponent: Settings {
-            barWindow: root
         }
 
         Timer {

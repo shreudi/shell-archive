@@ -59,7 +59,13 @@ Rectangle {
                 buttonHeight: Theming.barHeight // I like height 35, barHeight is exactly 35 with scaling
                 fontSize: Theming.fontSizeSm
                 iconSize: Theming.iconSizeSm
-                model: [{text: "Wi-Fi", icon: "wifi"}, {text: "Ethernet", icon: "settings_ethernet"}]
+                model: [{
+                    "text": "Wi-Fi",
+                    "icon": "wifi"
+                }, {
+                    "text": "Ethernet",
+                    "icon": "settings_ethernet"
+                }]
                 currentIndex: root._currentTab
                 onSelected: function(index) {
                     root._currentTab = index;
@@ -85,9 +91,7 @@ Rectangle {
                         MatusServices.MatusNetworkService.scanWifi();
                     else
                         MatusServices.MatusNetworkService.refresh();
-
                 }
-
             }
 
         }
@@ -471,7 +475,7 @@ Rectangle {
                     color: MatusServices.MatusNetworkService.ethernetConnected ? Theming.primary : Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.iconSizeXl
-                    opacity: MatusServices.MatusNetworkService.ethernetConnected ? 1.0 : Theming.opacityHint
+                    opacity: MatusServices.MatusNetworkService.ethernetConnected ? 1 : Theming.opacityHint
                 }
 
                 Text {

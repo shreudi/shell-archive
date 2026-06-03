@@ -24,15 +24,14 @@ Item {
         }
 
         active: false
+        sourceComponent: Launcher {
+            barWindow: root.barWindow
+        }
         onLoaded: {
             if (_pendingToggle) {
                 _pendingToggle = false;
                 _launcherInitTimer.start();
             }
-        }
-
-        sourceComponent: Launcher {
-            barWindow: root.barWindow
         }
 
         Timer {

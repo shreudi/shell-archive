@@ -254,7 +254,6 @@ Item {
                             spacing: Theming.spacing
                             clip: true
                             model: root._notifModel
-
                             delegate: NotificationCard {
                                 width: ListView.view.width
                                 onDismissClicked: {

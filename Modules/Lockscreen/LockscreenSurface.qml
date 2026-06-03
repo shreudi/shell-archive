@@ -211,7 +211,6 @@ WlSessionLockSurface {
             radius: Theming.radiusLockCard
             color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
             layer.enabled: true
-
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: Theming.withAlpha(Theming.shadow, 0.25)
@@ -350,50 +349,6 @@ WlSessionLockSurface {
                         }
                         border.width: 2
 
-                        transform: Translate {
-                            id: shakeTransform
-
-                            x: 0
-                        }
-
-                        Behavior on border.color {
-                            ColorAnimation {
-                                duration: Theming.plainDurationShort4
-                            }
-
-                        }
-
-                        // Pulse border while authenticating
-                        SequentialAnimation on border.color {
-                            id: authPulseAnim
-
-                            running: root.lockModule.isAuthenticating && !root.lockModule.isError
-                            loops: Animation.Infinite
-
-                            ColorAnimation {
-                                to: Theming.primary
-                                duration: 250
-                                easing.type: Easing.InSine
-                            }
-
-                            ColorAnimation {
-                                to: Qt.lighter(Theming.primary, 1.3)
-                                duration: 400
-                                easing.type: Easing.InOutSine
-                            }
-
-                            ColorAnimation {
-                                to: Qt.darker(Theming.primary, 1.4)
-                                duration: 500
-                                easing.type: Easing.InOutSine
-                            }
-
-                            PauseAnimation {
-                                duration: 500
-                            }
-
-                        }
-
                         // Lock icon
                         Text {
                             anchors.left: parent.left
@@ -412,6 +367,11 @@ WlSessionLockSurface {
                             width: parent.width * 0.55
                             height: parent.height
                             clip: true
+                            transform: Translate {
+                                id: shakeTransform
+
+                                x: 0
+                            }
 
                             Text {
                                 anchors.centerIn: parent
@@ -562,6 +522,44 @@ WlSessionLockSurface {
                                 property: "x"
                                 to: 0
                                 duration: 50
+                            }
+
+                        }
+
+                        Behavior on border.color {
+                            ColorAnimation {
+                                duration: Theming.plainDurationShort4
+                            }
+
+                        }
+
+                        // Pulse border while authenticating
+                        SequentialAnimation on border.color {
+                            id: authPulseAnim
+
+                            running: root.lockModule.isAuthenticating && !root.lockModule.isError
+                            loops: Animation.Infinite
+
+                            ColorAnimation {
+                                to: Theming.primary
+                                duration: 250
+                                easing.type: Easing.InSine
+                            }
+
+                            ColorAnimation {
+                                to: Qt.lighter(Theming.primary, 1.3)
+                                duration: 400
+                                easing.type: Easing.InOutSine
+                            }
+
+                            ColorAnimation {
+                                to: Qt.darker(Theming.primary, 1.4)
+                                duration: 500
+                                easing.type: Easing.InOutSine
+                            }
+
+                            PauseAnimation {
+                                duration: 500
                             }
 
                         }

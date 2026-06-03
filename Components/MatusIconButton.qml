@@ -17,13 +17,8 @@ Rectangle {
     property bool spinning: false
     property alias hovered: ma.containsMouse
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
-    readonly property color _bgColor: variant === MatusIconButton.Variant.Filled
-        ? Theming.primary
-        : (root.active ? Theming.surfaceContainerHighest : "transparent")
-    readonly property color _overlayColor: variant === MatusIconButton.Variant.Filled
-        ? Theming.primaryOn
-        : Theming.primary
-
+    readonly property color _bgColor: variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.active ? Theming.surfaceContainerHighest : "transparent")
+    readonly property color _overlayColor: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : Theming.primary
     property alias iconRotation: iconText.rotation
 
     signal clicked()
@@ -79,7 +74,11 @@ Rectangle {
             from: 0
             to: 360
             duration: 1000
-            onRunningChanged: if (!running) iconText.rotation = 0
+            onRunningChanged: {
+                if (!running) {
+                    iconText.rotation = 0;
+                }
+            }
         }
 
     }

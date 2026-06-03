@@ -212,6 +212,11 @@ Item {
     }
 
     MouseArea {
+        function _updateDragValue(x) {
+            var ratio = Math.max(0, Math.min(1, x / root.width))
+            _dragValue = root.from + ratio * (root.to - root.from)
+        }
+
         anchors.fill: parent
         hoverEnabled: true
         enabled: root.seekEnabled
@@ -237,10 +242,5 @@ Item {
         }
 
         onCanceled: _dragging = false
-
-        function _updateDragValue(x) {
-            var ratio = Math.max(0, Math.min(1, x / root.width))
-            _dragValue = root.from + ratio * (root.to - root.from)
-        }
     }
 }

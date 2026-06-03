@@ -50,6 +50,7 @@ Rectangle {
                 onClicked: {
                     if (MatusServices.MatusBluetoothService.btEnabled)
                         MatusServices.MatusBluetoothService.toggleDiscovery();
+
                 }
             }
 

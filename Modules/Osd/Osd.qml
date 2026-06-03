@@ -97,9 +97,9 @@ Item {
 
     Connections {
         function onConfigReloadedExternally() {
-            if (!root._suppressOsd) {
+            if (!root._suppressOsd)
                 root.showTextOsd("sync", "Config Reloaded");
-            }
+
         }
 
         target: MatusConfig

@@ -18,7 +18,7 @@ Item {
 
     function open() {
         if (!barWindow || !barWindow.screen)
-            return;
+            return ;
 
         const screen = barWindow.screen;
         contentWindow.screen = screen;
@@ -54,7 +54,7 @@ Item {
 
     function openCommand(commandName, initialText) {
         if (!barWindow || !barWindow.screen)
-            return;
+            return ;
 
         const screen = barWindow.screen;
         contentWindow.screen = screen;

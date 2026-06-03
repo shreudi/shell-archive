@@ -10,7 +10,6 @@ Item {
 
     property var mediaPlayer: null
     property var toggleFn: null
-
     readonly property real s: Theming.paddingMultiplier
     readonly property int padH: Math.round(Theming.spacingMd * s)
     readonly property int padV: Math.round(Theming.spacingSm * s)
@@ -19,7 +18,6 @@ Item {
 
     implicitWidth: row.implicitWidth + padH * 2
     implicitHeight: row.implicitHeight + padV * 2
-
     Layout.alignment: Qt.AlignVCenter
 
     Rectangle {
@@ -39,7 +37,9 @@ Item {
             ColorAnimation {
                 duration: Theming.plainDurationShort3
             }
+
         }
+
     }
 
     MatusRipple {
@@ -68,7 +68,9 @@ Item {
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theming.motionCurveFastEffects
                 }
+
             }
+
         }
 
         Text {
@@ -98,6 +100,7 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: MatusMprisService.previousOrRewind()
                 }
+
             }
 
             Text {
@@ -107,22 +110,24 @@ Item {
                 color: root._player && root._player.isPlaying ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 visible: root._player
 
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.motionDurationFastEffects
-                    }
-                }
-
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -2
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         if (root._player)
-                            root._player.togglePlaying()
+                            root._player.togglePlaying();
 
                     }
                 }
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theming.motionDurationFastEffects
+                    }
+
+                }
+
             }
 
             Text {
@@ -138,12 +143,15 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         if (root._player)
-                            root._player.next()
+                            root._player.next();
 
                     }
                 }
+
             }
+
         }
+
     }
 
     MouseArea {
@@ -153,8 +161,9 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onPressed: function(mouse) {
-            ripple.triggerRipple(mouse.x, mouse.y)
+            ripple.triggerRipple(mouse.x, mouse.y);
         }
         onClicked: root.toggleFn ? root.toggleFn() : (root.mediaPlayer && root.mediaPlayer.toggle())
     }
+
 }
