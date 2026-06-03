@@ -13,6 +13,9 @@ Item {
 
     property bool idleInhibited: MatusConfig.idleInhibited
 
+    readonly property bool _lockEnabled: MatusConfig.idleLockEnabled
+    readonly property int _lockTimeout: MatusConfig.idleLockTimeout
+    readonly property bool _screenOffEnabled: MatusConfig.idleScreenOffEnabled
     readonly property int _screenOffTimeout: MatusConfig.idleScreenOffTimeout
     readonly property bool _suspendEnabled: MatusConfig.idleSuspendEnabled
     readonly property int _suspendTimeout: MatusConfig.idleSuspendTimeout
@@ -54,7 +57,7 @@ Item {
     }
 
     Component.onCompleted: {
-        MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", screenOff: " + _screenOffTimeout + "s, suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")");
+        MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", lock: " + (_lockEnabled ? _lockTimeout + "s" : "disabled") + ", screenOff: " + (_screenOffEnabled ? _screenOffTimeout + "s" : "disabled") + ", suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")");
     }
 
     onIdleInhibitedChanged: {
@@ -111,14 +114,28 @@ Item {
     }
 
     IdleMonitor {
+        id: lockMonitor
+
+        timeout: root._lockTimeout
+        respectInhibitors: true
+        enabled: root._lockEnabled && root._lockTimeout > 0 && !root.idleInhibited
+        onIsIdleChanged: {
+            if (isIdle) {
+                MatusLogger.log("Idle", "Lock timeout reached, locking");
+                root.lockRequested();
+            }
+        }
+    }
+
+    IdleMonitor {
         id: screenOffMonitor
 
         timeout: root._screenOffTimeout
         respectInhibitors: true
-        enabled: root._screenOffTimeout > 0 && !root.idleInhibited
+        enabled: root._screenOffEnabled && root._screenOffTimeout > 0 && !root.idleInhibited
         onIsIdleChanged: {
             if (isIdle) {
-                if (MatusConfig.idleLockBeforeSleep) {
+                if (MatusConfig.idleLockBeforeSleep && !MatusConfig.idleLockEnabled) {
                     MatusLogger.log("Idle", "Screen off timeout reached, locking before dpms off");
                     root.lockRequested();
                     dpmsOffTimer.start();

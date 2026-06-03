@@ -20,6 +20,9 @@ Item {
     property alias nightLightDayTime: adapter.nightLightDayTime
 
     property alias idleInhibited: adapter.idleInhibited
+    property alias idleLockEnabled: adapter.idleLockEnabled
+    property alias idleLockTimeout: adapter.idleLockTimeout
+    property alias idleScreenOffEnabled: adapter.idleScreenOffEnabled
     property alias idleScreenOffTimeout: adapter.idleScreenOffTimeout
     property alias idleSuspendEnabled: adapter.idleSuspendEnabled
     property alias idleSuspendTimeout: adapter.idleSuspendTimeout
@@ -69,7 +72,10 @@ Item {
         readonly property string nightLightNightTime: "18:00"
         readonly property string nightLightDayTime: "06:00"
         readonly property bool idleInhibited: false
-        readonly property int idleScreenOffTimeout: 300
+        readonly property bool idleLockEnabled: true
+        readonly property int idleLockTimeout: 300
+        readonly property bool idleScreenOffEnabled: true
+        readonly property int idleScreenOffTimeout: 330
         readonly property bool idleSuspendEnabled: true
         readonly property int idleSuspendTimeout: 600
         readonly property bool idleLockBeforeSleep: true
@@ -136,7 +142,10 @@ Item {
 
             property bool idleInhibited: false
 
-            property int idleScreenOffTimeout: 300
+            property bool idleLockEnabled: true
+            property int idleLockTimeout: 300
+            property bool idleScreenOffEnabled: true
+            property int idleScreenOffTimeout: 330
             property bool idleSuspendEnabled: true
             property int idleSuspendTimeout: 600
             property bool idleLockBeforeSleep: true
