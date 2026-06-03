@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
@@ -22,6 +23,7 @@ Item {
     signal suspendCountdownStarted()
     signal suspendCountdownTick(int remaining)
     signal suspendCountdownCancelled()
+    signal lockRequested()
 
     function toggle() {
         MatusConfig.idleInhibited = !MatusConfig.idleInhibited;
@@ -70,13 +72,15 @@ Item {
             if (root.suspendCountdownRemaining <= 0) {
                 countdownTimer.stop();
                 MatusLogger.log("Idle", "Suspend countdown finished, suspending");
+
+                root.suspendCountdownActive = false;
+                root.suspendCountdownRemaining = 0;
+
                 if (MatusConfig.idleLockBeforeSleep) {
                     // dispatch lock then delay suspend to give WlSessionLock time to establish
-                    Hyprland.dispatch("global matushell:lock");
+                    root.lockRequested();
                     suspendDelayTimer.start();
                 } else {
-                    root.suspendCountdownActive = false;
-                    root.suspendCountdownRemaining = 0;
                     Quickshell.execDetached(["systemctl", "suspend"]);
                 }
             }
@@ -91,8 +95,6 @@ Item {
         interval: 200
         repeat: false
         onTriggered: {
-            root.suspendCountdownActive = false;
-            root.suspendCountdownRemaining = 0;
             Quickshell.execDetached(["systemctl", "suspend"]);
         }
     }
@@ -118,7 +120,7 @@ Item {
             if (isIdle) {
                 if (MatusConfig.idleLockBeforeSleep) {
                     MatusLogger.log("Idle", "Screen off timeout reached, locking before dpms off");
-                    Hyprland.dispatch("global matushell:lock");
+                    root.lockRequested();
                     dpmsOffTimer.start();
                 } else {
                     MatusLogger.log("Idle", "Screen off timeout reached, dpms off");

@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 import qs.Core
+import qs.Services
 
 Scope {
     id: root
@@ -141,6 +142,14 @@ Scope {
                 root.isError = true;
 
         }
+    }
+
+    Connections {
+        function onLockRequested() {
+            root.lock();
+        }
+
+        target: MatusIdleService
     }
 
     GlobalShortcut {
