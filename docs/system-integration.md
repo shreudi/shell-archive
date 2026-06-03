@@ -46,7 +46,7 @@ Quickshell provides native QML bindings for several system services. These shoul
 | SystemClock | `Quickshell` (top-level) | Reactive `date` property, auto-updates at Seconds/Minutes/Hours precision | Stable — used in Clock and DateWidget bar widgets. Use `Qt.formatTime()`/`Qt.formatDate()` for formatting |
 | IPC | `Quickshell.Io.IpcHandler` | Inter-process communication, `qs ipc` commands | Stable, good for external scripting |
 | Process | `Quickshell.Io` | `Process`, `StdioCollector` for subprocess management | Extremely stable, workhorse of the shell |
-| Idle | `Quickshell.Wayland` | `IdleMonitor`, `IdleInhibitor` — native Wayland protocols | Stable — used in MatusIdleService |
+| Idle | `Quickshell.Wayland` | `IdleMonitor`, `IdleInhibitor` — native Wayland protocols | Stable — **See `docs/quickshell-api-gotchas.md` for runtime update bugs** |
 | UPower | `Quickshell.Services.UPower` | `UPower` singleton with `displayDevice` (battery summary), `devices` (per-battery details), `UPowerDeviceState` enum. Properties: `percentage`, `state`, `timeToFull`/`timeToEmpty`, `isLaptopBattery`, `healthPercentage`, `healthSupported` | Stable — used in MatusBatteryService |
 
 **Pattern — check the API first, fall back to Process:**

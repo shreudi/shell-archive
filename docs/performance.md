@@ -531,6 +531,7 @@ Release-only updates should be used when the write target is expensive or has si
 | `MatusConfig` + `hyprsunset` restart | Each temperature change kills and restarts a Wayland protocol client process. Doing this 60 times/second would cause process churn. |
 | `ddcutil` brightness (external monitors) | I2C bus access, 10-100ms per write. Service already has a 500ms DDC rate limiter, but preventing the initial flood is still important. |
 | Any slider that triggers `Process` spawns | `fork+exec` on every frame exceeds the 8ms budget. |
+| Idle Timeout settings | Changing an `IdleMonitor`'s `timeout` property deletes and recreates its Wayland `ext_idle_notification_v1` listener. Sending 60 create/destroy requests per second to the compositor breaks the idle listener completely. |
 
 Set `updateOnRelease: true` on the `MatusSliderRow` instance. The slider visual and label still update in real-time during the drag (they bind to `slider.value` directly), but `sliderValueChanged` only fires once on release.
 
@@ -580,7 +581,64 @@ MouseArea {
 
 ---
 
-### 11. Quick-reference checklist
+### 11. Safe Config Hot-Reloading (`FileView` + `JsonAdapter`)
+
+When using `FileView { watchChanges: true }` combined with a `JsonAdapter`, you **must** implement a debounce pattern to avoid fatal race conditions. 
+
+Text editors (like `nano`, `vim`, or VS Code) often save by creating a temporary file, deleting the original, and renaming the temp file. If `watchChanges` triggers instantly, Quickshell often tries to parse the JSON file while it is still half-written to the disk. This results in a `JSON Parse Error`, which causes the `JsonAdapter` to silently wipe all your loaded settings back to their defaults.
+
+#### The Dual-Timer Debounce Pattern
+
+To safely mix UI slider saves (internal) with text editor saves (external), use a blocking timer for internal writes and a delayed timer for external reads:
+
+```qml
+// Core/MatusConfig.qml
+FileView {
+    id: configFile
+    path: root.configPath
+    watchChanges: true
+    blockLoading: true
+    
+    // 1. Intercept the file change
+    onFileChanged: {
+        if (!blockReloadTimer.running) {
+            // It's an external text editor! Wait 100ms for the OS to finish writing.
+            manualReloadTimer.restart();
+        }
+    }
+    
+    onAdapterUpdated: {
+        if (_fileLoaded) {
+            // 2. We are saving via the UI. Start a 500ms shield so onFileChanged ignores it.
+            blockReloadTimer.restart();
+            writeAdapter();
+        }
+    }
+    
+    // ...
+}
+
+Timer {
+    id: blockReloadTimer
+    interval: 500
+}
+
+Timer {
+    id: manualReloadTimer
+    interval: 100
+    onTriggered: {
+        configFile.reload(); // Safe to parse now
+        root.configReloadedExternally(); // 3. Fire custom signal
+    }
+}
+```
+
+#### The External OSD Pattern
+By separating internal vs external updates via the dual-timer pattern, you can emit a `configReloadedExternally()` signal exclusively from the `manualReloadTimer`. This allows you to show a "Config Reloaded" OSD notification when a user hits `Ctrl+S` in their terminal, without spamming the OSD when they drag a slider in the Settings UI.
+
+---
+
+### 12. Quick-reference checklist
 
 Before submitting a new feature or service, verify:
 
