@@ -11,6 +11,25 @@ Item {
     readonly property string configPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/settings.json"
 
     readonly property bool configLoaded: configFile._fileLoaded
+    signal configReloadedExternally()
+
+    Timer {
+        id: blockReloadTimer
+
+        interval: 500
+        repeat: false
+    }
+
+    Timer {
+        id: manualReloadTimer
+
+        interval: 100
+        repeat: false
+        onTriggered: {
+            configFile.reload();
+            root.configReloadedExternally();
+        }
+    }
 
     property alias tooltipClickToShow: adapter.tooltipClickToShow
     property alias weatherLocation: adapter.weatherLocation
@@ -119,11 +138,17 @@ Item {
         path: root.configPath
         watchChanges: true
         blockLoading: true
-        onFileChanged: reload()
+        onFileChanged: {
+            if (!blockReloadTimer.running) {
+                manualReloadTimer.restart();
+            }
+        }
         onLoaded: _fileLoaded = true
         onAdapterUpdated: {
-            if (_fileLoaded)
-                writeAdapter()
+            if (_fileLoaded) {
+                blockReloadTimer.restart();
+                writeAdapter();
+            }
         }
         onLoadFailed: function(error) {
             if (error === FileViewError.FileNotFound) {
