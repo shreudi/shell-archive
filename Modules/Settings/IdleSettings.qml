@@ -47,6 +47,7 @@ Column {
         sliderEnabled: MatusConfig.idleLockEnabled
         active: MatusConfig.idleLockEnabled
         unit: "s"
+        updateOnRelease: true
         defaultValue: MatusConfig.defaults.idleLockTimeout
         onSliderValueChanged: function(v) {
             MatusConfig.idleLockTimeout = v;
@@ -90,6 +91,7 @@ Column {
         sliderEnabled: MatusConfig.idleScreenOffEnabled
         active: MatusConfig.idleScreenOffEnabled
         unit: "s"
+        updateOnRelease: true
         defaultValue: MatusConfig.defaults.idleScreenOffTimeout
         onSliderValueChanged: function(v) {
             MatusConfig.idleScreenOffTimeout = v;
@@ -134,6 +136,7 @@ Column {
         sliderEnabled: MatusConfig.idleSuspendEnabled
         active: MatusConfig.idleSuspendEnabled
         unit: "s"
+        updateOnRelease: true
         defaultValue: MatusConfig.defaults.idleSuspendTimeout
         onSliderValueChanged: function(v) {
             MatusConfig.idleSuspendTimeout = v;
