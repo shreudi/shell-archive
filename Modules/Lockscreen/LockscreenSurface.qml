@@ -131,6 +131,17 @@ WlSessionLockSurface {
 
     }
 
+    MouseArea {
+        anchors.fill: parent
+        onClicked: root.restoreFocus()
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theming.withAlpha(Theming.surface, 0.95)
+        opacity: background.opacity
+    }
+
     ScreencopyView {
         id: background
 
@@ -149,17 +160,10 @@ WlSessionLockSurface {
 
     }
 
-    Item {
+    FocusScope {
         id: keyHandler
 
         focus: true
-        onActiveFocusChanged: {
-            if (!activeFocus && root.lockModule.locked)
-                Qt.callLater(() => {
-                return keyHandler.forceActiveFocus();
-            });
-
-        }
         Component.onCompleted: forceActiveFocus()
         Keys.onPressed: function(event) {
             event.accepted = true;

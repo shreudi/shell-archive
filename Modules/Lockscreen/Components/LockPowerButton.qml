@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import qs.Core
 
@@ -10,6 +11,8 @@ Rectangle {
     property color hoverColor: Theming.primary
     property var onClickedAction: null
     property var onRestoreFocus: null
+
+    property real _holdProgress: 0
 
     signal clicked()
 
@@ -36,19 +39,86 @@ Rectangle {
 
     }
 
+    NumberAnimation on _holdProgress {
+        id: holdAnim
+
+        from: 0
+        to: 1
+        duration: 800
+        running: false
+        onFinished: {
+            if (hoverMA.holding) {
+                hoverMA.holding = false;
+                root._holdProgress = 0;
+
+                if (root.onClickedAction)
+                    root.onClickedAction();
+
+                if (root.onRestoreFocus)
+                    root.onRestoreFocus();
+            }
+        }
+    }
+
+    Rectangle {
+        id: progressMask
+
+        anchors.fill: parent
+        radius: parent.radius
+        visible: false
+        layer.enabled: true
+    }
+
+    Item {
+        anchors.fill: parent
+        visible: root._holdProgress > 0
+        layer.enabled: visible
+
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: progressMask
+            maskSpreadAtMin: 1
+            maskThresholdMin: 0.5
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Theming.withAlpha(root.hoverColor, 0.12)
+        }
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: parent.width * root._holdProgress
+            color: Theming.withAlpha(root.hoverColor, 0.4)
+        }
+    }
+
     MouseArea {
         id: hoverMA
+
+        property bool holding: false
 
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            if (root.onClickedAction)
-                root.onClickedAction();
 
-            if (root.onRestoreFocus)
-                root.onRestoreFocus();
+        onPressed: {
+            holding = true;
+            holdAnim.start();
+        }
 
+        onReleased: {
+            holding = false;
+            holdAnim.stop();
+            root._holdProgress = 0;
+        }
+
+        onExited: {
+            holding = false;
+            holdAnim.stop();
+            root._holdProgress = 0;
         }
     }
 
