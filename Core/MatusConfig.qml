@@ -10,27 +10,6 @@ Item {
 
     readonly property string configPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/settings.json"
 
-    readonly property bool configLoaded: configFile._fileLoaded
-    signal configReloadedExternally()
-
-    Timer {
-        id: blockReloadTimer
-
-        interval: 500
-        repeat: false
-    }
-
-    Timer {
-        id: manualReloadTimer
-
-        interval: 100
-        repeat: false
-        onTriggered: {
-            configFile.reload();
-            root.configReloadedExternally();
-        }
-    }
-
     property alias tooltipClickToShow: adapter.tooltipClickToShow
     property alias weatherLocation: adapter.weatherLocation
 
@@ -128,6 +107,28 @@ Item {
         readonly property string lastPlayerIdentity: ""
         readonly property string lyricsBackend: "Auto"
         readonly property bool lyricsVisible: false
+    }
+
+    readonly property bool configLoaded: configFile._fileLoaded
+
+    signal configReloadedExternally()
+
+    Timer {
+        id: blockReloadTimer
+
+        interval: 500
+        repeat: false
+    }
+
+    Timer {
+        id: manualReloadTimer
+
+        interval: 100
+        repeat: false
+        onTriggered: {
+            configFile.reload();
+            root.configReloadedExternally();
+        }
     }
 
     FileView {

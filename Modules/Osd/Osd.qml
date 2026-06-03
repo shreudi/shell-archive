@@ -96,6 +96,16 @@ Item {
         target: MatusAudioService
     }
 
+    Connections {
+        function onConfigReloadedExternally() {
+            if (!root._suppressOsd) {
+                root.showTextOsd("sync", "Config Reloaded");
+            }
+        }
+
+        target: MatusConfig
+    }
+
     // Volume GlobalShortcuts — used by PC fallback binds (Super+up/down/m).
     // XF86Audio binds are intentionally NOT registered in Hyprland config
     // to avoid double-stepping on laptops where wireplumber also handles
