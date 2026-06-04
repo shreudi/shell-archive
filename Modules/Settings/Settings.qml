@@ -24,6 +24,9 @@ Item {
         panelWindow.screen = screen;
         panelWindow.visible = true;
         isOpen = true;
+        Qt.callLater(function() {
+            settingsPanel.forceActiveFocus();
+        });
     }
 
     function close() {
@@ -68,6 +71,7 @@ Item {
         Rectangle {
             id: settingsPanel
 
+            focus: true
             anchors.centerIn: parent
             anchors.verticalCenterOffset: panelAnim.panelOffsetY
             width: Math.min(parent.width - 80, 1000)
