@@ -49,7 +49,7 @@ Item {
             if (!entry)
                 return
 
-            copyProc.command = ["sh", "-c", "printf '%s' '" + entry.u + "' | wl-copy"]
+            copyProc.command = ["wl-copy", entry.u]
             copyProc.running = true
             MatusLogger.log("Emoji", "Copied " + entry.n)
             closeRequested()
