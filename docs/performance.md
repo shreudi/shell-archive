@@ -400,16 +400,111 @@ var data = [{"u":"😀","n":"grinning face", ...}, ...];
 // EmojiView.qml
 import "../../../assets/emojis.js" as EmojiDB
 
-Component.onCompleted: {
-    // Zero parsing cost at runtime
-    root._emojis = EmojiDB.data
-}
+// Read EmojiDB.data directly in functions — do NOT copy it into a QML property.
+// See the list<var> gotcha below.
 ```
 
 **Why this works (Tradeoffs):**
 - **Zero latency:** The `.pragma library` directive tells the QML engine that this file is a shared, stateful singleton. It is parsed exactly *once* when the library is first imported by the engine.
 - **Memory tradeoff:** The parsed objects stay in RAM forever. This trades a negligible amount of background memory (~1-2 MB for 2,000 items) in exchange for buttery-smooth, stutter-free UI instantiation every time the panel opens.
 - **When to use:** Use this pattern *only* for static, read-only data that ships with the shell (e.g., emojis, icon maps). For dynamic data or user config, stick to `FileView` + `JSON.parse()` in a signal handler.
+
+#### CRITICAL: Never copy a `.pragma library` array into a `list<var>` property
+
+Even though the library itself is parsed only once, assigning it to a strictly-typed QML property causes a hidden per-open cost.
+
+```qml
+// WRONG — causes a freeze every time the component is created
+property list<var> _emojis: []
+
+Component.onCompleted: {
+    root._emojis = EmojiDB.data  // QML iterates all 3500+ items and wraps each one
+}
+```
+
+When you assign a large JS array to `list<var>`, the QML engine deeply iterates the array and type-converts every element into a QML wrapper object. For 3,500 emojis this is a significant freeze that happens on **every component instantiation** — not just the first — because the component itself is recreated each time (e.g., when the user exits and re-enters emoji mode via the Launcher's `commandLoader`).
+
+```qml
+// CORRECT — reference EmojiDB.data directly, use property var for filtered results
+// property var keeps the value as a raw JS reference (O(1) assignment, no wrapping)
+property var _filteredEmojis: []
+
+function _updateFilteredEmojis() {
+    var source = EmojiDB.data  // direct reference, zero copy cost
+    // ... filter into _filteredEmojis
+}
+```
+
+**Rule:** Never store a `.pragma library` array in a `list<var>`. Use `property var` for any QML property that holds a reference to or a slice of the dataset. The raw JS reference is an O(1) pointer copy regardless of dataset size.
+
+---
+
+### 5c. Filtering Large Datasets
+
+When a search/filter input operates on a large in-memory dataset (thousands of items), naive filtering blocks the QML thread on every keystroke. Two patterns combine to keep the UI within the 8ms frame budget:
+
+#### Pattern 1 — Early Bailout Loop
+
+Replace `Array.prototype.filter()` with a `for` loop that `break`s once the result count hits a ceiling. Since the UI can only display a fixed number of rows (e.g., 8 visible items, 50 pre-loaded), collecting 3,500 matches is pure waste.
+
+```qml
+// WRONG: always scans the full dataset and allocates potentially thousands of results
+_filteredEmojis = _emojis.filter(function(e) {
+    return e.s.indexOf(query) !== -1
+})
+
+// CORRECT: early-bailout loop — stops at 50 results, a few microseconds worst-case
+readonly property int _maxResults: 50
+property var _filteredEmojis: []
+
+function _updateFilteredEmojis() {
+    var query = filterText.toLowerCase().trim()
+    var results = []
+    var source = EmojiDB.data
+    for (var i = 0; i < source.length; i++) {
+        if (source[i].s.indexOf(query) !== -1) {
+            results.push(source[i])
+            if (results.length >= _maxResults)
+                break
+        }
+    }
+    _filteredEmojis = results
+}
+```
+
+#### Pattern 2 — Debounce Keystrokes
+
+Run the filter only after a short pause in typing, not on every individual keystroke. Typing a 6-letter word quickly would otherwise fire 6 filter iterations in one frame.
+
+```qml
+// Debounce: coalesces rapid keystrokes into a single filter call
+onFilterTextChanged: searchDebounce.restart()
+
+Timer {
+    id: searchDebounce
+    interval: 60   // imperceptible to the user, drops most intermediate calls
+    repeat: false
+    onTriggered: root._updateFilteredEmojis()
+}
+```
+
+#### Failed Approach: Incremental Filtering
+
+A third optimisation was attempted — reusing the previous filtered list as the search source when the new query is an extension of the old one (e.g. "sm" → "smi"). This is logically correct **only** when the previous result set is complete. Because the early-bailout loop caps results at 50, the previous set may be missing valid matches. Searching the subset then permanently loses those matches for the remainder of the session.
+
+**Do not combine early-bailout with incremental filtering.** The bailout makes the full-scan fast enough that incremental filtering adds complexity and correctness risk with no practical gain.
+
+#### Pre-computing search strings
+
+The emoji picker avoids `toLowerCase()` and string concatenation inside the hot loop by pre-computing a single `s` field (name + tags, lowercased) in the Python build script (`scripts/fetch-emojis.py`). The inner loop then does one `string.indexOf()` per item — the cheapest possible comparison.
+
+```js
+// scripts/fetch-emojis.py — runs at build time, not at runtime
+search_str = (item['label'] + " " + " ".join(tags)).lower()
+result.append({"u": ..., "n": ..., "s": search_str})
+```
+
+Reference implementation: `Modules/Launcher/Commands/EmojiView.qml`.
 
 ---
 
@@ -689,3 +784,5 @@ Before submitting a new feature or service, verify:
 - [ ] Clock/date uses `SystemClock` (native QS API), not streaming Processes or `new Date()` + Timer
 - [ ] OSD and infrequently-used PanelWindows use lazy-init-then-persist pattern
 - [ ] Sliders use `updateOnRelease: true` when writes trigger Process spawns or heavy I/O; live updates for visual properties and fast IPC
+- [ ] `.pragma library` datasets are never copied into `list<var>` properties — use `property var` or reference the library directly
+- [ ] Search/filter inputs on large datasets use an early-bailout `for` loop (not `.filter()`) with a result cap and a debounce `Timer`
