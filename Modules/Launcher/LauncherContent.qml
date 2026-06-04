@@ -37,7 +37,7 @@ Item {
             "icon": "mood",
             "placeholder": "Search emojis...",
             "source": "Commands/EmojiView.qml",
-            "shorthands": ["emo", "emoji"]
+            "shorthands": ["emoji"]
         }
     ]
     property var filteredCommands: []
