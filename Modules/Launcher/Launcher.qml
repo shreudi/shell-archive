@@ -52,6 +52,14 @@ Item {
         toggleCommand("calculator");
     }
 
+    function openEmoji() {
+        openCommand("emoji", "");
+    }
+
+    function toggleEmoji() {
+        toggleCommand("emoji");
+    }
+
     function openCommand(commandName, initialText) {
         if (!barWindow || !barWindow.screen)
             return ;

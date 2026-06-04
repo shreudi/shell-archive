@@ -109,6 +109,7 @@ PACMAN_PACKAGES=(
   libqalculate
   papirus-icon-theme
   ttf-jetbrains-mono-nerd
+  noto-fonts-emoji
 )
 
 AUR_PACKAGES=(
