@@ -62,14 +62,7 @@ Item {
             _filteredEmojis = _emojis
         } else {
             _filteredEmojis = _emojis.filter(function(e) {
-                if (e.n.indexOf(query) !== -1)
-                    return true
-
-                for (var i = 0; i < e.t.length; i++) {
-                    if (e.t[i].indexOf(query) !== -1)
-                        return true
-                }
-                return false
+                return e.s.indexOf(query) !== -1
             })
         }
         emojiList.currentIndex = _filteredEmojis.length > 0 ? 0 : -1
