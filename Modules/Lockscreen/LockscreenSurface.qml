@@ -73,9 +73,9 @@ WlSessionLockSurface {
                 property: "opacity"
                 from: 0
                 to: 1
-                duration: Theming.plainDurationMedium1
+                duration: Theming.motionDurationFastEffects
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+                easing.bezierCurve: Theming.motionCurveDefaultEffects
             }
 
             NumberAnimation {
@@ -83,7 +83,7 @@ WlSessionLockSurface {
                 property: "scale"
                 from: 0.85
                 to: 1
-                duration: Theming.plainDurationMedium1
+                duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theming.motionCurveFastSpatial
             }
@@ -110,18 +110,18 @@ WlSessionLockSurface {
                 target: cardWrapper
                 property: "opacity"
                 to: 0
-                duration: Theming.plainDurationMedium3
+                duration: Theming.motionDurationFastEffects
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+                easing.bezierCurve: Theming.motionCurveDefaultEffects
             }
 
             NumberAnimation {
                 target: cardWrapper
                 property: "scale"
                 to: 0.95
-                duration: Theming.plainDurationMedium3
+                duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
+                easing.bezierCurve: Theming.motionCurveDefaultSpatial
             }
         }
     }
