@@ -421,7 +421,7 @@ Item {
                     spacing: Theming.spacingMd
 
                     Image {
-                        source: Quickshell.iconPath(entryDelegate.modelData.icon, true)
+                        source: entryDelegate.modelData ? Quickshell.iconPath(entryDelegate.modelData.icon, true) : ""
                         sourceSize.width: Theming.iconSizeLg
                         sourceSize.height: Theming.iconSizeLg
                         visible: source !== ""
@@ -434,7 +434,7 @@ Item {
                         spacing: 0
 
                         Text {
-                            text: entryDelegate.modelData.name
+                            text: entryDelegate.modelData ? entryDelegate.modelData.name : ""
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSize
@@ -444,7 +444,7 @@ Item {
                         }
 
                         Text {
-                            text: entryDelegate.modelData.genericName || ""
+                            text: entryDelegate.modelData ? (entryDelegate.modelData.genericName || "") : ""
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSm
@@ -564,7 +564,7 @@ Item {
                     spacing: Theming.spacingMd
 
                     Text {
-                        text: cmdDelegate.modelData.icon
+                        text: cmdDelegate.modelData ? cmdDelegate.modelData.icon : ""
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         font.family: Theming.fontFamilyIcon
                         font.pixelSize: Theming.iconSizeLg
@@ -577,7 +577,7 @@ Item {
                         spacing: 0
 
                         Text {
-                            text: cmdDelegate.modelData.name
+                            text: cmdDelegate.modelData ? cmdDelegate.modelData.name : ""
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSize
@@ -587,7 +587,7 @@ Item {
                         }
 
                         Text {
-                            text: cmdDelegate.modelData.description
+                            text: cmdDelegate.modelData ? (cmdDelegate.modelData.description || "") : ""
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSm
