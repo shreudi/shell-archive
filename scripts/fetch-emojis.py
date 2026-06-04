@@ -14,7 +14,7 @@ result = []
 print(f"Fetching emojis from {URL_EMOJI}...")
 req = urllib.request.Request(URL_EMOJI, headers={'User-Agent': 'Mozilla/5.0'})
 try:
-    with urllib.request.urlopen(req) as response:
+    with urllib.request.urlopen(req, timeout=10) as response:
         emoji_data = json.loads(response.read().decode())
         for item in emoji_data:
             if 'unicode' in item and 'label' in item:
