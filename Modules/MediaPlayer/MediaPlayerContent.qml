@@ -238,6 +238,9 @@ Item {
 
             MatusConnectedButton {
                 model: {
+                    if (MatusMprisService.availablePlayers.length === 0)
+                        return ["No Player"]
+
                     var players = []
                     for (var i = 0; i < MatusMprisService.availablePlayers.length; i++)
                         players.push(MatusMprisService.availablePlayers[i].identity || "Player " + i)

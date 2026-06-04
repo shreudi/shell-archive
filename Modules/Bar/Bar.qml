@@ -82,8 +82,7 @@ PanelWindow {
         switch (widgetId) {
         case "powerPanel":
             return MatusBatteryService.isPresent || MatusPowerProfileService.available;
-        case "mediaPlayer":
-            return MatusMprisService.availablePlayers.length > 0;
+        // mediaPlayer always loads — it shows an empty state when no player is active
         default:
             return true;
         }
