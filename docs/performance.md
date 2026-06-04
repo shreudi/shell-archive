@@ -383,6 +383,36 @@ FileView {
 
 ---
 
+### 5b. Large Static Datasets (`.pragma library`)
+
+For very large, static JSON datasets (like a database of thousands of emojis), reading a raw `.json` file and running `JSON.parse()` at runtime will block the QML main thread. If this parsing happens when a UI component is instantiated, it will cause the opening animation to stutter and drop frames.
+
+Instead, pre-compile the dataset into a JavaScript file using `.pragma library`.
+
+```js
+// assets/emojis.js
+// Generated automatically from source
+.pragma library
+var data = [{"u":"😀","n":"grinning face", ...}, ...];
+```
+
+```qml
+// EmojiView.qml
+import "../../../assets/emojis.js" as EmojiDB
+
+Component.onCompleted: {
+    // Zero parsing cost at runtime
+    root._emojis = EmojiDB.data
+}
+```
+
+**Why this works (Tradeoffs):**
+- **Zero latency:** The `.pragma library` directive tells the QML engine that this file is a shared, stateful singleton. It is parsed exactly *once* when the library is first imported by the engine.
+- **Memory tradeoff:** The parsed objects stay in RAM forever. This trades a negligible amount of background memory (~1-2 MB for 2,000 items) in exchange for buttery-smooth, stutter-free UI instantiation every time the panel opens.
+- **When to use:** Use this pattern *only* for static, read-only data that ships with the shell (e.g., emojis, icon maps). For dynamic data or user config, stick to `FileView` + `JSON.parse()` in a signal handler.
+
+---
+
 ### 6. Lazy-load heavy sub-components
 
 Use `Loader { active: false }` for components that are rarely needed. The Loader creates no content until activated, saving memory and startup time.
