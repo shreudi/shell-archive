@@ -30,6 +30,14 @@ Item {
             "placeholder": "Type a math expression...",
             "source": "Commands/CalculatorView.qml",
             "shorthands": ["calc", "calculator"]
+        },
+        {
+            "name": "emoji",
+            "description": "Search and copy emojis",
+            "icon": "mood",
+            "placeholder": "Search emojis...",
+            "source": "Commands/EmojiView.qml",
+            "shorthands": ["emo", "emoji"]
         }
     ]
     property var filteredCommands: []
