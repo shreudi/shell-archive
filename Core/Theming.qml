@@ -124,8 +124,8 @@ Item {
     readonly property int toggleWidth: Math.round(47 * paddingMultiplier)
     readonly property int toggleHeight: Math.round(29 * paddingMultiplier)
     readonly property int toggleOutlineWidth: 2
-    readonly property int barHeight: Math.round(35 * paddingMultiplier)
-    readonly property int barPillHeight: Math.round(25 * paddingMultiplier) // pill widgets inside the bar
+    readonly property int barHeight: Math.round(36 * paddingMultiplier)
+    readonly property int barPillHeight: Math.round(26 * paddingMultiplier)
     readonly property int barPadding: Math.round(8 * paddingMultiplier)
     readonly property int barMargin: Math.round(10 * paddingMultiplier)
     readonly property int barMarginSide: Math.round(20 * paddingMultiplier)
