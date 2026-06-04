@@ -29,6 +29,8 @@ try:
                 })
 except Exception as e:
     print(f"Failed to fetch emojis: {e}")
+    import sys
+    sys.exit(1)
 
 # 3. Add Hardcoded Symbols & Kaomojis
 print("Adding custom symbols and kaomojis...")
