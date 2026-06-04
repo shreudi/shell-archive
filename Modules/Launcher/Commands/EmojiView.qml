@@ -18,10 +18,15 @@ import "../../../assets/emojis.js" as EmojiDB
 Item {
     id: root
 
+    // Max results to collect — far more than maxVisibleItems but still a hard ceiling
+    // that avoids scanning the entire database for broad queries (e.g. "a").
+    readonly property int _maxResults: 50
+
     property string filterText: ""
     property int maxVisibleItems: 8
-    property list<var> _emojis: []
-    property list<var> _filteredEmojis: []
+    // property var keeps this as a raw JS array — avoids the per-element type-conversion
+    // overhead that list<var> incurs when assigning large datasets.
+    property var _filteredEmojis: []
 
     signal closeRequested()
 
@@ -58,21 +63,40 @@ Item {
 
     function _updateFilteredEmojis() {
         var query = filterText.toLowerCase().trim()
+
         if (query.length === 0) {
-            _filteredEmojis = _emojis
-        } else {
-            _filteredEmojis = _emojis.filter(function(e) {
-                return e.s.indexOf(query) !== -1
-            })
+            // No query — show the first _maxResults items from the full database.
+            // Slicing a JS array is O(n) but n=50, so this is effectively free.
+            _filteredEmojis = EmojiDB.data.slice(0, _maxResults)
+            emojiList.currentIndex = _filteredEmojis.length > 0 ? 0 : -1
+            emojiList.positionViewAtIndex(0, ListView.Beginning)
+            return
         }
-        emojiList.currentIndex = _filteredEmojis.length > 0 ? 0 : -1
+
+        // Always scan the full database. With the early-bailout loop this is at most
+        // ~3500 string.indexOf() calls — a few microseconds — so incremental filtering
+        // is not needed and would only risk missing results (e.g. "skull" after "s").
+        var results = []
+        var source = EmojiDB.data
+        for (var i = 0; i < source.length; i++) {
+            if (source[i].s.indexOf(query) !== -1) {
+                results.push(source[i])
+                if (results.length >= _maxResults)
+                    break
+            }
+        }
+
+        _filteredEmojis = results
+        emojiList.currentIndex = results.length > 0 ? 0 : -1
         emojiList.positionViewAtIndex(0, ListView.Beginning)
     }
 
-    onFilterTextChanged: _updateFilteredEmojis()
+    // Debounce: run the search only after the user pauses typing for 60ms.
+    // Intermediate keystrokes (e.g. typing "emoji" quickly) are coalesced into
+    // a single filter call, keeping the QML thread well within the 8ms frame budget.
+    onFilterTextChanged: searchDebounce.restart()
 
     Component.onCompleted: {
-        root._emojis = EmojiDB.data
         root._updateFilteredEmojis()
     }
 
@@ -81,6 +105,14 @@ Item {
             return emptyText.height
         }
         return emojiListRect.height
+    }
+
+    Timer {
+        id: searchDebounce
+
+        interval: 60
+        repeat: false
+        onTriggered: root._updateFilteredEmojis()
     }
 
     Process {
@@ -246,7 +278,7 @@ Item {
         anchors.top: parent.top
         height: Theming.rowHeightTall
         visible: _filteredEmojis.length === 0
-        text: _emojis.length === 0 ? "Loading emojis..." : "No emojis found"
+        text: EmojiDB.data.length === 0 ? "Loading emojis..." : "No emojis found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeMd
