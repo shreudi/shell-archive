@@ -16,6 +16,7 @@ Run the commands under the `Execute` section to gather information about the pro
 - docs/design-tokens.md
 - docs/components.md
 - docs/bar.md
+- docs/performance.md
 
 ## Report
 
