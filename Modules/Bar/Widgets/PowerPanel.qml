@@ -111,7 +111,7 @@ MatusPillBarWidget {
     Item {
         Layout.alignment: Qt.AlignVCenter
         visible: MatusBatteryService.isPresent && root._profileIcon !== ""
-        Layout.preferredWidth: Math.round(Theming.spacing * root._s)
+        Layout.preferredWidth: Math.round(Theming.spacing * Theming.paddingMultiplier)
         Layout.preferredHeight: Theming.fontSize * 1.4
 
         Rectangle {
