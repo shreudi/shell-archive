@@ -104,6 +104,19 @@ Item {
         target: MatusConfig
     }
 
+    Connections {
+        function onCurrentThemeChanged() {
+            if (root._suppressOsd)
+                return;
+
+            var icon = Theming.currentTheme === "dark" ? "dark_mode" : "light_mode";
+            var label = Theming.currentTheme === "dark" ? "Dark Theme" : "Light Theme";
+            root.showTextOsd(icon, label);
+        }
+
+        target: Theming
+    }
+
     // Volume GlobalShortcuts — used by PC fallback binds (Super+up/down/m).
     // XF86Audio binds are intentionally NOT registered in Hyprland config
     // to avoid double-stepping on laptops where wireplumber also handles
