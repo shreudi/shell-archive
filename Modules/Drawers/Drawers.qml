@@ -12,11 +12,11 @@ Item {
     Loader {
         id: launcherLoader
 
-        property bool _pendingToggle: false
+        property string _pendingCommand: ""
 
         function toggle() {
             if (!active) {
-                _pendingToggle = true;
+                _pendingCommand = "launcher";
                 active = true;
             } else if (item) {
                 item.toggle();
@@ -25,8 +25,7 @@ Item {
 
         active: false
         onLoaded: {
-            if (_pendingToggle) {
-                _pendingToggle = false;
+            if (_pendingCommand !== "") {
                 _launcherInitTimer.start();
             }
         }
@@ -40,8 +39,18 @@ Item {
 
             interval: 100
             onTriggered: {
-                if (launcherLoader.item)
-                    launcherLoader.item.toggle();
+                if (launcherLoader.item) {
+                    var cmd = launcherLoader._pendingCommand;
+                    launcherLoader._pendingCommand = "";
+                    if (cmd === "launcher")
+                        launcherLoader.item.toggle();
+                    else if (cmd === "clipboard")
+                        launcherLoader.item.toggleClipboard();
+                    else if (cmd === "calculator")
+                        launcherLoader.item.toggleCalculator();
+                    else if (cmd === "emoji")
+                        launcherLoader.item.toggleEmoji();
+                }
             }
         }
     }
@@ -60,7 +69,7 @@ Item {
         description: "Toggle clipboard manager"
         onPressed: {
             if (!launcherLoader.active) {
-                launcherLoader._pendingToggle = true;
+                launcherLoader._pendingCommand = "clipboard";
                 launcherLoader.active = true;
             } else if (launcherLoader.item) {
                 launcherLoader.item.toggleClipboard();
@@ -74,7 +83,7 @@ Item {
         description: "Toggle calculator"
         onPressed: {
             if (!launcherLoader.active) {
-                launcherLoader._pendingToggle = true;
+                launcherLoader._pendingCommand = "calculator";
                 launcherLoader.active = true;
             } else if (launcherLoader.item) {
                 launcherLoader.item.toggleCalculator();
