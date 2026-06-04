@@ -124,6 +124,7 @@ Scaled by `paddingMultiplier`. These define component heights, icon circles, tog
 | `toggleHeight` | 29 | 29 | Toggle switch height |
 | `toggleOutlineWidth` | 2 (unscaled) | 2 | Toggle switch outline width (off state only) |
 | `barHeight` | 35 | 35 | Status bar height |
+| `barPillHeight` | 25 | 25 | Pill widget height inside the bar (MatusPillBarWidget) |
 | `barPadding` | 8 | 8 | Bar inner padding |
 | `barMargin` | 10 | 10 | Bar outer margin |
 | `barMarginSide` | 20 | 20 | Bar side margin |
