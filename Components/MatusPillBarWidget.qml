@@ -24,8 +24,10 @@ Item {
     signal clicked()
     signal pressed(real mouseX, real mouseY)
 
+    // Width scales with content; height is fixed to barPillHeight so all pills
+    // in the bar stay uniformly sized regardless of child font sizes.
     implicitWidth: rowLayout.implicitWidth + _padH * 2
-    implicitHeight: rowLayout.implicitHeight + _padV * 2
+    implicitHeight: Theming.barPillHeight
     Layout.alignment: Qt.AlignVCenter
 
     // Pill background
