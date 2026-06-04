@@ -66,6 +66,7 @@ for sym in custom_symbols:
 
 os.makedirs(ASSETS_DIR, exist_ok=True)
 with open(OUTPUT, 'w', encoding='utf-8') as f:
+    f.write(f"// Generated automatically from {URL_EMOJI}\n")
     f.write(".pragma library\n")
     f.write("var data = ")
     json.dump(result, f, separators=(',', ':'), ensure_ascii=False)
