@@ -173,12 +173,34 @@ Item {
                     anchors.rightMargin: Theming.spacingMd
                     spacing: Theming.spacingMd
 
-                    Text {
-                        text: emojiDelegate.modelData ? emojiDelegate.modelData.u : ""
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.iconSizeXl // Large size for emoji
-                        Layout.alignment: Qt.AlignVCenter
+                    Item {
+                        Layout.preferredWidth: Theming.iconSizeXl * 1.5
+                        Layout.fillHeight: true
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: emojiDelegate.modelData ? emojiDelegate.modelData.u : ""
+                            color: Theming.surfaceOn
+                            font.family: {
+                                if (!emojiDelegate.modelData)
+                                    return Theming.fontFamily
+
+                                if (emojiDelegate.modelData.type === 'emoji')
+                                    return "Noto Color Emoji"
+
+                                return Theming.fontFamily
+                            }
+                            font.pixelSize: {
+                                if (!emojiDelegate.modelData)
+                                    return Theming.iconSizeXl
+
+                                if (emojiDelegate.modelData.type === 'symbol' && emojiDelegate.modelData.u.length > 2)
+                                    return Theming.fontSizeMd
+
+                                return Theming.iconSizeXl
+                            }
+                            horizontalAlignment: Text.AlignHCenter
+                        }
                     }
 
                     ColumnLayout {
