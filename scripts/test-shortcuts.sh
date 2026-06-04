@@ -57,6 +57,13 @@ dispatch "launcher"
 sleep 0.5
 
 echo ""
+echo "--- Emoji picker toggle ---"
+dispatch "emoji"
+sleep 1.5
+dispatch "emoji"
+sleep 0.5
+
+echo ""
 echo "--- Power menu toggle ---"
 dispatch "powerMenu"
 sleep 1.5

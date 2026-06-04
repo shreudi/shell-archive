@@ -90,4 +90,18 @@ Item {
             }
         }
     }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "emoji"
+        description: "Toggle emoji picker"
+        onPressed: {
+            if (!launcherLoader.active) {
+                launcherLoader._pendingCommand = "emoji";
+                launcherLoader.active = true;
+            } else if (launcherLoader.item) {
+                launcherLoader.item.toggleEmoji();
+            }
+        }
+    }
 }
