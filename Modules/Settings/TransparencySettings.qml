@@ -105,7 +105,7 @@ Column {
         sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
         value: Math.round(MatusConfig.layerTransparency * 100)
-        minValue: 10
+        minValue: 0
         maxValue: 100
         unit: "%"
         defaultValue: Math.round(MatusConfig.defaults.layerTransparency * 100)
