@@ -62,9 +62,20 @@ Item {
         _anchorSection = barWindow.getSectionForWidget("notificationToggle");
         listWindow.screen = screen;
         bgWindow.screen = screen;
-        var pX = barWindow.getSectionAnchorX(_anchorSection, panelWidth, root._overshootBuffer);
-        var pY = barWindow.barBottomY + Theming.barPadding * 2;
-        listWindow.WlrLayershell.margins.left = pX;
+
+        var barW = barWindow._isFlat ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
+        var barLeft = barWindow._isFlat ? ((barWindow.width - barW) / 2) : 0;
+        var marginSide = barLeft + Theming.barPadding;
+
+        listWindow.WlrLayershell.margins.left = 0;
+        listWindow.WlrLayershell.margins.right = 0;
+        if (root._anchorSection === "left") {
+            listWindow.WlrLayershell.margins.left = marginSide;
+        } else if (root._anchorSection === "right") {
+            listWindow.WlrLayershell.margins.right = marginSide;
+        }
+
+        var pY = barWindow.barBottomY + Theming.barPadding;
         listWindow.WlrLayershell.margins.top = pY;
         _sessionMaxHeight = Math.min(_maxHeight, 600 + root._overshootBuffer);
         _syncModel();
@@ -138,10 +149,9 @@ Item {
         implicitWidth: root.panelWidth + root._effectiveOvershoot
         implicitHeight: root._sessionMaxHeight
 
-        anchors {
-            left: true
-            top: true
-        }
+        anchors.left: root._anchorSection === "left"
+        anchors.right: root._anchorSection === "right"
+        anchors.top: true
 
         Item {
             width: root.panelWidth + root._effectiveOvershoot
