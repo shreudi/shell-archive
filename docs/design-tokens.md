@@ -200,7 +200,7 @@ User-configurable bar layout properties. These are **not** Theming tokens — th
 | `barWidth` | `int` | `100` | 50–100 | Bar width as % of screen width (flat only) |
 | `barHuggingStrength` | `int` | `25` | 0–120 | Corner curve radius in px (hugging only) |
 | `barFlatTopMargin` | `int` | `0` | 0–30 | Top margin in px (flat only) |
-| `barFlatRounded` | `bool` | `false` | — | Enable rounded corners, uses `Theming.radiusLg` (flat only) |
+| `barFlatRadius` | `int` | `0` | 0–30 | Corner radius in px (flat only) |
 | `barLeftLayout` | `var` | `["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]` | — | Left section widget IDs (JS array) |
 | `barMiddleLayout` | `var` | `["clock", "workspaces", "weather"]` | — | Middle section widget IDs (JS array) |
 | `barRightLayout` | `var` | `["dateWidget", "powerPanel", "controlCenterToggle", "settingsToggle", "notificationToggle"]` | — | Right section widget IDs (JS array) |

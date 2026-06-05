@@ -257,7 +257,7 @@ PanelWindow {
         anchors.topMargin: MatusConfig.barFlatTopMargin
         width: root.width * (MatusConfig.barWidth / 100)
         height: root._contentHeight
-        radius: MatusConfig.barFlatRounded ? Theming.radiusLg : 0
+        radius: MatusConfig.barFlatRadius
         color: root._barColor
     }
 

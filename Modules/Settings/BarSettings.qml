@@ -180,20 +180,32 @@ Column {
         }
     }
 
-    // Flat-mode: rounded corners toggle
-    MatusSettingsRow {
-        visible: MatusConfig.barMode === "flat"
-        iconName: "rounded_corner"
-        title: "Rounded corners"
-        subtitle: "Round the bar corners"
-        active: MatusConfig.barFlatRounded
+    // Flat-mode: rounded corners slider
+    MatusSliderRow {
+        id: barFlatRadiusSlider
 
-        MatusToggleSwitch {
-            checked: MatusConfig.barFlatRounded
-            onToggled: {
-                MatusConfig.barFlatRounded = !MatusConfig.barFlatRounded;
-                MatusLogger.log("Set", "Bar flat rounded: " + MatusConfig.barFlatRounded);
-            }
+        width: parent.width
+        visible: MatusConfig.barMode === "flat"
+        title: "Corner radius"
+        subtitle: "Rounding size of the bar corners"
+        iconName: "rounded_corner"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: MatusConfig.barFlatRadius
+        minValue: 0
+        maxValue: 30
+        unit: " px"
+        defaultValue: MatusConfig.defaults.barFlatRadius
+        onSliderValueChanged: function(newValue) {
+            MatusConfig.barFlatRadius = newValue;
+            MatusLogger.log("Set", "Bar flat corner radius: " + newValue + "px");
+        }
+        onResetClicked: {
+            MatusConfig.barFlatRadius = MatusConfig.defaults.barFlatRadius;
+            barFlatRadiusSlider.value = Qt.binding(function() {
+                return MatusConfig.barFlatRadius;
+            });
+            MatusLogger.log("Set", "Bar flat corner radius reset to " + MatusConfig.defaults.barFlatRadius + "px");
         }
     }
 
