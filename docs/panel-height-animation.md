@@ -179,3 +179,28 @@ implicitHeight: contentRect.height  // contentRect.height depends on this proper
 - First open shows wrong size, subsequent opens are correct
 - Height updates are one frame delayed
 - Unpredictable behavior during animations
+
+---
+
+### 9. Deferred Layout in Invisible Windows
+
+**Problem:** In QML, visual layout containers (such as `Column`, `ColumnLayout`, and repeaters) inside an invisible window (`visible: false`) do not calculate or update their `implicitHeight` values. This specifically becomes an issue when a user changes scaling or spacing settings while the panel window is closed (invisible). If you read `implicitHeight` immediately before making the window visible (e.g., inside `open()`), it returns a stale height from before the scale adjustment. Once the window becomes visible, QML runs the layout pass and updates the height, but any imperative assignments done in `open()` are locked, causing clipping on the first open. Subsequent opens work fine because the layout has already run while visible.
+
+**The QML `Binding` Trap:** Using a QML `Binding` element with a `when` condition (e.g., `when: root.expandedSection === ""`) to update height will cause QML to **restore** the property to its pre-binding default when the condition becomes false (when expanding a detail section). This shrinks the window surface and clips the expanded contents.
+
+**Solution:** Keep the baseline imperative capture in `open()`, make `_sessionMaxHeight` a read-only property binding, and use a `Connections` block targeting the loader's content to reactively listen to layout changes after visibility. This updates the property imperatively and avoids the restoration trap:
+
+```qml
+    Connections {
+        function onImplicitHeightChanged() {
+            if (root.expandedSection === "") {
+                root._collapsedContentHeight = contentLoader.item.implicitHeight;
+            }
+        }
+
+        target: contentLoader.item ? contentLoader.item : null
+        ignoreUnknownSignals: true
+    }
+```
+
+Implementation reference: `Modules/ControlCenter/ControlCenter.qml`.
