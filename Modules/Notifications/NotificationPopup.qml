@@ -104,7 +104,7 @@ PanelWindow {
             width: cardWidth
             height: layout.implicitHeight + Theming.panelPadding * 2
             radius: Theming.radiusLg
-            color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, 0.95) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.95)
+            color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.panelTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
             layer.enabled: swipeHandler.active || root.exiting || root._snapping || entryAnim.running
             layer.smooth: true
 

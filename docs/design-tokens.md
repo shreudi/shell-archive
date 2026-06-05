@@ -173,11 +173,11 @@ User-configurable transparency for the status bar and all panel surfaces. These 
 - Confirm action popup (modal)
 - Wi-Fi password popup (modal)
 - Tooltip popup
+- Notification popups
 
 **Which surfaces are excluded:**
 - **Lockscreen** — has its own `lockTransparency` slider (different range, higher minimum)
 - **OSD** — uses fixed `Theming.opacityOsBg` (0.85), floating overlay
-- **Notification popups** — use hardcoded 0.95 alpha, independent floating elements
 - **Scrims/dim backgrounds** — *(currently removed; see note below)*
 
 **Scrims removed:** All panel scrims (Settings, PowerMenu, WifiPasswordPopup, ConfirmActionPopup, and bar scrim overlay) have been temporarily removed during the bar overhaul. The `opacityScrimHeavy` and `opacityScrimModal` tokens and the compositor blur pattern in `docs/system-integration.md` are retained as reference for future re-introduction. See `docs/bar.md` for the current bar architecture.
