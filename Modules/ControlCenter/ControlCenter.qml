@@ -34,7 +34,7 @@ Item {
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property string expandedSection: ""
     property real _collapsedContentHeight: 400
-    property real _sessionMaxHeight: 400
+    readonly property real _sessionMaxHeight: Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + Theming.panelPadding * 2 + root._overshootBuffer)
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
@@ -98,7 +98,6 @@ Item {
         if (contentLoader.item && expandedSection === "")
             _collapsedContentHeight = contentLoader.item.implicitHeight;
 
-        _sessionMaxHeight = Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + Theming.panelPadding);
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
@@ -292,5 +291,16 @@ Item {
                 }
             }
         }
+    }
+
+    Connections {
+        function onImplicitHeightChanged() {
+            if (root.expandedSection === "") {
+                root._collapsedContentHeight = contentLoader.item.implicitHeight;
+            }
+        }
+
+        target: contentLoader.item ? contentLoader.item : null
+        ignoreUnknownSignals: true
     }
 }
