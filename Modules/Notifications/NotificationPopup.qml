@@ -33,12 +33,17 @@ PanelWindow {
         if (!barWindowRef || !barWindowRef.screen)
             return ;
 
-        var screenW = barWindowRef.screen.width;
-        var topOffset = barWindowRef.implicitHeight + Theming.barPadding * 2 + screenY;
-        var newLeft = screenW - cardWidth - Theming.barPadding - _leftSwipeBuffer;
+        var barW = barWindowRef._isFlat ? (barWindowRef.width * MatusConfig.barWidth / 100) : barWindowRef.width;
+        var barLeft = barWindowRef._isFlat ? ((barWindowRef.width - barW) / 2) : 0;
+        var marginSide = barLeft + Theming.barPadding;
+
+        var topOffset = barWindowRef.barBottomY + Theming.barPadding + screenY;
+        var newRight = marginSide - _rightSwipeBuffer;
         var newTop = topOffset;
-        if (newLeft !== root.WlrLayershell.margins.left || newTop !== root.WlrLayershell.margins.top) {
-            root.WlrLayershell.margins.left = newLeft;
+
+        root.WlrLayershell.margins.left = 0;
+        if (newRight !== root.WlrLayershell.margins.right || newTop !== root.WlrLayershell.margins.top) {
+            root.WlrLayershell.margins.right = newRight;
             root.WlrLayershell.margins.top = newTop;
         }
     }
@@ -74,7 +79,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     color: "transparent"
     anchors.top: true
-    anchors.left: true
+    anchors.right: true
     visible: true
     onScreenYChanged: _updateMarginsThrottled()
     onBarWindowRefChanged: _updateMargins()
