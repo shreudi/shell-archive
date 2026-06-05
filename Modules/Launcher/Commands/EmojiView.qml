@@ -65,9 +65,9 @@ Item {
         var query = filterText.toLowerCase().trim()
 
         if (query.length === 0) {
-            // No query — show the first _maxResults items from the full database.
-            // Slicing a JS array is O(n) but n=50, so this is effectively free.
-            _filteredEmojis = EmojiDB.data.slice(0, _maxResults)
+            // No query — show the full database.
+            // property var assignment is O(1) and ListView only creates visible delegates.
+            _filteredEmojis = EmojiDB.data
             emojiList.currentIndex = _filteredEmojis.length > 0 ? 0 : -1
             emojiList.positionViewAtIndex(0, ListView.Beginning)
             return
