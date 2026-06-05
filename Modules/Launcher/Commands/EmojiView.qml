@@ -94,7 +94,10 @@ Item {
     // Debounce: run the search only after the user pauses typing for 60ms.
     // Intermediate keystrokes (e.g. typing "emoji" quickly) are coalesced into
     // a single filter call, keeping the QML thread well within the 8ms frame budget.
-    onFilterTextChanged: searchDebounce.restart()
+onFilterTextChanged: {
+    emojiList.currentIndex = -1
+    searchDebounce.restart()
+}
 
     Component.onCompleted: {
         root._updateFilteredEmojis()
