@@ -188,18 +188,30 @@ implicitHeight: contentRect.height  // contentRect.height depends on this proper
 
 **The QML `Binding` Trap:** Using a QML `Binding` element with a `when` condition (e.g., `when: root.expandedSection === ""`) to update height will cause QML to **restore** the property to its pre-binding default when the condition becomes false (when expanding a detail section). This shrinks the window surface and clips the expanded contents.
 
-**Solution:** Keep the baseline imperative capture in `open()`, make `_sessionMaxHeight` a read-only property binding, and use a `Connections` block targeting the loader's content to reactively listen to layout changes after visibility. This updates the property imperatively and avoids the restoration trap:
+**Solution:** Keep the baseline imperative capture in `open()`, make `_sessionMaxHeight` a read-only property binding, and use a `Connections` block combined with a `Timer` to debounce the layout changes. Debouncing is critical because during collapse animations, `implicitHeight` changes on every frame; updating the properties immediately would force the window surface to resize continuously, causing compositor resize stutter (Section 1). The timer ensures the window only resizes in a single step after the layout has settled:
 
 ```qml
     Connections {
         function onImplicitHeightChanged() {
             if (root.expandedSection === "") {
-                root._collapsedContentHeight = contentLoader.item.implicitHeight;
+                heightUpdateTimer.restart();
             }
         }
 
         target: contentLoader.item ? contentLoader.item : null
         ignoreUnknownSignals: true
+    }
+
+    Timer {
+        id: heightUpdateTimer
+
+        interval: 250 // slightly longer than detail collapse duration (200ms)
+        repeat: false
+        onTriggered: {
+            if (root.expandedSection === "" && contentLoader.item) {
+                root._collapsedContentHeight = contentLoader.item.implicitHeight;
+            }
+        }
     }
 ```
 

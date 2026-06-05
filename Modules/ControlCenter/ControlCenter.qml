@@ -293,14 +293,29 @@ Item {
         }
     }
 
+    // Reactively update the collapsed height when layout changes (e.g. settings or scaling changes).
+    // Uses a debounce timer to prevent resizing the Wayland window surface on every frame of the
+    // collapse animation, which would cause compositor resize stutter (see docs/panel-height-animation.md).
     Connections {
         function onImplicitHeightChanged() {
             if (root.expandedSection === "") {
-                root._collapsedContentHeight = contentLoader.item.implicitHeight;
+                heightUpdateTimer.restart();
             }
         }
 
         target: contentLoader.item ? contentLoader.item : null
         ignoreUnknownSignals: true
+    }
+
+    Timer {
+        id: heightUpdateTimer
+
+        interval: 250 // slightly longer than detail collapse duration (200ms)
+        repeat: false
+        onTriggered: {
+            if (root.expandedSection === "" && contentLoader.item) {
+                root._collapsedContentHeight = contentLoader.item.implicitHeight;
+            }
+        }
     }
 }
