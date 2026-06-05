@@ -180,6 +180,35 @@ Column {
         }
     }
 
+    // Flat-mode: bottom margin to windows below
+    MatusSliderRow {
+        id: barBottomMarginSlider
+
+        width: parent.width
+        visible: MatusConfig.barMode === "flat"
+        title: "Bottom margin"
+        subtitle: "Gap between the bar and windows below it"
+        iconName: "vertical_align_bottom"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: MatusConfig.barFlatBottomMargin
+        minValue: 0
+        maxValue: 30
+        unit: " px"
+        defaultValue: MatusConfig.defaults.barFlatBottomMargin
+        onSliderValueChanged: function(newValue) {
+            MatusConfig.barFlatBottomMargin = newValue;
+            MatusLogger.log("Set", "Bar bottom margin: " + newValue + "px");
+        }
+        onResetClicked: {
+            MatusConfig.barFlatBottomMargin = MatusConfig.defaults.barFlatBottomMargin;
+            barBottomMarginSlider.value = Qt.binding(function() {
+                return MatusConfig.barFlatBottomMargin;
+            });
+            MatusLogger.log("Set", "Bar bottom margin reset to " + MatusConfig.defaults.barFlatBottomMargin + "px");
+        }
+    }
+
     // Flat-mode: rounded corners slider
     MatusSliderRow {
         id: barFlatRadiusSlider

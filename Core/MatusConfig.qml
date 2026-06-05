@@ -51,6 +51,7 @@ Item {
     property alias barHuggingStrength: adapter.barHuggingStrength
     property alias barFlatTopMargin: adapter.barFlatTopMargin
     property alias barFlatRadius: adapter.barFlatRadius
+    property alias barFlatBottomMargin: adapter.barFlatBottomMargin
 
     property alias barLeftLayout: adapter.barLeftLayout
     property alias barMiddleLayout: adapter.barMiddleLayout
@@ -99,6 +100,7 @@ Item {
         readonly property int barHuggingStrength: 25
         readonly property int barFlatTopMargin: 0
         readonly property int barFlatRadius: 0
+        readonly property int barFlatBottomMargin: 0
         readonly property var barLeftLayout: ["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
         readonly property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
@@ -203,6 +205,7 @@ Item {
             property int barHuggingStrength: 25
             property int barFlatTopMargin: 0
             property int barFlatRadius: 0
+            property int barFlatBottomMargin: 0
             property var barLeftLayout: ["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]
             property var barMiddleLayout: ["clock", "workspaces", "weather"]
             property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
