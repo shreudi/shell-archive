@@ -28,7 +28,7 @@ Rectangle {
     implicitWidth: width
     implicitHeight: height
     radius: width / 2
-    color: root._bgColor
+    color: root._bgColor === "transparent" ? "transparent" : Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency)
 
     Rectangle {
         anchors.fill: parent

@@ -22,7 +22,7 @@ Column {
         width: parent.width
         height: audioOutputPairCol.implicitHeight
         radius: Theming.radius
-        color: Theming.surfaceContainerHigh
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
         Column {
             id: audioOutputPairCol
@@ -66,7 +66,7 @@ Column {
         width: parent.width
         height: audioInputPairCol.implicitHeight
         radius: Theming.radius
-        color: Theming.surfaceContainerHigh
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
         Column {
             id: audioInputPairCol

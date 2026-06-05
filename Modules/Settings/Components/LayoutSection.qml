@@ -37,7 +37,7 @@ Rectangle {
     width: parent.width
     height: contentCol.implicitHeight + _innerPad * 2
     radius: Theming.radiusLg
-    color: Theming.surfaceContainerHigh
+    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
     Column {
         id: contentCol

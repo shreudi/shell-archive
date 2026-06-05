@@ -19,7 +19,7 @@ Rectangle {
 
     implicitHeight: root.buttonHeight
     radius: Theming.radius
-    color: root.active ? Theming.primaryContainer : Theming.surfaceContainerHigh
+    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
     Rectangle {
         anchors.fill: parent
