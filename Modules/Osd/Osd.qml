@@ -10,6 +10,7 @@ import qs.Components
 Item {
     id: root
 
+    property var barWindowRef: null
     property bool shouldShow: false
     property string osdIcon: "volume_up"
     property real osdValue: 0
@@ -239,7 +240,7 @@ Item {
         id: osdProgressLoader
 
         active: false
-        visible: active && root.shouldShow
+        visible: active
 
         sourceComponent: PanelWindow {
             id: osdProgressWindow
@@ -251,21 +252,39 @@ Item {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             anchors.top: true
-            margins.top: Theming.barHeight + Theming.barPadding + Theming.spacingMd
+            margins.top: (root.barWindowRef ? root.barWindowRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd
             implicitWidth: osdBar.implicitWidth
-            implicitHeight: osdBar.implicitHeight
-            visible: root.shouldShow
+            implicitHeight: osdBar.implicitHeight + Theming.spacingMd
+            visible: root.shouldShow || osdBar._showProgress > 0
+
+            Binding {
+                target: osdProgressWindow
+                property: "screen"
+                value: root.barWindowRef ? root.barWindowRef.screen : null
+            }
 
             MatusOsdProgress {
                 id: osdBar
 
+                property bool _ready: false
+                property real _showProgress: (_ready && root.shouldShow) ? 1 : 0
+
                 iconName: root.osdMuted ? "volume_off" : root.osdIcon
                 value: root.osdMuted ? 0 : root.osdValue / 100
                 label: root.osdMuted ? "Mute" : Math.round(root.osdValue) + "%"
+                opacity: _showProgress
+                transformOrigin: Item.Top
+                scale: _showProgress * 0.08 + 0.92
+                y: Theming.spacingMd + (1 - _showProgress) * -Theming.spacingMd
+                layer.enabled: _showProgress > 0 && _showProgress < 1
+                layer.smooth: true
+                Component.onCompleted: _ready = true
 
-                Behavior on opacity {
+                Behavior on _showProgress {
                     NumberAnimation {
-                        duration: Theming.plainDurationShort3
+                        duration: Theming.plainDurationShort4
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
                     }
                 }
             }
@@ -276,7 +295,7 @@ Item {
         id: osdTextLoader
 
         active: false
-        visible: active && root.shouldShowText
+        visible: active
 
         sourceComponent: PanelWindow {
             id: osdTextWindow
@@ -288,20 +307,38 @@ Item {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             anchors.top: true
-            margins.top: Theming.barHeight + Theming.barPadding + Theming.spacingMd
+            margins.top: (root.barWindowRef ? root.barWindowRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd
             implicitWidth: textOsdInner.implicitWidth
-            implicitHeight: textOsdInner.implicitHeight
-            visible: root.shouldShowText
+            implicitHeight: textOsdInner.implicitHeight + Theming.spacingMd
+            visible: root.shouldShowText || textOsdInner._showProgress > 0
+
+            Binding {
+                target: osdTextWindow
+                property: "screen"
+                value: root.barWindowRef ? root.barWindowRef.screen : null
+            }
 
             MatusOsdText {
                 id: textOsdInner
 
+                property bool _ready: false
+                property real _showProgress: (_ready && root.shouldShowText) ? 1 : 0
+
                 iconName: root.textOsdIcon
                 text: root.textOsdText
+                opacity: _showProgress
+                transformOrigin: Item.Top
+                scale: _showProgress * 0.08 + 0.92
+                y: Theming.spacingMd + (1 - _showProgress) * -Theming.spacingMd
+                layer.enabled: _showProgress > 0 && _showProgress < 1
+                layer.smooth: true
+                Component.onCompleted: _ready = true
 
-                Behavior on opacity {
+                Behavior on _showProgress {
                     NumberAnimation {
-                        duration: Theming.plainDurationShort3
+                        duration: Theming.plainDurationShort4
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
                     }
                 }
             }
