@@ -121,6 +121,7 @@ Item {
         id: panelAnim
 
         isOpen: root.isOpen
+        spatialDuration: Theming.motionDurationFastSpatial
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;

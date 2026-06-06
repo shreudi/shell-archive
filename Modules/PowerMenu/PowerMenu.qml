@@ -234,6 +234,7 @@ Item {
         id: panelAnim
 
         isOpen: root.isOpen
+        spatialDuration: Theming.motionDurationFastSpatial
         onCloseFinished: panelWindow.visible = false
     }
 

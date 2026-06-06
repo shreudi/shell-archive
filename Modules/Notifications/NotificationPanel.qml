@@ -102,6 +102,7 @@ Item {
         id: panelAnim
 
         isOpen: root.isOpen
+        spatialDuration: Theming.motionDurationFastSpatial
         onCloseFinished: {
             listWindow.visible = false;
             bgWindow.visible = false;

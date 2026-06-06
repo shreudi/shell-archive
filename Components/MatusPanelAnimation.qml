@@ -13,16 +13,20 @@ QtObject {
     property real _spatialProgress: 0
     property bool _animating: false
 
+    // Configurable properties for the open spatial animation
+    property var spatialCurve: Theming.motionCurveDefaultSpatial
+    property int spatialDuration: Theming.motionDurationDefaultSpatial
+
     // Explicit properties to bypass QML Behavior state evaluation quirks
     property var _curve: Theming.motionCurveDefaultSpatial
-    property int _duration: Theming.motionDurationFastSpatial
+    property int _duration: Theming.motionDurationDefaultSpatial
 
     signal closeFinished()
 
     onIsOpenChanged: {
         _animating = true;
-        _curve = isOpen ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
-        _duration = isOpen ? Theming.motionDurationFastSpatial : Theming.motionDurationDefaultEffects;
+        _curve = isOpen ? spatialCurve : Theming.motionCurveDefaultEffects;
+        _duration = isOpen ? spatialDuration : Theming.motionDurationDefaultEffects;
         _opacityProgress = isOpen ? 1 : 0;
         _spatialProgress = isOpen ? 1 : 0;
     }

@@ -132,6 +132,7 @@ Item {
         id: panelAnim
 
         isOpen: root.isOpen
+        spatialDuration: Theming.motionDurationFastSpatial
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
@@ -312,7 +313,7 @@ Item {
     Timer {
         id: heightUpdateTimer
 
-        interval: 250 // slightly longer than detail collapse duration (200ms)
+        interval: 200
         repeat: false
         onTriggered: {
             if (root.expandedSection === "" && contentLoader.item) {

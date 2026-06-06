@@ -44,6 +44,8 @@ Item {
         id: panelAnim
 
         isOpen: root.isOpen
+        spatialDuration: Theming.motionDurationFastSpatial
+        spatialCurve: Theming.motionCurveDefaultSpatial
         onCloseFinished: panelWindow.visible = false
     }
 
