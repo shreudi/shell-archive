@@ -162,7 +162,7 @@ User-configurable transparency for the status bar and all panel surfaces. These 
 | `barTransparency` | 1.0 (opaque) | 0.1–1.0 | `Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)` on a child `Rectangle` inside the Bar's transparent `PanelWindow` |
 | `panelTransparency` | 1.0 (opaque) | 0.1–1.0 | `Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)` on all panel content backgrounds |
 | `lockTransparency` | 0.85 | 0.5–1.0 | `Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)` on lockscreen card |
-| `layerTransparency` | 1.0 (opaque) | 0.1–1.0 | `Theming.withAlpha(color, MatusConfig.layerTransparency)` on pills, buttons (excluding filled variant), and row backgrounds |
+| `layerTransparency` | 1.0 (opaque) | 0–1.0 | `Theming.withAlpha(color, MatusConfig.layerTransparency)` on pills, buttons (excluding filled variant), and row backgrounds |
 
 **Which surfaces use `panelTransparency`:**
 - Control Center content panel
