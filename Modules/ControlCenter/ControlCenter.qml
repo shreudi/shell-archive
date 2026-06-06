@@ -91,6 +91,8 @@ Item {
             contentWindow.WlrLayershell.margins.left = marginSide;
         } else if (root._anchorSection === "right") {
             contentWindow.WlrLayershell.margins.right = marginSide;
+        } else if (root._anchorSection === "middle") {
+            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._overshootBuffer);
         }
 
         var pY = barWindow.barBottomY + Theming.barPadding;
@@ -171,7 +173,7 @@ Item {
         implicitWidth: root.popupWidth + root._effectiveOvershoot
         implicitHeight: root._sessionMaxHeight
 
-        anchors.left: root._anchorSection === "left"
+        anchors.left: root._anchorSection === "left" || root._anchorSection === "middle"
         anchors.right: root._anchorSection === "right"
         anchors.top: true
 
