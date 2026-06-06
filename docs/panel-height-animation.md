@@ -202,10 +202,10 @@ implicitHeight: contentRect.height  // contentRect.height depends on this proper
         ignoreUnknownSignals: true
     }
 
-    Timer {
+     Timer {
         id: heightUpdateTimer
 
-        interval: 250 // slightly longer than detail collapse duration (200ms)
+        interval: 200 // matches the detail collapse duration (200ms)
         repeat: false
         onTriggered: {
             if (root.expandedSection === "" && contentLoader.item) {
