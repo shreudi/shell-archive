@@ -27,7 +27,14 @@ Rectangle {
     }
 
     function showConfirmPopup(title, subtitle, description, btnLabel) {
-        confirmPopup.show(title, subtitle, description, btnLabel);
+        if (!confirmPopupLoader.active) {
+            confirmPopupLoader.active = true;
+            Qt.callLater(() => {
+                confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
+            });
+        } else {
+            confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
+        }
     }
 
     anchors.fill: parent
@@ -504,33 +511,56 @@ Rectangle {
         id: wifiPasswordPopupLoader
 
         active: false
-        source: "WifiPasswordPopup.qml"
+
+        sourceComponent: MatusConfirmPopup {
+            barWindow: root.barWindow
+            showInput: true
+            inputPasswordToggle: true
+            closeOnConfirm: false
+            confirmColor: Theming.primary
+            confirmTextColor: Theming.primaryOn
+            title: "Wi-Fi Password"
+            subtitle: root._pendingPasswordSsid
+            inputLabel: "Password"
+            confirmLabel: isSubmitting ? "Connecting..." : "Connect"
+            confirmEnabled: inputText.length > 0 && !isSubmitting
+
+            onConfirmed: {
+                isSubmitting = true;
+                errorMessage = "";
+                MatusServices.MatusNetworkService.connectToWifi(root._pendingPasswordSsid, inputText, root._pendingPasswordBssid);
+            }
+
+            onCancelled: {
+                MatusServices.MatusNetworkService.connectionStatus = "";
+            }
+        }
+
         onLoaded: {
             if (item) {
-                item.barWindow = root.barWindow;
                 if (root._passwordPopupNeeded) {
                     root._passwordPopupNeeded = false;
-                    item.show(root._pendingPasswordSsid, root._pendingPasswordBssid);
+                    item.show("Wi-Fi Password", root._pendingPasswordSsid, "", "Connect");
                 }
             }
         }
     }
 
-    ConfirmActionPopup {
-        id: confirmPopup
+    Loader {
+        id: confirmPopupLoader
 
-        barWindow: root.barWindow
-        onConfirmed: {
-            MatusLogger.log("NetDetail", "Confirmed forget network");
-            MatusServices.MatusNetworkService.forgetWifiNetwork(confirmPopup.subtitle);
+        active: false
+
+        sourceComponent: MatusConfirmPopup {
+            barWindow: root.barWindow
+            confirmColor: Theming.error
+            confirmTextColor: Theming.errorOn
+
+            onConfirmed: {
+                MatusLogger.log("NetDetail", "Confirmed forget network");
+                MatusServices.MatusNetworkService.forgetWifiNetwork(subtitle);
+            }
         }
-    }
-
-    Binding {
-        target: wifiPasswordPopupLoader.item
-        property: "barWindow"
-        value: root.barWindow
-        when: wifiPasswordPopupLoader.item !== null
     }
 
     Connections {
@@ -548,6 +578,29 @@ Rectangle {
                 return n.ssid === ssid;
             });
             root.showPasswordPopup(ssid, network ? network.bssid : "");
+        }
+
+        function onConnectionResult(status) {
+            const popup = wifiPasswordPopupLoader.item;
+            if (!popup || !popup.isSubmitting)
+                return ;
+
+            if (status === "connected") {
+                popup.isSubmitting = false;
+                popup.errorMessage = "";
+                popup.close();
+            } else if (status === "invalid_password") {
+                popup.isSubmitting = false;
+                popup.errorMessage = "Wrong password. Try again.";
+                popup.inputText = "";
+                popup.forceFocusInput();
+            } else if (status === "timeout") {
+                popup.isSubmitting = false;
+                popup.errorMessage = "Connection timed out.";
+            } else if (status === "failed") {
+                popup.isSubmitting = false;
+                popup.errorMessage = "Connection failed. Try again.";
+            }
         }
 
         target: MatusServices.MatusNetworkService

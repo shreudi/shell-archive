@@ -12,7 +12,14 @@ Rectangle {
     property var _pendingForgetModelData: null
 
     function showConfirmPopup(title, subtitle, description, btnLabel) {
-        confirmPopup.show(title, subtitle, description, btnLabel);
+        if (!confirmPopupLoader.active) {
+            confirmPopupLoader.active = true;
+            Qt.callLater(() => {
+                confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
+            });
+        } else {
+            confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
+        }
     }
 
     anchors.fill: parent
@@ -539,15 +546,22 @@ Rectangle {
         }
     }
 
-    ConfirmActionPopup {
-        id: confirmPopup
+    Loader {
+        id: confirmPopupLoader
 
-        barWindow: root.barWindow
-        onConfirmed: {
-            if (root._pendingForgetModelData) {
-                MatusLogger.log("BtDetail", "Forget: " + root._pendingForgetModelData.name);
-                MatusServices.MatusBluetoothService.unpairDevice(root._pendingForgetModelData);
-                root._pendingForgetModelData = null;
+        active: false
+
+        sourceComponent: MatusConfirmPopup {
+            barWindow: root.barWindow
+            confirmColor: Theming.error
+            confirmTextColor: Theming.errorOn
+
+            onConfirmed: {
+                if (root._pendingForgetModelData) {
+                    MatusLogger.log("BtDetail", "Forget: " + root._pendingForgetModelData.name);
+                    MatusServices.MatusBluetoothService.unpairDevice(root._pendingForgetModelData);
+                    root._pendingForgetModelData = null;
+                }
             }
         }
     }

@@ -12,19 +12,36 @@ Rectangle {
     property bool showText: true
     property int textAlignment: Text.AlignLeft
     property real buttonHeight: Theming.rowHeightSlim + Theming.spacingSm
+    property var customColor: null
+    property var customTextColor: null
+    property bool animateIconRotation: false
     readonly property real contentWidth: contentRow.implicitWidth + Theming.spacingLg * 2
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
 
     signal clicked()
 
     implicitHeight: root.buttonHeight
+    implicitWidth: root.contentWidth
     radius: Theming.radius
-    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+    color: root.customColor !== null
+        ? root.customColor
+        : (root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency))
+    opacity: root.enabled ? 1 : Theming.opacityDisabled
+
+    Behavior on implicitWidth {
+        NumberAnimation {
+            duration: Theming.plainDurationShort4
+            easing.type: Easing.OutQuad
+        }
+    }
 
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
-        color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, root._stateOpacity)
+        color: {
+            var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.primary);
+            return Theming.withAlpha(baseColor, root._stateOpacity);
+        }
 
         Behavior on color {
             ColorAnimation {
@@ -49,19 +66,41 @@ Rectangle {
         spacing: Theming.spacingSm
         z: 1
 
-        Text {
+        Item {
+            id: iconContainer
+
             visible: root.showIcon && root.iconName !== ""
-            text: root.iconName
-            color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
-            font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.iconSizeSm
+            implicitWidth: Theming.iconSizeSm
+            implicitHeight: Theming.iconSizeSm
             Layout.alignment: Qt.AlignVCenter
+
+            Text {
+                id: iconText
+
+                anchors.centerIn: parent
+                text: root.iconName
+                color: root.customTextColor !== null
+                    ? root.customTextColor
+                    : (root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn)
+                font.family: Theming.fontFamilyIcon
+                font.pixelSize: Theming.iconSizeSm
+
+                RotationAnimator on rotation {
+                    running: root.animateIconRotation
+                    loops: Animation.Infinite
+                    from: 0
+                    to: 360
+                    duration: 1000
+                }
+            }
         }
 
         Text {
             visible: root.showText && root.text !== ""
             text: root.text
-            color: root.active ? Theming.primaryContainerOn : Theming.surfaceOn
+            color: root.customTextColor !== null
+                ? root.customTextColor
+                : (root.active ? Theming.primaryContainerOn : Theming.surfaceOn)
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSize
             font.bold: true
