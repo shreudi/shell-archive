@@ -429,7 +429,7 @@ Rectangle {
                     width: parent.width
                     height: btConnectingRow.height + Theming.spacingSm
                     radius: Theming.radius
-                    color: Theming.withAlpha(Theming.scrim, Theming.opacityScrim)
+                    color: Theming.surfaceContainerHighest
                     opacity: 0
                     onVisibleChanged: {
                         opacity = visible ? 1 : 0;
