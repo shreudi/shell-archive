@@ -259,7 +259,7 @@ Item {
         id: repopulateTimer
 
         // on every open we repopulate app list to get the bouncy repopulate animation
-        interval: Theming.motionDurationFastSpatial * 0.2 // start a bit later than the open animation
+        interval: Theming.motionDurationFastSpatial * 0.15 // start a bit later than the open animation
         onTriggered: root.foundEntries = DesktopEntries.applications.values
     }
 
@@ -370,7 +370,7 @@ Item {
         // animation for content height changes
         Behavior on height {
             NumberAnimation {
-                duration: Theming.motionDurationFastSpatial
+                duration: Theming.motionDurationDefaultSpatial
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theming.motionCurveFastSpatial
             }
