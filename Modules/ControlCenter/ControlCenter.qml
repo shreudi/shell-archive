@@ -23,14 +23,14 @@ Item {
     //   right: buffer on left of content → window = panelWidth + buffer
     //   left:  buffer on right of content → window = panelWidth + buffer
     //   middle: buffer on both sides     → window = panelWidth + buffer * 2
-    readonly property int _effectiveOvershoot: _anchorSection === "middle" ? _overshootBuffer * 2 : _overshootBuffer
+    readonly property int _effectiveOvershoot: _overshootBuffer * 2
     // Horizontal offset of the visible content rect within the wider window.
     //   right:  content pushed right by buffer (bounces rightward)
     //   left:   content flush left (bounces leftward)
     //   middle: content centered by buffer (bounces outward)
-    readonly property int _contentX: _anchorSection === "right" || _anchorSection === "middle" ? _overshootBuffer : 0
+    readonly property int _contentX: _overshootBuffer
     // Animation scale origin: the panel scales from the edge it anchors to.
-    readonly property int _transformOrigin: _anchorSection === "right" ? Item.TopRight : _anchorSection === "left" ? Item.TopLeft : Item.Top
+    readonly property int _transformOrigin: Item.Top
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property string expandedSection: ""
     property real _collapsedContentHeight: 400
@@ -88,9 +88,9 @@ Item {
         contentWindow.WlrLayershell.margins.left = 0;
         contentWindow.WlrLayershell.margins.right = 0;
         if (root._anchorSection === "left") {
-            contentWindow.WlrLayershell.margins.left = marginSide;
+            contentWindow.WlrLayershell.margins.left = marginSide - root._overshootBuffer;
         } else if (root._anchorSection === "right") {
-            contentWindow.WlrLayershell.margins.right = marginSide;
+            contentWindow.WlrLayershell.margins.right = marginSide - root._overshootBuffer;
         } else if (root._anchorSection === "middle") {
             contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._overshootBuffer);
         }
