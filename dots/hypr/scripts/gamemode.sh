@@ -23,7 +23,7 @@ if [ ! -s "$TOGGLE_FILE" ]; then
 \$singleWindowGapsOut = 10
 \$input:accelProfile = flat
 EOF
-  nvibrant 0 0 0 0 0 0 0 650 0
+  #nvibrant 0 0 0 0 0 0 0 650 0
   dms ipc call notifications toggleDoNotDisturb
   hyprctl reload
   hyprshade off
@@ -34,8 +34,8 @@ else
 
   hyprctl keyword cursor:no_hardware_cursors false
   truncate -s 0 "$TOGGLE_FILE"
-  nvibrant 0 0 0 0 0 0 0 0 0
-  hyprshade on vibranceplus
+  #nvibrant 0 0 0 0 0 0 0 0 0
+  hyprshade on sharpen
   dms ipc call notifications toggleDoNotDisturb
   "$HOME/.config/hypr/scripts/wayvibes.sh"
   hyprctl reload
