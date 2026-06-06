@@ -236,6 +236,79 @@ Item {
         target: Hyprland
     }
 
+    Connections {
+        property string _prevStatus: MatusNetworkService.networkStatus
+        property string _prevSSID: MatusNetworkService.currentWifiSSID
+
+        function onNetworkStatusChanged() {
+            if (root._suppressOsd) {
+                _prevStatus = MatusNetworkService.networkStatus;
+                return ;
+            }
+
+            const current = MatusNetworkService.networkStatus;
+            if (current === "wifi") {
+                const ssid = MatusNetworkService.currentWifiSSID;
+                root.showTextOsd("network_wifi", "Connected: " + ssid);
+            } else if (current === "ethernet") {
+                root.showTextOsd("lan", "Connected: Ethernet");
+            } else if (current === "disconnected") {
+                if (_prevStatus === "wifi") {
+                    root.showTextOsd("signal_wifi_off", "Disconnected: " + _prevSSID);
+                } else if (_prevStatus === "ethernet") {
+                    root.showTextOsd("signal_wifi_off", "Disconnected: Ethernet");
+                }
+            }
+            _prevStatus = current;
+        }
+
+        function onCurrentWifiSSIDChanged() {
+            if (MatusNetworkService.currentWifiSSID !== "") {
+                _prevSSID = MatusNetworkService.currentWifiSSID;
+            }
+        }
+
+        function onConnectionResult(status) {
+            if (root._suppressOsd)
+                return ;
+
+            if (status === "failed" || status === "timeout" || status === "invalid_password") {
+                const ssid = MatusNetworkService.connectingSSID;
+                const msg = status === "invalid_password" ? "Wrong password" : "Failed to connect";
+                root.showTextOsd("signal_wifi_off", msg + (ssid ? ": " + ssid : ""));
+            }
+        }
+
+        enabled: !root._suppressOsd
+        target: MatusNetworkService
+    }
+
+    Connections {
+        property string _prevDevice: ""
+
+        function onConnectionStatusChanged() {
+            if (root._suppressOsd)
+                return ;
+
+            const status = MatusBluetoothService.connectionStatus;
+            const device = MatusBluetoothService.connectingDevice;
+            if (device !== "") {
+                _prevDevice = device;
+            }
+
+            if (status === "connected") {
+                root.showTextOsd("bluetooth", "Connected: " + (device || _prevDevice));
+            } else if (status === "disconnected") {
+                root.showTextOsd("bluetooth_disabled", "Disconnected: " + (device || _prevDevice));
+            } else if (status === "failed") {
+                root.showTextOsd("bluetooth_disabled", "Connection failed: " + (device || _prevDevice));
+            }
+        }
+
+        enabled: !root._suppressOsd
+        target: MatusBluetoothService
+    }
+
     Loader {
         id: osdProgressLoader
 
