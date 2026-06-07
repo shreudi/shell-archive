@@ -64,11 +64,26 @@ Item {
 
     // --- Font Families ---
 
-    readonly property string fontFamily: "Google Sans"
+    readonly property string fontFamily: flexLoader.name
     readonly property string fontFamilyMono: "Google Sans Code"
     readonly property string fontFamilyNerd: "JetBrainsMono Nerd Font"
     readonly property string fontFamilyIcon: "Material Symbols Rounded"
-    readonly property string fontFamilyFlex: "Roboto Flex"
+    readonly property string fontFamilyFlex: flexLoader.name
+
+    // --- Font Weights ---
+
+    readonly property int fontWeightLight: Font.Light
+    readonly property int fontWeightNormal: Font.Normal
+    readonly property int fontWeightMedium: Font.Medium
+    readonly property int fontWeightDemiBold: Font.DemiBold
+    readonly property int fontWeightBold: Font.Bold
+
+    // --- Variable Font Axes (for Google Sans Flex) ---
+
+    readonly property var fontAxesRegular: ({ "wght": 450, "wdth": 100 })
+    readonly property var fontAxesMedium: ({ "wght": 500, "wdth": 100 })
+    readonly property var fontAxesDemiBold: ({ "wght": 550, "wdth": 100 })
+    readonly property var fontAxesBold: ({ "wght": 700, "wdth": 100 })
 
     // --- Scale Multipliers ---
 
@@ -264,5 +279,11 @@ Item {
             _parseColors();
             updateAutoTheme();
         }
+    }
+
+    FontLoader {
+        id: flexLoader
+
+        source: Qt.resolvedUrl("../assets/fonts/GoogleSansFlex.ttf")
     }
 }
