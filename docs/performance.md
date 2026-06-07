@@ -516,13 +516,16 @@ Use `Loader { active: false }` for components that are rarely needed. The Loader
 // Only instantiate when user actually needs to enter a wifi password
 Loader {
     active: false
-    source: "WifiPasswordPopup.qml"
-    onLoaded: item.open()
+    sourceComponent: MatusConfirmPopup {
+        showInput: true
+        inputPasswordToggle: true
+        // ... popup config
+    }
 }
 ```
 
 This pattern is especially important for:
-- Modal dialogs and popups (WifiPasswordPopup, ConfirmActionPopup)
+- Modal dialogs and popups (MatusConfirmPopup instances)
 - Detail panels that load on expansion
 - Settings sections that the user may never visit
 

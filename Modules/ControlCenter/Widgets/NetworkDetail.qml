@@ -16,18 +16,25 @@ Rectangle {
     property int _currentTab: 0
 
     function showPasswordPopup(targetSsid, targetBssid) {
+        _pendingPasswordSsid = targetSsid;
+        _pendingPasswordBssid = targetBssid;
         if (!wifiPasswordPopupLoader.active) {
             _passwordPopupNeeded = true;
-            _pendingPasswordSsid = targetSsid;
-            _pendingPasswordBssid = targetBssid;
             wifiPasswordPopupLoader.active = true;
             return ;
         }
-        wifiPasswordPopupLoader.item.show(targetSsid, targetBssid);
+        wifiPasswordPopupLoader.item.show();
     }
 
     function showConfirmPopup(title, subtitle, description, btnLabel) {
-        confirmPopup.show(title, subtitle, description, btnLabel);
+        if (!confirmPopupLoader.active) {
+            confirmPopupLoader.active = true;
+            Qt.callLater(() => {
+                confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
+            });
+        } else {
+            confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
+        }
     }
 
     anchors.fill: parent
@@ -291,91 +298,96 @@ Rectangle {
                                 }
                             }
 
-                            Text {
-                                visible: isConnectingNetwork
-                                text: "sync"
-                                color: Theming.primary
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.iconSizeSm
+                            RowLayout {
                                 Layout.alignment: Qt.AlignVCenter
+                                spacing: Theming.spacingSm
 
-                                RotationAnimator on rotation {
-                                    running: isConnectingNetwork
-                                    loops: Animation.Infinite
-                                    from: 0
-                                    to: 360
-                                    duration: 1000
-                                }
-                            }
+                                Text {
+                                    visible: isConnectingNetwork
+                                    text: "sync"
+                                    color: Theming.primary
+                                    font.family: Theming.fontFamilyIcon
+                                    font.pixelSize: Theming.iconSizeSm
+                                    Layout.alignment: Qt.AlignVCenter
 
-                            Text {
-                                visible: isConnected && !isConnectingNetwork
-                                text: "check_circle"
-                                color: Theming.primary
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.iconSizeSm
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-
-                            Text {
-                                visible: !isConnected && isSaved
-                                text: "bookmark"
-                                color: Theming.primary
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.fontSize
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-
-                            Text {
-                                visible: modelData.secured && !isConnected
-                                text: "lock"
-                                color: Theming.surfaceVariantOn
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.fontSize
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-
-                            Text {
-                                visible: isConnected && !isConnectingNetwork
-                                text: "link_off"
-                                color: disconnectBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.iconSizeSm
-                                Layout.alignment: Qt.AlignVCenter
-
-                                MouseArea {
-                                    id: disconnectBtnMA
-
-                                    anchors.fill: parent
-                                    anchors.margins: -4
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: function(mouse) {
-                                        mouse.accepted = true;
-                                        MatusLogger.log("NetDetail", "Disconnect: " + modelData.ssid);
-                                        MatusServices.MatusNetworkService.disconnectWifi();
+                                    RotationAnimator on rotation {
+                                        running: isConnectingNetwork
+                                        loops: Animation.Infinite
+                                        from: 0
+                                        to: 360
+                                        duration: 1000
                                     }
                                 }
-                            }
 
-                            Text {
-                                visible: !isConnected && isSaved && !isConnectingNetwork
-                                text: "delete"
-                                color: forgetBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.iconSizeSm
-                                Layout.alignment: Qt.AlignVCenter
+                                Text {
+                                    visible: isConnected && !isConnectingNetwork
+                                    text: "check_circle"
+                                    color: Theming.primary
+                                    font.family: Theming.fontFamilyIcon
+                                    font.pixelSize: Theming.iconSizeSm
+                                    Layout.alignment: Qt.AlignVCenter
+                                }
 
-                                MouseArea {
-                                    id: forgetBtnMA
+                                Text {
+                                    visible: !isConnected && isSaved
+                                    text: "bookmark"
+                                    color: Theming.primary
+                                    font.family: Theming.fontFamilyIcon
+                                    font.pixelSize: Theming.iconSizeSm
+                                    Layout.alignment: Qt.AlignVCenter
+                                }
 
-                                    anchors.fill: parent
-                                    anchors.margins: -4
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: function(mouse) {
-                                        mouse.accepted = true;
-                                        root.showConfirmPopup("Forget Network?", modelData.ssid, "This device will not connect to this network automatically.", "Forget");
+                                Text {
+                                    visible: modelData.secured && !isConnected
+                                    text: "lock"
+                                    color: Theming.surfaceVariantOn
+                                    font.family: Theming.fontFamilyIcon
+                                    font.pixelSize: Theming.iconSizeSm
+                                    Layout.alignment: Qt.AlignVCenter
+                                }
+
+                                Text {
+                                    visible: isConnected && !isConnectingNetwork
+                                    text: "link_off"
+                                    color: disconnectBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
+                                    font.family: Theming.fontFamilyIcon
+                                    font.pixelSize: Theming.iconSizeSm
+                                    Layout.alignment: Qt.AlignVCenter
+
+                                    MouseArea {
+                                        id: disconnectBtnMA
+
+                                        anchors.fill: parent
+                                        anchors.margins: -4
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: function(mouse) {
+                                            mouse.accepted = true;
+                                            MatusLogger.log("NetDetail", "Disconnect: " + modelData.ssid);
+                                            MatusServices.MatusNetworkService.disconnectWifi();
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    visible: !isConnected && isSaved && !isConnectingNetwork
+                                    text: "delete"
+                                    color: forgetBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
+                                    font.family: Theming.fontFamilyIcon
+                                    font.pixelSize: Theming.iconSizeSm
+                                    Layout.alignment: Qt.AlignVCenter
+
+                                    MouseArea {
+                                        id: forgetBtnMA
+
+                                        anchors.fill: parent
+                                        anchors.margins: -4
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: function(mouse) {
+                                            mouse.accepted = true;
+                                            root.showConfirmPopup("Forget Network?", modelData.ssid, "This device will not connect to this network automatically.", "Forget");
+                                        }
                                     }
                                 }
                             }
@@ -504,33 +516,56 @@ Rectangle {
         id: wifiPasswordPopupLoader
 
         active: false
-        source: "WifiPasswordPopup.qml"
+
+        sourceComponent: MatusConfirmPopup {
+            barWindow: root.barWindow
+            showInput: true
+            inputPasswordToggle: true
+            closeOnConfirm: false
+            confirmColor: Theming.primary
+            confirmTextColor: Theming.primaryOn
+            title: "Wi-Fi Password"
+            subtitle: root._pendingPasswordSsid
+            inputLabel: "Password"
+            confirmLabel: isSubmitting ? "Connecting..." : "Connect"
+            confirmEnabled: inputText.length > 0 && !isSubmitting
+
+            onConfirmed: {
+                isSubmitting = true;
+                errorMessage = "";
+                MatusServices.MatusNetworkService.connectToWifi(root._pendingPasswordSsid, inputText, root._pendingPasswordBssid);
+            }
+
+            onCancelled: {
+                MatusServices.MatusNetworkService.connectionStatus = "";
+            }
+        }
+
         onLoaded: {
             if (item) {
-                item.barWindow = root.barWindow;
                 if (root._passwordPopupNeeded) {
                     root._passwordPopupNeeded = false;
-                    item.show(root._pendingPasswordSsid, root._pendingPasswordBssid);
+                    item.show();
                 }
             }
         }
     }
 
-    ConfirmActionPopup {
-        id: confirmPopup
+    Loader {
+        id: confirmPopupLoader
 
-        barWindow: root.barWindow
-        onConfirmed: {
-            MatusLogger.log("NetDetail", "Confirmed forget network");
-            MatusServices.MatusNetworkService.forgetWifiNetwork(confirmPopup.subtitle);
+        active: false
+
+        sourceComponent: MatusConfirmPopup {
+            barWindow: root.barWindow
+            confirmColor: Theming.error
+            confirmTextColor: Theming.errorOn
+
+            onConfirmed: {
+                MatusLogger.log("NetDetail", "Confirmed forget network");
+                MatusServices.MatusNetworkService.forgetWifiNetwork(subtitle);
+            }
         }
-    }
-
-    Binding {
-        target: wifiPasswordPopupLoader.item
-        property: "barWindow"
-        value: root.barWindow
-        when: wifiPasswordPopupLoader.item !== null
     }
 
     Connections {
@@ -550,98 +585,62 @@ Rectangle {
             root.showPasswordPopup(ssid, network ? network.bssid : "");
         }
 
+        function onConnectionResult(status) {
+            const popup = wifiPasswordPopupLoader.item;
+            if (!popup || !popup.isSubmitting)
+                return ;
+
+            if (status === "connected") {
+                popup.isSubmitting = false;
+                popup.errorMessage = "";
+                popup.close();
+            } else if (status === "invalid_password") {
+                popup.isSubmitting = false;
+                popup.errorMessage = "Wrong password. Try again.";
+                popup.inputText = "";
+                popup.forceFocusInput();
+            } else if (status === "timeout") {
+                popup.isSubmitting = false;
+                popup.errorMessage = "Connection timed out.";
+            } else if (status === "failed") {
+                popup.isSubmitting = false;
+                popup.errorMessage = "Connection failed. Try again.";
+            }
+        }
+
         target: MatusServices.MatusNetworkService
     }
 
-    Rectangle {
-        id: connectionStateBar
-
-        readonly property bool _isError: {
+    ConnectionStateBar {
+        isError: {
             const s = MatusServices.MatusNetworkService.connectionStatus;
             return s === "invalid_password" || s === "timeout" || s === "failed";
         }
+        active: MatusServices.MatusNetworkService.isConnecting
+        statusText: {
+            const status = MatusServices.MatusNetworkService.connectionStatus;
+            if (status === "invalid_password")
+                return "Wrong password";
 
-        visible: {
-            const s = MatusServices.MatusNetworkService.connectionStatus;
-            return MatusServices.MatusNetworkService.isConnecting || s !== "";
-        }
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.margins: Theming.spacingMd
-        anchors.bottomMargin: Theming.spacingMd
-        height: connectingRow.height + Theming.spacingSm
-        radius: Theming.radius
-        color: Theming.withAlpha(Theming.scrim, Theming.opacityScrim)
-        opacity: 0
-        onVisibleChanged: {
-            opacity = visible ? 1 : 0;
-        }
+            if (status === "password_required")
+                return "Password required";
 
-        Row {
-            id: connectingRow
+            if (status === "timeout")
+                return "Connection timed out";
 
-            anchors.centerIn: parent
-            spacing: Theming.spacingSm
+            if (status === "failed")
+                return "Connection failed";
 
-            Text {
-                text: {
-                    if (connectionStateBar._isError)
-                        return "error";
+            if (status === "connected")
+                return "Connected";
 
-                    if (MatusServices.MatusNetworkService.connectionStatus === "connected")
-                        return "check_circle";
+            if (MatusServices.MatusNetworkService.connectingSSID !== "")
+                return "Connecting to " + MatusServices.MatusNetworkService.connectingSSID + "...";
 
-                    return "sync";
-                }
-                color: connectionStateBar._isError ? Theming.error : Theming.primary
-                font.family: Theming.fontFamilyIcon
-                font.pixelSize: Theming.iconSizeSm
-                anchors.verticalCenter: parent.verticalCenter
+            if (MatusServices.MatusNetworkService.isConnecting)
+                return "Connecting...";
 
-                RotationAnimator on rotation {
-                    running: MatusServices.MatusNetworkService.isConnecting
-                    loops: Animation.Infinite
-                    from: 0
-                    to: 360
-                    duration: 1000
-                }
-            }
-
-            Text {
-                text: {
-                    const status = MatusServices.MatusNetworkService.connectionStatus;
-                    if (status === "invalid_password")
-                        return "Wrong password";
-
-                    if (status === "password_required")
-                        return "Password required";
-
-                    if (status === "timeout")
-                        return "Connection timed out";
-
-                    if (status === "failed")
-                        return "Connection failed";
-
-                    if (status === "connected")
-                        return "Connected";
-
-                    if (MatusServices.MatusNetworkService.connectingSSID !== "")
-                        return "Connecting to " + MatusServices.MatusNetworkService.connectingSSID + "...";
-
-                    return "Connecting...";
-                }
-                color: connectionStateBar._isError ? Theming.error : Theming.primary
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-                anchors.verticalCenter: parent.verticalCenter
-            }
-        }
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theming.plainDurationShort4
-            }
+            return "";
         }
     }
 }

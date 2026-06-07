@@ -19,3 +19,4 @@ MatusRipple 1.0 MatusRipple.qml
 MatusCircularProgress 1.0 MatusCircularProgress.qml
 RoundCorner 1.0 RoundCorner.qml
 MatusWaveSlider 1.0 MatusWaveSlider.qml
+MatusConfirmPopup 1.0 MatusConfirmPopup.qml

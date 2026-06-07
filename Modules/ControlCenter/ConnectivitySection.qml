@@ -23,7 +23,7 @@ Column {
         width: parent.width
         height: networkPairCol.implicitHeight
         radius: Theming.radius
-        color: Theming.surfaceContainerHigh
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
         Column {
             id: networkPairCol
@@ -63,7 +63,7 @@ Column {
         width: parent.width
         height: bluetoothPairCol.implicitHeight
         radius: Theming.radius
-        color: Theming.surfaceContainerHigh
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
         Column {
             id: bluetoothPairCol

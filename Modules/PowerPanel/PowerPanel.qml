@@ -26,9 +26,9 @@ Item {
     }
     readonly property int popupMaxMargin: 80 // Popup distance from screen top
     property string _anchorSection: "right" // Bar section anchor (left/middle/right)
-    readonly property int _effectiveOvershoot: _anchorSection === "middle" ? _overshootBuffer * 2 : _overshootBuffer // Overshoot for bounce animation
-    readonly property int _contentX: _anchorSection === "right" || _anchorSection === "middle" ? _overshootBuffer : 0 // Content X offset from overshoot
-    readonly property int _transformOrigin: _anchorSection === "right" ? Item.TopRight : _anchorSection === "left" ? Item.TopLeft : Item.Top // Transform origin for scale anim
+    readonly property int _effectiveOvershoot: _overshootBuffer * 2 // Overshoot for bounce animation
+    readonly property int _contentX: _overshootBuffer // Content X offset from overshoot
+    readonly property int _transformOrigin: Item.Top // Transform origin for scale anim
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0 // Overshoot buffer if expressive anims enabled
     readonly property int _verticalBuffer: Theming.panelPadding * 2 + _overshootBuffer
     readonly property real _maxHeight: {
@@ -68,9 +68,22 @@ Item {
         _anchorSection = barWindow.getSectionForWidget("powerPanel");
         contentWindow.screen = screen;
         bgWindow.screen = screen;
-        var pX = barWindow.getSectionAnchorX(_anchorSection, popupWidth, root._overshootBuffer);
-        var pY = barWindow.barBottomY + Theming.barPadding * 2;
-        contentWindow.WlrLayershell.margins.left = pX;
+
+        var barW = barWindow._isFlat ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
+        var barLeft = barWindow._isFlat ? ((barWindow.width - barW) / 2) : 0;
+        var marginSide = barLeft + Theming.barPadding;
+
+        contentWindow.WlrLayershell.margins.left = 0;
+        contentWindow.WlrLayershell.margins.right = 0;
+        if (root._anchorSection === "left") {
+            contentWindow.WlrLayershell.margins.left = marginSide - root._overshootBuffer;
+        } else if (root._anchorSection === "right") {
+            contentWindow.WlrLayershell.margins.right = marginSide - root._overshootBuffer;
+        } else if (root._anchorSection === "middle") {
+            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._overshootBuffer);
+        }
+
+        var pY = barWindow.barBottomY + Theming.barPadding;
         contentWindow.WlrLayershell.margins.top = pY;
         _sessionMaxHeight = Math.min(_maxHeight, _estimateContentHeight() + _verticalBuffer);
         bgWindow.visible = true;
@@ -108,6 +121,7 @@ Item {
         id: panelAnim
 
         isOpen: root.isOpen
+        spatialDuration: Theming.motionDurationFastSpatial
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
@@ -151,10 +165,9 @@ Item {
         implicitWidth: root.popupWidth + root._effectiveOvershoot
         implicitHeight: root._sessionMaxHeight
 
-        anchors {
-            left: true
-            top: true
-        }
+        anchors.left: root._anchorSection === "left" || root._anchorSection === "middle"
+        anchors.right: root._anchorSection === "right"
+        anchors.top: true
 
         // Content loader
         Loader {

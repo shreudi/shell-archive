@@ -17,9 +17,9 @@ Item {
     readonly property int popupWidth: 550
     readonly property int popupMaxMargin: 80
     property string _anchorSection: "right"
-    readonly property int _effectiveOvershoot: _anchorSection === "middle" ? _overshootBuffer * 2 : _overshootBuffer
-    readonly property int _contentX: _anchorSection === "right" || _anchorSection === "middle" ? _overshootBuffer : 0
-    readonly property int _transformOrigin: _anchorSection === "right" ? Item.TopRight : _anchorSection === "left" ? Item.TopLeft : Item.Top
+    readonly property int _effectiveOvershoot: _overshootBuffer * 2
+    readonly property int _contentX: _overshootBuffer
+    readonly property int _transformOrigin: Item.Top
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
@@ -40,9 +40,22 @@ Item {
         _anchorSection = barWindow.getSectionForWidget("mediaPlayer");
         contentWindow.screen = screen;
         bgWindow.screen = screen;
-        var pX = barWindow.getSectionAnchorX(_anchorSection, popupWidth, root._overshootBuffer);
-        var pY = barWindow.barBottomY + Theming.barPadding * 2;
-        contentWindow.WlrLayershell.margins.left = pX;
+
+        var barW = barWindow._isFlat ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
+        var barLeft = barWindow._isFlat ? ((barWindow.width - barW) / 2) : 0;
+        var marginSide = barLeft + Theming.barPadding;
+
+        contentWindow.WlrLayershell.margins.left = 0;
+        contentWindow.WlrLayershell.margins.right = 0;
+        if (root._anchorSection === "left") {
+            contentWindow.WlrLayershell.margins.left = marginSide - root._overshootBuffer;
+        } else if (root._anchorSection === "right") {
+            contentWindow.WlrLayershell.margins.right = marginSide - root._overshootBuffer;
+        } else if (root._anchorSection === "middle") {
+            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._overshootBuffer);
+        }
+
+        var pY = barWindow.barBottomY + Theming.barPadding;
         contentWindow.WlrLayershell.margins.top = pY;
         bgWindow.visible = true;
         contentWindow.visible = true;
@@ -75,6 +88,7 @@ Item {
         id: panelAnim
 
         isOpen: root.isOpen
+        spatialDuration: Theming.motionDurationFastSpatial
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
@@ -119,10 +133,9 @@ Item {
         implicitWidth: root.popupWidth + root._effectiveOvershoot
         implicitHeight: root._maxHeight
 
-        anchors {
-            left: true
-            top: true
-        }
+        anchors.left: root._anchorSection === "left" || root._anchorSection === "middle"
+        anchors.right: root._anchorSection === "right"
+        anchors.top: true
 
         Loader {
             id: contentLoader

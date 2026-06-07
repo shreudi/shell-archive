@@ -18,6 +18,7 @@ ShellRoot {
     }
 
     Osd {
+        barWindowRef: bar
     }
 
     Lockscreen {

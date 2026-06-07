@@ -26,6 +26,7 @@ PanelWindow {
     property bool debugEnabled: true
     readonly property real _bulge: MatusConfig.barMode === "hugging" ? MatusConfig.barHuggingStrength : 0
     readonly property real _topPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0
+    readonly property real _bottomPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatBottomMargin : 0
     readonly property real _contentHeight: Theming.barHeight + Theming.barPadding
     readonly property bool _isFlat: MatusConfig.barMode !== "hugging"
     readonly property color _barColor: Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)
@@ -133,8 +134,8 @@ PanelWindow {
     anchors.top: true
     anchors.left: true
     anchors.right: true
-    implicitHeight: _contentHeight + _bulge + _topPad
-    exclusiveZone: _contentHeight + _topPad
+    implicitHeight: _contentHeight + _bulge + _topPad + _bottomPad
+    exclusiveZone: _contentHeight + _topPad + _bottomPad
 
     // --- Control Center is NOT Lazy Loaded so services are available immediately ---
     // Since control center holds references to various services (wifi, bluetooth, brightness, nightlight, pipewire audios)
@@ -257,7 +258,7 @@ PanelWindow {
         anchors.topMargin: MatusConfig.barFlatTopMargin
         width: root.width * (MatusConfig.barWidth / 100)
         height: root._contentHeight
-        radius: MatusConfig.barFlatRounded ? Theming.radiusLg : 0
+        radius: MatusConfig.barFlatRadius
         color: root._barColor
     }
 

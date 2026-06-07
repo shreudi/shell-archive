@@ -94,4 +94,31 @@ Column {
             MatusLogger.log("Set", "Panels transparency reset to " + MatusConfig.panelTransparency);
         }
     }
+
+    MatusSliderRow {
+        id: layerTransparencySlider
+
+        width: parent.width
+        title: "Layers transparency"
+        subtitle: "Pills, buttons, and row interface backgrounds"
+        iconName: "layers"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: Math.round(MatusConfig.layerTransparency * 100)
+        minValue: 0
+        maxValue: 100
+        unit: "%"
+        defaultValue: Math.round(MatusConfig.defaults.layerTransparency * 100)
+        onSliderValueChanged: function(newValue) {
+            MatusConfig.layerTransparency = newValue / 100;
+            MatusLogger.log("Set", "Layers transparency: " + MatusConfig.layerTransparency);
+        }
+        onResetClicked: {
+            MatusConfig.layerTransparency = MatusConfig.defaults.layerTransparency;
+            layerTransparencySlider.value = Qt.binding(function() {
+                return Math.round(MatusConfig.layerTransparency * 100);
+            });
+            MatusLogger.log("Set", "Layers transparency reset to " + MatusConfig.layerTransparency);
+        }
+    }
 }

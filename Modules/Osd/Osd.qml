@@ -10,6 +10,7 @@ import qs.Components
 Item {
     id: root
 
+    property var barWindowRef: null
     property bool shouldShow: false
     property string osdIcon: "volume_up"
     property real osdValue: 0
@@ -235,11 +236,88 @@ Item {
         target: Hyprland
     }
 
+    Connections {
+        property string _prevStatus: MatusNetworkService.networkStatus
+        property string _prevSSID: MatusNetworkService.currentWifiSSID
+
+        function onNetworkStatusChanged() {
+            const current = MatusNetworkService.networkStatus;
+            if (root._suppressOsd) {
+                _prevStatus = current;
+                return ;
+            }
+
+            if (current === "wifi") {
+                const ssid = MatusNetworkService.currentWifiSSID;
+                if (ssid !== "") {
+                    root.showTextOsd("network_wifi", "Connected: " + ssid);
+                }
+            } else if (current === "ethernet") {
+                root.showTextOsd("lan", "Connected: Ethernet");
+            } else if (current === "disconnected") {
+                if (_prevStatus === "wifi") {
+                    root.showTextOsd("signal_wifi_off", "Disconnected: " + _prevSSID);
+                } else if (_prevStatus === "ethernet") {
+                    root.showTextOsd("signal_wifi_off", "Disconnected: Ethernet");
+                }
+            }
+            _prevStatus = current;
+        }
+
+        function onCurrentWifiSSIDChanged() {
+            const ssid = MatusNetworkService.currentWifiSSID;
+            if (ssid !== "") {
+                _prevSSID = ssid;
+                if (!root._suppressOsd && MatusNetworkService.networkStatus === "wifi") {
+                    root.showTextOsd("network_wifi", "Connected: " + ssid);
+                }
+            }
+        }
+
+        function onConnectionResult(status) {
+            if (root._suppressOsd)
+                return ;
+
+            if (status === "failed" || status === "timeout" || status === "invalid_password") {
+                const ssid = MatusNetworkService.connectingSSID;
+                const msg = status === "invalid_password" ? "Wrong password" : "Failed to connect";
+                root.showTextOsd("signal_wifi_off", msg + (ssid ? ": " + ssid : ""));
+            }
+        }
+
+        target: MatusNetworkService
+    }
+
+    Connections {
+        property string _prevDevice: ""
+
+        function onConnectionStatusChanged() {
+            const status = MatusBluetoothService.connectionStatus;
+            const device = MatusBluetoothService.connectingDevice;
+            if (device !== "") {
+                _prevDevice = device;
+            }
+
+            if (root._suppressOsd)
+                return ;
+
+            if (status === "connected") {
+                root.showTextOsd("bluetooth", "Connected: " + (device || _prevDevice));
+            } else if (status === "disconnected") {
+                root.showTextOsd("bluetooth_disabled", "Disconnected: " + (device || _prevDevice));
+            } else if (status === "failed") {
+                root.showTextOsd("bluetooth_disabled", "Connection failed: " + (device || _prevDevice));
+            }
+        }
+
+        target: MatusBluetoothService
+    }
+
     Loader {
         id: osdProgressLoader
 
         active: false
-        visible: active && root.shouldShow
+        visible: active
 
         sourceComponent: PanelWindow {
             id: osdProgressWindow
@@ -251,21 +329,39 @@ Item {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             anchors.top: true
-            margins.top: Theming.barHeight + Theming.barPadding + Theming.spacingMd
+            margins.top: (root.barWindowRef ? root.barWindowRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd
             implicitWidth: osdBar.implicitWidth
-            implicitHeight: osdBar.implicitHeight
-            visible: root.shouldShow
+            implicitHeight: osdBar.implicitHeight + Theming.spacingMd
+            visible: root.shouldShow || osdBar._showProgress > 0
+
+            Binding {
+                target: osdProgressWindow
+                property: "screen"
+                value: root.barWindowRef ? root.barWindowRef.screen : null
+            }
 
             MatusOsdProgress {
                 id: osdBar
 
+                property bool _ready: false
+                property real _showProgress: (_ready && root.shouldShow) ? 1 : 0
+
                 iconName: root.osdMuted ? "volume_off" : root.osdIcon
                 value: root.osdMuted ? 0 : root.osdValue / 100
                 label: root.osdMuted ? "Mute" : Math.round(root.osdValue) + "%"
+                opacity: _showProgress
+                transformOrigin: Item.Top
+                scale: _showProgress * 0.08 + 0.92
+                y: Theming.spacingMd + (1 - _showProgress) * -Theming.spacingMd
+                layer.enabled: _showProgress > 0 && _showProgress < 1
+                layer.smooth: true
+                Component.onCompleted: _ready = true
 
-                Behavior on opacity {
+                Behavior on _showProgress {
                     NumberAnimation {
-                        duration: Theming.plainDurationShort3
+                        duration: Theming.plainDurationShort4
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
                     }
                 }
             }
@@ -276,7 +372,7 @@ Item {
         id: osdTextLoader
 
         active: false
-        visible: active && root.shouldShowText
+        visible: active
 
         sourceComponent: PanelWindow {
             id: osdTextWindow
@@ -288,20 +384,38 @@ Item {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             anchors.top: true
-            margins.top: Theming.barHeight + Theming.barPadding + Theming.spacingMd
+            margins.top: (root.barWindowRef ? root.barWindowRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd
             implicitWidth: textOsdInner.implicitWidth
-            implicitHeight: textOsdInner.implicitHeight
-            visible: root.shouldShowText
+            implicitHeight: textOsdInner.implicitHeight + Theming.spacingMd
+            visible: root.shouldShowText || textOsdInner._showProgress > 0
+
+            Binding {
+                target: osdTextWindow
+                property: "screen"
+                value: root.barWindowRef ? root.barWindowRef.screen : null
+            }
 
             MatusOsdText {
                 id: textOsdInner
 
+                property bool _ready: false
+                property real _showProgress: (_ready && root.shouldShowText) ? 1 : 0
+
                 iconName: root.textOsdIcon
                 text: root.textOsdText
+                opacity: _showProgress
+                transformOrigin: Item.Top
+                scale: _showProgress * 0.08 + 0.92
+                y: Theming.spacingMd + (1 - _showProgress) * -Theming.spacingMd
+                layer.enabled: _showProgress > 0 && _showProgress < 1
+                layer.smooth: true
+                Component.onCompleted: _ready = true
 
-                Behavior on opacity {
+                Behavior on _showProgress {
                     NumberAnimation {
-                        duration: Theming.plainDurationShort3
+                        duration: Theming.plainDurationShort4
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
                     }
                 }
             }

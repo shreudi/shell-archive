@@ -40,7 +40,7 @@ Item {
 
         anchors.fill: parent
         radius: Theming.radius
-        color: root.isCritical ? Theming.errorContainer : Theming.surfaceContainerHigh
+        color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
         Rectangle {
             visible: root.isCritical

@@ -36,7 +36,7 @@ Item {
 
         anchors.fill: parent
         radius: Theming.radiusPill
-        color: Theming.surfaceContainerHighest
+        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
     }
 
     // Hover / press colour overlay

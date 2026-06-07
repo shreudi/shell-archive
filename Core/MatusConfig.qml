@@ -45,12 +45,14 @@ Item {
     property alias lockTransparency: adapter.lockTransparency
     property alias barTransparency: adapter.barTransparency
     property alias panelTransparency: adapter.panelTransparency
+    property alias layerTransparency: adapter.layerTransparency
 
     property alias barMode: adapter.barMode
     property alias barWidth: adapter.barWidth
     property alias barHuggingStrength: adapter.barHuggingStrength
     property alias barFlatTopMargin: adapter.barFlatTopMargin
-    property alias barFlatRounded: adapter.barFlatRounded
+    property alias barFlatRadius: adapter.barFlatRadius
+    property alias barFlatBottomMargin: adapter.barFlatBottomMargin
 
     property alias barLeftLayout: adapter.barLeftLayout
     property alias barMiddleLayout: adapter.barMiddleLayout
@@ -94,11 +96,13 @@ Item {
         readonly property real lockTransparency: 0.85
         readonly property real barTransparency: 1.0
         readonly property real panelTransparency: 1.0
+        readonly property real layerTransparency: 1.0
         readonly property string barMode: "flat"
         readonly property int barWidth: 100
         readonly property int barHuggingStrength: 25
         readonly property int barFlatTopMargin: 0
-        readonly property bool barFlatRounded: false
+        readonly property int barFlatRadius: 0
+        readonly property int barFlatBottomMargin: 0
         readonly property var barLeftLayout: ["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
         readonly property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
@@ -198,11 +202,13 @@ Item {
             property real lockTransparency: 0.85
             property real barTransparency: 1.0
             property real panelTransparency: 1.0
+            property real layerTransparency: 1.0
             property string barMode: "flat"
             property int barWidth: 100
             property int barHuggingStrength: 25
             property int barFlatTopMargin: 0
-            property bool barFlatRounded: false
+            property int barFlatRadius: 0
+            property int barFlatBottomMargin: 0
             property var barLeftLayout: ["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]
             property var barMiddleLayout: ["clock", "workspaces", "weather"]
             property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]

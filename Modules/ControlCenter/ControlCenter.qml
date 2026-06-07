@@ -23,18 +23,18 @@ Item {
     //   right: buffer on left of content → window = panelWidth + buffer
     //   left:  buffer on right of content → window = panelWidth + buffer
     //   middle: buffer on both sides     → window = panelWidth + buffer * 2
-    readonly property int _effectiveOvershoot: _anchorSection === "middle" ? _overshootBuffer * 2 : _overshootBuffer
+    readonly property int _effectiveOvershoot: _overshootBuffer * 2
     // Horizontal offset of the visible content rect within the wider window.
     //   right:  content pushed right by buffer (bounces rightward)
     //   left:   content flush left (bounces leftward)
     //   middle: content centered by buffer (bounces outward)
-    readonly property int _contentX: _anchorSection === "right" || _anchorSection === "middle" ? _overshootBuffer : 0
+    readonly property int _contentX: _overshootBuffer
     // Animation scale origin: the panel scales from the edge it anchors to.
-    readonly property int _transformOrigin: _anchorSection === "right" ? Item.TopRight : _anchorSection === "left" ? Item.TopLeft : Item.Top
+    readonly property int _transformOrigin: Item.Top
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property string expandedSection: ""
     property real _collapsedContentHeight: 400
-    property real _sessionMaxHeight: 400
+    readonly property real _sessionMaxHeight: Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + Theming.panelPadding * 2 + root._overshootBuffer)
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
@@ -81,14 +81,25 @@ Item {
         _anchorSection = barWindow.getSectionForWidget("controlCenterToggle");
         contentWindow.screen = screen;
         bgWindow.screen = screen;
-        var pX = barWindow.getSectionAnchorX(_anchorSection, popupWidth, root._overshootBuffer);
-        var pY = barWindow.barBottomY + Theming.barPadding * 2;
-        contentWindow.WlrLayershell.margins.left = pX;
+        var barW = barWindow._isFlat ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
+        var barLeft = barWindow._isFlat ? ((barWindow.width - barW) / 2) : 0;
+        var marginSide = barLeft + Theming.barPadding;
+
+        contentWindow.WlrLayershell.margins.left = 0;
+        contentWindow.WlrLayershell.margins.right = 0;
+        if (root._anchorSection === "left") {
+            contentWindow.WlrLayershell.margins.left = marginSide - root._overshootBuffer;
+        } else if (root._anchorSection === "right") {
+            contentWindow.WlrLayershell.margins.right = marginSide - root._overshootBuffer;
+        } else if (root._anchorSection === "middle") {
+            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._overshootBuffer);
+        }
+
+        var pY = barWindow.barBottomY + Theming.barPadding;
         contentWindow.WlrLayershell.margins.top = pY;
         if (contentLoader.item && expandedSection === "")
             _collapsedContentHeight = contentLoader.item.implicitHeight;
 
-        _sessionMaxHeight = Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + Theming.panelPadding);
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
@@ -121,6 +132,7 @@ Item {
         id: panelAnim
 
         isOpen: root.isOpen
+        spatialDuration: Theming.motionDurationFastSpatial
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
@@ -162,10 +174,9 @@ Item {
         implicitWidth: root.popupWidth + root._effectiveOvershoot
         implicitHeight: root._sessionMaxHeight
 
-        anchors {
-            left: true
-            top: true
-        }
+        anchors.left: root._anchorSection === "left" || root._anchorSection === "middle"
+        anchors.right: root._anchorSection === "right"
+        anchors.top: true
 
         Loader {
             id: contentLoader
@@ -281,6 +292,32 @@ Item {
                     anchors.bottom: parent.bottom
                     onClicked: root.close()
                 }
+            }
+        }
+    }
+
+    // Reactively update the collapsed height when layout changes (e.g. settings or scaling changes).
+    // Uses a debounce timer to prevent resizing the Wayland window surface on every frame of the
+    // collapse animation, which would cause compositor resize stutter (see docs/panel-height-animation.md).
+    Connections {
+        function onImplicitHeightChanged() {
+            if (root.expandedSection === "") {
+                heightUpdateTimer.restart();
+            }
+        }
+
+        target: contentLoader.item ? contentLoader.item : null
+        ignoreUnknownSignals: true
+    }
+
+    Timer {
+        id: heightUpdateTimer
+
+        interval: 200
+        repeat: false
+        onTriggered: {
+            if (root.expandedSection === "" && contentLoader.item) {
+                root._collapsedContentHeight = contentLoader.item.implicitHeight;
             }
         }
     }

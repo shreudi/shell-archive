@@ -42,9 +42,10 @@ A centered `Rectangle` positioned at the top of the screen with configurable pro
 
 - **Width**: `barWidth` percentage of screen width (50–100%, default 100%)
 - **Top margin**: `barFlatTopMargin` in px (0–30, default 0) — shifts the bar down from the screen edge
-- **Rounded corners**: `barFlatRounded` toggle — when true, uses `Theming.radiusLg`; when false, sharp (0)
+- **Bottom margin**: `barFlatBottomMargin` in px (0–30, default 0) — gap between the bar and windows below it
+- **Rounded corners**: `barFlatRadius` in px (0–30, default 0)
 - **Color**: `Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)`
-- **Exclusive zone**: equals `_contentHeight + _topPad` — the top margin is reserved, windows never render above the bar
+- **Exclusive zone**: equals `_contentHeight + _topPad + _bottomPad` — both margins are reserved, windows never render above or too close to the bar
 
 #### 2.2 Hugging mode
 
@@ -299,15 +300,15 @@ This property represents the visual content height only — it excludes top marg
 
 #### 7.4 `exclusiveZone`
 
-The bar's `exclusiveZone` equals `_contentHeight + _topPad`:
-- **Flat**: windows pushed down by `contentHeight + topMargin` — the gap above the bar is reserved, windows never render behind it
-- **Hugging**: windows pushed down by `contentHeight` only — the RoundCorner bulge is not reserved, windows tile behind the corner curves
+The bar's `exclusiveZone` equals `_contentHeight + _topPad + _bottomPad`:
+- **Flat**: windows pushed down by `contentHeight + topMargin + bottomMargin`
+- **Hugging**: windows pushed down by `contentHeight` only (as top and bottom margins are 0) — the RoundCorner bulge is not reserved, windows tile behind the corner curves
 
 #### 7.5 `implicitHeight`
 
-The `PanelWindow.implicitHeight` is `_contentHeight + _bulge + _topPad`:
-- Flat: `_contentHeight + barFlatTopMargin`
-- Hugging: `_contentHeight + barHuggingStrength`
+The `PanelWindow.implicitHeight` is `_contentHeight + _bulge + _topPad + _bottomPad`:
+- Flat: `_contentHeight + barFlatTopMargin + barFlatBottomMargin`
+- Hugging: `_contentHeight + barHuggingStrength` (as flat margins are 0)
 
 ---
 
@@ -320,16 +321,17 @@ All bar config properties are in `MatusConfig` with defaults in `MatusConfig.def
 | `barMode` | `string` | `"flat"` | `"flat"`, `"hugging"` | — | Bar shape mode |
 | `barWidth` | `int` | `100` | 50–100 | flat | Bar width as % of screen width |
 | `barFlatTopMargin` | `int` | `0` | 0–30 | flat | Top margin in px |
-| `barFlatRounded` | `bool` | `false` | — | flat | Enable rounded corners (`Theming.radiusLg`) |
+| `barFlatRadius` | `int` | `0` | 0–30 | flat | Corner radius in px |
+| `barFlatBottomMargin` | `int` | `0` | 0–30 | flat | Bottom margin in px |
 | `barHuggingStrength` | `int` | `25` | 0–120 | hugging | Corner curve radius in px |
 | `barLeftLayout` | `var` | see below | — | — | Left section widget IDs (JS array) |
 | `barMiddleLayout` | `var` | see below | — | — | Middle section widget IDs (JS array) |
 | `barRightLayout` | `var` | see below | — | — | Right section widget IDs (JS array) |
 
 Default widget layouts:
-- **Left**: `["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]`
+- **Left**: `["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]`
 - **Middle**: `["clock", "workspaces", "weather"]`
-- **Right**: `["dateWidget", "powerPanel", "controlCenterToggle", "settingsToggle", "notificationToggle"]`
+- **Right**: `["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]`
 
 Settings are conditionally shown based on active mode:
 - Flat-only: Bar width, Top margin, Rounded corners

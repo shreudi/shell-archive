@@ -27,7 +27,7 @@ Base `MouseArea` + `MatusTooltip` wrapper. All bar widgets use this as their roo
 
 #### MatusButton
 
-General-purpose icon + text button with active state. Use for action buttons in panels, quick actions, and dialogs.
+General-purpose icon + text button with active state. Use for action buttons in panels, quick actions, and dialogs. It manages and animates its own `implicitWidth` smoothly when content changes (like toggling an icon on loading/submission states).
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
@@ -38,27 +38,107 @@ General-purpose icon + text button with active state. Use for action buttons in 
 | `showText` | `bool` | `true` | Show/hide the label |
 | `textAlignment` | `int` | `Text.AlignLeft` | Label horizontal alignment (`Text.AlignLeft`, `Text.AlignHCenter`, `Text.AlignRight`) |
 | `buttonHeight` | `real` | `40` | Button height (via `implicitHeight`) |
+| `customColor` | `var` | `null` | Custom background override color |
+| `customTextColor` | `var` | `null` | Custom text/icon override color |
+| `animateIconRotation` | `bool` | `false` | Enable infinite rotation animation on the icon (for spinners) |
 
 | Signal | Description |
 |--------|-------------|
 | `clicked()` | Emitted on click |
 
-The button does not set `Layout.fillWidth` — the caller controls sizing. Use `Layout.fillWidth: true` in layouts where the button should expand.
+The button does not set `Layout.fillWidth` — the caller controls sizing. Use `Layout.fillWidth: true` in layouts where the button should expand. If placed inside standard layouts, it automatically wraps and aligns to `implicitWidth` (which dynamically matches the text and icon width).
+
+**Evenly distributing space:** When placing multiple buttons side-by-side inside a `RowLayout` and they need to have exactly equal/even widths, set `Layout.preferredWidth: 1` in addition to `Layout.fillWidth: true` to prevent the layout from sizing them proportionally based on their varying text lengths.
 
 ```qml
 MatusButton {
     Layout.fillWidth: true
+    Layout.preferredWidth: 1
     iconName: "settings"
     text: "Settings"
     onClicked: openSettings()
 }
 
 MatusButton {
+    Layout.fillWidth: true
+    Layout.preferredWidth: 1
     iconName: activeService ? "check" : "close"
     text: "Toggle"
     active: activeService
     textAlignment: Text.AlignHCenter
     onClicked: activeService.toggle()
+}
+```
+
+#### MatusConfirmPopup
+
+Unified, highly configurable modal dialog overlay. Supports optional text input fields, password echo modes, cancel buttons, loading spinner actions, custom confirmation color schemes, and full panel transparency configurations. Automatically adjusts its height to match child layout elements, preventing content overflow. Extends `Item` as a container wrapping a Wayland `PanelWindow`.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `barWindow` | `var` | `null` | Reference to the bar window (for screen mappings) |
+| `isOpen` | `bool` | `false` | Modal open visibility state |
+| `title` | `string` | `""` | Main header title |
+| `subtitle` | `string` | `""` | Subtitle |
+| `description` | `string` | `""` | Informational description |
+| `confirmLabel` | `string` | `"Confirm"` | Text on the confirm button |
+| `cancelLabel` | `string` | `"Cancel"` | Text on the cancel button |
+| `showCancel` | `bool` | `true` | Show/hide cancel action |
+| `showConfirm` | `bool` | `true` | Show/hide confirm action |
+| `confirmColor` | `color` | `Theming.primary` | Background color for confirm button |
+| `confirmTextColor` | `color` | `Theming.primaryOn` | Text/icon color for confirm button |
+| `confirmEnabled` | `bool` | `true` | Interactive state of the confirm button |
+| `isSubmitting` | `bool` | `false` | Show button loading spinner and block layout inputs |
+| `errorMessage` | `string` | `""` | Custom error message text |
+| `showInput` | `bool` | `false` | Show/hide text input field |
+| `inputLabel` | `string` | `""` | Input field label |
+| `inputText` | `string` | `""` | Current text value in the input field |
+| `inputPasswordToggle` | `bool` | `false` | Show/hide password visibility eye toggle icon |
+| `inputPasswordVisible`| `bool` | `false` | Toggle plaintext password visibility |
+| `inputEchoMode` | `int` | `TextInput.Password` / `Normal` | Echo display style |
+| `modalWidth` | `int` | `400` | Width of the dialog card |
+| `closeOnConfirm` | `bool` | `true` | Auto-close the popup immediately on confirm |
+
+| Signal | Description |
+|--------|-------------|
+| `confirmed()` | Emitted when the confirm button is clicked or return key is pressed in input |
+| `cancelled()` | Emitted when cancel is clicked, background clicked, or ESC is pressed |
+
+| Function | Description |
+|----------|-------------|
+| `show(string title, string subtitle, string description, string btnLabel)` | Renders and displays the modal window |
+| `close()` | Dismisses and hides the modal window |
+| `forceFocusInput()` | Focuses the input text field (useful for passwords) |
+
+```qml
+// Simple confirmation dialog
+MatusConfirmPopup {
+    id: confirmPopup
+    barWindow: root.barWindow
+    confirmColor: Theming.error
+    confirmTextColor: Theming.errorOn
+    onConfirmed: deleteItem()
+}
+
+// Text input connection dialog
+MatusConfirmPopup {
+    id: wifiPasswordPopup
+    barWindow: root.barWindow
+    showInput: true
+    inputPasswordToggle: true
+    confirmColor: Theming.primary
+    confirmTextColor: Theming.primaryOn
+    title: "Wi-Fi Password"
+    subtitle: root.ssid
+    inputLabel: "Password"
+    confirmLabel: isSubmitting ? "Connecting..." : "Connect"
+    confirmEnabled: inputText.length > 0 && !isSubmitting
+    closeOnConfirm: false
+
+    onConfirmed: {
+        isSubmitting = true;
+        MatusServices.MatusNetworkService.connectToWifi(root.ssid, inputText, root.bssid);
+    }
 }
 ```
 
@@ -238,6 +318,8 @@ Shared panel open/close animation state, used by Control Center and Settings pan
 #### MatusDetailHost
 
 Animated detail panel host with retained state, used for expandable detail views in the Control Center and Settings panel. See `docs/global-animation.md` section 7 for details.
+
+**Viewport reveal clipping:** To prevent child layouts from squishing, warping, or sliding upward during open/close animations, the internal `Loader`'s height is kept fixed at `root.detailHeight`. The `MatusDetailHost` has `clip: true` and animates its own height, acting as a sliding curtain over the stable child view. This is critical for layout elements anchored to the bottom (like connection status bars), letting them clip off cleanly at their absolute position instead of moving up over top content.
 
 **Important Quickshell Loader caveat:** Always use `source:` (URL to a separate .qml file) rather than `sourceComponent:` (inline Component) for the loaded content. In Quickshell, loaded a component's `id:` is NOT accessible from Repeater delegates inside that loaded component — property bindings to the loaded component's ids fail from delegate context. Using a separate .qml file with `source:` avoids this by giving the loaded component its own root scope. Pass callbacks through model data properties (e.g., `_onAdd`, `_onClose`) rather than relying on id references.
 

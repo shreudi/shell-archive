@@ -19,7 +19,7 @@ Item {
         visible: MatusConfig.wsPillBg
         anchors.fill: parent
         radius: Theming.radiusPill
-        color: Theming.surfaceContainerHighest
+        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
     }
 
     RowLayout {

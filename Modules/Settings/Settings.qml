@@ -81,6 +81,8 @@ Item {
             opacity: panelAnim.panelOpacity
             scale: panelAnim.panelScale
             transformOrigin: Item.Center
+            layer.enabled: panelAnim._animating
+            layer.smooth: panelAnim._animating
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Escape) {
                     root.close();

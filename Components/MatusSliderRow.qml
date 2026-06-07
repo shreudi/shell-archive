@@ -67,7 +67,7 @@ Rectangle {
     height: root.rowHeightOverride > 0 ? root.rowHeightOverride : root._computedHeight
     implicitHeight: height
     radius: Theming.radius
-    color: Theming.surfaceContainerHigh
+    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
     opacity: root.sliderEnabled ? 1 : Theming.opacityDisabled
 
     RowLayout {

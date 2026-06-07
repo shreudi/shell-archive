@@ -28,7 +28,7 @@ Rectangle {
     implicitWidth: width
     implicitHeight: height
     radius: width / 2
-    color: root._bgColor
+    color: variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.active ? Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency) : "transparent")
 
     Rectangle {
         anchors.fill: parent

@@ -162,6 +162,7 @@ User-configurable transparency for the status bar and all panel surfaces. These 
 | `barTransparency` | 1.0 (opaque) | 0.1–1.0 | `Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)` on a child `Rectangle` inside the Bar's transparent `PanelWindow` |
 | `panelTransparency` | 1.0 (opaque) | 0.1–1.0 | `Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)` on all panel content backgrounds |
 | `lockTransparency` | 0.85 | 0.5–1.0 | `Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)` on lockscreen card |
+| `layerTransparency` | 1.0 (opaque) | 0–1.0 | `Theming.withAlpha(color, MatusConfig.layerTransparency)` on pills, buttons (excluding filled variant), and row backgrounds |
 
 **Which surfaces use `panelTransparency`:**
 - Control Center content panel
@@ -172,11 +173,11 @@ User-configurable transparency for the status bar and all panel surfaces. These 
 - Confirm action popup (modal)
 - Wi-Fi password popup (modal)
 - Tooltip popup
+- Notification popups
 
 **Which surfaces are excluded:**
 - **Lockscreen** — has its own `lockTransparency` slider (different range, higher minimum)
 - **OSD** — uses fixed `Theming.opacityOsBg` (0.85), floating overlay
-- **Notification popups** — use hardcoded 0.95 alpha, independent floating elements
 - **Scrims/dim backgrounds** — *(currently removed; see note below)*
 
 **Scrims removed:** All panel scrims (Settings, PowerMenu, WifiPasswordPopup, ConfirmActionPopup, and bar scrim overlay) have been temporarily removed during the bar overhaul. The `opacityScrimHeavy` and `opacityScrimModal` tokens and the compositor blur pattern in `docs/system-integration.md` are retained as reference for future re-introduction. See `docs/bar.md` for the current bar architecture.
@@ -200,10 +201,11 @@ User-configurable bar layout properties. These are **not** Theming tokens — th
 | `barWidth` | `int` | `100` | 50–100 | Bar width as % of screen width (flat only) |
 | `barHuggingStrength` | `int` | `25` | 0–120 | Corner curve radius in px (hugging only) |
 | `barFlatTopMargin` | `int` | `0` | 0–30 | Top margin in px (flat only) |
-| `barFlatRounded` | `bool` | `false` | — | Enable rounded corners, uses `Theming.radiusLg` (flat only) |
-| `barLeftLayout` | `var` | `["powerMenuToggle", "themeToggle", "idleToggle", "systemMonitor"]` | — | Left section widget IDs (JS array) |
+| `barFlatRadius` | `int` | `0` | 0–30 | Corner radius in px (flat only) |
+| `barFlatBottomMargin` | `int` | `0` | 0–30 | Bottom margin in px (flat only) |
+| `barLeftLayout` | `var` | `["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]` | — | Left section widget IDs (JS array) |
 | `barMiddleLayout` | `var` | `["clock", "workspaces", "weather"]` | — | Middle section widget IDs (JS array) |
-| `barRightLayout` | `var` | `["dateWidget", "powerPanel", "controlCenterToggle", "settingsToggle", "notificationToggle"]` | — | Right section widget IDs (JS array) |
+| `barRightLayout` | `var` | `["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]` | — | Right section widget IDs (JS array) |
 
 Settings UI is in `Modules/Settings/BarSettings.qml`. Widgets are added/removed/reordered via `LayoutSection` and `WidgetPickerDropdown` components in `Modules/Settings/Components/`.
 
