@@ -46,17 +46,22 @@ General-purpose icon + text button with active state. Use for action buttons in 
 |--------|-------------|
 | `clicked()` | Emitted on click |
 
-The button does not set `Layout.fillWidth` — the caller controls sizing. Use `Layout.fillWidth: true` in layouts where the button should expand. If placed inside standard layouts, it automatically wraps and aligns to `implicitWidth`.
+The button does not set `Layout.fillWidth` — the caller controls sizing. Use `Layout.fillWidth: true` in layouts where the button should expand. If placed inside standard layouts, it automatically wraps and aligns to `implicitWidth` (which dynamically matches the text and icon width).
+
+**Evenly distributing space:** When placing multiple buttons side-by-side inside a `RowLayout` and they need to have exactly equal/even widths, set `Layout.preferredWidth: 1` in addition to `Layout.fillWidth: true` to prevent the layout from sizing them proportionally based on their varying text lengths.
 
 ```qml
 MatusButton {
     Layout.fillWidth: true
+    Layout.preferredWidth: 1
     iconName: "settings"
     text: "Settings"
     onClicked: openSettings()
 }
 
 MatusButton {
+    Layout.fillWidth: true
+    Layout.preferredWidth: 1
     iconName: activeService ? "check" : "close"
     text: "Toggle"
     active: activeService
