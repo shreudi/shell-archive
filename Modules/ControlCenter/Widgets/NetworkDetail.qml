@@ -606,95 +606,36 @@ Rectangle {
         target: MatusServices.MatusNetworkService
     }
 
-    Rectangle {
-        id: connectionStateBar
-
-        readonly property bool _isError: {
+    ConnectionStateBar {
+        isError: {
             const s = MatusServices.MatusNetworkService.connectionStatus;
             return s === "invalid_password" || s === "timeout" || s === "failed";
         }
+        active: MatusServices.MatusNetworkService.isConnecting
+        statusText: {
+            const status = MatusServices.MatusNetworkService.connectionStatus;
+            if (status === "invalid_password")
+                return "Wrong password";
 
-        visible: {
-            const s = MatusServices.MatusNetworkService.connectionStatus;
-            return MatusServices.MatusNetworkService.isConnecting || s !== "";
-        }
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.margins: Theming.spacingMd
-        anchors.bottomMargin: Theming.spacingMd
-        height: connectingRow.height + Theming.spacingSm
-        radius: Theming.radius
-        color: Theming.surfaceContainerHighest
-        opacity: 0
-        onVisibleChanged: {
-            opacity = visible ? 1 : 0;
-        }
+            if (status === "password_required")
+                return "Password required";
 
-        Row {
-            id: connectingRow
+            if (status === "timeout")
+                return "Connection timed out";
 
-            anchors.centerIn: parent
-            spacing: Theming.spacingSm
+            if (status === "failed")
+                return "Connection failed";
 
-            Text {
-                text: {
-                    if (connectionStateBar._isError)
-                        return "error";
+            if (status === "connected")
+                return "Connected";
 
-                    if (MatusServices.MatusNetworkService.connectionStatus === "connected")
-                        return "check_circle";
+            if (MatusServices.MatusNetworkService.connectingSSID !== "")
+                return "Connecting to " + MatusServices.MatusNetworkService.connectingSSID + "...";
 
-                    return "sync";
-                }
-                color: connectionStateBar._isError ? Theming.error : Theming.primary
-                font.family: Theming.fontFamilyIcon
-                font.pixelSize: Theming.iconSizeSm
-                anchors.verticalCenter: parent.verticalCenter
+            if (MatusServices.MatusNetworkService.isConnecting)
+                return "Connecting...";
 
-                RotationAnimator on rotation {
-                    running: MatusServices.MatusNetworkService.isConnecting
-                    loops: Animation.Infinite
-                    from: 0
-                    to: 360
-                    duration: 1000
-                }
-            }
-
-            Text {
-                text: {
-                    const status = MatusServices.MatusNetworkService.connectionStatus;
-                    if (status === "invalid_password")
-                        return "Wrong password";
-
-                    if (status === "password_required")
-                        return "Password required";
-
-                    if (status === "timeout")
-                        return "Connection timed out";
-
-                    if (status === "failed")
-                        return "Connection failed";
-
-                    if (status === "connected")
-                        return "Connected";
-
-                    if (MatusServices.MatusNetworkService.connectingSSID !== "")
-                        return "Connecting to " + MatusServices.MatusNetworkService.connectingSSID + "...";
-
-                    return "Connecting...";
-                }
-                color: connectionStateBar._isError ? Theming.error : Theming.primary
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-                anchors.verticalCenter: parent.verticalCenter
-            }
-        }
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theming.plainDurationShort4
-            }
+            return "";
         }
     }
 }

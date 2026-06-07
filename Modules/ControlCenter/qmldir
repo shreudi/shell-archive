@@ -4,3 +4,4 @@ ConnectivitySection 1.0 ConnectivitySection.qml
 MediaSection 1.0 MediaSection.qml
 QuickActions 1.0 QuickActions.qml
 AudioDeviceList 1.0 Components/AudioDeviceList.qml
+ConnectionStateBar 1.0 Components/ConnectionStateBar.qml

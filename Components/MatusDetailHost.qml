@@ -39,7 +39,7 @@ Item {
         id: detailLoader
 
         width: parent.width
-        height: parent.height
+        height: root.detailHeight
         active: root._retainedSection !== "" || root._isActive
     }
 
