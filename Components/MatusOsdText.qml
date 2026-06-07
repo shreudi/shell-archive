@@ -43,7 +43,7 @@ Rectangle {
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSize
-            font.bold: true
+            font.weight: Theming.fontWeightDemiBold
             anchors.verticalCenter: parent.verticalCenter
         }
     }

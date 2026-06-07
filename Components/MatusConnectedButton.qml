@@ -99,7 +99,7 @@ Item {
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
                         font.family: Theming.fontFamily
                         font.pixelSize: root.fontSize
-                        font.bold: true
+                        font.weight: Theming.fontWeightDemiBold
                         anchors.verticalCenter: parent.verticalCenter
 
                         Behavior on color {

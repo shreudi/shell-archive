@@ -103,7 +103,7 @@ Rectangle {
                 : (root.active ? Theming.primaryContainerOn : Theming.surfaceOn)
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSize
-            font.bold: true
+            font.weight: Theming.fontWeightDemiBold
             Layout.fillWidth: true
             elide: Text.ElideRight
             horizontalAlignment: root.textAlignment

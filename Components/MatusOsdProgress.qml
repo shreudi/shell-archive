@@ -51,7 +51,7 @@ Rectangle {
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSize
-            font.bold: true
+            font.weight: Theming.fontWeightDemiBold
             Layout.alignment: Qt.AlignVCenter
             Layout.minimumWidth: implicitWidth
             horizontalAlignment: Text.AlignHCenter
