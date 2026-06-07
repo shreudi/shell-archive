@@ -160,7 +160,7 @@ Item {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeLg
-                        font.weight: Theming.fontWeightDemiBold
+                        font.weight: Theming.fontWeightBold
                         wrapMode: Text.WordWrap
                     }
 

@@ -313,13 +313,13 @@ Item {
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
 
-                                    Text {
-                                        text: MatusBatteryService.percentage + "%"
-                                        color: batterySection._iconColor
-                                        font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeMd + Theming.fontSizeMd
-                                        font.weight: Theming.fontWeightDemiBold
-                                    }
+                                     Text {
+                                         text: MatusBatteryService.percentage + "%"
+                                         color: batterySection._iconColor
+                                         font.family: Theming.fontFamily
+                                         font.pixelSize: Theming.fontSizeMd + Theming.fontSizeMd
+                                         font.weight: Theming.fontWeightBold
+                                     }
 
                                     Text {
                                         text: MatusBatteryService.status

@@ -46,7 +46,7 @@ MatusBarWidget {
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSm
-                font.weight: Font.DemiBold
+                font.weight: Theming.fontWeightBold
             }
 
             Text {
@@ -69,6 +69,6 @@ MatusBarWidget {
         color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSize
-        font.weight: Font.DemiBold
+        font.weight: Theming.fontWeightDemiBold
     }
 }

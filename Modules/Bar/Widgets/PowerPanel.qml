@@ -96,7 +96,7 @@ MatusPillBarWidget {
         font.pixelSize: Theming.fontSize
         text: MatusBatteryService.percentage + "%"
         color: root._batteryIconColor
-        font.weight: Theming.fontWeightDemiBold
+        font.weight: Theming.fontWeightBold
 
         Behavior on color {
             ColorAnimation {

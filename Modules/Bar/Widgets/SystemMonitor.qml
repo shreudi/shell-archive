@@ -35,7 +35,7 @@ MatusBarWidget {
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSm
-                    font.weight: Theming.fontWeightDemiBold
+                    font.weight: Theming.fontWeightBold
                     Layout.alignment: Qt.AlignVCenter
                 }
             }
@@ -64,7 +64,7 @@ MatusBarWidget {
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSm
-                    font.weight: Theming.fontWeightDemiBold
+                    font.weight: Theming.fontWeightBold
                     Layout.alignment: Qt.AlignVCenter
                 }
             }
