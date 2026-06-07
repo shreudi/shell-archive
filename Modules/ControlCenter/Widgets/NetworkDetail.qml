@@ -16,14 +16,14 @@ Rectangle {
     property int _currentTab: 0
 
     function showPasswordPopup(targetSsid, targetBssid) {
+        _pendingPasswordSsid = targetSsid;
+        _pendingPasswordBssid = targetBssid;
         if (!wifiPasswordPopupLoader.active) {
             _passwordPopupNeeded = true;
-            _pendingPasswordSsid = targetSsid;
-            _pendingPasswordBssid = targetBssid;
             wifiPasswordPopupLoader.active = true;
             return ;
         }
-        wifiPasswordPopupLoader.item.show(targetSsid, targetBssid);
+        wifiPasswordPopupLoader.item.show();
     }
 
     function showConfirmPopup(title, subtitle, description, btnLabel) {
@@ -540,7 +540,7 @@ Rectangle {
             if (item) {
                 if (root._passwordPopupNeeded) {
                     root._passwordPopupNeeded = false;
-                    item.show("Wi-Fi Password", root._pendingPasswordSsid, "", "Connect");
+                    item.show();
                 }
             }
         }

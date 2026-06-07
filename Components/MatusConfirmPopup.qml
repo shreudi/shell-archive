@@ -42,10 +42,10 @@ Item {
         if (!screen)
             return ;
 
-        title = t || "";
-        subtitle = sub || "";
-        description = desc || "";
-        confirmLabel = btnLabel || "Confirm";
+        if (t !== undefined) title = t || "";
+        if (sub !== undefined) subtitle = sub || "";
+        if (desc !== undefined) description = desc || "";
+        if (btnLabel !== undefined && btnLabel !== null && btnLabel !== "") confirmLabel = btnLabel;
 
         if (showInput) {
             inputText = "";
