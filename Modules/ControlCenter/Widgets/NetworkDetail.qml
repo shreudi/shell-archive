@@ -246,7 +246,7 @@ Rectangle {
                                     color: Theming.surfaceOn
                                     font.family: Theming.fontFamily
                                     font.pixelSize: Theming.fontSizeSm
-                                    font.bold: isConnected
+                                    font.weight: isConnected ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                 }

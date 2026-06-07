@@ -65,7 +65,7 @@ Rectangle {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSm
-                        font.bold: true
+                        font.weight: Theming.fontWeightDemiBold
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                     }

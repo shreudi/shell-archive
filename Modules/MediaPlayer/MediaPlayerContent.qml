@@ -75,7 +75,7 @@ Item {
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeMd
-                    font.bold: true
+                    font.weight: Theming.fontWeightDemiBold
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     maximumLineCount: 2

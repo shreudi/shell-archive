@@ -13,7 +13,7 @@ Column {
         color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSize
-        font.bold: true
+        font.weight: Theming.fontWeightDemiBold
     }
 
     MatusSettingsRow {
@@ -42,7 +42,7 @@ Column {
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSize
-                font.bold: true
+                font.weight: Theming.fontWeightDemiBold
                 verticalAlignment: Text.AlignVCenter
                 clip: true
                 text: MatusConfig.weatherLocation

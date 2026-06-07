@@ -229,7 +229,7 @@ Item {
                                 color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeLg
-                                font.bold: true
+                                font.weight: Theming.fontWeightDemiBold
                             }
 
                             Rectangle {
@@ -318,7 +318,7 @@ Item {
                                         color: batterySection._iconColor
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeMd + Theming.fontSizeMd
-                                        font.bold: true
+                                        font.weight: Theming.fontWeightDemiBold
                                     }
 
                                     Text {

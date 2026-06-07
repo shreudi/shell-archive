@@ -64,7 +64,7 @@ ListView {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSize
             color: delegateRoot.isCurrent ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-            font.bold: delegateRoot.isCurrent
+            font.weight: delegateRoot.isCurrent ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
 
             Behavior on color {
                 ColorAnimation {

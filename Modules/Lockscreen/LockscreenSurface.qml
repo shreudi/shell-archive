@@ -251,7 +251,7 @@ WlSessionLockSurface {
                             textFormat: Text.RichText
                             font.family: Theming.fontFamily
                             font.pixelSize: Math.round(Theming.fontSizeXxl * 4)
-                            font.bold: true
+                            font.weight: Theming.fontWeightDemiBold
                             color: Theming.secondary
                         }
 

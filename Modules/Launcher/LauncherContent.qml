@@ -283,7 +283,7 @@ Item {
         color: Theming.surfaceOn
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSize
-        font.bold: true
+        font.weight: Theming.fontWeightDemiBold
         verticalAlignment: Text.AlignVCenter
         leftPadding: Theming.spacingMd
         rightPadding: Theming.spacingMd
@@ -446,7 +446,7 @@ Item {
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSize
-                            font.bold: true
+                            font.weight: Theming.fontWeightDemiBold
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
@@ -493,7 +493,7 @@ Item {
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSize
-        font.bold: true
+        font.weight: Theming.fontWeightDemiBold
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
@@ -589,7 +589,7 @@ Item {
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSize
-                            font.bold: true
+                            font.weight: Theming.fontWeightDemiBold
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }

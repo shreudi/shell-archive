@@ -236,7 +236,7 @@ Item {
                                 color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeLg
-                                font.bold: true
+                                font.weight: Theming.fontWeightDemiBold
                             }
 
                             Rectangle {

@@ -15,7 +15,7 @@ Column {
         color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSize
-        font.bold: true
+        font.weight: Theming.fontWeightDemiBold
     }
 
     MatusSettingsRow {

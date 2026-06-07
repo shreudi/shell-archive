@@ -262,7 +262,7 @@ Item {
                     color: root._hasError ? Theming.error : Theming.surfaceOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSize
-                    font.bold: true
+                    font.weight: Theming.fontWeightDemiBold
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
