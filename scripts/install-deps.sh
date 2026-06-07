@@ -68,6 +68,23 @@ install_aur() {
   fi
 }
 
+install_google_sans_flex() {
+  local script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  local project_root="$(cd "$script_dir/.." && pwd)"
+  local src_font="$project_root/assets/fonts/GoogleSansFlex.ttf"
+  local dest_dir="$HOME/.local/share/fonts/google-sans-flex"
+
+  if [ -f "$src_font" ]; then
+    info "Installing Google Sans Flex to user fonts..."
+    mkdir -p "$dest_dir"
+    cp "$src_font" "$dest_dir/GoogleSansFlex.ttf"
+    fc-cache -f "$dest_dir"
+    ok "Google Sans Flex registered in font cache"
+  else
+    warn "GoogleSansFlex.ttf not found in assets/fonts/ (skipping system registration)"
+  fi
+}
+
 echo ""
 echo -e "${BOLD}Matushell Dependency Installer (Arch Linux)${NC}"
 echo -e "${BOLD}============================================${NC}"
@@ -128,6 +145,10 @@ echo ""
 
 echo -e "${BOLD}--- AUR packages ---${NC}"
 install_aur "$AUR_HELPER" "${AUR_PACKAGES[@]}"
+echo ""
+
+echo -e "${BOLD}--- Google Sans Flex ---${NC}"
+install_google_sans_flex
 echo ""
 
 echo -e "${BOLD}--- Optional packages (manual) ---${NC}"
