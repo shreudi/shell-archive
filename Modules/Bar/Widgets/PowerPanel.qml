@@ -93,10 +93,10 @@ MatusPillBarWidget {
         Layout.alignment: Qt.AlignVCenter
         visible: MatusBatteryService.isPresent
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeSm
         text: MatusBatteryService.percentage + "%"
         color: root._batteryIconColor
-        font.weight: Theming.fontWeightBold
+        font.weight: Theming.fontWeightDemiBold
 
         Behavior on color {
             ColorAnimation {

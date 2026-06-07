@@ -318,7 +318,7 @@ Item {
                                          color: batterySection._iconColor
                                          font.family: Theming.fontFamily
                                          font.pixelSize: Theming.fontSizeMd + Theming.fontSizeMd
-                                         font.weight: Theming.fontWeightBold
+                                         font.weight: Theming.fontWeightDemiBold
                                      }
 
                                     Text {
