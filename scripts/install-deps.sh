@@ -85,6 +85,23 @@ install_google_sans_flex() {
   fi
 }
 
+install_fontconfig_config() {
+  local script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  local project_root="$(cd "$script_dir/.." && pwd)"
+  local src_config="$project_root/dots/fontconfig/fonts.conf"
+  local dest_dir="$HOME/.config/fontconfig"
+
+  if [ -f "$src_config" ]; then
+    info "Installing fontconfig configuration..."
+    mkdir -p "$dest_dir"
+    cp "$src_config" "$dest_dir/fonts.conf"
+    fc-cache -f
+    ok "Fontconfig configuration installed and cache refreshed"
+  else
+    warn "fonts.conf not found in dots/fontconfig/ (skipping config installation)"
+  fi
+}
+
 echo ""
 echo -e "${BOLD}Matushell Dependency Installer (Arch Linux)${NC}"
 echo -e "${BOLD}============================================${NC}"
@@ -127,6 +144,7 @@ PACMAN_PACKAGES=(
   papirus-icon-theme
   ttf-jetbrains-mono-nerd
   noto-fonts-emoji
+  fontconfig
 )
 
 AUR_PACKAGES=(
@@ -149,6 +167,10 @@ echo ""
 
 echo -e "${BOLD}--- Google Sans Flex ---${NC}"
 install_google_sans_flex
+echo ""
+
+echo -e "${BOLD}--- Fontconfig Configuration ---${NC}"
+install_fontconfig_config
 echo ""
 
 echo -e "${BOLD}--- Optional packages (manual) ---${NC}"
