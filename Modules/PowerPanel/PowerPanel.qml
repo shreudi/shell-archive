@@ -19,10 +19,10 @@ Item {
 
         // No battery — only the profile selector, more compact
         if (MatusPowerProfileService.available)
-            return 170;
+            return 180;
 
         // Unreachable: bar widget hides when neither battery nor profile exists
-        return 170;
+        return 180;
     }
     readonly property int popupMaxMargin: 80 // Popup distance from screen top
     property string _anchorSection: "right" // Bar section anchor (left/middle/right)
@@ -43,7 +43,7 @@ Item {
     function _estimateContentHeight() {
         var sections = 1;
         var h = Theming.panelPadding * 2;
-        h += Theming.fontSizeLg + Theming.spacingMd + 1;
+        h += Theming.fontSizeHuge + Theming.spacingMd + 1;
         if (MatusBatteryService.isPresent) {
             h += Theming.iconCircleSize * 2.5;
             sections++;
@@ -68,21 +68,17 @@ Item {
         _anchorSection = barWindow.getSectionForWidget("powerPanel");
         contentWindow.screen = screen;
         bgWindow.screen = screen;
-
         var barW = barWindow._isFlat ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
         var barLeft = barWindow._isFlat ? ((barWindow.width - barW) / 2) : 0;
         var marginSide = barLeft + Theming.barPadding;
-
         contentWindow.WlrLayershell.margins.left = 0;
         contentWindow.WlrLayershell.margins.right = 0;
-        if (root._anchorSection === "left") {
+        if (root._anchorSection === "left")
             contentWindow.WlrLayershell.margins.left = marginSide - root._overshootBuffer;
-        } else if (root._anchorSection === "right") {
+        else if (root._anchorSection === "right")
             contentWindow.WlrLayershell.margins.right = marginSide - root._overshootBuffer;
-        } else if (root._anchorSection === "middle") {
+        else if (root._anchorSection === "middle")
             contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._overshootBuffer);
-        }
-
         var pY = barWindow.barBottomY + Theming.barPadding;
         contentWindow.WlrLayershell.margins.top = pY;
         _sessionMaxHeight = Math.min(_maxHeight, _estimateContentHeight() + _verticalBuffer);
@@ -164,7 +160,6 @@ Item {
         WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         implicitWidth: root.popupWidth + root._effectiveOvershoot
         implicitHeight: root._sessionMaxHeight
-
         anchors.left: root._anchorSection === "left" || root._anchorSection === "middle"
         anchors.right: root._anchorSection === "right"
         anchors.top: true
@@ -218,26 +213,6 @@ Item {
                         anchors.top: parent.top
                         anchors.margins: Theming.panelPadding
                         spacing: Theming.spacingMd
-
-                        // Header: title + divider
-                        Column {
-                            width: parent.width
-                            spacing: Theming.spacingMd
-
-                            Text {
-                                text: MatusBatteryService.isPresent ? "Battery & Power" : "Power Profiles"
-                                color: Theming.surfaceOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeLg
-                                font.bold: true
-                            }
-
-                            Rectangle {
-                                width: parent.width
-                                height: 1
-                                color: Theming.outlineVariant
-                            }
-                        }
 
                         // Battery gauge section
                         Column {
@@ -317,16 +292,16 @@ Item {
                                         text: MatusBatteryService.percentage + "%"
                                         color: batterySection._iconColor
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeMd + Theming.fontSizeMd
-                                        font.bold: true
+                                        font.pixelSize: Theming.fontSizeLarger + Theming.fontSizeLarger
+                                        font.weight: Theming.fontWeightDemiBold
                                     }
 
                                     Text {
                                         text: MatusBatteryService.status
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSize
-                                        font.weight: Font.Medium
+                                        font.pixelSize: Theming.fontSizeNormal
+                                        font.weight: Theming.fontWeightMedium
                                     }
                                 }
 
@@ -339,7 +314,7 @@ Item {
                                         text: MatusBatteryService.timeRemaining === "Charged" ? "Fully charged" : MatusBatteryService.timeRemaining === "--" ? "" : MatusBatteryService.timeRemaining + " left"
                                         color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                         Layout.alignment: Qt.AlignRight
                                     }
 
@@ -347,7 +322,7 @@ Item {
                                         text: MatusBatteryService.healthSupported ? "Health: " + MatusBatteryService.healthPercentage + "%" : ""
                                         color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                         Layout.alignment: Qt.AlignRight
                                         visible: MatusBatteryService.healthSupported
                                     }

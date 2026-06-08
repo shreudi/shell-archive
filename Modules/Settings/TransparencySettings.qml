@@ -10,8 +10,8 @@ Column {
         text: "Transparency"
         color: Theming.primary
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
+        font.pixelSize: Theming.fontSizeNormal
+        font.weight: Theming.fontWeightDemiBold
     }
 
     MatusSliderRow {

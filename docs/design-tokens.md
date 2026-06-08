@@ -38,11 +38,33 @@ Animation settings (separate from the 4 scales):
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `fontFamily` | `"Google Sans"` | All body text |
+| `fontFamily` | `flexLoader.name` | All body text (resolves to Google Sans Flex) |
 | `fontFamilyMono` | `"Google Sans Code"` | Monospace (not yet used) |
 | `fontFamilyNerd` | `"JetBrainsMono Nerd Font"` | Nerd icons (not yet used) |
 | `fontFamilyIcon` | `"Material Symbols Rounded"` | All icons |
-| `fontFamilyFlex` | `"Roboto Flex"` | Variable/flex fonts (not yet used) |
+
+#### Font weights
+
+All font weight tokens use standard Qt font weight values.
+
+| Token | Value | Description |
+|-------|-------|-------------|
+| `fontWeightLight` | `Font.Light` | Lightweight titles or secondary metadata |
+| `fontWeightNormal` | `Font.Normal` | Default body text |
+| `fontWeightMedium` | `Font.Medium` | Emphasized row labels, bold text equivalents |
+| `fontWeightDemiBold` | `Font.DemiBold` | High emphasis panel headers |
+| `fontWeightBold` | `Font.Bold` | Strong contrast headers or OSD elements |
+
+#### Variable font axes
+
+Forward-looking tokens designed for variable font configurations when running on Qt 6.7+ (using `Font.variableAxes`).
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `fontAxesRegular` | `{"wght": 450, "wdth": 100}` | Standard weight and width tuning |
+| `fontAxesMedium` | `{"wght": 500, "wdth": 100}` | Medium weight adjustment |
+| `fontAxesDemiBold` | `{"wght": 550, "wdth": 100}` | Demi-bold weight adjustment |
+| `fontAxesBold` | `{"wght": 700, "wdth": 100}` | Strong bold weight adjustment |
 
 ---
 
@@ -50,16 +72,20 @@ Animation settings (separate from the 4 scales):
 
 #### Font size tokens
 
-Scaled by `fontMultiplier`. All sizes step by 2. Minimum is 12px for metadata.
+Scaled by `fontMultiplier`. Aligning with `end4` (M3 Expressive) tokens:
 
 | Token | Base (px) | At 1.0x | Usage |
 |-------|-----------|---------|-------|
-| `fontSizeSm` | 12 | 12 | Metadata only (security info, device details) |
-| `fontSize` | 14 | 14 | Body text, labels, section titles |
-| `fontSizeMd` | 16 | 16 | Emphasized text, component text |
-| `fontSizeLg` | 18 | 18 | Panel titles |
-| `fontSizeXl` | 20 | 20 | Hero labels |
-| `fontSizeXxl` | 22 | 22 | OSD text |
+| `fontSizeSmallest` | 10 | 10 | Extra small badge/count overlay text |
+| `fontSizeSmaller` | 12 | 12 | AM/PM, calendar details |
+| `fontSizeSmallie` | 13 | 13 | Mini status row text, sub-labels |
+| `fontSizeSmall` | 15 | 15 | Standard buttons, input labels, default body text |
+| `fontSizeNormal` | 16 | 16 | Normal body text, lyrics text, chat bubble text |
+| `fontSizeLarge` | 17 | 17 | Main status clock, settings sections |
+| `fontSizeLarger` | 19 | 19 | Section headers, list headings |
+| `fontSizeHuge` | 22 | 22 | Window titles, main dialog headings |
+| `fontSizeHugeass` | 23 | 23 | Major control actions, clock layouts |
+| `fontSizeTitle` | 26 | 26 | Main lockscreen and OSD overlay headings |
 
 #### Icon size tokens
 

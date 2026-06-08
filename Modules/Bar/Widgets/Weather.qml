@@ -20,7 +20,7 @@ MatusBarWidget {
                     text: "location_on"
                     color: Theming.primary
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -28,23 +28,17 @@ MatusBarWidget {
                     text: MatusWeatherService.location || "Unknown"
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
-                    font.bold: true
+                    font.pixelSize: Theming.fontSizeSmallie
+                    font.weight: Theming.fontWeightDemiBold
                     Layout.alignment: Qt.AlignVCenter
                 }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: Theming.outlineVariant
             }
 
             Text {
                 text: MatusWeatherService.temperature + (MatusWeatherService.description ? "  ·  " + MatusWeatherService.description : "")
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
+                font.pixelSize: Theming.fontSizeSmallie
             }
 
             RowLayout {
@@ -54,7 +48,7 @@ MatusBarWidget {
                     text: "thermostat"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -62,7 +56,7 @@ MatusBarWidget {
                     text: "Feels " + MatusWeatherService.feelsLike
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
             }
@@ -74,7 +68,7 @@ MatusBarWidget {
                     text: "water_drop"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -82,7 +76,7 @@ MatusBarWidget {
                     text: MatusWeatherService.humidity
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -90,7 +84,7 @@ MatusBarWidget {
                     text: "air"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.leftMargin: Theming.spacingSm
                     Layout.alignment: Qt.AlignVCenter
                 }
@@ -99,7 +93,7 @@ MatusBarWidget {
                     text: MatusWeatherService.windSpeed
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
             }
@@ -116,15 +110,15 @@ MatusBarWidget {
             text: MatusWeatherService.iconName
             color: Theming.primary
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.fontSize
+            font.pixelSize: Theming.fontSizeNormal
         }
 
         Text {
             text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
             color: Theming.primary
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
-            font.bold: true
+            font.pixelSize: Theming.fontSizeNormal
+            font.weight: Theming.fontWeightDemiBold
         }
     }
 }

@@ -14,8 +14,8 @@ Column {
         text: "Night Light"
         color: Theming.primary
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
+        font.pixelSize: Theming.fontSizeNormal
+        font.weight: Theming.fontWeightDemiBold
     }
 
     MatusSettingsRow {
@@ -131,8 +131,8 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSize
-                font.bold: true
+                font.pixelSize: Theming.fontSizeNormal
+                font.weight: Theming.fontWeightDemiBold
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 clip: true
@@ -198,8 +198,8 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSize
-                font.bold: true
+                font.pixelSize: Theming.fontSizeNormal
+                font.weight: Theming.fontWeightDemiBold
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 clip: true

@@ -80,10 +80,11 @@ PanelWindow {
     // Widgets that depend on hardware capabilities (battery, power profile) are
     // hidden when the hardware isn't available, avoiding unnecessary instantiation.
     function isWidgetVisible(widgetId) {
+        // mediaPlayer always loads — it shows an empty state when no player is active
+
         switch (widgetId) {
         case "powerPanel":
             return MatusBatteryService.isPresent || MatusPowerProfileService.available;
-        // mediaPlayer always loads — it shows an empty state when no player is active
         default:
             return true;
         }

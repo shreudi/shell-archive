@@ -7,6 +7,6 @@ MatusIconButton {
 
     iconName: "settings"
     buttonSize: Math.round(Theming.iconCircleSize * 0.8125)
-    iconSize: Theming.fontSize
+    iconSize: Theming.fontSizeNormal
     onClicked: settingsLoader && settingsLoader.toggle()
 }

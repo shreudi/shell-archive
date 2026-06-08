@@ -190,8 +190,8 @@ Item {
             text: "Calculator"
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeMd
-            font.weight: Font.Medium
+            font.pixelSize: Theming.fontSizeLarger
+            font.weight: Theming.fontWeightMedium
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -261,8 +261,8 @@ Item {
                     }
                     color: root._hasError ? Theming.error : Theming.surfaceOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSize
-                    font.bold: true
+                    font.pixelSize: Theming.fontSizeNormal
+                    font.weight: Theming.fontWeightDemiBold
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
@@ -272,7 +272,7 @@ Item {
                     visible: !root._busy && !root._hasError && root._rawResult.length > 0
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.fillWidth: true
                 }
             }

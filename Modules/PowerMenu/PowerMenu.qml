@@ -422,7 +422,7 @@ Item {
                                 text: cell.actionData.label
                                 color: cell.textColor
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
+                                font.pixelSize: Theming.fontSizeSmallie
                                 anchors.horizontalCenter: parent.horizontalCenter
 
                                 Behavior on color {
@@ -443,7 +443,7 @@ Item {
                                     text: cell.actionData.key
                                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                     font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSm
+                                    font.pixelSize: Theming.fontSizeSmallie
                                     anchors.centerIn: parent
                                 }
                             }
@@ -476,7 +476,7 @@ Item {
                     text: "touch_app"
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
@@ -489,7 +489,7 @@ Item {
                     }
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     anchors.verticalCenter: parent.verticalCenter
                 }
 

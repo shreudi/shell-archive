@@ -42,7 +42,7 @@ Row {
                 text: parent.action ? parent.action.text : ""
                 color: Theming.primary
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
+                font.pixelSize: Theming.fontSizeSmallie
             }
 
             MouseArea {

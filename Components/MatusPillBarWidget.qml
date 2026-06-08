@@ -12,10 +12,8 @@ Item {
 
     // Child items are placed directly into the inner RowLayout.
     default property alias contentData: rowLayout.data
-
     // Forward tooltip content to the built-in MatusTooltip.
     property alias tooltipContent: tooltip.contentComponent
-
     readonly property real _s: Theming.paddingMultiplier
     readonly property int _padH: Math.round(Theming.spacingMd * _s)
     readonly property int _padV: Math.round(Theming.spacingSm * _s)
@@ -76,12 +74,10 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-
         onPressed: function(mouse) {
             ripple.triggerRipple(mouse.x, mouse.y);
             root.pressed(mouse.x, mouse.y);
         }
-
         onClicked: root.clicked()
     }
 

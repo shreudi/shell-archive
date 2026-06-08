@@ -24,7 +24,7 @@ MatusBarWidget {
                     text: "schedule"
                     color: Theming.primary
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -32,7 +32,7 @@ MatusBarWidget {
                     text: "Local Time"
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
             }
@@ -41,15 +41,15 @@ MatusBarWidget {
                 text: root.fullTimeString
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-                font.bold: true
+                font.pixelSize: Theming.fontSizeSmallie
+                font.weight: Theming.fontWeightDemiBold
             }
 
             Text {
                 text: root.timezoneString
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
+                font.pixelSize: Theming.fontSizeSmallie
             }
         }
     }
@@ -71,8 +71,8 @@ MatusBarWidget {
             text: root.timeString
             color: Theming.primary
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
-            font.bold: true
+            font.pixelSize: Theming.fontSizeNormal
+            font.weight: Theming.fontWeightDemiBold
         }
     }
 }

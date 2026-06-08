@@ -140,12 +140,16 @@ import "../"
 
 | Token | Base | Usage |
 |---|---|---|
-| `Theming.fontSizeSm` | 12 | Metadata only (security info, device details) |
-| `Theming.fontSize` | 14 | Body text, labels, section titles |
-| `Theming.fontSizeMd` | 16 | Emphasized text, component text |
-| `Theming.fontSizeLg` | 18 | Panel titles |
-| `Theming.fontSizeXl` | 20 | Hero labels |
-| `Theming.fontSizeXxl` | 22 | OSD text |
+| `Theming.fontSizeSmallest` | 10 | Extra small badge/count overlay text |
+| `Theming.fontSizeSmaller` | 12 | AM/PM, calendar details |
+| `Theming.fontSizeSmallie` | 13 | Mini status row text, sub-labels |
+| `Theming.fontSizeSmall` | 15 | Standard buttons, input labels, default body text |
+| `Theming.fontSizeNormal` | 16 | Normal body text, lyrics text, chat bubble text |
+| `Theming.fontSizeLarge` | 17 | Main status clock, settings sections |
+| `Theming.fontSizeLarger` | 19 | Section headers, list headings |
+| `Theming.fontSizeHuge` | 22 | Window titles, main dialog headings |
+| `Theming.fontSizeHugeass` | 23 | Major control actions, clock layouts |
+| `Theming.fontSizeTitle` | 26 | Main lockscreen and OSD overlay headings |
 
 ### Icon size tokens (scaled by fontMultiplier)
 
@@ -626,13 +630,13 @@ RowLayout {
             text: "Network"
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
+            font.pixelSize: Theming.fontSizeNormal
         }
         Text {
             text: "Connected"
             color: Theming.surfaceVariantOn
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSm
+            font.pixelSize: Theming.fontSizeSmallie
         }
     }
 }
@@ -657,7 +661,7 @@ Rectangle {
             text: "Panel Title"
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeMd
+            font.pixelSize: Theming.fontSizeLarger
             font.bold: true
         }
 
@@ -712,7 +716,7 @@ Rectangle {
         text: "label"
         color: isActive ? Theming.primaryContainerOn : Theming.surfaceOn
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeNormal
     }
 }
 ```
@@ -823,7 +827,7 @@ Name 1.0 Components/Name.qml
 
 | Anti-pattern | Why | Do instead |
 |---|---|---|
-| `font.pixelSize: 14` | Hardcoded, doesn't scale | `font.pixelSize: Theming.fontSize` |
+| `font.pixelSize: 14` | Hardcoded, doesn't scale | `font.pixelSize: Theming.fontSizeNormal` |
 | `spacing: 6` | Not a token | `spacing: Theming.spacingSm` or `Theming.spacing` |
 | `radius: 16` | Not a token | `radius: Theming.radius` or `Theming.radiusLg` |
 | `color: "#ff0000"` | Hardcoded color | `color: Theming.error` |

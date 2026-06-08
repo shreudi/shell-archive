@@ -63,7 +63,7 @@ Rectangle {
 
             MatusConnectedButton {
                 buttonHeight: Theming.barHeight // I like height 35, barHeight is exactly 35 with scaling
-                fontSize: Theming.fontSizeSm
+                fontSize: Theming.fontSizeSmallie
                 iconSize: Theming.iconSizeSm
                 model: [{
                     "text": "Wi-Fi",
@@ -141,7 +141,7 @@ Rectangle {
                             text: "Wi-Fi is off"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                         }
 
                         Text {
@@ -149,7 +149,7 @@ Rectangle {
                             text: "Turn Wi-Fi on to scan"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                             opacity: Theming.opacitySecondary
                         }
                     }
@@ -184,7 +184,7 @@ Rectangle {
                             text: "Scanning..."
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -245,8 +245,8 @@ Rectangle {
                                     text: modelData.ssid || "Hidden Network"
                                     color: Theming.surfaceOn
                                     font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSm
-                                    font.bold: isConnected
+                                    font.pixelSize: Theming.fontSizeSmallie
+                                    font.weight: isConnected ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                 }
@@ -263,14 +263,14 @@ Rectangle {
                                         }
                                         color: isConnectingNetwork ? Theming.primary : Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                     }
 
                                     Text {
                                         text: "\u2022"
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                         visible: isSaved
                                     }
 
@@ -278,7 +278,7 @@ Rectangle {
                                         text: "Saved"
                                         color: Theming.primary
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                         visible: isSaved
                                     }
 
@@ -286,14 +286,14 @@ Rectangle {
                                         text: "\u2022"
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                     }
 
                                     Text {
                                         text: modelData.signal + "%"
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                     }
                                 }
                             }
@@ -436,7 +436,7 @@ Rectangle {
                             text: "No networks found"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                         }
 
                         Text {
@@ -444,7 +444,7 @@ Rectangle {
                             text: "Tap refresh to scan again"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                             opacity: Theming.opacitySecondary
                         }
                     }
@@ -476,7 +476,7 @@ Rectangle {
                     text: MatusServices.MatusNetworkService.ethernetConnected ? "Ethernet Connected" : "Ethernet Disconnected"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                 }
 
                 Text {
@@ -485,7 +485,7 @@ Rectangle {
                     text: MatusServices.MatusNetworkService.ethernetName || ""
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     opacity: Theming.opacitySecondary
                 }
 
@@ -495,7 +495,7 @@ Rectangle {
                     text: MatusServices.MatusNetworkService.ethernetIP || ""
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyMono
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     opacity: Theming.opacitySecondary
                 }
 
@@ -505,7 +505,7 @@ Rectangle {
                     text: "Connect an Ethernet cable"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     opacity: Theming.opacitySecondary
                 }
             }
@@ -516,6 +516,14 @@ Rectangle {
         id: wifiPasswordPopupLoader
 
         active: false
+        onLoaded: {
+            if (item) {
+                if (root._passwordPopupNeeded) {
+                    root._passwordPopupNeeded = false;
+                    item.show();
+                }
+            }
+        }
 
         sourceComponent: MatusConfirmPopup {
             barWindow: root.barWindow
@@ -529,24 +537,13 @@ Rectangle {
             inputLabel: "Password"
             confirmLabel: isSubmitting ? "Connecting..." : "Connect"
             confirmEnabled: inputText.length > 0 && !isSubmitting
-
             onConfirmed: {
                 isSubmitting = true;
                 errorMessage = "";
                 MatusServices.MatusNetworkService.connectToWifi(root._pendingPasswordSsid, inputText, root._pendingPasswordBssid);
             }
-
             onCancelled: {
                 MatusServices.MatusNetworkService.connectionStatus = "";
-            }
-        }
-
-        onLoaded: {
-            if (item) {
-                if (root._passwordPopupNeeded) {
-                    root._passwordPopupNeeded = false;
-                    item.show();
-                }
             }
         }
     }
@@ -560,7 +557,6 @@ Rectangle {
             barWindow: root.barWindow
             confirmColor: Theming.error
             confirmTextColor: Theming.errorOn
-
             onConfirmed: {
                 MatusLogger.log("NetDetail", "Confirmed forget network");
                 MatusServices.MatusNetworkService.forgetWifiNetwork(subtitle);

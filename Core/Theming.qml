@@ -64,11 +64,26 @@ Item {
 
     // --- Font Families ---
 
-    readonly property string fontFamily: "Google Sans"
+    readonly property string fontFamily: flexLoader.name
     readonly property string fontFamilyMono: "Google Sans Code"
     readonly property string fontFamilyNerd: "JetBrainsMono Nerd Font"
     readonly property string fontFamilyIcon: "Material Symbols Rounded"
-    readonly property string fontFamilyFlex: "Roboto Flex"
+
+    // --- Font Weights ---
+
+    readonly property int fontWeightLight: Font.Light
+    readonly property int fontWeightNormal: Font.Normal
+    readonly property int fontWeightMedium: Font.Medium
+    readonly property int fontWeightDemiBold: Font.DemiBold
+    readonly property int fontWeightBold: Font.Bold
+
+    // --- Variable Font Axes (for Google Sans Flex) ---
+    // Note: These are forward-looking placeholder tokens. QML's Text element
+    // does not natively support variable axes prior to Qt 6.7 (Font.variableAxes).
+    readonly property var fontAxesRegular: ({ "wght": 450, "wdth": 100 })
+    readonly property var fontAxesMedium: ({ "wght": 500, "wdth": 100 })
+    readonly property var fontAxesDemiBold: ({ "wght": 550, "wdth": 100 })
+    readonly property var fontAxesBold: ({ "wght": 700, "wdth": 100 })
 
     // --- Scale Multipliers ---
 
@@ -79,12 +94,16 @@ Item {
 
     // --- Font Size Tokens (scaled by fontMultiplier) ---
 
-    readonly property int fontSizeSm: Math.round(12 * fontMultiplier)
-    readonly property int fontSize: Math.round(14 * fontMultiplier)
-    readonly property int fontSizeMd: Math.round(16 * fontMultiplier)
-    readonly property int fontSizeLg: Math.round(18 * fontMultiplier)
-    readonly property int fontSizeXl: Math.round(20 * fontMultiplier)
-    readonly property int fontSizeXxl: Math.round(22 * fontMultiplier)
+    readonly property int fontSizeSmallest: Math.round(10 * fontMultiplier)
+    readonly property int fontSizeSmaller: Math.round(12 * fontMultiplier)
+    readonly property int fontSizeSmallie: Math.round(13 * fontMultiplier)
+    readonly property int fontSizeSmall: Math.round(15 * fontMultiplier)
+    readonly property int fontSizeNormal: Math.round(16 * fontMultiplier)
+    readonly property int fontSizeLarge: Math.round(17 * fontMultiplier)
+    readonly property int fontSizeLarger: Math.round(19 * fontMultiplier)
+    readonly property int fontSizeHuge: Math.round(22 * fontMultiplier)
+    readonly property int fontSizeHugeass: Math.round(23 * fontMultiplier)
+    readonly property int fontSizeTitle: Math.round(26 * fontMultiplier)
 
     // --- Icon Size Tokens (scaled by fontMultiplier) ---
 
@@ -264,5 +283,11 @@ Item {
             _parseColors();
             updateAutoTheme();
         }
+    }
+
+    FontLoader {
+        id: flexLoader
+
+        source: Qt.resolvedUrl("../assets/fonts/GoogleSansFlex.ttf")
     }
 }

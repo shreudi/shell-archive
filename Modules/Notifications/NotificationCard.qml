@@ -82,8 +82,8 @@ Item {
                         text: root.notifData ? root.notifData.summary : ""
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSize
-                        font.weight: Font.Medium
+                        font.pixelSize: Theming.fontSizeNormal
+                        font.weight: Theming.fontWeightMedium
                         elide: Text.ElideRight
                         maximumLineCount: 1
                     }
@@ -93,7 +93,7 @@ Item {
                         text: root.notifData ? root.notifData.appName : ""
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
+                        font.pixelSize: Theming.fontSizeSmallie
                         elide: Text.ElideRight
                         maximumLineCount: 1
                         visible: true
@@ -139,7 +139,7 @@ Item {
                 visible: root.expanded && text !== ""
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
+                font.pixelSize: Theming.fontSizeSmallie
                 wrapMode: Text.WordWrap
                 maximumLineCount: 5
                 elide: Text.ElideRight

@@ -19,12 +19,6 @@ Rectangle {
     opacity: visible ? 1 : 0
     z: 1
 
-    Behavior on opacity {
-        NumberAnimation {
-            duration: Theming.plainDurationMedium1
-        }
-    }
-
     Row {
         id: connectingRow
 
@@ -58,9 +52,8 @@ Rectangle {
                 to: 360
                 duration: 1000
                 onRunningChanged: {
-                    if (!running) {
+                    if (!running)
                         statusIcon.rotation = 0;
-                    }
                 }
             }
         }
@@ -69,8 +62,14 @@ Rectangle {
             text: root.statusText
             color: root.isError ? Theming.error : Theming.primary
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSm
+            font.pixelSize: Theming.fontSizeSmallie
             anchors.verticalCenter: parent.verticalCenter
+        }
+    }
+
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Theming.plainDurationMedium1
         }
     }
 }

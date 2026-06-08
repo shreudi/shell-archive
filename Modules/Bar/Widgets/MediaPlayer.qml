@@ -10,13 +10,10 @@ MatusPillBarWidget {
 
     property var mediaPlayer: null
     property var toggleFn: null
-
     readonly property var _player: MatusMprisService.activePlayer
     readonly property bool _hasPlayer: root._player !== null
 
     onClicked: root.toggleFn ? root.toggleFn() : (root.mediaPlayer && root.mediaPlayer.toggle())
-
-    // ---
 
     // Music state icon — music_note when playing, music_off when idle/no player
     Text {
@@ -24,7 +21,7 @@ MatusPillBarWidget {
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
         font.family: Theming.fontFamilyIcon
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeNormal
         text: root._hasPlayer && root._player.isPlaying ? "music_note" : "music_off"
         color: root._hasPlayer && root._player.isPlaying ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
@@ -44,7 +41,7 @@ MatusPillBarWidget {
         Layout.alignment: Qt.AlignVCenter
         Layout.maximumWidth: Math.round(140 * Theming.paddingMultiplier)
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSm
+        font.pixelSize: Theming.fontSizeSmallie
         color: root._hasPlayer ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         elide: Text.ElideRight
         text: root._hasPlayer ? (root._player.trackTitle || "No Track") : "No media playing"
@@ -74,7 +71,7 @@ MatusPillBarWidget {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.fontSizeMd
+            font.pixelSize: Theming.fontSizeLarger
             text: "skip_previous"
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             visible: root._hasPlayer && root._player.canGoPrevious
@@ -96,7 +93,7 @@ MatusPillBarWidget {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.fontSizeMd
+            font.pixelSize: Theming.fontSizeLarger
             text: root._hasPlayer && root._player.isPlaying ? "pause" : "play_arrow"
             color: root._hasPlayer && root._player.isPlaying ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
 
@@ -126,7 +123,7 @@ MatusPillBarWidget {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.fontSizeMd
+            font.pixelSize: Theming.fontSizeLarger
             text: "skip_next"
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             visible: root._hasPlayer && root._player.canGoNext

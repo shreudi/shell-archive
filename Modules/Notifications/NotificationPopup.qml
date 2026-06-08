@@ -36,11 +36,9 @@ PanelWindow {
         var barW = barWindowRef._isFlat ? (barWindowRef.width * MatusConfig.barWidth / 100) : barWindowRef.width;
         var barLeft = barWindowRef._isFlat ? ((barWindowRef.width - barW) / 2) : 0;
         var marginSide = barLeft + Theming.barPadding;
-
         var topOffset = barWindowRef.barBottomY + Theming.barPadding + screenY;
         var newRight = marginSide - _rightSwipeBuffer;
         var newTop = topOffset;
-
         root.WlrLayershell.margins.left = 0;
         if (newRight !== root.WlrLayershell.margins.right || newTop !== root.WlrLayershell.margins.top) {
             root.WlrLayershell.margins.right = newRight;
@@ -150,7 +148,7 @@ PanelWindow {
                                 text: root.notifData ? root.notifData.displayAppName : ""
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
+                                font.pixelSize: Theming.fontSizeSmallie
                                 elide: Text.ElideRight
                             }
 
@@ -158,14 +156,14 @@ PanelWindow {
                                 text: "\u2022"
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
+                                font.pixelSize: Theming.fontSizeSmallie
                             }
 
                             Text {
                                 text: "now"
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
+                                font.pixelSize: Theming.fontSizeSmallie
                             }
 
                             Item {
@@ -191,8 +189,8 @@ PanelWindow {
                             text: root.notifData ? root.notifData.summary : ""
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSize
-                            font.weight: Font.Medium
+                            font.pixelSize: Theming.fontSizeNormal
+                            font.weight: Theming.fontWeightMedium
                             elide: Text.ElideRight
                             maximumLineCount: 1
                         }
@@ -205,7 +203,7 @@ PanelWindow {
                     visible: text !== ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight

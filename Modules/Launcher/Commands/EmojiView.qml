@@ -1,11 +1,11 @@
 pragma ComponentBehavior: Bound
 
+import "../../../assets/emojis.js" as EmojiDB
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Core
-import "../../../assets/emojis.js" as EmojiDB
 
 /**
  * Emoji picker integrated with the launcher.
@@ -94,10 +94,10 @@ Item {
     // Debounce: run the search only after the user pauses typing for 60ms.
     // Intermediate keystrokes (e.g. typing "emoji" quickly) are coalesced into
     // a single filter call, keeping the QML thread well within the 8ms frame budget.
-onFilterTextChanged: {
-    emojiList.currentIndex = -1
-    searchDebounce.restart()
-}
+    onFilterTextChanged: {
+        emojiList.currentIndex = -1
+        searchDebounce.restart()
+    }
 
     Component.onCompleted: {
         root._updateFilteredEmojis()
@@ -223,7 +223,7 @@ onFilterTextChanged: {
                                     return Theming.iconSizeXl
 
                                 if (emojiDelegate.modelData.type === 'symbol' && emojiDelegate.modelData.u.length > 2)
-                                    return Theming.fontSizeMd
+                                    return Theming.fontSizeLarger
 
                                 return Theming.iconSizeXl
                             }
@@ -240,8 +240,8 @@ onFilterTextChanged: {
                             text: emojiDelegate.modelData ? emojiDelegate.modelData.n : ""
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSize
-                            font.bold: true
+                            font.pixelSize: Theming.fontSizeNormal
+                            font.weight: Theming.fontWeightDemiBold
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
@@ -250,7 +250,7 @@ onFilterTextChanged: {
                             text: emojiDelegate.modelData && emojiDelegate.modelData.t ? emojiDelegate.modelData.t.join(", ") : ""
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                             elide: Text.ElideRight
                             visible: text.length > 0
                             Layout.fillWidth: true
@@ -284,7 +284,7 @@ onFilterTextChanged: {
         text: EmojiDB.data.length === 0 ? "Loading emojis..." : "No emojis found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeMd
+        font.pixelSize: Theming.fontSizeLarger
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

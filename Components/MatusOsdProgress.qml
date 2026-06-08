@@ -27,7 +27,7 @@ Rectangle {
             text: root.iconName
             color: Theming.surfaceOn
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.fontSizeXxl
+            font.pixelSize: Theming.fontSizeTitle
             Layout.alignment: Qt.AlignVCenter
             Layout.rightMargin: Theming.spacingSm
         }
@@ -50,8 +50,8 @@ Rectangle {
             text: root.label
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
-            font.bold: true
+            font.pixelSize: Theming.fontSizeNormal
+            font.weight: Theming.fontWeightDemiBold
             Layout.alignment: Qt.AlignVCenter
             Layout.minimumWidth: implicitWidth
             horizontalAlignment: Text.AlignHCenter

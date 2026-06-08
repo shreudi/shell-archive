@@ -41,8 +41,8 @@ Rectangle {
                 text: root.title
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSize
-                font.bold: true
+                font.pixelSize: Theming.fontSizeNormal
+                font.weight: Theming.fontWeightDemiBold
                 Layout.fillWidth: true
             }
         }
@@ -110,8 +110,8 @@ Rectangle {
                         text: modelData.description || modelData.name || "Unknown Device"
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                        font.bold: isDefault
+                        font.pixelSize: Theming.fontSizeSmallie
+                        font.weight: isDefault ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                     }
@@ -167,7 +167,7 @@ Rectangle {
                 text: root.emptyText
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
+                font.pixelSize: Theming.fontSizeSmallie
                 opacity: 0.9
             }
         }

@@ -429,7 +429,7 @@ When promoting a module component to global:
 | **Over-abstraction** | Extracting to global Component when used by only one module | A highly specific settings panel extracted as a global component |
 | **Premature service** | Creating a service for a one-off operation | A single Process call used in one place |
 | **Inconsistent API** | Service functions with different argument styles | `setVolume(percent)` vs `volume(value, type)` in the same service |
-| **Inline visual values** | Hardcoded font sizes, spacing, or colors in modules | `font.pixelSize: 14` instead of `Theming.fontSize` |
+| **Inline visual values** | Hardcoded font sizes, spacing, or colors in modules | `font.pixelSize: 14` instead of `Theming.fontSizeNormal` |
 | **Missing OSD suppression** | Module changes service value without calling `suppressOsd()` | CC slider triggers redundant OSD popup |
 
 ---

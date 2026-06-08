@@ -5,11 +5,12 @@ import qs.Services
 import qs.Components
 
 MatusPillBarWidget {
+    // ---
+
     id: root
 
     property var powerPanel: null
     property var toggleFn: null
-
     readonly property string _profileIcon: {
         if (!MatusPowerProfileService.available)
             return "";
@@ -71,12 +72,10 @@ MatusPillBarWidget {
     visible: MatusBatteryService.isPresent || MatusPowerProfileService.available
     onClicked: root.toggleFn ? root.toggleFn() : (root.powerPanel && root.powerPanel.toggle())
 
-    // ---
-
     Text {
         Layout.alignment: Qt.AlignVCenter
         font.family: Theming.fontFamilyIcon
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeNormal
         text: root._batteryIcon
         color: root._batteryIconColor
 
@@ -93,10 +92,10 @@ MatusPillBarWidget {
         Layout.alignment: Qt.AlignVCenter
         visible: MatusBatteryService.isPresent
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeSmallie
         text: MatusBatteryService.percentage + "%"
         color: root._batteryIconColor
-        font.bold: true
+        font.weight: Theming.fontWeightDemiBold
 
         Behavior on color {
             ColorAnimation {
@@ -112,7 +111,7 @@ MatusPillBarWidget {
         Layout.alignment: Qt.AlignVCenter
         visible: MatusBatteryService.isPresent && root._profileIcon !== ""
         Layout.preferredWidth: Math.round(Theming.spacing * Theming.paddingMultiplier)
-        Layout.preferredHeight: Theming.fontSize * 1.4
+        Layout.preferredHeight: Theming.fontSizeNormal * 1.4
 
         Rectangle {
             anchors.centerIn: parent
@@ -127,7 +126,7 @@ MatusPillBarWidget {
         Layout.alignment: Qt.AlignVCenter
         visible: root._profileIcon !== ""
         font.family: Theming.fontFamilyIcon
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeNormal
         text: root._profileIcon
         color: root._profileIconColor
 

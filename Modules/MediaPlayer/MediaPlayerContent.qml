@@ -74,8 +74,8 @@ Item {
                     text: root._player ? (root._player.trackTitle || "Unknown Track") : "No Player"
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeMd
-                    font.bold: true
+                    font.pixelSize: Theming.fontSizeLarger
+                    font.weight: Theming.fontWeightDemiBold
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     maximumLineCount: 2
@@ -86,7 +86,7 @@ Item {
                     text: root._player ? (root._player.trackArtist || "Unknown Artist") : ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSize
+                    font.pixelSize: Theming.fontSizeNormal
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     visible: text.length > 0
@@ -96,7 +96,7 @@ Item {
                     text: root._player ? (root._player.trackAlbum || "") : ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     visible: text.length > 0
@@ -129,7 +129,7 @@ Item {
                     text: MatusMprisService.lengthStr(root._player ? root._player.position : 0)
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                 }
 
                 Text {
@@ -137,7 +137,7 @@ Item {
                     text: MatusMprisService.lengthStr(root._player && root._player.lengthSupported ? root._player.length : 0)
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     horizontalAlignment: Text.AlignRight
                 }
             }

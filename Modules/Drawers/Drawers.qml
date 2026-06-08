@@ -25,9 +25,8 @@ Item {
 
         active: false
         onLoaded: {
-            if (_pendingCommand !== "") {
+            if (_pendingCommand !== "")
                 _launcherInitTimer.start();
-            }
         }
 
         sourceComponent: Launcher {

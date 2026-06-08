@@ -300,8 +300,8 @@ Item {
             text: "Clipboard"
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeMd
-            font.weight: Font.Medium
+            font.pixelSize: Theming.fontSizeLarger
+            font.weight: Theming.fontWeightMedium
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -315,7 +315,7 @@ Item {
             text: "Clear All"
             color: Theming.withAlpha(Theming.error, Theming.opacitySecondary)
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSm
+            font.pixelSize: Theming.fontSizeSmallie
             Layout.alignment: Qt.AlignVCenter
 
             MouseArea {
@@ -446,7 +446,7 @@ Item {
                         visible: text.length > 0
                         color: clipDelegate.modelData.isImage ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint) : Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSize
+                        font.pixelSize: Theming.fontSizeNormal
                         elide: Text.ElideRight
                         wrapMode: Text.Wrap
                         maximumLineCount: 2
@@ -518,7 +518,7 @@ Item {
         text: _entries.length === 0 ? "No clipboard history" : "No matches found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeMd
+        font.pixelSize: Theming.fontSizeLarger
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

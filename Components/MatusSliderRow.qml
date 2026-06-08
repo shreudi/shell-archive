@@ -120,8 +120,8 @@ Rectangle {
                 text: root.title
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSize
-                font.bold: true
+                font.pixelSize: Theming.fontSizeNormal
+                font.weight: Theming.fontWeightDemiBold
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
@@ -131,7 +131,7 @@ Rectangle {
                 text: root.subtitle
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
+                font.pixelSize: Theming.fontSizeSmallie
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
@@ -174,8 +174,8 @@ Rectangle {
             text: Math.round(slider.value) + root.unit
             color: Theming.surfaceVariantOn
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
-            font.bold: true
+            font.pixelSize: Theming.fontSizeNormal
+            font.weight: Theming.fontWeightDemiBold
             horizontalAlignment: Text.AlignRight
             Layout.minimumWidth: Theming.spacingMd * 3
         }

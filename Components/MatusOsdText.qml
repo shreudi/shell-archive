@@ -8,7 +8,6 @@ Rectangle {
     property string text: ""
     property bool showIcon: true
     property bool showText: true
-
     readonly property real _paddingHorizontal: Math.round(18 * Theming.paddingMultiplier)
     readonly property real _paddingVertical: Math.round(10 * Theming.paddingMultiplier)
     readonly property real _iconTextSpacing: Theming.spacing
@@ -31,7 +30,7 @@ Rectangle {
             text: root.iconName
             color: Theming.primary
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.fontSizeXxl
+            font.pixelSize: Theming.fontSizeTitle
             anchors.verticalCenter: parent.verticalCenter
         }
 
@@ -42,8 +41,8 @@ Rectangle {
             text: root.text
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
-            font.bold: true
+            font.pixelSize: Theming.fontSizeNormal
+            font.weight: Theming.fontWeightDemiBold
             anchors.verticalCenter: parent.verticalCenter
         }
     }

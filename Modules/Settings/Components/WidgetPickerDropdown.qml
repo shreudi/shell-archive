@@ -64,8 +64,8 @@ Rectangle {
                         text: pill._addName
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
-                        font.bold: true
+                        font.pixelSize: Theming.fontSizeSmallie
+                        font.weight: Theming.fontWeightDemiBold
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                     }
@@ -98,7 +98,7 @@ Rectangle {
             text: "No widgets available"
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
+            font.pixelSize: Theming.fontSizeNormal
             visible: picker.availableWidgets.length === 0
         }
     }

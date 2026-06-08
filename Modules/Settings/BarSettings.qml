@@ -100,8 +100,8 @@ Column {
         text: "Bar"
         color: Theming.primary
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
+        font.pixelSize: Theming.fontSizeNormal
+        font.weight: Theming.fontWeightDemiBold
     }
 
     // Bar shape mode: Flat vs Hugging
@@ -272,8 +272,8 @@ Column {
         text: "Bar Widgets"
         color: Theming.primary
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
+        font.pixelSize: Theming.fontSizeNormal
+        font.weight: Theming.fontWeightDemiBold
     }
 
     // Each LayoutSection card manages the widgets for one bar position

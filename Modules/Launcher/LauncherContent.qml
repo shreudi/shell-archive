@@ -282,8 +282,8 @@ Item {
         placeholderTextColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         color: Theming.surfaceOn
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
+        font.pixelSize: Theming.fontSizeNormal
+        font.weight: Theming.fontWeightDemiBold
         verticalAlignment: Text.AlignVCenter
         leftPadding: Theming.spacingMd
         rightPadding: Theming.spacingMd
@@ -445,8 +445,8 @@ Item {
                             text: entryDelegate.modelData ? entryDelegate.modelData.name : ""
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSize
-                            font.bold: true
+                            font.pixelSize: Theming.fontSizeNormal
+                            font.weight: Theming.fontWeightDemiBold
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
@@ -455,7 +455,7 @@ Item {
                             text: entryDelegate.modelData ? (entryDelegate.modelData.genericName || "") : ""
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                             elide: Text.ElideRight
                             visible: text.length > 0
                             Layout.fillWidth: true
@@ -492,8 +492,8 @@ Item {
         text: "No applications found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
-        font.bold: true
+        font.pixelSize: Theming.fontSizeNormal
+        font.weight: Theming.fontWeightDemiBold
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
@@ -588,8 +588,8 @@ Item {
                             text: cmdDelegate.modelData ? cmdDelegate.modelData.name : ""
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSize
-                            font.bold: true
+                            font.pixelSize: Theming.fontSizeNormal
+                            font.weight: Theming.fontWeightDemiBold
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
@@ -598,7 +598,7 @@ Item {
                             text: cmdDelegate.modelData ? (cmdDelegate.modelData.description || "") : ""
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                             elide: Text.ElideRight
                             visible: text.length > 0
                             Layout.fillWidth: true

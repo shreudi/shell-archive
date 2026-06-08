@@ -250,8 +250,8 @@ WlSessionLockSurface {
                             }
                             textFormat: Text.RichText
                             font.family: Theming.fontFamily
-                            font.pixelSize: Math.round(Theming.fontSizeXxl * 4)
-                            font.bold: true
+                            font.pixelSize: Math.round(Theming.fontSizeTitle * 4)
+                            font.weight: Theming.fontWeightDemiBold
                             color: Theming.secondary
                         }
 
@@ -259,7 +259,7 @@ WlSessionLockSurface {
                             Layout.alignment: Qt.AlignHCenter
                             text: Qt.formatDate(systemClock.date, "dddd, d MMMM yyyy")
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeLg
+                            font.pixelSize: Theming.fontSizeHuge
                             color: Theming.primary
                         }
                     }
@@ -312,7 +312,7 @@ WlSessionLockSurface {
                         Layout.alignment: Qt.AlignHCenter
                         text: root.lockModule.userName ? root.lockModule.userName : "User"
                         font.family: Theming.fontFamily
-                        font.pixelSize: Math.round(Theming.fontSize * 1.67)
+                        font.pixelSize: Math.round(Theming.fontSizeNormal * 1.67)
                         color: Theming.surfaceOn
                     }
 
@@ -367,7 +367,7 @@ WlSessionLockSurface {
                             Text {
                                 anchors.centerIn: parent
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSize
+                                font.pixelSize: Theming.fontSizeNormal
                                 text: "Enter your password"
                                 color: Theming.surfaceVariantOn
                                 opacity: root.lockModule.buffer === "" ? 1 : 0

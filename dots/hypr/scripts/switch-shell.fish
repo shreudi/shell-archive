@@ -116,11 +116,13 @@ end
 
 hyprctl reload
 
-# Start new shell (matus is started manually)
+# Start new shell
 if test "$new_shell" = caelestia
     caelestia shell -d &
 else if test "$new_shell" = dms
     dms run -d &
+else if test "$new_shell" = matus
+    qs -c Matushell -d
 end
 disown
 

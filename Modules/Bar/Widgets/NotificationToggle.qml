@@ -11,7 +11,7 @@ MatusIconButton {
     iconName: MatusNotificationService.dndEnabled ? "do_not_disturb_on" : "notifications"
     active: true
     buttonSize: Math.round(Theming.iconCircleSize * 0.8125)
-    iconSize: Theming.fontSize
+    iconSize: Theming.fontSizeNormal
     onClicked: notificationPanel && notificationPanel.toggle()
 
     Rectangle {
@@ -36,7 +36,7 @@ MatusIconButton {
             color: Theming.errorOn
             font.family: Theming.fontFamily
             font.pixelSize: 10
-            font.weight: Font.Bold
+            font.weight: Theming.fontWeightBold
         }
     }
 }

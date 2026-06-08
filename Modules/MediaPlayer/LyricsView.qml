@@ -62,9 +62,9 @@ ListView {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
+            font.pixelSize: Theming.fontSizeNormal
             color: delegateRoot.isCurrent ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-            font.bold: delegateRoot.isCurrent
+            font.weight: delegateRoot.isCurrent ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
 
             Behavior on color {
                 ColorAnimation {
@@ -91,7 +91,7 @@ ListView {
         text: "Sorry, couldn't load lyrics"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeNormal
         horizontalAlignment: Text.AlignHCenter
         visible: root.model && root.model.count === 0
     }
