@@ -223,6 +223,17 @@ Item {
                         anchors.margins: Theming.panelPadding
                         spacing: Theming.spacingMd
 
+                        UserSection {
+                            width: parent.width
+                            onCloseRequested: root.close()
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theming.outlineVariant
+                        }
+
                         ConnectivitySection {
                             width: parent.width
                             detailHeightForSection: root._detailHeightForSection
