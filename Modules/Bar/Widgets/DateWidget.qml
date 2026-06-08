@@ -28,7 +28,7 @@ MatusBarWidget {
                     text: "event"
                     color: Theming.primary
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -36,7 +36,7 @@ MatusBarWidget {
                     text: "Today"
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
             }
@@ -45,15 +45,15 @@ MatusBarWidget {
                 text: root.fullDateString
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
-                font.weight: Theming.fontWeightBold
+                font.pixelSize: Theming.fontSizeSmallie
+                font.weight: Theming.fontWeightDemiBold
             }
 
             Text {
                 text: root.weekString
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSm
+                font.pixelSize: Theming.fontSizeSmallie
             }
         }
     }
@@ -68,7 +68,7 @@ MatusBarWidget {
         text: root.dateString
         color: Theming.primary
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeNormal
         font.weight: Theming.fontWeightDemiBold
     }
 }

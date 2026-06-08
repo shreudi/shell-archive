@@ -42,7 +42,7 @@ MatusBarWidget {
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmallie
-                font.weight: Theming.fontWeightBold
+                font.weight: Theming.fontWeightDemiBold
             }
 
             Text {

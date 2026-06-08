@@ -18,7 +18,7 @@ MatusBarWidget {
                     text: "memory"
                     color: Theming.primary
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -26,7 +26,7 @@ MatusBarWidget {
                     text: "CPU Usage"
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -34,8 +34,8 @@ MatusBarWidget {
                     text: MatusCpuService.cpuUsage + "%"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
-                    font.weight: Theming.fontWeightBold
+                    font.pixelSize: Theming.fontSizeSmallie
+                    font.weight: Theming.fontWeightDemiBold
                     Layout.alignment: Qt.AlignVCenter
                 }
             }
@@ -47,7 +47,7 @@ MatusBarWidget {
                     text: "memory_alt"
                     color: Theming.tertiary
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -55,7 +55,7 @@ MatusBarWidget {
                     text: "RAM Usage"
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -63,8 +63,8 @@ MatusBarWidget {
                     text: MatusMemoryService.memUsage + "%"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
-                    font.weight: Theming.fontWeightBold
+                    font.pixelSize: Theming.fontSizeSmallie
+                    font.weight: Theming.fontWeightDemiBold
                     Layout.alignment: Qt.AlignVCenter
                 }
             }
@@ -80,14 +80,14 @@ MatusBarWidget {
             text: "memory"
             color: Theming.primary
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.fontSize
+            font.pixelSize: Theming.fontSizeNormal
         }
 
         Text {
             text: MatusCpuService.cpuUsage + "%"
             color: Theming.primary
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
+            font.pixelSize: Theming.fontSizeNormal
             font.weight: Theming.fontWeightDemiBold
         }
 
@@ -101,14 +101,14 @@ MatusBarWidget {
             text: "memory_alt"
             color: Theming.tertiary
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.fontSize
+            font.pixelSize: Theming.fontSizeNormal
         }
 
         Text {
             text: MatusMemoryService.memUsage + "%"
             color: Theming.tertiary
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
+            font.pixelSize: Theming.fontSizeNormal
             font.weight: Theming.fontWeightDemiBold
         }
     }
