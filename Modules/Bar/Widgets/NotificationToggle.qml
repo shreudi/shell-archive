@@ -36,7 +36,7 @@ MatusIconButton {
             color: Theming.errorOn
             font.family: Theming.fontFamily
             font.pixelSize: 10
-            font.weight: Font.Bold
+            font.weight: Theming.fontWeightBold
         }
     }
 }

@@ -326,7 +326,7 @@ Item {
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSize
-                                        font.weight: Font.Medium
+                                        font.weight: Theming.fontWeightMedium
                                     }
                                 }
 

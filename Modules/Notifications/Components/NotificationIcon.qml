@@ -29,6 +29,6 @@ Rectangle {
         color: root.isCritical ? Theming.error : Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeSm
-        font.weight: Font.Medium
+        font.weight: Theming.fontWeightMedium
     }
 }

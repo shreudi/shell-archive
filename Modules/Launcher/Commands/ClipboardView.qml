@@ -301,7 +301,7 @@ Item {
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeMd
-            font.weight: Font.Medium
+            font.weight: Theming.fontWeightMedium
             Layout.alignment: Qt.AlignVCenter
         }
 

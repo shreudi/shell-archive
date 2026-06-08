@@ -218,7 +218,7 @@ Item {
                                 color: Theming.primary
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSm
-                                font.weight: Font.Medium
+                                font.weight: Theming.fontWeightMedium
                             }
                         }
 

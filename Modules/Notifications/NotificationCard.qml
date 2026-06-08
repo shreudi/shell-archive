@@ -83,7 +83,7 @@ Item {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSize
-                        font.weight: Font.Medium
+                        font.weight: Theming.fontWeightMedium
                         elide: Text.ElideRight
                         maximumLineCount: 1
                     }
