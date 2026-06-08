@@ -129,7 +129,7 @@ Item {
                             text: "Settings"
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeLg
+                            font.pixelSize: Theming.fontSizeHuge
                             font.weight: Theming.fontWeightDemiBold
                         }
 

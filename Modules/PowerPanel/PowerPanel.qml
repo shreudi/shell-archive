@@ -43,7 +43,7 @@ Item {
     function _estimateContentHeight() {
         var sections = 1;
         var h = Theming.panelPadding * 2;
-        h += Theming.fontSizeLg + Theming.spacingMd + 1;
+        h += Theming.fontSizeHuge + Theming.spacingMd + 1;
         if (MatusBatteryService.isPresent) {
             h += Theming.iconCircleSize * 2.5;
             sections++;
@@ -228,7 +228,7 @@ Item {
                                 text: MatusBatteryService.isPresent ? "Battery & Power" : "Power Profiles"
                                 color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeLg
+                                font.pixelSize: Theming.fontSizeHuge
                                 font.weight: Theming.fontWeightDemiBold
                             }
 
@@ -317,7 +317,7 @@ Item {
                                          text: MatusBatteryService.percentage + "%"
                                          color: batterySection._iconColor
                                          font.family: Theming.fontFamily
-                                         font.pixelSize: Theming.fontSizeMd + Theming.fontSizeMd
+                                         font.pixelSize: Theming.fontSizeLarger + Theming.fontSizeLarger
                                          font.weight: Theming.fontWeightDemiBold
                                      }
 
@@ -325,7 +325,7 @@ Item {
                                         text: MatusBatteryService.status
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSize
+                                        font.pixelSize: Theming.fontSizeNormal
                                         font.weight: Theming.fontWeightMedium
                                     }
                                 }
@@ -339,7 +339,7 @@ Item {
                                         text: MatusBatteryService.timeRemaining === "Charged" ? "Fully charged" : MatusBatteryService.timeRemaining === "--" ? "" : MatusBatteryService.timeRemaining + " left"
                                         color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                         Layout.alignment: Qt.AlignRight
                                     }
 
@@ -347,7 +347,7 @@ Item {
                                         text: MatusBatteryService.healthSupported ? "Health: " + MatusBatteryService.healthPercentage + "%" : ""
                                         color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                         Layout.alignment: Qt.AlignRight
                                         visible: MatusBatteryService.healthSupported
                                     }

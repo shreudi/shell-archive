@@ -159,7 +159,7 @@ Item {
                         text: root.title
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeLg
+                        font.pixelSize: Theming.fontSizeHuge
                         font.weight: Theming.fontWeightDemiBold
                         wrapMode: Text.WordWrap
                     }
@@ -170,7 +170,7 @@ Item {
                         text: root.subtitle
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
+                        font.pixelSize: Theming.fontSizeSmallie
                         elide: Text.ElideRight
                     }
                 }
@@ -181,7 +181,7 @@ Item {
                     text: root.description
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     wrapMode: Text.WordWrap
                 }
 
@@ -196,7 +196,7 @@ Item {
                         text: root.inputLabel
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
+                        font.pixelSize: Theming.fontSizeSmallie
                     }
 
                     Rectangle {
@@ -218,7 +218,7 @@ Item {
                             anchors.rightMargin: root.inputPasswordToggle ? 44 : Theming.spacingMd
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSize
+                            font.pixelSize: Theming.fontSizeNormal
                             echoMode: root.inputEchoMode
                             text: root.inputText
                             onTextEdited: root.inputText = text
@@ -251,7 +251,7 @@ Item {
                     text: root.errorMessage
                     color: Theming.error
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm - 1
+                    font.pixelSize: Theming.fontSizeSmallie - 1
                     wrapMode: Text.WordWrap
                 }
 

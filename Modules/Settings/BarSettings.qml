@@ -100,7 +100,7 @@ Column {
         text: "Bar"
         color: Theming.primary
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeNormal
         font.weight: Theming.fontWeightDemiBold
     }
 
@@ -272,7 +272,7 @@ Column {
         text: "Bar Widgets"
         color: Theming.primary
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeNormal
         font.weight: Theming.fontWeightDemiBold
     }
 

@@ -41,7 +41,7 @@ Rectangle {
                 text: "Bluetooth Devices"
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSize
+                font.pixelSize: Theming.fontSizeNormal
                 font.weight: Theming.fontWeightDemiBold
                 Layout.fillWidth: true
             }
@@ -88,7 +88,7 @@ Rectangle {
                         text: "Paired Devices"
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
+                        font.pixelSize: Theming.fontSizeSmallie
                         font.weight: Theming.fontWeightDemiBold
                         visible: pairedRepeater.count > 0
                     }
@@ -138,7 +138,7 @@ Rectangle {
                                         text: modelData.name || modelData.deviceName || "Unknown Device"
                                         color: Theming.surfaceOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                         font.weight: isConn ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
@@ -161,7 +161,7 @@ Rectangle {
                                         }
                                         color: isBusy ? Theming.primary : (isConn ? Theming.primary : Theming.surfaceVariantOn)
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                     }
                                 }
 
@@ -273,7 +273,7 @@ Rectangle {
                         text: "Available Devices"
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSm
+                        font.pixelSize: Theming.fontSizeSmallie
                         font.weight: Theming.fontWeightDemiBold
                     }
 
@@ -313,7 +313,7 @@ Rectangle {
                                         text: modelData.name || modelData.deviceName || "Unknown Device"
                                         color: Theming.surfaceOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
                                     }
@@ -322,7 +322,7 @@ Rectangle {
                                         text: MatusServices.MatusBluetoothService.getSignalStrength(modelData)
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSm
+                                        font.pixelSize: Theming.fontSizeSmallie
                                     }
                                 }
 
@@ -377,7 +377,7 @@ Rectangle {
                             text: "Scanning..."
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -406,7 +406,7 @@ Rectangle {
                             text: "No devices found"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                             opacity: 0.9
                         }
 
@@ -415,7 +415,7 @@ Rectangle {
                             text: "Tap Scan to find nearby devices"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                             opacity: Theming.opacitySecondary
                         }
                     }
@@ -444,7 +444,7 @@ Rectangle {
                             text: "Bluetooth is off"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                             opacity: 0.9
                         }
 
@@ -453,7 +453,7 @@ Rectangle {
                             text: "Turn Bluetooth on to scan"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSm
+                            font.pixelSize: Theming.fontSizeSmallie
                             opacity: Theming.opacitySecondary
                         }
                     }

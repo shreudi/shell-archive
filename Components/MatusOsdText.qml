@@ -31,7 +31,7 @@ Rectangle {
             text: root.iconName
             color: Theming.primary
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.fontSizeXxl
+            font.pixelSize: Theming.fontSizeTitle
             anchors.verticalCenter: parent.verticalCenter
         }
 
@@ -42,7 +42,7 @@ Rectangle {
             text: root.text
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSize
+            font.pixelSize: Theming.fontSizeNormal
             font.weight: Theming.fontWeightDemiBold
             anchors.verticalCenter: parent.verticalCenter
         }

@@ -199,13 +199,13 @@ Item {
                             text: "Notifications"
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeLg
+                            font.pixelSize: Theming.fontSizeHuge
                             font.weight: Theming.fontWeightDemiBold
                         }
 
                         Rectangle {
                             visible: MatusNotificationService.notificationCount > 0
-                            height: Theming.fontSizeSm + Theming.spacingSm
+                            height: Theming.fontSizeSmallie + Theming.spacingSm
                             radius: Theming.radiusSm
                             color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
                             implicitWidth: countText.implicitWidth + Theming.spacingMd * 2
@@ -217,7 +217,7 @@ Item {
                                 text: MatusNotificationService.notificationCount
                                 color: Theming.primary
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
+                                font.pixelSize: Theming.fontSizeSmallie
                                 font.weight: Theming.fontWeightMedium
                             }
                         }
@@ -366,7 +366,7 @@ Item {
                                 text: "No notifications"
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSize
+                                font.pixelSize: Theming.fontSizeNormal
                             }
                         }
                     }

@@ -69,7 +69,7 @@ Rectangle {
             text: root.statusText
             color: root.isError ? Theming.error : Theming.primary
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSm
+            font.pixelSize: Theming.fontSizeSmallie
             anchors.verticalCenter: parent.verticalCenter
         }
     }

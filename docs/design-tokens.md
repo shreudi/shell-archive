@@ -85,18 +85,7 @@ Scaled by `fontMultiplier`. Aligning with `end4` (M3 Expressive) tokens:
 | `fontSizeLarger` | 19 | 19 | Section headers, list headings |
 | `fontSizeHuge` | 22 | 22 | Window titles, main dialog headings |
 | `fontSizeHugeass` | 23 | 23 | Major control actions, clock layouts |
-| `fontSizeTitle` | 22 | 22 | Aliased to `fontSizeHuge` |
-
-##### Legacy Font Size Mappings (Compatibility Aliases)
-
-Legacy font sizes map directly to the scaled-up `end4` tokens to make the shell fonts appear larger at default scales (equivalent to the old font scale 7):
-
-* `fontSizeSm` maps to `fontSizeSmallie` (13px, was 12px)
-* `fontSize` maps to `fontSizeNormal` (16px, was 14px)
-* `fontSizeMd` maps to `fontSizeLarger` (19px, was 16px)
-* `fontSizeLg` maps to `fontSizeHuge` (22px, was 18px)
-* `fontSizeXl` maps to `fontSizeHugeass` (23px, was 20px)
-* `fontSizeXxl` maps to 26px (was 22px)
+| `fontSizeTitle` | 26 | 26 | Main lockscreen and OSD overlay headings |
 
 #### Icon size tokens
 

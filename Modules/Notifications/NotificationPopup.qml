@@ -150,7 +150,7 @@ PanelWindow {
                                 text: root.notifData ? root.notifData.displayAppName : ""
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
+                                font.pixelSize: Theming.fontSizeSmallie
                                 elide: Text.ElideRight
                             }
 
@@ -158,14 +158,14 @@ PanelWindow {
                                 text: "\u2022"
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
+                                font.pixelSize: Theming.fontSizeSmallie
                             }
 
                             Text {
                                 text: "now"
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSm
+                                font.pixelSize: Theming.fontSizeSmallie
                             }
 
                             Item {
@@ -191,7 +191,7 @@ PanelWindow {
                             text: root.notifData ? root.notifData.summary : ""
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSize
+                            font.pixelSize: Theming.fontSizeNormal
                             font.weight: Theming.fontWeightMedium
                             elide: Text.ElideRight
                             maximumLineCount: 1
@@ -205,7 +205,7 @@ PanelWindow {
                     visible: text !== ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSm
+                    font.pixelSize: Theming.fontSizeSmallie
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight

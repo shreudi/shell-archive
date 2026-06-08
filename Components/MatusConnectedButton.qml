@@ -9,7 +9,7 @@ Item {
     property var model: []
     property int currentIndex: 0
     property real buttonHeight: Theming.rowHeightSlim
-    property real fontSize: Theming.fontSize
+    property real fontSize: Theming.fontSizeNormal
     property real iconSize: Theming.iconSizeSm
 
     signal selected(int index)

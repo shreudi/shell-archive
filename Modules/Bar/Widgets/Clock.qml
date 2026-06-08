@@ -71,7 +71,7 @@ MatusBarWidget {
             text: root.timeString
             color: Theming.primary
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeLarge
+            font.pixelSize: Theming.fontSizeNormal
             font.weight: Theming.fontWeightDemiBold
         }
     }

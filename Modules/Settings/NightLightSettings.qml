@@ -14,7 +14,7 @@ Column {
         text: "Night Light"
         color: Theming.primary
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeNormal
         font.weight: Theming.fontWeightDemiBold
     }
 
@@ -131,7 +131,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSize
+                font.pixelSize: Theming.fontSizeNormal
                 font.weight: Theming.fontWeightDemiBold
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
@@ -198,7 +198,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSize
+                font.pixelSize: Theming.fontSizeNormal
                 font.weight: Theming.fontWeightDemiBold
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter

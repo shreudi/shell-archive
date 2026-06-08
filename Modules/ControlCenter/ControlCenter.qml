@@ -235,7 +235,7 @@ Item {
                                 text: "Control Center"
                                 color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeLg
+                                font.pixelSize: Theming.fontSizeHuge
                                 font.weight: Theming.fontWeightDemiBold
                             }
 
