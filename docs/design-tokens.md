@@ -38,11 +38,33 @@ Animation settings (separate from the 4 scales):
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `fontFamily` | `"Google Sans"` | All body text |
+| `fontFamily` | `flexLoader.name` | All body text (resolves to Google Sans Flex) |
 | `fontFamilyMono` | `"Google Sans Code"` | Monospace (not yet used) |
 | `fontFamilyNerd` | `"JetBrainsMono Nerd Font"` | Nerd icons (not yet used) |
 | `fontFamilyIcon` | `"Material Symbols Rounded"` | All icons |
-| `fontFamilyFlex` | `"Roboto Flex"` | Variable/flex fonts (not yet used) |
+
+#### Font weights
+
+All font weight tokens use standard Qt font weight values.
+
+| Token | Value | Description |
+|-------|-------|-------------|
+| `fontWeightLight` | `Font.Light` | Lightweight titles or secondary metadata |
+| `fontWeightNormal` | `Font.Normal` | Default body text |
+| `fontWeightMedium` | `Font.Medium` | Emphasized row labels, bold text equivalents |
+| `fontWeightDemiBold` | `Font.DemiBold` | High emphasis panel headers |
+| `fontWeightBold` | `Font.Bold` | Strong contrast headers or OSD elements |
+
+#### Variable font axes
+
+Forward-looking tokens designed for variable font configurations when running on Qt 6.7+ (using `Font.variableAxes`).
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `fontAxesRegular` | `{"wght": 450, "wdth": 100}` | Standard weight and width tuning |
+| `fontAxesMedium` | `{"wght": 500, "wdth": 100}` | Medium weight adjustment |
+| `fontAxesDemiBold` | `{"wght": 550, "wdth": 100}` | Demi-bold weight adjustment |
+| `fontAxesBold` | `{"wght": 700, "wdth": 100}` | Strong bold weight adjustment |
 
 ---
 

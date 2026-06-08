@@ -68,7 +68,6 @@ Item {
     readonly property string fontFamilyMono: "Google Sans Code"
     readonly property string fontFamilyNerd: "JetBrainsMono Nerd Font"
     readonly property string fontFamilyIcon: "Material Symbols Rounded"
-    readonly property string fontFamilyFlex: flexLoader.name
 
     // --- Font Weights ---
 
@@ -79,7 +78,8 @@ Item {
     readonly property int fontWeightBold: Font.Bold
 
     // --- Variable Font Axes (for Google Sans Flex) ---
-
+    // Note: These are forward-looking placeholder tokens. QML's Text element
+    // does not natively support variable axes prior to Qt 6.7 (Font.variableAxes).
     readonly property var fontAxesRegular: ({ "wght": 450, "wdth": 100 })
     readonly property var fontAxesMedium: ({ "wght": 500, "wdth": 100 })
     readonly property var fontAxesDemiBold: ({ "wght": 550, "wdth": 100 })
