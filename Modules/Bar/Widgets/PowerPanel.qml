@@ -5,11 +5,12 @@ import qs.Services
 import qs.Components
 
 MatusPillBarWidget {
+    // ---
+
     id: root
 
     property var powerPanel: null
     property var toggleFn: null
-
     readonly property string _profileIcon: {
         if (!MatusPowerProfileService.available)
             return "";
@@ -70,8 +71,6 @@ MatusPillBarWidget {
 
     visible: MatusBatteryService.isPresent || MatusPowerProfileService.available
     onClicked: root.toggleFn ? root.toggleFn() : (root.powerPanel && root.powerPanel.toggle())
-
-    // ---
 
     Text {
         Layout.alignment: Qt.AlignVCenter

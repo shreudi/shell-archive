@@ -12,8 +12,6 @@ MatusPillBarWidget {
 
     onClicked: root.toggleFn ? root.toggleFn() : (root.controlCenter && root.controlCenter.toggle())
 
-    // ---
-
     Text {
         Layout.alignment: Qt.AlignVCenter
         font.family: Theming.fontFamilyIcon

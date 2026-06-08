@@ -36,11 +36,9 @@ PanelWindow {
         var barW = barWindowRef._isFlat ? (barWindowRef.width * MatusConfig.barWidth / 100) : barWindowRef.width;
         var barLeft = barWindowRef._isFlat ? ((barWindowRef.width - barW) / 2) : 0;
         var marginSide = barLeft + Theming.barPadding;
-
         var topOffset = barWindowRef.barBottomY + Theming.barPadding + screenY;
         var newRight = marginSide - _rightSwipeBuffer;
         var newTop = topOffset;
-
         root.WlrLayershell.margins.left = 0;
         if (newRight !== root.WlrLayershell.margins.right || newTop !== root.WlrLayershell.margins.top) {
             root.WlrLayershell.margins.right = newRight;

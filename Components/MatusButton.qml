@@ -23,17 +23,8 @@ Rectangle {
     implicitHeight: root.buttonHeight
     implicitWidth: root.contentWidth
     radius: Theming.radius
-    color: root.customColor !== null
-        ? root.customColor
-        : (root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency))
+    color: root.customColor !== null ? root.customColor : (root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency))
     opacity: root.enabled ? 1 : Theming.opacityDisabled
-
-    Behavior on implicitWidth {
-        NumberAnimation {
-            duration: Theming.plainDurationShort4
-            easing.type: Easing.OutQuad
-        }
-    }
 
     Rectangle {
         anchors.fill: parent
@@ -79,9 +70,7 @@ Rectangle {
 
                 anchors.centerIn: parent
                 text: root.iconName
-                color: root.customTextColor !== null
-                    ? root.customTextColor
-                    : (root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn)
+                color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn)
                 font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.iconSizeSm
 
@@ -98,9 +87,7 @@ Rectangle {
         Text {
             visible: root.showText && root.text !== ""
             text: root.text
-            color: root.customTextColor !== null
-                ? root.customTextColor
-                : (root.active ? Theming.primaryContainerOn : Theming.surfaceOn)
+            color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceOn)
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeSmall
             font.weight: Theming.fontWeightDemiBold
@@ -120,5 +107,12 @@ Rectangle {
             ripple.triggerRipple(mouse.x, mouse.y);
         }
         onClicked: root.clicked()
+    }
+
+    Behavior on implicitWidth {
+        NumberAnimation {
+            duration: Theming.plainDurationShort4
+            easing.type: Easing.OutQuad
+        }
     }
 }

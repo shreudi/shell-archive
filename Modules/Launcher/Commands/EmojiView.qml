@@ -1,11 +1,11 @@
 pragma ComponentBehavior: Bound
 
+import "../../../assets/emojis.js" as EmojiDB
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Core
-import "../../../assets/emojis.js" as EmojiDB
 
 /**
  * Emoji picker integrated with the launcher.
@@ -94,10 +94,10 @@ Item {
     // Debounce: run the search only after the user pauses typing for 60ms.
     // Intermediate keystrokes (e.g. typing "emoji" quickly) are coalesced into
     // a single filter call, keeping the QML thread well within the 8ms frame budget.
-onFilterTextChanged: {
-    emojiList.currentIndex = -1
-    searchDebounce.restart()
-}
+    onFilterTextChanged: {
+        emojiList.currentIndex = -1
+        searchDebounce.restart()
+    }
 
     Component.onCompleted: {
         root._updateFilteredEmojis()

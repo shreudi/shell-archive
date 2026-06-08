@@ -108,7 +108,7 @@ Item {
     Connections {
         function onCurrentThemeChanged() {
             if (root._suppressOsd)
-                return;
+                return ;
 
             var icon = Theming.currentTheme === "dark" ? "dark_mode" : "light_mode";
             var label = Theming.currentTheme === "dark" ? "Dark Theme" : "Light Theme";
@@ -246,20 +246,17 @@ Item {
                 _prevStatus = current;
                 return ;
             }
-
             if (current === "wifi") {
                 const ssid = MatusNetworkService.currentWifiSSID;
-                if (ssid !== "") {
+                if (ssid !== "")
                     root.showTextOsd("network_wifi", "Connected: " + ssid);
-                }
             } else if (current === "ethernet") {
                 root.showTextOsd("lan", "Connected: Ethernet");
             } else if (current === "disconnected") {
-                if (_prevStatus === "wifi") {
+                if (_prevStatus === "wifi")
                     root.showTextOsd("signal_wifi_off", "Disconnected: " + _prevSSID);
-                } else if (_prevStatus === "ethernet") {
+                else if (_prevStatus === "ethernet")
                     root.showTextOsd("signal_wifi_off", "Disconnected: Ethernet");
-                }
             }
             _prevStatus = current;
         }
@@ -268,9 +265,8 @@ Item {
             const ssid = MatusNetworkService.currentWifiSSID;
             if (ssid !== "") {
                 _prevSSID = ssid;
-                if (!root._suppressOsd && MatusNetworkService.networkStatus === "wifi") {
+                if (!root._suppressOsd && MatusNetworkService.networkStatus === "wifi")
                     root.showTextOsd("network_wifi", "Connected: " + ssid);
-                }
             }
         }
 
@@ -294,20 +290,18 @@ Item {
         function onConnectionStatusChanged() {
             const status = MatusBluetoothService.connectionStatus;
             const device = MatusBluetoothService.connectingDevice;
-            if (device !== "") {
+            if (device !== "")
                 _prevDevice = device;
-            }
 
             if (root._suppressOsd)
                 return ;
 
-            if (status === "connected") {
+            if (status === "connected")
                 root.showTextOsd("bluetooth", "Connected: " + (device || _prevDevice));
-            } else if (status === "disconnected") {
+            else if (status === "disconnected")
                 root.showTextOsd("bluetooth_disabled", "Disconnected: " + (device || _prevDevice));
-            } else if (status === "failed") {
+            else if (status === "failed")
                 root.showTextOsd("bluetooth_disabled", "Connection failed: " + (device || _prevDevice));
-            }
         }
 
         target: MatusBluetoothService

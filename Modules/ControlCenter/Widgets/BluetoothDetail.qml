@@ -471,7 +471,6 @@ Rectangle {
             barWindow: root.barWindow
             confirmColor: Theming.error
             confirmTextColor: Theming.errorOn
-
             onConfirmed: {
                 if (root._pendingForgetModelData) {
                     MatusLogger.log("BtDetail", "Forget: " + root._pendingForgetModelData.name);

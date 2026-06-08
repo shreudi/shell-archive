@@ -516,6 +516,14 @@ Rectangle {
         id: wifiPasswordPopupLoader
 
         active: false
+        onLoaded: {
+            if (item) {
+                if (root._passwordPopupNeeded) {
+                    root._passwordPopupNeeded = false;
+                    item.show();
+                }
+            }
+        }
 
         sourceComponent: MatusConfirmPopup {
             barWindow: root.barWindow
@@ -529,24 +537,13 @@ Rectangle {
             inputLabel: "Password"
             confirmLabel: isSubmitting ? "Connecting..." : "Connect"
             confirmEnabled: inputText.length > 0 && !isSubmitting
-
             onConfirmed: {
                 isSubmitting = true;
                 errorMessage = "";
                 MatusServices.MatusNetworkService.connectToWifi(root._pendingPasswordSsid, inputText, root._pendingPasswordBssid);
             }
-
             onCancelled: {
                 MatusServices.MatusNetworkService.connectionStatus = "";
-            }
-        }
-
-        onLoaded: {
-            if (item) {
-                if (root._passwordPopupNeeded) {
-                    root._passwordPopupNeeded = false;
-                    item.show();
-                }
             }
         }
     }
@@ -560,7 +557,6 @@ Rectangle {
             barWindow: root.barWindow
             confirmColor: Theming.error
             confirmTextColor: Theming.errorOn
-
             onConfirmed: {
                 MatusLogger.log("NetDetail", "Confirmed forget network");
                 MatusServices.MatusNetworkService.forgetWifiNetwork(subtitle);

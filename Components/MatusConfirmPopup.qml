@@ -42,10 +42,17 @@ Item {
         if (!screen)
             return ;
 
-        if (t !== undefined) title = t || "";
-        if (sub !== undefined) subtitle = sub || "";
-        if (desc !== undefined) description = desc || "";
-        if (btnLabel !== undefined && btnLabel !== null && btnLabel !== "") confirmLabel = btnLabel;
+        if (t !== undefined)
+            title = t || "";
+
+        if (sub !== undefined)
+            subtitle = sub || "";
+
+        if (desc !== undefined)
+            description = desc || "";
+
+        if (btnLabel !== undefined && btnLabel !== null && btnLabel !== "")
+            confirmLabel = btnLabel;
 
         if (showInput) {
             inputText = "";
@@ -53,16 +60,13 @@ Item {
             errorMessage = "";
             isSubmitting = false;
         }
-
         panelWindow.screen = screen;
         panelWindow.visible = true;
         isOpen = true;
-
-        if (showInput) {
+        if (showInput)
             Qt.callLater(() => {
                 inputField.forceActiveFocus();
             });
-        }
     }
 
     function close() {
@@ -74,11 +78,10 @@ Item {
     }
 
     function forceFocusInput() {
-        if (showInput) {
+        if (showInput)
             Qt.callLater(() => {
                 inputField.forceActiveFocus();
             });
-        }
     }
 
     MatusPanelAnimation {
@@ -223,9 +226,8 @@ Item {
                             text: root.inputText
                             onTextEdited: root.inputText = text
                             Keys.onReturnPressed: {
-                                if (root.confirmEnabled && !root.isSubmitting) {
+                                if (root.confirmEnabled && !root.isSubmitting)
                                     root.confirmed();
-                                }
                             }
                         }
 
@@ -288,9 +290,8 @@ Item {
                         textAlignment: Text.AlignHCenter
                         onClicked: {
                             root.confirmed();
-                            if (root.closeOnConfirm) {
+                            if (root.closeOnConfirm)
                                 root.close();
-                            }
                         }
                     }
                 }

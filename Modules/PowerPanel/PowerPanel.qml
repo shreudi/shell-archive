@@ -68,21 +68,17 @@ Item {
         _anchorSection = barWindow.getSectionForWidget("powerPanel");
         contentWindow.screen = screen;
         bgWindow.screen = screen;
-
         var barW = barWindow._isFlat ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
         var barLeft = barWindow._isFlat ? ((barWindow.width - barW) / 2) : 0;
         var marginSide = barLeft + Theming.barPadding;
-
         contentWindow.WlrLayershell.margins.left = 0;
         contentWindow.WlrLayershell.margins.right = 0;
-        if (root._anchorSection === "left") {
+        if (root._anchorSection === "left")
             contentWindow.WlrLayershell.margins.left = marginSide - root._overshootBuffer;
-        } else if (root._anchorSection === "right") {
+        else if (root._anchorSection === "right")
             contentWindow.WlrLayershell.margins.right = marginSide - root._overshootBuffer;
-        } else if (root._anchorSection === "middle") {
+        else if (root._anchorSection === "middle")
             contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._overshootBuffer);
-        }
-
         var pY = barWindow.barBottomY + Theming.barPadding;
         contentWindow.WlrLayershell.margins.top = pY;
         _sessionMaxHeight = Math.min(_maxHeight, _estimateContentHeight() + _verticalBuffer);
@@ -164,7 +160,6 @@ Item {
         WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         implicitWidth: root.popupWidth + root._effectiveOvershoot
         implicitHeight: root._sessionMaxHeight
-
         anchors.left: root._anchorSection === "left" || root._anchorSection === "middle"
         anchors.right: root._anchorSection === "right"
         anchors.top: true
@@ -293,13 +288,13 @@ Item {
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
 
-                                     Text {
-                                         text: MatusBatteryService.percentage + "%"
-                                         color: batterySection._iconColor
-                                         font.family: Theming.fontFamily
-                                         font.pixelSize: Theming.fontSizeLarger + Theming.fontSizeLarger
-                                         font.weight: Theming.fontWeightDemiBold
-                                     }
+                                    Text {
+                                        text: MatusBatteryService.percentage + "%"
+                                        color: batterySection._iconColor
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSizeLarger + Theming.fontSizeLarger
+                                        font.weight: Theming.fontWeightDemiBold
+                                    }
 
                                     Text {
                                         text: MatusBatteryService.status

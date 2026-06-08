@@ -8,7 +8,6 @@ Rectangle {
     property string text: ""
     property bool showIcon: true
     property bool showText: true
-
     readonly property real _paddingHorizontal: Math.round(18 * Theming.paddingMultiplier)
     readonly property real _paddingVertical: Math.round(10 * Theming.paddingMultiplier)
     readonly property real _iconTextSpacing: Theming.spacing
