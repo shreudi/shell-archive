@@ -72,16 +72,31 @@ Forward-looking tokens designed for variable font configurations when running on
 
 #### Font size tokens
 
-Scaled by `fontMultiplier`. All sizes step by 2. Minimum is 12px for metadata.
+Scaled by `fontMultiplier`. Aligning with `end4` (M3 Expressive) tokens:
 
 | Token | Base (px) | At 1.0x | Usage |
 |-------|-----------|---------|-------|
-| `fontSizeSm` | 12 | 12 | Metadata only (security info, device details) |
-| `fontSize` | 14 | 14 | Body text, labels, section titles |
-| `fontSizeMd` | 16 | 16 | Emphasized text, component text |
-| `fontSizeLg` | 18 | 18 | Panel titles |
-| `fontSizeXl` | 20 | 20 | Hero labels |
-| `fontSizeXxl` | 22 | 22 | OSD text |
+| `fontSizeSmallest` | 10 | 10 | Extra small badge/count overlay text |
+| `fontSizeSmaller` | 12 | 12 | AM/PM, calendar details |
+| `fontSizeSmallie` | 13 | 13 | Mini status row text, sub-labels |
+| `fontSizeSmall` | 15 | 15 | Standard buttons, input labels, default body text |
+| `fontSizeNormal` | 16 | 16 | Normal body text, lyrics text, chat bubble text |
+| `fontSizeLarge` | 17 | 17 | Main status clock, settings sections |
+| `fontSizeLarger` | 19 | 19 | Section headers, list headings |
+| `fontSizeHuge` | 22 | 22 | Window titles, main dialog headings |
+| `fontSizeHugeass` | 23 | 23 | Major control actions, clock layouts |
+| `fontSizeTitle` | 22 | 22 | Aliased to `fontSizeHuge` |
+
+##### Legacy Font Size Mappings (Compatibility Aliases)
+
+Legacy font sizes map directly to the scaled-up `end4` tokens to make the shell fonts appear larger at default scales (equivalent to the old font scale 7):
+
+* `fontSizeSm` maps to `fontSizeSmallie` (13px, was 12px)
+* `fontSize` maps to `fontSizeNormal` (16px, was 14px)
+* `fontSizeMd` maps to `fontSizeLarger` (19px, was 16px)
+* `fontSizeLg` maps to `fontSizeHuge` (22px, was 18px)
+* `fontSizeXl` maps to `fontSizeHugeass` (23px, was 20px)
+* `fontSizeXxl` maps to 26px (was 22px)
 
 #### Icon size tokens
 

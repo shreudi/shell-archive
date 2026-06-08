@@ -94,12 +94,25 @@ Item {
 
     // --- Font Size Tokens (scaled by fontMultiplier) ---
 
-    readonly property int fontSizeSm: Math.round(12 * fontMultiplier)
-    readonly property int fontSize: Math.round(14 * fontMultiplier)
-    readonly property int fontSizeMd: Math.round(16 * fontMultiplier)
-    readonly property int fontSizeLg: Math.round(18 * fontMultiplier)
-    readonly property int fontSizeXl: Math.round(20 * fontMultiplier)
-    readonly property int fontSizeXxl: Math.round(22 * fontMultiplier)
+    readonly property int fontSizeSmallest: Math.round(10 * fontMultiplier)
+    readonly property int fontSizeSmaller: Math.round(12 * fontMultiplier)
+    readonly property int fontSizeSmallie: Math.round(13 * fontMultiplier)
+    readonly property int fontSizeSmall: Math.round(15 * fontMultiplier)
+    readonly property int fontSizeNormal: Math.round(16 * fontMultiplier)
+    readonly property int fontSizeLarge: Math.round(17 * fontMultiplier)
+    readonly property int fontSizeLarger: Math.round(19 * fontMultiplier)
+    readonly property int fontSizeHuge: Math.round(22 * fontMultiplier)
+    readonly property int fontSizeHugeass: Math.round(23 * fontMultiplier)
+    readonly property int fontSizeTitle: fontSizeHuge
+
+    // --- Legacy Font Size Mappings (Compatibility Aliases) ---
+
+    readonly property int fontSizeSm: fontSizeSmallie
+    readonly property int fontSize: fontSizeNormal
+    readonly property int fontSizeMd: fontSizeLarger
+    readonly property int fontSizeLg: fontSizeHuge
+    readonly property int fontSizeXl: fontSizeHugeass
+    readonly property int fontSizeXxl: Math.round(26 * fontMultiplier)
 
     // --- Icon Size Tokens (scaled by fontMultiplier) ---
 

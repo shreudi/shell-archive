@@ -76,7 +76,7 @@ MatusPillBarWidget {
     Text {
         Layout.alignment: Qt.AlignVCenter
         font.family: Theming.fontFamilyIcon
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeNormal
         text: root._batteryIcon
         color: root._batteryIconColor
 
@@ -93,7 +93,7 @@ MatusPillBarWidget {
         Layout.alignment: Qt.AlignVCenter
         visible: MatusBatteryService.isPresent
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSm
+        font.pixelSize: Theming.fontSizeSmallie
         text: MatusBatteryService.percentage + "%"
         color: root._batteryIconColor
         font.weight: Theming.fontWeightDemiBold
@@ -112,7 +112,7 @@ MatusPillBarWidget {
         Layout.alignment: Qt.AlignVCenter
         visible: MatusBatteryService.isPresent && root._profileIcon !== ""
         Layout.preferredWidth: Math.round(Theming.spacing * Theming.paddingMultiplier)
-        Layout.preferredHeight: Theming.fontSize * 1.4
+        Layout.preferredHeight: Theming.fontSizeNormal * 1.4
 
         Rectangle {
             anchors.centerIn: parent
@@ -127,7 +127,7 @@ MatusPillBarWidget {
         Layout.alignment: Qt.AlignVCenter
         visible: root._profileIcon !== ""
         font.family: Theming.fontFamilyIcon
-        font.pixelSize: Theming.fontSize
+        font.pixelSize: Theming.fontSizeNormal
         text: root._profileIcon
         color: root._profileIconColor
 
