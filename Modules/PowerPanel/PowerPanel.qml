@@ -19,10 +19,10 @@ Item {
 
         // No battery — only the profile selector, more compact
         if (MatusPowerProfileService.available)
-            return 170;
+            return 180;
 
         // Unreachable: bar widget hides when neither battery nor profile exists
-        return 170;
+        return 180;
     }
     readonly property int popupMaxMargin: 80 // Popup distance from screen top
     property string _anchorSection: "right" // Bar section anchor (left/middle/right)
@@ -218,26 +218,6 @@ Item {
                         anchors.top: parent.top
                         anchors.margins: Theming.panelPadding
                         spacing: Theming.spacingMd
-
-                        // Header: title + divider
-                        Column {
-                            width: parent.width
-                            spacing: Theming.spacingMd
-
-                            Text {
-                                text: MatusBatteryService.isPresent ? "Battery & Power" : "Power Profiles"
-                                color: Theming.surfaceOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeHuge
-                                font.weight: Theming.fontWeightDemiBold
-                            }
-
-                            Rectangle {
-                                width: parent.width
-                                height: 1
-                                color: Theming.outlineVariant
-                            }
-                        }
 
                         // Battery gauge section
                         Column {

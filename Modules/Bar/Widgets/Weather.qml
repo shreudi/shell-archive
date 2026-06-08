@@ -34,12 +34,6 @@ MatusBarWidget {
                 }
             }
 
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: Theming.outlineVariant
-            }
-
             Text {
                 text: MatusWeatherService.temperature + (MatusWeatherService.description ? "  ·  " + MatusWeatherService.description : "")
                 color: Theming.surfaceOn

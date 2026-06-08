@@ -227,25 +227,6 @@ Item {
                         anchors.margins: Theming.panelPadding
                         spacing: Theming.spacingMd
 
-                        Column {
-                            width: parent.width
-                            spacing: Theming.spacingMd
-
-                            Text {
-                                text: "Control Center"
-                                color: Theming.surfaceOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeHuge
-                                font.weight: Theming.fontWeightDemiBold
-                            }
-
-                            Rectangle {
-                                width: parent.width
-                                height: 1
-                                color: Theming.outlineVariant
-                            }
-                        }
-
                         ConnectivitySection {
                             width: parent.width
                             detailHeightForSection: root._detailHeightForSection

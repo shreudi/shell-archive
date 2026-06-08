@@ -190,64 +190,6 @@ Item {
                     anchors.margins: Theming.panelPadding
                     spacing: Theming.spacingMd
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Theming.spacingSm
-
-                        Text {
-                            Layout.fillWidth: true
-                            text: "Notifications"
-                            color: Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeHuge
-                            font.weight: Theming.fontWeightDemiBold
-                        }
-
-                        Rectangle {
-                            visible: MatusNotificationService.notificationCount > 0
-                            height: Theming.fontSizeSmallie + Theming.spacingSm
-                            radius: Theming.radiusSm
-                            color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
-                            implicitWidth: countText.implicitWidth + Theming.spacingMd * 2
-
-                            Text {
-                                id: countText
-
-                                anchors.centerIn: parent
-                                text: MatusNotificationService.notificationCount
-                                color: Theming.primary
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmallie
-                                font.weight: Theming.fontWeightMedium
-                            }
-                        }
-
-                        Item {
-                            Layout.fillWidth: true
-                        }
-
-                        Text {
-                            text: "delete_sweep"
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                            font.family: Theming.fontFamilyIcon
-                            font.pixelSize: Theming.iconSize
-                            visible: MatusNotificationService.notificationCount > 0
-
-                            MouseArea {
-                                anchors.fill: parent
-                                anchors.margins: -Theming.spacingSm
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: MatusNotificationService.clearAll()
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        height: 1
-                        color: Theming.outlineVariant
-                    }
-
                     Item {
                         id: listContainer
 
@@ -258,7 +200,11 @@ Item {
                         ListView {
                             id: notifListView
 
-                            anchors.fill: parent
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: Theming.rowHeightSlim + Theming.spacingLg * 2
                             spacing: Theming.spacing
                             clip: true
                             model: root._notifModel
@@ -338,6 +284,41 @@ Item {
                                 }
 
                                 target: MatusNotificationService
+                            }
+                        }
+
+                        Row {
+                            id: fabOverlay
+
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            anchors.margins: Theming.spacingLg
+                            spacing: Theming.spacingMd
+                            z: 10
+
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                height: countText.implicitHeight + Theming.spacingSm
+                                radius: Theming.radiusSm
+                                color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
+                                width: countText.implicitWidth + Theming.spacingMd * 2
+
+                                Text {
+                                    id: countText
+
+                                    anchors.centerIn: parent
+                                    text: MatusNotificationService.notificationCount
+                                    color: Theming.primary
+                                    font.family: Theming.fontFamily
+                                    font.pixelSize: Theming.fontSizeSmallie
+                                    font.weight: Theming.fontWeightMedium
+                                }
+                            }
+
+                            MatusButton {
+                                iconName: "delete_sweep"
+                                text: "Clear All"
+                                onClicked: MatusNotificationService.clearAll()
                             }
                         }
                     }
