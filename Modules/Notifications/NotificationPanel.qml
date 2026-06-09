@@ -213,8 +213,9 @@ Item {
                             clip: true
                             model: root._notifModel
 
-                            delegate: NotificationCard {
+                             delegate: NotificationCard {
                                 width: ListView.view.width
+                                panelOpen: root.isOpen
                                 onDismissClicked: {
                                     MatusNotificationService.dismissNotification(notifData);
                                 }

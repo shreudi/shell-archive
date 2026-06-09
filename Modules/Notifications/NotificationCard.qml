@@ -9,6 +9,7 @@ Item {
     readonly property var notifData: modelData || null
     readonly property bool isCritical: notifData ? notifData.isCritical : false
     property bool expanded: false
+    property bool panelOpen: true
     readonly property real _detailContentHeight: detailLayout.implicitHeight
     property real _swipeX: 0
     readonly property real swipeThreshold: width * 0.3
@@ -21,8 +22,14 @@ Item {
     height: contentLayout.implicitHeight + Theming.spacing * 2
     clip: true
     x: _swipeX
+
     onExpandedChanged: {
         _expanding = expanded;
+    }
+
+    onPanelOpenChanged: {
+        if (!panelOpen)
+            expanded = false;
     }
 
     Rectangle {
