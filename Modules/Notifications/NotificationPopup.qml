@@ -42,7 +42,7 @@ Item {
     }
 
     implicitWidth: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
-    implicitHeight: contentCard.height + _overshootBuffer
+    implicitHeight: contentCard.height
 
     onHoveredChanged: {
         if (root.notifData) {
@@ -62,7 +62,7 @@ Item {
         id: contentItem
 
         width: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
-        height: contentCard.height + _overshootBuffer
+        height: contentCard.height
 
         Rectangle {
             id: contentCard
