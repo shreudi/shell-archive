@@ -141,8 +141,8 @@ Rectangle {
                 text: root.username
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
-                font.weight: Theming.fontWeightMedium
+                font.pixelSize: Theming.fontSizeNormal
+                font.weight: Theming.fontWeightDemiBold
             }
 
             Text {
