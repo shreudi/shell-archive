@@ -111,7 +111,7 @@ PanelWindow {
 
             x: _leftSwipeBuffer
             width: cardWidth
-            height: layout.implicitHeight + Theming.panelPadding * 2 + (root._hasTimeout ? Theming.spacingLg : 0)
+            height: (root.exiting || (root.notifData && root.notifData.closed)) ? height : (layout.implicitHeight + Theming.panelPadding * 2 + (root._hasTimeout ? Theming.spacingLg : 0))
             radius: Theming.radiusLg
             color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
             border.width: root.isCritical ? 1 : 0
