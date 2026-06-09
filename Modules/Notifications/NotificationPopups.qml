@@ -26,7 +26,10 @@ PanelWindow {
     implicitHeight: screen ? screen.height - WlrLayershell.margins.top : 800
 
     mask: Region {
-        item: popupListView
+        x: root._leftSwipeBuffer
+        y: 0
+        width: root.popupWidth
+        height: popupListView.contentHeight
     }
 
     anchors {
@@ -59,6 +62,10 @@ PanelWindow {
 
         delegate: NotificationPopup {
             notifData: modelData
+            onDismissRequested: {
+                if (notifData)
+                    MatusNotificationService.dismissPopup(notifData);
+            }
         }
 
         displaced: Transition {
