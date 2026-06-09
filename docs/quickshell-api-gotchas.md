@@ -168,6 +168,87 @@ FileView {
         }
     }
 }
+
+---
+
+### 4. Consolidated Window Click-Through Input Masking (`Region`)
+
+**Problem/Context**
+Spawning a separate `PanelWindow` for each popup (e.g. notification popups) is highly expensive and causes compositor layout/margins lag. However, consolidating multiple popups into a single large `PanelWindow` covering a large portion of the screen height means the transparent, empty spaces in the window's bounding box block mouse clicks to windows below them.
+
+**Solution/Pattern**
+Use Quickshell's native input `mask: Region` property. Rather than masking the entire `ListView` bounding box (which spans the full swipe/overshoot buffer width of 792px), configure a bounded `Region { x, y, width, height }` that only covers the vertical column where the cards actually sit, and bind its height dynamically to the `ListView`'s `contentHeight`.
+
+```qml
+// Modules/Notifications/NotificationPopups.qml
+PanelWindow {
+    id: root
+
+    readonly property int popupWidth: 380
+    readonly property int _leftSwipeBuffer: 380
+
+    // Only allow clicks to land inside the active card boundary
+    mask: Region {
+        x: root._leftSwipeBuffer
+        y: 0
+        width: root.popupWidth
+        height: popupListView.contentHeight
+    }
+
+    ListView {
+        id: popupListView
+        width: parent.width
+        height: contentHeight
+        // ...
+    }
+}
+```
+
+**Gotchas:**
+*   **Swipe/Overshoot Buffers**: The left-swipe and right-overshoot buffer margins ($0\text{px}$ to $380\text{px}$ and $760\text{px}$ to $792\text{px}$) are excluded from the `mask`, allowing mouse events to pass straight through them even during active animations.
+
+---
+
+### 5. Efficient List Updates with `ScriptModel`
+
+**Problem/Context**
+When binding a dynamic JavaScript array (such as notifications or active popups) to a standard QML model, updating the array causes QML to fully recreate the list. This destroys and rebuilds all delegates from scratch, breaking add/remove entry animations and causing visual stutter.
+
+**Solution/Pattern**
+Use Quickshell's built-in `ScriptModel` type. It wraps a JavaScript list and uses a specified property to track object identity. When the list is mutated, `ScriptModel` calculates the minimal list edits (insertions, removals, moves) rather than rebuilding the list, allowing native QML `ListView` transitions to run smoothly.
+
+```qml
+ListView {
+    id: popupListView
+    // ...
+    model: ScriptModel {
+        // Evaluate equality based on the unique notification ID
+        objectProp: "notifId"
+        values: MatusNotificationService.popups
+    }
+
+    delegate: NotificationPopup {
+        notifData: modelData
+        onDismissRequested: {
+            if (notifData)
+                MatusNotificationService.dismissPopup(notifData);
+        }
+    }
+
+    displaced: Transition {
+        NumberAnimation {
+            property: "y"
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+}
+```
+
+**Gotchas:**
+*   **Delegate Destruction Timing**: If the delegate manages its own swipe or close exit animation, do not remove it from the backend list until the animation completes. Call a callback/signal (like `onDismissRequested` above) on the animation's `onStopped` handler. This allows the animation to play fully before `ScriptModel` removes the delegate and destroys it.
+```
 ```
 
 **Gotchas:**

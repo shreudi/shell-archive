@@ -202,7 +202,7 @@ implicitHeight: contentRect.height  // contentRect.height depends on this proper
         ignoreUnknownSignals: true
     }
 
-     Timer {
+    Timer {
         id: heightUpdateTimer
 
         interval: 200 // matches the detail collapse duration (200ms)
@@ -211,6 +211,97 @@ implicitHeight: contentRect.height  // contentRect.height depends on this proper
             if (root.expandedSection === "" && contentLoader.item) {
                 root._collapsedContentHeight = contentLoader.item.implicitHeight;
             }
+        }
+    }
+}
+
+---
+
+### 10. List Delegate Height Animations & Binding Loop Prevention
+
+**Problem:** In list views (like `NotificationPanel`'s history list), individual delegates (`NotificationCard`) need to dynamically expand and collapse to show extra content (body text, action buttons) in response to click events. Using a top-level `ColumnLayout` inside the delegate whose height is bound to its children's height causes the QML Layouts engine to recalculate layout dimensions in reverse, triggering infinite height binding loop warnings (`Binding loop detected for property "height"`).
+
+**Solution:** Avoid using `ColumnLayout` as the top-level card layout when a parent's height is derived from its kids' heights. Instead, use a standard QML `Column`. Standard columns position items sequentially downwards without back-propagating height constraints, which completely resolves binding loops.
+
+**Pattern (The Sliding Curtain Viewport):**
+1. Bind the root card `implicitHeight` / `height` directly to the `Column`'s `implicitHeight` plus symmetric padding.
+2. Wrap the expanding details (body text, action buttons) in an `Item` (`detailContainer`) acting as the viewport:
+   * Width: `parent.width`
+   * Height: `root.expanded ? root._detailContentHeight : 0`
+   * Clip: `true`
+   * `Behavior on height`: Animates only this viewport container's height.
+3. Place a standard `Column` (`detailLayout`) inside the viewport item to act as the stable child. The `implicitHeight` of this column determines the exact pixel height (`root._detailContentHeight = detailLayout.implicitHeight`), preventing squishing or layout reflow during animation.
+4. Position elements inside the stable child using explicit offsets (`x` properties) instead of `Layout.leftMargin` properties.
+
+**Example implementation in `NotificationCard.qml`:**
+```qml
+Item {
+    id: root
+
+    property bool expanded: false
+    readonly property real _detailContentHeight: detailLayout.implicitHeight
+
+    // Card height reactively follows the detail container's height
+    height: contentLayout.implicitHeight + Theming.spacing * 2
+    clip: true
+
+    Rectangle {
+        id: contentCard
+        anchors.fill: parent
+
+        Column {
+            id: contentLayout
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: Theming.spacing
+            spacing: 0
+
+            RowLayout {
+                id: headerRow
+                width: parent.width
+                // header row content (icon, title, close)
+            }
+
+            // Viewing curtain - animates height
+            Item {
+                id: detailContainer
+                width: parent.width
+                height: root.expanded ? root._detailContentHeight : 0
+                clip: true
+
+                Behavior on height {
+                    NumberAnimation {
+                        duration: root._expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+                    }
+                }
+
+                // Stable layout - height does not squish
+                Column {
+                    id: detailLayout
+                    width: parent.width
+                    spacing: Theming.spacing
+
+                    Text {
+                        id: bodyText
+                        x: Theming.iconCircleSize + Theming.spacingMd
+                        width: parent.width - x
+                        // body content
+                    }
+
+                    NotificationActions {
+                        x: Theming.iconCircleSize + Theming.spacingMd
+                        width: parent.width - x
+                        // action buttons
+                    }
+                }
+            }
+        }
+    }
+}
+```
         }
     }
 ```
