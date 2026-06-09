@@ -1,64 +1,32 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
 import qs.Core
 
-PanelWindow {
+Item {
     id: root
 
     property var notifData: null
-    property int screenY: 0
-    property int seq: 0
-    property var barWindowRef: null
     property bool exiting: false
+    property real _dragX: 0
+    property bool _snapping: false
+
     readonly property bool hovered: cardHoverHandler.hovered
     readonly property bool isCritical: notifData ? notifData.isCritical : false
     readonly property bool _showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
     readonly property bool _hasTimeout: root.notifData && root.notifData.effectiveTimeout > 0
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
-    readonly property int popupHeight: contentCard.implicitHeight
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
-    // Extra left swipe buffer prevents clipping when swiping far left (fade-to-invisible).
-    // Using cardWidth ensures the card can travel almost fully off-screen without clipping.
     readonly property int _leftSwipeBuffer: Math.max(_overshootBuffer * 4, cardWidth)
     readonly property int _rightSwipeBuffer: _overshootBuffer
-    property real _dragX: 0
-    property int _lastMarginScreenY: -1
-    property bool _snapping: false
 
     signal exitFinished()
     signal dismissRequested()
 
-    function _updateMargins() {
-        if (!barWindowRef || !barWindowRef.screen)
-            return ;
-
-        var barW = barWindowRef._isFlat ? (barWindowRef.width * MatusConfig.barWidth / 100) : barWindowRef.width;
-        var barLeft = barWindowRef._isFlat ? ((barWindowRef.width - barW) / 2) : 0;
-        var marginSide = barLeft + Theming.barPadding;
-        var topOffset = barWindowRef.barBottomY + Theming.barPadding + screenY;
-        var newRight = marginSide - _rightSwipeBuffer;
-        var newTop = topOffset;
-        root.WlrLayershell.margins.left = 0;
-        if (newRight !== root.WlrLayershell.margins.right || newTop !== root.WlrLayershell.margins.top) {
-            root.WlrLayershell.margins.right = newRight;
-            root.WlrLayershell.margins.top = newTop;
-        }
-    }
-
-    function _updateMarginsThrottled() {
-        var currentY = Math.round(screenY);
-        if (currentY !== _lastMarginScreenY) {
-            _lastMarginScreenY = currentY;
-            _updateMargins();
-        }
-    }
-
     function startExit() {
         if (exiting)
-            return ;
+            return;
 
         exiting = true;
         if (notifData)
@@ -73,16 +41,8 @@ PanelWindow {
         exitFinished();
     }
 
-    WlrLayershell.namespace: "matushell:notifpopup"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.exclusiveZone: -1
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    color: "transparent"
-    anchors.top: true
-    anchors.right: true
-    visible: true
-    onScreenYChanged: _updateMarginsThrottled()
-    onBarWindowRefChanged: _updateMargins()
+    implicitWidth: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
+    implicitHeight: contentCard.height + _overshootBuffer
 
     onHoveredChanged: {
         if (root.notifData) {
@@ -92,11 +52,9 @@ PanelWindow {
                 root.notifData.resumeTimer();
         }
     }
-    implicitWidth: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
-    implicitHeight: contentCard.height + _overshootBuffer
+
     Component.onCompleted: {
         contentItem.x = cardWidth + _leftSwipeBuffer + _rightSwipeBuffer;
-        _updateMargins();
         entryTimer.start();
     }
 
@@ -212,7 +170,7 @@ PanelWindow {
                     }
                 }
 
-                 Text {
+                Text {
                     Layout.fillWidth: true
                     Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
                     text: root.notifData ? root.notifData.body : ""
@@ -248,7 +206,7 @@ PanelWindow {
                 anchors.bottom: parent.bottom
                 anchors.leftMargin: Theming.panelPadding
                 anchors.rightMargin: Theming.panelPadding
-                anchors.bottomMargin: Theming.spacingLg
+                anchors.bottomMargin: Theming.spacingMd
                 color: Theming.withAlpha(root.isCritical ? Theming.error : Theming.primary, Theming.opacityHover)
                 visible: root._showProgressBar
 
@@ -307,21 +265,6 @@ PanelWindow {
 
         target: root.notifData
         enabled: !!root.notifData
-    }
-
-    Connections {
-        function onScreenChanged() {
-            root._updateMargins();
-        }
-
-        target: barWindowRef
-        enabled: !!barWindowRef
-    }
-
-    Binding {
-        target: root
-        property: "screen"
-        value: barWindowRef ? barWindowRef.screen : null
     }
 
     Timer {
@@ -393,16 +336,6 @@ PanelWindow {
             property: "opacity"
             to: 0
             duration: Theming.plainDurationMedium1
-        }
-    }
-
-    Behavior on screenY {
-        enabled: !root.exiting
-
-        NumberAnimation {
-            duration: Theming.plainDurationMedium1
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.plainEasingStandardDecel
         }
     }
 }
