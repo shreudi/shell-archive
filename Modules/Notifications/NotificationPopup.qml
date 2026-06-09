@@ -111,7 +111,7 @@ PanelWindow {
 
             x: _leftSwipeBuffer
             width: cardWidth
-            height: layout.implicitHeight + Theming.panelPadding * 2 + (root._hasTimeout ? Theming.spacingMd : 0)
+            height: layout.implicitHeight + Theming.panelPadding * 2 + (root._hasTimeout ? Theming.spacingLg : 0)
             radius: Theming.radiusLg
             color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
             border.width: root.isCritical ? 1 : 0
@@ -142,7 +142,7 @@ PanelWindow {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Theming.spacingSm
+                    spacing: Theming.spacingMd
 
                     NotificationIcon {
                         Layout.alignment: Qt.AlignVCenter
@@ -212,8 +212,9 @@ PanelWindow {
                     }
                 }
 
-                Text {
+                 Text {
                     Layout.fillWidth: true
+                    Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
                     text: root.notifData ? root.notifData.body : ""
                     visible: text !== ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
@@ -231,6 +232,7 @@ PanelWindow {
 
                 NotificationActions {
                     Layout.fillWidth: true
+                    Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
                     Layout.topMargin: Theming.spacingSm
                     notifData: root.notifData
                 }
