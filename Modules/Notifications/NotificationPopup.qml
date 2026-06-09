@@ -113,7 +113,9 @@ PanelWindow {
             width: cardWidth
             height: layout.implicitHeight + Theming.panelPadding * 2 + (root._hasTimeout ? Theming.spacingMd : 0)
             radius: Theming.radiusLg
-            color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.panelTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
+            border.width: root.isCritical ? 1 : 0
+            border.color: Theming.error
             layer.enabled: swipeHandler.active || root.exiting || root._snapping || entryAnim.running
             layer.smooth: true
 
@@ -123,12 +125,10 @@ PanelWindow {
 
             Rectangle {
                 visible: root.isCritical
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: 4
-                radius: 2
+                anchors.fill: parent
+                radius: parent.radius
                 color: Theming.error
+                opacity: 0.06
             }
 
             ColumnLayout {

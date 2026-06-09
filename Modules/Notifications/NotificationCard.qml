@@ -40,23 +40,23 @@ Item {
 
         anchors.fill: parent
         radius: Theming.radius
-        color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+        border.width: root.isCritical ? 1 : 0
+        border.color: Theming.error
 
         Rectangle {
             visible: root.isCritical
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: 3
-            radius: 1
+            anchors.fill: parent
+            radius: parent.radius
             color: Theming.error
+            opacity: 0.06
         }
 
         ColumnLayout {
             id: contentLayout
 
             anchors.fill: parent
-            anchors.leftMargin: root.isCritical ? Theming.spacingMd + 3 : Theming.spacingMd
+            anchors.leftMargin: Theming.spacingMd
             anchors.rightMargin: Theming.spacingMd
             anchors.topMargin: Theming.spacing
             anchors.bottomMargin: Theming.spacing
