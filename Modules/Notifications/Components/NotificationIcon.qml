@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Core
 
 Rectangle {
@@ -6,7 +7,11 @@ Rectangle {
 
     property var notifData: null
     property bool isCritical: false
-    readonly property bool hasImage: !!(notifData && notifData.image && notifData.image !== "")
+
+    readonly property string iconSource: notifData ? notifData.image : ""
+    readonly property string resolvedAppIcon: (notifData && notifData.appIcon) ? Quickshell.iconPath(notifData.appIcon, true) : ""
+    readonly property bool hasImage: iconSource !== ""
+    readonly property bool hasAppIcon: !hasImage && resolvedAppIcon !== ""
 
     implicitWidth: Theming.iconCircleSize
     implicitHeight: Theming.iconCircleSize
@@ -18,13 +23,23 @@ Rectangle {
         anchors.fill: parent
         anchors.margins: 2
         visible: root.hasImage
-        source: root.hasImage ? root.notifData.image : ""
+        source: root.iconSource
         fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+    }
+
+    Image {
+        anchors.fill: parent
+        anchors.margins: 4
+        visible: root.hasAppIcon
+        source: root.resolvedAppIcon
+        fillMode: Image.PreserveAspectFit
+        asynchronous: true
     }
 
     Text {
         anchors.centerIn: parent
-        visible: !root.hasImage
+        visible: !root.hasImage && !root.hasAppIcon
         text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
         color: root.isCritical ? Theming.error : Theming.primary
         font.family: Theming.fontFamily
