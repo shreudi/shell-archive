@@ -12,8 +12,10 @@ PanelWindow {
     property int seq: 0
     property var barWindowRef: null
     property bool exiting: false
-    readonly property bool hovered: cardMouseArea.containsMouse
+    readonly property bool hovered: cardHoverHandler.hovered
     readonly property bool isCritical: notifData ? notifData.isCritical : false
+    readonly property bool _showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
+    readonly property bool _hasTimeout: root.notifData && root.notifData.effectiveTimeout > 0
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
     readonly property int popupHeight: contentCard.implicitHeight
@@ -81,6 +83,15 @@ PanelWindow {
     visible: true
     onScreenYChanged: _updateMarginsThrottled()
     onBarWindowRefChanged: _updateMargins()
+
+    onHoveredChanged: {
+        if (root.notifData) {
+            if (hovered)
+                root.notifData.pauseTimer();
+            else if (!root.exiting)
+                root.notifData.resumeTimer();
+        }
+    }
     implicitWidth: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
     implicitHeight: contentCard.height + _overshootBuffer
     Component.onCompleted: {
@@ -100,11 +111,15 @@ PanelWindow {
 
             x: _leftSwipeBuffer
             width: cardWidth
-            height: layout.implicitHeight + Theming.panelPadding * 2
+            height: layout.implicitHeight + Theming.panelPadding * 2 + (root._hasTimeout ? Theming.spacingMd : 0)
             radius: Theming.radiusLg
             color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.panelTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
             layer.enabled: swipeHandler.active || root.exiting || root._snapping || entryAnim.running
             layer.smooth: true
+
+            HoverHandler {
+                id: cardHoverHandler
+            }
 
             Rectangle {
                 visible: root.isCritical
@@ -220,21 +235,30 @@ PanelWindow {
                     notifData: root.notifData
                 }
             }
-        }
 
-        MouseArea {
-            id: cardMouseArea
+            Rectangle {
+                id: progressTrack
 
-            anchors.fill: contentCard
-            z: -1
-            hoverEnabled: true
-            onEntered: {
-                if (root.notifData)
-                    root.notifData.pauseTimer();
-            }
-            onExited: {
-                if (root.notifData && !root.exiting)
-                    root.notifData.resumeTimer();
+                height: 3
+                radius: 1.5
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: Theming.panelPadding
+                anchors.rightMargin: Theming.panelPadding
+                anchors.bottomMargin: Theming.spacingLg
+                color: Theming.withAlpha(root.isCritical ? Theming.error : Theming.primary, Theming.opacityHover)
+                visible: root._showProgressBar
+
+                Rectangle {
+                    id: progressFill
+
+                    height: parent.height
+                    radius: parent.radius
+                    anchors.left: parent.left
+                    width: parent.width * (root.notifData ? root.notifData.timeoutProgress : 1.0)
+                    color: root.isCritical ? Theming.error : Theming.primary
+                }
             }
         }
     }

@@ -22,10 +22,11 @@ Item {
     property bool resident: notification ? notification.resident : false
     property bool isTransient: notification ? notification.transient : false
     property var hints: notification ? notification.hints : ({})
-
     property bool closed: false
     property bool popup: false
-
+    property int remainingTime: effectiveTimeout
+    property bool timerPaused: false
+    readonly property real timeoutProgress: effectiveTimeout > 0 ? (remainingTime / effectiveTimeout) : 1.0
     readonly property bool isCritical: urgency === NotificationUrgency.Critical
     readonly property bool isLow: urgency === NotificationUrgency.Low
     readonly property string displayAppName: appName || "Unknown"
@@ -63,12 +64,22 @@ Item {
     }
 
     function pauseTimer() {
-        expireTimer.stop();
+        root.timerPaused = true;
     }
 
     function resumeTimer() {
-        if (root.popup && !root.closed && root.effectiveTimeout !== 0)
-            expireTimer.start();
+        root.timerPaused = false;
+    }
+
+    onPopupChanged: {
+        if (popup) {
+            remainingTime = effectiveTimeout;
+            timerPaused = false;
+        }
+    }
+
+    onEffectiveTimeoutChanged: {
+        remainingTime = effectiveTimeout;
     }
 
     Component.onCompleted: {
@@ -78,11 +89,16 @@ Item {
     Timer {
         id: expireTimer
 
-        interval: root.effectiveTimeout > 0 ? root.effectiveTimeout : 5000
-        running: root.popup && !root.closed && root.effectiveTimeout !== 0
+        interval: 16
+        repeat: true
+        running: root.popup && !root.closed && root.effectiveTimeout > 0 && root.remainingTime > 0 && !root.timerPaused
         onTriggered: {
-            root.popup = false;
-            root.popupExpired();
+            root.remainingTime -= 16;
+            if (root.remainingTime <= 0) {
+                root.remainingTime = 0;
+                root.popup = false;
+                root.popupExpired();
+            }
         }
     }
 
