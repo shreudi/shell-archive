@@ -1,0 +1,377 @@
+#!/bin/bash
+
+set -euo pipefail
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+BOLD='\033[1m'
+NC='\033[0m'
+
+info() { echo -e "${CYAN}[INFO]${NC} $*"; }
+ok() { echo -e "${GREEN}[ OK ]${NC} $*"; }
+warn() { echo -e "${YELLOW}[WARN]${NC} $*"; }
+err() { echo -e "${RED}[ERR]${NC} $*"; }
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+BACKUP_DIR=""
+BACKUP_BASE="$HOME/.config/Matushell/backups"
+
+# --- Argument parsing ---
+
+DEPS_ONLY=false
+
+show_usage() {
+  echo "Usage: $0 [OPTIONS]"
+  echo ""
+  echo "  (no args)   Full install: deps + symlinks + sudoers + shaders + emojis"
+  echo "  -d, --deps  Dependencies only"
+  echo "  -h, --help  Show this help message"
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -d|--deps)
+      DEPS_ONLY=true
+      shift
+      ;;
+    -h|--help)
+      show_usage
+      exit 0
+      ;;
+    *)
+      err "Unknown argument: $1"
+      echo ""
+      show_usage
+      exit 1
+      ;;
+  esac
+done
+
+# --- Dependency helpers ---
+
+detect_aur_helper() {
+  if command -v paru &>/dev/null; then
+    echo "paru"
+  elif command -v yay &>/dev/null; then
+    echo "yay"
+  else
+    echo ""
+  fi
+}
+
+is_installed() {
+  pacman -Q "$1" &>/dev/null 2>&1
+}
+
+install_pacman() {
+  local to_install=()
+  for pkg in "$@"; do
+    if is_installed "$pkg"; then
+      ok "$pkg already installed"
+    else
+      to_install+=("$pkg")
+    fi
+  done
+
+  if [ ${#to_install[@]} -gt 0 ]; then
+    info "Installing via pacman: ${to_install[*]}"
+    sudo pacman -S --needed --noconfirm "${to_install[@]}"
+    for pkg in "${to_install[@]}"; do
+      ok "$pkg installed"
+    done
+  fi
+}
+
+install_aur() {
+  local helper="$1"
+  shift
+  local to_install=()
+  for pkg in "$@"; do
+    if is_installed "$pkg"; then
+      ok "$pkg (AUR) already installed"
+    else
+      to_install+=("$pkg")
+    fi
+  done
+
+  if [ ${#to_install[@]} -gt 0 ]; then
+    info "Installing via $helper: ${to_install[*]}"
+    "$helper" -S --needed --noconfirm "${to_install[@]}"
+    for pkg in "${to_install[@]}"; do
+      ok "$pkg (AUR) installed"
+    done
+  fi
+}
+
+install_google_sans_flex() {
+  local src_font="$PROJECT_ROOT/assets/fonts/GoogleSansFlex.ttf"
+  local dest_dir="$HOME/.local/share/fonts/google-sans-flex"
+
+  if [ -f "$src_font" ]; then
+    info "Installing Google Sans Flex to user fonts..."
+    mkdir -p "$dest_dir"
+    cp "$src_font" "$dest_dir/GoogleSansFlex.ttf"
+    fc-cache -f "$dest_dir"
+    ok "Google Sans Flex registered in font cache"
+  else
+    warn "GoogleSansFlex.ttf not found in assets/fonts/ (skipping system registration)"
+  fi
+}
+
+# --- Full install helpers ---
+
+ensure_backup_dir() {
+  if [ -z "$BACKUP_DIR" ]; then
+    BACKUP_DIR="$BACKUP_BASE/config.bak-$(date +%Y%m%d-%H%M%S)"
+  fi
+  mkdir -p "$BACKUP_DIR"
+}
+
+symlink_config() {
+  local src="$1"
+  local dest="$2"
+  local name
+  name=$(basename "$dest")
+
+  if [ ! -d "$src" ]; then
+    err "Source directory not found: $src"
+    return 1
+  fi
+
+  local src_canon
+  src_canon=$(cd "$src" && pwd)
+
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    local dest_canon
+    dest_canon=$(readlink -f "$dest" 2>/dev/null || echo "")
+
+    if [ "$dest_canon" = "$src_canon" ]; then
+      ok "$name already symlinked correctly"
+      return 0
+    fi
+
+    ensure_backup_dir
+    mv "$dest" "$BACKUP_DIR/$name"
+    warn "Moved existing $name to $BACKUP_DIR/$name"
+  fi
+
+  mkdir -p "$(dirname "$dest")"
+  ln -s "$src_canon" "$dest"
+  ok "$name symlinked -> $src_canon"
+}
+
+setup_papirus_sudoers() {
+  local papirus_bin
+  papirus_bin=$(command -v papirus-folders 2>/dev/null || echo "")
+
+  if [ -z "$papirus_bin" ]; then
+    warn "papirus-folders not found in PATH, skipping sudoers setup"
+    return 0
+  fi
+
+  papirus_bin=$(readlink -f "$papirus_bin")
+
+  local sudoers_file="/etc/sudoers.d/papirus-folders"
+
+  if [ -f "$sudoers_file" ] && grep -qF "$papirus_bin" "$sudoers_file" 2>/dev/null; then
+    ok "sudoers drop-in for papirus-folders already configured"
+    return 0
+  fi
+
+  info "Setting up passwordless sudo for papirus-folders..."
+
+  local current_user="${SUDO_USER:-$USER}"
+  echo "$current_user ALL=(ALL) NOPASSWD: $papirus_bin" | sudo tee "$sudoers_file" > /dev/null
+  sudo chmod 0440 "$sudoers_file"
+
+  if sudo visudo -cf "$sudoers_file" &>/dev/null; then
+    ok "sudoers drop-in for papirus-folders configured ($papirus_bin)"
+  else
+    err "sudoers syntax check failed, removing drop-in"
+    sudo rm -f "$sudoers_file"
+  fi
+}
+
+compile_shaders() {
+  local compile_script="$SCRIPT_DIR/compile-shaders.sh"
+
+  if [ -f "$compile_script" ]; then
+    info "Compiling shaders..."
+    bash "$compile_script" || warn "Shader compilation had errors"
+    ok "Shader compilation done"
+  else
+    warn "compile-shaders.sh not found, skipping"
+  fi
+}
+
+fetch_emojis() {
+  local fetch_script="$SCRIPT_DIR/fetch-emojis.py"
+
+  if [ -f "$fetch_script" ]; then
+    info "Fetching emoji data..."
+    python "$fetch_script" || { warn "Failed to fetch emojis (network error?)"; return 0; }
+    ok "Emojis fetched"
+  else
+    warn "fetch-emojis.py not found, skipping"
+  fi
+}
+
+# --- Banner ---
+
+echo ""
+if [ "$DEPS_ONLY" = true ]; then
+  echo -e "${BOLD}Matushell Installer — deps only${NC}"
+else
+  echo -e "${BOLD}Matushell Installer — full${NC}"
+fi
+echo -e "${BOLD}============================================${NC}"
+echo ""
+
+# --- DEPS PHASE (always runs) ---
+
+AUR_HELPER=$(detect_aur_helper)
+
+if [ -z "$AUR_HELPER" ]; then
+  err "No AUR helper found. Install paru or yay first."
+  echo ""
+  echo "  paru:  https://github.com/Morganamilo/paru"
+  echo "  yay:   https://github.com/Jguer/yay"
+  exit 1
+fi
+
+info "Using AUR helper: $AUR_HELPER"
+echo ""
+
+PACMAN_PACKAGES=(
+  hyprland
+  pipewire
+  wireplumber
+  networkmanager
+  brightnessctl
+  bluez
+  bluez-utils
+  curl
+  python
+  qt6-base
+  qt6-declarative
+  qt6-shadertools
+  qt6-svg
+  qt6-tools
+  qt6-wayland
+  hyprsunset
+  ddcutil
+  libnotify
+  jq
+  libqalculate
+  papirus-icon-theme
+  ttf-jetbrains-mono-nerd
+  noto-fonts-emoji
+  fontconfig
+  awww
+  waypaper
+  matugen
+  quickshell
+  kitty
+  fastfetch
+  wl-clipboard
+  cliphist
+)
+
+AUR_PACKAGES=(
+  python-materialyoucolor3
+  hyprshade
+  ttf-google-sans
+  ttf-material-symbols-variable
+  papirus-folders
+)
+
+echo -e "${BOLD}--- pacman packages ---${NC}"
+install_pacman "${PACMAN_PACKAGES[@]}"
+echo ""
+
+echo -e "${BOLD}--- AUR packages ---${NC}"
+install_aur "$AUR_HELPER" "${AUR_PACKAGES[@]}"
+echo ""
+
+echo -e "${BOLD}--- Google Sans Flex ---${NC}"
+install_google_sans_flex
+echo ""
+
+echo -e "${BOLD}--- Dependency check ---${NC}"
+echo ""
+
+ALL_PACKAGES=("${PACMAN_PACKAGES[@]}" "${AUR_PACKAGES[@]}")
+
+missing=0
+for pkg in "${ALL_PACKAGES[@]}"; do
+  if is_installed "$pkg"; then
+    ok "  $pkg"
+  else
+    err "  $pkg - MISSING"
+    missing=$((missing + 1))
+  fi
+done
+
+echo ""
+if [ "$missing" -eq 0 ]; then
+  ok "All dependencies satisfied!"
+else
+  err "$missing package(s) still missing."
+  exit 1
+fi
+
+echo ""
+
+# --- Exit if deps-only mode ---
+
+if [ "$DEPS_ONLY" = true ]; then
+  echo ""
+  echo -e "${BOLD}--- Optional packages (manual) ---${NC}"
+  echo ""
+  echo "  asdbctl — Apple Studio Display brightness control"
+  echo "    Install from AUR or source: https://github.com/juliuszint/asdbctl"
+  echo ""
+  ok "Deps-only install complete."
+  exit 0
+fi
+
+# --- FULL INSTALL PHASE ---
+
+echo ""
+echo -e "${BOLD}--- papirus-folders sudoers ---${NC}"
+setup_papirus_sudoers
+echo ""
+
+echo -e "${BOLD}--- Config symlinks ---${NC}"
+symlink_config "$PROJECT_ROOT/dots/hypr" "$HOME/.config/hypr"
+symlink_config "$PROJECT_ROOT/dots/matugen" "$HOME/.config/matugen"
+symlink_config "$PROJECT_ROOT/dots/fontconfig" "$HOME/.config/fontconfig"
+fc-cache -f
+ok "Font cache refreshed"
+echo ""
+
+echo -e "${BOLD}--- Shaders ---${NC}"
+compile_shaders
+echo ""
+
+echo -e "${BOLD}--- Emojis ---${NC}"
+fetch_emojis
+echo ""
+
+echo ""
+echo -e "${BOLD}--- Optional packages (manual) ---${NC}"
+echo ""
+echo "  asdbctl — Apple Studio Display brightness control"
+echo "    Install from AUR or source: https://github.com/juliuszint/asdbctl"
+echo ""
+
+echo -e "${BOLD}============================================${NC}"
+ok "Full install complete!"
+if [ -n "$BACKUP_DIR" ]; then
+  warn "Existing configs backed up to: $BACKUP_DIR"
+fi
+echo ""
