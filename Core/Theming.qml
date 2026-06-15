@@ -104,6 +104,7 @@ Item {
     readonly property int fontSizeHuge: Math.round(22 * fontMultiplier)
     readonly property int fontSizeHugeass: Math.round(23 * fontMultiplier)
     readonly property int fontSizeTitle: Math.round(26 * fontMultiplier)
+    readonly property int fontSizeDisplay: Math.round(30 * fontMultiplier)
 
     // --- Icon Size Tokens (scaled by fontMultiplier) ---
 

@@ -86,6 +86,7 @@ Scaled by `fontMultiplier`. Aligning with `end4` (M3 Expressive) tokens:
 | `fontSizeHuge` | 22 | 22 | Window titles, main dialog headings |
 | `fontSizeHugeass` | 23 | 23 | Major control actions, clock layouts |
 | `fontSizeTitle` | 26 | 26 | Main lockscreen and OSD overlay headings |
+| `fontSizeDisplay` | 30 | 30 | Extra large display headings (e.g. Power Profile percentage) |
 
 #### Icon size tokens
 

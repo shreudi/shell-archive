@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
+import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
@@ -276,70 +278,246 @@ Item {
                                 id: batteryRow
 
                                 width: parent.width
-                                spacing: Theming.spacing
+                                spacing: Theming.spacingLg
 
-                                // Circular battery progress indicator
-                                MatusCircularProgress {
-                                    value: MatusBatteryService.percentage / 100
-                                    indicatorColor: batterySection._iconColor
-                                    trackColor: Theming.withAlpha(batterySection._iconColor, Theming.opacityHover)
-                                    size: Theming.iconCircleSize * 2.5
-                                    thickness: Theming.progressThickness + 2
-                                    showStopIndicator: false
-                                    Layout.leftMargin: Theming.spacingSm
+                                 // Expressive wave battery gauge
+                                Item {
+                                    id: waveBattery
+
+                                    property real phase: 0.0
+                                    property real splashAmplitude: 0.0
+
+                                    readonly property real baseAmplitude: MatusBatteryService.isCharging ? 3 * Theming.paddingMultiplier : 1 * Theming.paddingMultiplier
+                                    readonly property real currentAmplitude: baseAmplitude + splashAmplitude
+
+                                    function updatePath() {
+                                        var w = width;
+                                        var h = height - Math.round(6 * Theming.paddingMultiplier); // Exclude nipple height
+                                        var pct = MatusBatteryService.percentage / 100;
+                                        var yMid = h * (1 - pct);
+                                        var amp = currentAmplitude;
+                                        var wavelength = w;
+                                        var ph = phase;
+
+                                        var d = "M 0 " + h;
+                                        d += " L 0 " + (yMid + amp * Math.sin(ph));
+
+                                        var segments = 16;
+                                        for (var i = 1; i <= segments; i++) {
+                                            var x = (i / segments) * w;
+                                            var angle = (x / wavelength) * 2 * Math.PI + ph;
+                                            var y = yMid + amp * Math.sin(angle);
+                                            d += " L " + x + " " + y;
+                                        }
+
+                                        d += " L " + w + " " + h;
+                                        d += " Z";
+                                        waveSvgPath.path = d;
+                                    }
+
                                     Layout.alignment: Qt.AlignVCenter
+                                    Layout.leftMargin: Math.round((parent.width - profileBtn.implicitWidth) / 2)
+                                    width: Math.round(46 * Theming.paddingMultiplier)
+                                    height: Math.round(76 * Theming.paddingMultiplier)
 
-                                    contentItem: Text {
-                                        text: batterySection._iconName
+                                    Connections {
+                                        function onIsOpenChanged() {
+                                            if (root.isOpen)
+                                                splashAnim.restart();
+                                        }
+
+                                        target: root
+                                    }
+
+                                    SequentialAnimation {
+                                        id: splashAnim
+
+                                        NumberAnimation {
+                                            target: waveBattery
+                                            property: "splashAmplitude"
+                                            from: 8 * Theming.paddingMultiplier
+                                            to: 0
+                                            duration: 1500
+                                            easing.type: Easing.OutQuad
+                                        }
+                                    }
+
+                                    FrameAnimation {
+                                        running: root.isOpen
+
+                                        onTriggered: {
+                                            waveBattery.phase += 0.05 * frameTime * 60;
+                                            waveBattery.updatePath();
+                                        }
+                                    }
+
+                                    // Battery nipple (cap) on top
+                                    Rectangle {
+                                        id: batteryCap
+
+                                        anchors.top: parent.top
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        width: Math.round(14 * Theming.paddingMultiplier)
+                                        height: Math.round(6 * Theming.paddingMultiplier)
+                                        radius: 2
                                         color: batterySection._iconColor
-                                        font.family: Theming.fontFamilyIcon
-                                        font.pixelSize: Theming.iconSizeXl
+                                    }
+
+                                    // Battery body outline
+                                    Rectangle {
+                                        id: batteryBody
+
+                                        anchors.top: batteryCap.bottom
+                                        anchors.bottom: parent.bottom
+                                        anchors.left: parent.left
+                                        anchors.right: parent.right
+                                        radius: Theming.radius
+                                        color: "transparent"
+                                        border.color: batterySection._iconColor
+                                        border.width: 2
+
+                                        // Masked wave fill
+                                        Item {
+                                            anchors.fill: parent
+                                            anchors.margins: 2
+                                            clip: true
+                                            layer.enabled: true
+                                            layer.effect: OpacityMask {
+                                                maskSource: Rectangle {
+                                                    width: batteryBody.width - 4
+                                                    height: batteryBody.height - 4
+                                                    radius: Math.max(0, Theming.radius - 2)
+                                                    visible: false
+                                                }
+                                            }
+
+                                            Shape {
+                                                anchors.fill: parent
+                                                antialiasing: true
+                                                preferredRendererType: Shape.CurveRenderer
+
+                                                ShapePath {
+                                                    strokeWidth: 0
+                                                    strokeColor: "transparent"
+                                                    fillColor: Theming.withAlpha(batterySection._iconColor, 0.35)
+
+                                                    PathSvg {
+                                                        id: waveSvgPath
+
+                                                        path: "M 0 0 Z"
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        // High-contrast bolt icon centered in body when charging
+                                        Text {
+                                            anchors.centerIn: parent
+                                            visible: MatusBatteryService.isCharging
+                                            font.family: Theming.fontFamilyIcon
+                                            font.pixelSize: Theming.iconSizeLg
+                                            font.weight: Theming.fontWeightBold
+                                            text: "bolt"
+                                            color: batterySection._iconColor
+                                        }
                                     }
                                 }
 
-                                // Battery percentage + status column
+                                // Unified Battery Details Column
                                 ColumnLayout {
                                     spacing: Theming.spacingSm
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
 
-                                    Text {
-                                        text: MatusBatteryService.percentage + "%"
-                                        color: batterySection._iconColor
-                                        font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeLarger + Theming.fontSizeLarger
-                                        font.weight: Theming.fontWeightDemiBold
+                                    // Row 1: Percentage + Time Left (Baseline-aligned)
+                                    Item {
+                                        Layout.fillWidth: true
+                                        implicitHeight: percentageText.implicitHeight
+
+                                        Text {
+                                            id: percentageText
+
+                                            anchors.left: parent.left
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: MatusBatteryService.percentage + "%"
+                                            color: batterySection._iconColor
+                                            font.family: Theming.fontFamily
+                                            font.pixelSize: Theming.fontSizeDisplay
+                                            font.weight: Theming.fontWeightDemiBold
+                                        }
+
+                                         Text {
+                                             id: dividerText
+
+                                             anchors.left: percentageText.right
+                                             anchors.leftMargin: Theming.spacingSm
+                                             anchors.baseline: percentageText.baseline
+                                             visible: timeText.visible
+                                             text: "·"
+                                             color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                                             font.family: Theming.fontFamily
+                                             font.pixelSize: Theming.fontSizeNormal
+                                             font.weight: Theming.fontWeightBold
+                                         }
+
+                                        Text {
+                                            id: timeText
+
+                                            anchors.left: dividerText.right
+                                            anchors.leftMargin: Theming.spacingSm
+                                            anchors.baseline: percentageText.baseline
+                                            visible: MatusBatteryService.timeRemaining === "Charged" || (MatusBatteryService.timeRemaining !== "--" && MatusBatteryService.timeRemaining !== "")
+                                            text: MatusBatteryService.timeRemaining === "Charged" ? "Fully charged" : MatusBatteryService.timeRemaining + " left"
+                                            color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                                            font.family: Theming.fontFamily
+                                            font.pixelSize: Theming.fontSizeSmall
+                                        }
                                     }
 
-                                    Text {
-                                        text: MatusBatteryService.status
-                                        color: Theming.surfaceVariantOn
-                                        font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeNormal
-                                        font.weight: Theming.fontWeightMedium
-                                    }
-                                }
+                                    // Row 2: Status + Health (Baseline-aligned)
+                                    Item {
+                                        Layout.fillWidth: true
+                                        implicitHeight: statusText.implicitHeight
 
-                                // Time remaining + health column
-                                ColumnLayout {
-                                    spacing: Theming.spacingSm
-                                    Layout.alignment: Qt.AlignVCenter
+                                        Text {
+                                            id: statusText
 
-                                    Text {
-                                        text: MatusBatteryService.timeRemaining === "Charged" ? "Fully charged" : MatusBatteryService.timeRemaining === "--" ? "" : MatusBatteryService.timeRemaining + " left"
-                                        color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
-                                        font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSmallie
-                                        Layout.alignment: Qt.AlignRight
-                                    }
+                                            anchors.left: parent.left
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: MatusBatteryService.status
+                                            color: Theming.surfaceVariantOn
+                                            font.family: Theming.fontFamily
+                                            font.pixelSize: Theming.fontSizeNormal
+                                            font.weight: Theming.fontWeightMedium
+                                        }
 
-                                    Text {
-                                        text: MatusBatteryService.healthSupported ? "Health: " + MatusBatteryService.healthPercentage + "%" : ""
-                                        color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
-                                        font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSmallie
-                                        Layout.alignment: Qt.AlignRight
-                                        visible: MatusBatteryService.healthSupported
+                                         Text {
+                                             id: dividerText2
+
+                                             anchors.left: statusText.right
+                                             anchors.leftMargin: Theming.spacingSm
+                                             anchors.baseline: statusText.baseline
+                                             visible: healthText.visible
+                                             text: "·"
+                                             color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                                             font.family: Theming.fontFamily
+                                             font.pixelSize: Theming.fontSizeNormal
+                                             font.weight: Theming.fontWeightBold
+                                         }
+
+                                         Text {
+                                             id: healthText
+
+                                             anchors.left: dividerText2.right
+                                             anchors.leftMargin: Theming.spacingSm
+                                             anchors.baseline: statusText.baseline
+                                             visible: MatusBatteryService.healthSupported
+                                             text: "Health: " + MatusBatteryService.healthPercentage + "%"
+                                             color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                                             font.family: Theming.fontFamily
+                                             font.pixelSize: Theming.fontSizeSmall
+                                             font.weight: Theming.fontWeightMedium
+                                         }
                                     }
                                 }
                             }
