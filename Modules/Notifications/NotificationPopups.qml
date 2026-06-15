@@ -61,7 +61,6 @@ PanelWindow {
         }
 
         delegate: NotificationPopup {
-            notifData: modelData
             onDismissRequested: {
                 if (notifData)
                     MatusNotificationService.dismissPopup(notifData);

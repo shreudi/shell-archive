@@ -6,7 +6,8 @@ import qs.Core
 Item {
     id: root
 
-    property var notifData: null
+    required property var modelData
+    readonly property var notifData: modelData || null
     property bool exiting: false
     property real _dragX: 0
     property bool _snapping: false
@@ -175,8 +176,11 @@ Item {
                 }
 
                 Text {
+                    id: bodyText
+
                     Layout.fillWidth: true
                     Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
+                    width: layout.width - (Theming.iconCircleSize + Theming.spacingMd)
                     text: root.notifData ? root.notifData.body : ""
                     visible: text !== ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
