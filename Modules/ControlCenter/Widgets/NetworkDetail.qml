@@ -62,7 +62,7 @@ Rectangle {
             Layout.minimumHeight: 20
 
             MatusConnectedButton {
-                buttonHeight: Theming.barHeight // I like height 35, barHeight is exactly 35 with scaling
+                buttonHeight: Theming.barHeight // I like height 36, barHeight is exactly 36 with scaling
                 iconSize: Theming.iconSizeSm
                 model: [{
                     "text": "Wi-Fi",
@@ -183,7 +183,7 @@ Rectangle {
                             text: "Scanning..."
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeSmall
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
