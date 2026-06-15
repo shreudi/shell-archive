@@ -1,7 +1,7 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Shapes
-import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
@@ -375,19 +375,27 @@ Item {
                                         border.color: batterySection._iconColor
                                         border.width: 2
 
+                                        Rectangle {
+                                            id: waveMask
+
+                                            width: batteryBody.width - 4
+                                            height: batteryBody.height - 4
+                                            radius: Math.max(0, Theming.radius - 2)
+                                            visible: false
+                                            layer.enabled: true
+                                        }
+
                                         // Masked wave fill
                                         Item {
                                             anchors.fill: parent
                                             anchors.margins: 2
                                             clip: true
                                             layer.enabled: true
-                                            layer.effect: OpacityMask {
-                                                maskSource: Rectangle {
-                                                    width: batteryBody.width - 4
-                                                    height: batteryBody.height - 4
-                                                    radius: Math.max(0, Theming.radius - 2)
-                                                    visible: false
-                                                }
+                                            layer.effect: MultiEffect {
+                                                maskEnabled: true
+                                                maskSource: waveMask
+                                                maskSpreadAtMin: 1
+                                                maskThresholdMin: 0.5
                                             }
 
                                             Shape {

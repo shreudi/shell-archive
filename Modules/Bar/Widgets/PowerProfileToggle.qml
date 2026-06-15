@@ -1,6 +1,6 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import qs.Core
 import qs.Services
 import qs.Components
@@ -81,9 +81,9 @@ MatusPillBarWidget {
         Item {
             id: batteryShapeMask
 
-            x: -200
             width: Math.round(36 * Theming.paddingMultiplier)
             height: Math.round(16 * Theming.paddingMultiplier)
+            visible: false
             layer.enabled: true
 
             Rectangle {
@@ -102,69 +102,13 @@ MatusPillBarWidget {
             }
         }
 
-        // 2. Raw layout elements containing the battery background, fill, and tip
-        Item {
-            id: batteryContent
-
-            x: -200
-            width: Math.round(36 * Theming.paddingMultiplier)
-            height: Math.round(16 * Theming.paddingMultiplier)
-            layer.enabled: true
-
-            // Battery background track
-            Rectangle {
-                width: Math.round(32 * Theming.paddingMultiplier)
-                height: Math.round(16 * Theming.paddingMultiplier)
-                color: Theming.outline
-            }
-
-            // Battery charge fill
-            Rectangle {
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: Math.round(32 * Theming.paddingMultiplier) * (MatusBatteryService.percentage / 100)
-                color: root._batteryIconColor
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.motionDurationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
-                    }
-                }
-            }
-
-            // Battery tip (nipple)
-            Rectangle {
-                anchors.left: parent.left
-                anchors.leftMargin: Math.round(33 * Theming.paddingMultiplier)
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.round(2 * Theming.paddingMultiplier)
-                height: Math.round(6 * Theming.paddingMultiplier)
-                color: Theming.outline
-            }
-        }
-
-        // 3. Rounded masked battery
-        OpacityMask {
-            id: roundedBattery
-
-            x: -200
-            width: Math.round(36 * Theming.paddingMultiplier)
-            height: Math.round(16 * Theming.paddingMultiplier)
-            source: batteryContent
-            maskSource: batteryShapeMask
-            layer.enabled: true
-        }
-
-        // 4. The text/icon mask specifying what to cut out of the battery fill
+        // 2. The text/icon mask specifying what to cut out of the battery fill
         Item {
             id: textMask
 
-            x: -200
             width: Math.round(36 * Theming.paddingMultiplier)
             height: Math.round(16 * Theming.paddingMultiplier)
+            visible: false
             layer.enabled: true
 
             RowLayout {
@@ -192,12 +136,65 @@ MatusPillBarWidget {
             }
         }
 
-        // 5. Render the masked battery with the text inverted/cut out
-        OpacityMask {
+        // 3. Rendered battery with text cut out
+        Item {
             anchors.fill: parent
-            source: roundedBattery
-            invert: true
-            maskSource: textMask
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: textMask
+                maskInverted: true
+                maskSpreadAtMin: 1
+                maskThresholdMin: 0.5
+            }
+
+            // Under this, we have the battery elements (track, fill, tip) masked to shape
+            Item {
+                id: roundedBattery
+
+                anchors.fill: parent
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: batteryShapeMask
+                    maskSpreadAtMin: 1
+                    maskThresholdMin: 0.5
+                }
+
+                // Battery background track
+                Rectangle {
+                    width: Math.round(32 * Theming.paddingMultiplier)
+                    height: Math.round(16 * Theming.paddingMultiplier)
+                    color: Theming.outline
+                }
+
+                // Battery charge fill
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: Math.round(32 * Theming.paddingMultiplier) * (MatusBatteryService.percentage / 100)
+                    color: root._batteryIconColor
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: Theming.motionDurationFastEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastEffects
+                        }
+                    }
+                }
+
+                // Battery tip (nipple)
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.leftMargin: Math.round(33 * Theming.paddingMultiplier)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.round(2 * Theming.paddingMultiplier)
+                    height: Math.round(6 * Theming.paddingMultiplier)
+                    color: Theming.outline
+                }
+            }
         }
     }
 
