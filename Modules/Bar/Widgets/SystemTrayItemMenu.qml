@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
+import Quickshell.Widgets
 import qs.Core
 import qs.Components
 
@@ -9,10 +10,12 @@ StackView {
     id: root
 
     property var menuHandle: null
+    property string trayTitle: ""
+    property string trayIcon: ""
 
     signal triggered()
 
-    implicitWidth: currentItem ? currentItem.implicitWidth : 180
+    implicitWidth: currentItem ? currentItem.implicitWidth : 260
     implicitHeight: currentItem ? currentItem.implicitHeight : 0
     pushEnter: Transition {}
     pushExit: Transition {}
@@ -43,20 +46,21 @@ StackView {
         required property var handle
         property bool isSubMenu: false
 
-        implicitWidth: 180
-        implicitHeight: layoutColumn.implicitHeight + (isSubMenu ? backRow.height : 0) + Theming.spacingSm * 2
+        implicitWidth: 260
+        implicitHeight: layoutColumn.implicitHeight + (isSubMenu ? backRow.height : headerRow.height) + Theming.spacingSm * 2
 
         Column {
             anchors.fill: parent
             spacing: 0
             padding: Theming.spacingSm
 
+            // Submenu Back Row
             Rectangle {
                 id: backRow
 
                 width: parent.width - Theming.spacingSm * 2
-                height: Theming.rowHeightSlim
-                radius: Theming.radiusSm
+                height: Math.round(28 * Theming.paddingMultiplier)
+                radius: height / 2
                 visible: subMenu.isSubMenu
                 color: backMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : "transparent"
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -78,7 +82,7 @@ StackView {
                         text: "Back"
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
+                        font.pixelSize: Theming.fontSizeSmall
                         font.weight: Theming.fontWeightMedium
                         Layout.alignment: Qt.AlignVCenter
                     }
@@ -94,11 +98,56 @@ StackView {
                 }
             }
 
+            // Root Menu Header Row
+            Item {
+                id: headerRow
+
+                width: parent.width - Theming.spacingSm * 2
+                height: Math.round(28 * Theming.paddingMultiplier)
+                visible: !subMenu.isSubMenu
+                anchors.horizontalCenter: parent.horizontalCenter
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Theming.spacingSm
+                    anchors.rightMargin: Theming.spacingSm
+                    spacing: Theming.spacing
+
+                    IconImage {
+                        Layout.preferredWidth: Theming.iconSizeSm
+                        Layout.preferredHeight: Theming.iconSizeSm
+                        Layout.alignment: Qt.AlignVCenter
+                        source: root.trayIcon
+                        visible: root.trayIcon !== ""
+                        asynchronous: true
+                    }
+
+                    Text {
+                        text: root.trayTitle
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmall
+                        font.weight: Theming.fontWeightDemiBold
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        elide: Text.ElideRight
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: Theming.outline
+                    opacity: 0.2
+                    anchors.bottom: parent.bottom
+                }
+            }
+
             Column {
                 id: layoutColumn
 
                 width: parent.width
-                spacing: 0
+                spacing: 1
 
                 QsMenuOpener {
                     id: menuOpener
@@ -111,9 +160,10 @@ StackView {
                     delegate: Rectangle {
                         id: itemBg
 
-                        width: parent.width
-                        height: modelData.isSeparator ? 1 + Theming.spacingSm * 2 : Theming.rowHeightSlim
-                        radius: Theming.radiusSm
+                        width: parent.width - Theming.spacingSm * 2
+                        height: modelData.isSeparator ? 1 + Theming.spacingSm * 2 : Math.round(28 * Theming.paddingMultiplier)
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        radius: modelData.isSeparator ? 0 : height / 2
                         color: !modelData.isSeparator && itemMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : "transparent"
                         opacity: modelData.isSeparator ? 1.0 : (modelData.enabled ? 1.0 : Theming.opacityDisabled)
 
@@ -121,9 +171,17 @@ StackView {
                             visible: modelData.isSeparator
                             width: parent.width - Theming.spacingSm * 2
                             height: 1
-                            color: Theming.outlineVariant
-                            opacity: Theming.opacityDisabled
+                            color: Theming.outline
+                            opacity: 0.2
                             anchors.centerIn: parent
+                        }
+
+                        MatusRipple {
+                            id: itemRipple
+
+                            anchors.fill: parent
+                            cornerRadius: parent.radius
+                            rippleColor: Theming.primary
                         }
 
                         RowLayout {
@@ -156,11 +214,10 @@ StackView {
                                     color: modelData.checkState === Qt.Checked ? Theming.primary : Theming.surfaceVariantOn
                                 }
 
-                                Image {
+                                IconImage {
                                     anchors.fill: parent
                                     visible: modelData.buttonType === QsMenuButtonType.None && modelData.icon !== ""
                                     source: modelData.icon
-                                    fillMode: Image.PreserveAspectFit
                                     asynchronous: true
                                 }
                             }
@@ -169,7 +226,7 @@ StackView {
                                 text: modelData.text
                                 color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmallie
+                                font.pixelSize: Theming.fontSizeSmall
                                 font.weight: Theming.fontWeightNormal
                                 Layout.fillWidth: true
                                 Layout.alignment: Qt.AlignVCenter
@@ -192,6 +249,9 @@ StackView {
                             anchors.fill: parent
                             hoverEnabled: !modelData.isSeparator && modelData.enabled
                             cursorShape: modelData.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onPressed: function(mouse) {
+                                itemRipple.triggerRipple(mouse.x, mouse.y);
+                            }
                             onClicked: {
                                 if (modelData.isSeparator || !modelData.enabled) return;
 

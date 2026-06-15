@@ -33,12 +33,13 @@ MouseArea {
     acceptedButtons: Qt.LeftButton
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
-    implicitWidth: Theming.iconCircleSize
+    implicitWidth: Theming.barPillHeight
     implicitHeight: Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 
     onClicked: function(mouse) {
+        ripple.triggerRipple(mouse.x, mouse.y);
         if (trayItemData && trayItemData.hasMenu) {
             root.popupOpen = !root.popupOpen;
         }
@@ -55,16 +56,24 @@ MouseArea {
         id: bgHighlight
 
         anchors.fill: parent
-        radius: Theming.radius
+        radius: height / 2
         color: root.containsMouse || root.popupOpen ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : "transparent"
+    }
+
+    MatusRipple {
+        id: ripple
+
+        anchors.fill: parent
+        cornerRadius: parent.radius
+        rippleColor: Theming.primary
     }
 
     IconImage {
         id: iconImage
 
         anchors.centerIn: parent
-        width: Theming.iconSize
-        height: Theming.iconSize
+        width: Theming.iconSizeSm
+        height: Theming.iconSizeSm
         source: root.getTrayIcon(root.trayItemData ? root.trayItemData.icon : "")
         asynchronous: true
     }
@@ -119,7 +128,7 @@ MouseArea {
                 id: menuBackground
 
                 radius: Theming.radius
-                color: Theming.withAlpha(Theming.surface, MatusConfig.panelTransparency)
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
                 transformOrigin: Item.Top
                 opacity: root._showing ? 1 : 0
                 scale: root._showing ? 1 : 0.92
@@ -154,6 +163,8 @@ MouseArea {
                     id: menuContent
 
                     menuHandle: root.trayItemData ? root.trayItemData.menu : null
+                    trayTitle: root.trayItemData ? root.trayItemData.title : ""
+                    trayIcon: root.trayItemData ? root.getTrayIcon(root.trayItemData.icon) : ""
                     onTriggered: {
                         root.popupOpen = false;
                     }

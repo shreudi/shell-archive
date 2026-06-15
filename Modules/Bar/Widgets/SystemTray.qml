@@ -11,17 +11,22 @@ Item {
     property bool expanded: false
     readonly property bool containsMouse: hoverHandler.hovered
 
+    readonly property real _s: Theming.paddingMultiplier
+    readonly property int _padH: Math.round(Theming.spacingMd * _s)
+    readonly property int _padV: Math.round(Theming.spacingSm * _s)
+    readonly property int _itemSpacing: Math.round(Theming.spacingSm * _s)
+
     readonly property real targetWidth: {
         if (SystemTray.items.values.length === 0) return 0;
 
-        var basePadding = Theming.spacingMd * 2;
-        var itemsWidth = SystemTray.items.values.length * (Theming.iconCircleSize + Theming.spacingSm) - Theming.spacingSm;
+        var basePadding = _padH * 2;
+        var itemsWidth = SystemTray.items.values.length * (Theming.barPillHeight + _itemSpacing) - _itemSpacing;
 
         if (!MatusConfig.barTrayCompact) {
             return itemsWidth + basePadding;
         }
 
-        var arrowWidth = expandIcon.implicitWidth + Theming.spacingSm;
+        var arrowWidth = expandIcon.implicitWidth + _itemSpacing;
         return (expanded ? arrowWidth + itemsWidth : expandIcon.implicitWidth) + basePadding;
     }
 
@@ -107,7 +112,7 @@ Item {
 
         anchors.centerIn: parent
         height: parent.height
-        spacing: Theming.spacingSm
+        spacing: root._itemSpacing
 
         Item {
             id: expandArrowContainer
@@ -146,11 +151,11 @@ Item {
         Row {
             id: itemsRow
 
-            spacing: Theming.spacingSm
+            spacing: root._itemSpacing
             height: parent.height
             clip: true
             width: {
-                var totalW = SystemTray.items.values.length * (Theming.iconCircleSize + Theming.spacingSm) - Theming.spacingSm;
+                var totalW = SystemTray.items.values.length * (Theming.barPillHeight + root._itemSpacing) - root._itemSpacing;
                 if (!MatusConfig.barTrayCompact) return totalW;
                 return root.expanded ? totalW : 0;
             }
