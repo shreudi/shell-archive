@@ -277,7 +277,7 @@ Item {
                             RowLayout {
                                 id: batteryRow
 
-                                width: parent.width
+                                anchors.horizontalCenter: parent.horizontalCenter
                                 spacing: Theming.spacingLg
 
                                  // Expressive wave battery gauge
@@ -316,7 +316,6 @@ Item {
                                     }
 
                                     Layout.alignment: Qt.AlignVCenter
-                                    Layout.leftMargin: Math.round((parent.width - profileBtn.implicitWidth) / 2)
                                     width: Math.round(46 * Theming.paddingMultiplier)
                                     height: Math.round(76 * Theming.paddingMultiplier)
 
@@ -429,10 +428,11 @@ Item {
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
 
-                                    // Row 1: Percentage + Time Left (Baseline-aligned)
-                                    Item {
-                                        Layout.fillWidth: true
-                                        implicitHeight: percentageText.implicitHeight
+                                     // Row 1: Percentage + Time Left (Baseline-aligned)
+                                     Item {
+                                         Layout.fillWidth: true
+                                         implicitWidth: percentageText.implicitWidth + (timeText.visible ? (Theming.spacingSm * 2 + dividerText.implicitWidth + timeText.implicitWidth) : 0)
+                                         implicitHeight: percentageText.implicitHeight
 
                                         Text {
                                             id: percentageText
@@ -474,10 +474,11 @@ Item {
                                         }
                                     }
 
-                                    // Row 2: Status + Health (Baseline-aligned)
-                                    Item {
-                                        Layout.fillWidth: true
-                                        implicitHeight: statusText.implicitHeight
+                                     // Row 2: Status + Health (Baseline-aligned)
+                                     Item {
+                                         Layout.fillWidth: true
+                                         implicitWidth: statusText.implicitWidth + (healthText.visible ? (Theming.spacingSm * 2 + dividerText2.implicitWidth + healthText.implicitWidth) : 0)
+                                         implicitHeight: statusText.implicitHeight
 
                                         Text {
                                             id: statusText
