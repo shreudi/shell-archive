@@ -16,6 +16,7 @@ Rectangle {
     property real bootTimeMs: 0
 
     signal closeRequested()
+    signal lockRequested()
 
     function updateUptime() {
         if (root.bootTimeMs <= 0)
@@ -163,10 +164,7 @@ Rectangle {
                 active: false
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
-                onClicked: {
-                    root.closeRequested();
-                    Quickshell.execDetached(["hyprctl", "dispatch", "global", "matushell:lock"]);
-                }
+                onClicked: root.lockRequested()
             }
 
             MatusIconButton {

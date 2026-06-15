@@ -33,6 +33,7 @@ Item {
     readonly property int _transformOrigin: Item.Top
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property string expandedSection: ""
+    property string _pendingAction: ""
     property real _collapsedContentHeight: 400
     readonly property real _sessionMaxHeight: Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + Theming.panelPadding * 2 + root._overshootBuffer)
     readonly property real _maxHeight: {
@@ -133,6 +134,8 @@ Item {
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
+            if (root._pendingAction !== "")
+                pendingActionTimer.start();
         }
     }
 
@@ -226,6 +229,10 @@ Item {
                         UserSection {
                             width: parent.width
                             onCloseRequested: root.close()
+                            onLockRequested: {
+                                root._pendingAction = "lock";
+                                root.close();
+                            }
                         }
 
                         Rectangle {
@@ -305,6 +312,23 @@ Item {
         onTriggered: {
             if (root.expandedSection === "" && contentLoader.item)
                 root._collapsedContentHeight = contentLoader.item.implicitHeight;
+        }
+    }
+
+    // Brief delay after CC surfaces are hidden before dispatching lock.
+    // Only needed for lock because WlSessionLock's ScreencopyView captures
+    // immediately — without this, it can snapshot the CC mid-close.
+    // Power menu dispatches immediately since it has no screencopy concern.
+    Timer {
+        id: pendingActionTimer
+
+        interval: 1
+        repeat: false
+        onTriggered: {
+            var action = root._pendingAction;
+            root._pendingAction = "";
+            if (action === "lock")
+                Quickshell.execDetached(["hyprctl", "dispatch", "global", "matushell:lock"]);
         }
     }
 }
