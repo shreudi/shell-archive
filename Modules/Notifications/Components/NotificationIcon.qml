@@ -43,7 +43,7 @@ Rectangle {
         text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
         color: root.isCritical ? Theming.error : Theming.primary
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmallie
+        font.pixelSize: Theming.fontSizeSmall
         font.weight: Theming.fontWeightMedium
     }
 }

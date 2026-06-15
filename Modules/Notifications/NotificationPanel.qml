@@ -214,7 +214,6 @@ Item {
                             anchors.right: parent.right
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
-                            anchors.bottomMargin: Theming.rowHeightSlim + Theming.spacingLg * 2
                             spacing: Theming.spacing
                             clip: true
                             model: root._notifModel

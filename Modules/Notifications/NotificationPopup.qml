@@ -121,7 +121,7 @@ Item {
                                 text: root.notifData ? root.notifData.displayAppName : ""
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmallie
+                                font.pixelSize: Theming.fontSizeSmall
                                 elide: Text.ElideRight
                             }
 
@@ -129,14 +129,14 @@ Item {
                                 text: "\u2022"
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmallie
+                                font.pixelSize: Theming.fontSizeSmall
                             }
 
                             Text {
                                 text: "now"
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmallie
+                                font.pixelSize: Theming.fontSizeSmall
                             }
 
                             Item {
@@ -162,8 +162,8 @@ Item {
                             text: root.notifData ? root.notifData.summary : ""
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
-                            font.weight: Theming.fontWeightMedium
+                            font.pixelSize: Theming.fontSizeLarge
+                            font.weight: Theming.fontWeightDemiBold
                             elide: Text.ElideRight
                             maximumLineCount: 1
                         }
@@ -177,7 +177,7 @@ Item {
                     visible: text !== ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+                    font.pixelSize: Theming.fontSizeSmall
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
