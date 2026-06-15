@@ -41,7 +41,7 @@ MatusPillBarWidget {
         Layout.alignment: Qt.AlignVCenter
         Layout.maximumWidth: Math.round(140 * Theming.paddingMultiplier)
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmallie
+        font.pixelSize: Theming.fontSizeSmall
         color: root._hasPlayer ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         elide: Text.ElideRight
         text: root._hasPlayer ? (root._player.trackTitle || "No Track") : "No media playing"
