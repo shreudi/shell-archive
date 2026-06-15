@@ -63,8 +63,7 @@ Rectangle {
 
             visible: root.showIcon && root.iconName !== ""
             implicitWidth: root.iconSize
-            implicitHeight: root.iconSize
-            Layout.alignment: Qt.AlignVCenter
+            Layout.fillHeight: true
 
             Text {
                 id: iconText
@@ -90,11 +89,13 @@ Rectangle {
             text: root.text
             color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceOn)
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmall
+            font.pixelSize: Theming.fontSizeNormal
             font.weight: Theming.fontWeightDemiBold
             Layout.fillWidth: true
+            Layout.fillHeight: true
             elide: Text.ElideRight
             horizontalAlignment: root.textAlignment
+            verticalAlignment: Text.AlignVCenter
         }
     }
 

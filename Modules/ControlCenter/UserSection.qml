@@ -141,7 +141,7 @@ Rectangle {
                 text: root.username
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
+                font.pixelSize: Theming.fontSizeLarge
                 font.weight: Theming.fontWeightDemiBold
             }
 
@@ -150,7 +150,7 @@ Rectangle {
                 text: root.uptimeString
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie
+                font.pixelSize: Theming.fontSizeSmall
             }
         }
 

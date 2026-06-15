@@ -557,7 +557,7 @@ Item {
                                 text: root._activeProfileName
                                 color: Theming.surfaceVariantOn
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeLarge
+                                font.pixelSize: Theming.fontSizeLarger
                                 font.weight: Theming.fontWeightDemiBold
                             }
 

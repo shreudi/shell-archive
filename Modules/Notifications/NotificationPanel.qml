@@ -189,10 +189,16 @@ Item {
                         text: "Notifications"
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeLarge
+                        font.pixelSize: Theming.fontSizeLarger
                         font.weight: Theming.fontWeightDemiBold
                         Layout.fillWidth: true
                     }
+
+                    /* Rectangle {
+                        color: Theming.outlineVariant
+                        height: 1
+                        Layout.fillWidth: true
+                    } */
 
                     Item {
                         id: listContainer

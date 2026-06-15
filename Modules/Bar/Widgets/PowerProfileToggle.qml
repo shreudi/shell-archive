@@ -6,8 +6,6 @@ import qs.Services
 import qs.Components
 
 MatusPillBarWidget {
-    // ---
-
     id: root
 
     property var powerProfile: null
