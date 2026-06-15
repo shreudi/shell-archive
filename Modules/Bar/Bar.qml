@@ -2,7 +2,7 @@ import "../ControlCenter"
 import "../MediaPlayer"
 import "../Notifications"
 import "../PowerMenu"
-import "../PowerPanel"
+import "../PowerProfile"
 import "../Settings"
 import QtQuick
 import QtQuick.Layouts
@@ -83,7 +83,7 @@ PanelWindow {
         // mediaPlayer always loads — it shows an empty state when no player is active
 
         switch (widgetId) {
-        case "powerPanel":
+        case "powerProfileToggle":
             return MatusBatteryService.isPresent || MatusPowerProfileService.available;
         default:
             return true;
@@ -116,9 +116,9 @@ PanelWindow {
                 widget.settingsLoader = settingsLoader;
 
             break;
-        case "powerPanel":
-            if (widget.powerPanel !== undefined)
-                widget.powerPanel = powerPanel;
+        case "powerProfileToggle":
+            if (widget.powerProfile !== undefined)
+                widget.powerProfile = powerProfile;
 
             break;
         case "mediaPlayer":
@@ -209,8 +209,8 @@ PanelWindow {
         barWindow: root
     }
 
-    PowerPanel {
-        id: powerPanel
+    PowerProfile {
+        id: powerProfile
 
         barWindow: root
     }

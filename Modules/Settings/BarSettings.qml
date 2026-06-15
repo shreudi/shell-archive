@@ -42,8 +42,8 @@ Column {
         "name": "Date",
         "icon": "calendar_month"
     }, {
-        "id": "powerPanel",
-        "name": "Power",
+        "id": "powerProfileToggle",
+        "name": "Power Profile",
         "icon": "bolt"
     }, {
         "id": "controlCenterToggle",

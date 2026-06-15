@@ -105,7 +105,7 @@ Item {
         readonly property int barFlatTopMargin: 0
         readonly property int barFlatRadius: 0
         readonly property int barFlatBottomMargin: 0
-        readonly property var barLeftLayout: ["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]
+        readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "mediaPlayer", "systemMonitor"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
         readonly property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
         readonly property int screenCornerMode: 2
@@ -212,7 +212,7 @@ Item {
             property int barFlatTopMargin: 0
             property int barFlatRadius: 0
             property int barFlatBottomMargin: 0
-            property var barLeftLayout: ["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]
+            property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "mediaPlayer", "systemMonitor"]
             property var barMiddleLayout: ["clock", "workspaces", "weather"]
             property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
             property int screenCornerMode: 2
