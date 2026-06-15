@@ -104,6 +104,7 @@ Item {
     readonly property int fontSizeHuge: Math.round(22 * fontMultiplier)
     readonly property int fontSizeHugeass: Math.round(23 * fontMultiplier)
     readonly property int fontSizeTitle: Math.round(26 * fontMultiplier)
+    readonly property int fontSizeDisplay: Math.round(30 * fontMultiplier)
 
     // --- Icon Size Tokens (scaled by fontMultiplier) ---
 
@@ -143,7 +144,7 @@ Item {
     readonly property int toggleWidth: Math.round(47 * paddingMultiplier)
     readonly property int toggleHeight: Math.round(29 * paddingMultiplier)
     readonly property int toggleOutlineWidth: 2
-    readonly property int barHeight: Math.round(36 * paddingMultiplier)
+    readonly property int barHeight: Math.round(MatusConfig.barHeight * paddingMultiplier)
     readonly property int barPillHeight: Math.round(26 * paddingMultiplier)
     readonly property int barPadding: Math.round(8 * paddingMultiplier)
     readonly property int barMargin: Math.round(10 * paddingMultiplier)

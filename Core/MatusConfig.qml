@@ -47,6 +47,7 @@ Item {
     property alias panelTransparency: adapter.panelTransparency
     property alias layerTransparency: adapter.layerTransparency
 
+    property alias barHeight: adapter.barHeight
     property alias barMode: adapter.barMode
     property alias barWidth: adapter.barWidth
     property alias barHuggingStrength: adapter.barHuggingStrength
@@ -97,13 +98,14 @@ Item {
         readonly property real barTransparency: 1.0
         readonly property real panelTransparency: 1.0
         readonly property real layerTransparency: 1.0
+        readonly property int barHeight: 36
         readonly property string barMode: "flat"
         readonly property int barWidth: 100
         readonly property int barHuggingStrength: 25
         readonly property int barFlatTopMargin: 0
         readonly property int barFlatRadius: 0
         readonly property int barFlatBottomMargin: 0
-        readonly property var barLeftLayout: ["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]
+        readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "mediaPlayer", "systemMonitor"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
         readonly property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
         readonly property int screenCornerMode: 2
@@ -203,13 +205,14 @@ Item {
             property real barTransparency: 1.0
             property real panelTransparency: 1.0
             property real layerTransparency: 1.0
+            property int barHeight: 36
             property string barMode: "flat"
             property int barWidth: 100
             property int barHuggingStrength: 25
             property int barFlatTopMargin: 0
             property int barFlatRadius: 0
             property int barFlatBottomMargin: 0
-            property var barLeftLayout: ["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]
+            property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "mediaPlayer", "systemMonitor"]
             property var barMiddleLayout: ["clock", "workspaces", "weather"]
             property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
             property int screenCornerMode: 2

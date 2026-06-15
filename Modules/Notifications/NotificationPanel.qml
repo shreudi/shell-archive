@@ -185,6 +185,21 @@ Item {
                     anchors.margins: Theming.panelPadding
                     spacing: Theming.spacingMd
 
+                    Text {
+                        text: "Notifications"
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeLarger
+                        font.weight: Theming.fontWeightDemiBold
+                        Layout.fillWidth: true
+                    }
+
+                    /* Rectangle {
+                        color: Theming.outlineVariant
+                        height: 1
+                        Layout.fillWidth: true
+                    } */
+
                     Item {
                         id: listContainer
 
@@ -199,13 +214,13 @@ Item {
                             anchors.right: parent.right
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
-                            anchors.bottomMargin: Theming.rowHeightSlim + Theming.spacingLg * 2
                             spacing: Theming.spacing
                             clip: true
                             model: root._notifModel
 
                             delegate: NotificationCard {
                                 width: ListView.view.width
+                                panelOpen: root.isOpen
                                 onDismissClicked: {
                                     MatusNotificationService.dismissNotification(notifData);
                                 }
@@ -291,27 +306,9 @@ Item {
                             spacing: Theming.spacingMd
                             z: 10
 
-                            Rectangle {
-                                anchors.verticalCenter: parent.verticalCenter
-                                height: countText.implicitHeight + Theming.spacingSm
-                                radius: Theming.radiusSm
-                                color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
-                                width: countText.implicitWidth + Theming.spacingMd * 2
-
-                                Text {
-                                    id: countText
-
-                                    anchors.centerIn: parent
-                                    text: MatusNotificationService.notificationCount
-                                    color: Theming.primary
-                                    font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSmallie
-                                    font.weight: Theming.fontWeightMedium
-                                }
-                            }
-
                             MatusButton {
-                                iconName: "delete_sweep"
+                                iconName: "clear_all"
+                                iconSize: Theming.iconSizeLg
                                 text: "Clear All"
                                 onClicked: MatusNotificationService.clearAll()
                             }

@@ -9,17 +9,8 @@ Item {
     readonly property var notifData: modelData || null
     readonly property bool isCritical: notifData ? notifData.isCritical : false
     property bool expanded: false
-    readonly property real _collapsedHeight: Theming.rowHeightTall
-    readonly property real _expandedHeight: {
-        var h = _collapsedHeight;
-        if (notifData && notifData.body && notifData.body !== "")
-            h += bodyText.implicitHeight + Theming.spacing;
-
-        if (expanded && notifData && notifData.actions && notifData.actions.length > 0)
-            h += Theming.rowHeight * 0.7 + Theming.spacingSm;
-
-        return h + Theming.spacing;
-    }
+    property bool panelOpen: true
+    readonly property real _detailContentHeight: detailLayout.implicitHeight
     property real _swipeX: 0
     readonly property real swipeThreshold: width * 0.3
     property bool _expanding: false
@@ -28,11 +19,17 @@ Item {
     signal actionInvoked()
     signal linkClicked()
 
-    height: expanded ? _expandedHeight : _collapsedHeight
+    height: contentLayout.implicitHeight + Theming.spacing * 2
     clip: true
     x: _swipeX
+
     onExpandedChanged: {
         _expanding = expanded;
+    }
+
+    onPanelOpenChanged: {
+        if (!panelOpen)
+            expanded = false;
     }
 
     Rectangle {
@@ -40,60 +37,63 @@ Item {
 
         anchors.fill: parent
         radius: Theming.radius
-        color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+        border.width: root.isCritical ? 1 : 0
+        border.color: Theming.error
 
         Rectangle {
             visible: root.isCritical
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: 3
-            radius: 1
+            anchors.fill: parent
+            radius: parent.radius
             color: Theming.error
+            opacity: 0.06
         }
 
-        ColumnLayout {
+        Column {
             id: contentLayout
 
-            anchors.fill: parent
-            anchors.leftMargin: root.isCritical ? Theming.spacingMd + 3 : Theming.spacingMd
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: Theming.spacingMd
             anchors.rightMargin: Theming.spacingMd
             anchors.topMargin: Theming.spacing
-            anchors.bottomMargin: Theming.spacing
-            spacing: expanded ? Theming.spacingSm : 0
+            spacing: 0
 
             RowLayout {
-                Layout.fillWidth: true
+                id: headerRow
+
+                width: parent.width
                 spacing: Theming.spacingMd
 
                 NotificationIcon {
-                    Layout.alignment: root.expanded ? Qt.AlignTop : Qt.AlignVCenter
+                    Layout.alignment: Qt.AlignVCenter
                     notifData: root.notifData
                     isCritical: root.isCritical
                 }
 
-                ColumnLayout {
+                Column {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                     spacing: root.expanded ? 1 : 2
 
                     Text {
-                        Layout.fillWidth: true
+                        width: parent.width
                         text: root.notifData ? root.notifData.summary : ""
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.weight: Theming.fontWeightMedium
+                        font.pixelSize: Theming.fontSizeLarge
+                        font.weight: Theming.fontWeightDemiBold
                         elide: Text.ElideRight
                         maximumLineCount: 1
                     }
 
                     Text {
-                        Layout.fillWidth: true
+                        width: parent.width
                         text: root.notifData ? root.notifData.appName : ""
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
+                        font.pixelSize: Theming.fontSizeSmall
                         elide: Text.ElideRight
                         maximumLineCount: 1
                         visible: true
@@ -129,35 +129,57 @@ Item {
                 }
             }
 
-            Text {
-                id: bodyText
+            Item {
+                id: detailContainer
 
-                Layout.fillWidth: true
-                Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
-                Layout.topMargin: Theming.spacingSm
-                text: root.notifData ? root.notifData.body : ""
-                visible: root.expanded && text !== ""
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie
-                wrapMode: Text.WordWrap
-                maximumLineCount: 5
-                elide: Text.ElideRight
-                textFormat: Text.RichText
-                onLinkActivated: function(link) {
-                    if (link.startsWith("http://") || link.startsWith("https://"))
-                        Qt.openUrlExternally(link);
+                width: parent.width
+                height: root.expanded ? root._detailContentHeight : 0
+                clip: true
 
-                    root.linkClicked();
+                Behavior on height {
+                    NumberAnimation {
+                        duration: root._expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+                    }
                 }
-            }
 
-            NotificationActions {
-                Layout.fillWidth: true
-                Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
-                Layout.topMargin: Theming.spacing
-                visible: root.expanded && root.notifData && root.notifData.actions && root.notifData.actions.length > 0
-                notifData: root.notifData
+                Column {
+                    id: detailLayout
+
+                    width: parent.width
+                    spacing: Theming.spacing
+
+                    Text {
+                        id: bodyText
+
+                        x: Theming.iconCircleSize + Theming.spacingMd
+                        width: parent.width - x
+                        topPadding: Theming.spacingSm
+                        text: root.notifData ? root.notifData.body : ""
+                        visible: text !== ""
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmall
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 5
+                        elide: Text.ElideRight
+                        textFormat: Text.RichText
+                        onLinkActivated: function(link) {
+                            if (link.startsWith("http://") || link.startsWith("https://"))
+                                Qt.openUrlExternally(link);
+
+                            root.linkClicked();
+                        }
+                    }
+
+                    NotificationActions {
+                        x: Theming.iconCircleSize + Theming.spacingMd
+                        width: parent.width - x
+                        visible: root.notifData && root.notifData.actions && root.notifData.actions.length > 0
+                        notifData: root.notifData
+                    }
+                }
             }
         }
 
@@ -238,13 +260,5 @@ Item {
         property: "opacity"
         when: swipeHandler.active
         value: 1 - Math.min(1, Math.abs(root._swipeX) / root.width)
-    }
-
-    Behavior on height {
-        NumberAnimation {
-            duration: root._expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
-        }
     }
 }

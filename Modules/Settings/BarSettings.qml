@@ -42,8 +42,8 @@ Column {
         "name": "Date",
         "icon": "calendar_month"
     }, {
-        "id": "powerPanel",
-        "name": "Power",
+        "id": "powerProfileToggle",
+        "name": "Power Profile",
         "icon": "bolt"
     }, {
         "id": "controlCenterToggle",
@@ -119,6 +119,34 @@ Column {
                 MatusConfig.barMode = mode;
                 MatusLogger.log("Set", "Bar mode: " + mode);
             }
+        }
+    }
+
+    // Bar height slider (available in both modes)
+    MatusSliderRow {
+        id: barHeightSlider
+
+        width: parent.width
+        title: "Bar height"
+        subtitle: "Inner height of the status bar"
+        iconName: "height"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: MatusConfig.barHeight
+        minValue: 20
+        maxValue: 50
+        unit: " px"
+        defaultValue: MatusConfig.defaults.barHeight
+        onSliderValueChanged: function(newValue) {
+            MatusConfig.barHeight = newValue;
+            MatusLogger.log("Set", "Bar height: " + newValue + "px");
+        }
+        onResetClicked: {
+            MatusConfig.barHeight = MatusConfig.defaults.barHeight;
+            barHeightSlider.value = Qt.binding(function() {
+                return MatusConfig.barHeight;
+            });
+            MatusLogger.log("Set", "Bar height reset to " + MatusConfig.defaults.barHeight + "px");
         }
     }
 

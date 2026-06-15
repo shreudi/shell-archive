@@ -100,7 +100,7 @@ Repeater {
 }
 ```
 
-`isWidgetVisible(widgetId)` returns `false` for widgets whose hardware isn't present (e.g. `powerPanel` hidden when no battery and no power profile service). This avoids instantiating widgets that have nothing to display.
+`isWidgetVisible(widgetId)` returns `false` for widgets whose hardware isn't present (e.g. `powerProfileToggle` hidden when no battery and no power profile service). This avoids instantiating widgets that have nothing to display.
 
 The `y: (leftSection.height - height) / 2` binding vertically centers each widget within the Row's tallest-widget height, ensuring consistent alignment regardless of individual widget heights.
 
@@ -127,9 +127,9 @@ function wireWidgetProps(widget, widgetId) {
         if (widget.settingsLoader !== undefined)
             widget.settingsLoader = settingsLoader;
         break;
-    case "powerPanel":
-        if (widget.powerPanel !== undefined)
-            widget.powerPanel = powerPanel;
+    case "powerProfileToggle":
+        if (widget.powerProfile !== undefined)
+            widget.powerProfile = powerProfile;
         break;
     }
 ```
@@ -232,7 +232,7 @@ Widgets that depend on hardware capabilities are conditionally hidden via `isWid
 
 | Widget ID | Visibility condition | Rationale |
 |-----------|---------------------|-----------|
-| `powerPanel` | `MatusBatteryService.isPresent \|\| MatusPowerProfileService.available` | No battery and no power profile service means nothing to show |
+| `powerProfileToggle` | `MatusBatteryService.isPresent \|\| MatusPowerProfileService.available` | No battery and no power profile service means nothing to show |
 | All others | Always visible | — |
 
 The `Loader` delegates use `active: root.isWidgetVisible(modelData)` so unloaded widgets consume zero resources. Adding a new hardware-dependent widget requires adding a case to the `switch` in `isWidgetVisible`.
@@ -252,11 +252,11 @@ These panels are created at shell startup because their services must be availab
 | Control Center | `Modules/ControlCenter/ControlCenter.qml` | `matushell:cc` / `matushell:cc:bg` | Holds references to Network, Bluetooth, Display, Audio services — must be ready for reactive updates |
 | Notification Popups | `Modules/Notifications/NotificationPopups.qml` | `matushell:notifpopup` | Must respond to incoming notifications instantly |
 | Notification Panel | `Modules/Notifications/NotificationPanel.qml` | `matushell:notifpanel` / `matushell:notifpanel:bg` | Must be ready to show notification history |
-| Power Panel | `Modules/PowerPanel/PowerPanel.qml` | `matushell:powerpanel` / `matushell:powerpanel:bg` | Battery state and power profiles must be available immediately |
+| Power Profile | `Modules/PowerProfile/PowerProfile.qml` | `matushell:powerprofile` / `matushell:powerprofile:bg` | Battery state and power profiles must be available immediately |
 
 Each sub-panel has a background `PanelWindow` (full-screen click-to-close scrim) and a content `PanelWindow` (the actual popup). Both are pre-registered with the compositor on `Component.onCompleted` via a brief show/hide cycle.
 
-The Power Panel follows the same section-aware positioning pattern as Control Center — it anchors to whichever bar section contains the `powerPanel` widget and adapts overshoot buffers per section.
+The Power Profile panel follows the same section-aware positioning pattern as Control Center — it anchors to whichever bar section contains the `powerProfileToggle` widget and adapts overshoot buffers per section.
 
 #### 6.2 Lazy-loaded sub-panels
 
@@ -288,7 +288,7 @@ The bar exposes `barContentHeight` as a public property, equal to `_contentHeigh
 
 - `ControlCenter.qml`: `WlrLayershell.margins.top = barWindow.barBottomY + padding`
 - `NotificationPanel.qml`: same pattern
-- `PowerPanel.qml`: same pattern
+- `PowerProfile.qml`: same pattern
 
 This property represents the visual content height only — it excludes top margin (flat) and bulge (hugging), so panels position against the visible bar edge.
 
@@ -319,6 +319,7 @@ All bar config properties are in `MatusConfig` with defaults in `MatusConfig.def
 | Property | Type | Default | Range | Mode | Description |
 |----------|------|---------|-------|------|-------------|
 | `barMode` | `string` | `"flat"` | `"flat"`, `"hugging"` | — | Bar shape mode |
+| `barHeight` | `int` | `36` | 20–50 | — | Status bar inner height |
 | `barWidth` | `int` | `100` | 50–100 | flat | Bar width as % of screen width |
 | `barFlatTopMargin` | `int` | `0` | 0–30 | flat | Top margin in px |
 | `barFlatRadius` | `int` | `0` | 0–30 | flat | Corner radius in px |
@@ -329,7 +330,7 @@ All bar config properties are in `MatusConfig` with defaults in `MatusConfig.def
 | `barRightLayout` | `var` | see below | — | — | Right section widget IDs (JS array) |
 
 Default widget layouts:
-- **Left**: `["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]`
+- **Left**: `["powerMenuToggle", "powerProfileToggle", "mediaPlayer", "systemMonitor"]`
 - **Middle**: `["clock", "workspaces", "weather"]`
 - **Right**: `["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]`
 

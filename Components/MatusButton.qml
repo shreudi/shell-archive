@@ -11,6 +11,7 @@ Rectangle {
     property bool showIcon: true
     property bool showText: true
     property int textAlignment: Text.AlignLeft
+    property real iconSize: Theming.iconSizeSm
     property real buttonHeight: Theming.rowHeightSlim + Theming.spacingSm
     property var customColor: null
     property var customTextColor: null
@@ -61,9 +62,8 @@ Rectangle {
             id: iconContainer
 
             visible: root.showIcon && root.iconName !== ""
-            implicitWidth: Theming.iconSizeSm
-            implicitHeight: Theming.iconSizeSm
-            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: root.iconSize
+            Layout.fillHeight: true
 
             Text {
                 id: iconText
@@ -72,7 +72,7 @@ Rectangle {
                 text: root.iconName
                 color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn)
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: Theming.iconSizeSm
+                font.pixelSize: root.iconSize
 
                 RotationAnimator on rotation {
                     running: root.animateIconRotation
@@ -89,11 +89,13 @@ Rectangle {
             text: root.text
             color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceOn)
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmall
+            font.pixelSize: Theming.fontSizeNormal
             font.weight: Theming.fontWeightDemiBold
             Layout.fillWidth: true
+            Layout.fillHeight: true
             elide: Text.ElideRight
             horizontalAlignment: root.textAlignment
+            verticalAlignment: Text.AlignVCenter
         }
     }
 

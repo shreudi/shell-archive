@@ -37,6 +37,7 @@ WlSessionLockSurface {
     readonly property real _contentMargin: Math.round(40 * Theming.paddingMultiplier)
     readonly property real _contentSpacing: Math.round(30 * Theming.spacingMultiplier)
     property real _bgBlur: 1
+    property bool _anyHolding: false
 
     function restoreFocus() {
         if (!keyHandler.activeFocus)
@@ -555,26 +556,60 @@ WlSessionLockSurface {
                                 Quickshell.execDetached(["systemctl", "poweroff"]);
                             }
                             onRestoreFocus: root.restoreFocus
+                            onHoldStarted: root._anyHolding = true
+                            onHoldCancelled: root._anyHolding = false
                         }
 
                         // reboot
                         LockPowerButton {
                             iconText: "\uf053"
+                            hoverColor: Theming.error
                             onClickedAction: function() {
                                 MatusLogger.log("Lock", "Executing reboot");
                                 Quickshell.execDetached(["systemctl", "reboot"]);
                             }
                             onRestoreFocus: root.restoreFocus
+                            onHoldStarted: root._anyHolding = true
+                            onHoldCancelled: root._anyHolding = false
                         }
 
                         // suspend
                         LockPowerButton {
                             iconText: "bedtime"
+                            requireHold: false
                             onClickedAction: function() {
                                 MatusLogger.log("Lock", "Executing suspend");
                                 Quickshell.execDetached(["systemctl", "suspend"]);
                             }
                             onRestoreFocus: root.restoreFocus
+                        }
+                    }
+
+                    Row {
+                        Layout.alignment: Qt.AlignHCenter
+                        spacing: Theming.spacingSm
+                        opacity: root._anyHolding ? 1 : Theming.opacityHint
+
+                        Text {
+                            text: "touch_app"
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                            font.family: Theming.fontFamilyIcon
+                            font.pixelSize: Theming.fontSizeSmallie
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        Text {
+                            text: root._anyHolding ? "Hold to confirm..." : "Hold destructive actions to confirm"
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmallie
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Theming.plainDurationShort3
+                            }
                         }
                     }
 

@@ -33,6 +33,7 @@ Item {
     readonly property int _transformOrigin: Item.Top
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property string expandedSection: ""
+    property string _pendingAction: ""
     property real _collapsedContentHeight: 400
     readonly property real _sessionMaxHeight: Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + Theming.panelPadding * 2 + root._overshootBuffer)
     readonly property real _maxHeight: {
@@ -133,6 +134,18 @@ Item {
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
+            // Dispatch after the CC is closed. Qt.callLater runs once the visible=false
+            // changes above have been committed to the event loop (and thus queued for the
+            // compositor), so the lock's ScreencopyView won't snapshot the CC mid-close.
+            // This structural tie to the close event replaces the fragile fixed-interval timer.
+            if (root._pendingAction !== "") {
+                var action = root._pendingAction;
+                root._pendingAction = "";
+                Qt.callLater(function() {
+                    if (action === "lock")
+                        Quickshell.execDetached(["hyprctl", "dispatch", "global", "matushell:lock"]);
+                });
+            }
         }
     }
 
@@ -223,6 +236,21 @@ Item {
                         anchors.margins: Theming.panelPadding
                         spacing: Theming.spacingMd
 
+                        UserSection {
+                            width: parent.width
+                            onCloseRequested: root.close()
+                            onLockRequested: {
+                                root._pendingAction = "lock";
+                                root.close();
+                            }
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theming.outlineVariant
+                        }
+
                         ConnectivitySection {
                             width: parent.width
                             detailHeightForSection: root._detailHeightForSection
@@ -296,4 +324,6 @@ Item {
                 root._collapsedContentHeight = contentLoader.item.implicitHeight;
         }
     }
+
+    // Lock dispatch (post-close) is handled in panelAnim.onCloseFinished above.
 }

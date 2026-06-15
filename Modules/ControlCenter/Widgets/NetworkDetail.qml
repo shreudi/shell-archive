@@ -62,8 +62,7 @@ Rectangle {
             Layout.minimumHeight: 20
 
             MatusConnectedButton {
-                buttonHeight: Theming.barHeight // I like height 35, barHeight is exactly 35 with scaling
-                fontSize: Theming.fontSizeSmallie
+                buttonHeight: Theming.barHeight // I like height 36, barHeight is exactly 36 with scaling
                 iconSize: Theming.iconSizeSm
                 model: [{
                     "text": "Wi-Fi",
@@ -141,7 +140,7 @@ Rectangle {
                             text: "Wi-Fi is off"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeNormal
                         }
 
                         Text {
@@ -149,7 +148,7 @@ Rectangle {
                             text: "Turn Wi-Fi on to scan"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeSmall
                             opacity: Theming.opacitySecondary
                         }
                     }
@@ -184,7 +183,7 @@ Rectangle {
                             text: "Scanning..."
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeSmall
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -245,7 +244,7 @@ Rectangle {
                                     text: modelData.ssid || "Hidden Network"
                                     color: Theming.surfaceOn
                                     font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSmallie
+                                    font.pixelSize: Theming.fontSizeNormal
                                     font.weight: isConnected ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
@@ -436,7 +435,7 @@ Rectangle {
                             text: "No networks found"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeNormal
                         }
 
                         Text {
@@ -444,7 +443,7 @@ Rectangle {
                             text: "Tap refresh to scan again"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeSmall
                             opacity: Theming.opacitySecondary
                         }
                     }
@@ -476,7 +475,7 @@ Rectangle {
                     text: MatusServices.MatusNetworkService.ethernetConnected ? "Ethernet Connected" : "Ethernet Disconnected"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+                    font.pixelSize: Theming.fontSizeNormal
                 }
 
                 Text {
@@ -485,7 +484,7 @@ Rectangle {
                     text: MatusServices.MatusNetworkService.ethernetName || ""
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+                    font.pixelSize: Theming.fontSizeSmall
                     opacity: Theming.opacitySecondary
                 }
 
@@ -495,7 +494,7 @@ Rectangle {
                     text: MatusServices.MatusNetworkService.ethernetIP || ""
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyMono
-                    font.pixelSize: Theming.fontSizeSmallie
+                    font.pixelSize: Theming.fontSizeSmall
                     opacity: Theming.opacitySecondary
                 }
 
@@ -505,7 +504,7 @@ Rectangle {
                     text: "Connect an Ethernet cable"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+                    font.pixelSize: Theming.fontSizeSmall
                     opacity: Theming.opacitySecondary
                 }
             }

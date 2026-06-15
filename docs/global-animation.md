@@ -32,7 +32,7 @@ Token Computation (Theming.qml)
          │
          ▼
 Consumers
-    MatusPanelAnimation.qml  ──► ControlCenter, Settings, PowerPanel (panel open/close)
+    MatusPanelAnimation.qml  ──► ControlCenter, Settings, PowerProfile (panel open/close)
     MatusDetailHost.qml      ──► Detail panels (expand/collapse)
     NotificationCard.qml     ──► Notification list cards (container transform)
     Launcher.qml             ──► Bottom drawer (effects curve, not spatial — shape handles bounce)

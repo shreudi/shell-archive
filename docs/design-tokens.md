@@ -86,6 +86,7 @@ Scaled by `fontMultiplier`. Aligning with `end4` (M3 Expressive) tokens:
 | `fontSizeHuge` | 22 | 22 | Window titles, main dialog headings |
 | `fontSizeHugeass` | 23 | 23 | Major control actions, clock layouts |
 | `fontSizeTitle` | 26 | 26 | Main lockscreen and OSD overlay headings |
+| `fontSizeDisplay` | 30 | 30 | Extra large display headings (e.g. Power Profile percentage) |
 
 #### Icon size tokens
 
@@ -149,7 +150,7 @@ Scaled by `paddingMultiplier`. These define component heights, icon circles, tog
 | `toggleWidth` | 47 | 47 | Toggle switch width |
 | `toggleHeight` | 29 | 29 | Toggle switch height |
 | `toggleOutlineWidth` | 2 (unscaled) | 2 | Toggle switch outline width (off state only) |
-| `barHeight` | 35 | 35 | Status bar height |
+| `barHeight` | Config: `barHeight` (default 36) | Config * padMult | Status bar height |
 | `barPillHeight` | 25 | 25 | Pill widget height inside the bar (MatusPillBarWidget) |
 | `barPadding` | 8 | 8 | Bar inner padding |
 | `barMargin` | 10 | 10 | Bar outer margin |
@@ -229,7 +230,7 @@ User-configurable bar layout properties. These are **not** Theming tokens — th
 | `barFlatTopMargin` | `int` | `0` | 0–30 | Top margin in px (flat only) |
 | `barFlatRadius` | `int` | `0` | 0–30 | Corner radius in px (flat only) |
 | `barFlatBottomMargin` | `int` | `0` | 0–30 | Bottom margin in px (flat only) |
-| `barLeftLayout` | `var` | `["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]` | — | Left section widget IDs (JS array) |
+| `barLeftLayout` | `var` | `["powerMenuToggle", "powerProfileToggle", "mediaPlayer", "systemMonitor"]` | — | Left section widget IDs (JS array) |
 | `barMiddleLayout` | `var` | `["clock", "workspaces", "weather"]` | — | Middle section widget IDs (JS array) |
 | `barRightLayout` | `var` | `["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]` | — | Right section widget IDs (JS array) |
 

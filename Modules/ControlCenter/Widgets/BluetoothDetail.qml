@@ -88,7 +88,7 @@ Rectangle {
                         text: "Paired Devices"
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
+                        font.pixelSize: Theming.fontSizeNormal
                         font.weight: Theming.fontWeightDemiBold
                         visible: pairedRepeater.count > 0
                     }
@@ -138,7 +138,7 @@ Rectangle {
                                         text: modelData.name || modelData.deviceName || "Unknown Device"
                                         color: Theming.surfaceOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSmallie
+                                        font.pixelSize: Theming.fontSizeNormal
                                         font.weight: isConn ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
@@ -273,7 +273,7 @@ Rectangle {
                         text: "Available Devices"
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
+                        font.pixelSize: Theming.fontSizeNormal
                         font.weight: Theming.fontWeightDemiBold
                     }
 
@@ -313,7 +313,7 @@ Rectangle {
                                         text: modelData.name || modelData.deviceName || "Unknown Device"
                                         color: Theming.surfaceOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSmallie
+                                        font.pixelSize: Theming.fontSizeNormal
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
                                     }
@@ -377,7 +377,7 @@ Rectangle {
                             text: "Scanning..."
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeNormal
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -406,7 +406,7 @@ Rectangle {
                             text: "No devices found"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeNormal
                             opacity: 0.9
                         }
 
@@ -415,7 +415,7 @@ Rectangle {
                             text: "Tap Scan to find nearby devices"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeSmall
                             opacity: Theming.opacitySecondary
                         }
                     }
@@ -444,7 +444,7 @@ Rectangle {
                             text: "Bluetooth is off"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeNormal
                             opacity: 0.9
                         }
 
@@ -453,7 +453,7 @@ Rectangle {
                             text: "Turn Bluetooth on to scan"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeSmall
                             opacity: Theming.opacitySecondary
                         }
                     }

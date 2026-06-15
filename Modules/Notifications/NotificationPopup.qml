@@ -1,62 +1,37 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
 import qs.Core
 
-PanelWindow {
+Item {
     id: root
 
-    property var notifData: null
-    property int screenY: 0
-    property int seq: 0
-    property var barWindowRef: null
+    required property var modelData
+    readonly property var notifData: modelData || null
     property bool exiting: false
-    readonly property bool hovered: cardMouseArea.containsMouse
+    property real _dragX: 0
+    property bool _snapping: false
+
+    readonly property bool hovered: cardHoverHandler.hovered
     readonly property bool isCritical: notifData ? notifData.isCritical : false
+    readonly property bool _showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
+    readonly property bool _hasTimeout: root.notifData && root.notifData.effectiveTimeout > 0
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
-    readonly property int popupHeight: contentCard.implicitHeight
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
-    // Extra left swipe buffer prevents clipping when swiping far left (fade-to-invisible).
-    // Using cardWidth ensures the card can travel almost fully off-screen without clipping.
     readonly property int _leftSwipeBuffer: Math.max(_overshootBuffer * 4, cardWidth)
     readonly property int _rightSwipeBuffer: _overshootBuffer
-    property real _dragX: 0
-    property int _lastMarginScreenY: -1
-    property bool _snapping: false
+    // Height is stable during exit (exit anim only touches x/opacity, and _hasTimeout
+    // depends on effectiveTimeout, not remainingTime), so a plain binding avoids the
+    // self-referencing binding loop of `height: cond ? height : ...`.
+    readonly property real _targetHeight: layout.implicitHeight + Theming.panelPadding * 2 + (root._hasTimeout ? Theming.spacingLg : 0)
 
     signal exitFinished()
     signal dismissRequested()
 
-    function _updateMargins() {
-        if (!barWindowRef || !barWindowRef.screen)
-            return ;
-
-        var barW = barWindowRef._isFlat ? (barWindowRef.width * MatusConfig.barWidth / 100) : barWindowRef.width;
-        var barLeft = barWindowRef._isFlat ? ((barWindowRef.width - barW) / 2) : 0;
-        var marginSide = barLeft + Theming.barPadding;
-        var topOffset = barWindowRef.barBottomY + Theming.barPadding + screenY;
-        var newRight = marginSide - _rightSwipeBuffer;
-        var newTop = topOffset;
-        root.WlrLayershell.margins.left = 0;
-        if (newRight !== root.WlrLayershell.margins.right || newTop !== root.WlrLayershell.margins.top) {
-            root.WlrLayershell.margins.right = newRight;
-            root.WlrLayershell.margins.top = newTop;
-        }
-    }
-
-    function _updateMarginsThrottled() {
-        var currentY = Math.round(screenY);
-        if (currentY !== _lastMarginScreenY) {
-            _lastMarginScreenY = currentY;
-            _updateMargins();
-        }
-    }
-
     function startExit() {
         if (exiting)
-            return ;
+            return;
 
         exiting = true;
         if (notifData)
@@ -71,21 +46,20 @@ PanelWindow {
         exitFinished();
     }
 
-    WlrLayershell.namespace: "matushell:notifpopup"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.exclusiveZone: -1
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    color: "transparent"
-    anchors.top: true
-    anchors.right: true
-    visible: true
-    onScreenYChanged: _updateMarginsThrottled()
-    onBarWindowRefChanged: _updateMargins()
     implicitWidth: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
-    implicitHeight: contentCard.height + _overshootBuffer
+    implicitHeight: contentCard.height
+
+    onHoveredChanged: {
+        if (root.notifData) {
+            if (hovered)
+                root.notifData.pauseTimer();
+            else if (!root.exiting)
+                root.notifData.resumeTimer();
+        }
+    }
+
     Component.onCompleted: {
         contentItem.x = cardWidth + _leftSwipeBuffer + _rightSwipeBuffer;
-        _updateMargins();
         entryTimer.start();
     }
 
@@ -93,27 +67,31 @@ PanelWindow {
         id: contentItem
 
         width: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
-        height: contentCard.height + _overshootBuffer
+        height: contentCard.height
 
         Rectangle {
             id: contentCard
 
             x: _leftSwipeBuffer
             width: cardWidth
-            height: layout.implicitHeight + Theming.panelPadding * 2
+            height: root._targetHeight
             radius: Theming.radiusLg
-            color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.panelTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
+            border.width: root.isCritical ? 1 : 0
+            border.color: Theming.error
             layer.enabled: swipeHandler.active || root.exiting || root._snapping || entryAnim.running
             layer.smooth: true
 
+            HoverHandler {
+                id: cardHoverHandler
+            }
+
             Rectangle {
                 visible: root.isCritical
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: 4
-                radius: 2
+                anchors.fill: parent
+                radius: parent.radius
                 color: Theming.error
+                opacity: 0.06
             }
 
             ColumnLayout {
@@ -127,7 +105,7 @@ PanelWindow {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Theming.spacingSm
+                    spacing: Theming.spacingMd
 
                     NotificationIcon {
                         Layout.alignment: Qt.AlignVCenter
@@ -148,7 +126,7 @@ PanelWindow {
                                 text: root.notifData ? root.notifData.displayAppName : ""
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmallie
+                                font.pixelSize: Theming.fontSizeSmall
                                 elide: Text.ElideRight
                             }
 
@@ -156,14 +134,14 @@ PanelWindow {
                                 text: "\u2022"
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmallie
+                                font.pixelSize: Theming.fontSizeSmall
                             }
 
                             Text {
                                 text: "now"
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmallie
+                                font.pixelSize: Theming.fontSizeSmall
                             }
 
                             Item {
@@ -189,8 +167,8 @@ PanelWindow {
                             text: root.notifData ? root.notifData.summary : ""
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
-                            font.weight: Theming.fontWeightMedium
+                            font.pixelSize: Theming.fontSizeLarge
+                            font.weight: Theming.fontWeightDemiBold
                             elide: Text.ElideRight
                             maximumLineCount: 1
                         }
@@ -198,12 +176,16 @@ PanelWindow {
                 }
 
                 Text {
+                    id: bodyText
+
                     Layout.fillWidth: true
+                    Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
+                    width: layout.width - (Theming.iconCircleSize + Theming.spacingMd)
                     text: root.notifData ? root.notifData.body : ""
                     visible: text !== ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+                    font.pixelSize: Theming.fontSizeSmall
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
@@ -216,25 +198,35 @@ PanelWindow {
 
                 NotificationActions {
                     Layout.fillWidth: true
+                    Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
                     Layout.topMargin: Theming.spacingSm
                     notifData: root.notifData
                 }
             }
-        }
 
-        MouseArea {
-            id: cardMouseArea
+            Rectangle {
+                id: progressTrack
 
-            anchors.fill: contentCard
-            z: -1
-            hoverEnabled: true
-            onEntered: {
-                if (root.notifData)
-                    root.notifData.pauseTimer();
-            }
-            onExited: {
-                if (root.notifData && !root.exiting)
-                    root.notifData.resumeTimer();
+                height: 3
+                radius: 1.5
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: Theming.panelPadding
+                anchors.rightMargin: Theming.panelPadding
+                anchors.bottomMargin: Theming.spacingMd
+                color: Theming.withAlpha(root.isCritical ? Theming.error : Theming.primary, Theming.opacityHover)
+                visible: root._showProgressBar
+
+                Rectangle {
+                    id: progressFill
+
+                    height: parent.height
+                    radius: parent.radius
+                    anchors.left: parent.left
+                    width: parent.width * (root.notifData ? root.notifData.timeoutProgress : 1.0)
+                    color: root.isCritical ? Theming.error : Theming.primary
+                }
             }
         }
     }
@@ -281,21 +273,6 @@ PanelWindow {
 
         target: root.notifData
         enabled: !!root.notifData
-    }
-
-    Connections {
-        function onScreenChanged() {
-            root._updateMargins();
-        }
-
-        target: barWindowRef
-        enabled: !!barWindowRef
-    }
-
-    Binding {
-        target: root
-        property: "screen"
-        value: barWindowRef ? barWindowRef.screen : null
     }
 
     Timer {
@@ -367,16 +344,6 @@ PanelWindow {
             property: "opacity"
             to: 0
             duration: Theming.plainDurationMedium1
-        }
-    }
-
-    Behavior on screenY {
-        enabled: !root.exiting
-
-        NumberAnimation {
-            duration: Theming.plainDurationMedium1
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.plainEasingStandardDecel
         }
     }
 }

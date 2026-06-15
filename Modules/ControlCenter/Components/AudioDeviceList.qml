@@ -110,7 +110,7 @@ Rectangle {
                         text: modelData.description || modelData.name || "Unknown Device"
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
+                        font.pixelSize: Theming.fontSizeNormal
                         font.weight: isDefault ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
                         Layout.fillWidth: true
                         elide: Text.ElideRight
@@ -167,7 +167,7 @@ Rectangle {
                 text: root.emptyText
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie
+                font.pixelSize: Theming.fontSizeNormal
                 opacity: 0.9
             }
         }

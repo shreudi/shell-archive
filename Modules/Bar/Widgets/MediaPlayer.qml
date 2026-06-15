@@ -41,7 +41,7 @@ MatusPillBarWidget {
         Layout.alignment: Qt.AlignVCenter
         Layout.maximumWidth: Math.round(140 * Theming.paddingMultiplier)
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmallie
+        font.pixelSize: Theming.fontSizeSmall
         color: root._hasPlayer ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         elide: Text.ElideRight
         text: root._hasPlayer ? (root._player.trackTitle || "No Track") : "No media playing"
@@ -73,12 +73,23 @@ MatusPillBarWidget {
             font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeLarger
             text: "skip_previous"
-            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+            color: prevMa.containsMouse ? Theming.secondary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             visible: root._hasPlayer && root._player.canGoPrevious
 
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theming.motionDurationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
+                }
+            }
+
             MouseArea {
+                id: prevMa
+
                 anchors.fill: parent
                 anchors.margins: -2
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: MatusMprisService.previousOrRewind()
             }
@@ -95,11 +106,14 @@ MatusPillBarWidget {
             font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeLarger
             text: root._hasPlayer && root._player.isPlaying ? "pause" : "play_arrow"
-            color: root._hasPlayer && root._player.isPlaying ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+            color: playMa.containsMouse ? Theming.secondary : (root._hasPlayer && root._player.isPlaying ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary))
 
             MouseArea {
+                id: playMa
+
                 anchors.fill: parent
                 anchors.margins: -2
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     if (root._player)
@@ -125,12 +139,23 @@ MatusPillBarWidget {
             font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeLarger
             text: "skip_next"
-            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+            color: nextMa.containsMouse ? Theming.secondary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             visible: root._hasPlayer && root._player.canGoNext
 
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theming.motionDurationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
+                }
+            }
+
             MouseArea {
+                id: nextMa
+
                 anchors.fill: parent
                 anchors.margins: -2
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     if (root._player)
