@@ -9,7 +9,7 @@ Item {
     id: root
 
     property bool expanded: false
-    readonly property bool containsMouse: mouseArea.containsMouse
+    readonly property bool containsMouse: hoverHandler.hovered
 
     readonly property real targetWidth: {
         if (SystemTray.items.values.length === 0) return 0;
@@ -69,7 +69,7 @@ Item {
     Timer {
         id: collapseTimer
 
-        interval: 800
+        interval: 150
         repeat: false
         onTriggered: {
             if (!root.containsMouse && !root.isAnyMenuOpen()) {
@@ -98,12 +98,8 @@ Item {
         color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
     }
 
-    MouseArea {
-        id: mouseArea
-
-        anchors.fill: parent
-        hoverEnabled: true
-        acceptedButtons: Qt.NoButton
+    HoverHandler {
+        id: hoverHandler
     }
 
     Row {
