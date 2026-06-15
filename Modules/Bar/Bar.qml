@@ -138,6 +138,54 @@ PanelWindow {
     implicitHeight: _contentHeight + _bulge + _topPad + _bottomPad
     exclusiveZone: _contentHeight + _topPad + _bottomPad
 
+    // add some mask region so click through works on the curved corners in hugging mode, and the area below the bar in flat mode
+    mask: Region {
+        // Flat mode mask: flat bar rect with radius
+        Region {
+            item: root._isFlat ? flatBg : null
+            radius: MatusConfig.barFlatRadius
+        }
+
+        // Hugging mode mask: main bar rect
+        Region {
+            item: !root._isFlat ? huggingBg : null
+        }
+
+        // Left corner (hugging mode)
+        Region {
+            x: 0
+            y: root._contentHeight
+            width: !root._isFlat ? root._bulge : 0
+            height: !root._isFlat ? root._bulge : 0
+
+            Region {
+                x: 0
+                y: root._contentHeight
+                width: !root._isFlat ? 2 * root._bulge : 0
+                height: !root._isFlat ? 2 * root._bulge : 0
+                shape: RegionShape.Ellipse
+                intersection: Intersection.Subtract
+            }
+        }
+
+        // Right corner (hugging mode)
+        Region {
+            x: root.width - root._bulge
+            y: root._contentHeight
+            width: !root._isFlat ? root._bulge : 0
+            height: !root._isFlat ? root._bulge : 0
+
+            Region {
+                x: root.width - 2 * root._bulge
+                y: root._contentHeight
+                width: !root._isFlat ? 2 * root._bulge : 0
+                height: !root._isFlat ? 2 * root._bulge : 0
+                shape: RegionShape.Ellipse
+                intersection: Intersection.Subtract
+            }
+        }
+    }
+
     // --- Control Center is NOT Lazy Loaded so services are available immediately ---
     // Since control center holds references to various services (wifi, bluetooth, brightness, nightlight, pipewire audios)
     ControlCenter {
