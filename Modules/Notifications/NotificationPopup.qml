@@ -20,6 +20,10 @@ Item {
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     readonly property int _leftSwipeBuffer: Math.max(_overshootBuffer * 4, cardWidth)
     readonly property int _rightSwipeBuffer: _overshootBuffer
+    // Height is stable during exit (exit anim only touches x/opacity, and _hasTimeout
+    // depends on effectiveTimeout, not remainingTime), so a plain binding avoids the
+    // self-referencing binding loop of `height: cond ? height : ...`.
+    readonly property real _targetHeight: layout.implicitHeight + Theming.panelPadding * 2 + (root._hasTimeout ? Theming.spacingLg : 0)
 
     signal exitFinished()
     signal dismissRequested()
@@ -69,7 +73,7 @@ Item {
 
             x: _leftSwipeBuffer
             width: cardWidth
-            height: (root.exiting || (root.notifData && root.notifData.closed)) ? height : (layout.implicitHeight + Theming.panelPadding * 2 + (root._hasTimeout ? Theming.spacingLg : 0))
+            height: root._targetHeight
             radius: Theming.radiusLg
             color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
             border.width: root.isCritical ? 1 : 0

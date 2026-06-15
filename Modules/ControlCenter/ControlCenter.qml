@@ -134,8 +134,18 @@ Item {
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
-            if (root._pendingAction !== "")
-                pendingActionTimer.start();
+            // Dispatch after the CC is closed. Qt.callLater runs once the visible=false
+            // changes above have been committed to the event loop (and thus queued for the
+            // compositor), so the lock's ScreencopyView won't snapshot the CC mid-close.
+            // This structural tie to the close event replaces the fragile fixed-interval timer.
+            if (root._pendingAction !== "") {
+                var action = root._pendingAction;
+                root._pendingAction = "";
+                Qt.callLater(function() {
+                    if (action === "lock")
+                        Quickshell.execDetached(["hyprctl", "dispatch", "global", "matushell:lock"]);
+                });
+            }
         }
     }
 
@@ -315,20 +325,5 @@ Item {
         }
     }
 
-    // Brief delay after CC surfaces are hidden before dispatching lock.
-    // Only needed for lock because WlSessionLock's ScreencopyView captures
-    // immediately — without this, it can snapshot the CC mid-close.
-    // Power menu dispatches immediately since it has no screencopy concern.
-    Timer {
-        id: pendingActionTimer
-
-        interval: 1
-        repeat: false
-        onTriggered: {
-            var action = root._pendingAction;
-            root._pendingAction = "";
-            if (action === "lock")
-                Quickshell.execDetached(["hyprctl", "dispatch", "global", "matushell:lock"]);
-        }
-    }
+    // Lock dispatch (post-close) is handled in panelAnim.onCloseFinished above.
 }

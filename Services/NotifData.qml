@@ -26,6 +26,9 @@ Item {
     property bool popup: false
     property int remainingTime: effectiveTimeout
     property bool timerPaused: false
+    // Wall-clock reference for drift-free countdown. Reset to 0 on pause/resume so the
+    // first tick after a gap uses the nominal interval instead of the real elapsed time.
+    property real _lastTick: 0
     readonly property real timeoutProgress: effectiveTimeout > 0 ? (remainingTime / effectiveTimeout) : 1.0
     readonly property bool isCritical: urgency === NotificationUrgency.Critical
     readonly property bool isLow: urgency === NotificationUrgency.Low
@@ -65,10 +68,13 @@ Item {
 
     function pauseTimer() {
         root.timerPaused = true;
+        root._lastTick = 0;
     }
 
     function resumeTimer() {
         root.timerPaused = false;
+        // Reset _lastTick so the first post-pause tick doesn't count the paused interval.
+        root._lastTick = 0;
     }
 
     onPopupChanged: {
@@ -93,7 +99,12 @@ Item {
         repeat: true
         running: root.popup && !root.closed && root.effectiveTimeout > 0 && root.remainingTime > 0 && !root.timerPaused
         onTriggered: {
-            root.remainingTime -= 16;
+            // Use wall-clock deltas instead of fixed 16ms to avoid Timer drift
+            // accumulating over the notification's lifetime.
+            var now = Date.now();
+            var delta = root._lastTick > 0 ? now - root._lastTick : interval;
+            root._lastTick = now;
+            root.remainingTime -= delta;
             if (root.remainingTime <= 0) {
                 root.remainingTime = 0;
                 root.popup = false;

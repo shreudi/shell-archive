@@ -134,15 +134,15 @@ Rectangle {
                                     Layout.fillWidth: true
                                     spacing: 0
 
-                                     Text {
-                                         text: modelData.name || modelData.deviceName || "Unknown Device"
-                                         color: Theming.surfaceOn
-                                         font.family: Theming.fontFamily
-                                         font.pixelSize: Theming.fontSizeNormal
-                                         font.weight: isConn ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
-                                         Layout.fillWidth: true
-                                         elide: Text.ElideRight
-                                     }
+                                    Text {
+                                        text: modelData.name || modelData.deviceName || "Unknown Device"
+                                        color: Theming.surfaceOn
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSizeNormal
+                                        font.weight: isConn ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                    }
 
                                     Text {
                                         text: {
@@ -309,14 +309,14 @@ Rectangle {
                                     Layout.fillWidth: true
                                     spacing: 0
 
-                                     Text {
-                                         text: modelData.name || modelData.deviceName || "Unknown Device"
-                                         color: Theming.surfaceOn
-                                         font.family: Theming.fontFamily
-                                         font.pixelSize: Theming.fontSizeNormal
-                                         Layout.fillWidth: true
-                                         elide: Text.ElideRight
-                                     }
+                                    Text {
+                                        text: modelData.name || modelData.deviceName || "Unknown Device"
+                                        color: Theming.surfaceOn
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: Theming.fontSizeNormal
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                    }
 
                                     Text {
                                         text: MatusServices.MatusBluetoothService.getSignalStrength(modelData)
