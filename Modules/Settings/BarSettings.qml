@@ -61,6 +61,10 @@ Column {
         "id": "mediaPlayer",
         "name": "Media Player",
         "icon": "music_note"
+    }, {
+        "id": "systemTray",
+        "name": "System Tray",
+        "icon": "grid_view"
     }]
     // Shared expanded-section state for accordion behavior across LayoutSection cards
     // (opening one collapses any others). Reset when Settings closes.
@@ -118,6 +122,22 @@ Column {
                 const mode = index === 0 ? "flat" : "hugging";
                 MatusConfig.barMode = mode;
                 MatusLogger.log("Set", "Bar mode: " + mode);
+            }
+        }
+    }
+
+    // Compact System Tray setting
+    MatusSettingsRow {
+        iconName: "expand"
+        title: "Compact system tray"
+        active: true
+        subtitle: MatusConfig.barTrayCompact ? "Collapse tray icons into an arrow" : "Show all tray icons on the bar"
+
+        MatusToggleSwitch {
+            checked: MatusConfig.barTrayCompact
+            onToggled: {
+                MatusConfig.barTrayCompact = !MatusConfig.barTrayCompact;
+                MatusLogger.log("Set", "Compact tray: " + MatusConfig.barTrayCompact);
             }
         }
     }

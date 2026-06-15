@@ -1,0 +1,200 @@
+import QtQuick
+import Quickshell
+import Quickshell.Services.SystemTray
+import qs.Core
+import qs.Components
+import "../../Bar/Widgets"
+
+Item {
+    id: root
+
+    property bool expanded: false
+    readonly property bool containsMouse: mouseArea.containsMouse
+
+    readonly property real targetWidth: {
+        if (SystemTray.items.values.length === 0) return 0;
+
+        var basePadding = Theming.spacingMd * 2;
+        var itemsWidth = SystemTray.items.values.length * (Theming.iconCircleSize + Theming.spacingSm) - Theming.spacingSm;
+
+        if (!MatusConfig.barTrayCompact) {
+            return itemsWidth + basePadding;
+        }
+
+        var arrowWidth = expandIcon.implicitWidth + Theming.spacingSm;
+        return (expanded ? arrowWidth + itemsWidth : expandIcon.implicitWidth) + basePadding;
+    }
+
+    function isAnyMenuOpen() {
+        for (var i = 0; i < itemsRepeater.count; i++) {
+            var widget = itemsRepeater.itemAt(i);
+            if (widget && widget.popupOpen) return true;
+        }
+        return false;
+    }
+
+    implicitWidth: targetWidth
+    implicitHeight: Theming.barPillHeight
+    width: implicitWidth
+    height: implicitHeight
+    visible: SystemTray.items.values.length > 0
+
+    onContainsMouseChanged: {
+        if (containsMouse) {
+            collapseTimer.stop();
+            if (MatusConfig.barTrayCompact) {
+                root.expanded = true;
+            }
+        } else {
+            collapseTimer.start();
+        }
+    }
+
+    Component.onCompleted: {
+        MatusLogger.log("Tray", "SystemTray widget loaded. Active items count: " + SystemTray.items.values.length);
+        for (var i = 0; i < SystemTray.items.values.length; i++) {
+            var item = SystemTray.items.values[i];
+            MatusLogger.log("Tray", "  - [" + i + "] id: " + item.id + " | title: " + item.title + " | icon: " + item.icon);
+        }
+    }
+
+    Behavior on implicitWidth {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
+    Timer {
+        id: collapseTimer
+
+        interval: 800
+        repeat: false
+        onTriggered: {
+            if (!root.containsMouse && !root.isAnyMenuOpen()) {
+                root.expanded = false;
+            }
+        }
+    }
+
+    Connections {
+        function onValuesChanged() {
+            MatusLogger.log("Tray", "SystemTray items changed. Total: " + SystemTray.items.values.length);
+            for (var i = 0; i < SystemTray.items.values.length; i++) {
+                var item = SystemTray.items.values[i];
+                MatusLogger.log("Tray", "  - [" + i + "] id: " + item.id + " | title: " + item.title);
+            }
+        }
+
+        target: SystemTray.items
+    }
+
+    Rectangle {
+        id: bg
+
+        anchors.fill: parent
+        radius: Theming.radiusPill
+        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+    }
+
+    MouseArea {
+        id: mouseArea
+
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+    }
+
+    Row {
+        id: mainRow
+
+        anchors.centerIn: parent
+        height: parent.height
+        spacing: Theming.spacingSm
+
+        Item {
+            id: expandArrowContainer
+
+            visible: MatusConfig.barTrayCompact
+            width: expandIcon.implicitWidth
+            height: parent.height
+
+            Text {
+                id: expandIcon
+
+                anchors.centerIn: parent
+                font.family: Theming.fontFamilyIcon
+                font.pixelSize: Theming.fontSizeNormal
+                text: root.expanded ? "keyboard_arrow_right" : "keyboard_arrow_left"
+                color: Theming.primary
+
+                Behavior on text {
+                    SequentialAnimation {
+                        NumberAnimation { target: expandIcon; property: "opacity"; to: 0; duration: 75 }
+                        PropertyAction { target: expandIcon; property: "text" }
+                        NumberAnimation { target: expandIcon; property: "opacity"; to: 1; duration: 75 }
+                    }
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    root.expanded = !root.expanded;
+                }
+            }
+        }
+
+        Row {
+            id: itemsRow
+
+            spacing: Theming.spacingSm
+            height: parent.height
+            clip: true
+            width: {
+                var totalW = SystemTray.items.values.length * (Theming.iconCircleSize + Theming.spacingSm) - Theming.spacingSm;
+                if (!MatusConfig.barTrayCompact) return totalW;
+                return root.expanded ? totalW : 0;
+            }
+            opacity: {
+                if (!MatusConfig.barTrayCompact) return 1.0;
+                return root.expanded ? 1.0 : 0.0;
+            }
+
+            Behavior on width {
+                NumberAnimation {
+                    duration: Theming.motionDurationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastSpatial
+                }
+            }
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Theming.motionDurationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
+                }
+            }
+
+            Repeater {
+                id: itemsRepeater
+
+                model: SystemTray.items
+                delegate: SystemTrayItemWidget {
+                    required property var modelData
+
+                    trayItemData: modelData
+
+                    onPopupOpenChanged: {
+                        if (!popupOpen && !root.containsMouse && !root.isAnyMenuOpen()) {
+                            collapseTimer.start();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
