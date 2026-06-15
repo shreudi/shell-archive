@@ -63,7 +63,7 @@ Rectangle {
                 text: root.title
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeLarge
+                font.pixelSize: Theming.fontSizeNormal
                 font.weight: Theming.fontWeightDemiBold
                 Layout.fillWidth: true
                 elide: Text.ElideRight
