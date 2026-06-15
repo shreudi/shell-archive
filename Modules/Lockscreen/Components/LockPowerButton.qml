@@ -11,9 +11,12 @@ Rectangle {
     property color hoverColor: Theming.primary
     property var onClickedAction: null
     property var onRestoreFocus: null
+    property bool requireHold: true
     property real _holdProgress: 0
 
     signal clicked()
+    signal holdStarted()
+    signal holdCancelled()
 
     width: 70
     height: 70
@@ -79,18 +82,40 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onPressed: {
+            if (!root.requireHold)
+                return;
+
             holding = true;
             holdAnim.start();
+            root.holdStarted();
         }
         onReleased: {
+            if (!root.requireHold)
+                return;
+
             holding = false;
             holdAnim.stop();
             root._holdProgress = 0;
+            root.holdCancelled();
+        }
+        onClicked: {
+            if (root.requireHold)
+                return;
+
+            if (root.onClickedAction)
+                root.onClickedAction();
+
+            if (root.onRestoreFocus)
+                root.onRestoreFocus();
         }
         onExited: {
+            if (!root.requireHold)
+                return;
+
             holding = false;
             holdAnim.stop();
             root._holdProgress = 0;
+            root.holdCancelled();
         }
     }
 
