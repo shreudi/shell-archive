@@ -230,7 +230,7 @@ User-configurable bar layout properties. These are **not** Theming tokens — th
 | `barFlatTopMargin` | `int` | `0` | 0–30 | Top margin in px (flat only) |
 | `barFlatRadius` | `int` | `0` | 0–30 | Corner radius in px (flat only) |
 | `barFlatBottomMargin` | `int` | `0` | 0–30 | Bottom margin in px (flat only) |
-| `barLeftLayout` | `var` | `["powerMenuToggle", "powerPanel", "mediaPlayer", "systemMonitor"]` | — | Left section widget IDs (JS array) |
+| `barLeftLayout` | `var` | `["powerMenuToggle", "powerProfileToggle", "mediaPlayer", "systemMonitor"]` | — | Left section widget IDs (JS array) |
 | `barMiddleLayout` | `var` | `["clock", "workspaces", "weather"]` | — | Middle section widget IDs (JS array) |
 | `barRightLayout` | `var` | `["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]` | — | Right section widget IDs (JS array) |
 

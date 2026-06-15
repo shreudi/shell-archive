@@ -248,8 +248,4 @@ ListView {
 
 **Gotchas:**
 *   **Delegate Destruction Timing**: If the delegate manages its own swipe or close exit animation, do not remove it from the backend list until the animation completes. Call a callback/signal (like `onDismissRequested` above) on the animation's `onStopped` handler. This allows the animation to play fully before `ScriptModel` removes the delegate and destroys it.
-```
-```
-
-**Gotchas:**
-*   **Slider Debouncing:** While the `blockReloadTimer` safely handles rapid `writeAdapter()` spam, allowing live visual feedback for UI properties (like fonts and padding), you **must** use `updateOnRelease: true` for settings that trigger external system changes (like `IdleMonitor` timeouts or `hyprsunset`). Spamming Wayland APIs or process spawns during a drag will DDOS the compositor or crash the listener. See `docs/performance.md` Section 10 for the full breakdown of when to use live vs. release-only updates.
+*   **Slider Debouncing**: While the `blockReloadTimer` safely handles rapid `writeAdapter()` spam, allowing live visual feedback for UI properties (like fonts and padding), you **must** use `updateOnRelease: true` for settings that trigger external system changes (like `IdleMonitor` timeouts or `hyprsunset`). Spamming Wayland APIs or process spawns during a drag will DDOS the compositor or crash the listener. See `docs/performance.md` Section 10 for the full breakdown of when to use live vs. release-only updates.

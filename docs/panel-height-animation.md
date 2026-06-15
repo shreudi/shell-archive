@@ -302,8 +302,5 @@ Item {
     }
 }
 ```
-        }
-    }
-```
 
 Implementation reference: `Modules/ControlCenter/ControlCenter.qml`.
