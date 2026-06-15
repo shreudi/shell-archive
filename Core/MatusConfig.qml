@@ -47,6 +47,7 @@ Item {
     property alias panelTransparency: adapter.panelTransparency
     property alias layerTransparency: adapter.layerTransparency
 
+    property alias barHeight: adapter.barHeight
     property alias barMode: adapter.barMode
     property alias barWidth: adapter.barWidth
     property alias barHuggingStrength: adapter.barHuggingStrength
@@ -97,6 +98,7 @@ Item {
         readonly property real barTransparency: 1.0
         readonly property real panelTransparency: 1.0
         readonly property real layerTransparency: 1.0
+        readonly property int barHeight: 36
         readonly property string barMode: "flat"
         readonly property int barWidth: 100
         readonly property int barHuggingStrength: 25
@@ -203,6 +205,7 @@ Item {
             property real barTransparency: 1.0
             property real panelTransparency: 1.0
             property real layerTransparency: 1.0
+            property int barHeight: 36
             property string barMode: "flat"
             property int barWidth: 100
             property int barHuggingStrength: 25

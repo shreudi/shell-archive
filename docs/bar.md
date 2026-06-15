@@ -319,6 +319,7 @@ All bar config properties are in `MatusConfig` with defaults in `MatusConfig.def
 | Property | Type | Default | Range | Mode | Description |
 |----------|------|---------|-------|------|-------------|
 | `barMode` | `string` | `"flat"` | `"flat"`, `"hugging"` | — | Bar shape mode |
+| `barHeight` | `int` | `36` | 20–50 | — | Status bar inner height |
 | `barWidth` | `int` | `100` | 50–100 | flat | Bar width as % of screen width |
 | `barFlatTopMargin` | `int` | `0` | 0–30 | flat | Top margin in px |
 | `barFlatRadius` | `int` | `0` | 0–30 | flat | Corner radius in px |
