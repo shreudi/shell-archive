@@ -223,7 +223,7 @@ StackView {
             Column {
                 id: layoutColumn
 
-                width: parent.width
+                width: parent.width - Theming.spacingSm * 2
                 spacing: 1
 
                 QsMenuOpener {
@@ -237,7 +237,7 @@ StackView {
                     delegate: Rectangle {
                         id: itemBg
 
-                        width: parent.width - Theming.spacingSm * 2
+                        width: parent.width
                         height: modelData.isSeparator ? 1 + Theming.spacingSm * 2 : Math.round(28 * Theming.paddingMultiplier)
                         anchors.horizontalCenter: parent.horizontalCenter
                         radius: modelData.isSeparator ? 0 : height / 2
