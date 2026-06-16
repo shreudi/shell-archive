@@ -64,7 +64,7 @@ MouseArea {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: parent.radius
+        cornerRadius: bgHighlight.radius
         rippleColor: Theming.primary
     }
 

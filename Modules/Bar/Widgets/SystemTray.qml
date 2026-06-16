@@ -26,8 +26,8 @@ Item {
             return itemsWidth + basePadding;
         }
 
-        var arrowWidth = expandIcon.implicitWidth + _itemSpacing;
-        return (expanded ? arrowWidth + itemsWidth : expandIcon.implicitWidth) + basePadding;
+        var arrowWidth = Theming.barPillHeight + _itemSpacing;
+        return (expanded ? arrowWidth + itemsWidth : Theming.barPillHeight) + basePadding;
     }
 
     function isAnyMenuOpen() {
@@ -110,7 +110,9 @@ Item {
     Row {
         id: mainRow
 
-        anchors.centerIn: parent
+        anchors.left: parent.left
+        anchors.leftMargin: root._padH
+        anchors.verticalCenter: parent.verticalCenter
         height: parent.height
         spacing: root._itemSpacing
 
@@ -118,7 +120,7 @@ Item {
             id: expandArrowContainer
 
             visible: MatusConfig.barTrayCompact
-            width: expandIcon.implicitWidth
+            width: Theming.barPillHeight
             height: parent.height
 
             Text {
