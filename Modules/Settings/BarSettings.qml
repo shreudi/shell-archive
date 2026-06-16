@@ -65,6 +65,10 @@ Column {
         "id": "systemTray",
         "name": "System Tray",
         "icon": "grid_view"
+    }, {
+        "id": "colorPicker",
+        "name": "Color Picker",
+        "icon": "colorize"
     }]
     // Shared expanded-section state for accordion behavior across LayoutSection cards
     // (opening one collapses any others). Reset when Settings closes.

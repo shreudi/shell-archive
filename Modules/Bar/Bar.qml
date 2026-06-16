@@ -32,6 +32,10 @@ PanelWindow {
     readonly property color _barColor: Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)
     property real barContentHeight: _contentHeight
     readonly property real barBottomY: _contentHeight + _topPad
+    // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
+    property var osd: null
+    // Reference to the color picker widget, set when it loads (used by its GlobalShortcut)
+    property var colorPickerWidget: null
 
     // Returns the WlrLayershell left margin for a panel anchored to a bar section.
     // The panel window is wider than the visible panel by `overshootBuffer` on one side:
@@ -119,6 +123,12 @@ PanelWindow {
         case "powerProfileToggle":
             if (widget.powerProfile !== undefined)
                 widget.powerProfile = powerProfile;
+
+            break;
+        case "colorPicker":
+            root.colorPickerWidget = widget;
+            if (widget.osd !== undefined)
+                widget.osd = root.osd;
 
             break;
         case "mediaPlayer":
@@ -487,5 +497,15 @@ PanelWindow {
         name: "mediaPlayer"
         description: "Toggle media player"
         onPressed: mediaPlayer.toggle()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "colorPicker"
+        description: "Pick a screen color with hyprpicker"
+        onPressed: {
+            if (root.colorPickerWidget)
+                root.colorPickerWidget.pickColor();
+        }
     }
 }

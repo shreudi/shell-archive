@@ -8,6 +8,8 @@ import Quickshell
 ShellRoot {
     Bar {
         id: bar
+
+        osd: osd
     }
 
     ScreenCorners {
@@ -18,6 +20,8 @@ ShellRoot {
     }
 
     Osd {
+        id: osd
+
         barWindowRef: bar
     }
 
