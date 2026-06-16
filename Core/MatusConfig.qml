@@ -54,6 +54,8 @@ Item {
     property alias barFlatTopMargin: adapter.barFlatTopMargin
     property alias barFlatRadius: adapter.barFlatRadius
     property alias barFlatBottomMargin: adapter.barFlatBottomMargin
+    property alias barTrayCompact: adapter.barTrayCompact
+    property alias barTrayTintIcons: adapter.barTrayTintIcons
 
     property alias barLeftLayout: adapter.barLeftLayout
     property alias barMiddleLayout: adapter.barMiddleLayout
@@ -105,9 +107,11 @@ Item {
         readonly property int barFlatTopMargin: 0
         readonly property int barFlatRadius: 0
         readonly property int barFlatBottomMargin: 0
-        readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "mediaPlayer", "systemMonitor"]
+        readonly property bool barTrayCompact: true
+        readonly property bool barTrayTintIcons: false
+        readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
-        readonly property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
+        readonly property var barRightLayout: ["systemTray", "controlCenterToggle", "dateWidget", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
         readonly property string lastPlayerIdentity: ""
@@ -212,9 +216,11 @@ Item {
             property int barFlatTopMargin: 0
             property int barFlatRadius: 0
             property int barFlatBottomMargin: 0
-            property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "mediaPlayer", "systemMonitor"]
+            property bool barTrayCompact: true
+            property bool barTrayTintIcons: false
+            property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
             property var barMiddleLayout: ["clock", "workspaces", "weather"]
-            property var barRightLayout: ["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]
+            property var barRightLayout: ["systemTray", "controlCenterToggle", "dateWidget", "notificationToggle"]
             property int screenCornerMode: 2
             property int screenCornerRadius: 23
             property string lastPlayerIdentity: ""

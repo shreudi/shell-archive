@@ -61,6 +61,10 @@ Column {
         "id": "mediaPlayer",
         "name": "Media Player",
         "icon": "music_note"
+    }, {
+        "id": "systemTray",
+        "name": "System Tray",
+        "icon": "grid_view"
     }]
     // Shared expanded-section state for accordion behavior across LayoutSection cards
     // (opening one collapses any others). Reset when Settings closes.
