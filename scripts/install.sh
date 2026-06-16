@@ -263,6 +263,7 @@ PACMAN_PACKAGES=(
   qt6-tools
   qt6-wayland
   hyprsunset
+  hyprpicker
   ddcutil
   libnotify
   jq
