@@ -111,7 +111,7 @@ Item {
         readonly property bool barTrayTintIcons: false
         readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
-        readonly property var barRightLayout: ["systemTray", "controlCenterToggle", "dateWidget", "notificationToggle"]
+        readonly property var barRightLayout: ["systemTray", "colorPicker", "controlCenterToggle", "dateWidget", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
         readonly property string lastPlayerIdentity: ""
@@ -220,7 +220,7 @@ Item {
             property bool barTrayTintIcons: false
             property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
             property var barMiddleLayout: ["clock", "workspaces", "weather"]
-            property var barRightLayout: ["systemTray", "controlCenterToggle", "dateWidget", "notificationToggle"]
+            property var barRightLayout: ["systemTray", "colorPicker", "controlCenterToggle", "dateWidget", "notificationToggle"]
             property int screenCornerMode: 2
             property int screenCornerRadius: 23
             property string lastPlayerIdentity: ""

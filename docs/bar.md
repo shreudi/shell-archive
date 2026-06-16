@@ -330,9 +330,9 @@ All bar config properties are in `MatusConfig` with defaults in `MatusConfig.def
 | `barRightLayout` | `var` | see below | — | — | Right section widget IDs (JS array) |
 
 Default widget layouts:
-- **Left**: `["powerMenuToggle", "powerProfileToggle", "mediaPlayer", "systemMonitor"]`
+- **Left**: `["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer", "colorPicker"]`
 - **Middle**: `["clock", "workspaces", "weather"]`
-- **Right**: `["dateWidget", "controlCenterToggle", "settingsToggle", "notificationToggle"]`
+- **Right**: `["systemTray", "controlCenterToggle", "dateWidget", "notificationToggle"]`
 
 Settings are conditionally shown based on active mode:
 - Flat-only: Bar width, Top margin, Rounded corners

@@ -71,6 +71,11 @@ dispatch "powerMenu"
 sleep 0.5
 
 echo ""
+echo "--- Color picker (interactive: click a pixel, or press Esc to cancel) ---"
+dispatch "colorPicker"
+sleep 3
+
+echo ""
 echo "=== OSD shortcuts ==="
 echo ""
 echo "--- Volume up ---"
