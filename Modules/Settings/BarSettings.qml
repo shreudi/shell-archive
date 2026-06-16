@@ -126,22 +126,6 @@ Column {
         }
     }
 
-    // Compact System Tray setting
-    MatusSettingsRow {
-        iconName: "expand"
-        title: "Compact system tray"
-        active: true
-        subtitle: MatusConfig.barTrayCompact ? "Collapse tray icons into an arrow" : "Show all tray icons on the bar"
-
-        MatusToggleSwitch {
-            checked: MatusConfig.barTrayCompact
-            onToggled: {
-                MatusConfig.barTrayCompact = !MatusConfig.barTrayCompact;
-                MatusLogger.log("Set", "Compact tray: " + MatusConfig.barTrayCompact);
-            }
-        }
-    }
-
     // Bar height slider (available in both modes)
     MatusSliderRow {
         id: barHeightSlider

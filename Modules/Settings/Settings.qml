@@ -162,6 +162,10 @@ Item {
                         width: parent.width
                     }
 
+                    TraySettings {
+                        width: parent.width
+                    }
+
                     WorkspaceSettings {
                         width: parent.width
                     }

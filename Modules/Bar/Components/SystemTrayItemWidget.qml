@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
@@ -73,6 +74,11 @@ MouseArea {
         height: Theming.iconSizeSm
         source: root.getTrayIcon(root.trayItemData ? root.trayItemData.icon : "")
         asynchronous: true
+        layer.enabled: MatusConfig.barTrayTintIcons
+        layer.effect: MultiEffect {
+            colorization: 1.0
+            colorizationColor: Theming.primary
+        }
     }
 
     Loader {
