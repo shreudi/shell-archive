@@ -26,8 +26,18 @@ Item {
             return itemsWidth + basePadding;
         }
 
-        var arrowWidth = Theming.barPillHeight + _itemSpacing;
-        return (expanded ? arrowWidth + itemsWidth : Theming.barPillHeight) + basePadding;
+        var arrowWidth = Theming.iconSizeSm;
+        return expanded ? (arrowWidth + _itemSpacing + itemsWidth + basePadding) : Theming.barPillHeight;
+    }
+
+    property real currentLeftMargin: {
+        if (!MatusConfig.barTrayCompact) return _padH;
+        return expanded ? _padH : 0;
+    }
+
+    property real arrowContainerWidth: {
+        if (!MatusConfig.barTrayCompact) return Theming.iconSizeSm;
+        return expanded ? Theming.iconSizeSm : Theming.barPillHeight;
     }
 
     function isAnyMenuOpen() {
@@ -64,6 +74,22 @@ Item {
     }
 
     Behavior on implicitWidth {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
+    Behavior on currentLeftMargin {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
+    Behavior on arrowContainerWidth {
         NumberAnimation {
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
@@ -111,7 +137,7 @@ Item {
         id: mainRow
 
         anchors.left: parent.left
-        anchors.leftMargin: root._padH
+        anchors.leftMargin: root.currentLeftMargin
         anchors.verticalCenter: parent.verticalCenter
         height: parent.height
         spacing: root._itemSpacing
@@ -120,7 +146,7 @@ Item {
             id: expandArrowContainer
 
             visible: MatusConfig.barTrayCompact
-            width: Theming.barPillHeight
+            width: root.arrowContainerWidth
             height: parent.height
 
             Text {
