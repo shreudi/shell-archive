@@ -1,4 +1,2 @@
 module Widgets
 SystemTray 1.0 SystemTray.qml
-SystemTrayItemWidget 1.0 SystemTrayItemWidget.qml
-SystemTrayItemMenu 1.0 SystemTrayItemMenu.qml

@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Services.SystemTray
 import qs.Core
 import qs.Components
-import "../../Bar/Widgets"
+import "../Components"
 
 Item {
     id: root
