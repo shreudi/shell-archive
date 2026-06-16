@@ -26,7 +26,7 @@ Item {
             return itemsWidth + basePadding;
         }
 
-        var arrowWidth = Theming.iconSizeSm;
+        var arrowWidth = Theming.barPillHeight;
         return expanded ? (arrowWidth + _itemSpacing + itemsWidth + basePadding) : Theming.barPillHeight;
     }
 
@@ -37,7 +37,7 @@ Item {
 
     property real arrowContainerWidth: {
         if (!MatusConfig.barTrayCompact) return Theming.iconSizeSm;
-        return expanded ? Theming.iconSizeSm : Theming.barPillHeight;
+        return Theming.barPillHeight;
     }
 
     function isAnyMenuOpen() {
@@ -149,6 +149,29 @@ Item {
             width: root.arrowContainerWidth
             height: parent.height
 
+            Rectangle {
+                id: expandHoverBg
+
+                anchors.fill: parent
+                radius: height / 2
+                color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0)
+                visible: color.a > 0
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theming.plainDurationShort3
+                    }
+                }
+            }
+
+            MatusRipple {
+                id: expandRipple
+
+                anchors.fill: parent
+                cornerRadius: parent.height / 2
+                rippleColor: Theming.primary
+            }
+
             Text {
                 id: expandIcon
 
@@ -157,6 +180,7 @@ Item {
                 font.pixelSize: Theming.fontSizeNormal
                 text: root.expanded ? "keyboard_arrow_right" : "keyboard_arrow_left"
                 color: Theming.primary
+                z: 1
 
                 Behavior on text {
                     SequentialAnimation {
@@ -168,8 +192,14 @@ Item {
             }
 
             MouseArea {
+                id: ma
+
                 anchors.fill: parent
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
+                onPressed: function(mouse) {
+                    expandRipple.triggerRipple(mouse.x, mouse.y);
+                }
                 onClicked: {
                     root.expanded = !root.expanded;
                 }

@@ -61,7 +61,7 @@ PanelWindow {
         id: menuBackground
 
         radius: Theming.radius
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
         transformOrigin: Item.Top
         opacity: panelAnim.panelOpacity
         scale: panelAnim.panelScale

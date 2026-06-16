@@ -13,6 +13,7 @@ MouseArea {
 
     property var trayItemData: null
     property bool popupOpen: false
+    readonly property real _stateOpacity: root.containsPress ? Theming.opacityPress : (root.containsMouse || root.popupOpen) ? Theming.opacityHover : 0
 
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     hoverEnabled: true
@@ -57,7 +58,14 @@ MouseArea {
 
         anchors.fill: parent
         radius: height / 2
-        color: root.containsMouse || root.popupOpen ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : "transparent"
+        color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, root._stateOpacity)
+        visible: root._stateOpacity > 0
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Theming.plainDurationShort3
+            }
+        }
     }
 
     MatusRipple {
