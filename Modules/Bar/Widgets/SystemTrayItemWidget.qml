@@ -13,7 +13,6 @@ MouseArea {
 
     property var trayItemData: null
     property bool popupOpen: false
-    property bool _showing: false
 
     function getTrayIcon(icon) {
         if (!icon) return "";
@@ -45,11 +44,10 @@ MouseArea {
         }
     }
 
-    Timer {
-        id: showAnimTimer
-
-        interval: 10
-        onTriggered: root._showing = true
+    onPopupOpenChanged: {
+        if (popupOpen) {
+            menuLoader.active = true;
+        }
     }
 
     Rectangle {
@@ -81,14 +79,7 @@ MouseArea {
     Loader {
         id: menuLoader
 
-        active: root.popupOpen
-        onActiveChanged: {
-            if (active) {
-                showAnimTimer.start();
-            } else {
-                root._showing = false;
-            }
-        }
+        active: false
 
         sourceComponent: PanelWindow {
             id: menuWindow
@@ -115,6 +106,17 @@ MouseArea {
                 when: root.QsWindow != null && root.QsWindow.screen != null
             }
 
+            MatusPanelAnimation {
+                id: panelAnim
+
+                isOpen: root.popupOpen
+                spatialDuration: Theming.motionDurationFastSpatial
+                spatialCurve: Theming.motionCurveFastSpatial
+                onCloseFinished: {
+                    menuLoader.active = false;
+                }
+            }
+
             // Click outside to dismiss the menu
             MouseArea {
                 anchors.fill: parent
@@ -130,8 +132,8 @@ MouseArea {
                 radius: Theming.radius
                 color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
                 transformOrigin: Item.Top
-                opacity: root._showing ? 1 : 0
-                scale: root._showing ? 1 : 0.92
+                opacity: panelAnim.panelOpacity
+                scale: panelAnim.panelScale
                 implicitWidth: menuContent.implicitWidth
                 implicitHeight: menuContent.implicitHeight
 
@@ -147,16 +149,9 @@ MouseArea {
                     var pos = root.QsWindow.mapFromItem(root, 0, root.height);
                     var calculatedY = pos.y + Theming.spacingSm;
                     if (calculatedY + implicitHeight > screen.height - Theming.spacingSm) {
-                        calculatedY = pos.y - implicitHeight - Theming.spacingSm;
+                        return pos.y - implicitHeight - Theming.spacingSm - panelAnim.panelOffsetY;
                     }
-                    return calculatedY;
-                }
-
-                Behavior on opacity {
-                    NumberAnimation { duration: Theming.plainDurationShort3 }
-                }
-                Behavior on scale {
-                    NumberAnimation { duration: Theming.plainDurationShort3; easing.type: Easing.OutQuad }
+                    return calculatedY + panelAnim.panelOffsetY;
                 }
 
                 SystemTrayItemMenu {

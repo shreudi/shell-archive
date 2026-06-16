@@ -17,11 +17,88 @@ StackView {
 
     implicitWidth: currentItem ? currentItem.implicitWidth : 260
     implicitHeight: currentItem ? currentItem.implicitHeight : 0
-    pushEnter: Transition {}
-    pushExit: Transition {}
-    popEnter: Transition {}
-    popExit: Transition {}
+    clip: true
     initialItem: subMenuComponent
+
+    pushEnter: Transition {
+        PropertyAnimation {
+            property: "x"
+            from: root.width
+            to: 0
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+        PropertyAnimation {
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Theming.motionDurationFastEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastEffects
+        }
+    }
+
+    pushExit: Transition {
+        PropertyAnimation {
+            property: "x"
+            to: -root.width
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+        PropertyAnimation {
+            property: "opacity"
+            to: 0
+            duration: Theming.motionDurationFastEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastEffects
+        }
+    }
+
+    popEnter: Transition {
+        PropertyAnimation {
+            property: "x"
+            from: -root.width
+            to: 0
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+        PropertyAnimation {
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Theming.motionDurationFastEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastEffects
+        }
+    }
+
+    popExit: Transition {
+        PropertyAnimation {
+            property: "x"
+            to: root.width
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+        PropertyAnimation {
+            property: "opacity"
+            to: 0
+            duration: Theming.motionDurationFastEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastEffects
+        }
+    }
+
+    Behavior on implicitHeight {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
 
     Component {
         id: subMenuComponent
