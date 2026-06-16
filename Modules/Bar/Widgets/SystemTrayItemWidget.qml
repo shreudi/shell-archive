@@ -137,6 +137,16 @@ MouseArea {
                 implicitWidth: menuContent.implicitWidth
                 implicitHeight: menuContent.implicitHeight
 
+                focus: true
+                Keys.onPressed: function(event) {
+                    if (event.key === Qt.Key_Escape) {
+                        root.popupOpen = false;
+                        event.accepted = true;
+                    }
+                }
+
+                Component.onCompleted: forceActiveFocus()
+
                 x: {
                     if (!root || !root.QsWindow) return 0;
                     var pos = root.QsWindow.mapFromItem(root, 0, 0);
