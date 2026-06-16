@@ -14,22 +14,7 @@ MouseArea {
     property var trayItemData: null
     property bool popupOpen: false
 
-    function getTrayIcon(icon) {
-        if (!icon) return "";
-        if (typeof icon !== 'string' && !(icon instanceof String)) return "";
-        if (icon.includes("?path=")) {
-            var parts = icon.split("?path=");
-            var name = parts[0];
-            var path = parts[1];
-            return "file://" + path + "/" + name.substring(name.lastIndexOf("/") + 1);
-        }
-        if (icon.startsWith("/") && !icon.startsWith("file://")) {
-            return "file://" + icon;
-        }
-        return icon;
-    }
-
-    acceptedButtons: Qt.LeftButton
+    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     implicitWidth: Theming.barPillHeight
@@ -39,9 +24,26 @@ MouseArea {
 
     onClicked: function(mouse) {
         ripple.triggerRipple(mouse.x, mouse.y);
-        if (trayItemData && trayItemData.hasMenu) {
-            root.popupOpen = !root.popupOpen;
+        if (!trayItemData)
+            return;
+        if (mouse.button === Qt.LeftButton) {
+            if (trayItemData.onlyMenu && trayItemData.hasMenu)
+                root.popupOpen = !root.popupOpen;
+            else
+                trayItemData.activate();
+        } else if (mouse.button === Qt.RightButton) {
+            if (trayItemData.hasMenu)
+                root.popupOpen = !root.popupOpen;
+        } else if (mouse.button === Qt.MiddleButton) {
+            trayItemData.secondaryActivate();
         }
+    }
+
+    onWheel: function(wheel) {
+        if (!trayItemData)
+            return;
+        var horizontal = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y);
+        trayItemData.scroll(horizontal ? wheel.angleDelta.x : wheel.angleDelta.y, horizontal);
     }
 
     onPopupOpenChanged: {
@@ -72,7 +74,7 @@ MouseArea {
         anchors.centerIn: parent
         width: Theming.iconSizeSm
         height: Theming.iconSizeSm
-        source: root.getTrayIcon(root.trayItemData ? root.trayItemData.icon : "")
+        source: root.trayItemData ? root.trayItemData.icon : ""
         asynchronous: true
         layer.enabled: MatusConfig.barTrayTintIcons
         layer.effect: MultiEffect {

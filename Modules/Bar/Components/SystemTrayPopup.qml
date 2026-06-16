@@ -105,7 +105,7 @@ PanelWindow {
 
             menuHandle: rootWindow.trayItemData ? rootWindow.trayItemData.menu : null
             trayTitle: rootWindow.trayItemData ? rootWindow.trayItemData.title : ""
-            trayIcon: rootWindow.trayItemWidget ? rootWindow.trayItemWidget.getTrayIcon(rootWindow.trayItemData ? rootWindow.trayItemData.icon : "") : ""
+            trayIcon: rootWindow.trayItemData ? rootWindow.trayItemData.icon : ""
             onTriggered: {
                 rootWindow.closeRequested();
             }
