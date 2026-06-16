@@ -147,8 +147,11 @@ MouseArea {
                 y: {
                     if (!root || !root.QsWindow) return 0;
                     var pos = root.QsWindow.mapFromItem(root, 0, root.height);
-                    var calculatedY = pos.y + Theming.spacingSm;
-                    if (calculatedY + implicitHeight > screen.height - Theming.spacingSm) {
+                    var topPad = MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0;
+                    var contentHeight = Theming.barHeight + Theming.barPadding;
+                    var barBottomY = contentHeight + topPad;
+                    var calculatedY = barBottomY + Theming.spacingSm;
+                    if (calculatedY + implicitHeight > screen.height - Theming.spacingSm && pos.y > screen.height / 2) {
                         return pos.y - implicitHeight - Theming.spacingSm - panelAnim.panelOffsetY;
                     }
                     return calculatedY + panelAnim.panelOffsetY;
