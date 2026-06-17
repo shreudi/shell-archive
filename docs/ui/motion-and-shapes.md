@@ -89,6 +89,12 @@ Behavior on height {
 *   **Problem:** Switching between two details panels causes layout jumping for sibling components.
 *   **Pattern:** Place both detail hosts inside a single `Column`. When switching, one collapses while the other expands. Because they have identical heights, the total Column height remains stable, preventing sibling jitter.
 
+#### 3.5.1 Crossfade Overshoot Buffer
+> **RULE:** A panel hosting rapid detail crossfades must reserve extra window height beyond the steady-state detail size for the spring overshoot.
+*   **Problem:** The expand leg of a crossfade uses a spatial spring curve (e.g. `motionCurveFastSpatial`, y-control-point ~1.67) which peaks ~15-20% past the target height, while the collapse leg uses a plain non-overshoot curve. During rapid reversal (user switches back mid-animation) both detail hosts can be non-zero simultaneously, so the total content height spikes above steady state and clips against the fixed `PanelWindow` boundary.
+*   **Pattern:** Add a named overshoot-headroom property to `_sessionMaxHeight` so the intent is unmistakable (a bare duplicated `panelPadding * 2` term looks like a double-counting bug and gets "cleaned up"). In `ControlCenter.qml` this is `_detailCrossfadeBuffer: Theming.panelPadding * 2`. Removing it is visible because the property goes unused.
+*   **Scope:** Only panels with multiple sibling detail hosts that share one expand slot (e.g. Control Center's network<->bluetooth) need this. Single-detail panels (MediaPlayer lyrics, etc.) do not.
+
 ### 3.6 Circular Dependency Avoidance
 > **RULE:** Always calculate QML component height from leaf children upwards. Never read height back from a parent or sibling that depends on the calculation.
 *   *Symptom:* Height remains stuck at the default value or is one frame delayed.
