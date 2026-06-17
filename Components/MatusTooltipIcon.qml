@@ -6,11 +6,10 @@ Text {
     id: root
 
     property string icon: ""
-    property color color: Theming.primary
 
     visible: icon !== ""
     text: icon
-    color: root.color
+    color: Theming.primary
     font.family: Theming.fontFamilyIcon
     font.pixelSize: Theming.fontSizeSmallie
     Layout.alignment: Qt.AlignVCenter
