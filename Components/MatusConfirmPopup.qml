@@ -58,6 +58,8 @@ Item {
         }
 
         overlay.open();
+        if (showInput)
+            forceFocusInput();
     }
 
     function close() {
