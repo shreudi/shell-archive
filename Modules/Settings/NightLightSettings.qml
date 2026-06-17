@@ -104,137 +104,47 @@ Column {
         }
     }
 
-    MatusSettingsRow {
-        iconName: ""
+    MatusTextInputRow {
         title: "Night Starts At"
         showIconCircle: false
         enabled: MatusNightLightService.nightLightEnabled
         opacity: MatusNightLightService.nightLightEnabled ? 1 : Theming.opacityDisabled
-
-        Rectangle {
-            Layout.alignment: Qt.AlignVCenter
-            implicitWidth: 80
-            height: Theming.rowHeightSlim
-            radius: Theming.radiusSm
-            color: Theming.surfaceContainerHighest
-            // Outline borders not needed — spacious layout provides clear input boundary
-            border.color: Theming.primary
-            border.width: nightTimeInput.activeFocus ? 2 : 0
-
-            TextInput {
-                id: nightTimeInput
-
-                enabled: MatusNightLightService.nightLightEnabled
-                anchors.fill: parent
-                anchors.leftMargin: Theming.spacingSm
-                anchors.rightMargin: Theming.spacingSm
-                anchors.verticalCenter: parent.verticalCenter
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.weight: Theming.fontWeightDemiBold
-                verticalAlignment: Text.AlignVCenter
-                horizontalAlignment: Text.AlignHCenter
-                clip: true
-                text: MatusConfig.nightLightNightTime
-                onAccepted: {
-                    if (acceptableInput) {
-                        MatusConfig.nightLightNightTime = text.trim();
-                        MatusNightLightService.applySettings();
-                    }
-                }
-                onActiveFocusChanged: {
-                    if (!activeFocus && !acceptableInput)
-                        text = Qt.binding(function() {
-                        return MatusConfig.nightLightNightTime;
-                    });
-                }
-
-                validator: RegularExpressionValidator {
-                    regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
-                }
-            }
+        inputText: MatusConfig.nightLightNightTime
+        inputEnabled: MatusNightLightService.nightLightEnabled
+        inputValidator: RegularExpressionValidator {
+            regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
         }
-
-        MatusResetButton {
-            Layout.alignment: Qt.AlignVCenter
-            isModified: MatusConfig.nightLightNightTime !== MatusConfig.defaults.nightLightNightTime
-            enabled: MatusNightLightService.nightLightEnabled
-            onClicked: {
-                MatusConfig.nightLightNightTime = MatusConfig.defaults.nightLightNightTime;
-                nightTimeInput.text = Qt.binding(function() {
-                    return MatusConfig.nightLightNightTime;
-                });
-                MatusNightLightService.applySettings();
-                MatusLogger.log("Set", "Reset night time to " + MatusConfig.defaults.nightLightNightTime);
-            }
+        isModified: MatusConfig.nightLightNightTime !== MatusConfig.defaults.nightLightNightTime
+        onTextSubmitted: function(text) {
+            MatusConfig.nightLightNightTime = text;
+            MatusNightLightService.applySettings();
+        }
+        onResetClicked: {
+            MatusConfig.nightLightNightTime = MatusConfig.defaults.nightLightNightTime;
+            MatusNightLightService.applySettings();
+            MatusLogger.log("Set", "Reset night time to " + MatusConfig.defaults.nightLightNightTime);
         }
     }
 
-    MatusSettingsRow {
-        iconName: ""
+    MatusTextInputRow {
         title: "Day Starts At"
         showIconCircle: false
         enabled: MatusNightLightService.nightLightEnabled
         opacity: MatusNightLightService.nightLightEnabled ? 1 : Theming.opacityDisabled
-
-        Rectangle {
-            Layout.alignment: Qt.AlignVCenter
-            implicitWidth: 80
-            height: Theming.rowHeightSlim
-            radius: Theming.radiusSm
-            color: Theming.surfaceContainerHighest
-            // Outline borders not needed — spacious layout provides clear input boundary
-            border.color: Theming.primary
-            border.width: dayTimeInput.activeFocus ? 2 : 0
-
-            TextInput {
-                id: dayTimeInput
-
-                enabled: MatusNightLightService.nightLightEnabled
-                anchors.fill: parent
-                anchors.leftMargin: Theming.spacingSm
-                anchors.rightMargin: Theming.spacingSm
-                anchors.verticalCenter: parent.verticalCenter
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.weight: Theming.fontWeightDemiBold
-                verticalAlignment: Text.AlignVCenter
-                horizontalAlignment: Text.AlignHCenter
-                clip: true
-                text: MatusConfig.nightLightDayTime
-                onAccepted: {
-                    if (acceptableInput) {
-                        MatusConfig.nightLightDayTime = text.trim();
-                        MatusNightLightService.applySettings();
-                    }
-                }
-                onActiveFocusChanged: {
-                    if (!activeFocus && !acceptableInput)
-                        text = Qt.binding(function() {
-                        return MatusConfig.nightLightDayTime;
-                    });
-                }
-
-                validator: RegularExpressionValidator {
-                    regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
-                }
-            }
+        inputText: MatusConfig.nightLightDayTime
+        inputEnabled: MatusNightLightService.nightLightEnabled
+        inputValidator: RegularExpressionValidator {
+            regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
         }
-
-        MatusResetButton {
-            Layout.alignment: Qt.AlignVCenter
-            isModified: MatusConfig.nightLightDayTime !== MatusConfig.defaults.nightLightDayTime
-            enabled: MatusNightLightService.nightLightEnabled
-            onClicked: {
-                MatusConfig.nightLightDayTime = MatusConfig.defaults.nightLightDayTime;
-                dayTimeInput.text = Qt.binding(function() {
-                    return MatusConfig.nightLightDayTime;
-                });
-                MatusNightLightService.applySettings();
-                MatusLogger.log("Set", "Reset day time to " + MatusConfig.defaults.nightLightDayTime);
-            }
+        isModified: MatusConfig.nightLightDayTime !== MatusConfig.defaults.nightLightDayTime
+        onTextSubmitted: function(text) {
+            MatusConfig.nightLightDayTime = text;
+            MatusNightLightService.applySettings();
+        }
+        onResetClicked: {
+            MatusConfig.nightLightDayTime = MatusConfig.defaults.nightLightDayTime;
+            MatusNightLightService.applySettings();
+            MatusLogger.log("Set", "Reset day time to " + MatusConfig.defaults.nightLightDayTime);
         }
     }
 }

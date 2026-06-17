@@ -16,6 +16,7 @@ MatusBarIconWidget 1.0 MatusBarIconWidget.qml
 MatusBarSection 1.0 MatusBarSection.qml
 MatusSpinner 1.0 MatusSpinner.qml
 MatusDivider 1.0 MatusDivider.qml
+MatusTextInputRow 1.0 MatusTextInputRow.qml
 MatusButton 1.0 MatusButton.qml
 MatusDetailHost 1.0 MatusDetailHost.qml
 MatusConnectedButton 1.0 MatusConnectedButton.qml

@@ -91,6 +91,7 @@ Matushell/
 │   ├── MatusBarSection       # Repeater-based bar section for widget loading
 │   ├── MatusSpinner          # Rotating sync-icon spinner for loading/scanning states
 │   ├── MatusDivider          # Thin visual divider line
+│   ├── MatusTextInputRow     # Settings row with styled text input + reset button
 │   ├── MatusResetButton      # Reset-to-default button
 │   ├── MatusRipple           # Shared ripple overlay component
 │   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
