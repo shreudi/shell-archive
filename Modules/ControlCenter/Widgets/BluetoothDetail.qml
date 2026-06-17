@@ -393,7 +393,7 @@ Rectangle {
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeNormal
-                            opacity: 0.9
+                            opacity: Theming.opacityNearFull
                         }
 
                         Text {
@@ -431,7 +431,7 @@ Rectangle {
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeNormal
-                            opacity: 0.9
+                            opacity: Theming.opacityNearFull
                         }
 
                         Text {

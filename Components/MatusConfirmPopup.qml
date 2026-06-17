@@ -145,7 +145,7 @@ Item {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    height: 44
+                    height: Theming.rowHeightSlim
                     radius: Theming.radius
                     color: Theming.surfaceContainerHigh
                     border.color: inputField.activeFocus ? Theming.primary : Theming.outlineVariant

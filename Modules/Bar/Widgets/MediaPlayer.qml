@@ -122,6 +122,8 @@ MatusBarPillWidget {
             Behavior on color {
                 ColorAnimation {
                     duration: Theming.motionDurationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
                 }
             }
         }

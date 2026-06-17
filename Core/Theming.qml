@@ -161,6 +161,7 @@ Item {
     readonly property real opacityDisabled: 0.38
     readonly property real opacityHint: 0.6
     readonly property real opacitySecondary: 0.7
+    readonly property real opacityNearFull: 0.9
     readonly property real opacityScrim: 0.4
     readonly property real opacityScrimHeavy: 0.5
     readonly property real opacityScrimModal: 0.45

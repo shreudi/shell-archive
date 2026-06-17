@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusTooltip, MatusSettingsRow, MatusControlRow, MatusSlider, MatusSliderRow, MatusWaveSlider, MatusBarPillWidget, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusTooltip, MatusSettingsRow, MatusControlRow, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, API`
 
 All shared components are imported via `import qs.Components`. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -8,7 +8,7 @@ All shared components are imported via `import qs.Components`. They must follow 
 ## 1. Primary Components
 
 ### 1.1 `MatusBarWidget`
-Base `MouseArea` + `MatusTooltip` wrapper. All bar widgets use this as their root element. It provides built-in hover handling, click forwarding, and tooltip wiring.
+Base `MouseArea` + `MatusTooltip` wrapper for info-display bar widgets (Clock, DateWidget, Weather, SystemMonitor). Provides built-in hover handling, click forwarding, and tooltip wiring. For pill-shaped widgets use `MatusBarPillWidget`, for icon-only widgets use `MatusBarIconWidget`.
 
 ### 1.2 `MatusButton`
 General-purpose action button that handles and animates its width dynamically.
