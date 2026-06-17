@@ -547,41 +547,45 @@ WlSessionLockSurface {
                         Layout.alignment: Qt.AlignHCenter
                         spacing: Theming.spacingLg
 
-                        // power off
-                        LockPowerButton {
-                            iconText: "\ue8ac"
-                            hoverColor: Theming.error
-                            onClickedAction: function() {
-                                MatusLogger.log("Lock", "Executing poweroff");
-                                Quickshell.execDetached(["systemctl", "poweroff"]);
-                            }
-                            onRestoreFocus: root.restoreFocus
-                            onHoldStarted: root._anyHolding = true
-                            onHoldCancelled: root._anyHolding = false
-                        }
+                        Repeater {
+                            model: [
+                                {
+                                    icon: "\ue8ac",
+                                    label: "poweroff",
+                                    command: ["systemctl", "poweroff"],
+                                    isError: true,
+                                    requireHold: true
+                                },
+                                {
+                                    icon: "\uf053",
+                                    label: "reboot",
+                                    command: ["systemctl", "reboot"],
+                                    isError: true,
+                                    requireHold: true
+                                },
+                                {
+                                    icon: "bedtime",
+                                    label: "suspend",
+                                    command: ["systemctl", "suspend"],
+                                    isError: false,
+                                    requireHold: false
+                                }
+                            ]
 
-                        // reboot
-                        LockPowerButton {
-                            iconText: "\uf053"
-                            hoverColor: Theming.error
-                            onClickedAction: function() {
-                                MatusLogger.log("Lock", "Executing reboot");
-                                Quickshell.execDetached(["systemctl", "reboot"]);
-                            }
-                            onRestoreFocus: root.restoreFocus
-                            onHoldStarted: root._anyHolding = true
-                            onHoldCancelled: root._anyHolding = false
-                        }
+                            delegate: LockPowerButton {
+                                required property var modelData
 
-                        // suspend
-                        LockPowerButton {
-                            iconText: "bedtime"
-                            requireHold: false
-                            onClickedAction: function() {
-                                MatusLogger.log("Lock", "Executing suspend");
-                                Quickshell.execDetached(["systemctl", "suspend"]);
+                                iconText: modelData.icon
+                                hoverColor: modelData.isError ? Theming.error : Theming.primary
+                                requireHold: modelData.requireHold
+                                onClickedAction: function() {
+                                    MatusLogger.log("Lock", "Executing " + modelData.label);
+                                    Quickshell.execDetached(modelData.command);
+                                }
+                                onRestoreFocus: root.restoreFocus
+                                onHoldStarted: root._anyHolding = true
+                                onHoldCancelled: root._anyHolding = false
                             }
-                            onRestoreFocus: root.restoreFocus
                         }
                     }
 
