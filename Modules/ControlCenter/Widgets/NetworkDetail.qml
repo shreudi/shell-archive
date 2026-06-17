@@ -12,6 +12,7 @@ Rectangle {
     property bool _passwordPopupNeeded: false
     property string _pendingPasswordSsid: ""
     property string _pendingPasswordBssid: ""
+    property string _pendingForgetSsid: ""
     property int _lastScanTime: 0
     property int _currentTab: 0
 
@@ -24,17 +25,6 @@ Rectangle {
             return ;
         }
         wifiPasswordPopupLoader.item.show();
-    }
-
-    function showConfirmPopup(title, subtitle, description, btnLabel) {
-        if (!confirmPopupLoader.active) {
-            confirmPopupLoader.active = true;
-            Qt.callLater(() => {
-                confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
-            });
-        } else {
-            confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
-        }
     }
 
     anchors.fill: parent
@@ -50,6 +40,18 @@ Rectangle {
         var now = Date.now();
         if (now - _lastScanTime > 10000)
             MatusServices.MatusNetworkService.scanWifi();
+    }
+
+    Connections {
+        function onConfirmResult(confirmed, inputText) {
+            if (confirmed && root._pendingForgetSsid !== "") {
+                MatusLogger.log("NetDetail", "Confirmed forget network");
+                MatusServices.MatusNetworkService.forgetWifiNetwork(root._pendingForgetSsid);
+                root._pendingForgetSsid = "";
+            }
+        }
+
+        target: MatusOverlays
     }
 
     ColumnLayout {
@@ -366,7 +368,15 @@ Rectangle {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: function(mouse) {
                                             mouse.accepted = true;
-                                            root.showConfirmPopup("Forget Network?", modelData.ssid, "This device will not connect to this network automatically.", "Forget");
+                                            root._pendingForgetSsid = modelData.ssid;
+                                            MatusOverlays.showConfirm({
+                                                "title": "Forget Network?",
+                                                "subtitle": modelData.ssid,
+                                                "description": "This device will not connect to this network automatically.",
+                                                "confirmLabel": "Forget",
+                                                "confirmColor": Theming.error,
+                                                "confirmTextColor": Theming.errorOn
+                                            });
                                         }
                                     }
                                 }
@@ -524,22 +534,6 @@ Rectangle {
             }
             onCancelled: {
                 MatusServices.MatusNetworkService.connectionStatus = "";
-            }
-        }
-    }
-
-    Loader {
-        id: confirmPopupLoader
-
-        active: false
-
-        sourceComponent: MatusConfirmPopup {
-            barWindow: root.barWindow
-            confirmColor: Theming.error
-            confirmTextColor: Theming.errorOn
-            onConfirmed: {
-                MatusLogger.log("NetDetail", "Confirmed forget network");
-                MatusServices.MatusNetworkService.forgetWifiNetwork(subtitle);
             }
         }
     }
