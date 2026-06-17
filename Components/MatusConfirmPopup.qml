@@ -9,7 +9,7 @@ Item {
     id: root
 
     property var barWindow: null
-    property bool isOpen: false
+    property alias isOpen: overlay.isOpen
     property string title: ""
     property string subtitle: ""
     property string description: ""
@@ -38,10 +38,6 @@ Item {
         if (!barWindow)
             return ;
 
-        const screen = barWindow.screen;
-        if (!screen)
-            return ;
-
         if (t !== undefined)
             title = t || "";
 
@@ -60,20 +56,12 @@ Item {
             errorMessage = "";
             isSubmitting = false;
         }
-        panelWindow.screen = screen;
-        panelWindow.visible = true;
-        isOpen = true;
-        if (showInput)
-            Qt.callLater(() => {
-                inputField.forceActiveFocus();
-            });
+
+        overlay.open();
     }
 
     function close() {
-        if (!isOpen)
-            return ;
-
-        isOpen = false;
+        overlay.close();
         isSubmitting = false;
     }
 
@@ -84,215 +72,167 @@ Item {
             });
     }
 
-    MatusPanelAnimation {
-        id: panelAnim
+    MatusCenteredOverlay {
+        id: overlay
 
-        isOpen: root.isOpen
-        spatialDuration: Theming.motionDurationFastSpatial
-        spatialCurve: Theming.motionCurveDefaultSpatial
-        onCloseFinished: panelWindow.visible = false
-    }
+        barWindow: root.barWindow
+        windowNamespace: "matushell:cc:popup"
+        modalWidth: Math.min((barWindow && barWindow.screen) ? barWindow.screen.width - 80 : root.modalWidth, root.modalWidth)
+        modalHeight: modalContent.implicitHeight + Theming.spacingXl * 2
 
-    PanelWindow {
-        id: panelWindow
-
-        visible: false
-        color: "transparent"
-        exclusiveZone: 0
-        WlrLayershell.namespace: "matushell:cc:popup"
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: panelWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
+        onCloseRequested: {
+            root.cancelled();
+            root.close();
         }
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                root.cancelled();
-                root.close();
-            }
-        }
+        ColumnLayout {
+            id: modalContent
 
-        Rectangle {
-            id: modal
-
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: panelAnim.panelOffsetY
-            width: Math.min(parent.width - 80, root.modalWidth)
-            height: modalContent.implicitHeight + Theming.spacingXl * 2
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
-            radius: Theming.radiusLg
-            opacity: panelAnim.panelOpacity
-            scale: panelAnim.panelScale
-            transformOrigin: Item.Center
-            layer.enabled: panelAnim._animating
-            layer.smooth: panelAnim._animating
-            Keys.onPressed: function(event) {
-                if (event.key === Qt.Key_Escape) {
-                    root.cancelled();
-                    root.close();
-                    event.accepted = true;
-                }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-            }
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: Theming.spacingXl
+            spacing: Theming.spacingMd
 
             ColumnLayout {
-                id: modalContent
+                Layout.fillWidth: true
+                spacing: Theming.spacingSm
 
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: Theming.spacingXl
-                spacing: Theming.spacingMd
-
-                ColumnLayout {
+                Text {
                     Layout.fillWidth: true
-                    spacing: Theming.spacingSm
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: root.title
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeHuge
-                        font.weight: Theming.fontWeightDemiBold
-                        wrapMode: Text.WordWrap
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        visible: root.subtitle !== ""
-                        text: root.subtitle
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
-                        elide: Text.ElideRight
-                    }
+                    text: root.title
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeHuge
+                    font.weight: Theming.fontWeightDemiBold
+                    wrapMode: Text.WordWrap
                 }
 
                 Text {
                     Layout.fillWidth: true
-                    visible: root.description !== ""
-                    text: root.description
+                    visible: root.subtitle !== ""
+                    text: root.subtitle
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmallie
-                    wrapMode: Text.WordWrap
+                    elide: Text.ElideRight
                 }
+            }
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    visible: root.showInput
-                    spacing: Theming.spacingSm
+            Text {
+                Layout.fillWidth: true
+                visible: root.description !== ""
+                text: root.description
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmallie
+                wrapMode: Text.WordWrap
+            }
 
-                    Text {
-                        Layout.fillWidth: true
-                        visible: root.inputLabel !== ""
-                        text: root.inputLabel
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        height: 44
-                        radius: Theming.radius
-                        color: Theming.surfaceContainerHigh
-                        border.color: inputField.activeFocus ? Theming.primary : Theming.outlineVariant
-                        border.width: inputField.activeFocus ? 2 : 1
-
-                        TextInput {
-                            id: inputField
-
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            enabled: !root.isSubmitting
-                            anchors.leftMargin: Theming.spacingMd
-                            anchors.rightMargin: root.inputPasswordToggle ? 44 : Theming.spacingMd
-                            color: Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
-                            echoMode: root.inputEchoMode
-                            text: root.inputText
-                            onTextEdited: root.inputText = text
-                            Keys.onReturnPressed: {
-                                if (root.confirmEnabled && !root.isSubmitting)
-                                    root.confirmed();
-                            }
-                        }
-
-                        MatusIconButton {
-                            id: toggleVisibility
-
-                            visible: root.inputPasswordToggle
-                            anchors.right: parent.right
-                            anchors.rightMargin: Theming.spacingSm
-                            anchors.verticalCenter: parent.verticalCenter
-                            buttonSize: 28
-                            iconSize: 14
-                            active: true
-                            iconName: root.inputPasswordVisible ? "visibility_off" : "visibility"
-                            onClicked: root.inputPasswordVisible = !root.inputPasswordVisible
-                        }
-                    }
-                }
+            ColumnLayout {
+                Layout.fillWidth: true
+                visible: root.showInput
+                spacing: Theming.spacingSm
 
                 Text {
                     Layout.fillWidth: true
-                    visible: root.errorMessage !== ""
-                    text: root.errorMessage
-                    color: Theming.error
+                    visible: root.inputLabel !== ""
+                    text: root.inputLabel
+                    color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie - 1
-                    wrapMode: Text.WordWrap
+                    font.pixelSize: Theming.fontSizeSmallie
                 }
 
-                RowLayout {
-                    Layout.alignment: Qt.AlignRight
-                    spacing: Theming.spacingSm
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 44
+                    radius: Theming.radius
+                    color: Theming.surfaceContainerHigh
+                    border.color: inputField.activeFocus ? Theming.primary : Theming.outlineVariant
+                    border.width: inputField.activeFocus ? 2 : 1
 
-                    MatusButton {
-                        id: cancelButton
+                    TextInput {
+                        id: inputField
 
-                        visible: root.showCancel
-                        text: root.cancelLabel
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
                         enabled: !root.isSubmitting
-                        buttonHeight: 32
-                        textAlignment: Text.AlignHCenter
-                        onClicked: {
-                            root.cancelled();
-                            root.close();
+                        anchors.leftMargin: Theming.spacingMd
+                        anchors.rightMargin: root.inputPasswordToggle ? 44 : Theming.spacingMd
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeNormal
+                        echoMode: root.inputEchoMode
+                        text: root.inputText
+                        onTextEdited: root.inputText = text
+                        Keys.onReturnPressed: {
+                            if (root.confirmEnabled && !root.isSubmitting)
+                                root.confirmed();
                         }
                     }
 
-                    MatusButton {
-                        id: confirmButton
+                    MatusIconButton {
+                        id: toggleVisibility
 
-                        visible: root.showConfirm
-                        text: root.confirmLabel
-                        iconName: root.isSubmitting ? "sync" : ""
-                        animateIconRotation: root.isSubmitting
-                        showIcon: root.isSubmitting
-                        enabled: root.confirmEnabled && !root.isSubmitting
-                        customColor: root.confirmColor
-                        customTextColor: root.confirmTextColor
-                        buttonHeight: 32
-                        textAlignment: Text.AlignHCenter
-                        onClicked: {
-                            root.confirmed();
-                            if (root.closeOnConfirm)
-                                root.close();
-                        }
+                        visible: root.inputPasswordToggle
+                        anchors.right: parent.right
+                        anchors.rightMargin: Theming.spacingSm
+                        anchors.verticalCenter: parent.verticalCenter
+                        buttonSize: 28
+                        iconSize: 14
+                        active: true
+                        iconName: root.inputPasswordVisible ? "visibility_off" : "visibility"
+                        onClicked: root.inputPasswordVisible = !root.inputPasswordVisible
+                    }
+                }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: root.errorMessage !== ""
+                text: root.errorMessage
+                color: Theming.error
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmallie - 1
+                wrapMode: Text.WordWrap
+            }
+
+            RowLayout {
+                Layout.alignment: Qt.AlignRight
+                spacing: Theming.spacingSm
+
+                MatusButton {
+                    id: cancelButton
+
+                    visible: root.showCancel
+                    text: root.cancelLabel
+                    enabled: !root.isSubmitting
+                    buttonHeight: 32
+                    textAlignment: Text.AlignHCenter
+                    onClicked: {
+                        root.cancelled();
+                        root.close();
+                    }
+                }
+
+                MatusButton {
+                    id: confirmButton
+
+                    visible: root.showConfirm
+                    text: root.confirmLabel
+                    iconName: root.isSubmitting ? "sync" : ""
+                    animateIconRotation: root.isSubmitting
+                    showIcon: root.isSubmitting
+                    enabled: root.confirmEnabled && !root.isSubmitting
+                    customColor: root.confirmColor
+                    customTextColor: root.confirmTextColor
+                    buttonHeight: 32
+                    textAlignment: Text.AlignHCenter
+                    onClicked: {
+                        root.confirmed();
+                        if (root.closeOnConfirm)
+                            root.close();
                     }
                 }
             }

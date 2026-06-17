@@ -23,3 +23,5 @@ MatusConfirmPopup 1.0 MatusConfirmPopup.qml
 MatusRowLayout 1.0 MatusRowLayout.qml
 MatusTooltipIcon 1.0 MatusTooltipIcon.qml
 MatusTooltipText 1.0 MatusTooltipText.qml
+MatusAnchoredOverlay 1.0 MatusAnchoredOverlay.qml
+MatusCenteredOverlay 1.0 MatusCenteredOverlay.qml

@@ -1,9 +1,7 @@
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Wayland
 import qs.Core
 import qs.Components
 
@@ -11,43 +9,40 @@ Item {
     id: root
 
     property var barWindow: null
-    property bool isOpen: false
+    property alias isOpen: overlay.isOpen
     property string holdAction: ""
     property real holdProgress: 0
     property string keyboardActiveAction: ""
     property string _pendingSleepAction: ""
     readonly property int holdDurationMs: 1000
 
+    readonly property int gridColumns: 3
+    readonly property int cellSize: Math.round(110 * Theming.paddingMultiplier)
+    readonly property int gridSpacing: Theming.spacing
+
+    readonly property int menuWidth: gridColumns * cellSize + (gridColumns - 1) * gridSpacing + Theming.spacingXl * 2
+    readonly property int menuHeight: hintRow.implicitHeight + Theming.spacingLg + 2 * cellSize + gridSpacing + Theming.spacingXl * 2
+
     function open() {
-        if (!barWindow)
-            return ;
-
-        const screen = barWindow.screen;
-        if (!screen)
-            return ;
-
         MatusLogger.log("PM", "Opening power menu");
-        panelWindow.screen = screen;
-        panelWindow.visible = true;
-        root.isOpen = true;
+        overlay.open();
         holdAction = "";
         holdProgress = 0;
-        powerPanel.forceActiveFocus();
     }
 
     function close() {
         cancelHold();
         MatusLogger.log("PM", "Closing power menu");
-        root.isOpen = false;
+        overlay.close();
     }
 
+    // Toggle open/close
     function toggle() {
-        root.isOpen ? close() : open();
+        overlay.toggle();
     }
 
     function executeAction(action) {
-        panelWindow.visible = false;
-        root.isOpen = false;
+        overlay.close();
         holdAction = "";
         holdProgress = 0;
         keyboardActiveAction = "";
@@ -230,56 +225,22 @@ Item {
         }
     }
 
-    MatusPanelAnimation {
-        id: panelAnim
+    MatusCenteredOverlay {
+        id: overlay
 
-        isOpen: root.isOpen
-        spatialDuration: Theming.motionDurationFastSpatial
-        onCloseFinished: panelWindow.visible = false
-    }
+        barWindow: root.barWindow
+        windowNamespace: "matushell:powermenu"
+        modalWidth: root.menuWidth
+        modalHeight: root.menuHeight
 
-    PanelWindow {
-        id: panelWindow
+        onCloseRequested: root.close()
 
-        visible: false
-        color: "transparent"
-        exclusiveZone: 0
-        WlrLayershell.namespace: "matushell:powermenu"
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: panelWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        Item {
+            id: contentContainer
 
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-
-        MouseArea {
             anchors.fill: parent
-            onClicked: root.close()
-        }
-
-        Rectangle {
-            id: powerPanel
-
-            property var actions: ["reboot", "poweroff", "logout", "hibernate", "suspend", "lock"]
-            readonly property int gridColumns: 3
-            readonly property int cellSize: Math.round(110 * Theming.paddingMultiplier)
-            readonly property int gridSpacing: Theming.spacing
-
             focus: true
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: panelAnim.panelOffsetY
-            width: gridColumns * cellSize + (gridColumns - 1) * gridSpacing + Theming.spacingXl * 2
-            height: hintRow.height + Theming.spacingLg + 2 * cellSize + gridSpacing + Theming.spacingXl * 2
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
-            radius: Theming.radiusLg
-            opacity: panelAnim.panelOpacity
-            scale: panelAnim.panelScale
-            transformOrigin: Item.Center
-            layer.enabled: panelAnim._animating
-            layer.smooth: panelAnim._animating
+
             Keys.onPressed: function(event) {
                 if (event.isAutoRepeat) {
                     event.accepted = true;
@@ -309,27 +270,20 @@ Item {
                 }
             }
 
-            MouseArea {
-                anchors.fill: parent
-                onClicked: function(event) {
-                    event.accepted = true;
-                }
-            }
-
             Grid {
                 id: actionGrid
 
                 anchors.top: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.topMargin: Theming.spacingXl
-                columns: powerPanel.gridColumns
-                columnSpacing: powerPanel.gridSpacing
-                rowSpacing: powerPanel.gridSpacing
+                columns: root.gridColumns
+                columnSpacing: root.gridSpacing
+                rowSpacing: root.gridSpacing
 
                 Repeater {
-                    model: powerPanel.actions
+                    model: ["reboot", "poweroff", "logout", "hibernate", "suspend", "lock"]
 
-                    Rectangle {
+                    delegate: Rectangle {
                         id: cell
 
                         required property string modelData
@@ -348,8 +302,8 @@ Item {
                             return Theming.surfaceOn;
                         }
 
-                        width: powerPanel.cellSize
-                        height: powerPanel.cellSize
+                        width: root.cellSize
+                        height: root.cellSize
                         radius: Theming.radius
                         color: {
                             if (cellMouse.containsPress || root.keyboardActiveAction === modelData)
@@ -405,11 +359,11 @@ Item {
                             spacing: Theming.spacingSm
 
                             Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
                                 text: cell.actionData.icon
                                 color: cell.textColor
                                 font.family: Theming.fontFamilyIcon
                                 font.pixelSize: Theming.iconSizeLg
-                                anchors.horizontalCenter: parent.horizontalCenter
 
                                 Behavior on color {
                                     ColorAnimation {
@@ -419,11 +373,11 @@ Item {
                             }
 
                             Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
                                 text: cell.actionData.label
                                 color: cell.textColor
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmallie
-                                anchors.horizontalCenter: parent.horizontalCenter
 
                                 Behavior on color {
                                     ColorAnimation {
@@ -433,18 +387,18 @@ Item {
                             }
 
                             Rectangle {
+                                anchors.horizontalCenter: parent.horizontalCenter
                                 width: 20
                                 height: 16
                                 radius: Theming.radiusTrack
                                 color: Theming.withAlpha(Theming.surfaceOn, 0.1)
-                                anchors.horizontalCenter: parent.horizontalCenter
 
                                 Text {
+                                    anchors.centerIn: parent
                                     text: cell.actionData.key
                                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                     font.family: Theming.fontFamily
                                     font.pixelSize: Theming.fontSizeSmallie
-                                    anchors.centerIn: parent
                                 }
                             }
                         }
@@ -473,14 +427,15 @@ Item {
                 opacity: root.holdProgress > 0 ? 1 : Theming.opacityHint
 
                 Text {
+                    anchors.verticalCenter: parent.verticalCenter
                     text: "touch_app"
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.fontSizeSmallie
-                    anchors.verticalCenter: parent.verticalCenter
                 }
 
                 Text {
+                    anchors.verticalCenter: parent.verticalCenter
                     text: {
                         if (root.holdProgress > 0)
                             return "Hold to confirm...";
@@ -490,7 +445,6 @@ Item {
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmallie
-                    anchors.verticalCenter: parent.verticalCenter
                 }
 
                 Behavior on opacity {
