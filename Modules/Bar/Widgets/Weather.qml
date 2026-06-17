@@ -10,38 +10,62 @@ MatusBarWidget {
     implicitWidth: Theming.spacing * 6
 
     tooltipContent: Component {
-        MatusTooltipContent {
-            MatusTooltipRow {
-                icon: "location_on"
-                label: MatusWeatherService.location || "Unknown"
+        ColumnLayout {
+            spacing: Theming.spacingSm
+
+            RowLayout {
+                spacing: Theming.spacingSm
+
+                MatusTooltipIcon {
+                    icon: "location_on"
+                }
+
+                MatusTooltipText {
+                    text: MatusWeatherService.location || "Unknown"
+                    bold: true
+                }
             }
 
             MatusTooltipText {
                 text: MatusWeatherService.temperature + (MatusWeatherService.description ? "  ·  " + MatusWeatherService.description : "")
             }
 
-            MatusTooltipRow {
-                icon: "thermostat"
-                iconColor: Theming.surfaceVariantOn
-                label: "Feels " + MatusWeatherService.feelsLike
-                labelColor: Theming.surfaceVariantOn
+            RowLayout {
+                spacing: Theming.spacing
+
+                MatusTooltipIcon {
+                    icon: "thermostat"
+                    color: Theming.surfaceVariantOn
+                }
+
+                MatusTooltipText {
+                    text: "Feels " + MatusWeatherService.feelsLike
+                    secondary: true
+                }
             }
 
             RowLayout {
                 spacing: Theming.spacing
 
-                MatusTooltipRow {
+                MatusTooltipIcon {
                     icon: "water_drop"
-                    iconColor: Theming.surfaceVariantOn
-                    label: MatusWeatherService.humidity
-                    labelColor: Theming.surfaceVariantOn
+                    color: Theming.surfaceVariantOn
                 }
 
-                MatusTooltipRow {
+                MatusTooltipText {
+                    text: MatusWeatherService.humidity
+                    secondary: true
+                }
+
+                MatusTooltipIcon {
                     icon: "air"
-                    iconColor: Theming.surfaceVariantOn
-                    label: MatusWeatherService.windSpeed
-                    labelColor: Theming.surfaceVariantOn
+                    color: Theming.surfaceVariantOn
+                    Layout.leftMargin: Theming.spacingSm
+                }
+
+                MatusTooltipText {
+                    text: MatusWeatherService.windSpeed
+                    secondary: true
                 }
             }
         }

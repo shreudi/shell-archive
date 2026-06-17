@@ -14,10 +14,19 @@ MatusBarWidget {
     implicitWidth: Theming.spacing * 6
 
     tooltipContent: Component {
-        MatusTooltipContent {
-            MatusTooltipRow {
-                icon: "schedule"
-                label: "Local Time"
+        ColumnLayout {
+            spacing: Theming.spacingSm
+
+            RowLayout {
+                spacing: Theming.spacingSm
+
+                MatusTooltipIcon {
+                    icon: "schedule"
+                }
+
+                MatusTooltipText {
+                    text: "Local Time"
+                }
             }
 
             MatusTooltipText {

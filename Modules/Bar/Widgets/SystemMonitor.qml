@@ -8,18 +8,44 @@ MatusBarWidget {
     id: root
 
     tooltipContent: Component {
-        MatusTooltipContent {
-            MatusTooltipRow {
-                icon: "memory"
-                label: "CPU Usage"
-                value: MatusCpuService.cpuUsage + "%"
+        ColumnLayout {
+            spacing: Theming.spacingSm
+
+            RowLayout {
+                spacing: Theming.spacingSm
+
+                MatusTooltipIcon {
+                    icon: "memory"
+                }
+
+                MatusTooltipText {
+                    text: "CPU Usage"
+                }
+
+                MatusTooltipText {
+                    text: MatusCpuService.cpuUsage + "%"
+                    secondary: true
+                    bold: true
+                }
             }
 
-            MatusTooltipRow {
-                icon: "memory_alt"
-                iconColor: Theming.tertiary
-                label: "RAM Usage"
-                value: MatusMemoryService.memUsage + "%"
+            RowLayout {
+                spacing: Theming.spacingSm
+
+                MatusTooltipIcon {
+                    icon: "memory_alt"
+                    color: Theming.tertiary
+                }
+
+                MatusTooltipText {
+                    text: "RAM Usage"
+                }
+
+                MatusTooltipText {
+                    text: MatusMemoryService.memUsage + "%"
+                    secondary: true
+                    bold: true
+                }
             }
         }
     }

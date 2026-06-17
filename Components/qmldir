@@ -21,6 +21,5 @@ RoundCorner 1.0 RoundCorner.qml
 MatusWaveSlider 1.0 MatusWaveSlider.qml
 MatusConfirmPopup 1.0 MatusConfirmPopup.qml
 MatusRowLayout 1.0 MatusRowLayout.qml
-MatusTooltipContent 1.0 MatusTooltipContent.qml
-MatusTooltipRow 1.0 MatusTooltipRow.qml
+MatusTooltipIcon 1.0 MatusTooltipIcon.qml
 MatusTooltipText 1.0 MatusTooltipText.qml
