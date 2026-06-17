@@ -68,6 +68,8 @@ RowLayout {
         id: middleCol
 
         Layout.fillWidth: true
+        Layout.fillHeight: false
+        Layout.preferredHeight: implicitHeight
         Layout.alignment: Qt.AlignVCenter
         spacing: (titleText.visible || subtitleText.visible) ? 2 : 0
 
@@ -99,6 +101,7 @@ RowLayout {
         ColumnLayout {
             id: middleSlot
 
+            visible: middleSlot.children.length > 0
             Layout.fillWidth: true
             spacing: 0
         }
