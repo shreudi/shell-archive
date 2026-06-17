@@ -72,7 +72,6 @@ Item {
         popupHeight: root._sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:cc"
-        keyboardFocus: WlrKeyboardFocus.OnDemand
 
         onCloseRequested: root.close()
         onCloseFinished: {

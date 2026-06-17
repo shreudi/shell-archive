@@ -46,7 +46,6 @@ Item {
         popupHeight: root._maxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:mediaplayer"
-        keyboardFocus: WlrKeyboardFocus.OnDemand
 
         onCloseRequested: root.close()
 

@@ -13,7 +13,6 @@ Item {
     property int modalWidth: 400
     property int modalHeight: 400
     property string windowNamespace: ""
-    property int keyboardFocus: WlrKeyboardFocus.OnDemand
 
     default property alias contentData: contentSlot.data
 
@@ -68,7 +67,7 @@ Item {
         exclusiveZone: 0
         WlrLayershell.namespace: root.windowNamespace
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: panelWindow.visible ? root.keyboardFocus : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: panelWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
         anchors {
             top: true

@@ -18,7 +18,6 @@ Item {
     property string windowNamespace: ""
     property string bgNamespace: ""
     property int spatialDuration: Theming.motionDurationFastSpatial
-    property int keyboardFocus: WlrKeyboardFocus.None
     property alias contentRect: contentRect
 
     default property alias contentData: contentSlot.data
@@ -136,7 +135,7 @@ Item {
         WlrLayershell.namespace: root.windowNamespace
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: contentWindow.visible ? root.keyboardFocus : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         implicitWidth: root.popupWidth + root._effectiveOvershoot
         implicitHeight: root.popupHeight
         anchors.left: root._anchorSection === "left" || root._anchorSection === "middle"

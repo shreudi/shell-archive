@@ -69,7 +69,6 @@ Item {
         contentHeight: root._contentHeight
         windowNamespace: "matushell:notifpanel"
         bgNamespace: "matushell:notifpanel:bg"
-        keyboardFocus: WlrKeyboardFocus.OnDemand
 
         onCloseRequested: root.close()
 
