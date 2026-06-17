@@ -72,7 +72,7 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 
 ```
 Matushell/
-├── Core/               # Global singletons (Theming, MatusConfig, MatusLogger, MatusDebounce) — qs.Core
+├── Core/               # Global singletons (Theming, MatusConfig, MatusLogger, MatusDebounce, MatusOverlays) — qs.Core
 ├── Services/           # System service singletons (Audio, Network, etc.) — qs.Services
 ├── Components/         # Shared reusable UI building blocks — qs.Components
 │   ├── MatusBarWidget        # Base MouseArea + Tooltip for bar widgets
@@ -100,6 +100,9 @@ Matushell/
 │   ├── MatusToggleSwitch     # Animated toggle switch
 │   ├── MatusTooltip          # Hover/click tooltip popup
 │   ├── MatusWaveSlider       # Wave-shaped media player seek bar
+│   ├── MatusAnchoredOverlay  # Shared anchored panel overlay (positioning + overshoot + dual-window)
+│   ├── MatusCenteredOverlay  # Shared centered modal overlay (screen-centered card + scrim)
+│   ├── MatusRowLayout        # Shared icon-circle + title/subtitle + right-slot row primitive
 │   └── RoundCorner           # Quarter-circle corner decorator for panels
 ├── docs/               # Best practices and implementation patterns
 ├── Shaders/            # GLSL fragment shaders (compiled to .qsb)

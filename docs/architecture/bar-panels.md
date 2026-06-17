@@ -51,7 +51,7 @@ function wireWidgetProps(widget, widgetId) {
 
 ## 3. Sub-Panel Layout & Relative Anchoring
 
-Secondary panels (like `ControlCenter`, `NotificationPanel`, and `PowerProfile`) calculate their horizontal screen alignment reactively based on which bar layout section contains their toggle widget.
+Secondary panels (like `ControlCenter`, `NotificationPanel`, `MediaPlayer`, and `PowerProfile`) calculate their horizontal screen alignment reactively based on which bar layout section contains their toggle widget. This logic is centralized in the `MatusAnchoredOverlay` component (see [components.md section 3.5](../ui/components.md)) — panels no longer implement it inline.
 
 ### 3.1 Anchor Calculation
 When a panel opens, it determines its target bar section (`"left"`, `"middle"`, or `"right"`) via `getSectionForWidget(toggleId)`. It then sets its window's `WlrLayershell.margins.left` by calling:
@@ -73,7 +73,7 @@ function getSectionAnchorX(section, panelWidth, overshootBuffer) {
 ```
 
 ### 3.2 Overshoot Direction Adjustment
-Panels adjust their visual layouts to prevent bounce animations from clipping off-screen:
+Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `MatusAnchoredOverlay` using `_overshootBuffer` (sourced from `Theming.panelOvershootBuffer`):
 
 | Section | `transformOrigin` | Bounce Direction | Overshoot Buffer |
 |---|---|---|---|
@@ -85,7 +85,7 @@ Panels adjust their visual layouts to prevent bounce animations from clipping of
 
 ## 4. Sub-Panel Lifecycle Management
 
-*   **Always-Instantiated (Persistent):** Panels whose services run in QML or update reactively (`ControlCenter`, `NotificationPanel`, `NotificationPopups`, `PowerProfile`) are loaded at boot. They run a brief show/hide cycle in `Component.onCompleted` to pre-register their surfaces with the compositor.
+*   **Always-Instantiated (Persistent):** Panels whose services run in QML or update reactively (`ControlCenter`, `NotificationPanel`, `NotificationPopups`, `PowerProfile`) are loaded at boot. They run a brief show/hide cycle in `Component.onCompleted` to pre-register their surfaces with the compositor. This pre-registration is now centralized in `MatusAnchoredOverlay.Component.onCompleted` — panels using `MatusAnchoredOverlay` inherit it automatically.
 *   **Lazy-Loaded (On-Demand):** Heavy panels accessed rarely (`Settings`, `PowerMenu`) use a `Loader` with `active: false` and a `_pendingToggle` timer (100ms) to ensure smooth transitions and quick boot times.
 
 ---
