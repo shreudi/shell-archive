@@ -12,11 +12,11 @@ Run the commands under the `Execute` section to gather information about the pro
 
 ## Read
 - AGENTS.md
-- docs/m3-specs.md
-- docs/design-tokens.md
-- docs/components.md
-- docs/bar.md
-- docs/performance.md
+- docs/README.md
+- docs/ui/design-tokens.md
+- docs/ui/components.md
+- docs/architecture/system-services.md
+- docs/constraints/performance.md
 
 ## Report
 
