@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusTooltip, MatusSettingsRow, MatusControlRow, MatusSlider, MatusSliderRow, MatusWaveSlider, MatusPillBarWidget, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, API`
+`Keywords: MatusBarWidget, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusTooltip, MatusSettingsRow, MatusControlRow, MatusSlider, MatusSliderRow, MatusWaveSlider, MatusBarPillWidget, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, API`
 
 All shared components are imported via `import qs.Components`. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -91,9 +91,10 @@ Specialized media player seek bar that renders a dynamically generating sine wav
 
 ## 3. Containers & Windows
 
-### 3.1 `MatusPillBarWidget`
-Pill-shaped base container for status bar widgets (e.g., Workspaces, System Tray).
+### 3.1 `MatusBarPillWidget`
+Pill-shaped base container for status bar widgets (e.g., ControlCenterToggle, MediaPlayer, PowerProfileToggle).
 *   **Features:** Vertically centers items within `Theming.barPillHeight`, adding hover/click overlays, standard margins, and `MatusTooltip` support.
+*   **Naming family:** `MatusBarWidget` (base) → `MatusBarPillWidget` (pill variant) → `MatusBarIconWidget` (icon variant)
 
 ### 3.2 `MatusDetailHost`
 Viewport-revealing animator for detail modules (e.g., Wifi details, Bluetooth list).

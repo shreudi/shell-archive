@@ -3,7 +3,7 @@ import Quickshell.Io
 import qs.Core
 import qs.Components
 
-MatusIconButton {
+MatusBarIconWidget {
     id: root
 
     function pickColor() {
@@ -14,9 +14,6 @@ MatusIconButton {
     }
 
     iconName: "colorize"
-    // Slightly smaller than standard iconCircleSize to fit the bar
-    buttonSize: Math.round(Theming.iconCircleSize * 0.8125)
-    iconSize: Theming.fontSizeNormal
     onClicked: root.pickColor()
 
     Connections {

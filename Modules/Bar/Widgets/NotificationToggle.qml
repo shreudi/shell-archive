@@ -3,13 +3,11 @@ import qs.Core
 import qs.Services
 import qs.Components
 
-MatusIconButton {
+MatusBarIconWidget {
     id: root
 
     iconName: MatusNotificationService.dndEnabled ? "do_not_disturb_on" : "notifications"
     active: true
-    buttonSize: Math.round(Theming.iconCircleSize * 0.8125)
-    iconSize: Theming.fontSizeNormal
     onClicked: MatusOverlays.toggleNotifications()
 
     Rectangle {

@@ -4,7 +4,7 @@ import qs.Core
 import qs.Services
 import qs.Components
 
-MatusPillBarWidget {
+MatusBarPillWidget {
     id: root
 
     onClicked: MatusOverlays.toggleControlCenter()

@@ -327,68 +327,29 @@ PanelWindow {
         height: Theming.barHeight
 
         // Left section — widgets anchored to the left edge
-        Row {
-            id: leftSection
-
+        MatusBarSection {
+            barWindow: root
+            layout: MatusConfig.barLeftLayout
             anchors.left: parent.left
             anchors.leftMargin: Theming.spacingMd
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Theming.spacing
-
-            Repeater {
-                model: MatusConfig.barLeftLayout
-
-                delegate: Loader {
-                    required property string modelData
-
-                    active: root.isWidgetVisible(modelData)
-                    y: (leftSection.height - height) / 2
-                    source: root.getWidgetUrl(modelData)
-                }
-            }
         }
 
         // Middle section — widgets centered horizontally
-        Row {
-            id: middleSection
-
+        MatusBarSection {
+            barWindow: root
+            layout: MatusConfig.barMiddleLayout
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Theming.spacing
-
-            Repeater {
-                model: MatusConfig.barMiddleLayout
-
-                delegate: Loader {
-                    required property string modelData
-
-                    active: root.isWidgetVisible(modelData)
-                    y: (middleSection.height - height) / 2
-                    source: root.getWidgetUrl(modelData)
-                }
-            }
         }
 
         // Right section — widgets anchored to the right edge
-        Row {
-            id: rightSection
-
+        MatusBarSection {
+            barWindow: root
+            layout: MatusConfig.barRightLayout
             anchors.right: parent.right
             anchors.rightMargin: Theming.spacingMd
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Theming.spacing
-
-            Repeater {
-                model: MatusConfig.barRightLayout
-
-                delegate: Loader {
-                    required property string modelData
-
-                    active: root.isWidgetVisible(modelData)
-                    y: (rightSection.height - height) / 2
-                    source: root.getWidgetUrl(modelData)
-                }
-            }
         }
     }
 

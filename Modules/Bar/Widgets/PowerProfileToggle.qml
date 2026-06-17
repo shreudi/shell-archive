@@ -5,7 +5,7 @@ import qs.Core
 import qs.Services
 import qs.Components
 
-MatusPillBarWidget {
+MatusBarPillWidget {
     id: root
 
     readonly property string _profileIcon: {

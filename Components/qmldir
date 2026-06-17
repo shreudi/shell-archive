@@ -11,7 +11,9 @@ MatusResetButton 1.0 MatusResetButton.qml
 MatusToggleSwitch 1.0 MatusToggleSwitch.qml
 MatusSettingsRow 1.0 MatusSettingsRow.qml
 MatusBarWidget 1.0 MatusBarWidget.qml
-MatusPillBarWidget 1.0 MatusPillBarWidget.qml
+MatusBarPillWidget 1.0 MatusBarPillWidget.qml
+MatusBarIconWidget 1.0 MatusBarIconWidget.qml
+MatusBarSection 1.0 MatusBarSection.qml
 MatusButton 1.0 MatusButton.qml
 MatusDetailHost 1.0 MatusDetailHost.qml
 MatusConnectedButton 1.0 MatusConnectedButton.qml
