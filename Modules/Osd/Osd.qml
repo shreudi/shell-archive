@@ -321,26 +321,11 @@ Item {
         active: false
         visible: active
 
-        sourceComponent: PanelWindow {
-            id: osdProgressWindow
-
-            color: "transparent"
-            exclusionMode: ExclusionMode.Ignore
-            exclusiveZone: 0
-            WlrLayershell.namespace: "matushell:osd"
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            anchors.top: true
-            margins.top: (root.barWindowRef ? root.barWindowRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd
+        sourceComponent: OsdPanelWindow {
+            barWindowRef: root.barWindowRef
             implicitWidth: osdBar.implicitWidth
             implicitHeight: osdBar.implicitHeight + Theming.spacingMd
             visible: root.shouldShow || osdBar._showProgress > 0
-
-            Binding {
-                target: osdProgressWindow
-                property: "screen"
-                value: root.barWindowRef ? root.barWindowRef.screen : null
-            }
 
             MatusOsdProgress {
                 id: osdBar
@@ -376,26 +361,11 @@ Item {
         active: false
         visible: active
 
-        sourceComponent: PanelWindow {
-            id: osdTextWindow
-
-            color: "transparent"
-            exclusionMode: ExclusionMode.Ignore
-            exclusiveZone: 0
-            WlrLayershell.namespace: "matushell:osd"
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            anchors.top: true
-            margins.top: (root.barWindowRef ? root.barWindowRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd
+        sourceComponent: OsdPanelWindow {
+            barWindowRef: root.barWindowRef
             implicitWidth: textOsdInner.implicitWidth
             implicitHeight: textOsdInner.implicitHeight + Theming.spacingMd
             visible: root.shouldShowText || textOsdInner._showProgress > 0
-
-            Binding {
-                target: osdTextWindow
-                property: "screen"
-                value: root.barWindowRef ? root.barWindowRef.screen : null
-            }
 
             MatusOsdText {
                 id: textOsdInner
