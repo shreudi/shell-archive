@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Components
 
@@ -23,96 +22,55 @@ Rectangle {
     radius: Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
-    RowLayout {
-        anchors.fill: parent
-        anchors.leftMargin: Theming.spacingLg
-        anchors.rightMargin: Theming.spacingLg
-        spacing: Theming.spacingMd
+    MatusRowLayout {
+        id: rowLayout
 
-        Rectangle {
-            Layout.alignment: Qt.AlignVCenter
-            width: Theming.iconCircleSize
-            height: Theming.iconCircleSize
-            radius: Theming.iconCircleSize / 2
-            color: root.active ? Theming.primaryContainer : Theming.surfaceContainerHighest
+        title: root.title
+        subtitle: root.subtitle
+        iconName: root.iconName
+        active: root.active
+        iconClickable: true
+        activeIconTextColor: Theming.primary
 
+        onIconClicked: {
+            MatusLogger.log("Row", root.title + " icon clicked");
+            root.iconClicked();
+        }
+
+        rightChildren: [
             Text {
-                anchors.centerIn: parent
-                text: root.iconName
-                color: root.active ? Theming.primary : Theming.surfaceVariantOn
+                visible: root.expandable
+                text: "expand_more"
+                color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.iconSizeSm
-            }
+                rotation: root.expanded ? 180 : 0
 
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    MatusLogger.log("Row", root.title + " icon clicked");
-                    root.iconClicked();
+                MouseArea {
+                    anchors.fill: parent
+                    visible: root.expandable
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        MatusLogger.log("Row", root.title + " expand clicked");
+                        root.expandClicked();
+                    }
+                }
+
+                Behavior on rotation {
+                    NumberAnimation {
+                        duration: Theming.plainDurationShort3
+                    }
+                }
+            },
+
+            MatusToggleSwitch {
+                checked: root.active
+                onToggled: {
+                    MatusLogger.log("Row", root.title + " toggle clicked");
+                    root.toggleClicked();
                 }
             }
-        }
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignVCenter
-            spacing: 2
-
-            Text {
-                text: root.title
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.weight: Theming.fontWeightDemiBold
-                Layout.fillWidth: true
-                elide: Text.ElideRight
-            }
-
-            Text {
-                text: root.subtitle
-                color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
-                Layout.fillWidth: true
-                elide: Text.ElideRight
-            }
-        }
-
-        Text {
-            visible: root.expandable
-            text: "expand_more"
-            color: Theming.surfaceVariantOn
-            font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.iconSizeSm
-            Layout.alignment: Qt.AlignVCenter
-            rotation: root.expanded ? 180 : 0
-
-            MouseArea {
-                anchors.fill: parent
-                visible: root.expandable
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    MatusLogger.log("Row", root.title + " expand clicked");
-                    root.expandClicked();
-                }
-            }
-
-            Behavior on rotation {
-                NumberAnimation {
-                    duration: Theming.plainDurationShort3
-                }
-            }
-        }
-
-        MatusToggleSwitch {
-            Layout.alignment: Qt.AlignVCenter
-            checked: root.active
-            onToggled: {
-                MatusLogger.log("Row", root.title + " toggle clicked");
-                root.toggleClicked();
-            }
-        }
+        ]
     }
 
     MouseArea {

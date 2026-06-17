@@ -45,6 +45,14 @@ Item {
         textHideTimer.restart();
     }
 
+    Connections {
+        function onShowTextOsd(icon, text) {
+            root.showTextOsd(icon, text);
+        }
+
+        target: MatusOverlays
+    }
+
     // 2-second grace period after shell startup — Pipewire and FileView report
     // initial values which would trigger false OSD popups. After this timer fires,
     // the reactive Connections below are enabled and show OSD for real changes.

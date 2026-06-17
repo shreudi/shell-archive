@@ -10,91 +10,38 @@ MatusBarWidget {
     implicitWidth: Theming.spacing * 6
 
     tooltipContent: Component {
-        ColumnLayout {
-            spacing: Theming.spacingSm
-
-            RowLayout {
-                spacing: Theming.spacingSm
-
-                Text {
-                    text: "location_on"
-                    color: Theming.primary
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSmallie
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: MatusWeatherService.location || "Unknown"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    font.weight: Theming.fontWeightDemiBold
-                    Layout.alignment: Qt.AlignVCenter
-                }
+        MatusTooltipContent {
+            MatusTooltipRow {
+                icon: "location_on"
+                label: MatusWeatherService.location || "Unknown"
             }
 
-            Text {
+            MatusTooltipText {
                 text: MatusWeatherService.temperature + (MatusWeatherService.description ? "  ·  " + MatusWeatherService.description : "")
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie
+            }
+
+            MatusTooltipRow {
+                icon: "thermostat"
+                iconColor: Theming.surfaceVariantOn
+                label: "Feels " + MatusWeatherService.feelsLike
+                labelColor: Theming.surfaceVariantOn
             }
 
             RowLayout {
                 spacing: Theming.spacing
 
-                Text {
-                    text: "thermostat"
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSmallie
-                    Layout.alignment: Qt.AlignVCenter
+                MatusTooltipRow {
+                    icon: "water_drop"
+                    iconColor: Theming.surfaceVariantOn
+                    label: MatusWeatherService.humidity
+                    labelColor: Theming.surfaceVariantOn
                 }
 
-                Text {
-                    text: "Feels " + MatusWeatherService.feelsLike
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    Layout.alignment: Qt.AlignVCenter
-                }
-            }
-
-            RowLayout {
-                spacing: Theming.spacing
-
-                Text {
-                    text: "water_drop"
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSmallie
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: MatusWeatherService.humidity
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: "air"
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSmallie
-                    Layout.leftMargin: Theming.spacingSm
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: MatusWeatherService.windSpeed
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    Layout.alignment: Qt.AlignVCenter
+                MatusTooltipRow {
+                    icon: "air"
+                    iconColor: Theming.surfaceVariantOn
+                    label: MatusWeatherService.windSpeed
+                    labelColor: Theming.surfaceVariantOn
                 }
             }
         }

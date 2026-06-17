@@ -8,8 +8,6 @@ import qs.Components
 MatusPillBarWidget {
     id: root
 
-    property var powerProfile: null
-    property var toggleFn: null
     readonly property string _profileIcon: {
         if (!MatusPowerProfileService.available)
             return "";
@@ -63,7 +61,7 @@ MatusPillBarWidget {
     readonly property color _profileIconColor: MatusPowerProfileService.available ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
     visible: MatusBatteryService.isPresent || MatusPowerProfileService.available
-    onClicked: root.toggleFn ? root.toggleFn() : (root.powerProfile && root.powerProfile.toggle())
+    onClicked: MatusOverlays.togglePowerProfile()
 
     // Custom Android-style battery pill
     Item {

@@ -34,8 +34,6 @@ PanelWindow {
     readonly property real barBottomY: _contentHeight + _topPad
     // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
     property var osd: null
-    // Reference to the color picker widget, set when it loads (used by its GlobalShortcut)
-    property var colorPickerWidget: null
 
     // Returns the WlrLayershell left margin for a panel anchored to a bar section.
     // The panel window is wider than the visible panel by `overshootBuffer` on one side:
@@ -91,51 +89,6 @@ PanelWindow {
             return MatusBatteryService.isPresent || MatusPowerProfileService.available;
         default:
             return true;
-        }
-    }
-
-    // Injects external references (controlCenter, notificationPanel, etc.) into a loaded widget
-    function wireWidgetProps(widget, widgetId) {
-        if (!widget)
-            return ;
-
-        switch (widgetId) {
-        case "controlCenterToggle":
-            if (widget.controlCenter !== undefined)
-                widget.controlCenter = controlCenter;
-
-            break;
-        case "notificationToggle":
-            if (widget.notificationPanel !== undefined)
-                widget.notificationPanel = notificationPanel;
-
-            break;
-        case "powerMenuToggle":
-            if (widget.powerMenuLoader !== undefined)
-                widget.powerMenuLoader = powerMenuLoader;
-
-            break;
-        case "settingsToggle":
-            if (widget.settingsLoader !== undefined)
-                widget.settingsLoader = settingsLoader;
-
-            break;
-        case "powerProfileToggle":
-            if (widget.powerProfile !== undefined)
-                widget.powerProfile = powerProfile;
-
-            break;
-        case "colorPicker":
-            root.colorPickerWidget = widget;
-            if (widget.osd !== undefined)
-                widget.osd = root.osd;
-
-            break;
-        case "mediaPlayer":
-            if (widget.mediaPlayer !== undefined)
-                widget.mediaPlayer = mediaPlayer;
-
-            break;
         }
     }
 
@@ -391,7 +344,6 @@ PanelWindow {
                     active: root.isWidgetVisible(modelData)
                     y: (leftSection.height - height) / 2
                     source: root.getWidgetUrl(modelData)
-                    onLoaded: root.wireWidgetProps(item, modelData)
                 }
             }
         }
@@ -413,7 +365,6 @@ PanelWindow {
                     active: root.isWidgetVisible(modelData)
                     y: (middleSection.height - height) / 2
                     source: root.getWidgetUrl(modelData)
-                    onLoaded: root.wireWidgetProps(item, modelData)
                 }
             }
         }
@@ -436,7 +387,6 @@ PanelWindow {
                     active: root.isWidgetVisible(modelData)
                     y: (rightSection.height - height) / 2
                     source: root.getWidgetUrl(modelData)
-                    onLoaded: root.wireWidgetProps(item, modelData)
                 }
             }
         }
@@ -449,26 +399,38 @@ PanelWindow {
         enabled: MatusIdleService.idleInhibited
     }
 
+    // --- Global overlays listener ---
+    Connections {
+        function onToggleControlCenter() { controlCenter.toggle() }
+        function onToggleSettings() { settingsLoader.toggle() }
+        function onTogglePowerMenu() { powerMenuLoader.toggle() }
+        function onToggleNotifications() { notificationPanel.toggle() }
+        function onToggleMediaPlayer() { mediaPlayer.toggle() }
+        function onTogglePowerProfile() { powerProfile.toggle() }
+
+        target: MatusOverlays
+    }
+
     // --- Global shortcuts ---
     GlobalShortcut {
         appid: "matushell"
         name: "settings"
         description: "Toggle settings panel"
-        onPressed: settingsLoader.toggle()
+        onPressed: MatusOverlays.toggleSettings()
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "notifications"
         description: "Toggle notification panel"
-        onPressed: notificationPanel.toggle()
+        onPressed: MatusOverlays.toggleNotifications()
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "controlCenter"
         description: "Toggle control center"
-        onPressed: controlCenter.toggle()
+        onPressed: MatusOverlays.toggleControlCenter()
     }
 
     GlobalShortcut {
@@ -489,23 +451,20 @@ PanelWindow {
         appid: "matushell"
         name: "powerMenu"
         description: "Toggle power menu"
-        onPressed: powerMenuLoader.toggle()
+        onPressed: MatusOverlays.togglePowerMenu()
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "mediaPlayer"
         description: "Toggle media player"
-        onPressed: mediaPlayer.toggle()
+        onPressed: MatusOverlays.toggleMediaPlayer()
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "colorPicker"
         description: "Pick a screen color with hyprpicker"
-        onPressed: {
-            if (root.colorPickerWidget)
-                root.colorPickerWidget.pickColor();
-        }
+        onPressed: MatusOverlays.pickColor()
     }
 }

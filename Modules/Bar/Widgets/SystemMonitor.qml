@@ -8,65 +8,18 @@ MatusBarWidget {
     id: root
 
     tooltipContent: Component {
-        ColumnLayout {
-            spacing: Theming.spacingSm
-
-            RowLayout {
-                spacing: Theming.spacingSm
-
-                Text {
-                    text: "memory"
-                    color: Theming.primary
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSmallie
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: "CPU Usage"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: MatusCpuService.cpuUsage + "%"
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    font.weight: Theming.fontWeightDemiBold
-                    Layout.alignment: Qt.AlignVCenter
-                }
+        MatusTooltipContent {
+            MatusTooltipRow {
+                icon: "memory"
+                label: "CPU Usage"
+                value: MatusCpuService.cpuUsage + "%"
             }
 
-            RowLayout {
-                spacing: Theming.spacingSm
-
-                Text {
-                    text: "memory_alt"
-                    color: Theming.tertiary
-                    font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.fontSizeSmallie
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: "RAM Usage"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: MatusMemoryService.memUsage + "%"
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    font.weight: Theming.fontWeightDemiBold
-                    Layout.alignment: Qt.AlignVCenter
-                }
+            MatusTooltipRow {
+                icon: "memory_alt"
+                iconColor: Theming.tertiary
+                label: "RAM Usage"
+                value: MatusMemoryService.memUsage + "%"
             }
         }
     }
