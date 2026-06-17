@@ -8,9 +8,9 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The core arch
 
 - **Composability over complexity**: Build small, focused pieces that compose at higher levels. Avoid monolithic components that do too much.
 - **Consistent patterns**: Follow existing conventions for naming, structure, animation, and data flow. When a pattern exists, use it — don't reinvent.
-- **Never second-guess**: When unsure if Quickshell supports something, fetch the source (`npx opensrc fetch https://github.com/quickshell-mirror/quickshell`) and check. Don't assume limitations — the API surface is larger than it appears. Ask the user if still uncertain.
+- **Never second-guess (ALWAYS use opensrc)**: When unsure if Quickshell supports something, or how other shell projects solved a problem, you MUST fetch the source using the `opensrc` tool (e.g. `npx opensrc fetch https://github.com/quickshell-mirror/quickshell`) and check. Don't assume limitations — the API surface is larger than it appears. Ask the user if still uncertain.
 - **Reference before implementing**: Before building a component or pattern from scratch, check if a reference project already solved it. Fetch end4 for M3 components, DankMaterial for architecture, Caelestia for design patterns.
-- **Respect local docs**: `docs/` contains the author's design decisions and findings — they explain *why* things are done a certain way. Read before modifying. Inline comments (`//`) serve the same purpose in code — never remove them.
+- **Respect local docs (CRITICAL DIRECTIVE: ACTUALLY READ LOCAL DOCS)**: `docs/` contains the author's design decisions and findings — they explain *why* things are done a certain way. You MUST read the relevant files in `docs/` *before* making any additions or changes to the codebase. Do not guess the architecture or visual tokens. Read the docs first. Inline comments (`//`) serve the same purpose in code — never remove them unless code is actually changed with user approval.
 - **Tokens over hardcoded values**: Every visual property (font, spacing, radius, color, duration, easing) must use a `Theming.*` token. Never hardcode visual values.
 
 ### Research & Reference
@@ -40,7 +40,8 @@ Reference repositories:
 | caelestia-dots/shell | `npx opensrc fetch https://github.com/caelestia-dots/shell` | **Unique design patterns** — blob frag features, jelly-drop hugging panels, creative panel shapes. Use when building panels with curved screen-edge transitions. |
 
 Rules:
-- Refetch repos with `npx opensrc fetch` periodically to keep them updated
+- **ALWAYS spawn subagents (the `explore` agent via the Task tool) when exploring `opensrc` repositories.** Do not clutter your main context window by reading massive external files. Delegate the grep/glob/read search tasks to an explore subagent and ask it to report back exact API signatures or component patterns.
+- **ALWAYS refetch/update when using `opensrc` to ensure you are looking at the latest git history.** You can force a clean fetch by removing the repository folder from `~/.opensrc/repos/` and running the fetch again. Use `npx opensrc -h` to list available commands.
 - Never second-guess a Quickshell feature — search the quickshell source first
 - When the user points to a reference project for a feature, fetch it and study the relevant code
 - The fetched source is static and local — search it with grep/read tools for exact API understanding
@@ -163,7 +164,7 @@ When adding a new service that needs to run at startup, add a property binding t
 
 ### Performance considerations
 
-The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`docs/performance.md`** — covering `layer.enabled` usage, Process spawn costs, `FileView` vs Process, JS engine limitations, JSON.parse patterns, lazy loading, incremental model updates, and more. Read before adding new services, animations, or frequently-updating components.
+The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`docs/constraints/performance.md`** — covering `layer.enabled` usage, Process spawn costs, `FileView` vs Process, JS engine limitations, JSON.parse patterns, lazy loading, incremental model updates, and more. Read before adding new services, animations, or frequently-updating components.
 
 ### Testing shortcuts and OSD
 
@@ -171,7 +172,7 @@ The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`doc
 - Test script: `./scripts/test-shortcuts.sh` — tests all registered GlobalShortcuts (shell toggles + OSD)
 - Keybinds are defined in `dots/hypr/conf/binds-matus.conf` using `bind`/`bindel`
 - When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in `binds-matus.conf`, and add a test case in `test-shortcuts.sh`
-- OSD architecture uses a split approach — see `docs/system-integration.md` section 5.8 for details:
+- OSD architecture uses a split approach — see `docs/architecture/system-services.md` section 3 for details:
   - **Audio**: XF86Audio Hyprland binds intentionally omitted (wireplumber handles natively, causes double-step). OSD reacts to Pipewire changes via `Connections` on `MatusAudioService`. PC users bind volume to non-XF86 keys (Super+up/down) via `GlobalShortcut`.
   - **Brightness**: GlobalShortcut-based (no double-fire issue on laptops). Both XF86 and fallback binds use GlobalShortcuts.
   - **CC sliders**: call `suppressOsd()` on the service before changing values to prevent redundant OSD when user is already interacting with a visible control.
@@ -205,7 +206,7 @@ Layer rules are defined in `dots/hypr/conf/rules-matus.conf` and target the `^ma
 
 All visual properties must use tokens from `Core/Theming.qml`. Never hardcode visual values. See `frontend-design` skill for the complete token reference and usage patterns.
 
-- **Adding tokens**: New tokens go in `Core/Theming.qml` with correct multiplier, documented in `docs/design-tokens.md`
+- **Adding tokens**: New tokens go in `Core/Theming.qml` with correct multiplier, documented in `docs/ui/design-tokens.md`
 - **Scale multipliers**: `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier` (all 0–10, default 5)
 - **Colors**: from `matugen`, not scaled. Use `Theming.withAlpha(color, opacity)` for transparency
 - **Animation**: `motionCurve*`/`motionDuration*` for scheme-aware motion, `plainDuration*`/`plainEasing*` for non-spring
