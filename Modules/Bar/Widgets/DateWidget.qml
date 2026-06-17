@@ -69,6 +69,6 @@ MatusBarWidget {
         color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
-        font.weight: Theming.fontWeightDemiBold
+        font.weight: Theming.fontWeightMedium
     }
 }

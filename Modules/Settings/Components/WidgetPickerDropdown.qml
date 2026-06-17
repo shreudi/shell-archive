@@ -64,8 +64,8 @@ Rectangle {
                         text: pill._addName
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
-                        font.weight: Theming.fontWeightDemiBold
+                        font.pixelSize: Theming.fontSizeSmall
+                        font.weight: Theming.fontWeightMedium
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                     }

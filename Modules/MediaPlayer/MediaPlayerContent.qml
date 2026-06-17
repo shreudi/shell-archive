@@ -96,7 +96,7 @@ Item {
                     text: root._player ? (root._player.trackAlbum || "") : ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+                    font.pixelSize: Theming.fontSizeSmall
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     visible: text.length > 0
@@ -129,7 +129,7 @@ Item {
                     text: MatusMprisService.lengthStr(root._player ? root._player.position : 0)
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+                    font.pixelSize: Theming.fontSizeSmall
                 }
 
                 Text {
@@ -137,7 +137,7 @@ Item {
                     text: MatusMprisService.lengthStr(root._player && root._player.lengthSupported ? root._player.length : 0)
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+                    font.pixelSize: Theming.fontSizeSmall
                     horizontalAlignment: Text.AlignRight
                 }
             }

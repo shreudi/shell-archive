@@ -111,7 +111,7 @@ Rectangle {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeNormal
-                        font.weight: isDefault ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
+                        font.weight: isDefault ? Theming.fontWeightMedium : Theming.fontWeightNormal
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                     }

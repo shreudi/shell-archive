@@ -73,7 +73,7 @@ Rectangle {
                 text: root.subtitle
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie
+                font.pixelSize: Theming.fontSizeSmall
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }

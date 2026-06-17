@@ -94,8 +94,8 @@ Item {
         readonly property bool dndEnabled: false
         readonly property bool notifFullscreenPopups: true
         readonly property int launcherHuggingStrength: 50
-        readonly property bool wsPillBg: false
-        readonly property int wsPillPad: 10
+        readonly property bool wsPillBg: true
+        readonly property int wsPillPad: 16
         readonly property real lockTransparency: 0.85
         readonly property real barTransparency: 1.0
         readonly property real panelTransparency: 1.0
@@ -203,8 +203,8 @@ Item {
             property bool dndEnabled: false
             property bool notifFullscreenPopups: true
             property int launcherHuggingStrength: 50
-            property bool wsPillBg: false
-            property int wsPillPad: 10
+            property bool wsPillBg: true
+            property int wsPillPad: 16
             property real lockTransparency: 0.85
             property real barTransparency: 1.0
             property real panelTransparency: 1.0

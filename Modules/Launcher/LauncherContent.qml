@@ -455,7 +455,7 @@ Item {
                             text: entryDelegate.modelData ? (entryDelegate.modelData.genericName || "") : ""
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeSmall
                             elide: Text.ElideRight
                             visible: text.length > 0
                             Layout.fillWidth: true
@@ -598,7 +598,7 @@ Item {
                             text: cmdDelegate.modelData ? (cmdDelegate.modelData.description || "") : ""
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeSmall
                             elide: Text.ElideRight
                             visible: text.length > 0
                             Layout.fillWidth: true
