@@ -20,23 +20,36 @@ MatusBarWidget {
             RowLayout {
                 spacing: Theming.spacingSm
 
-                MatusTooltipIcon {
-                    icon: "schedule"
+                Text {
+                    text: "schedule"
+                    color: Theming.primary
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
-                MatusTooltipText {
+                Text {
                     text: "Local Time"
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
                 }
             }
 
-            MatusTooltipText {
+            Text {
                 text: root.fullTimeString
-                bold: true
+                color: Theming.surfaceOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmallie
+                font.weight: Theming.fontWeightDemiBold
             }
 
-            MatusTooltipText {
+            Text {
                 text: root.timezoneString
-                secondary: true
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmallie
             }
         }
     }

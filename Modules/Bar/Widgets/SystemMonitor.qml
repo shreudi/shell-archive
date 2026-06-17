@@ -14,37 +14,58 @@ MatusBarWidget {
             RowLayout {
                 spacing: Theming.spacingSm
 
-                MatusTooltipIcon {
-                    icon: "memory"
+                Text {
+                    text: "memory"
+                    color: Theming.primary
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
-                MatusTooltipText {
+                Text {
                     text: "CPU Usage"
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
-                MatusTooltipText {
+                Text {
                     text: MatusCpuService.cpuUsage + "%"
-                    secondary: true
-                    bold: true
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                    font.weight: Theming.fontWeightDemiBold
+                    Layout.alignment: Qt.AlignVCenter
                 }
             }
 
             RowLayout {
                 spacing: Theming.spacingSm
 
-                MatusTooltipIcon {
-                    icon: "memory_alt"
+                Text {
+                    text: "memory_alt"
                     color: Theming.tertiary
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
-                MatusTooltipText {
+                Text {
                     text: "RAM Usage"
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
-                MatusTooltipText {
+                Text {
                     text: MatusMemoryService.memUsage + "%"
-                    secondary: true
-                    bold: true
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                    font.weight: Theming.fontWeightDemiBold
+                    Layout.alignment: Qt.AlignVCenter
                 }
             }
         }

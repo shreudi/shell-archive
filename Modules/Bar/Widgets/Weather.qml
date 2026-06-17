@@ -16,56 +16,85 @@ MatusBarWidget {
             RowLayout {
                 spacing: Theming.spacingSm
 
-                MatusTooltipIcon {
-                    icon: "location_on"
+                Text {
+                    text: "location_on"
+                    color: Theming.primary
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
-                MatusTooltipText {
+                Text {
                     text: MatusWeatherService.location || "Unknown"
-                    bold: true
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                    font.weight: Theming.fontWeightDemiBold
+                    Layout.alignment: Qt.AlignVCenter
                 }
             }
 
-            MatusTooltipText {
+            Text {
                 text: MatusWeatherService.temperature + (MatusWeatherService.description ? "  ·  " + MatusWeatherService.description : "")
+                color: Theming.surfaceOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmallie
             }
 
             RowLayout {
                 spacing: Theming.spacing
 
-                MatusTooltipIcon {
-                    icon: "thermostat"
+                Text {
+                    text: "thermostat"
                     color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
-                MatusTooltipText {
+                Text {
                     text: "Feels " + MatusWeatherService.feelsLike
-                    secondary: true
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
                 }
             }
 
             RowLayout {
                 spacing: Theming.spacing
 
-                MatusTooltipIcon {
-                    icon: "water_drop"
+                Text {
+                    text: "water_drop"
                     color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
-                MatusTooltipText {
+                Text {
                     text: MatusWeatherService.humidity
-                    secondary: true
-                }
-
-                MatusTooltipIcon {
-                    icon: "air"
                     color: Theming.surfaceVariantOn
-                    Layout.leftMargin: Theming.spacingSm
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
-                MatusTooltipText {
+                Text {
+                    text: "air"
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.leftMargin: Theming.spacingSm
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
                     text: MatusWeatherService.windSpeed
-                    secondary: true
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
                 }
             }
         }
