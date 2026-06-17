@@ -139,7 +139,7 @@ Rectangle {
                                         color: Theming.surfaceOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeNormal
-                                        font.weight: isConn ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
+                                        font.weight: isConn ? Theming.fontWeightMedium : Theming.fontWeightNormal
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
                                     }
@@ -161,7 +161,7 @@ Rectangle {
                                         }
                                         color: isBusy ? Theming.primary : (isConn ? Theming.primary : Theming.surfaceVariantOn)
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSmallie
+                                        font.pixelSize: Theming.fontSizeSmall
                                     }
                                 }
 
@@ -322,7 +322,7 @@ Rectangle {
                                         text: MatusServices.MatusBluetoothService.getSignalStrength(modelData)
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSmallie
+                                        font.pixelSize: Theming.fontSizeSmall
                                     }
                                 }
 

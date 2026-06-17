@@ -164,7 +164,7 @@ Item {
                         text: root.text
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
+                        font.pixelSize: Theming.fontSizeSmall
                     }
                 }
 

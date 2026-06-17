@@ -245,7 +245,7 @@ Rectangle {
                                     color: Theming.surfaceOn
                                     font.family: Theming.fontFamily
                                     font.pixelSize: Theming.fontSizeNormal
-                                    font.weight: isConnected ? Theming.fontWeightDemiBold : Theming.fontWeightNormal
+                                    font.weight: isConnected ? Theming.fontWeightMedium : Theming.fontWeightNormal
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                 }
@@ -262,14 +262,14 @@ Rectangle {
                                         }
                                         color: isConnectingNetwork ? Theming.primary : Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSmallie
+                                        font.pixelSize: Theming.fontSizeSmall
                                     }
 
                                     Text {
                                         text: "\u2022"
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSmallie
+                                        font.pixelSize: Theming.fontSizeSmall
                                         visible: isSaved
                                     }
 
@@ -277,7 +277,7 @@ Rectangle {
                                         text: "Saved"
                                         color: Theming.primary
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSmallie
+                                        font.pixelSize: Theming.fontSizeSmall
                                         visible: isSaved
                                     }
 
@@ -285,14 +285,14 @@ Rectangle {
                                         text: "\u2022"
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSmallie
+                                        font.pixelSize: Theming.fontSizeSmall
                                     }
 
                                     Text {
                                         text: modelData.signal + "%"
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSmallie
+                                        font.pixelSize: Theming.fontSizeSmall
                                     }
                                 }
                             }
