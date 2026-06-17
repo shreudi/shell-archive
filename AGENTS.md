@@ -8,9 +8,9 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The core arch
 
 - **Composability over complexity**: Build small, focused pieces that compose at higher levels. Avoid monolithic components that do too much.
 - **Consistent patterns**: Follow existing conventions for naming, structure, animation, and data flow. When a pattern exists, use it — don't reinvent.
-- **Never second-guess**: When unsure if Quickshell supports something, fetch the source (`npx opensrc fetch https://github.com/quickshell-mirror/quickshell`) and check. Don't assume limitations — the API surface is larger than it appears. Ask the user if still uncertain.
+- **Never second-guess (ALWAYS use opensrc)**: When unsure if Quickshell supports something, or how other shell projects solved a problem, you MUST fetch the source using the `opensrc` tool (e.g. `npx opensrc fetch https://github.com/quickshell-mirror/quickshell`) and check. Don't assume limitations — the API surface is larger than it appears. Ask the user if still uncertain.
 - **Reference before implementing**: Before building a component or pattern from scratch, check if a reference project already solved it. Fetch end4 for M3 components, DankMaterial for architecture, Caelestia for design patterns.
-- **Respect local docs**: `docs/` contains the author's design decisions and findings — they explain *why* things are done a certain way. Read before modifying. Inline comments (`//`) serve the same purpose in code — never remove them.
+- **Respect local docs (CRITICAL DIRECTIVE: ACTUALLY READ LOCAL DOCS)**: `docs/` contains the author's design decisions and findings — they explain *why* things are done a certain way. You MUST read the relevant files in `docs/` *before* making any additions or changes to the codebase. Do not guess the architecture or visual tokens. Read the docs first. Inline comments (`//`) serve the same purpose in code — never remove them unless code is actually changed with user approval.
 - **Tokens over hardcoded values**: Every visual property (font, spacing, radius, color, duration, easing) must use a `Theming.*` token. Never hardcode visual values.
 
 ### Research & Reference
@@ -40,7 +40,8 @@ Reference repositories:
 | caelestia-dots/shell | `npx opensrc fetch https://github.com/caelestia-dots/shell` | **Unique design patterns** — blob frag features, jelly-drop hugging panels, creative panel shapes. Use when building panels with curved screen-edge transitions. |
 
 Rules:
-- Refetch repos with `npx opensrc fetch` periodically to keep them updated
+- **ALWAYS spawn subagents (the `explore` agent via the Task tool) when exploring `opensrc` repositories.** Do not clutter your main context window by reading massive external files. Delegate the grep/glob/read search tasks to an explore subagent and ask it to report back exact API signatures or component patterns.
+- **ALWAYS refetch/update when using `opensrc` to ensure you are looking at the latest git history.** You can force a clean fetch by removing the repository folder from `~/.opensrc/repos/` and running the fetch again. Use `npx opensrc -h` to list available commands.
 - Never second-guess a Quickshell feature — search the quickshell source first
 - When the user points to a reference project for a feature, fetch it and study the relevant code
 - The fetched source is static and local — search it with grep/read tools for exact API understanding
@@ -59,17 +60,13 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 
 | Doc | Read before |
 |-----|------------|
-| `docs/design-tokens.md` | Creating any new UI or modifying visual properties |
-| `docs/global-animation.md` | Adding any animation or transition |
-| `docs/components.md` | Creating new UI elements or using existing components |
-| `docs/bar.md` | Modifying bar layout or adding bar configuration |
-| `docs/panel-height-animation.md` | Working on panels that animate content height or use detail expansion |
-| `docs/system-integration.md` | Adding new services, integrating external tools |
-| `docs/performance.md` | Adding new services, animations, or frequently-updating components |
-| `docs/m3-specs.md` | Needing authoritative M3 spec values (springs, durations, easings) |
-| `docs/panel-swipe-buffer.md` | Building panels that scale past 1.0 or support drag-to-dismiss |
-| `docs/hugging-shape.md` | Building panels/drawers that curve into a screen edge |
-| `docs/quickshell-api-gotchas.md` | Using `IdleMonitor`, hot-reloading JSON configs, or experiencing silent failures with QS APIs |
+| `docs/architecture/system-services.md` | Adding or refactoring background services, process execution, or hardware integrations. |
+| `docs/architecture/bar-panels.md` | Modifying bar layout, adding bar config, dynamic loading, or panel positioning. |
+| `docs/ui/design-tokens.md` | Creating any new UI, altering spacing/padding/radius/colors, or editing theme configuration. |
+| `docs/ui/components.md` | Using or modifying existing shared elements (buttons, sliders, confirm popup, details host). |
+| `docs/ui/motion-and-shapes.md` | Adding visual transitions, height animations, swipe buffers, or edge curves. |
+| `docs/constraints/performance.md` | Modifying system polling, layers, process spawns, JSON handling, or sliders. |
+| `docs/constraints/gotchas.md` | Working with idle monitors, session lock, Regions, ScriptModel, or config files. |
 
 ### Project structure
 
@@ -80,18 +77,25 @@ Matushell/
 ├── Components/         # Shared reusable UI building blocks — qs.Components
 │   ├── MatusBarWidget        # Base MouseArea + Tooltip for bar widgets
 │   ├── MatusButton           # Icon + text button with active state
-│   ├── MatusIconButton       # Icon-only button
-│   ├── MatusToggleSwitch     # Animated toggle switch
-│   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
+│   ├── MatusCircularProgress # M3-style circular progress indicator
+│   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog overlay
+│   ├── MatusConnectedButton  # M3 connected segmented button group
 │   ├── MatusControlRow       # Toggle + expandable detail row
+│   ├── MatusDetailHost       # Animated detail panel host with retained state
+│   ├── MatusIconButton       # Icon-only button
+│   ├── MatusOsdProgress      # Progress bar OSD overlay
+│   ├── MatusOsdText          # Text-only OSD overlay
+│   ├── MatusPanelAnimation   # Shared panel open/close animation state
+│   ├── MatusPillBarWidget    # Shared pill-shaped bar widget shell
+│   ├── MatusResetButton      # Reset-to-default button
+│   ├── MatusRipple           # Shared ripple overlay component
+│   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
 │   ├── MatusSlider           # M3 Android-style slider primitive
 │   ├── MatusSliderRow        # Label + slider + icon
-│   ├── MatusResetButton      # Reset-to-default button
+│   ├── MatusToggleSwitch     # Animated toggle switch
 │   ├── MatusTooltip          # Hover/click tooltip popup
-│   ├── MatusPanelAnimation   # Shared panel open/close animation state
-│   ├── MatusDetailHost       # Animated detail panel host with retained state
-│   ├── MatusOsdProgress      # Progress bar OSD overlay
-│   └── MatusOsdText          # Text-only OSD overlay
+│   ├── MatusWaveSlider       # Wave-shaped media player seek bar
+│   └── RoundCorner           # Quarter-circle corner decorator for panels
 ├── docs/               # Best practices and implementation patterns
 ├── Shaders/            # GLSL fragment shaders (compiled to .qsb)
 ├── Modules/
@@ -100,10 +104,16 @@ Matushell/
 │   ├── ControlCenter/  # Control center panel
 │   │   ├── Components/ # CC shared sub-components (ConfirmActionPopup, AudioDeviceList)
 │   │   └── Widgets/    # CC detail panels (NetworkDetail, BluetoothDetail, AudioDetail)
+│   ├── Drawers/        # Loader host for drawers and launcher toggles
+│   ├── Launcher/       # Application launcher and clipboard drawer
+│   │   └── Commands/   # Dedicated view modes (Calculator, Clipboard, Emojis)
+│   ├── Lockscreen/     # Lock screen (WlSessionLock + PAM authentication)
+│   ├── MediaPlayer/    # Media player controller and lyrics viewer
 │   ├── Notifications/  # Notification panel + popup system
 │   │   └── Components/ # Notification sub-components (NotificationIcon, NotificationActions)
 │   ├── Osd/            # On-screen display (volume, brightness)
-│   ├── Lockscreen/     # Lock screen (WlSessionLock + PAM authentication)
+│   ├── PowerMenu/      # Hold-to-confirm power options menu
+│   ├── PowerProfile/   # CPU governor and power profiles manager
 │   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
 │   └── Settings/       # Settings panel
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
@@ -154,7 +164,7 @@ When adding a new service that needs to run at startup, add a property binding t
 
 ### Performance considerations
 
-The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`docs/performance.md`** — covering `layer.enabled` usage, Process spawn costs, `FileView` vs Process, JS engine limitations, JSON.parse patterns, lazy loading, incremental model updates, and more. Read before adding new services, animations, or frequently-updating components.
+The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`docs/constraints/performance.md`** — covering `layer.enabled` usage, Process spawn costs, `FileView` vs Process, JS engine limitations, JSON.parse patterns, lazy loading, incremental model updates, and more. Read before adding new services, animations, or frequently-updating components.
 
 ### Testing shortcuts and OSD
 
@@ -162,7 +172,7 @@ The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`doc
 - Test script: `./scripts/test-shortcuts.sh` — tests all registered GlobalShortcuts (shell toggles + OSD)
 - Keybinds are defined in `dots/hypr/conf/binds-matus.conf` using `bind`/`bindel`
 - When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in `binds-matus.conf`, and add a test case in `test-shortcuts.sh`
-- OSD architecture uses a split approach — see `docs/system-integration.md` section 5.8 for details:
+- OSD architecture uses a split approach — see `docs/architecture/system-services.md` section 3 for details:
   - **Audio**: XF86Audio Hyprland binds intentionally omitted (wireplumber handles natively, causes double-step). OSD reacts to Pipewire changes via `Connections` on `MatusAudioService`. PC users bind volume to non-XF86 keys (Super+up/down) via `GlobalShortcut`.
   - **Brightness**: GlobalShortcut-based (no double-fire issue on laptops). Both XF86 and fallback binds use GlobalShortcuts.
   - **CC sliders**: call `suppressOsd()` on the service before changing values to prevent redundant OSD when user is already interacting with a visible control.
@@ -196,7 +206,7 @@ Layer rules are defined in `dots/hypr/conf/rules-matus.conf` and target the `^ma
 
 All visual properties must use tokens from `Core/Theming.qml`. Never hardcode visual values. See `frontend-design` skill for the complete token reference and usage patterns.
 
-- **Adding tokens**: New tokens go in `Core/Theming.qml` with correct multiplier, documented in `docs/design-tokens.md`
+- **Adding tokens**: New tokens go in `Core/Theming.qml` with correct multiplier, documented in `docs/ui/design-tokens.md`
 - **Scale multipliers**: `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier` (all 0–10, default 5)
 - **Colors**: from `matugen`, not scaled. Use `Theming.withAlpha(color, opacity)` for transparency
 - **Animation**: `motionCurve*`/`motionDuration*` for scheme-aware motion, `plainDuration*`/`plainEasing*` for non-spring

@@ -1,0 +1,184 @@
+# Performance Constraints & Guidelines
+`Keywords: performance, budget, 8ms, layer.enabled, MultiEffect, process spawn, FileView, SystemClock, JSON.parse, pragma library, ListModel, debounce, updateOnRelease, margins`
+
+The QML event loop is single-threaded. Any operation taking longer than **8ms** drops frames, causing visual jank. Follow these strict performance limits.
+
+---
+
+## 1. GPU Offscreen Buffering (`layer.enabled`)
+
+Setting `layer.enabled: true` allocates an offscreen GPU texture.
+*   **Rule (Animations):** Only enable layers during spatial transforms (scale/opacity animations): `layer.enabled: panelAnim._animating`.
+*   **Rule (Static / Simple Items):** Never use `layer.enabled` on solid rectangles, scrims, or simple container items.
+*   **Rule (Resizing Items):** Never use layers on components whose size is animating (e.g., detail expansion, list filtering). The GPU texture is re-allocated every frame as size changes, causing frame drops and visual artifacts.
+
+---
+
+## 2. Masking with `MultiEffect`
+
+To mask items to rounded shapes (like progress fills) performantly:
+*   **Pattern:** Use an invisible `Rectangle` with `layer.enabled: true` as the mask source, and apply a `MultiEffect` on the visible item only when it is active:
+```qml
+import QtQuick.Effects
+
+Rectangle {
+    id: progressMask
+    anchors.fill: parent
+    radius: parent.radius
+    visible: false
+    layer.enabled: true
+}
+
+Item {
+    anchors.fill: parent
+    visible: isHolding
+    layer.enabled: isHolding
+    layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: progressMask
+        maskSpreadAtMin: 1
+        maskThresholdMin: 0.5
+    }
+    // ... visible content here
+}
+```
+*   **Rule:** For simple rectangular clipping, use `clip: true` instead. Only use `MultiEffect` for complex rounded or custom shape masks.
+
+---
+
+## 3. Process Spawns (`fork+exec`)
+
+Every process spawn blocks the main thread.
+*   **Rule (Timer Convergence):** Do not run multiple polling timers at similar intervals. They periodically fire on the same frame, causing compound CPU stalls. Stagger intervals or merge polling into a single timer.
+*   **Rule (DDC / APPLE Display):** Never poll `ddcutil` or `asdbctl` on a timer. I2C reads take 10-100ms. Read **once at startup**, use optimistic local state, and write asynchronously via `Quickshell.execDetached()`.
+*   **Rule (Shared Processes):** When using `Variants` to create per-screen windows, define the `Process` and `Timer` outside the delegate in a shared `Scope` so they do not duplicate per monitor.
+
+---
+
+## 4. Native APIs vs. Command Polling
+
+Use reactive APIs instead of spawning shell tools on intervals:
+
+| System Target | Native Quickshell API (Preferred) | Command / Polling (Prohibited) |
+|---|---|---|
+| **Audio State** | `Quickshell.Services.Pipewire` | Polling `wpctl` / `wireplumber` |
+| **Battery State** | `Quickshell.Services.UPower` | Reading `/sys/class/power_supply` |
+| **Clock / Time** | `Quickshell.SystemClock` | Running `date` / `new Date()` + Timer |
+| **Idle Monitor** | `Quickshell.Wayland.IdleMonitor` | Polling idle timers |
+| **Backlight** | `FileView` + `watchChanges` (inotify) | Polling `brightnessctl` |
+
+---
+
+## 5. File I/O & JSON Parsing
+
+*   **Rule (watchChanges):** Use `FileView` with `watchChanges: true` for in-place files (e.g., `/proc/meminfo`). Do not call `cat` via `Process`.
+*   **Rule (JSON.parse):** Never place `JSON.parse` inside a property binding (re-evaluates on every change). Parse inside `onLoaded` signal handlers and store the result in a writable `property var`.
+
+---
+
+## 6. Large Datasets & In-Memory Filtering
+
+### 6.1 Shared Singletons (`.pragma library`)
+*   **Pattern:** Pre-compile massive static JSON datasets (like the 3,500+ emoji database) into JavaScript files marked with `.pragma library`. This parses them exactly once at startup.
+*   **Rule:** Never assign a `.pragma library` array into a strictly-typed `list<var>` property. QML will deeply iterate and wrap every single item inside a QML wrapper on instantiation, freezing the UI. Use a generic `property var` reference instead:
+```qml
+// WRONG: freezes QML engine
+property list<var> _emojis: EmojiDB.data
+
+// CORRECT: O(1) pointer assignment, zero lag
+property var _emojis: EmojiDB.data
+```
+
+### 6.2 Filtering Optimizations
+Filtering large lists (like search queries) on every keystroke blocks the QML thread. Combine these two patterns:
+1.  **Early Bailout Loop:** Avoid standard `Array.prototype.filter()`. Use a `for` loop that breaks once the result count reaches a visible threshold (e.g., 50 items):
+    ```qml
+    function _updateFilteredEmojis() {
+        var query = filterText.toLowerCase().trim()
+        var results = []
+        var source = EmojiDB.data
+        for (var i = 0; i < source.length; i++) {
+            if (source[i].s.indexOf(query) !== -1) {
+                results.push(source[i])
+                if (results.length >= 50) break
+            }
+        }
+        _filteredEmojis = results
+    }
+    ```
+2.  **Debounce Keystrokes:** Run the filtering logic inside a debounced `Timer` (e.g., 60ms) to prevent executing queries for intermediate keystrokes during rapid typing.
+
+---
+
+## 7. Model Updates & Counters
+
+*   **Rule (Incremental Model Updates):** For `ListView` models, use a QML `ListModel` and modify it incrementally using `.append()`, `.remove()`, or `.set()`. Never rebuild and assign a new JavaScript array on changes, as it forces the view to destroy and recreate all delegates.
+*   **Rule (Incremental Counters):** Maintain an integer counter variable incrementally in signal handlers (e.g., `unreadCount++` on new notifications) instead of counting active items by filtering or iterating arrays in a binding loop.
+
+---
+
+## 8. Lazy Loading Patterns
+
+*   **Rule (Modal Dialogs):** Use `Loader { active: false }` for confirm popups or settings pages that the user rarely accesses.
+*   **Pattern (Lazy-Init-Then-Persist):** For components that are rarely used but must respond instantly once activated (e.g., the OSD overlay), start with `active: false`, activate on first use, and keep them loaded thereafter. This avoids Wayland surface creation lag on subsequent triggers:
+```qml
+Loader {
+    id: osdLoader
+    active: false
+    visible: active && root.shouldShow
+}
+function triggerOsd() {
+    root.shouldShow = true
+    if (!osdLoader.active) osdLoader.active = true
+}
+```
+
+---
+
+## 9. Window Layout & Margin Updates
+
+*   **Rule (Throttled Margin Updates):** When animating coordinates on a `PanelWindow`, compositor-side calculations are expensive. Only update `WlrLayershell.margins` when the integer position changes, preventing sub-pixel floating-point updates on every animation frame:
+```qml
+property int _lastMarginY: 0
+onScreenYChanged: {
+    var y = Math.round(screenY);
+    if (y !== _lastMarginY) {
+        _lastMarginY = y;
+        WlrLayershell.margins.top = y;
+    }
+}
+```
+
+---
+
+## 10. UI Inputs & Write Debouncing
+
+Continuous UI events (slider drags) can flood system backends. Decide between live or release-only updates based on write costs:
+
+| Write Target | Mode | Rationale |
+|---|---|---|
+| **Theming (Fonts, radius)** | **Live** | Interactive feedback is necessary; visual changes are fast. |
+| **Pipewire Volume** | **Live** | Sub-millisecond IPC writes are safe. |
+| **brightnessctl (sysfs)** | **Live** | Kernel writes are immediate and non-blocking. |
+| **hyprsunset (Gamma)** | **Release-Only** | Each write kills and restarts a process client. |
+| **ddcutil (Monitors)** | **Release-Only** | I2C writes take up to 100ms. |
+| **Idle Timeout Slider** | **Release-Only** | Recreates Wayland listeners; rapid writes crash the compositor. |
+
+*   *Implementation:* Set `updateOnRelease: true` on `MatusSliderRow` to only fire the update signal when the slider is released.
+
+---
+
+## 11. Config Hot-Reload Debouncing
+When saving files, text editors often write to a temporary file, delete the original, and rename the temp file. If `watchChanges` reloads instantly, it parses a half-written file, causing a `JSON Parse Error` that wipes the config.
+*   **Pattern (Dual-Timer Debounce):** Implement a delay on reload to allow the OS write to finish:
+```qml
+FileView {
+    id: configFile
+    watchChanges: true
+    onFileChanged: {
+        if (!blockReloadTimer.running) {
+            manualReloadTimer.restart(); // Wait 100ms before calling reload()
+        }
+    }
+}
+```
