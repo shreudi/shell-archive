@@ -112,7 +112,9 @@ Settings row extending `MatusSettingsRow` with a styled text input box and optio
     *   `commitOnFocusLoss` (`bool`, Default: `false`): If `true`, submits text when focus is lost; otherwise invalid input is reverted on blur.
     *   `isModified` (`bool`): Drives reset button visibility state.
     *   `showReset` (`bool`, Default: `true`): Shows/hides the reset button.
+    *   `textInput` (alias): Direct access to the inner `TextInput` for advanced focus management.
 *   **Signals:** `textSubmitted(string text)`, `resetClicked()`.
+*   **Click-to-Blur Gotcha:** `TextInput` does not lose focus automatically when clicking non-interactive areas inside a `Flickable` — the Flickable's exclusive pointer grab blocks ancestor handlers from seeing the press. The host panel must place a `MouseArea` **inside** the Flickable content (behind the content column, `preventStealing` defaults to `false` so scrolling still works) that calls `forceActiveFocus()` on click. See `Settings.qml` for the reference pattern. Non-Flickable overlays (e.g. `MatusConfirmPopup`) handle this via `MatusCenteredOverlay`'s consume-clicks `MouseArea`.
 
 ---
 

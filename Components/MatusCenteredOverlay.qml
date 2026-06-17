@@ -105,10 +105,11 @@ Item {
                 }
             }
 
-            // Consume clicks inside the card
+            // Consume clicks inside the card and blur focused inputs
             MouseArea {
                 anchors.fill: parent
                 onClicked: function(event) {
+                    modalCard.forceActiveFocus();
                     event.accepted = true;
                 }
             }

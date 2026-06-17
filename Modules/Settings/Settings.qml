@@ -49,6 +49,13 @@ Item {
             clip: true
             flickableDirection: Flickable.VerticalFlick
 
+            // Blur text inputs when clicking empty areas; Flickable steals for scrolling
+            MouseArea {
+                width: contentColumn.width
+                height: contentColumn.implicitHeight
+                onClicked: flickable.forceActiveFocus()
+            }
+
             Column {
                 id: contentColumn
 
