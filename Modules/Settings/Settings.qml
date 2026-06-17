@@ -67,11 +67,7 @@ Item {
                         font.weight: Theming.fontWeightDemiBold
                     }
 
-                    Rectangle {
-                        width: parent.width
-                        height: 1
-                        color: Theming.outlineVariant
-                    }
+                    MatusDivider {}
                 }
 
                 ScalingSettings {

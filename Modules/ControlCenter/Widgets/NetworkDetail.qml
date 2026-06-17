@@ -163,20 +163,9 @@ Rectangle {
                         anchors.centerIn: parent
                         spacing: Theming.spacingSm
 
-                        Text {
-                            text: "sync"
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamilyIcon
-                            font.pixelSize: Theming.iconSize
+                        MatusSpinner {
                             opacity: 0.5
-
-                            RotationAnimator on rotation {
-                                running: parent.visible
-                                loops: Animation.Infinite
-                                from: 0
-                                to: 360
-                                duration: 1500
-                            }
+                            running: parent.visible
                         }
 
                         Text {
@@ -301,21 +290,13 @@ Rectangle {
                                 Layout.alignment: Qt.AlignVCenter
                                 spacing: Theming.spacingSm
 
-                                Text {
+                                MatusSpinner {
                                     visible: isConnectingNetwork
-                                    text: "sync"
                                     color: Theming.primary
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
+                                    speed: 1000
+                                    running: isConnectingNetwork
                                     Layout.alignment: Qt.AlignVCenter
-
-                                    RotationAnimator on rotation {
-                                        running: isConnectingNetwork
-                                        loops: Animation.Infinite
-                                        from: 0
-                                        to: 360
-                                        duration: 1000
-                                    }
                                 }
 
                                 Text {

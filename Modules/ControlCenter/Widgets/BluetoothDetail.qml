@@ -165,21 +165,13 @@ Rectangle {
                                     }
                                 }
 
-                                Text {
+                                MatusSpinner {
                                     visible: isBusy
-                                    text: "sync"
                                     color: Theming.primary
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
+                                    speed: 1000
+                                    running: isBusy
                                     Layout.alignment: Qt.AlignVCenter
-
-                                    RotationAnimator on rotation {
-                                        running: isBusy
-                                        loops: Animation.Infinite
-                                        from: 0
-                                        to: 360
-                                        duration: 1000
-                                    }
                                 }
 
                                 Text {
@@ -255,11 +247,8 @@ Rectangle {
                     }
                 }
 
-                Rectangle {
+                MatusDivider {
                     visible: pairedSection.visible && availableSection.visible
-                    width: parent.width
-                    height: 1
-                    color: Theming.outlineVariant
                 }
 
                 Column {
@@ -357,20 +346,9 @@ Rectangle {
                         anchors.centerIn: parent
                         spacing: Theming.spacingSm
 
-                        Text {
-                            text: "sync"
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamilyIcon
-                            font.pixelSize: Theming.iconSize
+                        MatusSpinner {
                             opacity: 0.5
-
-                            RotationAnimator on rotation {
-                                running: parent.visible
-                                loops: Animation.Infinite
-                                from: 0
-                                to: 360
-                                duration: 1500
-                            }
+                            running: parent.visible
                         }
 
                         Text {

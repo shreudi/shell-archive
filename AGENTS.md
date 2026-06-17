@@ -89,6 +89,8 @@ Matushell/
 │   ├── MatusBarPillWidget    # Shared pill-shaped bar widget shell
 │   ├── MatusBarIconWidget    # Icon-only bar widget with bar sizing preset
 │   ├── MatusBarSection       # Repeater-based bar section for widget loading
+│   ├── MatusSpinner          # Rotating sync-icon spinner for loading/scanning states
+│   ├── MatusDivider          # Thin visual divider line
 │   ├── MatusResetButton      # Reset-to-default button
 │   ├── MatusRipple           # Shared ripple overlay component
 │   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot

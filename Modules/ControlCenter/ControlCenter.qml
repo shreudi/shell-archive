@@ -114,11 +114,7 @@ Item {
                 }
             }
 
-            Rectangle {
-                width: parent.width
-                height: 1
-                color: Theming.outlineVariant
-            }
+            MatusDivider {}
 
             ConnectivitySection {
                 width: parent.width
@@ -130,11 +126,7 @@ Item {
                 }
             }
 
-            Rectangle {
-                width: parent.width
-                height: 1
-                color: Theming.outlineVariant
-            }
+            MatusDivider {}
 
             MediaSection {
                 width: parent.width
@@ -145,11 +137,7 @@ Item {
                 }
             }
 
-            Rectangle {
-                width: parent.width
-                height: 1
-                color: Theming.outlineVariant
-            }
+            MatusDivider {}
 
             QuickActions {
                 width: parent.width

@@ -401,11 +401,7 @@ Item {
             }
 
             // Divider between battery and profiles
-            Rectangle {
-                width: parent.width
-                implicitWidth: 0
-                height: 1
-                color: Theming.outlineVariant
+            MatusDivider {
                 visible: MatusBatteryService.isPresent && MatusPowerProfileService.available
             }
 
