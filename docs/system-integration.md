@@ -216,6 +216,8 @@ function setBrightness(percent) {
 | MatusIdleService | `IdleInhibitor` + `IdleMonitor` (QS Wayland API), `Hyprland.dispatch` (DPMS), `systemctl` (suspend) | Hybrid: native Wayland protocols for idle detection/inhibition, Hyprland dispatch for DPMS, Process for suspend |
 | MatusBatteryService | None (uses Quickshell UPower API) | Quickshell `Services.UPower` provides reactive `displayDevice` with `percentage`, `state`, `timeToFull`/`timeToEmpty`, and per-device `healthPercentage` via `UPower.devices`. No Process spawns. See `Services/MatusBatteryService.qml` |
 | MatusPowerProfileService | `busctl` (D-Bus), `cpupower` (sysfs) | 2-tier fallback: D-Bus `org.freedesktop.UPower.PowerProfiles` → `net.hadess.PowerProfiles`, then sysfs `cpufreq` governors via `pkexec cpupower`. D-Bus monitor via `gdbus monitor` for live profile changes; sysfs uses `FileView` with `watchChanges` for governor detection. No polling timers. See `Services/MatusPowerProfileService.qml` |
+| MatusMprisService | None (uses Quickshell Mpris API) | Native `Quickshell.Services.Mpris` provides player tracking and playback control with zero subprocesses |
+| MatusLyricsService | `curl`, `find` | Scans for local `.lrc` files via `find`, queries NetEase API via `curl`, and parses content asynchronously using pure JS |
 | ClipboardView (Launcher) | `cliphist`, `wl-copy` | `Quickshell.clipboardText` is limited (empty unless QS window focused); `cliphist` + `wl-clipboard` is the standard Hyprland clipboard stack |
 | CalculatorView (Launcher) | `qalc` (`libqalculate`), `wl-copy` | No QS API for math evaluation; `qalc -t` via Process with 300ms debounce for live-as-you-type evaluation. Copy result to clipboard on Enter |
 
@@ -547,6 +549,8 @@ Brightness flow (any):
 | Set display brightness | `Quickshell.execDetached()` — `asdbctl set` (Apple), `ddcutil setvcp` (DDC/CI), or `brightnessctl s` (backlight). Trust optimistic local updates |
 | Display clock/date | `Quickshell.SystemClock` (reactive `date` property, use `Qt.formatTime()`/`Qt.formatDate()` for formatting) |
 | Display timezone | `Qt.formatDateTime(systemClock.date, "t")` (derived from SystemClock) |
+| Read current playing media/metadata | `Quickshell.Services.Mpris` (reactive properties, zero Process spawns) |
+| Fetch and parse song lyrics | `Process` calling `curl`/`find` + JS parser |
 | Evaluate math expressions | `Process` → `qalc -t` with 300ms debounce (integrated in Launcher calculator mode). `wl-copy` for result clipboard on Enter |
 | Build an app launcher | `Quickshell.DesktopEntries` API + custom QML UI (see Modules/Launcher/) |
 | Manage clipboard history | `Process` → `cliphist` + `wl-copy` (integrated in Launcher clipboard mode) |

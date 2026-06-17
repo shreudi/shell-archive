@@ -80,18 +80,25 @@ Matushell/
 ├── Components/         # Shared reusable UI building blocks — qs.Components
 │   ├── MatusBarWidget        # Base MouseArea + Tooltip for bar widgets
 │   ├── MatusButton           # Icon + text button with active state
-│   ├── MatusIconButton       # Icon-only button
-│   ├── MatusToggleSwitch     # Animated toggle switch
-│   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
+│   ├── MatusCircularProgress # M3-style circular progress indicator
+│   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog overlay
+│   ├── MatusConnectedButton  # M3 connected segmented button group
 │   ├── MatusControlRow       # Toggle + expandable detail row
+│   ├── MatusDetailHost       # Animated detail panel host with retained state
+│   ├── MatusIconButton       # Icon-only button
+│   ├── MatusOsdProgress      # Progress bar OSD overlay
+│   ├── MatusOsdText          # Text-only OSD overlay
+│   ├── MatusPanelAnimation   # Shared panel open/close animation state
+│   ├── MatusPillBarWidget    # Shared pill-shaped bar widget shell
+│   ├── MatusResetButton      # Reset-to-default button
+│   ├── MatusRipple           # Shared ripple overlay component
+│   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
 │   ├── MatusSlider           # M3 Android-style slider primitive
 │   ├── MatusSliderRow        # Label + slider + icon
-│   ├── MatusResetButton      # Reset-to-default button
+│   ├── MatusToggleSwitch     # Animated toggle switch
 │   ├── MatusTooltip          # Hover/click tooltip popup
-│   ├── MatusPanelAnimation   # Shared panel open/close animation state
-│   ├── MatusDetailHost       # Animated detail panel host with retained state
-│   ├── MatusOsdProgress      # Progress bar OSD overlay
-│   └── MatusOsdText          # Text-only OSD overlay
+│   ├── MatusWaveSlider       # Wave-shaped media player seek bar
+│   └── RoundCorner           # Quarter-circle corner decorator for panels
 ├── docs/               # Best practices and implementation patterns
 ├── Shaders/            # GLSL fragment shaders (compiled to .qsb)
 ├── Modules/
@@ -100,10 +107,16 @@ Matushell/
 │   ├── ControlCenter/  # Control center panel
 │   │   ├── Components/ # CC shared sub-components (ConfirmActionPopup, AudioDeviceList)
 │   │   └── Widgets/    # CC detail panels (NetworkDetail, BluetoothDetail, AudioDetail)
+│   ├── Drawers/        # Loader host for drawers and launcher toggles
+│   ├── Launcher/       # Application launcher and clipboard drawer
+│   │   └── Commands/   # Dedicated view modes (Calculator, Clipboard, Emojis)
+│   ├── Lockscreen/     # Lock screen (WlSessionLock + PAM authentication)
+│   ├── MediaPlayer/    # Media player controller and lyrics viewer
 │   ├── Notifications/  # Notification panel + popup system
 │   │   └── Components/ # Notification sub-components (NotificationIcon, NotificationActions)
 │   ├── Osd/            # On-screen display (volume, brightness)
-│   ├── Lockscreen/     # Lock screen (WlSessionLock + PAM authentication)
+│   ├── PowerMenu/      # Hold-to-confirm power options menu
+│   ├── PowerProfile/   # CPU governor and power profiles manager
 │   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
 │   └── Settings/       # Settings panel
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)

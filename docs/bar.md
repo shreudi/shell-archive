@@ -314,7 +314,7 @@ The `PanelWindow.implicitHeight` is `_contentHeight + _bulge + _topPad + _bottom
 
 ### 8. Configuration properties
 
-All bar config properties are in `MatusConfig` with defaults in `MatusConfig.defaults`. Settings UI is in `Modules/Settings/BarSettings.qml`.
+All bar config properties are in `MatusConfig` with defaults in `MatusConfig.defaults`. Settings UI is in `Modules/Settings/BarSettings.qml` (and modular settings subpanels like `WorkspaceSettings.qml` and `TraySettings.qml`).
 
 | Property | Type | Default | Range | Mode | Description |
 |----------|------|---------|-------|------|-------------|
@@ -325,6 +325,10 @@ All bar config properties are in `MatusConfig` with defaults in `MatusConfig.def
 | `barFlatRadius` | `int` | `0` | 0–30 | flat | Corner radius in px |
 | `barFlatBottomMargin` | `int` | `0` | 0–30 | flat | Bottom margin in px |
 | `barHuggingStrength` | `int` | `25` | 0–120 | hugging | Corner curve radius in px |
+| `wsPillBg` | `bool` | `true` | bool | — | Toggles background on workspace pills |
+| `wsPillPad` | `int` | `16` | 0–40 | — | Custom padding for workspace pills |
+| `barTrayCompact` | `bool` | `true` | bool | — | Collapses tray icons into an expandable arrow |
+| `barTrayTintIcons` | `bool` | `false` | bool | — | Applies theme-tinting to system tray icons |
 | `barLeftLayout` | `var` | see below | — | — | Left section widget IDs (JS array) |
 | `barMiddleLayout` | `var` | see below | — | — | Middle section widget IDs (JS array) |
 | `barRightLayout` | `var` | see below | — | — | Right section widget IDs (JS array) |

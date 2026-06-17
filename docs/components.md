@@ -315,6 +315,19 @@ Hover/click tooltip popup, used by `MatusBarWidget` for bar widget tooltips.
 
 Shared panel open/close animation state, used by Control Center and Settings panels. See `docs/global-animation.md` section 6 for details.
 
+#### MatusPillBarWidget
+
+Shared pill-shaped bar widget shell. Handles the background, hover/press overlays, and ripple effects, centering its children vertically inside an inner RowLayout. Used as the base shell for complex bar widgets (like Workspaces).
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `tooltipContent` | `alias` | — | Forwarded tooltip content component |
+
+| Signal | Description |
+|--------|-------------|
+| `clicked()` | Emitted when the pill is clicked |
+| `pressed(real mouseX, real mouseY)` | Emitted when the pill is pressed (starts the ripple) |
+
 #### MatusDetailHost
 
 Animated detail panel host with retained state, used for expandable detail views in the Control Center and Settings panel. See `docs/global-animation.md` section 7 for details.
@@ -520,6 +533,28 @@ RoundCorner {
 #### MatusOsdText
 
 Text-only OSD overlay. Shows icon + label text (suspend countdown, notifications).
+
+#### MatusWaveSlider
+
+A custom media seek bar/slider component that renders a dynamically generating sine wave based on playback state, phase, wavelength, amplitude, and playhead position. It decouples drag interactions from immediate service writes, emitting updates on mouse release to avoid playback seek fighting and stutter.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `value` | `real` | `0` | Current progress value |
+| `from` | `real` | `0` | Minimum value |
+| `to` | `real` | `100` | Maximum value |
+| `isPlaying` | `bool` | `false` | When `true`, wave phase animates continuously |
+| `seekEnabled` | `bool` | `true` | Enables/disables mouse interaction |
+| `lineWidth` | `real` | `2 * Theming.paddingMultiplier` | Wave line stroke width |
+| `wavelength` | `real` | `20 * Theming.paddingMultiplier` | Wave period length |
+| `amplitude` | `real` | `1.6 * Theming.paddingMultiplier` | Wave height amplitude |
+| `trackColor` | `color` | — | Background track color |
+| `fillColor` | `color` | `Theming.primary` | Active wave/fill color |
+| `playheadColor` | `color` | `Theming.primary` | Playhead indicator color |
+
+| Signal | Description |
+|--------|-------------|
+| `seekRequested(real position)` | Emitted when dragging is finished and mouse is released |
 
 ---
 
