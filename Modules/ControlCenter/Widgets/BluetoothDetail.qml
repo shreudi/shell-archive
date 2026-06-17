@@ -11,23 +11,22 @@ Rectangle {
     property var barWindow: null
     property var _pendingForgetModelData: null
 
+    function showConfirmPopup(title, subtitle, description, btnLabel) {
+        if (!confirmPopupLoader.active) {
+            confirmPopupLoader.active = true;
+            Qt.callLater(() => {
+                confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
+            });
+        } else {
+            confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
+        }
+    }
+
     anchors.fill: parent
     // No background — the outer bubble Rectangle in ConnectivitySection
     // provides the single rounded background that stretches as we expand.
     color: "transparent"
     clip: true
-
-    Connections {
-        function onConfirmResult(confirmed, inputText) {
-            if (confirmed && root._pendingForgetModelData) {
-                MatusLogger.log("BtDetail", "Forget: " + root._pendingForgetModelData.name);
-                MatusServices.MatusBluetoothService.unpairDevice(root._pendingForgetModelData);
-                root._pendingForgetModelData = null;
-            }
-        }
-
-        target: MatusOverlays
-    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -225,15 +224,8 @@ Rectangle {
                                         onClicked: function(mouse) {
                                             mouse.accepted = true;
                                             const deviceName = modelData.name || modelData.deviceName || "Unknown Device";
+                                            root.showConfirmPopup("Forget Device?", deviceName, "You will need to pair again to use this device.", "Forget");
                                             root._pendingForgetModelData = modelData;
-                                            MatusOverlays.showConfirm({
-                                                "title": "Forget Device?",
-                                                "subtitle": deviceName,
-                                                "description": "You will need to pair again to use this device.",
-                                                "confirmLabel": "Forget",
-                                                "confirmColor": Theming.error,
-                                                "confirmTextColor": Theming.errorOn
-                                            });
                                         }
                                     }
                                 }
@@ -443,6 +435,25 @@ Rectangle {
                             opacity: Theming.opacitySecondary
                         }
                     }
+                }
+            }
+        }
+    }
+
+    Loader {
+        id: confirmPopupLoader
+
+        active: false
+
+        sourceComponent: MatusConfirmPopup {
+            barWindow: root.barWindow
+            confirmColor: Theming.error
+            confirmTextColor: Theming.errorOn
+            onConfirmed: {
+                if (root._pendingForgetModelData) {
+                    MatusLogger.log("BtDetail", "Forget: " + root._pendingForgetModelData.name);
+                    MatusServices.MatusBluetoothService.unpairDevice(root._pendingForgetModelData);
+                    root._pendingForgetModelData = null;
                 }
             }
         }

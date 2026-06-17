@@ -92,22 +92,6 @@ PanelWindow {
         }
     }
 
-    // Applies confirm popup config and shows the popup.
-    function applyConfirmConfig(config) {
-        var popup = confirmPopupLoader.item;
-        if (!popup)
-            return ;
-
-        popup.title = config.title || "";
-        popup.subtitle = config.subtitle || "";
-        popup.description = config.description || "";
-        popup.confirmLabel = config.confirmLabel || "Confirm";
-        popup.confirmColor = config.confirmColor !== undefined ? config.confirmColor : Theming.primary;
-        popup.confirmTextColor = config.confirmTextColor !== undefined ? config.confirmTextColor : Theming.primaryOn;
-        popup.showInput = false;
-        popup.show();
-    }
-
     // --- PanelWindow configuration ---
     WlrLayershell.namespace: "matushell:bar"
     color: "transparent"
@@ -276,19 +260,6 @@ PanelWindow {
         }
     }
 
-    // Global confirm popup (lazy-loaded, managed via MatusOverlays)
-    Loader {
-        id: confirmPopupLoader
-
-        active: false
-
-        sourceComponent: MatusConfirmPopup {
-            barWindow: root
-            onConfirmed: MatusOverlays.confirmResult(true, showInput ? inputText : "")
-            onCancelled: MatusOverlays.confirmResult(false, "")
-        }
-    }
-
     // Flat mode: centered rectangle with configurable width, top margin, and rounded corners
     Rectangle {
         id: flatBg
@@ -397,16 +368,6 @@ PanelWindow {
         function onToggleNotifications() { notificationPanel.toggle() }
         function onToggleMediaPlayer() { mediaPlayer.toggle() }
         function onTogglePowerProfile() { powerProfile.toggle() }
-        function onShowConfirm(config) {
-            if (!confirmPopupLoader.active) {
-                confirmPopupLoader.active = true;
-                Qt.callLater(function() {
-                    root.applyConfirmConfig(config);
-                });
-            } else {
-                root.applyConfirmConfig(config);
-            }
-        }
 
         target: MatusOverlays
     }
