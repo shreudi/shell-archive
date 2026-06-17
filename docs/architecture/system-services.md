@@ -1,0 +1,91 @@
+# System Services Integration Architecture
+`Keywords: services, API, Pipewire, Bluetooth, UPower, Battery, Network, nmcli, Process, FileView, polling, rate-limiting, optimistic updates, IPC`
+
+Matushell integrates with system services using a strict priority ladder. Native QML APIs and kernel file watchers are favored over spawning processes to prevent blocking the single-threaded QML event loop.
+
+---
+
+## 1. Integration Priority Ladder
+
+```
+1. Quickshell API    → Direct, reactive property bindings (Zero Process spawns, zero timers)
+2. FileView          → Watch kernel files (/proc/*, /sys/*) via inotify (Zero polling timers)
+3. Process (One-shot)→ Run CLI commands on-demand or as fire-and-forget writes
+4. Process (Stream)  → Long-running CLI daemons with stdout collection
+5. JavaScript Logic  → Parsing, mapping, and calculations inside QML thread
+```
+
+> **RULE:** Never spawn a `Process` or start a polling `Timer` if a native Quickshell API or a `FileView` watcher can achieve the same result.
+
+---
+
+## 2. Service-Specific Backends
+
+### 2.1 Audio (`MatusAudioService`)
+*   **Backend:** `Quickshell.Services.Pipewire` + `PwObjectTracker`.
+*   **Rule:** Do not poll `wpctl`. Watch reactive properties on the default sink and default source.
+*   **Write Pattern:** Direct property writes: `Pipewire.defaultAudioSink.audio.volume = value`.
+
+### 2.2 Battery (`MatusBatteryService`)
+*   **Backend:** `Quickshell.Services.UPower`.
+*   **Properties:** Access `UPower.displayDevice` for percentage and state. Access per-device health via `UPower.devices`.
+*   **Rule:** Do not parse `/sys/class/power_supply/` manually; use the native UPower API.
+
+### 2.3 Display Brightness (`MatusDisplayService`)
+*   **Backend:** Sequential 3-tier hardware detection at startup:
+    1.  `asdbctl` (Apple Studio Display via USB HID)
+    2.  `ddcutil` (External DDC/CI monitors via I2C bus)
+    3.  `backlight` (Internal laptop backlight via `/sys/class/backlight/`)
+*   **Rule for Backlight:** Use `FileView` with `watchChanges: true` on the kernel brightness file. Do not poll.
+*   **Rule for DDC/Apple Displays:** Read **once at startup**. Never poll `ddcutil` or `asdbctl` on a timer (I2C bus access takes 10-100ms and stalls the main thread).
+*   **Write Pattern:** Use **optimistic local updates** (set local brightness instantly) and write in the background via `Quickshell.execDetached()`.
+*   **DDC Rate Limiting:** Debounce DDC writes by 500ms to coalesce slider drags into a single write command.
+
+### 2.4 Power Profile & CPU (`MatusPowerProfileService`)
+*   **Backend:** 2-tier fallback:
+    1.  D-Bus `org.freedesktop.UPower.PowerProfiles` (via `gdbus monitor` long-running Process)
+    2.  sysfs `cpufreq` governors (via `pkexec cpupower` on-demand)
+*   **Rule:** Watch CPU governor changes via `FileView` with `watchChanges: true` on the active governor path. Do not use polling timers.
+
+### 2.5 Bluetooth (`MatusBluetoothService`)
+*   **Backend:** Hybrid:
+    *   `Quickshell.Bluetooth` API for adapter state and device enumeration.
+    *   `Process` running `bluetoothctl` to handle connections and query device connection state.
+
+### 2.6 System Clock (`Clock.qml`, `DateWidget.qml`)
+*   **Backend:** `Quickshell.SystemClock`.
+*   **Rule:** Do not use `new Date()` combined with a QML `Timer`. Bind directly to the `SystemClock.date` property. Specify appropriate precision (e.g., `Seconds` for Clock, `Hours` for Date).
+
+---
+
+## 3. Keyboard & OSD Architecture
+To prevent duplicate keypresses on laptop media keys (where `XF86Audio*` is handled natively by wireplumber, but brightness `XF86MonBrightness*` is not), the shell uses a split input architecture:
+
+*   **Audio (Reactive):** Do not bind `XF86Audio*` keys in Hyprland. Let wireplumber handle the hardware change. `Osd.qml` watches `MatusAudioService` volume properties and reactively shows the OSD overlay.
+*   **Brightness (Imperative):** Bind brightness keys in Hyprland to triggers that call `MatusDisplayService.setBrightness()` and immediately invoke the OSD.
+*   **Slider Suppression:** Sliders in the Control Center call `suppressOsd()` on the service before modifying values. This suppresses the floating OSD overlay when the user is already looking at the slider.
+*   **Startup Suppression:** A 2-second startup timer suppresses all OSD notifications to prevent false popups while services query initial hardware states.
+
+---
+
+## 4. Quick-Reference Decision Table
+
+| Target Task | Integration Choice | Code Pattern |
+|---|---|---|
+| Read Audio Volume / Mute | **Pipewire API** | `Connections { target: Pipewire.defaultAudioSink.audio }` |
+| Set Audio Volume / Mute | **Pipewire API** | `sink.audio.volume = val` |
+| List Bluetooth Devices | **Bluetooth API** | `Bluetooth.defaultAdapter.devices` |
+| Connect Bluetooth Device | **Process (One-shot)** | `Quickshell.execDetached(["bluetoothctl", "connect", addr])` |
+| Read Laptop Backlight | **FileView (watchChanges)** | `FileView { path: "/sys/class/backlight/..."; watchChanges: true }` |
+| Set Backlight Brightness | **Process (One-shot)** | `Quickshell.execDetached(["brightnessctl", "s", val + "%"])` |
+| Read DDC/Studio Display | **Process (One-shot)** | Query *once* at startup; store in local property |
+| Set DDC/Studio Display | **Process (One-shot)** | `Quickshell.execDetached(["ddcutil", "setvcp", "10", val])` (500ms debounced) |
+| Read Battery State | **UPower API** | `UPower.displayDevice.percentage` |
+| Change Power Profile | **Process (One-shot)** | `Quickshell.execDetached(["busctl", "call", ...])` |
+| Monitor Power Profile | **Process (Stream)** | `Process { command: ["gdbus", "monitor", ...]; stdout: SplitParser }` |
+| Display Clock / Date | **SystemClock API** | `SystemClock { precision: SystemClock.Seconds }` |
+| Retrieve Clipboard History | **Process (One-shot)** | `Process { command: ["cliphist", "list"] }` |
+| Write to Clipboard | **Process (One-shot)** | `Quickshell.execDetached(["wl-copy"])` |
+| Evaluate Math (Launcher) | **Process (One-shot)** | `Process { command: ["qalc", "-t", expr] }` (300ms debounced) |
+| Pick Screen Color | **Process (One-shot)** | `Process { command: ["hyprpicker", "-a"] }` |
+| Generate Color Scheme | **Process (One-shot)** | `Process { command: ["matugen", "image", path, "--json", "true"] }` |

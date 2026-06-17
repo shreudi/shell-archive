@@ -1,0 +1,147 @@
+# Design System & Material 3 Tokens
+`Keywords: tokens, fonts, spacing, padding, radius, sizes, colors, variable axes, scale multiplier, MatusConfig, Material 3, M3`
+
+Every visual property in Matushell (fonts, spacing, sizes, margins, corner radius, opacity, animation curves, colors) must resolve from a `Theming` token. Hardcoded visual constants are strictly forbidden.
+
+---
+
+## 1. Scale Multiplier System
+User configuration adjusts four dynamic layout multipliers stored in `MatusConfig` and calculated in `Theming.qml`:
+
+| Scale Target | Config Property | Multiplier Formula | Scale 0 | Scale 5 (Default) | Scale 10 |
+|---|---|---|---|---|---|
+| **Font Size** | `fontScale` | `0.6 + (scale * 0.08)` | 0.6x | 1.0x | 1.4x |
+| **Padding** | `paddingScale` | `0.6 + (scale * 0.08)` | 0.6x | 1.0x | 1.4x |
+| **Spacing** | `spacingScale` | `0.6 + (scale * 0.08)` | 0.6x | 1.0x | 1.4x |
+| **Corner Radius**| `radiusScale` | `scale / 5.0` | 0.0x (Sharp) | 1.0x | 2.0x |
+
+---
+
+## 2. Typography & Icons
+
+### 2.1 Font Families & Weights
+*   `fontFamily`: `"Google Sans Flex"` (Body text axes: light, regular, medium, bold)
+*   `fontFamilyIcon`: `"Material Symbols Rounded"` (System icons)
+*   `fontFamilyMono`: `"Google Sans Code"` (Monospace text)
+*   `fontFamilyNerd`: `"JetBrainsMono Nerd Font"` (Fallback icon support)
+
+| Weight Token | Qt Font Enum | Variable Axis (wght) | Width Axis (wdth) |
+|---|---|---|---|
+| `fontWeightLight` | `Font.Light` | 300 | 100 |
+| `fontWeightNormal` | `Font.Normal` | 450 | 100 |
+| `fontWeightMedium` | `Font.Medium` | 500 | 100 |
+| `fontWeightDemiBold` | `Font.DemiBold` | 550 | 100 |
+| `fontWeightBold` | `Font.Bold` | 700 | 100 |
+
+### 2.2 Font Sizes (Scaled by `fontMultiplier`)
+*   `fontSizeSmallest` (10px): Badges, counters.
+*   `fontSizeSmaller` (12px): Sub-text, metadata.
+*   `fontSizeSmallie` (13px): Compact row descriptions.
+*   `fontSizeSmall` (15px): Default body, button labels, inputs.
+*   `fontSizeNormal` (16px): Standard body text.
+*   `fontSizeLarge` (17px): Widget labels, list headings.
+*   `fontSizeLarger` (19px): Section titles.
+*   `fontSizeHuge` (22px): Main panel headers.
+*   `fontSizeHugeass` (23px): Oversized clock.
+*   `fontSizeTitle` (26px): OSD headers, Lockscreen clock.
+*   `fontSizeDisplay` (30px): Primary stats.
+
+### 2.3 Icon Sizes (Scaled by `fontMultiplier`)
+*   `iconSizeSm` (16px): Button icons, chevrons.
+*   `iconSize` (18px): Standard UI status indicators.
+*   `iconSizeMd` (20px): Grid/list icons.
+*   `iconSizeLg` (24px): Panel headers.
+*   `iconSizeXl` (32px): Empty states, hero illustrations.
+
+---
+
+## 3. Layout Dimensions
+
+### 3.1 Spacing & Padding (Scaled by `spacingMultiplier`)
+*   `spacingSm` (4px): Inner widget details, label margins.
+*   `spacing` (8px): Standard row gap.
+*   `spacingMd` (12px): Section padding.
+*   `spacingLg` (16px): Large block offsets.
+*   `spacingXl` (20px): Window outer padding.
+
+### 3.2 Corner Radii (Scaled by `radiusMultiplier`)
+*   `radiusTrack` (4px): Slider tracks, progress bars.
+*   `radiusHandle` (5px): Slider handles, scrollbars.
+*   `radiusSm` (8px): Tooltips, text inputs.
+*   `radius` (12px): Cards, buttons, panel elements.
+*   `radiusLg` (20px): Windows, popups, settings sheets.
+*   `radiusLockCard` (75px): Lockscreen card.
+*   `radiusPill` (999px): Static pill shape (ignores multiplier).
+
+### 3.3 Core Dimensions (Scaled by `paddingMultiplier`)
+*   `rowHeight` (48px): Standard settings row.
+*   `rowHeightSlim` (40px): Standard action button.
+*   `rowHeightTall` (56px): Slider/interactive row.
+*   `rowHeightXtall` (72px): Multi-line descriptive row.
+*   `iconCircleSize` (32px): Background container for status icons.
+*   `toggleWidth` (47px) & `toggleHeight` (29px): Switch dimensions.
+*   `panelPadding` (14px): standard panel margins.
+
+---
+
+## 4. Color & Transparency
+
+Colors are generated dynamically from the desktop wallpaper using `matugen` and mapped in `Theming.qml` to M3 color roles (e.g., `primary`, `surfaceContainer`, `outlineVariant`).
+
+### 4.1 Fixed Opacities
+*   `opacityHover` (0.08): Mouse hover tint.
+*   `opacityPress` (0.12): Click interaction tint.
+*   `opacityDisabled` (0.38): Inactive elements.
+*   `opacityHint` (0.60): Secondary labels, placeholders.
+*   `opacitySecondary` (0.70): Secondary text contrast.
+*   `opacityScrim` (0.40): Scrim overlays.
+*   `opacityOsBg` (0.85): Floating OSD backgrounds.
+
+### 4.2 Persisted User Transparencies
+Theming color transparency is set by the user (stored in `MatusConfig`) and applied using `Theming.withAlpha(color, opacity)`:
+*   `barTransparency` (Default: `1.0`): Bar background.
+*   `panelTransparency` (Default: `1.0`): Control Center, Settings, Launcher, and Popups.
+*   `layerTransparency` (Default: `1.0`): Secondary card buttons and list item rows.
+*   `lockTransparency` (Default: `0.85`): Lock screen dialog card.
+
+---
+
+## 5. Animation Spec Curves
+
+Curves are computed in `Theming.qml` and automatically toggle behaviors depending on `MatusConfig.animOvershootEnabled` (Expressive vs. Standard).
+
+### 5.1 Spatial Spring Curves (Position, scale, size, corners)
+*   **Expressive (Overshoot Enabled):**
+    *   `motionCurveFastSpatial`: `[0.42, 1.67, 0.21, 0.90, 1.0, 1.0]` (Duration: 350ms)
+    *   `motionCurveDefaultSpatial`: `[0.38, 1.21, 0.22, 1.00, 1.0, 1.0]` (Duration: 500ms)
+    *   `motionCurveSlowSpatial`: `[0.39, 1.29, 0.35, 0.98, 1.0, 1.0]` (Duration: 650ms)
+*   **Standard (Overshoot Disabled):**
+    *   `motionCurveFastSpatial` / `motionCurveDefaultSpatial` / `motionCurveSlowSpatial`: `[0.27, 1.06, 0.18, 1.00, 1.0, 1.0]` (Durations: 350ms / 500ms / 750ms)
+
+### 5.2 Effects Curves (Color, opacity - never overshoot)
+*   `motionCurveFastEffects`: `[0.31, 0.94, 0.34, 1.00, 1.0, 1.0]` (Duration: 150ms)
+*   `motionCurveDefaultEffects`: `[0.34, 0.80, 0.34, 1.00, 1.0, 1.0]` (Duration: 200ms)
+*   `motionCurveSlowEffects`: `[0.34, 0.88, 0.34, 1.00, 1.0, 1.0]` (Duration: 300ms)
+
+### 5.3 Legacy Easing (Curves for non-spring path animations)
+*   `plainEasingStandard`: `[0.2, 0.0, 0.0, 1.0, 1.0, 1.0]` (Begin and end on screen)
+*   `plainEasingStandardDecel`: `[0.0, 0.0, 0.0, 1.0, 1.0, 1.0]` (Enter screen)
+*   `plainEasingStandardAccel`: `[0.3, 0.0, 1.0, 1.0, 1.0, 1.0]` (Exit screen)
+*   `plainEasingEmphasized`: `[0.2, 0.6, 0.0, 1.0, 1.0, 1.0]`
+*   `plainEasingEmphasizedDecel`: `[0.05, 0.7, 0.1, 1.0, 1.0, 1.0]`
+*   `plainEasingEmphasizedAccel`: `[0.3, 0.0, 0.8, 0.15, 1.0, 1.0]`
+
+---
+
+## 6. M3 Theoretical Transition Patterns
+
+*   **Container Transform:** Seamlessly transforms a container (card, chip, row) to reveal more detail (e.g. Card expanding into details screen). Uses persistent elements to connect states.
+*   **Forward and Backward Navigation:** Moves between screens at consecutive hierarchy levels (Inbox -> Message). Employs horizontal slide combined with a slight fade to reduce motion fatigue.
+*   **Lateral Navigation:** Moves between peer content at the same hierarchy level (e.g., swiping tabs). Uses a synchronized sliding motion without crossfading.
+*   **Top Level Navigation:** Navigates between main destinations of the app (Nav bar clicks). The exit screen fades out quickly and the enter screen fades in, using no spatial relationships.
+*   **Enter and Exit Transitions:** Introduces or dismisses a component (dialogs, menus, sheets). Focuses on expansion/collapse along X or Y axis; scales and Z-axis elevation shifts are avoided in M3's flat card elevation model.
+*   **Skeleton Loaders:** Temporary visual block placeholders representing content layout during load states. Implements a subtle pulsing animation moving top-left to bottom-right, followed by a quick content fade-in.
+
+---
+
+> **RULE:** Never hardcode bezier curves or durations. All properties must bind to `Theming.motionCurve*` and `Theming.motionDuration*` or `Theming.plainDuration*` tokens.

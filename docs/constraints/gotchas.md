@@ -1,0 +1,81 @@
+# Quickshell & Wayland Gotchas
+`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop`
+
+This document captures critical architectural quirks, race conditions, and silent failures within Quickshell and Wayland APIs, along with proven workarounds.
+
+---
+
+## 1. `IdleMonitor` Runtime Timeout Changes
+*   **Problem:** Changing the `timeout` property on a live `IdleMonitor` (e.g., via a settings slider) forces Quickshell to instantly destroy and recreate the Wayland `ext_idle_notification_v1` listener. Rapid slider drags flood the Wayland compositor, corrupting the listener and breaking idle detection permanently.
+*   **Rule:** Never dynamically update the `timeout` of an active `IdleMonitor`.
+*   **Pattern (Soft Reboot):** Wrap monitors in a `Loader` and toggle `active` to safely destroy and recreate them:
+```qml
+Loader {
+    id: monitorLoader
+    active: MatusConfig.configLoaded
+    sourceComponent: Item {
+        IdleMonitor { timeout: MatusConfig.idleLockTimeout }
+    }
+}
+function restartMonitors() {
+    monitorLoader.active = false;
+    reloadTimer.restart(); // 50ms delay, then active = true
+}
+```
+
+---
+
+## 2. `IdleMonitor` Session Locks (The Seat Grab Reset)
+*   **Problem:** Establishing a `WlSessionLock` (to lock the screen) grabs the input seat. Hyprland treats this seat grab as "user activity", resetting the compositor's idle timer to `0` and sending `isIdle: false` to all active monitors. If a screen-off monitor is active, this false wake event wakes the screen right after locking.
+*   **Rule:** Do not ignore the false wake event using a simple debounce timer in the screen-off handler. This leaves the `IdleMonitor`'s QML state permanently stuck, ignoring subsequent real user input (known as the **Black Screen Trap**).
+*   **Pattern (Separate Wake Monitor):** Split idle and wake monitoring:
+    1.  `screenOffMonitor` turns the screen off and requests the lock screen, then starts a 200ms delay timer.
+    2.  The delay timer sets `screenIsOff = true`, which enables a separate, short-duration `wakeMonitor` (100ms timeout).
+    3.  `wakeMonitor` must set `respectInhibitors: false` (to capture activity even during media playback) and is disabled once it wakes the screen.
+
+---
+
+## 3. `FileView` + `JsonAdapter` Hot-Reload Corruption
+*   **Problem:** Editors (like VS Code or vim) save files using temp-swap files. If a `FileView` watches the config file with `watchChanges: true`, it attempts to parse the JSON the exact millisecond it is modified—often catching it half-written. This causes a `JSON Parse Error`, which silently wipes the `JsonAdapter` in memory, resetting all configurations back to defaults.
+*   **Rule:** Never reload file adapters instantly on file change.
+*   **Pattern:** Implement a dual-timer buffer (100ms delay for external saves, 500ms reload block for internal UI saves) to isolate write/read events.
+
+---
+
+## 4. Input Click-Through Masking (`Region`)
+*   **Problem:** Consolidating multiple floating overlays (like notification popups) into a single large `PanelWindow` prevents Wayland margin lag, but the empty transparent spaces in the large window's bounding box block mouse events to applications underneath.
+*   **Rule:** Apply a dynamic input `mask: Region` to the window.
+*   **Pattern:** Exclude margins and swipe buffers from the mask. Bind the Region height to the content height:
+```qml
+PanelWindow {
+    id: root
+    mask: Region {
+        x: root._leftSwipeBuffer
+        y: 0
+        width: root.popupWidth
+        height: popupListView.contentHeight
+    }
+}
+```
+
+---
+
+## 5. List Recreation Stutter (`ScriptModel`)
+*   **Problem:** Assigning a JavaScript array to a QML view model forces QML to recreate the entire delegate list on every update. This breaks enter/exit animations and causes visual stutter.
+*   **Rule:** Use Quickshell's built-in `ScriptModel` for lists that update incrementally.
+*   **Pattern:** Specify `objectProp` to track object identity (e.g., `notifId`) so the list calculates minimal updates:
+```qml
+ListView {
+    model: ScriptModel {
+        objectProp: "notifId"
+        values: MatusNotificationService.popups
+    }
+}
+```
+
+---
+
+## 6. List Delegate Binding Loops
+*   **Problem:** Binding the `height` of a list delegate (`NotificationCard`) to the height of its child `ColumnLayout` triggers QML layout engine recursion warnings (`Binding loop detected for property "height"`).
+*   **Rule:** Never use `ColumnLayout` as the root element inside resizing delegates.
+*   **Pattern:** Use a standard QML `Column` and position elements using explicit `x` offsets rather than `Layout.margins`.

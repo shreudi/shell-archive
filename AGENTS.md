@@ -59,17 +59,13 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 
 | Doc | Read before |
 |-----|------------|
-| `docs/design-tokens.md` | Creating any new UI or modifying visual properties |
-| `docs/global-animation.md` | Adding any animation or transition |
-| `docs/components.md` | Creating new UI elements or using existing components |
-| `docs/bar.md` | Modifying bar layout or adding bar configuration |
-| `docs/panel-height-animation.md` | Working on panels that animate content height or use detail expansion |
-| `docs/system-integration.md` | Adding new services, integrating external tools |
-| `docs/performance.md` | Adding new services, animations, or frequently-updating components |
-| `docs/m3-specs.md` | Needing authoritative M3 spec values (springs, durations, easings) |
-| `docs/panel-swipe-buffer.md` | Building panels that scale past 1.0 or support drag-to-dismiss |
-| `docs/hugging-shape.md` | Building panels/drawers that curve into a screen edge |
-| `docs/quickshell-api-gotchas.md` | Using `IdleMonitor`, hot-reloading JSON configs, or experiencing silent failures with QS APIs |
+| `docs/architecture/system-services.md` | Adding or refactoring background services, process execution, or hardware integrations. |
+| `docs/architecture/bar-panels.md` | Modifying bar layout, adding bar config, dynamic loading, or panel positioning. |
+| `docs/ui/design-tokens.md` | Creating any new UI, altering spacing/padding/radius/colors, or editing theme configuration. |
+| `docs/ui/components.md` | Using or modifying existing shared elements (buttons, sliders, confirm popup, details host). |
+| `docs/ui/motion-and-shapes.md` | Adding visual transitions, height animations, swipe buffers, or edge curves. |
+| `docs/constraints/performance.md` | Modifying system polling, layers, process spawns, JSON handling, or sliders. |
+| `docs/constraints/gotchas.md` | Working with idle monitors, session lock, Regions, ScriptModel, or config files. |
 
 ### Project structure
 
