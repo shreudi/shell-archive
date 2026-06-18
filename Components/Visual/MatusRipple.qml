@@ -41,7 +41,7 @@ Item {
         anchors.fill: parent
         visible: root.rippleEnabled && rippleAnim.running
         blending: true
-        fragmentShader: Qt.resolvedUrl("../Shaders/qsb/ripple.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/ripple.frag.qsb")
     }
 
     SequentialAnimation {

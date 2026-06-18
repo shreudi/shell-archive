@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Templates as T
 import qs.Core
+import qs.Components
 
 T.Slider {
     id: root
