@@ -73,8 +73,7 @@ MatusSettingsRow {
 
     MatusResetButton {
         Layout.alignment: Qt.AlignVCenter
-        visible: root.showReset
-        isModified: root.isModified
+        isModified: root.isModified && root.showReset
         enabled: root.inputEnabled
         onClicked: {
             root.resetClicked();
