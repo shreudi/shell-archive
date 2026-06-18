@@ -51,6 +51,8 @@ MatusSettingsRow {
             onAccepted: {
                 if (!root.inputValidator || acceptableInput)
                     root.textSubmitted(text.trim());
+
+                inputField.focus = false;
             }
             onActiveFocusChanged: {
                 if (activeFocus)
