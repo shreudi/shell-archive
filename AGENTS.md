@@ -72,30 +72,45 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 
 ```
 Matushell/
-├── Core/               # Global singletons (Theming, MatusConfig, MatusLogger, MatusDebounce) — qs.Core
+├── Core/               # Global singletons (Theming, MatusConfig, MatusLogger, MatusDebounce, MatusOverlays) — qs.Core
 ├── Services/           # System service singletons (Audio, Network, etc.) — qs.Services
-├── Components/         # Shared reusable UI building blocks — qs.Components
-│   ├── MatusBarWidget        # Base MouseArea + Tooltip for bar widgets
-│   ├── MatusButton           # Icon + text button with active state
-│   ├── MatusCircularProgress # M3-style circular progress indicator
-│   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog overlay
-│   ├── MatusConnectedButton  # M3 connected segmented button group
-│   ├── MatusControlRow       # Toggle + expandable detail row
-│   ├── MatusDetailHost       # Animated detail panel host with retained state
-│   ├── MatusIconButton       # Icon-only button
-│   ├── MatusOsdProgress      # Progress bar OSD overlay
-│   ├── MatusOsdText          # Text-only OSD overlay
-│   ├── MatusPanelAnimation   # Shared panel open/close animation state
-│   ├── MatusPillBarWidget    # Shared pill-shaped bar widget shell
-│   ├── MatusResetButton      # Reset-to-default button
-│   ├── MatusRipple           # Shared ripple overlay component
-│   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
-│   ├── MatusSlider           # M3 Android-style slider primitive
-│   ├── MatusSliderRow        # Label + slider + icon
-│   ├── MatusToggleSwitch     # Animated toggle switch
-│   ├── MatusTooltip          # Hover/click tooltip popup
-│   ├── MatusWaveSlider       # Wave-shaped media player seek bar
-│   └── RoundCorner           # Quarter-circle corner decorator for panels
+├── Components/         # Shared reusable UI building blocks — qs.Components (flat qmldir namespace)
+│   ├── Bar/                  # Bar widget shells
+│   │   ├── MatusBarWidget        # Base MouseArea + Tooltip for bar widgets
+│   │   ├── MatusBarPillWidget    # Shared pill-shaped bar widget shell
+│   │   ├── MatusBarIconWidget    # Icon-only bar widget with bar sizing preset
+│   │   └── MatusBarSection       # Repeater-based bar section for widget loading
+│   ├── Buttons/              # Clickable primitives
+│   │   ├── MatusButton           # Icon + text button with active state
+│   │   ├── MatusIconButton       # Icon-only button
+│   │   ├── MatusResetButton      # Reset-to-default button
+│   │   ├── MatusConnectedButton  # M3 connected segmented button group
+│   │   └── MatusToggleSwitch     # Animated toggle switch
+│   ├── Sliders/              # Slider primitives
+│   │   ├── MatusSlider           # M3 Android-style slider primitive
+│   │   ├── MatusSliderRow        # Label + slider + icon
+│   │   └── MatusWaveSlider       # Wave-shaped media player seek bar
+│   ├── Rows/                 # Row-layout primitives + settings rows
+│   │   ├── MatusRowLayout        # Shared icon-circle + title/subtitle + right-slot row primitive
+│   │   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
+│   │   ├── MatusControlRow       # Toggle + expandable detail row
+│   │   └── MatusTextInputRow     # Settings row with styled text input + reset button
+│   ├── Overlays/             # PanelWindow-based surfaces & animators
+│   │   ├── MatusAnchoredOverlay  # Shared anchored panel overlay (positioning + overshoot + dual-window)
+│   │   ├── MatusCenteredOverlay  # Shared centered modal overlay (screen-centered card + scrim)
+│   │   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog overlay
+│   │   ├── MatusDetailHost       # Animated detail panel host with retained state
+│   │   ├── MatusPanelAnimation   # Shared panel open/close animation state
+│   │   └── MatusTooltip          # Hover/click tooltip popup
+│   ├── Osd/                  # On-screen display overlays
+│   │   ├── MatusOsdProgress      # Progress bar OSD overlay
+│   │   └── MatusOsdText          # Text-only OSD overlay
+│   └── Visual/               # Decorators & indicators
+│       ├── MatusCircularProgress # M3-style circular progress indicator
+│       ├── MatusDivider          # Thin visual divider line
+│       ├── MatusRipple           # Shared ripple overlay component
+│       ├── MatusSpinner          # Rotating sync-icon spinner for loading/scanning states
+│       └── RoundCorner           # Quarter-circle corner decorator for panels
 ├── docs/               # Best practices and implementation patterns
 ├── Shaders/            # GLSL fragment shaders (compiled to .qsb)
 ├── Modules/

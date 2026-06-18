@@ -173,59 +173,64 @@ Item {
         JsonAdapter {
             id: adapter
 
-            property bool tooltipClickToShow: false
-            property string weatherLocation: ""
+            // All properties initialize FROM root.defaults (single source of truth).
+            // When JSON loads, deserialization overwrites these values, breaking the
+            // binding — so defaults only serves as the initial/factory value.
+            // idleInhibited is intentionally NOT in defaults (transient runtime flag).
 
-            property bool nightLightEnabled: false
-            property int nightLightNightTemp: 4500
-            property int nightLightDayTemp: 6500
-            property string nightLightNightTime: "18:00"
-            property string nightLightDayTime: "06:00"
+            property bool tooltipClickToShow: root.defaults.tooltipClickToShow
+            property string weatherLocation: root.defaults.weatherLocation
+
+            property bool nightLightEnabled: root.defaults.nightLightEnabled
+            property int nightLightNightTemp: root.defaults.nightLightNightTemp
+            property int nightLightDayTemp: root.defaults.nightLightDayTemp
+            property string nightLightNightTime: root.defaults.nightLightNightTime
+            property string nightLightDayTime: root.defaults.nightLightDayTime
 
             property bool idleInhibited: false
 
-            property bool idleLockEnabled: true
-            property int idleLockTimeout: 180
-            property bool idleScreenOffEnabled: true
-            property int idleScreenOffTimeout: 300
-            property bool idleSuspendEnabled: true
-            property int idleSuspendTimeout: 600
-            property bool idleLockBeforeSleep: true
+            property bool idleLockEnabled: root.defaults.idleLockEnabled
+            property int idleLockTimeout: root.defaults.idleLockTimeout
+            property bool idleScreenOffEnabled: root.defaults.idleScreenOffEnabled
+            property int idleScreenOffTimeout: root.defaults.idleScreenOffTimeout
+            property bool idleSuspendEnabled: root.defaults.idleSuspendEnabled
+            property int idleSuspendTimeout: root.defaults.idleSuspendTimeout
+            property bool idleLockBeforeSleep: root.defaults.idleLockBeforeSleep
 
-            property bool animOvershootEnabled: true
-            property int animSpeedScale: 100
-            property int animOvershootStrength: 100
+            property bool animOvershootEnabled: root.defaults.animOvershootEnabled
+            property int animSpeedScale: root.defaults.animSpeedScale
+            property int animOvershootStrength: root.defaults.animOvershootStrength
 
-            property int fontScale: 5
-            property int paddingScale: 5
-            property int spacingScale: 5
-            property int radiusScale: 5
-            property bool dndEnabled: false
-            property bool notifFullscreenPopups: true
-            property int launcherHuggingStrength: 50
-            property bool wsPillBg: true
-            property int wsPillPad: 16
-            property real lockTransparency: 0.85
-            property real barTransparency: 1.0
-            property real panelTransparency: 1.0
-            property real layerTransparency: 1.0
-            property int barHeight: 36
-            property string barMode: "flat"
-            property int barWidth: 100
-            property int barHuggingStrength: 25
-            property int barFlatTopMargin: 0
-            property int barFlatRadius: 0
-            property int barFlatBottomMargin: 0
-            property bool barTrayCompact: true
-            property bool barTrayTintIcons: false
-            property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
-            property var barMiddleLayout: ["clock", "workspaces", "weather"]
-            property var barRightLayout: ["systemTray", "colorPicker", "controlCenterToggle", "dateWidget", "notificationToggle"]
-            property int screenCornerMode: 2
-            property int screenCornerRadius: 23
-            property string lastPlayerIdentity: ""
-            property string lyricsBackend: "Auto"
-            property bool lyricsVisible: false
+            property int fontScale: root.defaults.fontScale
+            property int paddingScale: root.defaults.paddingScale
+            property int spacingScale: root.defaults.spacingScale
+            property int radiusScale: root.defaults.radiusScale
+            property bool dndEnabled: root.defaults.dndEnabled
+            property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
+            property int launcherHuggingStrength: root.defaults.launcherHuggingStrength
+            property bool wsPillBg: root.defaults.wsPillBg
+            property int wsPillPad: root.defaults.wsPillPad
+            property real lockTransparency: root.defaults.lockTransparency
+            property real barTransparency: root.defaults.barTransparency
+            property real panelTransparency: root.defaults.panelTransparency
+            property real layerTransparency: root.defaults.layerTransparency
+            property int barHeight: root.defaults.barHeight
+            property string barMode: root.defaults.barMode
+            property int barWidth: root.defaults.barWidth
+            property int barHuggingStrength: root.defaults.barHuggingStrength
+            property int barFlatTopMargin: root.defaults.barFlatTopMargin
+            property int barFlatRadius: root.defaults.barFlatRadius
+            property int barFlatBottomMargin: root.defaults.barFlatBottomMargin
+            property bool barTrayCompact: root.defaults.barTrayCompact
+            property bool barTrayTintIcons: root.defaults.barTrayTintIcons
+            property var barLeftLayout: root.defaults.barLeftLayout
+            property var barMiddleLayout: root.defaults.barMiddleLayout
+            property var barRightLayout: root.defaults.barRightLayout
+            property int screenCornerMode: root.defaults.screenCornerMode
+            property int screenCornerRadius: root.defaults.screenCornerRadius
+            property string lastPlayerIdentity: root.defaults.lastPlayerIdentity
+            property string lyricsBackend: root.defaults.lyricsBackend
+            property bool lyricsVisible: root.defaults.lyricsVisible
         }
     }
 }

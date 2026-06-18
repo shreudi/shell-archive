@@ -45,7 +45,7 @@ MatusBarWidget {
 
                 Text {
                     text: "memory_alt"
-                    color: Theming.tertiary
+                    color: Theming.secondary
                     font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.fontSizeSmallie
                     Layout.alignment: Qt.AlignVCenter
@@ -74,7 +74,7 @@ MatusBarWidget {
     RowLayout {
         id: row
 
-        spacing: Theming.spacingMd
+        spacing: Theming.spacingSm
 
         Text {
             text: "memory"
@@ -88,7 +88,7 @@ MatusBarWidget {
             color: Theming.primary
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
-            font.weight: Theming.fontWeightDemiBold
+            font.weight: Theming.fontWeightMedium
         }
 
         Rectangle {
@@ -99,17 +99,17 @@ MatusBarWidget {
 
         Text {
             text: "memory_alt"
-            color: Theming.tertiary
+            color: Theming.secondary
             font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeNormal
         }
 
         Text {
             text: MatusMemoryService.memUsage + "%"
-            color: Theming.tertiary
+            color: Theming.secondary
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
-            font.weight: Theming.fontWeightDemiBold
+            font.weight: Theming.fontWeightMedium
         }
     }
 }

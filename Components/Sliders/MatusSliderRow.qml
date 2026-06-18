@@ -1,0 +1,170 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.Core
+import qs.Components
+
+Rectangle {
+    id: root
+
+    enum Mode {
+        Compact,
+        Title,
+        TitleSubtitle
+    }
+
+    property string title: ""
+    property string subtitle: ""
+    property int mode: MatusSliderRow.Mode.TitleSubtitle
+    property string iconName: ""
+    property int value: 0
+    property int minValue: 0
+    property int maxValue: 100
+    property bool sliderEnabled: true
+    property bool active: true
+    property string unit: ""
+    property var defaultValue: undefined
+    property bool expandable: false
+    property bool expanded: false
+    property bool iconClickable: false
+    property int sliderIconMode: MatusSlider.IconMode.None
+    property string trackIcon: ""
+    property int sliderVariant: MatusSlider.Variant.XS
+    property int rowHeightOverride: 0
+    property bool updateOnRelease: false
+
+    // Expose the internal slider directly for advanced/direct layout logic
+    property alias slider: slider
+
+    readonly property bool _hasTitle: root.mode !== MatusSliderRow.Mode.Compact && root.title !== ""
+    readonly property bool _hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
+    readonly property bool _hideLeftIcon: root.sliderIconMode === MatusSlider.IconMode.Inset
+    readonly property real _compactHeight: {
+        switch (root.sliderVariant) {
+        case MatusSlider.Variant.XXS:
+            return Math.round(40 * Theming.paddingMultiplier);
+        case MatusSlider.Variant.XS:
+            return Math.round(44 * Theming.paddingMultiplier);
+        case MatusSlider.Variant.S:
+            return Math.round(52 * Theming.paddingMultiplier);
+        case MatusSlider.Variant.M:
+            return Math.round(56 * Theming.paddingMultiplier);
+        default:
+            return Math.round(52 * Theming.paddingMultiplier);
+        }
+    }
+    readonly property real _computedHeight: {
+        switch (root.mode) {
+        case MatusSliderRow.Mode.Compact:
+            return root._compactHeight;
+        case MatusSliderRow.Mode.TitleSubtitle:
+            return Theming.rowHeightSliderXtall;
+        default:
+            return Theming.rowHeightSliderTall;
+        }
+    }
+
+    signal sliderValueChanged(int newValue)
+    signal iconClicked()
+    signal resetClicked()
+    signal expandClicked()
+
+    height: root.rowHeightOverride > 0 ? root.rowHeightOverride : root._computedHeight
+    implicitHeight: height
+    radius: Theming.radius
+    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+    opacity: root.sliderEnabled ? 1 : Theming.opacityDisabled
+
+    MatusRowLayout {
+        id: rowLayout
+
+        title: root._hasTitle ? root.title : ""
+        subtitle: root._hasSubtitle ? root.subtitle : ""
+        iconName: root.iconName
+        active: root.active
+        showIcon: !root._hideLeftIcon && root.iconName !== ""
+        iconClickable: root.iconClickable
+        onIconClicked: {
+            if (root.iconClickable) {
+                MatusLogger.log("Sld", root.title + " icon clicked");
+                root.iconClicked();
+            }
+        }
+
+        rightChildren: [
+            Text {
+                Layout.alignment: Qt.AlignVCenter
+                text: Math.round(slider.value) + root.unit
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeNormal
+                font.weight: Theming.fontWeightDemiBold
+                horizontalAlignment: Text.AlignRight
+                Layout.minimumWidth: Theming.spacingMd * 3
+            },
+
+            MatusResetButton {
+                Layout.alignment: Qt.AlignVCenter
+                isModified: root.defaultValue !== undefined && root.value !== root.defaultValue
+                onClicked: root.resetClicked()
+            },
+
+            Text {
+                visible: root.expandable
+                text: "expand_more"
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamilyIcon
+                font.pixelSize: Theming.iconSizeSm
+                Layout.alignment: Qt.AlignVCenter
+                rotation: root.expanded ? 180 : 0
+
+                MouseArea {
+                    anchors.fill: parent
+                    visible: root.expandable
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        MatusLogger.log("Sld", root.title + " expand clicked");
+                        root.expandClicked();
+                    }
+                }
+
+                Behavior on rotation {
+                    NumberAnimation {
+                        duration: Theming.plainDurationShort3
+                    }
+                }
+            }
+        ]
+
+        MatusSlider {
+            id: slider
+
+            Layout.fillWidth: true
+            variant: root.sliderVariant
+            from: root.minValue
+            to: root.maxValue
+            stepSize: 1
+            enabled: root.sliderEnabled
+            active: root.active
+            icon: root.trackIcon
+            iconMode: root.sliderIconMode
+            iconClickable: root.iconClickable
+            onMoved: {
+                if (!root.updateOnRelease)
+                    root.sliderValueChanged(Math.round(slider.value));
+            }
+            onPressedChanged: {
+                if (!slider.pressed && root.updateOnRelease)
+                    root.sliderValueChanged(Math.round(slider.value));
+            }
+            onIconClicked: root.iconClicked()
+
+            Binding {
+                target: slider
+                property: "value"
+                value: root.value
+                when: !slider.pressed
+                delayed: true
+            }
+        }
+    }
+}

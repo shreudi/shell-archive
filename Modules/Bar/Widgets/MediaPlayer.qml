@@ -5,15 +5,13 @@ import qs.Core
 import qs.Services
 import qs.Components
 
-MatusPillBarWidget {
+MatusBarPillWidget {
     id: root
 
-    property var mediaPlayer: null
-    property var toggleFn: null
     readonly property var _player: MatusMprisService.activePlayer
     readonly property bool _hasPlayer: root._player !== null
 
-    onClicked: root.toggleFn ? root.toggleFn() : (root.mediaPlayer && root.mediaPlayer.toggle())
+    onClicked: MatusOverlays.toggleMediaPlayer()
 
     // Music state icon — music_note when playing, music_off when idle/no player
     Text {
@@ -124,6 +122,8 @@ MatusPillBarWidget {
             Behavior on color {
                 ColorAnimation {
                     duration: Theming.motionDurationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
                 }
             }
         }

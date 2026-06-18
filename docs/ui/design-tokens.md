@@ -94,6 +94,7 @@ Colors are generated dynamically from the desktop wallpaper using `matugen` and 
 *   `opacityDisabled` (0.38): Inactive elements.
 *   `opacityHint` (0.60): Secondary labels, placeholders.
 *   `opacitySecondary` (0.70): Secondary text contrast.
+*   `opacityNearFull` (0.90): Near-full-opacity text in secondary contexts (e.g., device list labels in BluetoothDetail, connected button labels).
 *   `opacityScrim` (0.40): Scrim overlays.
 *   `opacityOsBg` (0.85): Floating OSD backgrounds.
 

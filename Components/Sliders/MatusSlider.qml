@@ -34,7 +34,7 @@ T.Slider {
         case MatusSlider.Variant.S:
             return Math.round(24 * Theming.paddingMultiplier);
         case MatusSlider.Variant.M:
-            return Math.round(36* Theming.paddingMultiplier);
+            return Math.round(36 * Theming.paddingMultiplier);
         default:
             return Math.round(24 * Theming.paddingMultiplier);
         }

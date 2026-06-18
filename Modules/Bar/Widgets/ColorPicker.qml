@@ -3,10 +3,8 @@ import Quickshell.Io
 import qs.Core
 import qs.Components
 
-MatusIconButton {
+MatusBarIconWidget {
     id: root
-
-    property var osd: null
 
     function pickColor() {
         if (pickerProc.running)
@@ -16,10 +14,15 @@ MatusIconButton {
     }
 
     iconName: "colorize"
-    // Slightly smaller than standard iconCircleSize to fit the bar
-    buttonSize: Math.round(Theming.iconCircleSize * 0.8125)
-    iconSize: Theming.fontSizeNormal
     onClicked: root.pickColor()
+
+    Connections {
+        function onPickColor() {
+            root.pickColor();
+        }
+
+        target: MatusOverlays
+    }
 
     // hyprpicker: -a autocopies the picked color to the clipboard (wl-clipboard),
     // -l outputs lowercase hex, and prints the hex to stdout for OSD feedback.
@@ -42,8 +45,7 @@ MatusIconButton {
             }
 
             MatusLogger.log("Pick", "Picked " + hex);
-            if (root.osd)
-                root.osd.showTextOsd("palette", "Copied " + hex);
+            MatusOverlays.showTextOsd("palette", "Copied " + hex);
         }
     }
 }

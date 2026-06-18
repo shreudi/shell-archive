@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
 import qs.Core
 import qs.Services
 import qs.Components
@@ -10,26 +9,9 @@ Item {
     id: root
 
     property var barWindow: null
-    property bool isOpen: false
+    property alias isOpen: overlay.isOpen
     readonly property int panelWidth: 380
-    // --- Section-aware panel positioning ---
-    // _anchorSection is set in open() to the bar section currently containing
-    // the "notificationToggle" widget (left / middle / right). All computed
-    // properties below adapt to match which side the panel should anchor to.
-    property string _anchorSection: "right"
-    // Extra window width for bounce animation overshoot.
-    //   right: buffer on left of content → window = panelWidth + buffer
-    //   left:  buffer on right of content → window = panelWidth + buffer
-    //   middle: buffer on both sides     → window = panelWidth + buffer * 2
-    readonly property int _effectiveOvershoot: _overshootBuffer * 2
-    // Horizontal offset of the visible content rect within the wider window.
-    //   right:  content pushed right by buffer (bounces rightward)
-    //   left:   content flush left (bounces leftward)
-    //   middle: content centered by buffer (bounces outward)
-    readonly property int _contentX: _overshootBuffer
-    // Animation scale origin: the panel scales from the edge it anchors to.
-    readonly property int _transformOrigin: Item.Top
-    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+
     readonly property int _maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
@@ -37,7 +19,7 @@ Item {
         return Math.max(300, barWindow.screen.height - 80);
     }
     property real _sessionMaxHeight: 500
-    readonly property real _contentHeight: Math.max(0, _sessionMaxHeight - _overshootBuffer)
+    readonly property real _contentHeight: Math.max(0, _sessionMaxHeight - overlay._overshootBuffer)
     property var _notifModel: []
 
     function _syncModel() {
@@ -54,55 +36,19 @@ Item {
         if (!barWindow || isOpen)
             return ;
 
-        const screen = barWindow.screen;
-        if (!screen)
-            return ;
-
         MatusLogger.log("Notif", "Opening notification panel");
-        _anchorSection = barWindow.getSectionForWidget("notificationToggle");
-        listWindow.screen = screen;
-        bgWindow.screen = screen;
-        var barW = barWindow._isFlat ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
-        var barLeft = barWindow._isFlat ? ((barWindow.width - barW) / 2) : 0;
-        var marginSide = barLeft + Theming.barPadding;
-        listWindow.WlrLayershell.margins.left = 0;
-        listWindow.WlrLayershell.margins.right = 0;
-        if (root._anchorSection === "left")
-            listWindow.WlrLayershell.margins.left = marginSide - root._overshootBuffer;
-        else if (root._anchorSection === "right")
-            listWindow.WlrLayershell.margins.right = marginSide - root._overshootBuffer;
-        else if (root._anchorSection === "middle")
-            listWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.panelWidth, root._overshootBuffer);
-        var pY = barWindow.barBottomY + Theming.barPadding;
-        listWindow.WlrLayershell.margins.top = pY;
-        _sessionMaxHeight = Math.min(_maxHeight, 600 + root._overshootBuffer);
         _syncModel();
-        bgWindow.visible = true;
-        listWindow.visible = true;
-        isOpen = true;
-        Qt.callLater(function() {
-            contentRect.forceActiveFocus();
-        });
+        _sessionMaxHeight = Math.min(_maxHeight, 600 + overlay._overshootBuffer);
+        overlay.open();
     }
 
     function close() {
         MatusLogger.log("Notif", "Closing notification panel");
-        isOpen = false;
+        overlay.close();
     }
 
     function toggle() {
         isOpen ? close() : open();
-    }
-
-    MatusPanelAnimation {
-        id: panelAnim
-
-        isOpen: root.isOpen
-        spatialDuration: Theming.motionDurationFastSpatial
-        onCloseFinished: {
-            listWindow.visible = false;
-            bgWindow.visible = false;
-        }
     }
 
     Connections {
@@ -113,245 +59,185 @@ Item {
         target: MatusNotificationService
     }
 
-    PanelWindow {
-        id: bgWindow
+    MatusAnchoredOverlay {
+        id: overlay
 
-        visible: false
-        color: "transparent"
-        WlrLayershell.namespace: "matushell:notifpanel:bg"
-        WlrLayershell.layer: WlrLayershell.Top
-        WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        barWindow: root.barWindow
+        toggleWidgetId: "notificationToggle"
+        popupWidth: root.panelWidth
+        popupHeight: root._sessionMaxHeight
+        contentHeight: root._contentHeight
+        windowNamespace: "matushell:notifpanel"
+        bgNamespace: "matushell:notifpanel:bg"
 
-        anchors {
-            top: true
-            left: true
-            right: true
-            bottom: true
-        }
+        onCloseRequested: root.close()
 
-        MouseArea {
+        ColumnLayout {
+            id: panelLayout
+
             anchors.fill: parent
-            onClicked: root.close()
-        }
-    }
+            anchors.margins: Theming.panelPadding
+            spacing: Theming.spacingMd
+            focus: true
 
-    PanelWindow {
-        id: listWindow
+            Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_Escape) {
+                    root.close();
+                    event.accepted = true;
+                }
+            }
 
-        visible: false
-        color: "transparent"
-        WlrLayershell.namespace: "matushell:notifpanel"
-        WlrLayershell.layer: WlrLayershell.Overlay
-        WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: listWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-        implicitWidth: root.panelWidth + root._effectiveOvershoot
-        implicitHeight: root._sessionMaxHeight
-        anchors.left: root._anchorSection === "left" || root._anchorSection === "middle"
-        anchors.right: root._anchorSection === "right"
-        anchors.top: true
+            Text {
+                text: "Notifications"
+                color: Theming.surfaceOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeLarger
+                font.weight: Theming.fontWeightDemiBold
+                Layout.fillWidth: true
+            }
 
-        Item {
-            width: root.panelWidth + root._effectiveOvershoot
-            height: root._contentHeight
+            Item {
+                id: listContainer
 
-            Rectangle {
-                id: contentRect
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                visible: MatusNotificationService.notificationCount > 0
 
-                x: root._contentX
-                width: root.panelWidth
-                height: root._contentHeight
-                radius: Theming.radiusLg
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
-                clip: true
-                opacity: panelAnim.panelOpacity
-                scale: panelAnim.panelScale
-                transformOrigin: root._transformOrigin
-                y: panelAnim.panelOffsetY
-                layer.enabled: panelAnim._animating
-                layer.smooth: panelAnim._animating
-                focus: true
-                Keys.onPressed: function(event) {
-                    if (event.key === Qt.Key_Escape) {
-                        root.close();
-                        event.accepted = true;
+                ListView {
+                    id: notifListView
+
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    spacing: Theming.spacing
+                    clip: true
+                    model: root._notifModel
+
+                    delegate: NotificationCard {
+                        width: ListView.view.width
+                        panelOpen: root.isOpen
+                        onDismissClicked: {
+                            MatusNotificationService.dismissNotification(notifData);
+                        }
+                        onActionInvoked: {
+                            MatusNotificationService.closeListRequested();
+                        }
+                        onLinkClicked: {
+                            MatusNotificationService.closeListRequested();
+                        }
+                    }
+
+                    add: Transition {
+                        NumberAnimation {
+                            property: "opacity"
+                            from: 0
+                            to: 1
+                            duration: Theming.motionDurationFastEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastEffects
+                        }
+
+                        NumberAnimation {
+                            property: "height"
+                            from: 0
+                            duration: Theming.motionDurationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                        }
+                    }
+
+                    remove: Transition {
+                        NumberAnimation {
+                            property: "opacity"
+                            to: 0
+                            duration: Theming.motionDurationFastEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastEffects
+                        }
+
+                        NumberAnimation {
+                            property: "height"
+                            to: 0
+                            duration: Theming.plainDurationShort4
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastEffects
+                        }
+                    }
+
+                    displaced: Transition {
+                        NumberAnimation {
+                            property: "y"
+                            duration: Theming.motionDurationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                        }
+                    }
+
+                    Connections {
+                        function onNotificationAdded(notifData) {
+                            if (!notifData.closed)
+                                root._notifModel = [notifData].concat(root._notifModel);
+                        }
+
+                        function onNotificationRemoved(notifData) {
+                            var idx = root._notifModel.indexOf(notifData);
+                            if (idx >= 0) {
+                                var newList = root._notifModel.slice();
+                                newList.splice(idx, 1);
+                                root._notifModel = newList;
+                            }
+                        }
+
+                        target: MatusNotificationService
                     }
                 }
 
-                ColumnLayout {
-                    id: panelLayout
+                Row {
+                    id: fabOverlay
 
-                    anchors.fill: parent
-                    anchors.margins: Theming.panelPadding
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: Theming.spacingLg
                     spacing: Theming.spacingMd
+                    z: 10
 
-                    Text {
-                        text: "Notifications"
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeLarger
-                        font.weight: Theming.fontWeightDemiBold
-                        Layout.fillWidth: true
-                    }
-
-                    /* Rectangle {
-                        color: Theming.outlineVariant
-                        height: 1
-                        Layout.fillWidth: true
-                    } */
-
-                    Item {
-                        id: listContainer
-
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        visible: MatusNotificationService.notificationCount > 0
-
-                        ListView {
-                            id: notifListView
-
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.bottom: parent.bottom
-                            spacing: Theming.spacing
-                            clip: true
-                            model: root._notifModel
-
-                            delegate: NotificationCard {
-                                width: ListView.view.width
-                                panelOpen: root.isOpen
-                                onDismissClicked: {
-                                    MatusNotificationService.dismissNotification(notifData);
-                                }
-                                onActionInvoked: {
-                                    MatusNotificationService.closeListRequested();
-                                }
-                                onLinkClicked: {
-                                    MatusNotificationService.closeListRequested();
-                                }
-                            }
-
-                            add: Transition {
-                                NumberAnimation {
-                                    property: "opacity"
-                                    from: 0
-                                    to: 1
-                                    duration: Theming.motionDurationFastEffects
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.motionCurveFastEffects
-                                }
-
-                                NumberAnimation {
-                                    property: "height"
-                                    from: 0
-                                    duration: Theming.motionDurationFastSpatial
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.motionCurveFastSpatial
-                                }
-                            }
-
-                            remove: Transition {
-                                NumberAnimation {
-                                    property: "opacity"
-                                    to: 0
-                                    duration: Theming.motionDurationFastEffects
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.motionCurveFastEffects
-                                }
-
-                                NumberAnimation {
-                                    property: "height"
-                                    to: 0
-                                    duration: Theming.plainDurationShort4
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.motionCurveFastEffects
-                                }
-                            }
-
-                            displaced: Transition {
-                                NumberAnimation {
-                                    property: "y"
-                                    duration: Theming.motionDurationFastSpatial
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.motionCurveFastSpatial
-                                }
-                            }
-
-                            Connections {
-                                function onNotificationAdded(notifData) {
-                                    if (!notifData.closed)
-                                        root._notifModel = [notifData].concat(root._notifModel);
-                                }
-
-                                function onNotificationRemoved(notifData) {
-                                    var idx = root._notifModel.indexOf(notifData);
-                                    if (idx >= 0) {
-                                        var newList = root._notifModel.slice();
-                                        newList.splice(idx, 1);
-                                        root._notifModel = newList;
-                                    }
-                                }
-
-                                target: MatusNotificationService
-                            }
-                        }
-
-                        Row {
-                            id: fabOverlay
-
-                            anchors.right: parent.right
-                            anchors.bottom: parent.bottom
-                            anchors.margins: Theming.spacingLg
-                            spacing: Theming.spacingMd
-                            z: 10
-
-                            MatusButton {
-                                iconName: "clear_all"
-                                iconSize: Theming.iconSizeLg
-                                text: "Clear All"
-                                onClicked: MatusNotificationService.clearAll()
-                            }
-                        }
-                    }
-
-                    Item {
-                        id: emptyState
-
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        visible: MatusNotificationService.notificationCount === 0
-
-                        Column {
-                            anchors.centerIn: parent
-                            spacing: Theming.spacingMd
-
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "notifications_off"
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                font.family: Theming.fontFamilyIcon
-                                font.pixelSize: Theming.iconSizeXl
-                            }
-
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "No notifications"
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeNormal
-                            }
-                        }
+                    MatusButton {
+                        iconName: "clear_all"
+                        iconSize: Theming.iconSizeLg
+                        text: "Clear All"
+                        onClicked: MatusNotificationService.clearAll()
                     }
                 }
             }
 
-            MouseArea {
-                anchors.top: contentRect.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                onClicked: root.close()
+            Item {
+                id: emptyState
+
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                visible: MatusNotificationService.notificationCount === 0
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: Theming.spacingMd
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "notifications_off"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        font.family: Theming.fontFamilyIcon
+                        font.pixelSize: Theming.iconSizeXl
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "No notifications"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeNormal
+                    }
+                }
             }
         }
     }

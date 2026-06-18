@@ -4,13 +4,10 @@ import qs.Core
 import qs.Services
 import qs.Components
 
-MatusPillBarWidget {
+MatusBarPillWidget {
     id: root
 
-    property var controlCenter: null
-    property var toggleFn: null
-
-    onClicked: root.toggleFn ? root.toggleFn() : (root.controlCenter && root.controlCenter.toggle())
+    onClicked: MatusOverlays.toggleControlCenter()
 
     Text {
         Layout.alignment: Qt.AlignVCenter
