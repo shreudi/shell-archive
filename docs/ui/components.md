@@ -1,16 +1,35 @@
 # Shared Components API Reference
 `Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusTooltip, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, API`
 
-All shared components are imported via `import qs.Components`. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
+All shared components live under `Components/` and are imported via `import qs.Components`. They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`); the flat `qs.Components` qmldir namespace is preserved so consumers never reference the subfolders. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
 ---
 
-## 1. Primary Components
+## 1. Bar (`Components/Bar/`)
 
 ### 1.1 `MatusBarWidget`
 Base `MouseArea` + `MatusTooltip` wrapper for info-display bar widgets (Clock, DateWidget, Weather, SystemMonitor). Provides built-in hover handling, click forwarding, and tooltip wiring. For pill-shaped widgets use `MatusBarPillWidget`, for icon-only widgets use `MatusBarIconWidget`.
 
-### 1.2 `MatusButton`
+### 1.2 `MatusBarPillWidget`
+Pill-shaped base container for status bar widgets (e.g., ControlCenterToggle, MediaPlayer, PowerProfileToggle).
+*   **Features:** Vertically centers items within `Theming.barPillHeight`, adding hover/click overlays, standard margins, and `MatusTooltip` support.
+*   **Naming family:** `MatusBarWidget` (base) → `MatusBarPillWidget` (pill variant) → `MatusBarIconWidget` (icon variant)
+
+### 1.3 `MatusBarIconWidget`
+Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions (`buttonSize: iconCircleSize * 0.8125`, `iconSize: fontSizeNormal`). Used by SettingsToggle, ThemeToggle, IdleToggle, etc. No additional properties beyond `MatusIconButton`.
+
+### 1.4 `MatusBarSection`
+`Repeater`-based bar section that dynamically loads widgets from a layout model array. The caller sets anchors (left/right/horizontalCenter) and `verticalCenter`.
+*   **Properties:**
+    *   `barWindow` (`var`): Must provide `isWidgetVisible(widgetId)` and `getWidgetUrl(widgetId)`.
+    *   `layout` (`var`, Default: `[]`): Array of widget ID strings (e.g., `["clock", "weather"]`).
+*   **Pattern:** Each entry is loaded via a `Loader` whose `active` property is gated by `barWindow.isWidgetVisible()` for hardware guards (e.g., hiding `powerProfileToggle` on desktops).
+
+---
+
+## 2. Buttons (`Components/Buttons/`)
+
+### 2.1 `MatusButton`
 General-purpose action button that handles and animates its width dynamically.
 *   **Properties:**
     *   `iconName` (`string`, Default: `""`): Material Symbols icon identifier.
@@ -25,13 +44,13 @@ General-purpose action button that handles and animates its width dynamically.
     *   `clicked()`: Click event.
 *   **Layout Tip:** When distributing width evenly in a `RowLayout`, set `Layout.fillWidth: true` and `Layout.preferredWidth: 1` on each button.
 
-### 1.3 `MatusIconButton`
+### 2.2 `MatusIconButton`
 Compact, icon-only circle button. Inherits standard hover overlays and ripple effects.
 
-### 1.4 `MatusToggleSwitch`
-Animated M3 switch. Used for boolean states inside rows.
+### 2.3 `MatusResetButton`
+Reset-to-default circular button. Typically rendered alongside sliders or config fields. Size is `iconCircleSize * 0.75`. Shows only when `isModified` is true, dims when not hovered.
 
-### 1.5 `MatusConnectedButton`
+### 2.4 `MatusConnectedButton`
 M3 connected segmented button group. Used for mutually exclusive mode selections (e.g., Flat vs. Hugging).
 *   **Properties:**
     *   `model` (`var`, Default: `[]`): Array of strings or objects.
@@ -40,19 +59,49 @@ M3 connected segmented button group. Used for mutually exclusive mode selections
     *   `selected(int index)`: Emitted on selection.
 *   **Pattern:** Segments are separated by color tiering, and selected states ripple and alter their radius dynamically to form pill ends.
 
-### 1.6 `MatusResetButton`
-Reset-to-default circular button. Typically rendered alongside sliders or config fields. Size is `iconCircleSize * 0.75`.
+### 2.5 `MatusToggleSwitch`
+Animated M3 switch. Used for boolean states inside rows.
 
-### 1.7 `MatusTooltip`
-Hover/click tooltip popup. Automatically used by `MatusBarWidget` for bar item descriptions.
+---
 
-### 1.8 `MatusSettingsRow`
-Icon + title/subtitle row with a right-side content slot. Used in the Settings panel.
+## 3. Sliders (`Components/Sliders/`)
 
-### 1.9 `MatusControlRow`
-Toggle + expandable detail row. Used in the Control Center for audio/network/bluetooth sections.
+### 3.1 `MatusSlider`
+Material 3 Android-style slider component.
+*   **Properties:**
+    *   `variant` (`enum`, Options: `XXS`, `XS`, `S`, `M`): Controls track height and handle size.
+    *   `active` (`bool`, Default: `true`): Inactive switches to `outlineVariant` styling.
+    *   `icon` (`string`, Default: `""`): Icon identifier.
+    *   `iconMode` (`enum`, Options: `None`, `Inset`): `Inset` pins the icon inside the track start.
+    *   `iconClickable` (`bool`, Default: `false`): Toggles click detection on the track icon.
+    *   `from` / `to` / `value` / `stepSize` (`real`): Slider bounds.
+    *   `updateOnRelease` (`bool`, Default: `false`): If true, `sliderValueChanged` signal fires ONLY on mouse release. Continuous updates still occur visually during drag.
+*   **Signals:**
+    *   `sliderValueChanged(int newValue)`: Value update event.
+    *   `iconClicked()`: Emitted when the track icon is clicked.
 
-### 1.10 `MatusRowLayout`
+### 3.2 `MatusSliderRow`
+Row container bundling a title, subtitle, track icon, value label, and reset button around a `MatusSlider`.
+*   **Layout Heights:**
+    *   `Compact` mode: Heights follow slider variant (XXS=40px, XS=44px, S=52px, M=56px).
+    *   `Title` mode: Hardcoded to `Theming.rowHeightSliderTall` (60px).
+    *   `TitleSubtitle` mode: Hardcoded to `Theming.rowHeightSliderXtall` (82px).
+*   **Properties:** Inherits all core `MatusSlider` parameters, adding `title`, `subtitle`, `unit` (e.g., `"%"`), and `defaultValue` (shows reset button when customized).
+
+### 3.3 `MatusWaveSlider`
+Specialized media player seek bar that renders a dynamically generating sine wave.
+*   **Core Feature:** Decouples mouse dragging from backend writes. Visuals update instantly, but `seekRequested` fires only on drag release to prevent media seek loops/stutter.
+*   **Properties:**
+    *   `isPlaying` (`bool`): Animates wave phase.
+    *   `wavelength` / `amplitude` / `lineWidth` (`real`): Customizes wave geometry.
+*   **Signals:**
+    *   `seekRequested(real position)`: Seek trigger on release.
+
+---
+
+## 4. Rows (`Components/Rows/`)
+
+### 4.1 `MatusRowLayout`
 Shared `RowLayout` primitive providing an icon circle (with active/inactive styling) + title/subtitle column + optional middle and right content slots. Used as the structural base by `MatusControlRow` and `MatusSettingsRow`.
 *   **Properties:**
     *   `title` / `subtitle` (`string`): Left-side labels.
@@ -67,42 +116,13 @@ Shared `RowLayout` primitive providing an icon circle (with active/inactive styl
 *   **Signals:**
     *   `iconClicked()`: Fired when the icon area is clicked (only if `iconClickable`).
 
----
+### 4.2 `MatusSettingsRow`
+Icon + title/subtitle row with a right-side content slot. Used in the Settings panel.
 
-## 2. Rows & Sliders
+### 4.3 `MatusControlRow`
+Toggle + expandable detail row. Used in the Control Center for audio/network/bluetooth sections.
 
-### 2.1 `MatusSlider`
-Material 3 Android-style slider component.
-*   **Properties:**
-    *   `variant` (`enum`, Options: `XXS`, `XS`, `S`, `M`): Controls track height and handle size.
-    *   `active` (`bool`, Default: `true`): Inactive switches to `outlineVariant` styling.
-    *   `icon` (`string`, Default: `""`): Icon identifier.
-    *   `iconMode` (`enum`, Options: `None`, `Inset`): `Inset` pins the icon inside the track start.
-    *   `iconClickable` (`bool`, Default: `false`): Toggles click detection on the track icon.
-    *   `from` / `to` / `value` / `stepSize` (`real`): Slider bounds.
-    *   `updateOnRelease` (`bool`, Default: `false`): If true, `sliderValueChanged` signal fires ONLY on mouse release. Continuous updates still occur visually during drag.
-*   **Signals:**
-    *   `sliderValueChanged(int newValue)`: Value update event.
-    *   `iconClicked()`: Emitted when the track icon is clicked.
-
-### 2.2 `MatusSliderRow`
-Row container bundling a title, subtitle, track icon, value label, and reset button around a `MatusSlider`.
-*   **Layout Heights:**
-    *   `Compact` mode: Heights follow slider variant (XXS=40px, XS=44px, S=52px, M=56px).
-    *   `Title` mode: Hardcoded to `Theming.rowHeightSliderTall` (60px).
-    *   `TitleSubtitle` mode: Hardcoded to `Theming.rowHeightSliderXtall` (82px).
-*   **Properties:** Inherits all core `MatusSlider` parameters, adding `title`, `subtitle`, `unit` (e.g., `"%"`), and `defaultValue` (shows reset button when customized).
-
-### 2.3 `MatusWaveSlider`
-Specialized media player seek bar that renders a dynamically generating sine wave.
-*   **Core Feature:** Decouples mouse dragging from backend writes. Visuals update instantly, but `seekRequested` fires only on drag release to prevent media seek loops/stutter.
-*   **Properties:**
-    *   `isPlaying` (`bool`): Animates wave phase.
-    *   `wavelength` / `amplitude` / `lineWidth` (`real`): Customizes wave geometry.
-*   **Signals:**
-    *   `seekRequested(real position)`: Seek trigger on release.
-
-### 2.4 `MatusTextInputRow`
+### 4.4 `MatusTextInputRow`
 Settings row extending `MatusSettingsRow` with a styled text input box and optional reset button. The input has border-on-focus styling and supports validation.
 *   **Properties:**
     *   `inputText` (`string`): Bound text value (re-established on reset).
@@ -114,28 +134,45 @@ Settings row extending `MatusSettingsRow` with a styled text input box and optio
     *   `showReset` (`bool`, Default: `true`): Shows/hides the reset button.
     *   `textInput` (alias): Direct access to the inner `TextInput` for advanced focus management.
 *   **Signals:** `textSubmitted(string text)`, `resetClicked()`.
+*   **Submit behavior:** `onAccepted` (Enter/Return) commits the value and releases focus so the focus border clears. Only fires `textSubmitted` when input passes `inputValidator` (if set).
 *   **Click-to-Blur Gotcha:** `TextInput` does not lose focus automatically when clicking non-interactive areas inside a `Flickable` — the Flickable's exclusive pointer grab blocks ancestor handlers from seeing the press. The host panel must place a `MouseArea` **inside** the Flickable content (behind the content column, `preventStealing` defaults to `false` so scrolling still works) that calls `forceActiveFocus()` on click. See `Settings.qml` for the reference pattern. Non-Flickable overlays (e.g. `MatusConfirmPopup`) handle this via `MatusCenteredOverlay`'s consume-clicks `MouseArea`.
 
 ---
 
-## 3. Containers & Windows
+## 5. Overlays (`Components/Overlays/`)
 
-### 3.1 `MatusBarPillWidget`
-Pill-shaped base container for status bar widgets (e.g., ControlCenterToggle, MediaPlayer, PowerProfileToggle).
-*   **Features:** Vertically centers items within `Theming.barPillHeight`, adding hover/click overlays, standard margins, and `MatusTooltip` support.
-*   **Naming family:** `MatusBarWidget` (base) → `MatusBarPillWidget` (pill variant) → `MatusBarIconWidget` (icon variant)
-
-### 3.1.1 `MatusBarIconWidget`
-Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions (`buttonSize: iconCircleSize * 0.8125`, `iconSize: fontSizeNormal`). Used by SettingsToggle, ThemeToggle, IdleToggle, etc. No additional properties beyond `MatusIconButton`.
-
-### 3.1.2 `MatusBarSection`
-`Repeater`-based bar section that dynamically loads widgets from a layout model array. The caller sets anchors (left/right/horizontalCenter) and `verticalCenter`.
+### 5.1 `MatusAnchoredOverlay`
+Shared anchored panel overlay that centralizes section-aware positioning, overshoot buffers, and dual-window (scrim + content) lifecycle. Replaces the per-module inline `PanelWindow` + `bgWindow` + anchor-math boilerplate. Used by Control Center, NotificationPanel, MediaPlayer, and PowerProfile.
 *   **Properties:**
-    *   `barWindow` (`var`): Must provide `isWidgetVisible(widgetId)` and `getWidgetUrl(widgetId)`.
-    *   `layout` (`var`, Default: `[]`): Array of widget ID strings (e.g., `["clock", "weather"]`).
-*   **Pattern:** Each entry is loaded via a `Loader` whose `active` property is gated by `barWindow.isWidgetVisible()` for hardware guards (e.g., hiding `powerProfileToggle` on desktops).
+    *   `barWindow` (`var`): Reference to the bar `PanelWindow` (provides `screen`, `getSectionForWidget()`, `getSectionAnchorX()`, `barBottomY`).
+    *   `toggleWidgetId` (`string`): Widget ID used to determine which bar section ("left"/"middle"/"right") the panel anchors to.
+    *   `popupWidth` / `popupHeight` (`int`): Content dimensions. `popupHeight` is typically a pre-computed `_sessionMaxHeight` (see [motion-and-shapes.md §2.1](motion-and-shapes.md)).
+    *   `contentHeight` (`int`): Height of the inner content rect (drives the visible card height). Usually `contentInner.implicitHeight + Theming.panelPadding * 2`.
+    *   `windowNamespace` / `bgNamespace` (`string`): Wayland namespaces for the content and scrim windows. `bgNamespace` defaults to `windowNamespace + ":bg"`.
+    *   `spatialDuration` (`int`, Default: `Theming.motionDurationFastSpatial`): Open/close animation duration.
+    *   `contentRect` (alias): Direct access to the inner `Rectangle` for advanced cases.
+*   **Default property:** `contentData` — place your panel's root layout directly inside the `MatusAnchoredOverlay {}` block.
+*   **Signals:** `closeRequested()`, `closeFinished()`.
+*   **Overshoot handling:** When `MatusConfig.animOvershootEnabled`, the window width is inflated by `_overshootBuffer * 2` and the content rect is offset by `_overshootBuffer` to absorb bounce without clipping. The buffer is sourced from `Theming.panelOvershootBuffer`.
+*   **Pre-registration:** `Component.onCompleted` briefly shows both windows then hides them via `Qt.callLater` to pre-register the Wayland surfaces with the compositor at startup. See [bar-panels.md §4](../architecture/bar-panels.md).
 
-### 3.2 `MatusDetailHost`
+### 5.2 `MatusCenteredOverlay`
+Shared screen-centered modal overlay. Unlike `MatusAnchoredOverlay` (which anchors to a bar section edge), this centers a single card on screen with a full-screen scrim. Used by `MatusConfirmPopup`.
+*   **Properties:**
+    *   `barWindow` (`var`): Provides the `screen` reference.
+    *   `modalWidth` / `modalHeight` (`int`, Default: `400`): Card dimensions.
+    *   `windowNamespace` (`string`): Wayland namespace for the panel window.
+*   **Default property:** `contentData` — place your modal content directly inside.
+*   **Signals:** `closeRequested()`, `closeFinished()`.
+*   **Animation:** Uses `MatusPanelAnimation` with `Item.Center` transform origin — the card scales/fades from center, not from an edge.
+
+### 5.3 `MatusConfirmPopup`
+Wayland `PanelWindow` overlay wrapper providing modal dialogs.
+*   **Features:** Handles text entries, password visibility toggles, loading state locks, error displays, and centers elements cleanly on the active screen.
+*   **Properties:** `isOpen`, `title`, `subtitle`, `description`, `confirmLabel`, `showInput`, `inputText`, `isSubmitting`.
+*   **Signals:** `confirmed()`, `cancelled()`.
+
+### 5.4 `MatusDetailHost`
 Viewport-revealing animator for detail modules (e.g., Wifi details, Bluetooth list).
 *   **Viewport Pattern:** Animates its own height to match `detailHeight` while keeping the loaded child size stable. Prevents squishing children.
 *   **Timing Pattern:** Uses **spatial** curve for expand (overshoots) and **effects** curve for collapse (reaches zero smoothly without clamping dead zones).
@@ -174,51 +211,28 @@ Viewport-revealing animator for detail modules (e.g., Wifi details, Bluetooth li
         }
         ```
 
-### 3.3 `MatusConfirmPopup`
-Wayland `PanelWindow` overlay wrapper providing modal dialogs.
-*   **Features:** Handles text entries, password visibility toggles, loading state locks, error displays, and centers elements cleanly on the active screen.
-*   **Properties:** `isOpen`, `title`, `subtitle`, `description`, `confirmLabel`, `showInput`, `inputText`, `isSubmitting`.
-*   **Signals:** `confirmed()`, `cancelled()`.
-
-### 3.4 `MatusPanelAnimation`
+### 5.5 `MatusPanelAnimation`
 Shared panel open/close animation state, used by Control Center and Settings panels. Drives `panelOpacity`, `panelScale`, and `panelOffsetY` from a single animated `_openProgress` value.
 *   **Timing:** Uses `motionCurveDefaultSpatial` curve over `plainDurationMedium1` (250ms).
 
-### 3.5 `MatusAnchoredOverlay`
-Shared anchored panel overlay that centralizes section-aware positioning, overshoot buffers, and dual-window (scrim + content) lifecycle. Replaces the per-module inline `PanelWindow` + `bgWindow` + anchor-math boilerplate. Used by Control Center, NotificationPanel, MediaPlayer, and PowerProfile.
-*   **Properties:**
-    *   `barWindow` (`var`): Reference to the bar `PanelWindow` (provides `screen`, `getSectionForWidget()`, `getSectionAnchorX()`, `barBottomY`).
-    *   `toggleWidgetId` (`string`): Widget ID used to determine which bar section ("left"/"middle"/"right") the panel anchors to.
-    *   `popupWidth` / `popupHeight` (`int`): Content dimensions. `popupHeight` is typically a pre-computed `_sessionMaxHeight` (see [motion-and-shapes.md §2.1](motion-and-shapes.md)).
-    *   `contentHeight` (`int`): Height of the inner content rect (drives the visible card height). Usually `contentInner.implicitHeight + Theming.panelPadding * 2`.
-    *   `windowNamespace` / `bgNamespace` (`string`): Wayland namespaces for the content and scrim windows. `bgNamespace` defaults to `windowNamespace + ":bg"`.
-    *   `spatialDuration` (`int`, Default: `Theming.motionDurationFastSpatial`): Open/close animation duration.
-    *   `contentRect` (alias): Direct access to the inner `Rectangle` for advanced cases.
-*   **Default property:** `contentData` — place your panel's root layout directly inside the `MatusAnchoredOverlay {}` block.
-*   **Signals:** `closeRequested()`, `closeFinished()`.
-*   **Overshoot handling:** When `MatusConfig.animOvershootEnabled`, the window width is inflated by `_overshootBuffer * 2` and the content rect is offset by `_overshootBuffer` to absorb bounce without clipping. The buffer is sourced from `Theming.panelOvershootBuffer`.
-*   **Pre-registration:** `Component.onCompleted` briefly shows both windows then hides them via `Qt.callLater` to pre-register the Wayland surfaces with the compositor at startup. See [bar-panels.md §4](../architecture/bar-panels.md).
-
-### 3.6 `MatusCenteredOverlay`
-Shared screen-centered modal overlay. Unlike `MatusAnchoredOverlay` (which anchors to a bar section edge), this centers a single card on screen with a full-screen scrim. Used by `MatusConfirmPopup`.
-*   **Properties:**
-    *   `barWindow` (`var`): Provides the `screen` reference.
-    *   `modalWidth` / `modalHeight` (`int`, Default: `400`): Card dimensions.
-    *   `windowNamespace` (`string`): Wayland namespace for the panel window.
-*   **Default property:** `contentData` — place your modal content directly inside.
-*   **Signals:** `closeRequested()`, `closeFinished()`.
-*   **Animation:** Uses `MatusPanelAnimation` with `Item.Center` transform origin — the card scales/fades from center, not from an edge.
-
-### 3.7 `MatusOverlays` (Core Singleton)
-Inter-module signal hub (`qs.Core`) that decouples bar toggle widgets from their target panels. Instead of injecting panel references into widgets, widgets emit signals via `MatusOverlays` and the shell root wires them to the appropriate panel's `toggle()`.
-*   **Signals:** `toggleControlCenter()`, `toggleSettings()`, `togglePowerMenu()`, `toggleNotifications()`, `toggleMediaPlayer()`, `togglePowerProfile()`, `pickColor()`, `showTextOsd(string icon, string text)`.
-*   **Pattern:** Bar widgets call `MatusOverlays.toggleControlCenter()` in `onClicked`. The shell root has a `Connections { target: MatusOverlays }` that routes each signal to the corresponding panel instance. This avoids tight coupling between widget Loaders and panel singletons.
+### 5.6 `MatusTooltip`
+Hover/click tooltip popup. Automatically used by `MatusBarWidget` for bar item descriptions. A Wayland `PanelWindow`-based popup.
 
 ---
 
-## 4. Decorators & Visuals
+## 6. OSD (`Components/Osd/`)
 
-### 4.1 `RoundCorner`
+### 6.1 `MatusOsdProgress`
+Progress bar OSD overlay. Shows icon + animated progress bar + label text. Uses fixed `implicitWidth: 400`.
+
+### 6.2 `MatusOsdText`
+Text-only OSD overlay. Shows icon + label text (suspend countdown, notifications).
+
+---
+
+## 7. Visual (`Components/Visual/`)
+
+### 7.1 `RoundCorner`
 Shape that renders a precise 90-degree quarter circle. Used for hugging panels.
 *   **Properties:**
     *   `corner` (`enum`, Options: `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`).
@@ -226,25 +240,27 @@ Shape that renders a precise 90-degree quarter circle. Used for hugging panels.
     *   `color` (`color`): Fill color.
 *   **Rule:** Always uses `Shape.CurveRenderer` for anti-aliasing. Do not use `layer.enabled` to clip corners.
 
-### 4.2 `MatusRipple`
+### 7.2 `MatusRipple`
 Shader-driven circular ink ripple overlay.
 *   **Pattern:** Attach as `anchors.fill: parent`, call `triggerRipple(mouse.x, mouse.y)` on click. Uses `Shaders/qsb/ripple.frag.qsb`.
 
-### 4.3 `MatusCircularProgress`
+### 7.3 `MatusCircularProgress`
 Determinate or indeterminate circular progress indicator.
 *   **Features:** Uses anti-aliased SVG arc parsing. Indeterminate mode uses infinite spinning loop. Center slot customizable via `contentItem` alias.
 
-### 4.4 `MatusOsdProgress`
-Progress bar OSD overlay. Shows icon + animated progress bar + label text. Uses fixed `implicitWidth: 400`.
-
-### 4.5 `MatusOsdText`
-Text-only OSD overlay. Shows icon + label text (suspend countdown, notifications).
-
-### 4.6 `MatusSpinner`
+### 7.4 `MatusSpinner`
 Rotating "sync" icon for loading/scanning states. Inherits from `Text`, so `color`, `font.pixelSize`, `opacity`, and `Layout.*` properties can be overridden directly.
 *   **Properties:**
     *   `running` (`bool`, Default: `true`): Starts/stops the rotation animation.
     *   `speed` (`int`, Default: `1500`): Full rotation duration in ms.
 
-### 4.7 `MatusDivider`
+### 7.5 `MatusDivider`
 Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVariant`. Override `width` or `visible` for special cases. Used between sections in the Control Center and Settings panel.
+
+---
+
+## 8. Related: `MatusOverlays` (Core Singleton)
+
+Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouples bar toggle widgets from their target panels. Instead of injecting panel references into widgets, widgets emit signals via `MatusOverlays` and the shell root wires them to the appropriate panel's `toggle()`.
+*   **Signals:** `toggleControlCenter()`, `toggleSettings()`, `togglePowerMenu()`, `toggleNotifications()`, `toggleMediaPlayer()`, `togglePowerProfile()`, `pickColor()`, `showTextOsd(string icon, string text)`.
+*   **Pattern:** Bar widgets call `MatusOverlays.toggleControlCenter()` in `onClicked`. The shell root has a `Connections { target: MatusOverlays }` that routes each signal to the corresponding panel instance. This avoids tight coupling between widget Loaders and panel singletons.
