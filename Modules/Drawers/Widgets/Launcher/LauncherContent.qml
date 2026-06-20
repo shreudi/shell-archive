@@ -260,8 +260,11 @@ Item {
         id: repopulateTimer
 
         // on every open we repopulate app list to get the bouncy repopulate animation
-        interval: Theming.motionDurationFastSpatial * 0.15 // start a bit later than the open animation
-        onTriggered: root.foundEntries = DesktopEntries.applications.values
+        interval: Theming.motionDurationFastSpatial * 0.15
+        onTriggered: {
+            root.foundEntries = DesktopEntries.applications.values
+            root.animateHeight = true
+        }
     }
 
     TextField {
@@ -368,7 +371,6 @@ Item {
         color: "transparent"
         clip: true
 
-        // animation for content height changes
         Behavior on height {
             enabled: root.animateHeight
 
@@ -520,7 +522,7 @@ Item {
             NumberAnimation {
                 duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
+                easing.bezierCurve: Theming.motionCurveFastEffects
             }
         }
 
