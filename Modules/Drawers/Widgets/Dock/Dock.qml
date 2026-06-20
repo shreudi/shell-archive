@@ -1,0 +1,88 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell.Hyprland
+import qs.Core
+import qs.Services
+
+Item {
+    id: root
+
+    // --- Host-provided context ---
+    property var panelScreen: null
+    property bool hovered: false
+
+    // --- State exposed to host ---
+    readonly property bool isActive: MatusConfig.dockEnabled && !fullscreenActive && (MatusConfig.dockPinned || root.hovered || !hasWindows)
+    readonly property int desiredWidth: Math.max(Theming.dockMinWidth, dockRow.implicitWidth + Theming.spacingLg * 2)
+    readonly property int desiredHeight: Theming.dockHeight
+    readonly property int exclusiveZoneHeight: (MatusConfig.dockPinned && !fullscreenActive) ? Theming.dockHeight : 0
+
+    // --- Workspace state ---
+    readonly property var currentMonitor: Hyprland.monitorFor(root.panelScreen)
+    readonly property string visibleSpecialWorkspaceName: {
+        if (!currentMonitor || !currentMonitor.lastIpcObject)
+            return "";
+        let sp = currentMonitor.lastIpcObject.specialWorkspace;
+        return (sp && sp.name) ? sp.name : "";
+    }
+    readonly property var specialWorkspace: {
+        if (visibleSpecialWorkspaceName === "")
+            return null;
+        let wsValues = Hyprland.workspaces.values;
+        for (let i = 0; i < wsValues.length; i++) {
+            if (wsValues[i].name === visibleSpecialWorkspaceName)
+                return wsValues[i];
+        }
+        return null;
+    }
+    readonly property bool hasWindows: {
+        if (specialWorkspace)
+            return specialWorkspace.toplevels.values.length > 0;
+        return Hyprland.focusedWorkspace ? (Hyprland.focusedWorkspace.toplevels.values.length > 0) : false;
+    }
+    readonly property bool fullscreenActive: {
+        if (specialWorkspace)
+            return specialWorkspace.hasFullscreen;
+        return Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.hasFullscreen : false;
+    }
+
+    // --- Dock content ---
+    Row {
+        id: dockRow
+
+        anchors.centerIn: parent
+        spacing: Theming.spacing
+
+        Repeater {
+            model: MatusTaskbarService.apps
+
+            delegate: DockAppButton {
+                required property var modelData
+
+                appToplevel: modelData
+            }
+        }
+    }
+
+    // Hyprland fires activespecial in bursts during workspace animations —
+    // debounce to avoid redundant IPC refreshes.
+    Connections {
+        function onRawEvent(event) {
+            if (event.name === "activespecial" || event.name === "activespecialv2")
+                workspaceRefreshDebounce.schedule();
+        }
+
+        target: Hyprland
+    }
+
+    MatusDebounce {
+        id: workspaceRefreshDebounce
+
+        interval: 150
+        onTriggered: {
+            Hyprland.refreshMonitors();
+            Hyprland.refreshWorkspaces();
+        }
+    }
+}

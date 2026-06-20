@@ -3,10 +3,8 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
-import qs.Services
-import qs.Components
-import "../Launcher"
-import "Components"
+import "Widgets/Dock"
+import "Widgets/Launcher"
 
 PanelWindow {
     id: root
@@ -14,61 +12,13 @@ PanelWindow {
     property var barWindow: null
     property bool _pendingOpen: false
     property bool _pendingClose: false
-    property bool _standaloneMode: false
-    property bool _standaloneOpening: false
-    property bool _standaloneClosePending: false
-    property int _lastLauncherHeight: 400
 
-    readonly property int _dockHeight: Theming.dockHeight
-    readonly property int _standaloneMinHeight: 8 * Theming.rowHeightTall + Theming.spacingMd + Theming.rowHeight + Theming.panelPaddingLg * 2
-
-    readonly property bool isOpen: launcherLoader.item ? launcherLoader.item.isOpen : false
+    readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
+    readonly property bool showDock: !launcherActive && dockWidget.isActive
+    readonly property bool reveal: launcherActive || showDock
     readonly property real bulge: Theming.radiusLg
-    readonly property int targetWidth: isOpen ? Theming.dockPanelWidth : Math.max(Theming.dockMinWidth, dockRow.implicitWidth + Theming.spacingLg * 2)
-    readonly property int targetHeight: {
-        if (isOpen) {
-            var h = launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400;
-            if (_standaloneMode && _standaloneOpening)
-                return Math.max(h, _standaloneMinHeight);
-            return h;
-        }
-        if (_standaloneMode && _standaloneClosePending)
-            return _lastLauncherHeight;
-        return _dockHeight;
-    }
-
-    readonly property var currentMonitor: Hyprland.monitorFor(root.screen)
-    readonly property string visibleSpecialWorkspaceName: {
-        if (!currentMonitor || !currentMonitor.lastIpcObject)
-            return "";
-        let sp = currentMonitor.lastIpcObject.specialWorkspace;
-        return (sp && sp.name) ? sp.name : "";
-    }
-    readonly property var specialWorkspace: {
-        if (visibleSpecialWorkspaceName === "")
-            return null;
-        let wsValues = Hyprland.workspaces.values;
-        for (let i = 0; i < wsValues.length; i++) {
-            if (wsValues[i].name === visibleSpecialWorkspaceName) {
-                return wsValues[i];
-            }
-        }
-        return null;
-    }
-    readonly property bool hasWindows: {
-        if (specialWorkspace) {
-            return specialWorkspace.toplevels.values.length > 0;
-        }
-        return Hyprland.focusedWorkspace ? (Hyprland.focusedWorkspace.toplevels.values.length > 0) : false;
-    }
-    readonly property bool fullscreenActive: {
-        if (specialWorkspace) {
-            return specialWorkspace.hasFullscreen;
-        }
-        return Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.hasFullscreen : false;
-    }
-    readonly property bool dockReveal: !fullscreenActive && (MatusConfig.dockPinned || dockMouseArea.containsMouse || !hasWindows)
-    readonly property bool reveal: root.isOpen || dockReveal
+    readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockWidget.desiredWidth
+    readonly property int targetHeight: launcherActive ? (launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400) : Theming.dockHeight
     property real revealProgress: reveal ? 1.0 : 0.0
     readonly property bool _animatingOpenClose: (heightAnimation && heightAnimation.running) || (revealAnimation && revealAnimation.running)
 
@@ -76,8 +26,8 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "matushell:drawers"
     WlrLayershell.layer: WlrLayershell.Overlay
-    WlrLayershell.exclusiveZone: (MatusConfig.dockPinned && !root.isOpen && !fullscreenActive) ? root._dockHeight : -1
-    WlrLayershell.keyboardFocus: (root.isOpen || root._pendingOpen) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.exclusiveZone: (!launcherActive && dockWidget.exclusiveZoneHeight > 0) ? dockWidget.exclusiveZoneHeight : -1
+    WlrLayershell.keyboardFocus: (launcherActive || _pendingOpen) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors.bottom: true
     anchors.left: true
     anchors.right: true
@@ -88,40 +38,28 @@ PanelWindow {
         Region {
             x: 0
             y: 0
-            width: root.isOpen ? root.width : 0
-            height: root.isOpen ? root.height : 0
+            width: launcherActive ? root.width : 0
+            height: launcherActive ? root.height : 0
         }
 
         // Dock hover + content (mask IS the hover detector — prevents feedback loop)
         Region {
-            item: dockMouseArea
+            item: bottomHoverZone
         }
     }
 
-    onIsOpenChanged: {
-        if (isOpen) {
-            _standaloneMode = !dockReveal;
-            if (_standaloneMode) {
-                _standaloneOpening = true;
-                _clearStandaloneOpeningTimer.start();
-            }
+    onLauncherActiveChanged: {
+        if (launcherActive) {
+            _pendingOpen = true;
             Qt.callLater(function() {
                 root._pendingOpen = false;
             });
         } else {
-            if (launcherLoader.item)
-                _lastLauncherHeight = launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2;
-            if (_standaloneMode)
-                _standaloneClosePending = true;
-            root._pendingClose = true;
+            _pendingClose = true;
             Qt.callLater(function() {
                 root._pendingClose = false;
             });
         }
-    }
-
-    onRevealChanged: {
-        MatusLogger.log("Dock", "Reveal changed to: " + reveal + " (dockReveal: " + dockReveal + ", isOpen: " + isOpen + ")");
     }
 
     Component.onCompleted: {
@@ -139,13 +77,6 @@ PanelWindow {
         }
     }
 
-    Timer {
-        id: _clearStandaloneOpeningTimer
-
-        interval: Theming.motionDurationFastSpatial * 0.15 + Theming.motionDurationDefaultSpatial + 50
-        onTriggered: root._standaloneOpening = false
-    }
-
     Behavior on revealProgress {
         NumberAnimation {
             id: revealAnimation
@@ -153,18 +84,12 @@ PanelWindow {
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastEffects
-            onRunningChanged: {
-                if (!running && root._standaloneClosePending) {
-                    root._standaloneClosePending = false;
-                    root._standaloneMode = false;
-                }
-            }
         }
     }
 
     MouseArea {
         anchors.fill: parent
-        visible: root.isOpen
+        visible: launcherActive
         onClicked: {
             if (launcherLoader.item)
                 launcherLoader.item.close();
@@ -228,17 +153,13 @@ PanelWindow {
     }
 
     MouseArea {
-        id: dockMouseArea
+        id: bottomHoverZone
 
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.targetWidth
-        height: root.reveal ? (root.targetHeight + 20) : 6
+        height: root.reveal ? (root.targetHeight + 20) : (MatusConfig.dockEnabled ? 6 : 0)
         hoverEnabled: true
-
-        onContainsMouseChanged: {
-            MatusLogger.log("Dock", "dockMouseArea containsMouse: " + containsMouse);
-        }
 
         Item {
             id: islandContainer
@@ -262,9 +183,7 @@ PanelWindow {
             }
 
             Behavior on height {
-                id: heightBehavior
-
-                enabled: !root._standaloneMode && (root._pendingOpen || root._pendingClose || root._animatingOpenClose)
+                enabled: root._pendingOpen || root._pendingClose || root._animatingOpenClose
 
                 NumberAnimation {
                     id: heightAnimation
@@ -275,12 +194,13 @@ PanelWindow {
                 }
             }
 
-            Row {
-                id: dockRow
+            Dock {
+                id: dockWidget
 
-                anchors.centerIn: parent
-                spacing: Theming.spacing
-                opacity: (root.isOpen || !root.dockReveal) ? 0 : 1
+                anchors.fill: parent
+                panelScreen: root.screen
+                hovered: bottomHoverZone.containsMouse
+                opacity: (root.launcherActive || !dockWidget.isActive) ? 0 : 1
                 visible: opacity > 0.01
 
                 Behavior on opacity {
@@ -290,79 +210,57 @@ PanelWindow {
                         easing.bezierCurve: Theming.motionCurveFastEffects
                     }
                 }
-
-                Repeater {
-                    model: MatusTaskbarService.apps
-
-                    delegate: DockAppButton {
-                        required property var modelData
-
-                        appToplevel: modelData
-                    }
-                }
             }
 
-            Item {
-                id: contentFrame
+            Loader {
+                id: launcherLoader
 
-                width: parent.width
-                height: parent.height
-                anchors.bottom: parent.bottom
-                clip: true
+                property string _pendingCommand: ""
+
+                function toggle() {
+                    if (!active) {
+                        _pendingCommand = "launcher";
+                        active = true;
+                    } else if (item) {
+                        item.toggle();
+                    }
+                }
+
+                active: false
+                anchors.fill: parent
+                opacity: launcherActive ? 1 : 0
+                visible: opacity > 0.01
                 focus: true
+                onLoaded: {
+                    if (_pendingCommand !== "")
+                        _launcherInitTimer.start();
+                }
+                sourceComponent: Launcher {}
 
-                Loader {
-                    id: launcherLoader
-
-                    property string _pendingCommand: ""
-
-                    function toggle() {
-                        if (!active) {
-                            _pendingCommand = "launcher";
-                            active = true;
-                        } else if (item) {
-                            item.toggle();
-                        }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theming.motionDurationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
                     }
+                }
 
-                    active: false
-                    anchors.fill: parent
-                    opacity: root.isOpen ? 1 : 0
-                    visible: opacity > 0.01
-                    focus: true
-                    onLoaded: {
-                        if (_pendingCommand !== "")
-                            _launcherInitTimer.start();
-                    }
-                    sourceComponent: Launcher {
-                        barWindow: root.barWindow
-                    }
+                Timer {
+                    id: _launcherInitTimer
 
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
-                        }
-                    }
-
-                    Timer {
-                        id: _launcherInitTimer
-
-                        interval: 16
-                        onTriggered: {
-                            if (launcherLoader.item) {
-                                var cmd = launcherLoader._pendingCommand;
-                                launcherLoader._pendingCommand = "";
-                                if (cmd === "launcher")
-                                    launcherLoader.item.toggle();
-                                else if (cmd === "clipboard")
-                                    launcherLoader.item.toggleClipboard();
-                                else if (cmd === "calculator")
-                                    launcherLoader.item.toggleCalculator();
-                                else if (cmd === "emoji")
-                                    launcherLoader.item.toggleEmoji();
-                            }
+                    interval: 16
+                    onTriggered: {
+                        if (launcherLoader.item) {
+                            var cmd = launcherLoader._pendingCommand;
+                            launcherLoader._pendingCommand = "";
+                            if (cmd === "launcher")
+                                launcherLoader.item.toggle();
+                            else if (cmd === "clipboard")
+                                launcherLoader.item.toggleClipboard();
+                            else if (cmd === "calculator")
+                                launcherLoader.item.toggleCalculator();
+                            else if (cmd === "emoji")
+                                launcherLoader.item.toggleEmoji();
                         }
                     }
                 }
@@ -426,27 +324,6 @@ PanelWindow {
             } else if (launcherLoader.item) {
                 launcherLoader.item.toggleEmoji();
             }
-        }
-    }
-
-    Connections {
-        function onRawEvent(event) {
-            if (event.name === "activespecial" || event.name === "activespecialv2")
-                workspaceRefreshDebounce.schedule();
-        }
-
-        target: Hyprland
-    }
-
-    // Hyprland fires activespecial in bursts during workspace animations —
-    // debounce to avoid redundant IPC refreshes.
-    MatusDebounce {
-        id: workspaceRefreshDebounce
-
-        interval: 150
-        onTriggered: {
-            Hyprland.refreshMonitors();
-            Hyprland.refreshWorkspaces();
         }
     }
 }

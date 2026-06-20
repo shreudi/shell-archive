@@ -68,6 +68,7 @@ Item {
     property alias lyricsVisible: adapter.lyricsVisible
     property alias dockPinned: adapter.dockPinned
     property alias dockPinnedApps: adapter.dockPinnedApps
+    property alias dockEnabled: adapter.dockEnabled
 
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
@@ -119,6 +120,7 @@ Item {
         readonly property bool lyricsVisible: false
         readonly property bool dockPinned: false
         readonly property var dockPinnedApps: ["firefox", "kitty", "org.gnome.Nautilus"]
+        readonly property bool dockEnabled: true
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -234,6 +236,7 @@ Item {
             property bool lyricsVisible: root.defaults.lyricsVisible
             property bool dockPinned: root.defaults.dockPinned
             property var dockPinnedApps: root.defaults.dockPinnedApps
+            property bool dockEnabled: root.defaults.dockEnabled
         }
     }
 }
