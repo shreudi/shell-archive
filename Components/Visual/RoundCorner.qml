@@ -30,13 +30,7 @@ Item {
 
     Shape {
         preferredRendererType: Shape.CurveRenderer
-
-        anchors {
-            top: root._isTop ? parent.top : undefined
-            bottom: root._isBottom ? parent.bottom : undefined
-            left: root._isLeft ? parent.left : undefined
-            right: root._isRight ? parent.right : undefined
-        }
+        anchors.fill: parent
 
         ShapePath {
             id: shapePath

@@ -107,10 +107,6 @@ Item {
                     width: parent.width
                 }
 
-                LauncherSettings {
-                    width: parent.width
-                }
-
                 TooltipSettings {
                     width: parent.width
                 }

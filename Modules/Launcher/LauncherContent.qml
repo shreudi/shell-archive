@@ -13,6 +13,7 @@ Item {
     property int maxVisibleItems: 8
     property string mode: "apps"
     property bool _modeSwitching: false
+    property bool animateHeight: true
 
     property var commands: [
         {
@@ -369,6 +370,8 @@ Item {
 
         // animation for content height changes
         Behavior on height {
+            enabled: root.animateHeight
+
             NumberAnimation {
                 duration: Theming.motionDurationDefaultSpatial
                 easing.type: Easing.BezierSpline
@@ -512,6 +515,8 @@ Item {
         clip: true
 
         Behavior on height {
+            enabled: root.animateHeight
+
             NumberAnimation {
                 duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
