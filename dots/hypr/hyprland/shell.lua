@@ -5,8 +5,8 @@ local fn = require("hyprland.functions")
 local shell = fn.active_shell()
 
 if shell == "matus" then
-    require("hyprland.matus")
+	require("hyprland.matus")
 elseif shell == "caelestia" then
-    require("hyprland.caelestia")
+	require("hyprland.caelestia")
 end
 -- "off" loads no shell module
