@@ -99,6 +99,17 @@ PanelWindow {
 
     Component.onCompleted: {
         root.visible = true;
+        _preloadTimer.start();
+    }
+
+    Timer {
+        id: _preloadTimer
+
+        interval: 500
+        onTriggered: {
+            if (!launcherLoader.active)
+                launcherLoader.active = true;
+        }
     }
 
     Behavior on revealProgress {
@@ -172,7 +183,7 @@ PanelWindow {
         }
 
         transform: Translate {
-            y: (1.0 - root.revealProgress) * (islandContainer.height + 20)
+            y: (1.0 - root.revealProgress) * (Math.max(islandContainer.height, root.targetHeight) + 20)
         }
     }
 
@@ -199,7 +210,7 @@ PanelWindow {
             clip: true
             focus: true
             transform: Translate {
-                y: (1.0 - root.revealProgress) * (islandContainer.height + 20)
+                y: (1.0 - root.revealProgress) * (Math.max(islandContainer.height, root.targetHeight) + 20)
             }
 
             Behavior on width {
