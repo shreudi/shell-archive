@@ -11,7 +11,19 @@ hl.bind(vars.mainMod .. " + Return", hl.dsp.exec_cmd(vars.terminal))
 hl.bind(vars.mainMod .. " + B", hl.dsp.exec_cmd(vars.browser))
 hl.bind(vars.mainMod .. " + C", hl.dsp.exec_cmd(vars.editor))
 hl.bind(vars.mainMod .. " + E", hl.dsp.exec_cmd(vars.fileExplorer))
-hl.bind(vars.mainMod .. " + Space", hl.dsp.exec_cmd(hypr .. "/scripts/toggle-float.sh"))
+hl.bind(vars.mainMod .. " + Space", function()
+    local win = hl.get_active_window()
+    if not win then return end
+    if win.floating then
+        -- Floating → tile
+        hl.dispatch(hl.dsp.window.float({ action = "disable" }))
+    else
+        -- Tiled → float, resize to 900×600, center
+        hl.dispatch(hl.dsp.window.float({ action = "enable" }))
+        hl.dispatch(hl.dsp.window.resize({ x = 900, y = 600, relative = false }))
+        hl.dispatch(hl.dsp.window.center())
+    end
+end)
 
 --- Window management ---
 hl.bind(vars.mainMod .. " + SHIFT + Q", hl.dsp.window.close())
