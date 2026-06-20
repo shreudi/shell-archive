@@ -19,8 +19,17 @@ PanelWindow {
     readonly property real bulge: Theming.radiusLg
     readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockWidget.desiredWidth
     readonly property int targetHeight: launcherActive ? (launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400) : Theming.dockHeight
-    property real revealProgress: reveal ? 1.0 : 0.0
-    readonly property bool _animatingOpenClose: (heightAnimation && heightAnimation.running) || (revealAnimation && revealAnimation.running)
+    property real revealProgress: 0.0
+    property var _revealCurve: Theming.motionCurveDefaultEffects
+    property int _revealDuration: Theming.motionDurationDefaultSpatial
+    property var _sizeCurve: Theming.motionCurveDefaultEffects
+    readonly property bool _animatingOpenClose: revealAnimation && revealAnimation.running
+    readonly property real _revealTranslateY: {
+        var maxHeight = Math.max(islandContainer.height, targetHeight) + 20
+        var baseSlide = (1.0 - Math.min(1.0, revealProgress)) * maxHeight
+        var overshoot = Math.max(0, revealProgress - 1.0) * Theming.panelOvershootOffset
+        return baseSlide - overshoot
+    }
 
     screen: barWindow ? barWindow.screen : null
     color: "transparent"
@@ -49,6 +58,7 @@ PanelWindow {
     }
 
     onLauncherActiveChanged: {
+        _sizeCurve = launcherActive ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects;
         if (launcherActive) {
             _pendingOpen = true;
             Qt.callLater(function() {
@@ -60,6 +70,13 @@ PanelWindow {
                 root._pendingClose = false;
             });
         }
+    }
+
+    onRevealChanged: {
+        _revealCurve = reveal ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects;
+        _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
+        _sizeCurve = reveal ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects;
+        revealProgress = reveal ? 1.0 : 0.0;
     }
 
     Component.onCompleted: {
@@ -81,9 +98,9 @@ PanelWindow {
         NumberAnimation {
             id: revealAnimation
 
-            duration: Theming.motionDurationFastSpatial
+            duration: root._revealDuration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: root._revealCurve
         }
     }
 
@@ -148,7 +165,7 @@ PanelWindow {
         }
 
         transform: Translate {
-            y: (1.0 - root.revealProgress) * (Math.max(islandContainer.height, root.targetHeight) + 20)
+            y: root._revealTranslateY
         }
     }
 
@@ -171,26 +188,24 @@ PanelWindow {
             clip: true
             focus: true
             transform: Translate {
-                y: (1.0 - root.revealProgress) * (Math.max(islandContainer.height, root.targetHeight) + 20)
+                y: root._revealTranslateY
             }
 
             Behavior on width {
                 NumberAnimation {
-                    duration: Theming.motionDurationFastSpatial
+                    duration: Theming.motionDurationDefaultSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: root._sizeCurve
                 }
             }
 
             Behavior on height {
-                enabled: root._pendingOpen || root._pendingClose || root._animatingOpenClose
+                enabled: root._pendingClose
 
                 NumberAnimation {
-                    id: heightAnimation
-
-                    duration: Theming.motionDurationFastSpatial
+                    duration: Theming.motionDurationDefaultSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: root._sizeCurve
                 }
             }
 
