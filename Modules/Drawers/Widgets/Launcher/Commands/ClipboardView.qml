@@ -30,6 +30,7 @@ Item {
     id: root
 
     property string filterText: ""
+    property bool animateHeight: true
     property int maxVisibleItems: 8
     property list<var> _entries: []
     property list<var> _filteredEntries: []
@@ -343,6 +344,8 @@ Item {
         clip: true
 
         Behavior on height {
+            enabled: root.animateHeight
+
             NumberAnimation {
                 duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline

@@ -23,6 +23,7 @@ Item {
     readonly property int _maxResults: 50
 
     property string filterText: ""
+    property bool animateHeight: true
     property int maxVisibleItems: 8
     // property var keeps this as a raw JS array — avoids the per-element type-conversion
     // overhead that list<var> incurs when assigning large datasets.
@@ -142,6 +143,8 @@ Item {
         clip: true
 
         Behavior on height {
+            enabled: root.animateHeight
+
             NumberAnimation {
                 duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline

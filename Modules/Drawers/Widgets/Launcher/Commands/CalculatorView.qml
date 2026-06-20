@@ -14,6 +14,7 @@ Item {
     id: root
 
     property string filterText: ""
+    property bool animateHeight: true
 
     property string _expression: ""
     property string _resultText: ""

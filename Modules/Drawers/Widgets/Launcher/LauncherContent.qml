@@ -645,6 +645,9 @@ Item {
             item.filterText = Qt.binding(function() {
                 return root._commandFilterText
             })
+            item.animateHeight = Qt.binding(function() {
+                return root.animateHeight
+            })
             item.closeRequested.connect(root.closeRequested)
             if (typeof item.refresh === "function")
                 item.refresh()
