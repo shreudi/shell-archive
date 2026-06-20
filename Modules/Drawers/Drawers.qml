@@ -19,12 +19,12 @@ PanelWindow {
     property bool _standaloneClosePending: false
     property int _lastLauncherHeight: 400
 
-    readonly property int _dockHeight: 52
+    readonly property int _dockHeight: Theming.dockHeight
     readonly property int _standaloneMinHeight: 8 * Theming.rowHeightTall + Theming.spacingMd + Theming.rowHeight + Theming.panelPaddingLg * 2
 
     readonly property bool isOpen: launcherLoader.item ? launcherLoader.item.isOpen : false
     readonly property real bulge: Theming.radiusLg
-    readonly property int targetWidth: isOpen ? 520 : Math.max(160, dockRow.implicitWidth + Theming.spacingLg * 2)
+    readonly property int targetWidth: isOpen ? Theming.dockPanelWidth : Math.max(Theming.dockMinWidth, dockRow.implicitWidth + Theming.spacingLg * 2)
     readonly property int targetHeight: {
         if (isOpen) {
             var h = launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400;
@@ -431,12 +431,23 @@ PanelWindow {
 
     Connections {
         function onRawEvent(event) {
-            if (event.name === "activespecial" || event.name === "activespecialv2") {
-                Hyprland.refreshMonitors();
-                Hyprland.refreshWorkspaces();
-            }
+            if (event.name === "activespecial" || event.name === "activespecialv2")
+                workspaceRefreshDebounce.schedule();
+
         }
 
         target: Hyprland
+    }
+
+    // Hyprland fires activespecial in bursts during workspace animations —
+    // debounce to avoid redundant IPC refreshes.
+    MatusDebounce {
+        id: workspaceRefreshDebounce
+
+        interval: 150
+        onTriggered: {
+            Hyprland.refreshMonitors();
+            Hyprland.refreshWorkspaces();
+        }
     }
 }

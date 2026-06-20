@@ -13,7 +13,7 @@ Button {
 
     required property var appToplevel
     property int lastFocused: -1
-    property real iconSize: 40
+    property real iconSize: Theming.dockIconSize
     property real countDotWidth: 10
     property real countDotHeight: 4
 

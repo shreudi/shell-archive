@@ -82,6 +82,12 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 *   `toggleWidth` (47px) & `toggleHeight` (29px): Switch dimensions.
 *   `panelPadding` (14px): standard panel margins.
 
+### 3.4 Dock Dimensions (Scaled by `paddingMultiplier`)
+*   `dockIconSize` (35px): App icon size in the dock.
+*   `dockHeight` (52px): Full dock bar height (reserved by exclusive zone).
+*   `dockPanelWidth` (520px): Launcher panel width when open.
+*   `dockMinWidth` (160px): Minimum dock pill width when collapsed.
+
 ---
 
 ## 4. Color & Transparency
