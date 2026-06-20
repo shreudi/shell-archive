@@ -80,10 +80,11 @@ Item {
     implicitHeight: launcherContent.implicitHeight
     focus: true
 
+    // content reanimate is bouncy use this instead for bouncy effect not the island
     Timer {
         id: enableAnimateHeightTimer
 
-        interval: 500
+        interval: Theming.motionDurationFastSpatial * 0.10
         repeat: false
         onTriggered: {
             launcherContent.animateHeight = true;

@@ -107,8 +107,9 @@ PanelWindow {
         NumberAnimation {
             id: revealAnimation
 
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.OutCubic
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastEffects
             onRunningChanged: {
                 if (!running && !root.isOpen) {
                     root._launcherWasOpen = false;
@@ -210,9 +211,9 @@ PanelWindow {
 
             Behavior on width {
                 NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
+                    duration: Theming.motionDurationFastSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastSpatial
+                    easing.bezierCurve: Theming.motionCurveFastEffects
                 }
             }
 
@@ -224,8 +225,9 @@ PanelWindow {
                 NumberAnimation {
                     id: heightAnimation
 
-                    duration: Theming.motionDurationDefaultSpatial
-                    easing.type: Easing.OutCubic
+                    duration: Theming.motionDurationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
                 }
             }
 
@@ -240,6 +242,8 @@ PanelWindow {
                 Behavior on opacity {
                     NumberAnimation {
                         duration: Theming.motionDurationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
                     }
                 }
 
