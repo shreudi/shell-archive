@@ -62,11 +62,6 @@ return {
     animationsEnabled = true,
     animationSpeed    = 8,
 
-    -- Hyprbar (built-in plugin); height 0 disables it, 28 is the default on
-    hyprbarHeight            = 0,
-    hyprbarButtonsAlignment  = "right",
-    hyprbarTitleEnabled      = true,
-
     -- General
     allowTearing  = false,
     directScanout = false,
