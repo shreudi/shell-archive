@@ -3,8 +3,10 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
+import qs.Services
 import qs.Components
 import "../Launcher"
+import "Components"
 
 PanelWindow {
     id: root
@@ -15,24 +17,30 @@ PanelWindow {
 
     readonly property bool isOpen: launcherLoader.item ? launcherLoader.item.isOpen : false
     readonly property real bulge: Theming.radiusLg
-    readonly property int targetWidth: isOpen ? 520 : 160
-    readonly property int targetHeight: isOpen ? (launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400) : 44
+    readonly property int targetWidth: isOpen ? 520 : Math.max(160, dockRow.implicitWidth + Theming.spacingLg * 2)
+    readonly property int targetHeight: isOpen ? (launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400) : 52
+    readonly property bool hasWindows: Hyprland.focusedWorkspace ? (Hyprland.focusedWorkspace.toplevels.values.length > 0) : false
+    readonly property bool fullscreenActive: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.hasFullscreen : false
+    readonly property bool reveal: {
+        if (root.isOpen)
+            return true;
+        if (fullscreenActive)
+            return false;
+        return MatusConfig.dockPinned || edgeHoverArea.containsMouse || !hasWindows;
+    }
+    property real revealProgress: reveal ? 1.0 : 0.0
 
     screen: barWindow ? barWindow.screen : null
     color: "transparent"
     WlrLayershell.namespace: "matushell:drawers"
     WlrLayershell.layer: WlrLayershell.Overlay
-    WlrLayershell.exclusiveZone: -1
+    WlrLayershell.exclusiveZone: (MatusConfig.dockPinned && !root.isOpen && !fullscreenActive) ? root.targetHeight : -1
     WlrLayershell.keyboardFocus: (root.isOpen || root._pendingOpen) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     anchors.bottom: true
     anchors.left: true
     anchors.right: true
     implicitHeight: 650
-    onIsOpenChanged: {
-        root._animatingOpenClose = true;
-        if (isOpen)
-            root._pendingOpen = false;
-    }
+
     mask: Region {
         Region {
             x: 0
@@ -48,22 +56,36 @@ PanelWindow {
         // Left curve input region
         Region {
             x: islandContainer.x - root.bulge
-            y: root.height - root.bulge
-            width: root.bulge > 0 ? root.bulge : 0
-            height: root.bulge > 0 ? root.bulge : 0
+            y: root.height - root.bulge - (1.0 - root.revealProgress) * (islandContainer.height + 20)
+            width: (root.revealProgress > 0.01 && root.bulge > 0) ? root.bulge : 0
+            height: (root.revealProgress > 0.01 && root.bulge > 0) ? root.bulge : 0
         }
 
         // Right curve input region
         Region {
             x: islandContainer.x + islandContainer.width
-            y: root.height - root.bulge
-            width: root.bulge > 0 ? root.bulge : 0
-            height: root.bulge > 0 ? root.bulge : 0
+            y: root.height - root.bulge - (1.0 - root.revealProgress) * (islandContainer.height + 20)
+            width: (root.revealProgress > 0.01 && root.bulge > 0) ? root.bulge : 0
+            height: (root.revealProgress > 0.01 && root.bulge > 0) ? root.bulge : 0
         }
+    }
+
+    onIsOpenChanged: {
+        root._animatingOpenClose = true;
+        if (isOpen)
+            root._pendingOpen = false;
     }
 
     Component.onCompleted: {
         root.visible = true;
+    }
+
+    Behavior on revealProgress {
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
     }
 
     MouseArea {
@@ -73,6 +95,17 @@ PanelWindow {
             if (launcherLoader.item)
                 launcherLoader.item.close();
         }
+    }
+
+    MouseArea {
+        id: edgeHoverArea
+
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width
+        height: root.reveal ? (root.targetHeight + 20) : 6
+        hoverEnabled: true
+        visible: !MatusConfig.dockPinned && !root.isOpen
     }
 
     Canvas {
@@ -128,12 +161,18 @@ PanelWindow {
             // Right concave curve
             ctx.arcTo(rightEdge, height, rightEdge + bulge, height, bulge);
             
-            // Line back to start along the bottom screen edge
-            ctx.lineTo(leftEdge - bulge, height);
+            // Extra bottom buffer to cover overshoot gaps
+            var extraBottom = 50;
+            ctx.lineTo(rightEdge + bulge, height + extraBottom);
+            ctx.lineTo(leftEdge - bulge, height + extraBottom);
             
             ctx.closePath();
             ctx.fillStyle = bgColor;
             ctx.fill();
+        }
+
+        transform: Translate {
+            y: (1.0 - root.revealProgress) * (islandContainer.height + 20)
         }
     }
 
@@ -146,6 +185,9 @@ PanelWindow {
         anchors.bottom: parent.bottom
         clip: true
         focus: true
+        transform: Translate {
+            y: (1.0 - root.revealProgress) * (islandContainer.height + 20)
+        }
 
         Behavior on width {
             NumberAnimation {
@@ -167,6 +209,31 @@ PanelWindow {
                 onRunningChanged: {
                     if (!running)
                         root._animatingOpenClose = false;
+                }
+            }
+        }
+
+        Row {
+            id: dockRow
+
+            anchors.centerIn: parent
+            spacing: Theming.spacing
+            opacity: root.isOpen ? 0 : 1
+            visible: opacity > 0.01
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Theming.motionDurationFastEffects
+                }
+            }
+
+            Repeater {
+                model: MatusTaskbarService.apps
+
+                delegate: DockAppButton {
+                    required property var modelData
+
+                    appToplevel: modelData
                 }
             }
         }
@@ -237,8 +304,6 @@ PanelWindow {
             }
         }
     }
-
-
 
     GlobalShortcut {
         appid: "matushell"
