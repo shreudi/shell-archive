@@ -8,8 +8,6 @@ Item {
     property var barWindow: null
     property bool isOpen: false
 
-    readonly property string mode: launcherContent.mode
-
     function open() {
         launcherContent.animateHeight = false;
         isOpen = true;

@@ -433,7 +433,6 @@ PanelWindow {
         function onRawEvent(event) {
             if (event.name === "activespecial" || event.name === "activespecialv2")
                 workspaceRefreshDebounce.schedule();
-
         }
 
         target: Hyprland
