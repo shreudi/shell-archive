@@ -263,6 +263,8 @@ Item {
         interval: Theming.motionDurationFastSpatial * 0.15
         onTriggered: {
             root.foundEntries = DesktopEntries.applications.values
+            // Re-enable height animations after repopulation — future interactions
+            // (typing, mode switching) will animate smoothly.
             root.animateHeight = true
         }
     }
@@ -645,6 +647,8 @@ Item {
             item.filterText = Qt.binding(function() {
                 return root._commandFilterText
             })
+            // Propagate animateHeight to command views so their height Behaviors
+            // are also suppressed during open. See docs/ui/motion-and-shapes.md §5.6
             item.animateHeight = Qt.binding(function() {
                 return root.animateHeight
             })

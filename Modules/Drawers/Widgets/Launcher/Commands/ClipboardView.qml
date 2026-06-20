@@ -30,6 +30,8 @@ Item {
     id: root
 
     property string filterText: ""
+    // Bound from LauncherContent.commandLoader.onLoaded — suppresses height
+    // animation during launcher open. See docs/ui/motion-and-shapes.md §5.6
     property bool animateHeight: true
     property int maxVisibleItems: 8
     property list<var> _entries: []

@@ -1,5 +1,5 @@
 # UI Motion & Dynamic Shapes
-`Keywords: animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand`
+`Keywords: animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand, drawers, dock, launcher, reveal, animateHeight, asymmetric, close-only`
 
 This document details the unified spring animation token system, layout height transition patterns, Wayland window sizing, and edge-hugging shape mathematics.
 
@@ -145,3 +145,98 @@ Control points for the left curves are defined as:
 *   `control1Y`: `h`
 *   `control2X`: `nomX` (Locks curve flush with wall)
 *   `control2Y`: `h - (bulge * 0.2)`
+
+---
+
+## 5. Drawers Panel Animation
+
+The Drawers host (`Modules/Drawers/Drawers.qml`) is a bottom-anchored dynamic island that hosts the Dock and Launcher widgets. The panel slides up from the screen edge, with a Canvas-drawn edge-hugging shape. This section covers the animation architecture discovered and refined during the dock/launcher refactor.
+
+### 5.1 Asymmetric Open/Close Curves
+> **RULE:** Bottom drawer panels must overshoot on open (spring bounce) but never on close (smooth dismiss).
+*   **Problem:** A single `Behavior` with one curve overshoots in both directions. Close overshoot causes the panel to dip below the screen edge and bounce back — visually broken for a bottom-anchored surface.
+*   **Pattern:** Following the `MatusPanelAnimation.qml` pattern, store `_revealCurve` and `_revealDuration` as properties. Set them imperatively in `onRevealChanged` **before** the value changes, so the `Behavior` reads the correct curve when it triggers:
+```qml
+property var _revealCurve: Theming.motionCurveDefaultEffects
+property int _revealDuration: Theming.motionDurationDefaultSpatial
+
+onRevealChanged: {
+    // Open: Fast spatial spring (overshoot). Close: Fast effects (no overshoot, snappy).
+    _revealCurve = reveal ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects;
+    _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
+    revealProgress = reveal ? 1.0 : 0.0;
+}
+```
+*   **Curve/Duration cross-pairing:** The open uses `motionCurveFastSpatial` (y-control 1.67, aggressive overshoot) with `motionDurationDefaultSpatial` (500ms). This cross-pairing — Fast curve with Default duration — gives a strong spring with enough time to see the bounce. Close uses `motionCurveFastEffects` + `motionDurationFastEffects` (150ms) for a quick, clean dismiss.
+
+### 5.2 Overshoot Decoupled from Panel Height
+> **RULE:** The slide-up overshoot must be a fixed pixel offset, not proportional to panel height.
+*   **Problem:** The naive formula `(1.0 - revealProgress) * (height + 20)` multiplies the spring's overshoot peak (~1.2) by the full translate distance. The launcher (~420px tall) overshot ~88px past rest, while the dock (~52px) overshot only ~11px — an 8x disparity that made standalone launcher mode look like it was flying off screen.
+*   **Pattern:** Split into a proportional base slide (needed to fully hide/show) and a fixed overshoot offset (consistent bounce regardless of panel size):
+```qml
+readonly property real _revealTranslateY: {
+    var maxHeight = Math.max(islandContainer.height, targetHeight) + 20
+    var baseSlide = (1.0 - Math.min(1.0, revealProgress)) * maxHeight
+    var overshoot = Math.max(0, revealProgress - 1.0) * Theming.panelOvershootOffset
+    return baseSlide - overshoot
+}
+```
+When `revealProgress < 1.0`: `baseSlide` dominates (panel sliding up from below). When `revealProgress > 1.0` (spring overshoot): `baseSlide` is 0, `overshoot` is a fixed ~8-11px. Both dock and launcher bounce the same amount.
+
+### 5.3 Single-Animation Height Chain
+> **RULE:** The island container must NOT have a height `Behavior` during open or content-driven changes. Only the innermost content components animate.
+*   **Problem:** Both the container (`islandContainer.height`) and the content (`resultsRect.height`) had `Behavior on height`. When the user typed during the open animation, the content height animated (500ms) → `LauncherContent.implicitHeight` followed gradually → `Drawers.targetHeight` followed → the container `Behavior` re-animated each intermediate value (another 500ms). This **double animation** caused the canvas (which repaints on `islandHeightChanged`) to lag ~500ms behind the content.
+*   **This is §3.1 applied to a multi-hop binding chain:** `resultsRect.height` → `LauncherContent.implicitHeight` → `Launcher.implicitHeight` → `Drawers.targetHeight` → `islandContainer.height` → canvas `requestPaint()`.
+*   **Failed approaches:** Removing the container `Behavior` entirely fixed the lag but caused an ugly instant snap on close (launcher→dock height jump of ~370px). Height retention timers (keeping launcher height during fade-out) looked unnatural.
+*   **Pattern:** Gate the container height `Behavior` on `_pendingClose` **only** (see §5.4). During open and content changes, the container uses a plain binding — height propagates instantly through the chain. Only the content-level Behaviors (`resultsRect`, `commandSuggestionsRect`, command view list rects) animate.
+
+### 5.4 Close-Only Container Height Animation
+> **RULE:** The container height `Behavior` may be enabled for the close transition only, gated on a one-tick flag.
+*   **Problem:** On close (launcher → dock), `targetHeight` jumps from ~420px to ~52px. Without animation, the panel snaps instantly while content is crossfading — visually jarring.
+*   **Pattern:** Gate on `_pendingClose`, which is true for exactly one event loop tick (cleared by `Qt.callLater`). The `Behavior` catches the height change and starts the animation. After the tick, the `Behavior` is disabled, but the running animation continues to completion (Qt docs: "Disabling a Behavior does not affect a running animation"):
+```qml
+Behavior on height {
+    // Only animate the launcher→dock height shrink on close.
+    // During open/content changes, height follows targetHeight via plain binding
+    // (no double animation — see motion-and-shapes.md §5.3).
+    enabled: root._pendingClose
+
+    NumberAnimation {
+        duration: Theming.motionDurationDefaultSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: root._sizeCurve
+    }
+}
+```
+
+### 5.5 `animateHeight` Suppression During Open
+> **RULE:** Suppress content height animations during the launcher open transition. Re-enable after content repopulates.
+*   **Problem:** `Launcher.open()` calls `reset()`, which clears `foundEntries` to `[]` then starts a `repopulateTimer` (35ms) to repopulate. If content animations are enabled, the height changes from `reset()` and repopulation animate — this stutters because it conflicts with the island's slide-up transition.
+*   **Pattern:** Set `animateHeight = false` before `reset()`. The `repopulateTimer` re-enables it after repopulation completes. All content-level `Behavior on height` blocks are gated by `enabled: root.animateHeight`:
+```qml
+// Launcher.qml
+function open() {
+    launcherContent.animateHeight = false;  // suppress content anims during open
+    isOpen = true;
+    launcherContent.reset();
+    // ...
+}
+
+// LauncherContent.qml — repopulateTimer re-enables after entries load
+onTriggered: {
+    root.foundEntries = DesktopEntries.applications.values
+    root.animateHeight = true  // future interactions (typing) will animate
+}
+```
+*   **Scope:** `openCommand()` applies the same suppression when opening from closed (`if (!isOpen) launcherContent.animateHeight = false`). When switching commands while already open, animations stay on.
+
+### 5.6 `animateHeight` Propagation to Command Views
+*   **Problem:** Command views (ClipboardView, EmojiView) loaded via `commandLoader` are separate components with their own `Behavior on height` on their list rects. They can't read LauncherContent's `animateHeight` directly.
+*   **Pattern:** Each command view exposes `property bool animateHeight: true`. LauncherContent binds it via `commandLoader.onLoaded`:
+```qml
+onLoaded: {
+    item.animateHeight = Qt.binding(function() { return root.animateHeight })
+    // ...
+}
+```
+CalculatorView also has the property (for interface consistency) but has no `Behavior on height` to gate.

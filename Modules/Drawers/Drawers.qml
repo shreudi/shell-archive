@@ -20,10 +20,16 @@ PanelWindow {
     readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockWidget.desiredWidth
     readonly property int targetHeight: launcherActive ? (launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400) : Theming.dockHeight
     property real revealProgress: 0.0
+    // Asymmetric open/close: open uses spatial spring (overshoot), close uses effects (no overshoot).
+    // Set imperatively in onRevealChanged BEFORE revealProgress changes so the Behavior reads the right curve.
+    // See docs/ui/motion-and-shapes.md §5.1
     property var _revealCurve: Theming.motionCurveDefaultEffects
     property int _revealDuration: Theming.motionDurationDefaultSpatial
     property var _sizeCurve: Theming.motionCurveDefaultEffects
     readonly property bool _animatingOpenClose: revealAnimation && revealAnimation.running
+    // Overshoot is a FIXED pixel offset, not proportional to panel height.
+    // Without this, standalone launcher (~420px) overshoots 8x more than dock (~52px).
+    // See docs/ui/motion-and-shapes.md §5.2
     readonly property real _revealTranslateY: {
         var maxHeight = Math.max(islandContainer.height, targetHeight) + 20
         var baseSlide = (1.0 - Math.min(1.0, revealProgress)) * maxHeight
@@ -200,6 +206,11 @@ PanelWindow {
             }
 
             Behavior on height {
+                // Only animate the launcher→dock height shrink on close.
+                // During open and content-driven changes (typing), height follows
+                // targetHeight via plain binding — no double animation (§5.3).
+                // _pendingClose is true for one tick (cleared by Qt.callLater);
+                // the animation continues after the Behavior disables.
                 enabled: root._pendingClose
 
                 NumberAnimation {

@@ -8,6 +8,10 @@ Item {
     property bool isOpen: false
 
     function open() {
+        // Suppress content height animations during open — reset() clears entries
+        // and repopulateTimer refills them, which would stutter if animated.
+        // repopulateTimer re-enables animateHeight after entries load.
+        // See docs/ui/motion-and-shapes.md section 5.5
         launcherContent.animateHeight = false;
         isOpen = true;
         launcherContent.reset();
