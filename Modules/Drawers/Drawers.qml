@@ -67,7 +67,7 @@ PanelWindow {
     WlrLayershell.namespace: "matushell:drawers"
     WlrLayershell.layer: WlrLayershell.Overlay
     WlrLayershell.exclusiveZone: (MatusConfig.dockPinned && !root.isOpen && !fullscreenActive) ? root.targetHeight : -1
-    WlrLayershell.keyboardFocus: (root.isOpen || root._pendingOpen) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: (root.isOpen || root._pendingOpen) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors.bottom: true
     anchors.left: true
     anchors.right: true
