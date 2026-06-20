@@ -14,11 +14,29 @@ PanelWindow {
     property var barWindow: null
     property bool _pendingOpen: false
     property bool _pendingClose: false
+    property bool _standaloneMode: false
+    property bool _standaloneOpening: false
+    property bool _standaloneClosePending: false
+    property int _lastLauncherHeight: 400
+
+    readonly property int _dockHeight: 52
+    readonly property int _standaloneMinHeight: 8 * Theming.rowHeightTall + Theming.spacingMd + Theming.rowHeight + Theming.panelPaddingLg * 2
 
     readonly property bool isOpen: launcherLoader.item ? launcherLoader.item.isOpen : false
     readonly property real bulge: Theming.radiusLg
     readonly property int targetWidth: isOpen ? 520 : Math.max(160, dockRow.implicitWidth + Theming.spacingLg * 2)
-    readonly property int targetHeight: isOpen ? (launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400) : 52
+    readonly property int targetHeight: {
+        if (isOpen) {
+            var h = launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400;
+            if (_standaloneMode && _standaloneOpening)
+                return Math.max(h, _standaloneMinHeight);
+            return h;
+        }
+        if (_standaloneMode && _standaloneClosePending)
+            return _lastLauncherHeight;
+        return _dockHeight;
+    }
+
     readonly property var currentMonitor: Hyprland.monitorFor(root.screen)
     readonly property string visibleSpecialWorkspaceName: {
         if (!currentMonitor || !currentMonitor.lastIpcObject)
@@ -58,7 +76,7 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "matushell:drawers"
     WlrLayershell.layer: WlrLayershell.Overlay
-    WlrLayershell.exclusiveZone: (MatusConfig.dockPinned && !root.isOpen && !fullscreenActive) ? root.targetHeight : -1
+    WlrLayershell.exclusiveZone: (MatusConfig.dockPinned && !root.isOpen && !fullscreenActive) ? root._dockHeight : -1
     WlrLayershell.keyboardFocus: (root.isOpen || root._pendingOpen) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors.bottom: true
     anchors.left: true
@@ -82,10 +100,19 @@ PanelWindow {
 
     onIsOpenChanged: {
         if (isOpen) {
+            _standaloneMode = !dockReveal;
+            if (_standaloneMode) {
+                _standaloneOpening = true;
+                _clearStandaloneOpeningTimer.start();
+            }
             Qt.callLater(function() {
                 root._pendingOpen = false;
             });
         } else {
+            if (launcherLoader.item)
+                _lastLauncherHeight = launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2;
+            if (_standaloneMode)
+                _standaloneClosePending = true;
             root._pendingClose = true;
             Qt.callLater(function() {
                 root._pendingClose = false;
@@ -112,6 +139,13 @@ PanelWindow {
         }
     }
 
+    Timer {
+        id: _clearStandaloneOpeningTimer
+
+        interval: Theming.motionDurationFastSpatial * 0.15 + Theming.motionDurationDefaultSpatial + 50
+        onTriggered: root._standaloneOpening = false
+    }
+
     Behavior on revealProgress {
         NumberAnimation {
             id: revealAnimation
@@ -119,6 +153,12 @@ PanelWindow {
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastEffects
+            onRunningChanged: {
+                if (!running && root._standaloneClosePending) {
+                    root._standaloneClosePending = false;
+                    root._standaloneMode = false;
+                }
+            }
         }
     }
 
@@ -224,7 +264,7 @@ PanelWindow {
             Behavior on height {
                 id: heightBehavior
 
-                enabled: root._pendingOpen || root._pendingClose || root._animatingOpenClose
+                enabled: !root._standaloneMode && (root._pendingOpen || root._pendingClose || root._animatingOpenClose)
 
                 NumberAnimation {
                     id: heightAnimation
