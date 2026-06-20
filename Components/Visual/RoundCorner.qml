@@ -28,6 +28,10 @@ Item {
     implicitWidth: implicitSize
     implicitHeight: implicitSize
 
+    // NOTE: The Shape fills this Item. Callers must size the Item to
+    // implicitSize × implicitSize — the corner path is drawn in local coords
+    // and won't reposition for larger parents.
+
     Shape {
         preferredRendererType: Shape.CurveRenderer
         anchors.fill: parent
