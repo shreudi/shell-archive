@@ -1,42 +1,42 @@
 #!/bin/bash
-TOGGLE_FILE="$HOME/.config/hypr/scripts/gamemode.conf"
+# Toggle gamemode: writes/empties gamemode.lua which the entry point merges
+# into variables before core modules load. Values override visual + perf vars.
+TOGGLE_FILE="$HOME/.config/hypr/gamemode.lua"
 
 if [ ! -s "$TOGGLE_FILE" ]; then
-  notify-send -a "Gamemode" -i input-gaming-symbolic "Gamemode ON" "Blur, shadows, animations disabled\nTearing enabled"
+    notify-send -a "Gamemode" -i input-gaming-symbolic "Gamemode ON" "Blur, shadows, animations disabled\nTearing enabled"
 
-  # FORCE SOFTWARE CURSORS IMMEDIATELY VIA LIVE IPC (fixes missing cursor with directScanout)
-  hyprctl keyword cursor:no_hardware_cursors true
+    hyprctl keyword cursor:no_hardware_cursors true
 
-  cat <<EOF >"$TOGGLE_FILE"
-\$opacitySingleMode = 1
-\$singleWindowOpacity = 1.0
-\$blurEnabled = false
-\$shadowEnabled = false
-\$animationsEnabled = false
-\$allowTearing = true
-\$directScanout = false
-\$cursorNoHwCursors = true
-\$windowRounding = 0
-\$workspaceGaps = 0
-\$windowGapsIn = 0
-\$windowGapsOut = 10
-\$singleWindowGapsOut = 10
-\$input:accelProfile = flat
+    cat <<'EOF' >"$TOGGLE_FILE"
+return {
+    opacitySingleMode   = 1,
+    singleWindowOpacity = 1.0,
+    blurEnabled         = false,
+    shadowEnabled       = false,
+    animationsEnabled   = false,
+    allowTearing        = true,
+    directScanout       = false,
+    cursorNoHwCursors   = true,
+    windowRounding      = 0,
+    workspaceGaps       = 0,
+    windowGapsIn        = 0,
+    windowGapsOut       = 10,
+    singleWindowGapsOut = 10,
+}
 EOF
-  #nvibrant 0 0 0 0 0 0 0 650 0
-  dms ipc call notifications toggleDoNotDisturb
-  hyprctl reload
-  hyprshade off
-  pkill wayvibes
-else
-  # Icon requires papirus icons
-  notify-send -a "Gamemode" -i input-gaming-symbolic "Gamemode OFF" "Restoring visual effects"
 
-  hyprctl keyword cursor:no_hardware_cursors false
-  truncate -s 0 "$TOGGLE_FILE"
-  #nvibrant 0 0 0 0 0 0 0 0 0
-  hyprshade on sharpen
-  dms ipc call notifications toggleDoNotDisturb
-  "$HOME/.config/hypr/scripts/wayvibes.sh"
-  hyprctl reload
+    hyprctl dispatch global matushell:toggleDnd 2>/dev/null || true
+    hyprctl reload
+    hyprshade off
+    pkill wayvibes
+else
+    notify-send -a "Gamemode" -i input-gaming-symbolic "Gamemode OFF" "Restoring visual effects"
+
+    hyprctl keyword cursor:no_hardware_cursors false
+    truncate -s 0 "$TOGGLE_FILE"
+    hyprshade on sharpen
+    hyprctl dispatch global matushell:toggleDnd 2>/dev/null || true
+    "$HOME/.config/hypr/scripts/wayvibes.sh"
+    hyprctl reload
 fi
