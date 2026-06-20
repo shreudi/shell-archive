@@ -187,7 +187,6 @@ hl.bind(
 )
 
 --- Utilities ---
-hl.bind(vars.mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a"))
 hl.bind(
 	vars.superMod .. " + ALT + H",
 	hl.dsp.exec_cmd(
