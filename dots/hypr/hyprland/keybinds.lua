@@ -47,8 +47,8 @@ hl.bind(vars.superMod .. " + Z", hl.dsp.window.drag())
 hl.bind(vars.superMod .. " + X", hl.dsp.window.resize())
 hl.bind("CTRL + " .. vars.superMod .. " + Backslash", hl.dsp.window.center())
 hl.bind("CTRL + " .. vars.superMod .. " + ALT + Backslash", function()
-    hl.dispatch(hl.dsp.window.resize(fn.resize_by_screen(55, 70)))
-    hl.dispatch(hl.dsp.window.center())
+	hl.dispatch(hl.dsp.window.resize(fn.resize_by_screen(55, 70)))
+	hl.dispatch(hl.dsp.window.center())
 end)
 
 --- Focus ---
@@ -66,33 +66,41 @@ hl.bind(vars.mainMod .. " + Tab", hl.dsp.focus({ workspace = "previous" }))
 
 --- Resize (percent via dynamic helpers; pixel via native relative delta) ---
 hl.bind(vars.mainMod .. " + Equal", function()
-    hl.dispatch(hl.dsp.window.resize(fn.resize_active_window(10, 0)))
+	hl.dispatch(hl.dsp.window.resize(fn.resize_active_window(10, 0)))
 end, { repeating = true })
 hl.bind(vars.mainMod .. " + Minus", function()
-    hl.dispatch(hl.dsp.window.resize(fn.resize_active_window(-10, 0)))
+	hl.dispatch(hl.dsp.window.resize(fn.resize_active_window(-10, 0)))
 end, { repeating = true })
 hl.bind(vars.mainMod .. " + SHIFT + Minus", function()
-    hl.dispatch(hl.dsp.window.resize(fn.resize_active_window(0, -10)))
+	hl.dispatch(hl.dsp.window.resize(fn.resize_active_window(0, -10)))
 end, { repeating = true })
 hl.bind(vars.mainMod .. " + SHIFT + Equal", function()
-    hl.dispatch(hl.dsp.window.resize(fn.resize_active_window(0, 10)))
+	hl.dispatch(hl.dsp.window.resize(fn.resize_active_window(0, 10)))
 end, { repeating = true })
 hl.bind(vars.superMod .. " + SHIFT + equal", function()
-    hl.dispatch(hl.dsp.window.resize(fn.resize_active_window(0, 10)))
+	hl.dispatch(hl.dsp.window.resize(fn.resize_active_window(0, 10)))
 end, { repeating = true })
 hl.bind(vars.superMod .. " + SHIFT + minus", function()
-    hl.dispatch(hl.dsp.window.resize(fn.resize_active_window(0, -10)))
+	hl.dispatch(hl.dsp.window.resize(fn.resize_active_window(0, -10)))
 end, { repeating = true })
-hl.bind(vars.superMod .. " + code:20", hl.dsp.window.resize({ x = -100, y = 0, relative = true }), { desc = "Expand window left" })
-hl.bind(vars.superMod .. " + code:21", hl.dsp.window.resize({ x = 100, y = 0, relative = true }), { desc = "Shrink window left" })
+hl.bind(
+	vars.superMod .. " + code:20",
+	hl.dsp.window.resize({ x = -100, y = 0, relative = true }),
+	{ desc = "Expand window left" }
+)
+hl.bind(
+	vars.superMod .. " + code:21",
+	hl.dsp.window.resize({ x = 100, y = 0, relative = true }),
+	{ desc = "Shrink window left" }
+)
 hl.bind(vars.superMod .. " + CTRL + F", function()
-    hl.dispatch(hl.dsp.window.resize(fn.resize_by_screen(100, 100)))
+	hl.dispatch(hl.dsp.window.resize(fn.resize_by_screen(100, 100)))
 end)
 
 --- Workspaces ---
 for i = 1, 9 do
-    hl.bind(vars.mainMod .. " + " .. i, hl.dsp.focus({ workspace = i }))
-    hl.bind(vars.mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
+	hl.bind(vars.mainMod .. " + " .. i, hl.dsp.focus({ workspace = i }))
+	hl.bind(vars.mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
 end
 
 --- Workspace navigation ---
@@ -146,21 +154,34 @@ hl.bind(vars.superMod .. " + CTRL + SHIFT + down", hl.dsp.window.move({ workspac
 --- Volume ---
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
-hl.bind(vars.mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
 hl.bind(
-    "XF86AudioRaiseVolume",
-    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. vars.volumeStep .. "%+"),
-    { locked = true, repeating = true }
+	vars.mainMod .. " + SHIFT + M",
+	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
+	{ locked = true }
 )
 hl.bind(
-    "XF86AudioLowerVolume",
-    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. vars.volumeStep .. "%-"),
-    { locked = true, repeating = true }
+	"XF86AudioRaiseVolume",
+	hl.dsp.exec_cmd(
+		"wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. vars.volumeStep .. "%+"
+	),
+	{ locked = true, repeating = true }
+)
+hl.bind(
+	"XF86AudioLowerVolume",
+	hl.dsp.exec_cmd(
+		"wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. vars.volumeStep .. "%-"
+	),
+	{ locked = true, repeating = true }
 )
 
 --- Utilities ---
 hl.bind(vars.mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a"))
-hl.bind(vars.superMod .. " + ALT + H", hl.dsp.exec_cmd("sh -c 'if [ \"$(hyprshade current)\" = \"sharpen\" ]; then hyprshade off; else hyprshade on sharpen; fi'"))
+hl.bind(
+	vars.superMod .. " + ALT + H",
+	hl.dsp.exec_cmd(
+		'sh -c \'if [ "$(hyprshade current)" = "sharpen" ]; then hyprshade off; else hyprshade on sharpen; fi\''
+	)
+)
 
 --- System ---
 hl.bind(vars.superMod .. " + SHIFT + E", hl.dsp.exit())

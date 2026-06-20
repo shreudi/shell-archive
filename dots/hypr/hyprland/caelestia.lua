@@ -58,17 +58,21 @@ hl.bind("XF86AudioStop", hl.dsp.global("caelestia:mediaStop"), { locked = true }
 ---- Kill/restart shell ----
 -----------------------------
 hl.bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd("qs -c caelestia kill"), { release = true })
-hl.bind("CTRL + SUPER + ALT + R", hl.dsp.exec_cmd("qs -c caelestia kill; sleep .1; caelestia shell -d"), { release = true })
+hl.bind(
+	"CTRL + SUPER + ALT + R",
+	hl.dsp.exec_cmd("qs -c caelestia kill; sleep .1; caelestia shell -d"),
+	{ release = true }
+)
 
 -----------------------------
 ---- Workspace navigation (via wsaction) ----
 -----------------------------
 for i = 1, 10 do
-    local key = (i == 10) and 0 or i
-    hl.bind(vars.kbGoToWs .. " + " .. key, fn.wsaction("focus", "", i))
-    hl.bind(vars.kbGoToWsGroup .. " + " .. key, fn.wsaction("focus", "group", i))
-    hl.bind(vars.kbMoveWinToWs .. " + " .. key, fn.wsaction("move", "", i))
-    hl.bind(vars.kbMoveWinToWsGroup .. " + " .. key, fn.wsaction("move", "group", i))
+	local key = (i == 10) and 0 or i
+	hl.bind(vars.kbGoToWs .. " + " .. key, fn.wsaction("focus", "", i))
+	hl.bind(vars.kbGoToWsGroup .. " + " .. key, fn.wsaction("focus", "group", i))
+	hl.bind(vars.kbMoveWinToWs .. " + " .. key, fn.wsaction("move", "", i))
+	hl.bind(vars.kbMoveWinToWsGroup .. " + " .. key, fn.wsaction("move", "group", i))
 end
 
 -----------------------------
@@ -92,21 +96,31 @@ hl.bind("SUPER + SHIFT + ALT + R", hl.dsp.exec_cmd("caelestia record -r"))
 hl.bind("SUPER + V", hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard"))
 hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard -d"))
 hl.bind("SUPER + Period", hl.dsp.exec_cmd("pkill fuzzel || caelestia emoji -p"))
-hl.bind("CTRL + SHIFT + ALT + V", hl.dsp.exec_cmd('sleep 0.5s && ydotool type -d 1 "$(cliphist list | head -1 | cliphist decode)"'), { locked = true })
+hl.bind(
+	"CTRL + SHIFT + ALT + V",
+	hl.dsp.exec_cmd('sleep 0.5s && ydotool type -d 1 "$(cliphist list | head -1 | cliphist decode)"'),
+	{ locked = true }
+)
 
 -----------------------------
 ---- Testing ----
 -----------------------------
-hl.bind("SUPER + ALT + F12", hl.dsp.exec_cmd("notify-send -u low -i dialog-information-symbolic 'Test notification' \"Here's a really long message to test truncation and wrapping\\nYou can middle click or flick this notification to dismiss it!\" -a 'Shell' -A \"Test1=I got it!\" -A \"Test2=Another action\""), { locked = true })
+hl.bind(
+	"SUPER + ALT + F12",
+	hl.dsp.exec_cmd(
+		'notify-send -u low -i dialog-information-symbolic \'Test notification\' "Here\'s a really long message to test truncation and wrapping\\nYou can middle click or flick this notification to dismiss it!" -a \'Shell\' -A "Test1=I got it!" -A "Test2=Another action"'
+	),
+	{ locked = true }
+)
 
 -----------------------------
 ---- Gestures (shell-specific) ----
 -----------------------------
 -- 3-finger down: toggle special workspace (caelestia CLI handles animated toggle)
 hl.gesture({
-    fingers = vars.gestureFingers,
-    direction = "down",
-    action = function()
-        hl.exec_cmd("caelestia toggle specialws")
-    end,
+	fingers = vars.gestureFingers,
+	direction = "down",
+	action = function()
+		hl.exec_cmd("caelestia toggle specialws")
+	end,
 })

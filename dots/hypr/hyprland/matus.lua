@@ -63,9 +63,9 @@ hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("quickshell -c HyprQuickFrame -n"))
 -----------------------------
 -- 3-finger down: toggle special workspace (native Hyprland dispatcher)
 hl.gesture({
-    fingers = vars.gestureFingers,
-    direction = "down",
-    action = function()
-        hl.dispatch(hl.dsp.workspace.toggle_special("special"))
-    end,
+	fingers = vars.gestureFingers,
+	direction = "down",
+	action = function()
+		hl.dispatch(hl.dsp.workspace.toggle_special("special"))
+	end,
 })
