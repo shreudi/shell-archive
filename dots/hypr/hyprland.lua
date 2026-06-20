@@ -66,6 +66,7 @@ require("hyprland.gestures")
 require("hyprland.animations")
 require("hyprland.execs")
 require("hyprland.rules")
+require("hyprland.keybinds")
 
 -- Shell module (loads matus/caelestia/off based on .shell state)
 require("hyprland.shell")
