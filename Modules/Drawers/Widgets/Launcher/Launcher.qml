@@ -5,7 +5,6 @@ import qs.Components
 Item {
     id: root
 
-    property var barWindow: null
     property bool isOpen: false
 
     function open() {
