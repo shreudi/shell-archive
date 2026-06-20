@@ -34,7 +34,7 @@ Button {
     }
 
     implicitWidth: isSeparator ? Theming.spacing : iconSize + Theming.spacingMd
-    implicitHeight: isSeparator ? iconSize * 0.6 : iconSize + Theming.spacingMd
+    implicitHeight: iconSize + Theming.spacingMd
     padding: 0
 
     background: Rectangle {
