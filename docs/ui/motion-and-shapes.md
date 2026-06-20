@@ -153,21 +153,18 @@ Control points for the left curves are defined as:
 The Drawers host (`Modules/Drawers/Drawers.qml`) is a bottom-anchored dynamic island that hosts the Dock and Launcher widgets. The panel slides up from the screen edge, with a Canvas-drawn edge-hugging shape. This section covers the animation architecture discovered and refined during the dock/launcher refactor.
 
 ### 5.1 Asymmetric Open/Close Curves
-> **RULE:** Bottom drawer panels must overshoot on open (spring bounce) but never on close (smooth dismiss).
-*   **Problem:** A single `Behavior` with one curve overshoots in both directions. Close overshoot causes the panel to dip below the screen edge and bounce back — visually broken for a bottom-anchored surface.
-*   **Pattern:** Following the `MatusPanelAnimation.qml` pattern, store `_revealCurve` and `_revealDuration` as properties. Set them imperatively in `onRevealChanged` **before** the value changes, so the `Behavior` reads the correct curve when it triggers:
+> **RULE:** Bottom drawer panels use Default spatial (mild overshoot) for the reveal translate and Fast spatial (stronger overshoot) for the size change.
+*   **Problem:** Fast spatial (`y1=1.67`) on the reveal translate causes the panel to slide aggressively past its rest position, lifting the bottom edge off the screen floor — a visible gap. Effects curves (no overshoot) feel dead and look mismatched with the springy size change.
+*   **Pattern:** Default spatial (`y1=1.21`) gives a subtle bounce on the translate without the extreme gap. Fast spatial on the size gives the full spring feel on width growth. The two curves create a layered spring effect — gentle position bounce, snappy size bounce:
 ```qml
-property var _revealCurve: Theming.motionCurveDefaultEffects
-property int _revealDuration: Theming.motionDurationDefaultSpatial
-
 onRevealChanged: {
-    // Open: Fast spatial spring (overshoot). Close: Fast effects (no overshoot, snappy).
-    _revealCurve = reveal ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects;
+    _revealCurve = Theming.motionCurveDefaultSpatial;  // mild overshoot on translate
     _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
+    _sizeCurve = Theming.motionCurveFastSpatial;  // strong overshoot on width/size
     revealProgress = reveal ? 1.0 : 0.0;
 }
 ```
-*   **Curve/Duration cross-pairing:** The open uses `motionCurveFastSpatial` (y-control 1.67, aggressive overshoot) with `motionDurationDefaultSpatial` (500ms). This cross-pairing — Fast curve with Default duration — gives a strong spring with enough time to see the bounce. Close uses `motionCurveFastEffects` + `motionDurationFastEffects` (150ms) for a quick, clean dismiss.
+*   **Close duration:** Close uses `motionDurationFastEffects` (150ms) for a quick dismiss regardless of curve.
 
 ### 5.2 Overshoot Decoupled from Panel Height
 > **RULE:** The slide-up overshoot must be a fixed pixel offset, not proportional to panel height.

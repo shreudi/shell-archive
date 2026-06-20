@@ -79,9 +79,13 @@ PanelWindow {
     }
 
     onRevealChanged: {
-        _revealCurve = reveal ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects;
+        // Reveal uses Default spatial (mild overshoot, y-control 1.21) — subtle
+        // bounce without the extreme bottom-edge gap of Fast spatial (1.67).
+        // Size always uses Fast spatial for consistent spring on width growth.
+        // See docs/ui/motion-and-shapes.md §5.1
+        _revealCurve = Theming.motionCurveDefaultSpatial;
         _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
-        _sizeCurve = reveal ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects;
+        _sizeCurve = Theming.motionCurveFastSpatial;
         revealProgress = reveal ? 1.0 : 0.0;
     }
 
