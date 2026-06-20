@@ -32,12 +32,12 @@ local vars = require("variables")
 -- Apply gamemode overrides (if gamemode.lua exists and is non-empty).
 -- Merged into vars before core modules load so every module picks up overrides.
 do
-	local f = io.open(hypr .. "/gamemode.lua")
+	local f = io.open(hypr .. "/state/gamemode.lua")
 	if f then
 		local content = f:read("*a")
 		f:close()
 		if content and content:match("%S") then
-			local overrides = require("gamemode")
+			local overrides = require("state.gamemode")
 			if type(overrides) == "table" then
 				for k, v in pairs(overrides) do
 					vars[k] = v
@@ -71,41 +71,6 @@ require("hyprland.execs")
 require("hyprland.rules")
 require("hyprland.keybinds")
 
--- Shell module (loads matus/caelestia/off based on .shell state)
-require("hyprland.shell")
-
--- Shell toggle binds (native Lua, replaces switch-shell.fish)
-local fn = require("hyprland.functions")
-
-hl.bind("SUPER + ALT + P", function()
-	local current = fn.active_shell()
-	local next = fn.next_shell(current)
-	if current == "matus" then
-		hl.exec_cmd("qs -c Matushell kill")
-	elseif current == "caelestia" then
-		hl.exec_cmd("qs -c caelestia kill")
-	end
-	fn.write_state(hypr .. "/.shell", next)
-	if next == "matus" then
-		hl.exec_cmd("qs -c Matushell -d")
-	elseif next == "caelestia" then
-		hl.exec_cmd("caelestia shell -d")
-	end
-	hl.exec_cmd("hyprctl reload")
-end)
-
-hl.bind("SUPER + ALT + O", function()
-	local current = fn.active_shell()
-	if current == "off" then
-		fn.write_state(hypr .. "/.shell", "matus")
-		hl.exec_cmd("qs -c Matushell -d")
-	else
-		if current == "matus" then
-			hl.exec_cmd("qs -c Matushell kill")
-		elseif current == "caelestia" then
-			hl.exec_cmd("qs -c caelestia kill")
-		end
-		fn.write_state(hypr .. "/.shell", "off")
-	end
-	hl.exec_cmd("hyprctl reload")
-end)
+-- Shell modules
+require("shell.router")
+require("shell.toggles")

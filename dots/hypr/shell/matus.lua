@@ -11,7 +11,6 @@ local vars = require("variables")
 hl.layer_rule({ match = { namespace = "^matushell:.*" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^matushell:.*" }, blur = true })
 hl.layer_rule({ match = { namespace = "^matushell:.*" }, ignore_alpha = 0.2 })
--- Screen Corners: disable blur to save GPU cycles on solid bezel overlays
 hl.layer_rule({ match = { namespace = "^matushell:screencorners$" }, blur = false })
 
 -----------------------------

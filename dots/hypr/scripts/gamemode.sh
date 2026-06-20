@@ -1,7 +1,7 @@
 #!/bin/bash
 # Toggle gamemode: writes/empties gamemode.lua which the entry point merges
 # into variables before core modules load. Values override visual + perf vars.
-TOGGLE_FILE="$HOME/.config/hypr/gamemode.lua"
+TOGGLE_FILE="$HOME/.config/hypr/state/gamemode.lua"
 
 if [ ! -s "$TOGGLE_FILE" ]; then
     notify-send -a "Gamemode" -i input-gaming-symbolic "Gamemode ON" "Blur, shadows, animations disabled\nTearing enabled"

@@ -1,5 +1,6 @@
 local vars = require("variables")
 local fn = require("hyprland.functions")
+local switcher = require("shell.switcher")
 
 local hypr = os.getenv("HOME") .. "/.config/hypr"
 
@@ -41,7 +42,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("awww-daemon && awww restore")
 
 	-- Start the active shell ("off" starts nothing)
-	local shell = fn.active_shell()
+	local shell = switcher.active_shell()
 	if shell == "matus" then
 		hl.exec_cmd("qs -c Matushell -d")
 	elseif shell == "caelestia" then

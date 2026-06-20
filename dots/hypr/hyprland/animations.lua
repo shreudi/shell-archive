@@ -4,7 +4,7 @@
 -- curves/animations re-register cleanly with no accumulation.
 local fn = require("hyprland.functions")
 
-local state_file = os.getenv("HOME") .. "/.config/hypr/.animation"
+local state_file = os.getenv("HOME") .. "/.config/hypr/state/.animation"
 
 local profiles = { "m3-expressive", "m3-hybrid", "m3-standard", "simple" }
 
