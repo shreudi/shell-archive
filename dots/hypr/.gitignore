@@ -1,3 +1,5 @@
-.shell
+state/current-shell
+state/current-animation
+state/gamemode.lua
+scheme/current.lua
 scheme/current.conf
-scripts/gamemode.conf
