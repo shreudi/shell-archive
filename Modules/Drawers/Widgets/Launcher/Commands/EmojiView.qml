@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-import "../../../assets/emojis.js" as EmojiDB
+import "../../../../../assets/emojis.js" as EmojiDB
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
