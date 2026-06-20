@@ -155,6 +155,14 @@ Item {
         target: ToplevelManager.toplevels
     }
 
+    // Focus changes don't fire objectInserted/Removed — without this the dock's
+    // active indicator stays stale when alt-tabbing between already-open windows.
+    Connections {
+        function onActiveToplevelChanged() { updateTimer.restart(); }
+
+        target: ToplevelManager
+    }
+
     Connections {
         function onDockPinnedAppsChanged() { updateTimer.restart(); }
 
