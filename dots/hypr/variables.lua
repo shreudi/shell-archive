@@ -57,7 +57,7 @@ return {
 	activeWindowBorderColour = "rgba(" .. scheme.primary .. "e6)",
 	inactiveWindowBorderColour = "rgba(" .. scheme.onSurfaceVariant .. "1A)",
 
-	-- Animations meta (the active profile is selected by .animation state, see
+	-- Animations meta (the active profile is selected by current-animation state, see
 	-- hyprland/animations.lua; these are used by the "simple" profile)
 	animationsEnabled = true,
 	animationSpeed = 8,

@@ -1,4 +1,4 @@
--- Matushell shell module. Loaded when .shell == "matus". Self-contained:
+-- Matushell shell module. Loaded when current-shell == "matus". Self-contained:
 -- matushell:* layer rules + Matushell global-shortcut binds + gesture.
 -- Core window-management binds live in hyprland/keybinds.lua (always loaded).
 local vars = require("variables")

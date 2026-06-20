@@ -1,4 +1,4 @@
--- Caelestia shell module. Loaded when .shell == "caelestia". Self-contained:
+-- Caelestia shell module. Loaded when current-shell == "caelestia". Self-contained:
 -- caelestia-* layer rules + Caelestia global-shortcut binds + workspace-group
 -- navigation binds (ported from binds-caelestia.conf + rules-caelestia.conf).
 local vars = require("variables")

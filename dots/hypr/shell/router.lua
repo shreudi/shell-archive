@@ -1,4 +1,4 @@
--- Shell router: reads ~/.config/hypr/state/.shell and requires the matching module.
+-- Shell router: reads ~/.config/hypr/state/current-shell and requires the matching module.
 -- Values: "matus" | "caelestia" | "off"
 local switcher = require("shell.switcher")
 

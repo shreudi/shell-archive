@@ -1,10 +1,10 @@
--- Animation profile selector. Reads .animation state (default m3-hybrid),
+-- Animation profile selector. Reads current-animation state (default m3-hybrid),
 -- requires the matching self-contained profile under animations/, and binds the
 -- Super+Alt+A cycle switcher. Reload re-runs this module so the new profile's
 -- curves/animations re-register cleanly with no accumulation.
 local fn = require("hyprland.functions")
 
-local state_file = os.getenv("HOME") .. "/.config/hypr/state/.animation"
+local state_file = os.getenv("HOME") .. "/.config/hypr/state/current-animation"
 
 local profiles = { "m3-expressive", "m3-hybrid", "m3-standard", "simple" }
 

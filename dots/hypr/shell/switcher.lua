@@ -4,7 +4,7 @@ local hypr = home .. "/.config/hypr"
 
 -- Active shell name: "matus" | "caelestia" | "off" (default "matus")
 local function active_shell()
-	return fn.read_state(hypr .. "/state/.shell", "matus")
+	return fn.read_state(hypr .. "/state/current-shell", "matus")
 end
 
 -- Cycle to the next shell (matus -> caelestia -> matus). "off" is only entered

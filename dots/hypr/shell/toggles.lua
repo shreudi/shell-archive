@@ -11,7 +11,7 @@ hl.bind("SUPER + ALT + P", function()
 	elseif current == "caelestia" then
 		hl.exec_cmd("qs -c caelestia kill")
 	end
-	fn.write_state(hypr .. "/state/.shell", next)
+	fn.write_state(hypr .. "/state/current-shell", next)
 	if next == "matus" then
 		hl.exec_cmd("qs -c Matushell -d")
 	elseif next == "caelestia" then
@@ -23,7 +23,7 @@ end)
 hl.bind("SUPER + ALT + O", function()
 	local current = switcher.active_shell()
 	if current == "off" then
-		fn.write_state(hypr .. "/state/.shell", "matus")
+		fn.write_state(hypr .. "/state/current-shell", "matus")
 		hl.exec_cmd("qs -c Matushell -d")
 	else
 		if current == "matus" then
@@ -31,7 +31,7 @@ hl.bind("SUPER + ALT + O", function()
 		elseif current == "caelestia" then
 			hl.exec_cmd("qs -c caelestia kill")
 		end
-		fn.write_state(hypr .. "/state/.shell", "off")
+		fn.write_state(hypr .. "/state/current-shell", "off")
 	end
 	hl.exec_cmd("hyprctl reload")
 end)
