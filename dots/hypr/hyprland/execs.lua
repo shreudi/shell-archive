@@ -4,6 +4,10 @@ local fn = require("hyprland.functions")
 local hypr = os.getenv("HOME") .. "/.config/hypr"
 
 hl.on("hyprland.start", function()
+    -- D-Bus and systemd integration
+    hl.exec_cmd("dbus-update-activation-environment --systemd --all")
+    hl.exec_cmd("systemctl --user start hyprland-session.target")
+
     -- Keyring and auth
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
     hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
@@ -23,6 +27,9 @@ hl.on("hyprland.start", function()
 
     -- Forward bluetooth media commands to MPRIS
     hl.exec_cmd("mpris-proxy")
+
+    -- Auto-arrange windows matching patterns (e.g. PiP)
+    hl.exec_cmd("caelestia resizer -d")
 
     -- Keyboard sounds
     hl.exec_cmd(hypr .. "/scripts/wayvibes.sh")
