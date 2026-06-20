@@ -13,20 +13,12 @@ PanelWindow {
 
     property var barWindow: null
     property bool _pendingOpen: false
-    property bool _launcherWasOpen: false
+    property bool _pendingClose: false
 
     readonly property bool isOpen: launcherLoader.item ? launcherLoader.item.isOpen : false
     readonly property real bulge: Theming.radiusLg
     readonly property int targetWidth: isOpen ? 520 : Math.max(160, dockRow.implicitWidth + Theming.spacingLg * 2)
-    readonly property int targetHeight: {
-        if (isOpen) {
-            return launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400;
-        }
-        if (root._animatingOpenClose && root._launcherWasOpen) {
-            return launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400;
-        }
-        return 52;
-    }
+    readonly property int targetHeight: isOpen ? (launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400) : 52
     readonly property var currentMonitor: Hyprland.monitorFor(root.screen)
     readonly property string visibleSpecialWorkspaceName: {
         if (!currentMonitor || !currentMonitor.lastIpcObject)
@@ -90,12 +82,13 @@ PanelWindow {
 
     onIsOpenChanged: {
         if (isOpen) {
-            root._pendingOpen = false;
-            root._launcherWasOpen = true;
-        } else {
             Qt.callLater(function() {
-                if (!root.isOpen && root.reveal)
-                    root._launcherWasOpen = false;
+                root._pendingOpen = false;
+            });
+        } else {
+            root._pendingClose = true;
+            Qt.callLater(function() {
+                root._pendingClose = false;
             });
         }
     }
@@ -115,11 +108,6 @@ PanelWindow {
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastEffects
-            onRunningChanged: {
-                if (!running && !root.isOpen) {
-                    root._launcherWasOpen = false;
-                }
-            }
         }
     }
 
@@ -225,7 +213,7 @@ PanelWindow {
             Behavior on height {
                 id: heightBehavior
 
-                enabled: root._pendingOpen || root._animatingOpenClose
+                enabled: root._pendingOpen || root._pendingClose || root._animatingOpenClose
 
                 NumberAnimation {
                     id: heightAnimation
