@@ -92,6 +92,11 @@ PanelWindow {
         if (isOpen) {
             root._pendingOpen = false;
             root._launcherWasOpen = true;
+        } else {
+            Qt.callLater(function() {
+                if (!root.isOpen && root.reveal)
+                    root._launcherWasOpen = false;
+            });
         }
     }
 
@@ -220,7 +225,7 @@ PanelWindow {
             Behavior on height {
                 id: heightBehavior
 
-                enabled: (root._pendingOpen || root._animatingOpenClose) && root.dockReveal
+                enabled: root._pendingOpen || root._animatingOpenClose
 
                 NumberAnimation {
                     id: heightAnimation
