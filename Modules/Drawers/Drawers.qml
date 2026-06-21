@@ -63,9 +63,9 @@ PanelWindow {
     anchors.right: true
     implicitHeight: 650
 
+    // Full-screen input region when launcher is open — captures outside-clicks
+    // so they close the launcher instead of falling through to windows below.
     mask: Region {
-        // Full-screen input region when launcher is open — captures outside-clicks
-        // so they close the launcher instead of falling through to windows below.
         Region {
             x: 0
             y: 0
@@ -139,6 +139,7 @@ PanelWindow {
         }
     }
 
+    // Outside-click catcher — closes the launcher when clicking empty space.
     MouseArea {
         anchors.fill: parent
         visible: launcherActive
@@ -148,6 +149,8 @@ PanelWindow {
         }
     }
 
+    // Dynamic island background — canvas draws the hugging pill shape with
+    // curved bottom-edge transitions. Slides up/down with reveal progress.
     Canvas {
         id: islandBgCanvas
 
@@ -204,6 +207,8 @@ PanelWindow {
         }
     }
 
+    // Dock hover + click capture zone — drives dock reveal on mouse enter
+    // and serves as the positioning anchor for the island container.
     MouseArea {
         id: bottomHoverZone
 
@@ -214,6 +219,7 @@ PanelWindow {
         height: root.reveal ? (root.targetHeight + 20) : (MatusConfig.dockEnabled ? 6 : 0)
         hoverEnabled: true
 
+        // Clipped content viewport — hosts dock + launcher, slides with transform.
         Item {
             id: islandContainer
 
@@ -250,6 +256,7 @@ PanelWindow {
                 }
             }
 
+            // Dock content — fades out when launcher is active.
             Dock {
                 id: dockWidget
 
@@ -268,6 +275,7 @@ PanelWindow {
                 }
             }
 
+            // Lazy-loaded launcher — activated on demand, fades in on open.
             Loader {
                 id: launcherLoader
 
@@ -324,6 +332,7 @@ PanelWindow {
         }
     }
 
+    // Global shortcut: toggle app launcher.
     GlobalShortcut {
         appid: "matushell"
         name: "launcher"
@@ -338,6 +347,7 @@ PanelWindow {
         }
     }
 
+    // Global shortcut: toggle clipboard manager.
     GlobalShortcut {
         appid: "matushell"
         name: "clipboard"
@@ -353,6 +363,7 @@ PanelWindow {
         }
     }
 
+    // Global shortcut: toggle calculator.
     GlobalShortcut {
         appid: "matushell"
         name: "calculator"
@@ -368,6 +379,7 @@ PanelWindow {
         }
     }
 
+    // Global shortcut: toggle emoji picker.
     GlobalShortcut {
         appid: "matushell"
         name: "emoji"

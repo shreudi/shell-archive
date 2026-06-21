@@ -81,6 +81,7 @@ Item {
     implicitHeight: launcherContent.implicitHeight
     focus: true
 
+    // Launcher UI content — search field, results list, and command views.
     LauncherContent {
         id: launcherContent
 

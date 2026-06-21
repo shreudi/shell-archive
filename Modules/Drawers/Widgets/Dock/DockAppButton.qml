@@ -37,6 +37,7 @@ Button {
     implicitHeight: iconSize + Theming.spacingMd
     padding: 0
 
+    // Hover / press tint background.
     background: Rectangle {
         radius: Theming.radiusSm
         color: {
@@ -54,11 +55,13 @@ Button {
         }
     }
 
+    // Icon + running indicator container.
     contentItem: Item {
         id: container
 
         anchors.fill: parent
 
+        // Vertical divider between pinned and running app sections.
         Rectangle {
             visible: root.isSeparator
             anchors.centerIn: parent
@@ -67,6 +70,7 @@ Button {
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
         }
 
+        // Application icon image.
         Image {
             id: appIcon
 
@@ -80,6 +84,7 @@ Button {
             asynchronous: true
         }
 
+        // Running instance dots — up to 3, collapses to pill on overflow.
         Row {
             visible: root.showIndicators
             anchors.bottom: parent.bottom
@@ -123,6 +128,7 @@ Button {
             toplevel.activate();
     }
 
+    // Middle-click launches app, right-click toggles pin.
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.MiddleButton | Qt.RightButton

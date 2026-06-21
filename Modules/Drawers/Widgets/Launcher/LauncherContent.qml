@@ -269,6 +269,7 @@ Item {
         }
     }
 
+    // Primary search input — drives app results, command suggestions (>) and shorthand switching.
     TextField {
         id: searchField
 
@@ -360,6 +361,7 @@ Item {
         }
     }
 
+    // App results container — clips a ListView of matching desktop entries.
     Rectangle {
         id: resultsRect
 
@@ -383,6 +385,7 @@ Item {
             }
         }
 
+        // Scrollable list of application results.
         ListView {
             id: entriesList
 
@@ -394,6 +397,7 @@ Item {
             highlightMoveDuration: Theming.plainDurationShort2
             highlightMoveVelocity: -1
 
+            // Single app result row — icon, name, generic name.
             delegate: Item {
                 id: entryDelegate
 
@@ -403,6 +407,7 @@ Item {
                 width: ListView.view.width
                 height: Theming.rowHeightTall
 
+                // Selection / hover background tint.
                 Rectangle {
                     id: entryBg
 
@@ -487,6 +492,7 @@ Item {
         }
     }
 
+    // Empty state label when search yields no matches.
     Text {
         id: noResultsText
 
@@ -505,6 +511,7 @@ Item {
         verticalAlignment: Text.AlignVCenter
     }
 
+    // Command suggestion container — shows available commands when user types ">".
     Rectangle {
         id: commandSuggestionsRect
 
@@ -528,6 +535,7 @@ Item {
             }
         }
 
+        // Scrollable list of matching commands.
         ListView {
             id: commandList
 
@@ -539,6 +547,7 @@ Item {
             highlightMoveDuration: Theming.plainDurationShort2
             highlightMoveVelocity: -1
 
+            // Single command suggestion row — icon, name, description.
             delegate: Item {
                 id: cmdDelegate
 
@@ -548,6 +557,7 @@ Item {
                 width: ListView.view.width
                 height: Theming.rowHeightTall
 
+                // Selection / hover background tint.
                 Rectangle {
                     id: cmdBg
 
@@ -632,6 +642,7 @@ Item {
         }
     }
 
+    // Dynamically loads the active command view (clipboard, calculator, emoji).
     Loader {
         id: commandLoader
 

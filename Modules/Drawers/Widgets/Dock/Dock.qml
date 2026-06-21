@@ -51,12 +51,14 @@ Item {
     }
 
     // --- Dock content ---
+    // Horizontal strip of app buttons — pinned apps, separator, then running apps.
     Row {
         id: dockRow
 
         anchors.centerIn: parent
         spacing: Theming.spacing
 
+        // One DockAppButton per taskbar app entry (pinned + running).
         Repeater {
             model: MatusTaskbarService.apps
 
@@ -70,6 +72,7 @@ Item {
 
     // Hyprland fires activespecial in bursts during workspace animations —
     // debounce to avoid redundant IPC refreshes.
+    // Watches for special workspace visibility changes on this monitor.
     Connections {
         function onRawEvent(event) {
             if (event.name === "activespecial" || event.name === "activespecialv2")
