@@ -25,19 +25,35 @@ Item {
 
     default property alias contentData: contentSlot.data
 
-    // Internal layout values
+    // --- Internal Layout & Geometry ---
+    // The section of the bar this overlay is currently anchored to ("left", "right", "middle")
     property string _anchorSection: "right"
     readonly property bool _isRight: _anchorSection === "right"
     readonly property bool _isLeft: _anchorSection === "left"
     readonly property bool _isMiddle: _anchorSection === "middle"
+    
+    // Connected mode triggers when the global setting is on AND we have a valid anchor.
+    // In connected mode, the overlay merges visually with the bar edge instead of floating.
     readonly property bool _isConnected: connectedMode && (_isRight || _isLeft || _isMiddle)
+    
+    // The radius of the concave corner ("blob") that bridges the panel to the bar
     readonly property int _bulge: Theming.radiusLg
+    
+    // Buffer added to the invisible Wayland window width to allow spring scaling/bouncing.
+    // In connected mode, this also provides the physical space required for the `_bulge` shapes.
     readonly property int _effectiveOvershoot: _isConnected ? (root._isMiddle ? root._bulge * 2 : root._bulge) : (_overshootBuffer * 2)
+    
+    // X offset to shift the visual content away from the window edge, allowing scale bouncing without clipping
     readonly property int _contentX: _isConnected ? 0 : _overshootBuffer
+    
+    // The anchor point for standard scaling pop-in animations
     readonly property int _transformOrigin: _isConnected ? (root._isRight ? Item.TopRight : (root._isLeft ? Item.TopLeft : Item.Top)) : Item.Top
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
 
-    // Smart content overshoot properties for connected mode sliding curtain
+    // --- Connected Mode "Sliding Curtain" Animation ---
+    // This drives the dynamic height stretching and internal content sliding when connected to the bar.
+    // By animating height instead of translating the panel, the top corners remain glued to the bar
+    // while the bottom edge and the content stretch downward with a physics spring.
     property real _contentSpatialProgress: 0
     property var _contentCurve: Theming.motionCurveDefaultEffects
     property int _contentDuration: Theming.motionDurationDefaultEffects
@@ -104,6 +120,7 @@ Item {
     }
 
     onIsOpenChanged: {
+        // Connected mode uses a spatial spring on open (for a bouncy stretch) and a linear effects curve on close
         _contentDuration = isOpen ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects;
         _contentCurve = isOpen ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
         _contentSpatialProgress = isOpen ? 1 : 0;
@@ -117,6 +134,8 @@ Item {
         }
     }
 
+    // --- Standard Floating Animation ---
+    // Drives the scale + opacity + floating Y translation when connectedMode is disabled.
     MatusPanelAnimation {
         id: panelAnim
 
@@ -184,6 +203,9 @@ Item {
                 }
             }
 
+            // The visual boundaries of the overlay.
+            // When floating, it translates and scales.
+            // When connected, it locks its Y position to 0 and acts as a sliding curtain by animating its height.
             Item {
                 id: animatedWrapper
                 
@@ -191,6 +213,7 @@ Item {
                 width: root._isConnected ? root.popupWidth + (root._isMiddle ? root._bulge * 2 : root._bulge) : root.popupWidth
                 height: root._isConnected ? Math.max(0, root.contentHeight * root._contentSpatialProgress) : root.contentHeight
                 
+                // Opacity is handled entirely by the contentSlot in connected mode
                 opacity: root._isConnected ? 1.0 : panelAnim.panelOpacity
                 scale: root._isConnected ? 1.0 : panelAnim.panelScale
                 transformOrigin: root._transformOrigin
@@ -198,6 +221,7 @@ Item {
                 layer.enabled: panelAnim._animating
                 layer.smooth: panelAnim._animating
 
+                // Standard floating panel background
                 Rectangle {
                     id: contentRect
 
@@ -207,6 +231,9 @@ Item {
                     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
                 }
 
+                // Connected mode background rendering
+                // Uses a ShaderEffectSource to flatten the composite shapes (rectangle + inverted blobs)
+                // into a single mask texture to prevent overlapping geometry from breaking panel transparency.
                 Item {
                     id: panelMask
 
@@ -228,6 +255,7 @@ Item {
                         shadowHorizontalOffset: 0
                     }
 
+                    // Main body of the connected panel
                     ClippingRectangle {
                         x: root._isConnected && (root._isRight || root._isMiddle) ? root._bulge : 0; y: 0
                         width: root.popupWidth; height: parent.height
@@ -238,6 +266,7 @@ Item {
                         bottomRightRadius: root._isConnected && (root._isLeft || root._isMiddle) ? Theming.radiusLg : 0
                     }
 
+                    // Left-side concave "blob" bridging the panel to the bar
                     RoundCorner {
                         visible: root._isConnected && (root._isRight || root._isMiddle)
                         x: 0; y: 0
@@ -246,6 +275,7 @@ Item {
                         color: panelMask._shapeColor
                     }
 
+                    // Right-side concave "blob" bridging the panel to the bar
                     RoundCorner {
                         visible: root._isConnected && (root._isLeft || root._isMiddle)
                         x: root._isConnected && root._isMiddle ? root.popupWidth + root._bulge : root.popupWidth; y: 0
@@ -263,10 +293,13 @@ Item {
                     live: true
                 }
 
+                // The actual payload widgets injected by modules
+                // Separated from the panelMask so the MultiEffect shadow doesn't distort text/icons
                 Item {
                     id: contentSlot
 
                     x: root._isConnected && (root._isRight || root._isMiddle) ? root._bulge : 0
+                    // Slide the content upwards synchronously with the curtain height to mimic sliding down
                     y: root._isConnected ? -root.contentHeight * (1.0 - root._contentSpatialProgress) : 0
                     width: root.popupWidth
                     height: root.contentHeight
