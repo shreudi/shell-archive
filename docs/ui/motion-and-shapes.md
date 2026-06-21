@@ -155,7 +155,7 @@ The Drawers host (`Modules/Drawers/Drawers.qml`) is a bottom-anchored dynamic is
 ### 5.1 Asymmetric Open/Close Curves
 > **RULE:** Bottom drawer panels use Default spatial (mild overshoot) for the reveal translate and Fast spatial (stronger overshoot) for the size change.
 *   **Problem:** Fast spatial (`y1=1.67`) on the reveal translate causes the panel to slide aggressively past its rest position, lifting the bottom edge off the screen floor — a visible gap. Effects curves (no overshoot) feel dead and look mismatched with the springy size change.
-*   **Pattern:** Default spatial (`y1=1.21`) gives a subtle bounce on the translate without the extreme gap. Fast spatial on the size gives the full spring feel on width growth. The two curves create a layered spring effect — gentle position bounce, snappy size bounce:
+*   **Pattern:** Default spatial (`y1=1.21`) gives a subtle bounce on the translate without the extreme gap. Fast spatial on the size gives the full spring feel on width growth. The heavy bounce of the launcher actually comes from the content's height animation (see 5.5). These curves together create a layered spring effect: gentle position bounce, snappy size/content bounce:
 ```qml
 onRevealChanged: {
     _revealCurve = Theming.motionCurveDefaultSpatial;  // mild overshoot on translate
@@ -206,37 +206,13 @@ Behavior on height {
 }
 ```
 
-### 5.5 `animateHeight` Suppression During Open
-> **RULE:** Suppress content height animations during the launcher open transition. Re-enable after content repopulates.
-*   **Problem:** `Launcher.open()` calls `reset()`, which clears `foundEntries` to `[]` then starts a `repopulateTimer` (35ms) to repopulate. If content animations are enabled, the height changes from `reset()` and repopulation animate — this stutters because it conflicts with the island's slide-up transition.
-*   **Pattern:** Set `animateHeight = false` before `reset()`. The `repopulateTimer` re-enables it after repopulation completes. All content-level `Behavior on height` blocks are gated by `enabled: root.animateHeight`:
-```qml
-// Launcher.qml
-function open() {
-    launcherContent.animateHeight = false;  // suppress content anims during open
-    isOpen = true;
-    launcherContent.reset();
-    // ...
-}
+### 5.5 Layered Content Bounce on Open
+> **RULE:** The bouncy expansion effect of the launcher is achieved by layering a content height spring on top of the panel's slide-up translation.
+*   **Pattern:** When the launcher opens, the drawer panel begins sliding up using `DefaultSpatial` (a mild spring to avoid a bottom-edge gap). Simultaneously, `Launcher.open()` calls `reset()`, instantly clearing content so height drops to 0. A fraction of a second later, `repopulateTimer` triggers, populating the entries. This kicks off a `FastSpatial` height animation on the inner content (`resultsRect`).
+*   **Result:** The drawer slides up gently, but the content inside violently springs upward, combining into the signature bouncy expansion of the launcher.
 
-// LauncherContent.qml — repopulateTimer re-enables after entries load
-onTriggered: {
-    root.foundEntries = DesktopEntries.applications.values
-    root.animateHeight = true  // future interactions (typing) will animate
-}
-```
-*   **Scope:** `openCommand()` applies the same suppression when opening from closed (`if (!isOpen) launcherContent.animateHeight = false`). When switching commands while already open, animations stay on.
-
-### 5.6 `animateHeight` Propagation to Command Views
-*   **Problem:** Command views (ClipboardView, EmojiView) loaded via `commandLoader` are separate components with their own `Behavior on height` on their list rects. They can't read LauncherContent's `animateHeight` directly.
-*   **Pattern:** Each command view exposes `property bool animateHeight: true`. LauncherContent binds it via `commandLoader.onLoaded`:
-```qml
-onLoaded: {
-    item.animateHeight = Qt.binding(function() { return root.animateHeight })
-    // ...
-}
-```
-CalculatorView also has the property (for interface consistency) but has no `Behavior on height` to gate.
+### 5.6 `repopulateTimer` Drives the Expansion
+*   The `repopulateTimer` in `LauncherContent.qml` is not just a loading delay—it is the explicit trigger for the open animation. By allowing the content to rest at 0 height for ~50ms before populating, it guarantees the `Behavior on height` will spring from 0 to full height *during* the slide-up reveal.
 
 ### 5.7 Standalone Close Height Retention
 *   **Problem:** On standalone launcher close, the active state goes from launcher to hidden (both launcher and dock inactive). The target height instantly jumps from launcher height (~400px) to `Theming.dockHeight` (52px). Because the slide-down distance `_revealTranslateY` depends on `maxHeight = Math.max(container.height, targetHeight)`, this instant height change reduces the translation distance mid-animation. As a result, the panel stops translating and fails to slide fully off-screen, or jumps/stutters.

@@ -12,12 +12,9 @@ Item {
     readonly property int bottomMargin: Theming.spacing
 
     function open() {
-        // Suppress content height animations during open — reset() clears entries
-        // and repopulateTimer refills them, which would stutter if animated.
-        // repopulateTimer re-enables animateHeight after entries load.
-        // See docs/ui/motion-and-shapes.md section 5.5
-        launcherContent.animateHeight = false;
         isOpen = true;
+        // reset() instantly clears content so height drops to 0. 
+        // This allows repopulateTimer to animate the bouncy expansion.
         launcherContent.reset();
         Qt.callLater(function() {
             launcherContent.forceSearchFocus();
@@ -59,10 +56,9 @@ Item {
     }
 
     function openCommand(commandName, initialText) {
-        if (!isOpen)
-            launcherContent.animateHeight = false;
-
         isOpen = true;
+        // reset() instantly clears content so height drops to 0. 
+        // This allows repopulateTimer to animate the bouncy expansion.
         launcherContent.reset();
         launcherContent.openCommand(commandName, initialText || "");
         Qt.callLater(function() {

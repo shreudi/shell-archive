@@ -32,9 +32,6 @@ Item {
     id: root
 
     property string filterText: ""
-    // Bound from LauncherContent.commandLoader.onLoaded — suppresses height
-    // animation during launcher open. See docs/ui/motion-and-shapes.md section 5.6
-    property bool animateHeight: true
     // Set from LauncherContent.commandLoader.onLoaded — reference to the persistent
     // LauncherContent instance, used to read/write the shared image cache maps so
     // decoded file paths survive view recycling (commandLoader unload/reload).
@@ -430,8 +427,6 @@ Item {
         clip: true
 
         Behavior on height {
-            enabled: root.animateHeight
-
             NumberAnimation {
                 duration: Theming.motionDurationDefaultSpatial
                 easing.type: Easing.BezierSpline

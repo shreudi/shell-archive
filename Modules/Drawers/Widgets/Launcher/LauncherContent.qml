@@ -14,7 +14,6 @@ Item {
     property int maxVisibleItems: 8
     property string mode: "apps"
     property bool _modeSwitching: false
-    property bool animateHeight: true
 
     property var commands: [
         {
@@ -290,13 +289,12 @@ Item {
     Timer {
         id: repopulateTimer
 
-        // on every open we repopulate app list to get the bouncy repopulate animation
+        // This timer is the explicit driver of the launcher's open animation.
+        // It allows the content to rest at 0 height for ~50ms after reset(),
+        // so that populating entries triggers a bouncy FastSpatial height expansion.
         interval: Theming.motionDurationFastSpatial * 0.15
         onTriggered: {
             root.foundEntries = DesktopEntries.applications.values
-            // Re-enable height animations after repopulation — future interactions
-            // (typing, mode switching) will animate smoothly.
-            root.animateHeight = true
         }
     }
 
@@ -568,9 +566,8 @@ Item {
         color: "transparent"
         clip: true
 
+        // the item anim launcher content uses
         Behavior on height {
-            enabled: root.animateHeight
-
             NumberAnimation {
                 duration: Theming.motionDurationDefaultSpatial
                 easing.type: Easing.BezierSpline
@@ -719,8 +716,6 @@ Item {
         clip: true
 
         Behavior on height {
-            enabled: root.animateHeight
-
             NumberAnimation {
                 duration: Theming.motionDurationDefaultSpatial
                 easing.type: Easing.BezierSpline
@@ -853,9 +848,6 @@ Item {
             })
             // Propagate animateHeight to command views so their height Behaviors
             // are also suppressed during open. See docs/ui/motion-and-shapes.md section 5.6
-            item.animateHeight = Qt.binding(function() {
-                return root.animateHeight
-            })
             // Pass a reference to LauncherContent so ClipboardView can read/write
             // the persistent image cache maps that survive view recycling.
             if (typeof item.launcherContent !== "undefined")

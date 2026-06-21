@@ -105,6 +105,8 @@ PanelWindow {
     onRevealChanged: {
         // Reveal uses Default spatial (mild overshoot, y-control 1.21) — subtle
         // bounce without the extreme bottom-edge gap of Fast spatial (1.67).
+        // The heavy bounce of the launcher actually comes from the content's
+        // repopulate height animation (layered on top of this translation).
         // Size uses Fast spatial on open (consistent spring on width growth) and
         // Fast effects on close (no overshoot, reaches zero smoothly).
         // See docs/ui/motion-and-shapes.md section 5.1

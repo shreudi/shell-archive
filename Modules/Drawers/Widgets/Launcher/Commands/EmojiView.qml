@@ -23,9 +23,6 @@ Item {
     readonly property int _maxResults: 50
 
     property string filterText: ""
-    // Bound from LauncherContent.commandLoader.onLoaded — suppresses height
-    // animation during launcher open. See docs/ui/motion-and-shapes.md section 5.6
-    property bool animateHeight: true
     property int maxVisibleItems: 8
     // property var keeps this as a raw JS array — avoids the per-element type-conversion
     // overhead that list<var> incurs when assigning large datasets.
@@ -148,8 +145,6 @@ Item {
         clip: true
 
         Behavior on height {
-            enabled: root.animateHeight
-
             NumberAnimation {
                 duration: Theming.motionDurationDefaultSpatial
                 easing.type: Easing.BezierSpline

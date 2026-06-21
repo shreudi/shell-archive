@@ -14,9 +14,6 @@ Item {
     id: root
 
     property string filterText: ""
-    // Interface consistency with other command views — bound from LauncherContent
-    // but CalculatorView has no Behavior on height to gate.
-    property bool animateHeight: true
 
     property string _expression: ""
     property string _resultText: ""
