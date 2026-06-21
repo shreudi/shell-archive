@@ -31,16 +31,21 @@ Column {
 
     MatusSettingsRow {
         iconName: "palette"
-        title: "Tinted icons"
-        active: MatusConfig.dockTintIcons
-        subtitle: MatusConfig.dockTintIcons ? "App icons use primary color tint" : "App icons show their original colors"
+        title: "Dock Icon Style"
+        active: MatusConfig.dockIconStyle !== 0
+        subtitle: {
+            if (MatusConfig.dockIconStyle === 0) return "Show all dock icons with their original colors";
+            if (MatusConfig.dockIconStyle === 1) return "Tint dock icons with the primary theme color";
+            return "Render dock icons in high-contrast monochrome tint";
+        }
         visible: MatusConfig.dockEnabled
 
-        MatusToggleSwitch {
-            checked: MatusConfig.dockTintIcons
-            onToggled: {
-                MatusConfig.dockTintIcons = !MatusConfig.dockTintIcons;
-                MatusLogger.log("Set", "Dock tint icons: " + MatusConfig.dockTintIcons);
+        MatusConnectedButton {
+            model: ["Normal", "Tint", "Mono"]
+            currentIndex: MatusConfig.dockIconStyle
+            onSelected: function(index) {
+                MatusConfig.dockIconStyle = index;
+                MatusLogger.log("Set", "Dock icon style: " + index);
             }
         }
     }

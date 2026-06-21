@@ -1,9 +1,9 @@
+import "../Components"
 import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray
 import qs.Core
 import qs.Components
-import "../Components"
 
 Item {
     id: root

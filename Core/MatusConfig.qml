@@ -54,7 +54,7 @@ Item {
     property alias barFlatRadius: adapter.barFlatRadius
     property alias barFlatBottomMargin: adapter.barFlatBottomMargin
     property alias barTrayCompact: adapter.barTrayCompact
-    property alias barTrayTintIcons: adapter.barTrayTintIcons
+    property alias barTrayIconStyle: adapter.barTrayIconStyle
 
     property alias barLeftLayout: adapter.barLeftLayout
     property alias barMiddleLayout: adapter.barMiddleLayout
@@ -69,7 +69,7 @@ Item {
     property alias dockPinned: adapter.dockPinned
     property alias dockPinnedApps: adapter.dockPinnedApps
     property alias dockEnabled: adapter.dockEnabled
-    property alias dockTintIcons: adapter.dockTintIcons
+    property alias dockIconStyle: adapter.dockIconStyle
 
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
@@ -110,7 +110,7 @@ Item {
         readonly property int barFlatRadius: 0
         readonly property int barFlatBottomMargin: 0
         readonly property bool barTrayCompact: true
-        readonly property bool barTrayTintIcons: false
+        readonly property int barTrayIconStyle: 0
         readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
         readonly property var barRightLayout: ["systemTray", "colorPicker", "controlCenterToggle", "dateWidget", "notificationToggle"]
@@ -122,7 +122,7 @@ Item {
         readonly property bool dockPinned: false
         readonly property var dockPinnedApps: ["firefox", "kitty", "org.gnome.Nautilus"]
         readonly property bool dockEnabled: true
-        readonly property bool dockTintIcons: false
+        readonly property int dockIconStyle: 0
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -227,7 +227,7 @@ Item {
             property int barFlatRadius: root.defaults.barFlatRadius
             property int barFlatBottomMargin: root.defaults.barFlatBottomMargin
             property bool barTrayCompact: root.defaults.barTrayCompact
-            property bool barTrayTintIcons: root.defaults.barTrayTintIcons
+            property int barTrayIconStyle: root.defaults.barTrayIconStyle
             property var barLeftLayout: root.defaults.barLeftLayout
             property var barMiddleLayout: root.defaults.barMiddleLayout
             property var barRightLayout: root.defaults.barRightLayout
@@ -239,7 +239,7 @@ Item {
             property bool dockPinned: root.defaults.dockPinned
             property var dockPinnedApps: root.defaults.dockPinnedApps
             property bool dockEnabled: root.defaults.dockEnabled
-            property bool dockTintIcons: root.defaults.dockTintIcons
+            property int dockIconStyle: root.defaults.dockIconStyle
         }
     }
 }

@@ -31,15 +31,20 @@ Column {
 
     MatusSettingsRow {
         iconName: "palette"
-        title: "Tinted icons"
-        active: MatusConfig.barTrayTintIcons
-        subtitle: MatusConfig.barTrayTintIcons ? "App icons use primary color tint" : "App icons show their original colors"
+        title: "Tray Icon Style"
+        active: MatusConfig.barTrayIconStyle !== 0
+        subtitle: {
+            if (MatusConfig.barTrayIconStyle === 0) return "Show all tray icons with their original colors";
+            if (MatusConfig.barTrayIconStyle === 1) return "Tint tray icons with the primary theme color";
+            return "Render tray icons in high-contrast monochrome tint";
+        }
 
-        MatusToggleSwitch {
-            checked: MatusConfig.barTrayTintIcons
-            onToggled: {
-                MatusConfig.barTrayTintIcons = !MatusConfig.barTrayTintIcons;
-                MatusLogger.log("Set", "Tray tint icons: " + MatusConfig.barTrayTintIcons);
+        MatusConnectedButton {
+            model: ["Normal", "Tint", "Mono"]
+            currentIndex: MatusConfig.barTrayIconStyle
+            onSelected: function(index) {
+                MatusConfig.barTrayIconStyle = index;
+                MatusLogger.log("Set", "Tray icon style: " + index);
             }
         }
     }
