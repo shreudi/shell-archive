@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Core
+import "../Components"
 
 /**
  * Clipboard history viewer integrated with the launcher.
@@ -32,6 +33,7 @@ Item {
     id: root
 
     property string filterText: ""
+    property bool isPopulating: false
     // Set from LauncherContent.commandLoader.onLoaded — reference to the persistent
     // LauncherContent instance, used to read/write the shared image cache maps so
     // decoded file paths survive view recycling (commandLoader unload/reload).
@@ -183,10 +185,10 @@ Item {
     }
 
     implicitHeight: {
-        if (_filteredEntries.length === 0) {
+        if (!isPopulating && _filteredEntries.length === 0) {
             return headerRow.height + Theming.spacingMd + emptyText.height
         }
-        return headerRow.height + Theming.spacingMd + clipListRect.height
+        return headerRow.height + Theming.spacingMd + clipList.height
     }
 
     // Fetches clipboard history from cliphist list.
@@ -412,75 +414,142 @@ Item {
         }
     }
 
-    // Clipboard list container — clips the ListView of entries.
-    Rectangle {
-        id: clipListRect
+    LauncherList {
+        id: clipList
 
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: headerRow.bottom
         anchors.topMargin: Theming.spacingMd
-        height: _filteredEntries.length > 0 ? Math.min(maxVisibleItems * Theming.rowHeightTall, clipList.contentHeight) : 0
-        visible: height > 0
-        radius: Theming.radius
-        color: "transparent"
-        clip: true
+        maxVisibleItems: root.maxVisibleItems
+        model: root.isPopulating ? [] : root._filteredEntries
 
-        Behavior on height {
-            NumberAnimation {
-                duration: Theming.motionDurationDefaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
-            }
-        }
+        listView.onContentYChanged: imageDecodeProc.queueAll(_filteredEntries)
+        listView.onHeightChanged: imageDecodeProc.queueAll(_filteredEntries)
 
-        // Scrollable list of clipboard entries.
-        ListView {
-            id: clipList
+        // Single clipboard entry row — icon/image, text, delete button.
+        delegate: Item {
+            id: clipDelegate
 
-            anchors.fill: parent
-            model: _filteredEntries
-            currentIndex: -1
-            clip: true
-            spacing: 0
-            highlightMoveDuration: Theming.plainDurationShort2
-            highlightMoveVelocity: -1
+            required property int index
+            required property var modelData
 
-            onContentYChanged: imageDecodeProc.queueAll(_filteredEntries)
-            onHeightChanged: imageDecodeProc.queueAll(_filteredEntries)
+            readonly property bool _hasImage: root._decodedImages[modelData.id] !== undefined
+            readonly property string _imageExt: root._decodedImages[modelData.id] || "png"
 
-            // Single clipboard entry row — icon/image, text, delete button.
-            delegate: Item {
-                id: clipDelegate
+            width: ListView.view.width
+            height: modelData.isImage && clipDelegate._hasImage ? Theming.rowHeightTall * 3 : Theming.rowHeightTall
 
-                required property int index
-                required property var modelData
+            // Selection / hover background tint.
+            Rectangle {
+                id: clipBg
 
-                readonly property bool _hasImage: root._decodedImages[modelData.id] !== undefined
-                readonly property string _imageExt: root._decodedImages[modelData.id] || "png"
+                anchors.fill: parent
+                anchors.margins: 1
+                radius: Theming.radiusSm
+                color: {
+                    if (clipMouseArea.pressed)
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
 
-                width: ListView.view.width
-                height: modelData.isImage && clipDelegate._hasImage ? Theming.rowHeightTall * 3 : Theming.rowHeightTall
+                    if (clipDelegate.index === clipList.currentIndex)
+                        return Theming.withAlpha(Theming.primary, Theming.opacityHover)
 
-                // Selection / hover background tint.
-                Rectangle {
-                    id: clipBg
+                    if (clipMouseArea.containsMouse)
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
 
-                    anchors.fill: parent
-                    anchors.margins: 1
-                    radius: Theming.radiusSm
-                    color: {
-                        if (clipMouseArea.pressed)
-                            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
+                    return "transparent"
+                }
 
-                        if (clipDelegate.index === clipList.currentIndex)
-                            return Theming.withAlpha(Theming.primary, Theming.opacityHover)
-
-                        if (clipMouseArea.containsMouse)
-                            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
-
-                        return "transparent"
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theming.plainDurationShort2
                     }
+                }
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: Theming.spacingMd
+                anchors.rightMargin: Theming.spacingMd + deleteBtn.width + Theming.spacingMd
+                spacing: Theming.spacingMd
+
+                Text {
+                    text: clipDelegate.modelData.isImage ? "image" : "content_paste"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.iconSizeLg
+                    visible: !(clipDelegate.modelData.isImage && clipDelegate._hasImage)
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Image {
+                    visible: clipDelegate.modelData.isImage && clipDelegate._hasImage
+                    source: visible ? "file:///tmp/matushell/cliphist-image/" + clipDelegate.modelData.id + "." + clipDelegate._imageExt : ""
+                    fillMode: Image.PreserveAspectFit
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: visible ? parent.height - Theming.spacingMd * 2 : 0
+                    Layout.alignment: Qt.AlignVCenter
+
+                    Rectangle {
+                        anchors.fill: parent
+                        color: Theming.surfaceContainerHighest
+                        radius: Theming.radiusSm
+                        visible: parent.status === Image.Loading
+                    }
+                }
+
+                Text {
+                    text: {
+                        if (clipDelegate.modelData.isImage) {
+                            if (clipDelegate._hasImage)
+                                return ""
+
+                            return "Image" + (clipDelegate.modelData.dimensions ? " (" + clipDelegate.modelData.dimensions + ")" : "")
+                        }
+                        return clipDelegate.modelData.content
+                    }
+                    visible: text.length > 0
+                    color: clipDelegate.modelData.isImage ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint) : Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeNormal
+                    elide: Text.ElideRight
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                }
+            }
+
+            MouseArea {
+                id: clipMouseArea
+
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    clipList.currentIndex = clipDelegate.index
+                    root.activateCurrent()
+                }
+                onEntered: clipList.currentIndex = clipDelegate.index
+            }
+
+            // Per-entry delete button — removes a single entry from history.
+            Rectangle {
+                id: deleteBtn
+
+                anchors.right: parent.right
+                anchors.rightMargin: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theming.iconSizeXl
+                height: width
+                radius: Theming.radiusSm
+                color: deleteMouse.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : "transparent"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "delete"
+                    color: deleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    font.family: Theming.fontFamilyIcon
+                    font.pixelSize: Theming.iconSize
 
                     Behavior on color {
                         ColorAnimation {
@@ -489,106 +558,14 @@ Item {
                     }
                 }
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Theming.spacingMd
-                    anchors.rightMargin: Theming.spacingMd + deleteBtn.width + Theming.spacingMd
-                    spacing: Theming.spacingMd
-
-                    Text {
-                        text: clipDelegate.modelData.isImage ? "image" : "content_paste"
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.iconSizeLg
-                        visible: !(clipDelegate.modelData.isImage && clipDelegate._hasImage)
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-
-                    Image {
-                        visible: clipDelegate.modelData.isImage && clipDelegate._hasImage
-                        source: visible ? "file:///tmp/matushell/cliphist-image/" + clipDelegate.modelData.id + "." + clipDelegate._imageExt : ""
-                        fillMode: Image.PreserveAspectFit
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: visible ? parent.height - Theming.spacingMd * 2 : 0
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Rectangle {
-                            anchors.fill: parent
-                            color: Theming.surfaceContainerHighest
-                            radius: Theming.radiusSm
-                            visible: parent.status === Image.Loading
-                        }
-                    }
-
-                    Text {
-                        text: {
-                            if (clipDelegate.modelData.isImage) {
-                                if (clipDelegate._hasImage)
-                                    return ""
-
-                                return "Image" + (clipDelegate.modelData.dimensions ? " (" + clipDelegate.modelData.dimensions + ")" : "")
-                            }
-                            return clipDelegate.modelData.content
-                        }
-                        visible: text.length > 0
-                        color: clipDelegate.modelData.isImage ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint) : Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        elide: Text.ElideRight
-                        wrapMode: Text.Wrap
-                        maximumLineCount: 2
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-                }
-
                 MouseArea {
-                    id: clipMouseArea
+                    id: deleteMouse
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: {
-                        clipList.currentIndex = clipDelegate.index
-                        root.activateCurrent()
-                    }
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root._deleteEntry(clipDelegate.modelData.id)
                     onEntered: clipList.currentIndex = clipDelegate.index
-                }
-
-                // Per-entry delete button — removes a single entry from history.
-                Rectangle {
-                    id: deleteBtn
-
-                    anchors.right: parent.right
-                    anchors.rightMargin: Theming.spacingMd
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Theming.iconSizeXl
-                    height: width
-                    radius: Theming.radiusSm
-                    color: deleteMouse.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : "transparent"
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "delete"
-                        color: deleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.iconSize
-
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: Theming.plainDurationShort2
-                            }
-                        }
-                    }
-
-                    MouseArea {
-                        id: deleteMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root._deleteEntry(clipDelegate.modelData.id)
-                        onEntered: clipList.currentIndex = clipDelegate.index
-                    }
                 }
             }
         }
@@ -603,7 +580,7 @@ Item {
         anchors.top: headerRow.bottom
         anchors.topMargin: Theming.spacingMd
         height: Theming.rowHeightTall
-        visible: _filteredEntries.length === 0
+        visible: !root.isPopulating && _filteredEntries.length === 0
         text: _entries.length === 0 ? "No clipboard history" : "No matches found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
