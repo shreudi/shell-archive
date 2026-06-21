@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
@@ -13,6 +14,9 @@ Item {
     property int modalWidth: 400
     property int modalHeight: 400
     property string windowNamespace: ""
+    // Fast Spatial is the default; Settings overrides to Default Spatial for its larger panel
+    property int spatialDuration: Theming.motionDurationFastSpatial
+    property var spatialCurve: Theming.motionCurveDefaultSpatial
 
     default property alias contentData: contentSlot.data
 
@@ -34,7 +38,7 @@ Item {
             if (contentSlot.children.length > 0) {
                 contentSlot.children[0].forceActiveFocus();
             } else {
-                modalCard.forceActiveFocus();
+                animatedWrapper.forceActiveFocus();
             }
         });
     }
@@ -53,6 +57,8 @@ Item {
         id: panelAnim
 
         isOpen: root.isOpen
+        spatialDuration: root.spatialDuration
+        spatialCurve: root.spatialCurve
         onCloseFinished: {
             panelWindow.visible = false;
             root.closeFinished();
@@ -82,21 +88,17 @@ Item {
             onClicked: root.closeRequested()
         }
 
-        Rectangle {
-            id: modalCard
+        Item {
+            id: animatedWrapper
 
             focus: true
             anchors.centerIn: parent
             anchors.verticalCenterOffset: panelAnim.panelOffsetY
             width: root.modalWidth
             height: root.modalHeight
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
-            radius: Theming.radiusLg
             opacity: panelAnim.panelOpacity
             scale: panelAnim.panelScale
             transformOrigin: Item.Center
-            layer.enabled: panelAnim._animating
-            layer.smooth: panelAnim._animating
 
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Escape) {
@@ -109,11 +111,30 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 onClicked: function(event) {
-                    modalCard.forceActiveFocus();
+                    animatedWrapper.forceActiveFocus();
                     event.accepted = true;
                 }
             }
 
+            // Background separated from content so MultiEffect shadow does not distort text/icons
+            Rectangle {
+                id: bgRect
+
+                anchors.fill: parent
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                radius: Theming.radiusLg
+                layer.enabled: true
+                layer.smooth: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowBlur: 1.0
+                    shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                    shadowVerticalOffset: 0
+                    shadowHorizontalOffset: 0
+                }
+            }
+
+            // Content rendered above bgRect so it is unaffected by the shadow effect
             Item {
                 id: contentSlot
 
