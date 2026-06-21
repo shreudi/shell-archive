@@ -34,6 +34,8 @@ Button {
         return "";
     }
 
+    signal unpinRequested(string appId)
+
     implicitWidth: isSeparator ? Theming.spacing : iconSize + Theming.spacingMd
     implicitHeight: iconSize + Theming.spacingMd
     padding: 0
@@ -150,8 +152,12 @@ Button {
             if (mouse.button === Qt.MiddleButton) {
                 MatusTaskbarService.launchApp(root.appToplevel.appId);
             } else if (mouse.button === Qt.RightButton) {
-                MatusLogger.log("Dock", "Toggling pin for: " + root.appToplevel.appId);
-                MatusTaskbarService.togglePin(root.appToplevel.appId);
+                // ponytail: confirm before unpinning, pin instantly
+                if (root.appToplevel.pinned) {
+                    root.unpinRequested(root.appToplevel.appId);
+                } else {
+                    MatusTaskbarService.togglePin(root.appToplevel.appId);
+                }
             }
         }
     }
