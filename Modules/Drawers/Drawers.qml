@@ -85,7 +85,6 @@ PanelWindow {
     }
 
     onLauncherActiveChanged: {
-        _sizeCurve = launcherActive ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects;
         if (launcherActive) {
             _pendingOpen = true;
             _closingLauncher = false;
@@ -105,11 +104,12 @@ PanelWindow {
     onRevealChanged: {
         // Reveal uses Default spatial (mild overshoot, y-control 1.21) — subtle
         // bounce without the extreme bottom-edge gap of Fast spatial (1.67).
-        // Size always uses Fast spatial for consistent spring on width growth.
+        // Size uses Fast spatial on open (consistent spring on width growth) and
+        // Fast effects on close (no overshoot, reaches zero smoothly).
         // See docs/ui/motion-and-shapes.md section 5.1
         _revealCurve = reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
         _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
-        _sizeCurve = Theming.motionCurveFastSpatial;
+        _sizeCurve = reveal ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects;
         revealProgress = reveal ? 1.0 : 0.0;
     }
 
@@ -206,6 +206,7 @@ PanelWindow {
     MouseArea {
         id: bottomHoverZone
 
+        acceptedButtons: Qt.NoButton
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.targetWidth

@@ -16,7 +16,7 @@ Item {
     readonly property bool isActive: MatusConfig.dockEnabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && (MatusConfig.dockPinned || root.hovered || !hasWindows)
     readonly property int desiredWidth: Math.max(Theming.dockMinWidth, dockRow.implicitWidth + Theming.spacingLg * 2)
     readonly property int desiredHeight: Theming.dockHeight
-    readonly property int exclusiveZoneHeight: (MatusConfig.dockPinned && !fullscreenActive) ? Theming.dockHeight : 0
+    readonly property int exclusiveZoneHeight: (MatusConfig.dockEnabled && MatusConfig.dockPinned && !fullscreenActive) ? Theming.dockHeight : 0
 
     // --- Workspace state ---
     readonly property var currentMonitor: Hyprland.monitorFor(root.panelScreen)
