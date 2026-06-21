@@ -155,12 +155,21 @@ The Drawers host (`Modules/Drawers/Drawers.qml`) is a bottom-anchored dynamic is
 ### 5.1 Asymmetric Open/Close Curves
 > **RULE:** Bottom drawer panels use Default spatial (mild overshoot) for the reveal translate and Fast spatial (stronger overshoot) for the size change.
 *   **Problem:** Fast spatial (`y1=1.67`) on the reveal translate causes the panel to slide aggressively past its rest position, lifting the bottom edge off the screen floor — a visible gap. Effects curves (no overshoot) feel dead and look mismatched with the springy size change.
-*   **Pattern:** Default spatial (`y1=1.21`) gives a subtle bounce on the translate without the extreme gap. Fast spatial on the size gives the full spring feel on width growth. The heavy bounce of the launcher actually comes from the content's height animation (see 5.5). These curves together create a layered spring effect: gentle position bounce, snappy size/content bounce:
+*   **Pattern:** Default spatial (`y1=1.21`) gives a subtle bounce on the translate without the extreme gap. Fast spatial on the size gives the full spring feel on width growth. The heavy bounce of the launcher actually comes from the content's height animation (see 5.5). These curves together create a layered spring effect: gentle position bounce, snappy size/content bounce.
+*   **Shrinking Overshoot Exception:** When `targetWidth` shrinks drastically (e.g., from a massive 800px wide dock down to a 520px launcher), the `FastSpatial` spring causes the width to bounce inward past 520px. To prevent this jarring visual, `_sizeCurve` dynamically downgrades to `FastEffects` (no overshoot) when transitioning to a narrower state:
 ```qml
 onRevealChanged: {
-    _revealCurve = Theming.motionCurveDefaultSpatial;  // mild overshoot on translate
+    _revealCurve = reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
     _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
-    _sizeCurve = Theming.motionCurveFastSpatial;  // strong overshoot on width/size
+    
+    // Downgrade to Effects curve if the dock is wider than the launcher to prevent inward width overshoot
+    if (reveal) {
+        var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
+        _sizeCurve = (launcherActive && dockIsWider) ? Theming.motionCurveFastEffects : Theming.motionCurveFastSpatial;
+    } else {
+        _sizeCurve = Theming.motionCurveFastEffects;
+    }
+    
     revealProgress = reveal ? 1.0 : 0.0;
 }
 ```
