@@ -37,14 +37,14 @@ PanelWindow {
 
     // Asymmetric open/close: open uses spatial spring (overshoot), close uses effects (no overshoot).
     // Set imperatively in onRevealChanged BEFORE revealProgress changes so the Behavior reads the right curve.
-    // See docs/ui/motion-and-shapes.md §5.1
+    // See docs/ui/motion-and-shapes.md section 5.1
     property var _revealCurve: Theming.motionCurveDefaultEffects
     property int _revealDuration: Theming.motionDurationDefaultSpatial
     property var _sizeCurve: Theming.motionCurveDefaultEffects
     readonly property bool _animatingOpenClose: revealAnimation && revealAnimation.running
     // Overshoot is a FIXED pixel offset, not proportional to panel height.
     // Without this, standalone launcher (~420px) overshoots 8x more than dock (~52px).
-    // See docs/ui/motion-and-shapes.md §5.2
+    // See docs/ui/motion-and-shapes.md section 5.2
     readonly property real _revealTranslateY: {
         var maxHeight = Math.max(islandContainer.height, targetHeight) + 20
         var baseSlide = (1.0 - Math.min(1.0, revealProgress)) * maxHeight
@@ -106,7 +106,7 @@ PanelWindow {
         // Reveal uses Default spatial (mild overshoot, y-control 1.21) — subtle
         // bounce without the extreme bottom-edge gap of Fast spatial (1.67).
         // Size always uses Fast spatial for consistent spring on width growth.
-        // See docs/ui/motion-and-shapes.md §5.1
+        // See docs/ui/motion-and-shapes.md section 5.1
         _revealCurve = reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
         _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
         _sizeCurve = Theming.motionCurveFastSpatial;
@@ -236,7 +236,7 @@ PanelWindow {
             Behavior on height {
                 // Only animate the launcher→dock height shrink on close.
                 // During open and content-driven changes (typing), height follows
-                // targetHeight via plain binding — no double animation (§5.3).
+                // targetHeight via plain binding — no double animation (section 5.3).
                 // _pendingClose is true for one tick (cleared by Qt.callLater);
                 // the animation continues after the Behavior disables.
                 enabled: root._pendingClose

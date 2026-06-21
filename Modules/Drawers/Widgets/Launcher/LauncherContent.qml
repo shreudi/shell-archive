@@ -648,7 +648,7 @@ Item {
                 return root._commandFilterText
             })
             // Propagate animateHeight to command views so their height Behaviors
-            // are also suppressed during open. See docs/ui/motion-and-shapes.md §5.6
+            // are also suppressed during open. See docs/ui/motion-and-shapes.md section 5.6
             item.animateHeight = Qt.binding(function() {
                 return root.animateHeight
             })

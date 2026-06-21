@@ -150,7 +150,7 @@ Control points for the left curves are defined as:
 
 ## 5. Drawers Panel Animation
 
-The Drawers host (`Modules/Drawers/Drawers.qml`) is a bottom-anchored dynamic island that hosts the Dock and Launcher widgets. The panel slides up from the screen edge, with a Canvas-drawn edge-hugging shape. This section covers the animation architecture discovered and refined during the dock/launcher refactor.
+The Drawers host (`Modules/Drawers/Drawers.qml`) is a bottom-anchored dynamic island that hosts the Dock and Launcher widgets. The panel slides up from the screen edge, with a Canvas-drawn edge-hugging shape. This section covers the animationarchitecture discovered and refined during the dock/launcher refactor.
 
 ### 5.1 Asymmetric Open/Close Curves
 > **RULE:** Bottom drawer panels use Default spatial (mild overshoot) for the reveal translate and Fast spatial (stronger overshoot) for the size change.
@@ -183,9 +183,9 @@ When `revealProgress < 1.0`: `baseSlide` dominates (panel sliding up from below)
 ### 5.3 Single-Animation Height Chain
 > **RULE:** The island container must NOT have a height `Behavior` during open or content-driven changes. Only the innermost content components animate.
 *   **Problem:** Both the container (`islandContainer.height`) and the content (`resultsRect.height`) had `Behavior on height`. When the user typed during the open animation, the content height animated (500ms) → `LauncherContent.implicitHeight` followed gradually → `Drawers.targetHeight` followed → the container `Behavior` re-animated each intermediate value (another 500ms). This **double animation** caused the canvas (which repaints on `islandHeightChanged`) to lag ~500ms behind the content.
-*   **This is §3.1 applied to a multi-hop binding chain:** `resultsRect.height` → `LauncherContent.implicitHeight` → `Launcher.implicitHeight` → `Drawers.targetHeight` → `islandContainer.height` → canvas `requestPaint()`.
+*   **This is section 3.1 applied to a multi-hop binding chain:** `resultsRect.height` → `LauncherContent.implicitHeight` → `Launcher.implicitHeight` → `Drawers.targetHeight` → `islandContainer.height` → canvas `requestPaint()`.
 *   **Failed approaches:** Removing the container `Behavior` entirely fixed the lag but caused an ugly instant snap on close (launcher→dock height jump of ~370px). Height retention timers (keeping launcher height during fade-out) looked unnatural.
-*   **Pattern:** Gate the container height `Behavior` on `_pendingClose` **only** (see §5.4). During open and content changes, the container uses a plain binding — height propagates instantly through the chain. Only the content-level Behaviors (`resultsRect`, `commandSuggestionsRect`, command view list rects) animate.
+*   **Pattern:** Gate the container height `Behavior` on `_pendingClose` **only** (see section 5.4). During open and content changes, the container uses a plain binding — height propagates instantly through the chain. Only the content-level Behaviors (`resultsRect`, `commandSuggestionsRect`, command view list rects) animate.
 
 ### 5.4 Close-Only Container Height Animation
 > **RULE:** The container height `Behavior` may be enabled for the close transition only, gated on a one-tick flag.
@@ -195,7 +195,7 @@ When `revealProgress < 1.0`: `baseSlide` dominates (panel sliding up from below)
 Behavior on height {
     // Only animate the launcher→dock height shrink on close.
     // During open/content changes, height follows targetHeight via plain binding
-    // (no double animation — see motion-and-shapes.md §5.3).
+    // (no double animation — see motion-and-shapes.md section 5.3).
     enabled: root._pendingClose
 
     NumberAnimation {

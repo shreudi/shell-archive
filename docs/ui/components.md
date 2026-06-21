@@ -146,7 +146,7 @@ Shared anchored panel overlay that centralizes section-aware positioning, oversh
 *   **Properties:**
     *   `barWindow` (`var`): Reference to the bar `PanelWindow` (provides `screen`, `getSectionForWidget()`, `getSectionAnchorX()`, `barBottomY`).
     *   `toggleWidgetId` (`string`): Widget ID used to determine which bar section ("left"/"middle"/"right") the panel anchors to.
-    *   `popupWidth` / `popupHeight` (`int`): Content dimensions. `popupHeight` is typically a pre-computed `_sessionMaxHeight` (see [motion-and-shapes.md §2.1](motion-and-shapes.md)).
+    *   `popupWidth` / `popupHeight` (`int`): Content dimensions. `popupHeight` is typically a pre-computed `_sessionMaxHeight` (see [motion-and-shapes.md section 2.1](motion-and-shapes.md)).
     *   `contentHeight` (`int`): Height of the inner content rect (drives the visible card height). Usually `contentInner.implicitHeight + Theming.panelPadding * 2`.
     *   `windowNamespace` / `bgNamespace` (`string`): Wayland namespaces for the content and scrim windows. `bgNamespace` defaults to `windowNamespace + ":bg"`.
     *   `spatialDuration` (`int`, Default: `Theming.motionDurationFastSpatial`): Open/close animation duration.
@@ -154,7 +154,7 @@ Shared anchored panel overlay that centralizes section-aware positioning, oversh
 *   **Default property:** `contentData` — place your panel's root layout directly inside the `MatusAnchoredOverlay {}` block.
 *   **Signals:** `closeRequested()`, `closeFinished()`.
 *   **Overshoot handling:** When `MatusConfig.animOvershootEnabled`, the window width is inflated by `_overshootBuffer * 2` and the content rect is offset by `_overshootBuffer` to absorb bounce without clipping. The buffer is sourced from `Theming.panelOvershootBuffer`.
-*   **Pre-registration:** `Component.onCompleted` briefly shows both windows then hides them via `Qt.callLater` to pre-register the Wayland surfaces with the compositor at startup. See [bar-panels.md §4](../architecture/bar-panels.md).
+*   **Pre-registration:** `Component.onCompleted` briefly shows both windows then hides them via `Qt.callLater` to pre-register the Wayland surfaces with the compositor at startup. See [bar-panels.md section 4](../architecture/bar-panels.md).
 
 ### 5.2 `MatusCenteredOverlay`
 Shared screen-centered modal overlay. Unlike `MatusAnchoredOverlay` (which anchors to a bar section edge), this centers a single card on screen with a full-screen scrim. Used by `MatusConfirmPopup`.
