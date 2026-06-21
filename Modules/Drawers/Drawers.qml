@@ -194,7 +194,7 @@ PanelWindow {
             id: islandMask
             anchors.fill: parent
             layer.smooth: true
-            layer.enabled: true
+            layer.enabled: true // needs this to actually render
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: islandMaskTexture
