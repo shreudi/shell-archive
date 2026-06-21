@@ -45,26 +45,19 @@ Item {
     // Accessors that transparently read from the shared cache when available,
     // falling back to local maps if launcherContent is not yet wired.
     readonly property var _decodedImages: launcherContent ? launcherContent.decodedImages : _localDecodedImages
-    readonly property var _queuedImages: launcherContent ? launcherContent.queuedImages : _localQueuedImages
+    property var _queuedImages: ({})
     property var _localDecodedImages: ({})
     // ponytail: populated by lsTmpProc at load; lets queueAll skip re-decoding already-present /tmp files
     property var _existingTmpFiles: ({})
-    property var _localQueuedImages: ({})
 
     signal closeRequested()
 
     // Write helpers — route writes to the shared LauncherContent cache when
     // available, otherwise fall back to local maps for standalone usage.
     function _markQueued(id) {
-        if (launcherContent) {
-            var q = Object.assign({}, launcherContent.queuedImages)
-            q[id] = true
-            launcherContent.queuedImages = q
-        } else {
-            var q2 = Object.assign({}, _localQueuedImages)
-            q2[id] = true
-            _localQueuedImages = q2
-        }
+        var q = Object.assign({}, _queuedImages)
+        q[id] = true
+        _queuedImages = q
     }
 
     function _markDecoded(id, ext) {
@@ -130,11 +123,10 @@ Item {
         // Reset image caches so re-populated entries aren't falsely skipped.
         if (launcherContent) {
             launcherContent.decodedImages = {}
-            launcherContent.queuedImages = {}
         } else {
             _localDecodedImages = {}
-            _localQueuedImages = {}
         }
+        _queuedImages = {}
         _existingTmpFiles = {}
         MatusLogger.log("Clip", "Cleared all entries — image cache reset")
     }
@@ -292,7 +284,6 @@ Item {
         }
 
         function queueAll(entries) {
-            _queue = []
             var firstIdx = Math.floor(clipList.contentY / Theming.rowHeightTall)
             var lastIdx = Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2
             for (var i = 0; i < entries.length; i++) {
