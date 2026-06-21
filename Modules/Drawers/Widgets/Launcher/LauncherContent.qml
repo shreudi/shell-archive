@@ -11,7 +11,6 @@ Item {
 
     property list<DesktopEntry> foundEntries: DesktopEntries.applications.values
     property var decodedImages: ({})
-    property var queuedImages: ({})
     property int maxVisibleItems: 8
     property string mode: "apps"
     property bool _modeSwitching: false
@@ -27,20 +26,20 @@ Item {
             "shorthands": ["clip", "clipboard"]
         },
         {
-            "name": "calculator",
-            "description": "Evaluate math expressions",
-            "icon": "calculate",
-            "placeholder": "Type a math expression...",
-            "source": "Commands/CalculatorView.qml",
-            "shorthands": ["calc", "calculator"]
-        },
-        {
             "name": "emoji",
             "description": "Search and copy emojis",
             "icon": "mood",
             "placeholder": "Search emojis...",
             "source": "Commands/EmojiView.qml",
             "shorthands": ["emoji"]
+        },
+        {
+            "name": "calculator",
+            "description": "Evaluate math expressions",
+            "icon": "calculate",
+            "placeholder": "Type a math expression...",
+            "source": "Commands/CalculatorView.qml",
+            "shorthands": ["calc", "calculator"]
         }
     ]
     property var filteredCommands: []
@@ -187,7 +186,7 @@ Item {
     }
 
     function cycleMode(forward) {
-        var modes = ["apps", "clipboard", "calculator", "emoji"]
+        var modes = ["apps"].concat(commands.map(function(c) { return c.name }))
         var currentIdx = modes.indexOf(_activeCommand ? _activeCommand.name : (mode === "commands" ? "apps" : mode))
         if (currentIdx === -1)
             currentIdx = 0
