@@ -17,7 +17,7 @@ Column {
     MatusSettingsRow {
         iconName: "expand"
         title: "Compact system tray"
-        active: true
+        active: MatusConfig.barTrayCompact
         subtitle: MatusConfig.barTrayCompact ? "Collapse tray icons into an arrow" : "Show all tray icons on the bar"
 
         MatusToggleSwitch {
@@ -32,7 +32,7 @@ Column {
     MatusSettingsRow {
         iconName: "palette"
         title: "Tinted icons"
-        active: true
+        active: MatusConfig.barTrayTintIcons
         subtitle: MatusConfig.barTrayTintIcons ? "App icons use primary color tint" : "App icons show their original colors"
 
         MatusToggleSwitch {

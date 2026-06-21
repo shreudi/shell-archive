@@ -30,6 +30,22 @@ Column {
     }
 
     MatusSettingsRow {
+        iconName: "palette"
+        title: "Tinted icons"
+        active: MatusConfig.dockTintIcons
+        subtitle: MatusConfig.dockTintIcons ? "App icons use primary color tint" : "App icons show their original colors"
+        visible: MatusConfig.dockEnabled
+
+        MatusToggleSwitch {
+            checked: MatusConfig.dockTintIcons
+            onToggled: {
+                MatusConfig.dockTintIcons = !MatusConfig.dockTintIcons;
+                MatusLogger.log("Set", "Dock tint icons: " + MatusConfig.dockTintIcons);
+            }
+        }
+    }
+
+    MatusSettingsRow {
         iconName: "push_pin"
         title: "Pin dock"
         subtitle: "Keep the dock always visible instead of auto-hiding"

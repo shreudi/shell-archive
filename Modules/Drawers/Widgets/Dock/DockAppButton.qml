@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
@@ -70,7 +71,8 @@ Button {
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
         }
 
-        // Application icon image.
+        // Application icon image. Optional primary-color tint matches the
+        // SystemTray tint pattern (see SystemTrayItemWidget.qml).
         Image {
             id: appIcon
 
@@ -82,6 +84,11 @@ Button {
             fillMode: Image.PreserveAspectFit
             mipmap: true
             asynchronous: true
+            layer.enabled: MatusConfig.dockTintIcons
+            layer.effect: MultiEffect {
+                colorization: 1.0
+                colorizationColor: Theming.primary
+            }
         }
 
         // Running instance dots — up to 3, collapses to pill on overflow.
@@ -144,9 +151,5 @@ Button {
                 MatusTaskbarService.togglePin(root.appToplevel.appId);
             }
         }
-    }
-
-    MatusTooltip {
-        text: root.desktopEntry ? root.desktopEntry.name : (root.appToplevel ? root.appToplevel.appId : "")
     }
 }
