@@ -10,7 +10,9 @@ Item {
     id: root
 
     property var pinnedApps: MatusConfig.dockPinnedApps
-    property list<var> apps: []
+    property var apps: []
+    // Cache of TaskbarAppEntry QtObjects keyed by appId. Preserves object identity
+    // across updates so delegate bindings track property changes without rebuilds.
     property var _appCache: ({})
     property var _previousKeys: []
 
@@ -107,6 +109,7 @@ Item {
         }
 
         var newKeys = Array.from(map.keys());
+        var keysChanged = newKeys.length !== _previousKeys.length || newKeys.some((k, i) => k !== _previousKeys[i]);
 
         for (const oldKey of _previousKeys) {
             if (!map.has(oldKey) && _appCache[oldKey]) {
@@ -115,12 +118,12 @@ Item {
             }
         }
 
-        var values = [];
         for (const [key, value] of map) {
             if (_appCache[key]) {
+                // In-place property update — reactive delegate bindings pick this
+                // up without needing a model reassignment.
                 _appCache[key].toplevels = value.toplevels;
                 _appCache[key].pinned = value.pinned;
-                values.push(_appCache[key]);
             } else {
                 const entry = appEntryComp.createObject(root, { 
                     appId: value.appId, 
@@ -128,12 +131,21 @@ Item {
                     pinned: value.pinned 
                 });
                 _appCache[key] = entry;
-                values.push(entry);
             }
         }
 
+        // Only rebuild the model array when the app set/order changed. Focus shifts
+        // and toplevel churn update cached entries in-place, avoiding delegate
+        // destruction/recreation (see docs/constraints/performance.md section 7).
+        if (keysChanged) {
+            var values = [];
+            for (const key of newKeys) {
+                values.push(_appCache[key]);
+            }
+            apps = values;
+        }
+
         _previousKeys = newKeys;
-        apps = values;
     }
 
     Component.onCompleted: {
