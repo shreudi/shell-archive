@@ -175,76 +175,101 @@ PanelWindow {
 
         property real islandRadius: Theming.radiusLg
         property real bulge: root.bulge
-        property color bgColor: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+        property color bgColor: "transparent" // this is the actual rectangle and its transparent
         property real islandWidth: islandContainer.width
         property real islandHeight: Math.max(islandRadius + bulge, islandContainer.height)
 
-        anchors.fill: parent
+        width: islandWidth + (bulge * 2)
+        height: islandHeight + 100
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: -100
+        anchors.horizontalCenter: parent.horizontalCenter
 
         transform: Translate {
             y: root._revealTranslateY
         }
 
-        // Main body (shadowed)
-        ClippingRectangle {
-            id: islandMainBody
+        // 1. The Silhouette Mask (The masked rectangle that looks like the island shape, including the bulge) — this is what creates the smooth rounded corners and the bulge without jagged edges.
+        Item {
+            id: islandMask
+            anchors.fill: parent
+            layer.enabled: true
+            layer.smooth: true
 
-            width: parent.islandWidth
-            height: parent.islandHeight + 100 // Extra height for overshoot bounce
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: -100
-            anchors.horizontalCenter: parent.horizontalCenter
-            antialiasing: true
-            color: parent.bgColor
-            topLeftRadius: parent.islandRadius
-            topRightRadius: parent.islandRadius
-            bottomLeftRadius: 0
-            bottomRightRadius: 0
+            ClippingRectangle {
+                id: islandMainBody
+                width: islandVisuals.islandWidth
+                height: parent.height
+                anchors.top: parent.top
+                anchors.horizontalCenter: parent.horizontalCenter
+                antialiasing: true
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                topLeftRadius: islandVisuals.islandRadius
+                topRightRadius: islandVisuals.islandRadius
+                bottomLeftRadius: 0
+                bottomRightRadius: 0
+            }
+
+            RoundCorner {
+                corner: RoundCorner.CornerEnum.BottomRight
+                implicitSize: islandVisuals.bulge
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 100
+                anchors.right: islandMainBody.left
+            }
+
+            Rectangle {
+                width: islandVisuals.bulge
+                height: 100
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                anchors.bottom: parent.bottom
+                anchors.right: islandMainBody.left
+            }
+
+            RoundCorner {
+                corner: RoundCorner.CornerEnum.BottomLeft
+                implicitSize: islandVisuals.bulge
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 100
+                anchors.left: islandMainBody.right
+            }
+
+            Rectangle {
+                width: islandVisuals.bulge
+                height: 100
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                anchors.bottom: parent.bottom
+                anchors.left: islandMainBody.right
+            }
+        }
+
+        ShaderEffectSource {
+            id: islandMaskTexture
+            sourceItem: islandMask
+            hideSource: true
+            live: true
+        }
+
+        // 2. The Real Background (Transparent Color + Mask + Shadow)
+        // this adds that smooth shadow behind it
+        Rectangle {
+            anchors.fill: parent
+            color: islandVisuals.bgColor
 
             layer.enabled: true
             layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: islandMaskTexture
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
                 shadowEnabled: true
                 shadowBlur: 1.0
                 shadowColor: Qt.rgba(0, 0, 0, 0.5)
                 shadowVerticalOffset: 0
                 shadowHorizontalOffset: 0
             }
-        }
-
-        // Left inverse corner (bulge)
-        RoundCorner {
-            corner: RoundCorner.CornerEnum.BottomRight
-            implicitSize: parent.bulge
-            color: parent.bgColor
-            anchors.bottom: parent.bottom
-            anchors.right: islandMainBody.left
-        }
-
-        // Left overshoot skirt
-        Rectangle {
-            width: parent.bulge
-            height: 100
-            color: parent.bgColor
-            anchors.top: parent.bottom
-            anchors.right: islandMainBody.left
-        }
-
-        // Right inverse corner (bulge)
-        RoundCorner {
-            corner: RoundCorner.CornerEnum.BottomLeft
-            implicitSize: parent.bulge
-            color: parent.bgColor
-            anchors.bottom: parent.bottom
-            anchors.left: islandMainBody.right
-        }
-
-        // Right overshoot skirt
-        Rectangle {
-            width: parent.bulge
-            height: 100
-            color: parent.bgColor
-            anchors.top: parent.bottom
-            anchors.left: islandMainBody.right
         }
     }
 
