@@ -47,6 +47,8 @@ Item {
     readonly property var _decodedImages: launcherContent ? launcherContent.decodedImages : _localDecodedImages
     readonly property var _queuedImages: launcherContent ? launcherContent.queuedImages : _localQueuedImages
     property var _localDecodedImages: ({})
+    // ponytail: populated by lsTmpProc at load; lets queueAll skip re-decoding already-present /tmp files
+    property var _existingTmpFiles: ({})
     property var _localQueuedImages: ({})
 
     signal closeRequested()
@@ -163,6 +165,7 @@ Item {
     }
 
     onFilterTextChanged: _updateFilteredEntries()
+    Component.onCompleted: lsTmpProc.running = true
 
     implicitHeight: {
         if (_filteredEntries.length === 0) {
@@ -291,6 +294,11 @@ Item {
                 if (root._decodedImages[entries[i].id] !== undefined || root._queuedImages[entries[i].id])
                     continue
                 var ext = root._extForMime(entries[i].imageType)
+                // If the file was decoded in a previous shell session, mark it decoded now — no re-decode needed.
+                if (root._existingTmpFiles[entries[i].id] !== undefined) {
+                    root._markDecoded(entries[i].id, root._existingTmpFiles[entries[i].id])
+                    continue
+                }
                 _queue.push({
                     "id": entries[i].id,
                     "ext": ext
@@ -320,6 +328,29 @@ Item {
             onStreamFinished: {
                 if (text.trim().length > 0)
                     MatusLogger.error("Clip", "Decode stderr: " + text.trim())
+            }
+        }
+    }
+
+    // Scans existing /tmp/matushell-clip-* files at load so images copied before
+    // this shell session are marked decoded immediately — no re-decode needed.
+    Process {
+        id: lsTmpProc
+
+        command: ["sh", "-c", "ls /tmp/matushell-clip-* 2>/dev/null"]
+        running: false
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var map = {}
+                var lines = text.split('\n')
+                for (var i = 0; i < lines.length; i++) {
+                    var m = lines[i].match(/matushell-clip-(\d+)\.(\w+)$/)
+                    if (m)
+                        map[parseInt(m[1], 10)] = m[2]
+                }
+                root._existingTmpFiles = map
+                MatusLogger.log("Clip", "Found " + Object.keys(map).length + " pre-decoded images in /tmp")
             }
         }
     }
