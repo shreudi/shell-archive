@@ -24,7 +24,8 @@ import qs.Core
  * - cliphist delete: Remove a specific entry from history
  * - cliphist wipe: Clear all clipboard history
  *
- * Images are decoded to /tmp/matushell-clip-* files and cleaned up on destruction.
+ * Images are decoded to /tmp/matushell-clip-* files and cleaned up when the launcher
+ * is destroyed (see LauncherContent.Component.onDestruction).
  */
 Item {
     id: root
@@ -125,7 +126,6 @@ Item {
         actionProc._pendingAction = "wipe"
         actionProc.running = true
         MatusLogger.log("Clip", "Cleared all entries")
-        _cleanupImages()
     }
 
     function _deleteEntry(id) {

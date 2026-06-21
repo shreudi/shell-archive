@@ -115,5 +115,9 @@ Separate from the bar's hugging mode, `Modules/ScreenCorners/` spawns overlay `P
 | `wsPillPad` | `int` | `16` | — | Spacing inside workspace pills |
 | `barTrayCompact` | `bool` | `true` | — | Hide tray icons behind toggle arrow |
 | `barTrayIconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) |
-| `screenCornerMode` | `int` | `2` | — | Bezel rounding mode (0=Off, 1=Always, 2=Auto) |
-| `screenCornerRadius` | `int` | `23` | — | Bezel curve radius |
+| `screenCornerMode`    | `int`  | `2`     | — | Bezel rounding mode (0=Off, 1=Always, 2=Auto) |
+| `screenCornerRadius`  | `int`  | `23`    | — | Bezel curve radius |
+| `dockEnabled`         | `bool` | `true`  | — | Show/hide the dock widget |
+| `dockPinned`          | `bool` | `false` | — | Keep dock always visible (not reveal-on-hover) |
+| `dockPinnedApps`      | `var`  | `[…]`   | — | List of pinned app desktop IDs |
+| `dockIconStyle`       | `int`  | `0`     | — | Dock icon style (0=Normal, 1=Tint, 2=Monochrome) |
