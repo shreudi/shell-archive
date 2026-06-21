@@ -72,10 +72,6 @@ Item {
 
     onFilterTextChanged: searchDebounce.restart()
 
-    Component.onCompleted: {
-        root._updateFilteredEmojis()
-    }
-
     implicitHeight: {
         if (!isPopulating && _filteredEmojis.length === 0) {
             return emptyText.height

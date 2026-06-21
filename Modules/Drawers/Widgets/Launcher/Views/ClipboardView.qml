@@ -39,8 +39,8 @@ Item {
     // decoded file paths survive view recycling (commandLoader unload/reload).
     property var launcherContent: null
     property int maxVisibleItems: 8
-    property list<var> _entries: []
-    property list<var> _filteredEntries: []
+    property var _entries: []
+    property var _filteredEntries: []
 
     // Accessors that transparently read from the shared cache when available,
     // falling back to local maps if launcherContent is not yet wired.
