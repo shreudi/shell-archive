@@ -28,13 +28,18 @@ Item {
     implicitWidth: implicitSize
     implicitHeight: implicitSize
 
-    // NOTE: The Shape fills this Item. Callers must size the Item to
-    // implicitSize × implicitSize — the corner path is drawn in local coords
-    // and won't reposition for larger parents.
+    // The Shape self-positions to the parent edge matching the corner type, so
+    // callers can size the Item to implicitSize × implicitSize (standard) OR
+    // wrap it in a larger parent (the arc still lands at the correct edge).
 
     Shape {
         preferredRendererType: Shape.CurveRenderer
-        anchors.fill: parent
+        width: root.implicitSize
+        height: root.implicitSize
+        anchors.top: root._isTop ? parent.top : undefined
+        anchors.bottom: root._isBottom ? parent.bottom : undefined
+        anchors.left: root._isLeft ? parent.left : undefined
+        anchors.right: root._isRight ? parent.right : undefined
 
         ShapePath {
             id: shapePath
