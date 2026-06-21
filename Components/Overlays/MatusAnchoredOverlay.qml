@@ -36,6 +36,9 @@ Item {
     readonly property int _contentX: _isConnected ? 0 : _overshootBuffer
     readonly property int _transformOrigin: _isConnected ? (root._isRight ? Item.TopRight : (root._isLeft ? Item.TopLeft : Item.Top)) : Item.Top
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property real _slideOffsetY: {
+        return -(1.0 - panelAnim._spatialProgress) * root.contentHeight;
+    }
 
     signal closeRequested()
     signal closeFinished()
@@ -102,7 +105,8 @@ Item {
         id: panelAnim
 
         isOpen: root.isOpen
-        spatialDuration: root.spatialDuration
+        spatialDuration: root._isConnected ? Theming.motionDurationFastSpatial : root.spatialDuration
+        spatialCurve: root._isConnected ? Theming.motionCurveDefaultEffects : Theming.motionCurveFastSpatial
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
@@ -171,10 +175,10 @@ Item {
                 width: root._isConnected ? root.popupWidth + (root._isMiddle ? root._bulge * 2 : root._bulge) : root.popupWidth
                 height: root.contentHeight
                 
-                opacity: panelAnim.panelOpacity
-                scale: panelAnim.panelScale
+                opacity: root._isConnected ? 1.0 : panelAnim.panelOpacity
+                scale: root._isConnected ? 1.0 : panelAnim.panelScale
                 transformOrigin: root._transformOrigin
-                y: panelAnim.panelOffsetY
+                y: root._isConnected ? root._slideOffsetY : panelAnim.panelOffsetY
                 layer.enabled: panelAnim._animating
                 layer.smooth: panelAnim._animating
 
@@ -251,6 +255,7 @@ Item {
                     width: root.popupWidth
                     height: root.contentHeight
                     clip: true
+                    opacity: root._isConnected ? panelAnim.panelOpacity : 1.0
                 }
             }
 
