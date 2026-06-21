@@ -127,7 +127,16 @@ Item {
         actionProc.command = ["cliphist", "wipe"]
         actionProc._pendingAction = "wipe"
         actionProc.running = true
-        MatusLogger.log("Clip", "Cleared all entries")
+        // Reset image caches so re-populated entries aren't falsely skipped.
+        if (launcherContent) {
+            launcherContent.decodedImages = {}
+            launcherContent.queuedImages = {}
+        } else {
+            _localDecodedImages = {}
+            _localQueuedImages = {}
+        }
+        _existingTmpFiles = {}
+        MatusLogger.log("Clip", "Cleared all entries — image cache reset")
     }
 
     function _deleteEntry(id) {
