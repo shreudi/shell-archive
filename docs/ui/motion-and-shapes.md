@@ -206,13 +206,13 @@ Behavior on height {
 }
 ```
 
-### 5.5 Layered Content Bounce on Open
-> **RULE:** The bouncy expansion effect of the launcher is achieved by layering a content height spring on top of the panel's slide-up translation.
-*   **Pattern:** When the launcher opens, the drawer panel begins sliding up using `DefaultSpatial` (a mild spring to avoid a bottom-edge gap). Simultaneously, `Launcher.open()` calls `reset()`, instantly clearing content so height drops to 0. A fraction of a second later, `repopulateTimer` triggers, populating the entries. This kicks off a `FastSpatial` height animation on the inner content (`resultsRect`).
-*   **Result:** The drawer slides up gently, but the content inside violently springs upward, combining into the signature bouncy expansion of the launcher.
+### 5.5 Implicit Spring Expansion on Open
+> **RULE:** The bouncy expansion effect of the launcher is achieved by a delayed instant-height change intersecting with the ongoing translation curve, NOT by a dedicated `Behavior on height`.
+*   **Pattern:** When the launcher opens, the drawer panel begins sliding up using `DefaultSpatial` (a mild spring to avoid a bottom-edge gap). Simultaneously, `Launcher.open()` calls `reset()`, instantly clearing content so `targetHeight` drops to 0. A fraction of a second later, `repopulateTimer` triggers, populating the entries. This instantly jumps `targetHeight` to its full value (~400px).
+*   **Result:** Because the outer translation (`_revealTranslateY`) calculates its distance based on `Math.max(islandContainer.height, targetHeight)`, this sudden mid-animation height jump is instantly scaled by the remainder of the `DefaultSpatial` `revealProgress` curve. The math produces a violent upward spring effect automatically, combining the gentle initial slide with a snappy content expansion without double-animating.
 
 ### 5.6 `repopulateTimer` Drives the Expansion
-*   The `repopulateTimer` in `LauncherContent.qml` is not just a loading delay—it is the explicit trigger for the open animation. By allowing the content to rest at 0 height for ~50ms before populating, it guarantees the `Behavior on height` will spring from 0 to full height *during* the slide-up reveal.
+*   The `repopulateTimer` in `LauncherContent.qml` is not just a loading delay—it is the explicit trigger for the open expansion. By allowing the content to rest at 0 height for ~50ms before populating, it guarantees the instant height jump occurs *during* the steepest part of the slide-up reveal, creating the signature bouncy feel.
 
 ### 5.7 Standalone Close Height Retention
 *   **Problem:** On standalone launcher close, the active state goes from launcher to hidden (both launcher and dock inactive). The target height instantly jumps from launcher height (~400px) to `Theming.dockHeight` (52px). Because the slide-down distance `_revealTranslateY` depends on `maxHeight = Math.max(container.height, targetHeight)`, this instant height change reduces the translation distance mid-animation. As a result, the panel stops translating and fails to slide fully off-screen, or jumps/stutters.
