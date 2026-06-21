@@ -36,15 +36,18 @@ Item {
         }
         return null;
     }
+    // Use the per-monitor active workspace (not Hyprland.focusedWorkspace which
+    // is the globally focused workspace) so multi-monitor setups report the
+    // correct window state for THIS monitor's dock.
     readonly property bool hasWindows: {
         if (specialWorkspace)
             return specialWorkspace.toplevels.values.length > 0;
-        return Hyprland.focusedWorkspace ? (Hyprland.focusedWorkspace.toplevels.values.length > 0) : false;
+        return (currentMonitor && currentMonitor.activeWorkspace) ? (currentMonitor.activeWorkspace.toplevels.values.length > 0) : false;
     }
     readonly property bool fullscreenActive: {
         if (specialWorkspace)
             return specialWorkspace.hasFullscreen;
-        return Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.hasFullscreen : false;
+        return (currentMonitor && currentMonitor.activeWorkspace) ? currentMonitor.activeWorkspace.hasFullscreen : false;
     }
 
     // --- Dock content ---

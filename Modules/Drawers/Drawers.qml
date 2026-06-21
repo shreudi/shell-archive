@@ -64,7 +64,8 @@ PanelWindow {
     implicitHeight: 650
 
     mask: Region {
-        // Full-screen click-through when launcher is open
+        // Full-screen input region when launcher is open — captures outside-clicks
+        // so they close the launcher instead of falling through to windows below.
         Region {
             x: 0
             y: 0
