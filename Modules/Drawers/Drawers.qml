@@ -1,10 +1,13 @@
 import "Widgets/Dock"
 import "Widgets/Launcher"
 import QtQuick
+import QtQuick.Effects
 import Quickshell
+import Quickshell.Widgets
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
+import qs.Components
 
 PanelWindow {
     id: root
@@ -165,61 +168,83 @@ PanelWindow {
         }
     }
 
-    // Dynamic island background — canvas draws the hugging pill shape with
-    // curved bottom-edge transitions. Slides up/down with reveal progress.
-    Canvas {
-        id: islandBgCanvas
+    // Dynamic island background — built from native hardware-accelerated shapes
+    // to avoid Canvas-to-FBO alpha blending artifacts (white edges).
+    Item {
+        id: islandVisuals
 
-        property real radius: Theming.radiusLg
+        property real islandRadius: Theming.radiusLg
         property real bulge: root.bulge
         property color bgColor: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
         property real islandWidth: islandContainer.width
-        property real islandHeight: islandContainer.height
+        property real islandHeight: Math.max(islandRadius + bulge, islandContainer.height)
 
-        width: parent.width
-        height: parent.height + 100
-        anchors.top: parent.top
-        anchors.horizontalCenter: parent.horizontalCenter
-        antialiasing: true
-
-        onBgColorChanged: requestPaint()
-        onRadiusChanged: requestPaint()
-        onBulgeChanged: requestPaint()
-        onIslandWidthChanged: requestPaint()
-        onIslandHeightChanged: requestPaint()
-
-        onPaint: {
-            var ctx = getContext("2d");
-            ctx.clearRect(0, 0, width, height);
-            ctx.beginPath();
-
-            var centerX = width / 2;
-            var halfW = islandWidth / 2;
-            var leftEdge = centerX - halfW;
-            var rightEdge = centerX + halfW;
-            var clampedHeight = Math.max(radius + bulge, islandHeight);
-            var baseHeight = parent.height;
-
-            ctx.moveTo(leftEdge - bulge, baseHeight);
-            ctx.arcTo(leftEdge, baseHeight, leftEdge, baseHeight - bulge, bulge);
-            ctx.lineTo(leftEdge, baseHeight - clampedHeight + radius);
-            ctx.arcTo(leftEdge, baseHeight - clampedHeight, leftEdge + radius, baseHeight - clampedHeight, radius);
-            ctx.lineTo(rightEdge - radius, baseHeight - clampedHeight);
-            ctx.arcTo(rightEdge, baseHeight - clampedHeight, rightEdge, baseHeight - clampedHeight + radius, radius);
-            ctx.lineTo(rightEdge, baseHeight - bulge);
-            ctx.arcTo(rightEdge, baseHeight, rightEdge + bulge, baseHeight, bulge);
-
-            var extraBottom = 100;
-            ctx.lineTo(rightEdge + bulge, baseHeight + extraBottom);
-            ctx.lineTo(leftEdge - bulge, baseHeight + extraBottom);
-
-            ctx.closePath();
-            ctx.fillStyle = bgColor;
-            ctx.fill();
-        }
+        anchors.fill: parent
 
         transform: Translate {
             y: root._revealTranslateY
+        }
+
+        // Main body (shadowed)
+        ClippingRectangle {
+            id: islandMainBody
+
+            width: parent.islandWidth
+            height: parent.islandHeight + 100 // Extra height for overshoot bounce
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: -100
+            anchors.horizontalCenter: parent.horizontalCenter
+            antialiasing: true
+            color: parent.bgColor
+            topLeftRadius: parent.islandRadius
+            topRightRadius: parent.islandRadius
+            bottomLeftRadius: 0
+            bottomRightRadius: 0
+
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowBlur: 1.0
+                shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                shadowVerticalOffset: 0
+                shadowHorizontalOffset: 0
+            }
+        }
+
+        // Left inverse corner (bulge)
+        RoundCorner {
+            corner: RoundCorner.CornerEnum.BottomRight
+            implicitSize: parent.bulge
+            color: parent.bgColor
+            anchors.bottom: parent.bottom
+            anchors.right: islandMainBody.left
+        }
+
+        // Left overshoot skirt
+        Rectangle {
+            width: parent.bulge
+            height: 100
+            color: parent.bgColor
+            anchors.top: parent.bottom
+            anchors.right: islandMainBody.left
+        }
+
+        // Right inverse corner (bulge)
+        RoundCorner {
+            corner: RoundCorner.CornerEnum.BottomLeft
+            implicitSize: parent.bulge
+            color: parent.bgColor
+            anchors.bottom: parent.bottom
+            anchors.left: islandMainBody.right
+        }
+
+        // Right overshoot skirt
+        Rectangle {
+            width: parent.bulge
+            height: 100
+            color: parent.bgColor
+            anchors.top: parent.bottom
+            anchors.left: islandMainBody.right
         }
     }
 
