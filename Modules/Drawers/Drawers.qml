@@ -1,10 +1,10 @@
+import "Widgets/Dock"
+import "Widgets/Launcher"
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
-import "Widgets/Dock"
-import "Widgets/Launcher"
 
 PanelWindow {
     id: root

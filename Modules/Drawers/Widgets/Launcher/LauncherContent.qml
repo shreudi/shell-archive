@@ -184,26 +184,45 @@ Item {
         searchField.forceActiveFocus()
     }
 
+    function cycleMode(forward) {
+        var modes = ["apps", "clipboard", "calculator", "emoji"]
+        var currentIdx = modes.indexOf(_activeCommand ? _activeCommand.name : (mode === "commands" ? "apps" : mode))
+        if (currentIdx === -1)
+            currentIdx = 0
+        var dir = forward ? 1 : -1
+        var nextIdx = (currentIdx + dir + modes.length) % modes.length
+        var nextMode = modes[nextIdx]
+
+        if (nextMode === "apps") {
+            _switchToAppsMode()
+        } else {
+            var cmd = null
+            for (var i = 0; i < commands.length; i++) {
+                if (commands[i].name === nextMode) {
+                    cmd = commands[i]
+                    break
+                }
+            }
+            if (cmd)
+                _switchToCommandMode(cmd, "")
+        }
+    }
+
     implicitHeight: {
+        var contentH = 0
         if (_activeCommand) {
             if (commandLoader.active && commandLoader.item)
-                return commandLoader.item.implicitHeight + Theming.spacingMd + searchField.height
-
-            return searchField.height
-        }
-        if (mode === "commands") {
+                contentH = commandLoader.item.implicitHeight + Theming.spacingMd
+        } else if (mode === "commands") {
             if (filteredCommands.length > 0)
-                return commandSuggestionsRect.height + Theming.spacingMd + searchField.height
-
-            return searchField.height
-        }
-        if (root.foundEntries.length > 0) {
-            return resultsRect.height + Theming.spacingMd + searchField.height
+                contentH = commandSuggestionsRect.height + Theming.spacingMd
+        } else if (root.foundEntries.length > 0) {
+            contentH = resultsRect.height + Theming.spacingMd
         } else if (searchField.text.length > 0) {
-            return noResultsText.height + Theming.spacingMd + searchField.height
-        } else {
-            return searchField.height
+            contentH = noResultsText.height + Theming.spacingMd
         }
+
+        return contentH + searchField.height + controlHints.height + Theming.spacing
     }
 
     Keys.onDownPressed: function(event) {
@@ -269,13 +288,135 @@ Item {
         }
     }
 
+    // Bottom row of navigation/action hints.
+    Row {
+        id: controlHints
+
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        height: Theming.fontSizeSmaller * 1.6
+        spacing: Theming.spacingLg
+
+        Row {
+            spacing: Theming.spacingSm
+            anchors.verticalCenter: parent.verticalCenter
+
+            Rectangle {
+                width: navKeyLabel.implicitWidth + Theming.spacing
+                height: navKeyLabel.implicitHeight + 2
+                radius: Theming.radiusTrack
+                color: Theming.withAlpha(Theming.surfaceOn, 0.06)
+                border.color: Theming.withAlpha(Theming.surfaceOn, 0.1)
+                border.width: 1
+                anchors.verticalCenter: parent.verticalCenter
+
+                Text {
+                    id: navKeyLabel
+
+                    anchors.centerIn: parent
+                    text: "↑↓"
+                    font.family: Theming.fontFamilyMono
+                    font.pixelSize: Theming.fontSizeSmallest
+                    font.weight: Theming.fontWeightBold
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                }
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Navigate"
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmaller
+                font.weight: Theming.fontWeightMedium
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+            }
+        }
+
+        Row {
+            spacing: Theming.spacingSm
+            anchors.verticalCenter: parent.verticalCenter
+
+            Rectangle {
+                width: enterKeyLabel.implicitWidth + Theming.spacing
+                height: enterKeyLabel.implicitHeight + 2
+                radius: Theming.radiusTrack
+                color: Theming.withAlpha(Theming.surfaceOn, 0.06)
+                border.color: Theming.withAlpha(Theming.surfaceOn, 0.1)
+                border.width: 1
+                anchors.verticalCenter: parent.verticalCenter
+
+                Text {
+                    id: enterKeyLabel
+
+                    anchors.centerIn: parent
+                    text: "Enter"
+                    font.family: Theming.fontFamilyMono
+                    font.pixelSize: Theming.fontSizeSmallest
+                    font.weight: Theming.fontWeightBold
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                }
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: {
+                    if (root._activeCommand)
+                        return "Copy"
+                    if (root.mode === "commands")
+                        return "Select"
+                    return "Open"
+                }
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmaller
+                font.weight: Theming.fontWeightMedium
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+            }
+        }
+
+        Row {
+            spacing: Theming.spacingSm
+            anchors.verticalCenter: parent.verticalCenter
+
+            Rectangle {
+                width: tabKeyLabel.implicitWidth + Theming.spacing
+                height: tabKeyLabel.implicitHeight + 2
+                radius: Theming.radiusTrack
+                color: Theming.withAlpha(Theming.surfaceOn, 0.06)
+                border.color: Theming.withAlpha(Theming.surfaceOn, 0.1)
+                border.width: 1
+                anchors.verticalCenter: parent.verticalCenter
+
+                Text {
+                    id: tabKeyLabel
+
+                    anchors.centerIn: parent
+                    text: "Tab"
+                    font.family: Theming.fontFamilyMono
+                    font.pixelSize: Theming.fontSizeSmallest
+                    font.weight: Theming.fontWeightBold
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                }
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Switch View"
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmaller
+                font.weight: Theming.fontWeightMedium
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+            }
+        }
+    }
+
     // Primary search input — drives app results, command suggestions (>) and shorthand switching.
     TextField {
         id: searchField
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: parent.bottom
+        anchors.bottom: controlHints.top
+        anchors.bottomMargin: Theming.spacing
         height: Theming.rowHeight // search should be slightly shorter than entries for better visual hierarchy
         placeholderText: {
             if (mode === "commands")
@@ -292,25 +433,17 @@ Item {
         font.pixelSize: Theming.fontSizeNormal
         font.weight: Theming.fontWeightDemiBold
         verticalAlignment: Text.AlignVCenter
-        leftPadding: Theming.spacingMd
+        leftPadding: Theming.spacingMd + Theming.iconSizeLg + Theming.spacing
         rightPadding: Theming.spacingMd
         selectedTextColor: Theming.primaryOn
         selectionColor: Theming.primary
         background: Rectangle {
             radius: Theming.radius
-            color: Theming.surfaceContainerHigh
-            border.color: searchField.activeFocus ? Theming.primary : Theming.outlineVariant
-            border.width: searchField.activeFocus ? 2 : 1
+            color: searchField.activeFocus ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh
 
-            Behavior on border.color {
+            Behavior on color {
                 ColorAnimation {
                     duration: Theming.plainDurationShort3
-                }
-            }
-
-            Behavior on border.width {
-                NumberAnimation {
-                    duration: Theming.plainDurationShort2
                 }
             }
         }
@@ -351,12 +484,47 @@ Item {
             }
         }
 
+        Keys.onTabPressed: function(event) {
+            root.cycleMode(true)
+            event.accepted = true
+        }
+        Keys.onBacktabPressed: function(event) {
+            root.cycleMode(false)
+            event.accepted = true
+        }
         Keys.onEscapePressed: function(event) {
             if (mode === "apps") {
                 root.closeRequested()
                 event.accepted = true
             } else {
                 event.accepted = false
+            }
+        }
+
+        // Contextual search/mode icon
+        Text {
+            id: searchIcon
+
+            anchors.left: parent.left
+            anchors.leftMargin: Theming.spacingMd
+            anchors.verticalCenter: parent.verticalCenter
+            text: {
+                if (root._activeCommand)
+                    return root._activeCommand.icon
+
+                if (root.mode === "commands")
+                    return "terminal"
+
+                return "search"
+            }
+            font.family: Theming.fontFamilyIcon
+            font.pixelSize: Theming.iconSizeLg
+            color: searchField.activeFocus ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theming.plainDurationShort3
+                }
             }
         }
     }

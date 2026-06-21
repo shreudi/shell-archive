@@ -85,8 +85,14 @@ Item {
     LauncherContent {
         id: launcherContent
 
-        anchors.fill: parent
-        anchors.margins: Theming.panelPaddingLg
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: Theming.panelPaddingLg
+        anchors.rightMargin: Theming.panelPaddingLg
+        anchors.topMargin: Theming.panelPaddingLg
+        anchors.bottomMargin: Theming.spacing
         focus: true
         onCloseRequested: root.close()
     }
