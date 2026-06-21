@@ -9,7 +9,7 @@ import qs.Core
 Item {
     id: root
 
-    property list<DesktopEntry> foundEntries: DesktopEntries.applications.values
+    property var foundEntries: DesktopEntries.applications.values
     property var decodedImages: ({})
     property int maxVisibleItems: 8
     property string mode: "apps"
@@ -51,14 +51,21 @@ Item {
     function updateFoundEntries() {
         var query = searchField.text.toLowerCase().trim()
         if (query.length === 0) {
-            foundEntries = DesktopEntries.applications.values
+            foundEntries = DesktopEntries.applications.values // ponytail: no need to slice to 50, QML ListView lazily instantiates items
         } else {
-            foundEntries = DesktopEntries.applications.values.filter(function(e) {
+            var results = []
+            var source = DesktopEntries.applications.values
+            for (var i = 0; i < source.length; i++) {
+                var e = source[i]
                 var name = e.name.toLowerCase()
                 var genericName = (e.genericName || "").toLowerCase()
                 var keywords = (e.keywords || []).join(" ").toLowerCase()
-                return name.indexOf(query) !== -1 || genericName.indexOf(query) !== -1 || keywords.indexOf(query) !== -1
-            })
+                if (name.indexOf(query) !== -1 || genericName.indexOf(query) !== -1 || keywords.indexOf(query) !== -1) {
+                    results.push(e)
+                    if (results.length >= 50) break
+                }
+            }
+            foundEntries = results
         }
         entriesList.currentIndex = foundEntries.length > 0 ? 0 : -1
         entriesList.positionViewAtIndex(0, ListView.Beginning)
@@ -293,6 +300,19 @@ Item {
         }
     }
 
+    Timer {
+        id: searchDebounceTimer
+
+        interval: 60
+        onTriggered: {
+            if (root.mode === "commands") {
+                root._updateCommandSuggestions()
+            } else if (root.mode === "apps") {
+                root.updateFoundEntries()
+            }
+        }
+    }
+
     // Bottom row of navigation/action hints.
     Row {
         id: controlHints
@@ -475,7 +495,7 @@ Item {
                 if (mode !== "apps")
                     mode = "apps"
 
-                updateFoundEntries()
+                searchDebounceTimer.restart()
             }
         }
         onAccepted: {

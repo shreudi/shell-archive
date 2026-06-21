@@ -145,13 +145,19 @@ Item {
     function _updateFilteredEntries() {
         var query = filterText.toLowerCase().trim()
         if (query.length === 0) {
-            _filteredEntries = _entries.slice()
+            _filteredEntries = _entries.slice() // ponytail: no need to slice to 50, QML ListView lazily instantiates items
         } else {
-            _filteredEntries = _entries.filter(function(e) {
+            var results = []
+            for (var i = 0; i < _entries.length; i++) {
+                var e = _entries[i]
                 if (e.isImage)
-                    return false
-                return e.content.toLowerCase().indexOf(query) !== -1
-            })
+                    continue
+                if (e.content.toLowerCase().indexOf(query) !== -1) {
+                    results.push(e)
+                    if (results.length >= 50) break
+                }
+            }
+            _filteredEntries = results
         }
         clipList.currentIndex = _filteredEntries.length > 0 ? 0 : -1
         clipList.positionViewAtIndex(0, ListView.Beginning)
@@ -169,8 +175,15 @@ Item {
         return "png"
     }
 
-    onFilterTextChanged: _updateFilteredEntries()
+    onFilterTextChanged: searchDebounceTimer.restart()
     Component.onCompleted: lsTmpProc.running = true
+
+    Timer {
+        id: searchDebounceTimer
+
+        interval: 60
+        onTriggered: root._updateFilteredEntries()
+    }
 
     implicitHeight: {
         if (_filteredEntries.length === 0) {
