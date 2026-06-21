@@ -300,7 +300,7 @@ Item {
 
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
-        height: Theming.fontSizeSmaller * 1.6
+        height: Theming.fontSizeHuge // 22 scales correctly with font size
         spacing: Theming.spacingLg
 
         Row {
