@@ -1,5 +1,5 @@
 # Drawers Architecture
-`Keywords: drawers, dynamic island, dock, launcher, PanelWindow, hugging shape, input mask, exclusive zone, Wayland, animation curves`
+`Keywords: drawers, dynamic island, dock, launcher, PanelWindow, hugging shape, input mask, exclusive zone, Wayland, animation curves, ClippingRectangle, RoundCorner, MultiEffect, ShaderEffectSource, masking, shadow`
 
 The Drawers module (`Modules/Drawers/`) is Matushell's bottom-anchored "dynamic island." Instead of maintaining separate windows for the application dock and the app launcher, it unifies them into a single continuous `PanelWindow` (`matushell:drawers`). This design allows seamless, fluid width and height morphing between the compact dock and the massive launcher without Wayland surface-creation stutter.
 
@@ -7,7 +7,7 @@ The Drawers module (`Modules/Drawers/`) is Matushell's bottom-anchored "dynamic 
 
 ## 1. The Dynamic Island Concept
 
-The Drawers window operates as an invisible full-screen-width container docked to the bottom edge. Visual boundaries are drawn strictly by internal clipping containers and a dynamic Canvas background.
+The Drawers window operates as an invisible full-screen-width container docked to the bottom edge. Visual boundaries are drawn strictly by internal clipping containers and a native hardware-accelerated shape background.
 
 ### 1.1 State Transitions
 The island shifts between three primary logical states:
@@ -45,12 +45,16 @@ mask: Region {
 
 ---
 
-## 3. The Canvas Background (`islandBgCanvas`)
+## 3. The Island Background (`islandVisuals`)
 
-The physical shape of the island is drawn via an HTML5-style QML `Canvas` rather than native Qt `Rectangle` items.
+The physical shape of the island is built from native Qt hardware-accelerated primitives rather than a `Canvas`. This avoids the alpha-premultiplication artifacts (white fringing, Lego-brick seams) that arise when compositing semi-transparent shapes on a transparent Wayland surface.
 
-*   **Why Canvas?** Matushell's aesthetic requires "hugging" shapes—the corners of the panel don't just round inward; they feature inverse curves (`arcTo`) that sweep outward to visually merge with the screen bezel. Standard QML `Rectangle.radius` cannot draw reverse/concave corners. 
-*   **Performance:** The canvas is explicitly forced to redraw `onPaint` only when properties like `bgColor`, `radius`, or `targetWidth` change. It translates cleanly via a `y: root._revealTranslateY` transform, avoiding expensive repaints during the vertical slide-in animation.
+*   **Shape assembly:** A `ClippingRectangle` forms the main rounded body. Two `RoundCorner` items (using Quickshell's `Shape.CurveRenderer`-based inverse corner component) extend the left and right "bulge" transitions into the screen edge. Two `Rectangle` skirts (height 100, extending below the screen floor) fill the gap during spring overshoot bounce.
+*   **Self-masking shadow pattern:** All shape primitives live inside an `Item` (`islandMask`) with `layer.enabled: true`. A `ShaderEffectSource` captures this group's FBO with `hideSource: true` (using `visible: false` would silently kill geometry generation for `ClippingRectangle`). That texture is fed back into a `MultiEffect` applied as `layer.effect` on the same `islandMask` item — the item masks itself with its own snapshot — sharpening alpha edges and casting a drop shadow in a single GPU pass.
+*   **Why not Canvas?** `Canvas` requires explicit `requestPaint()` calls and repaints synchronously on the QML thread. Native shapes offload path tessellation to the scene graph's render thread and integrate with Qt's layer/FBO system without any paint callbacks.
+*   **Tight bounding box:** `islandVisuals` is sized to exactly `islandWidth + (bulge * 2)` × `islandHeight + 100`, anchored `bottom: parent.bottom` with `bottomMargin: -100`. This guarantees `MultiEffect`'s mask texture coordinates map 1:1 to the shapes — a full-screen bounding box causes the shadow to mismatch the silhouette.
+
+For the complete masking rules and code template, see `docs/ui/advanced-masking.md`.
 
 ---
 

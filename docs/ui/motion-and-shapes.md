@@ -1,5 +1,5 @@
 # UI Motion & Dynamic Shapes
-`Keywords: animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand, drawers, dock, launcher, reveal, animateHeight, asymmetric, close-only`
+`Keywords: animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand, drawers, dock, launcher, reveal, animateHeight, asymmetric, close-only, ClippingRectangle, RoundCorner, MultiEffect, masking, shadow`
 
 This document details the unified spring animation token system, layout height transition patterns, Wayland window sizing, and edge-hugging shape mathematics.
 
@@ -113,6 +113,8 @@ Behavior on height {
 ## 4. Edge-Hugging Shapes
 
 Used for launcher drawers and panels that curve into the screen edge rather than using straight borders.
+
+> **Consumer note:** Do not wire `PathCubic` / `Shape` paths manually. The `RoundCorner` component (`Components/Visual/RoundCorner.qml`) encapsulates the inverse-corner path using `Shape.CurveRenderer` internally. Pair it with `ClippingRectangle` (from `Quickshell.Widgets`) for the main body. For transparent panels with drop shadows, follow the self-masking pattern in `docs/ui/advanced-masking.md` — the raw path math below describes what `RoundCorner` does internally.
 
 ### 4.1 Path Structure (9 Segments Clockwise)
 1.  **Floor Start:** `PathMove` starting at `x = nomX - bulge`, `y = h` (extends below screen floor).

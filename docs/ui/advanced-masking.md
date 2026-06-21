@@ -1,5 +1,5 @@
 # Advanced Masking & Seamless Transparency
-`Keywords: masking, ShaderEffectSource, MultiEffect, transparency, alpha blending, FBO, white edge artifact, drop shadow, ClippingRectangle, RoundCorner, seamless`
+`Keywords: masking, ShaderEffectSource, MultiEffect, transparency, alpha blending, FBO, white edge artifact, drop shadow, ClippingRectangle, RoundCorner, seamless, self-masking, layer.effect, dynamic island`
 
 When building complex panel shapes (e.g., dynamic islands, hugging docks) from multiple QML primitives, combining them with semi-transparent colors and drop shadows natively causes severe visual artifacts in Quickshell/Wayland:
 1. **Lego Brick Seams:** Two adjacent semi-transparent shapes will double-blend their anti-aliased edge pixels, creating a dark seam.
@@ -50,47 +50,56 @@ Assemble the physical shape using `ClippingRectangle` and `RoundCorner`.
     }
 ```
 
-### 3. The ShaderEffectSource (The Middleman)
-Do **not** use `visible: false` or `opacity: 0` on the mask, as it breaks Qt's geometry generation for complex shapes. Instead, feed the visible mask into a `ShaderEffectSource` and use `hideSource: true`. This hides the item from the screen while guaranteeing the FBO texture is perfectly rendered.
+### 3. The Self-Masking Effect
+Apply `layer.effect: MultiEffect` directly to the shape group `Item` (not to a separate Rectangle). The `MultiEffect` uses the shape group's **own** `ShaderEffectSource` snapshot as its `maskSource` — the item masks itself. This sharpens the alpha edges of the flattened FBO and casts the shadow from the same exact silhouette in a single pass.
+
+Do **not** use `visible: false` or `opacity: 0` on the shape group — this silently kills Qt's geometry generation for `ClippingRectangle` and `Shape` paths. Use `ShaderEffectSource { hideSource: true }` instead to capture the FBO while hiding the source from the scene.
+
+You **must** include `maskThresholdMin: 0.5` and `maskSpreadAtMin: 1.0`, otherwise `MultiEffect` cannot cut the alpha silhouette correctly and falls back to rendering a flat rectangle.
 
 ```qml
-    ShaderEffectSource {
-        id: panelMaskTexture
-        sourceItem: panelMask
-        hideSource: true
-        live: true
-    }
-```
-
-### 4. The Shadow Caster
-Create a base `Rectangle` that fills the tight bounding box.
-* Set its color to **`"transparent"`**. This makes the base invisible, acting purely as a vehicle for the shadow and the mask.
-* Apply `layer.enabled: true` and `MultiEffect`.
-* You **must** include `maskThresholdMin: 0.5` and `maskSpreadAtMin: 1.0` to ensure the alpha channel cuts perfectly.
-
-```qml
-    Rectangle {
+    Item {
+        id: panelMask
         anchors.fill: parent
-        color: "transparent"
-
+        layer.smooth: true
         layer.enabled: true
         layer.effect: MultiEffect {
             maskEnabled: true
-            maskSource: panelMaskTexture
+            maskSource: panelMaskTexture   // ← ShaderEffectSource of self (see below)
             maskThresholdMin: 0.5
             maskSpreadAtMin: 1.0
-            
             shadowEnabled: true
             shadowBlur: 1.0
             shadowColor: Qt.rgba(0, 0, 0, 0.5)
             shadowVerticalOffset: 0
             shadowHorizontalOffset: 0
         }
+
+        ClippingRectangle {
+            id: mainBody
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+            // ... radii and anchors ...
+        }
+
+        RoundCorner {
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+            // ...
+        }
+    }
+
+    ShaderEffectSource {
+        id: panelMaskTexture
+        sourceItem: panelMask   // ← points back to the shape group
+        hideSource: true
+        live: true
     }
 ```
 
+> **Why self-referential?** Qt evaluates `layer.effect` after the item's own FBO is composited. Feeding the item's own `ShaderEffectSource` snapshot back as `maskSource` gives `MultiEffect` a clean, already-flattened alpha texture to cut against — without requiring a second invisible Rectangle or a separate rendering pass.
+
 ### Summary of Data Flow
-1. Solid pieces are drawn semi-transparently.
-2. `layer.enabled` flattens them into a single seamless FBO, bypassing double-blending.
-3. `ShaderEffectSource` safely hides them from the UI while keeping the FBO alive.
-4. `MultiEffect` reads the FBO's transparent pixels, draws them, and casts a smooth shadow from their exact alpha silhouette behind a fully transparent base.
+1. Shapes are drawn with the actual semi-transparent color inside the shape group.
+2. `layer.enabled` on the shape group flattens all shapes into a single FBO, eliminating double-blending seams at shared edges.
+3. `ShaderEffectSource { hideSource: true }` captures that FBO as a stable texture while removing the source from the visible scene (avoids the `visible: false` geometry-kill bug).
+4. `layer.effect: MultiEffect` on the same shape group uses that texture as `maskSource` to sharpen alpha edges, then casts a drop shadow from the silhouette — all in one GPU pass.
+5. No separate transparent Rectangle needed; the shadow vehicle and the mask are the same item.
