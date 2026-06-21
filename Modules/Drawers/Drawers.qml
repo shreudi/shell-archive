@@ -12,14 +12,29 @@ PanelWindow {
     property var barWindow: null
     property bool _pendingOpen: false
     property bool _pendingClose: false
+    property bool _closingLauncher: false // true if closing launcher in standalone mode (no dock)
 
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
     readonly property bool showDock: !launcherActive && dockWidget.isActive
     readonly property bool reveal: launcherActive || showDock
     readonly property real bulge: Theming.radiusLg
     readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockWidget.desiredWidth
-    readonly property int targetHeight: launcherActive ? (launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400) : Theming.dockHeight
+    readonly property int targetHeight: {
+        if (launcherActive) {
+            return launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400;
+        } else if (dockWidget.isActive) {
+            return Theming.dockHeight;
+        } else {
+            // Standalone mode, closing or closed.
+            // Keep the height of the launcher while animating closed so the slide down is calculated correctly.
+            if (_closingLauncher && revealProgress > 0) {
+                return launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400;
+            }
+            return Theming.dockHeight;
+        }
+    }
     property real revealProgress: 0.0
+
     // Asymmetric open/close: open uses spatial spring (overshoot), close uses effects (no overshoot).
     // Set imperatively in onRevealChanged BEFORE revealProgress changes so the Behavior reads the right curve.
     // See docs/ui/motion-and-shapes.md §5.1
@@ -63,15 +78,24 @@ PanelWindow {
         }
     }
 
+    onRevealProgressChanged: {
+        if (revealProgress === 0.0) {
+            _closingLauncher = false;
+        }
+    }
+
     onLauncherActiveChanged: {
         _sizeCurve = launcherActive ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects;
         if (launcherActive) {
             _pendingOpen = true;
+            _closingLauncher = false;
             Qt.callLater(function() {
                 root._pendingOpen = false;
             });
         } else {
             _pendingClose = true;
+            // Standalone close: keep launcher height during slide-down if dock is inactive
+            _closingLauncher = !dockWidget.isActive;
             Qt.callLater(function() {
                 root._pendingClose = false;
             });
@@ -83,7 +107,7 @@ PanelWindow {
         // bounce without the extreme bottom-edge gap of Fast spatial (1.67).
         // Size always uses Fast spatial for consistent spring on width growth.
         // See docs/ui/motion-and-shapes.md §5.1
-        _revealCurve = Theming.motionCurveDefaultSpatial;
+        _revealCurve = reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
         _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
         _sizeCurve = Theming.motionCurveFastSpatial;
         revealProgress = reveal ? 1.0 : 0.0;

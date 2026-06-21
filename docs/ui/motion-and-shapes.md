@@ -237,3 +237,7 @@ onLoaded: {
 }
 ```
 CalculatorView also has the property (for interface consistency) but has no `Behavior on height` to gate.
+
+### 5.7 Standalone Close Height Retention
+*   **Problem:** On standalone launcher close, the active state goes from launcher to hidden (both launcher and dock inactive). The target height instantly jumps from launcher height (~400px) to `Theming.dockHeight` (52px). Because the slide-down distance `_revealTranslateY` depends on `maxHeight = Math.max(container.height, targetHeight)`, this instant height change reduces the translation distance mid-animation. As a result, the panel stops translating and fails to slide fully off-screen, or jumps/stutters.
+*   **Pattern:** Track whether the launcher is specifically closing using a private `_closingLauncher` flag set in `onLauncherActiveChanged` when transitioning to an inactive dock (`_closingLauncher = !dockWidget.isActive`). In the `targetHeight` binding, if `_closingLauncher` is true and the slide-down is in progress (`revealProgress > 0`), return the launcher's open height. This ensures a stable slide-down translation. Once fully off-screen (`revealProgress === 0.0`), reset the flag to allow the default dock height behavior.
