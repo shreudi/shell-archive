@@ -25,7 +25,7 @@ import qs.Core
  * - cliphist delete: Remove a specific entry from history
  * - cliphist wipe: Clear all clipboard history
  *
- * Images are decoded to /tmp/matushell-clip-* files and cleaned up when the launcher
+ * Images are decoded to /tmp/matushell/cliphist-image/* files and cleaned up when the launcher
  * is destroyed (see LauncherContent.Component.onDestruction).
  */
 Item {
@@ -122,7 +122,7 @@ Item {
         actionProc._pendingAction = "wipe"
         actionProc.running = true
         imageDecodeProc._queue = []
-        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell-clip-*"])
+        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell/cliphist-image/*"])
         // Reset image caches so re-populated entries aren't falsely skipped.
         if (launcherContent) {
             launcherContent.decodedImages = {}
@@ -138,7 +138,7 @@ Item {
         actionProc.command = ["sh", "-c", "cliphist list | awk -F'\\t' '$1==\"" + id + "\"' | cliphist delete"]
         actionProc._pendingAction = "delete"
         actionProc.running = true
-        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell-clip-" + id + ".*"])
+        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell/cliphist-image/" + id + ".*"])
         MatusLogger.log("Clip", "Deleted entry " + id)
     }
 
@@ -283,7 +283,7 @@ Item {
 
         function _startNext() {
             var e = _queue[0]
-            command = ["sh", "-c", "cliphist decode " + e.id + " > /tmp/matushell-clip-" + e.id + "." + e.ext + " || rm -f /tmp/matushell-clip-" + e.id + "." + e.ext]
+            command = ["sh", "-c", "cliphist decode " + e.id + " > /tmp/matushell/cliphist-image/" + e.id + "." + e.ext + " || rm -f /tmp/matushell/cliphist-image/" + e.id + "." + e.ext]
             running = true
         }
 
@@ -336,12 +336,12 @@ Item {
         }
     }
 
-    // Scans existing /tmp/matushell-clip-* files at load so images copied before
+    // Scans existing /tmp/matushell/cliphist-image/* files at load so images copied before
     // this shell session are marked decoded immediately — no re-decode needed.
     Process {
         id: lsTmpProc
 
-        command: ["sh", "-c", "ls /tmp/matushell-clip-* 2>/dev/null"]
+        command: ["sh", "-c", "mkdir -p /tmp/matushell/cliphist-image && ls /tmp/matushell/cliphist-image/ 2>/dev/null"]
         running: false
 
         stdout: StdioCollector {
@@ -349,7 +349,7 @@ Item {
                 var map = {}
                 var lines = text.split('\n')
                 for (var i = 0; i < lines.length; i++) {
-                    var m = lines[i].match(/matushell-clip-(\d+)\.(\w+)$/)
+                    var m = lines[i].match(/^(\d+)\.(\w+)$/)
                     if (m)
                         map[parseInt(m[1], 10)] = m[2]
                 }
@@ -498,7 +498,7 @@ Item {
 
                     Image {
                         visible: clipDelegate.modelData.isImage && clipDelegate._hasImage
-                        source: visible ? "file:///tmp/matushell-clip-" + clipDelegate.modelData.id + "." + clipDelegate._imageExt : ""
+                        source: visible ? "file:///tmp/matushell/cliphist-image/" + clipDelegate.modelData.id + "." + clipDelegate._imageExt : ""
                         fillMode: Image.PreserveAspectFit
                         Layout.fillWidth: true
                         Layout.preferredHeight: visible ? parent.height - Theming.spacingMd * 2 : 0

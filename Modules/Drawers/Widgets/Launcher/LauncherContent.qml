@@ -277,7 +277,7 @@ Item {
     }
 
     Component.onDestruction: {
-        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell-clip-*"])
+        Quickshell.execDetached(["sh", "-c", "rm -rf /tmp/matushell/cliphist-image/"])
     }
 
     Timer {
