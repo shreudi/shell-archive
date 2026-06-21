@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
+import qs.Components
 
 Item {
     id: root
@@ -66,6 +67,11 @@ Item {
                 required property var modelData
 
                 appToplevel: modelData
+
+                onUnpinRequested: function(appId) {
+                    unpinPopup.pendingAppId = appId;
+                    unpinPopup.show();
+                }
             }
         }
     }
@@ -89,6 +95,24 @@ Item {
         onTriggered: {
             Hyprland.refreshMonitors();
             Hyprland.refreshWorkspaces();
+        }
+    }
+
+    // ponytail: shared popup instance to avoid per-button PanelWindow overhead
+    MatusConfirmPopup {
+        id: unpinPopup
+
+        property string pendingAppId: ""
+
+        barWindow: ({ "screen": root.panelScreen })
+        title: "Unpin App"
+        description: "Are you sure you want to remove this app from the dock?"
+        confirmLabel: "Unpin"
+        confirmColor: Theming.error
+        confirmTextColor: Theming.errorOn
+
+        onConfirmed: {
+            if (pendingAppId !== "") MatusTaskbarService.togglePin(pendingAppId);
         }
     }
 }

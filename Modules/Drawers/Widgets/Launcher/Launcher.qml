@@ -7,13 +7,14 @@ Item {
 
     property bool isOpen: false
 
+    // view with titles has tighter top margin and spacing (clipboard and calculator)
+    readonly property int topMargin: (launcherContent.mode === "clipboard" || launcherContent.mode === "calculator") ? Theming.spacingMd : Theming.panelPaddingLg
+    readonly property int bottomMargin: Theming.spacing
+
     function open() {
-        // Suppress content height animations during open — reset() clears entries
-        // and repopulateTimer refills them, which would stutter if animated.
-        // repopulateTimer re-enables animateHeight after entries load.
-        // See docs/ui/motion-and-shapes.md section 5.5
-        launcherContent.animateHeight = false;
         isOpen = true;
+        // reset() instantly clears content so height drops to 0. 
+        // This allows repopulateTimer to animate the bouncy expansion.
         launcherContent.reset();
         Qt.callLater(function() {
             launcherContent.forceSearchFocus();
@@ -55,10 +56,9 @@ Item {
     }
 
     function openCommand(commandName, initialText) {
-        if (!isOpen)
-            launcherContent.animateHeight = false;
-
         isOpen = true;
+        // reset() instantly clears content so height drops to 0. 
+        // This allows repopulateTimer to animate the bouncy expansion.
         launcherContent.reset();
         launcherContent.openCommand(commandName, initialText || "");
         Qt.callLater(function() {
@@ -78,15 +78,21 @@ Item {
         launcherContent.forceSearchFocus();
     }
 
-    implicitHeight: launcherContent.implicitHeight
+    implicitHeight: launcherContent.implicitHeight + topMargin + bottomMargin
     focus: true
 
     // Launcher UI content — search field, results list, and command views.
     LauncherContent {
         id: launcherContent
 
-        anchors.fill: parent
-        anchors.margins: Theming.panelPaddingLg
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: Theming.panelPaddingLg
+        anchors.rightMargin: Theming.panelPaddingLg
+        anchors.topMargin: root.topMargin
+        anchors.bottomMargin: root.bottomMargin
         focus: true
         onCloseRequested: root.close()
     }

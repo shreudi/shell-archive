@@ -11,6 +11,9 @@ This directory contains the developer documentation and design constraints for M
 *   **[bar-panels.md](architecture/bar-panels.md)**
     *   *Keywords:* bar, hugging mode, flat mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray.
     *   *Focus:* Status bar layout dynamics, widget loading, and window positioning rules.
+*   **[drawers.md](architecture/drawers.md)**
+    *   *Keywords:* drawers, dynamic island, dock, launcher, PanelWindow, hugging shape, input mask, exclusive zone, Wayland.
+    *   *Focus:* Unification of the Dock and Launcher into a fluid, bottom-anchored dynamic island.
 
 ### 2. User Interface (UI)
 *   **[design-tokens.md](ui/design-tokens.md)**

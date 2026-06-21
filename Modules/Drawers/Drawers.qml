@@ -1,10 +1,10 @@
+import "Widgets/Dock"
+import "Widgets/Launcher"
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
-import "Widgets/Dock"
-import "Widgets/Launcher"
 
 PanelWindow {
     id: root
@@ -21,14 +21,14 @@ PanelWindow {
     readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockWidget.desiredWidth
     readonly property int targetHeight: {
         if (launcherActive) {
-            return launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400;
+            return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
         } else if (dockWidget.isActive) {
             return Theming.dockHeight;
         } else {
             // Standalone mode, closing or closed.
             // Keep the height of the launcher while animating closed so the slide down is calculated correctly.
             if (_closingLauncher && revealProgress > 0) {
-                return launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400;
+                return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
             }
             return Theming.dockHeight;
         }
@@ -86,6 +86,13 @@ PanelWindow {
     }
 
     onLauncherActiveChanged: {
+        if (reveal) {
+            var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
+            _sizeCurve = (launcherActive && dockIsWider) ? Theming.motionCurveFastEffects : Theming.motionCurveFastSpatial;
+        } else {
+            _sizeCurve = Theming.motionCurveFastEffects;
+        }
+
         if (launcherActive) {
             _pendingOpen = true;
             _closingLauncher = false;
@@ -105,12 +112,21 @@ PanelWindow {
     onRevealChanged: {
         // Reveal uses Default spatial (mild overshoot, y-control 1.21) — subtle
         // bounce without the extreme bottom-edge gap of Fast spatial (1.67).
+        // The heavy bounce of the launcher actually comes from the content's
+        // repopulate height animation (layered on top of this translation).
         // Size uses Fast spatial on open (consistent spring on width growth) and
         // Fast effects on close (no overshoot, reaches zero smoothly).
         // See docs/ui/motion-and-shapes.md section 5.1
         _revealCurve = reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
         _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
-        _sizeCurve = reveal ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects;
+        
+        if (reveal) {
+            var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
+            _sizeCurve = (launcherActive && dockIsWider) ? Theming.motionCurveFastEffects : Theming.motionCurveFastSpatial;
+        } else {
+            _sizeCurve = Theming.motionCurveFastEffects;
+        }
+        
         revealProgress = reveal ? 1.0 : 0.0;
     }
 

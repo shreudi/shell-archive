@@ -84,10 +84,13 @@ MouseArea {
         height: Theming.iconSizeSm
         source: root.trayItemData ? root.trayItemData.icon : ""
         asynchronous: true
-        layer.enabled: MatusConfig.barTrayTintIcons
+        layer.enabled: MatusConfig.barTrayIconStyle !== 0
         layer.effect: MultiEffect {
-            colorization: 1.0
+            colorization: MatusConfig.barTrayIconStyle === 2 ? 1.0 : 0.40
             colorizationColor: Theming.primary
+            saturation: MatusConfig.barTrayIconStyle === 2 ? -1.0 : -0.25
+            contrast: MatusConfig.barTrayIconStyle === 2 ? 0.25 : 0.0
+            brightness: MatusConfig.barTrayIconStyle === 2 ? -0.25 : 0.0
         }
     }
 

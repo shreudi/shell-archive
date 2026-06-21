@@ -14,9 +14,7 @@ Item {
     id: root
 
     property string filterText: ""
-    // Interface consistency with other command views — bound from LauncherContent
-    // but CalculatorView has no Behavior on height to gate.
-    property bool animateHeight: true
+    property bool isPopulating: false
 
     property string _expression: ""
     property string _resultText: ""
@@ -182,7 +180,7 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        height: Theming.rowHeight
+        height: Theming.fontSizeLarger + Theming.spacingMd
         spacing: Theming.spacingMd
 
         Text {

@@ -78,15 +78,17 @@ Use reactive APIs instead of spawning shell tools on intervals:
 
 ## 6. Large Datasets & In-Memory Filtering
 
-### 6.1 Shared Singletons (`.pragma library`)
+### 6.1 Array Assignment Freeze (`list<var>` vs `var`)
 *   **Pattern:** Pre-compile massive static JSON datasets (like the 3,500+ emoji database) into JavaScript files marked with `.pragma library`. This parses them exactly once at startup.
-*   **Rule:** Never assign a `.pragma library` array into a strictly-typed `list<var>` property. QML will deeply iterate and wrap every single item inside a QML wrapper on instantiation, freezing the UI. Use a generic `property var` reference instead:
+*   **Rule:** Never assign a large JavaScript array (whether from a `.pragma library` or dynamically parsed from a `Process` like `cliphist`) into a strictly-typed `list<var>` property. QML will deeply iterate and wrap every single item inside a QML wrapper on assignment, freezing the UI. Always use a generic `property var` reference instead:
 ```qml
-// WRONG: freezes QML engine
-property list<var> _emojis: EmojiDB.data
+// WRONG: O(N) deep QML wrapping, freezes engine
+property list<var> _entries: []
+_entries = parsedLargeArray
 
-// CORRECT: O(1) pointer assignment, zero lag
-property var _emojis: EmojiDB.data
+// CORRECT: O(1) JavaScript pointer assignment, zero lag
+property var _entries: []
+_entries = parsedLargeArray
 ```
 
 ### 6.2 Filtering Optimizations
