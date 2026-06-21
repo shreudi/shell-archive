@@ -63,7 +63,7 @@ For the complete masking rules and code template, see `docs/ui/advanced-masking.
 Animating a dual-purpose container requires careful orchestration to prevent height bounds from fighting each other.
 
 ### 4.1 Target Tracking
-The container sets `targetWidth` and `targetHeight` bindings. The components inside (`islandContainer` and `islandBgCanvas`) animate towards these targets.
+The container sets `targetWidth` and `targetHeight` bindings. The components inside (`islandContainer` and `islandVisuals`) animate towards these targets.
 *   **Standalone Close Retention:** If the launcher is closed while the dock is disabled, `_closingLauncher` keeps the `targetHeight` pegged to the massive ~400px launcher height during the slide-down. Without this, the container would instantly snap to 52px, causing the mathematical slide-down translation (`_revealTranslateY`) to clip the panel out of existence mid-frame.
 
 ### 4.2 Decoupled Spring Animations

@@ -50,6 +50,8 @@ Assemble the physical shape using `ClippingRectangle` and `RoundCorner`.
     }
 ```
 
+> **`layer.enabled` is mandatory and must stay `true` at all times — do not gate it behind an `_animating` flag like other panels.** The shape group's flattened FBO *is* the mask texture: without `layer.enabled`, `MultiEffect` has nothing to cut against and the panel renders as nothing (or a flat rectangle). This is the one documented, tested exception to [`docs/constraints/performance.md §1`](../constraints/performance.md), which normally forbids layers on resizing items. For self-masking panels the per-frame FBO reallocation during width/height animation is the *cost of correctness* — keep the layer on whether the panel is static or morphing. If morph-time jank is ever measured, the mitigation is a **fixed-max-size** bounding box (so the FBO stops reallocating), never disabling the layer.
+
 ### 3. The Self-Masking Effect
 Apply `layer.effect: MultiEffect` directly to the shape group `Item` (not to a separate Rectangle). The `MultiEffect` uses the shape group's **own** `ShaderEffectSource` snapshot as its `maskSource` — the item masks itself. This sharpens the alpha edges of the flattened FBO and casts the shadow from the same exact silhouette in a single pass.
 

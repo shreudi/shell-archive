@@ -175,7 +175,6 @@ PanelWindow {
 
         property real islandRadius: Theming.radiusLg
         property real bulge: root.bulge
-        property color bgColor: "transparent" // this is the actual rectangle and its transparent
         property real islandWidth: islandContainer.width
         property real islandHeight: Math.max(islandRadius + bulge, islandContainer.height)
 
@@ -192,6 +191,7 @@ PanelWindow {
         // 1. The Silhouette Mask (The masked rectangle that looks like the island shape, including the bulge) — this is what creates the smooth rounded corners and the bulge without jagged edges.
         Item {
             id: islandMask
+
             anchors.fill: parent
             layer.smooth: true
             layer.enabled: true // needs this to actually render
@@ -209,6 +209,7 @@ PanelWindow {
 
             ClippingRectangle {
                 id: islandMainBody
+
                 width: islandVisuals.islandWidth
                 height: parent.height
                 anchors.top: parent.top
@@ -258,6 +259,7 @@ PanelWindow {
 
         ShaderEffectSource {
             id: islandMaskTexture
+
             sourceItem: islandMask
             hideSource: true
             live: true
