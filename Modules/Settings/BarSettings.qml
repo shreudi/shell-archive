@@ -303,9 +303,34 @@ Column {
         }
     }
 
-    // --- Section: bar widget layout ---
+    // --- Section: bar widget settings ---
     Text {
         text: "Bar Widgets"
+        color: Theming.primary
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSizeNormal
+        font.weight: Theming.fontWeightDemiBold
+    }
+
+    MatusSettingsRow {
+        iconName: "link"
+        title: "Connected overlays"
+        active: MatusConfig.connectedOverlay
+        subtitle: MatusConfig.connectedOverlay ? "Panels emerge from the bar" : "Panels float below the bar"
+
+        MatusConnectedButton {
+            model: ["Popup", "Connected"]
+            currentIndex: MatusConfig.connectedOverlay ? 1 : 0
+            onSelected: function(index) {
+                MatusConfig.connectedOverlay = index === 1;
+                MatusLogger.log("Set", "Connected overlay: " + MatusConfig.connectedOverlay);
+            }
+        }
+    }
+
+    // --- Section: bar widget layout ---
+    Text {
+        text: "Widget Layout"
         color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
