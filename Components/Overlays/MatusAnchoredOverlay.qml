@@ -36,9 +36,11 @@ Item {
     readonly property int _contentX: _isConnected ? 0 : _overshootBuffer
     readonly property int _transformOrigin: _isConnected ? (root._isRight ? Item.TopRight : (root._isLeft ? Item.TopLeft : Item.Top)) : Item.Top
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
-    readonly property real _slideOffsetY: {
-        return -(1.0 - panelAnim._spatialProgress) * root.contentHeight;
-    }
+
+    // Smart content overshoot properties for connected mode sliding curtain
+    property real _contentSpatialProgress: 0
+    property var _contentCurve: Theming.motionCurveDefaultEffects
+    property int _contentDuration: Theming.motionDurationDefaultEffects
 
     signal closeRequested()
     signal closeFinished()
@@ -99,6 +101,20 @@ Item {
             bgWindow.visible = false;
             contentWindow.visible = false;
         });
+    }
+
+    onIsOpenChanged: {
+        _contentDuration = isOpen ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects;
+        _contentCurve = isOpen ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
+        _contentSpatialProgress = isOpen ? 1 : 0;
+    }
+
+    Behavior on _contentSpatialProgress {
+        NumberAnimation {
+            duration: root._contentDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root._contentCurve
+        }
     }
 
     MatusPanelAnimation {
@@ -173,12 +189,12 @@ Item {
                 
                 x: root._contentX
                 width: root._isConnected ? root.popupWidth + (root._isMiddle ? root._bulge * 2 : root._bulge) : root.popupWidth
-                height: root.contentHeight
+                height: root._isConnected ? Math.max(0, root.contentHeight * root._contentSpatialProgress) : root.contentHeight
                 
                 opacity: root._isConnected ? 1.0 : panelAnim.panelOpacity
                 scale: root._isConnected ? 1.0 : panelAnim.panelScale
                 transformOrigin: root._transformOrigin
-                y: root._isConnected ? root._slideOffsetY : panelAnim.panelOffsetY
+                y: root._isConnected ? 0 : panelAnim.panelOffsetY
                 layer.enabled: panelAnim._animating
                 layer.smooth: panelAnim._animating
 
@@ -214,7 +230,7 @@ Item {
 
                     ClippingRectangle {
                         x: root._isConnected && (root._isRight || root._isMiddle) ? root._bulge : 0; y: 0
-                        width: root.popupWidth; height: root.contentHeight
+                        width: root.popupWidth; height: parent.height
                         color: panelMask._shapeColor
                         topLeftRadius: 0
                         topRightRadius: 0
@@ -251,7 +267,7 @@ Item {
                     id: contentSlot
 
                     x: root._isConnected && (root._isRight || root._isMiddle) ? root._bulge : 0
-                    y: 0
+                    y: root._isConnected ? -root.contentHeight * (1.0 - root._contentSpatialProgress) : 0
                     width: root.popupWidth
                     height: root.contentHeight
                     clip: true
