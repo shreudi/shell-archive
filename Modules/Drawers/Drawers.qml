@@ -193,8 +193,19 @@ PanelWindow {
         Item {
             id: islandMask
             anchors.fill: parent
-            layer.enabled: true
             layer.smooth: true
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: islandMaskTexture
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+                shadowEnabled: true
+                shadowBlur: 1.0
+                shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                shadowVerticalOffset: 0
+                shadowHorizontalOffset: 0
+            }
 
             ClippingRectangle {
                 id: islandMainBody
@@ -250,26 +261,6 @@ PanelWindow {
             sourceItem: islandMask
             hideSource: true
             live: true
-        }
-
-        // 2. The Real Background (Transparent Color + Mask + Shadow)
-        // this adds that smooth shadow behind it
-        Rectangle {
-            anchors.fill: parent
-            color: islandVisuals.bgColor
-
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: islandMaskTexture
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1.0
-                shadowEnabled: true
-                shadowBlur: 1.0
-                shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                shadowVerticalOffset: 0
-                shadowHorizontalOffset: 0
-            }
         }
     }
 
