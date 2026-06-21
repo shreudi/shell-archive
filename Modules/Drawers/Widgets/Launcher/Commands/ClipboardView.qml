@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 import qs.Core
 
@@ -120,6 +121,8 @@ Item {
         actionProc.command = ["cliphist", "wipe"]
         actionProc._pendingAction = "wipe"
         actionProc.running = true
+        imageDecodeProc._queue = []
+        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell-clip-*"])
         // Reset image caches so re-populated entries aren't falsely skipped.
         if (launcherContent) {
             launcherContent.decodedImages = {}
@@ -135,6 +138,7 @@ Item {
         actionProc.command = ["sh", "-c", "cliphist list | awk -F'\\t' '$1==\"" + id + "\"' | cliphist delete"]
         actionProc._pendingAction = "delete"
         actionProc.running = true
+        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell-clip-" + id + ".*"])
         MatusLogger.log("Clip", "Deleted entry " + id)
     }
 
@@ -279,7 +283,7 @@ Item {
 
         function _startNext() {
             var e = _queue[0]
-            command = ["sh", "-c", "cliphist decode " + e.id + " > /tmp/matushell-clip-" + e.id + "." + e.ext]
+            command = ["sh", "-c", "cliphist decode " + e.id + " > /tmp/matushell-clip-" + e.id + "." + e.ext + " || rm -f /tmp/matushell-clip-" + e.id + "." + e.ext]
             running = true
         }
 
