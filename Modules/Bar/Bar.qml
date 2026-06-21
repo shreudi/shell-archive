@@ -5,6 +5,7 @@ import "../PowerMenu"
 import "../PowerProfile"
 import "../Settings"
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
@@ -272,32 +273,49 @@ PanelWindow {
         height: root._contentHeight
         radius: MatusConfig.barFlatRadius
         color: root._barColor
+        layer.enabled: true
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowBlur: 1.0
+            shadowColor: Qt.rgba(0, 0, 0, 0.5)
+            shadowVerticalOffset: 0
+            shadowHorizontalOffset: 0
+        }
     }
 
-    // Hugging mode: full-width flat bar
-    Rectangle {
-        id: huggingBg
-
-        visible: !root._isFlat
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        height: root._contentHeight
-        color: root._barColor
-    }
-
-    // Hugging mode: jelly-drop quarter-circle decorators at screen-edge corners
+    // Hugging mode: full-width flat bar + corner decorators composited as one shadowed unit
     Item {
+        id: huggingBgGroup
+
         visible: !root._isFlat
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.topMargin: root._contentHeight
-        height: root._bulge
+        height: root._contentHeight + root._bulge
+        layer.enabled: true
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowBlur: 1.0
+            shadowColor: Qt.rgba(0, 0, 0, 0.5)
+            shadowVerticalOffset: 0
+            shadowHorizontalOffset: 0
+        }
 
-        RoundCorner {
+        Rectangle {
+            id: huggingBg
+
+            anchors.left: parent.left
+            anchors.right: parent.right
             anchors.top: parent.top
-            anchors.bottom: parent.bottom
+            height: root._contentHeight
+            color: root._barColor
+        }
+
+        // Hugging mode: jelly-drop quarter-circle decorators at screen-edge corners
+        RoundCorner {
+            anchors.top: huggingBg.bottom
             anchors.left: parent.left
             implicitSize: root._bulge
             color: root._barColor
@@ -305,8 +323,7 @@ PanelWindow {
         }
 
         RoundCorner {
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
+            anchors.top: huggingBg.bottom
             anchors.right: parent.right
             implicitSize: root._bulge
             color: root._barColor
