@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.Core
 import qs.Components
 
@@ -18,15 +20,21 @@ Item {
     property string windowNamespace: ""
     property string bgNamespace: ""
     property int spatialDuration: Theming.motionDurationFastSpatial
+    property bool connectedMode: MatusConfig.connectedOverlay
     property alias contentRect: contentRect
 
     default property alias contentData: contentSlot.data
 
     // Internal layout values
     property string _anchorSection: "right"
-    readonly property int _effectiveOvershoot: _overshootBuffer * 2
-    readonly property int _contentX: _overshootBuffer
-    readonly property int _transformOrigin: Item.Top
+    readonly property bool _isRight: _anchorSection === "right"
+    readonly property bool _isLeft: _anchorSection === "left"
+    readonly property bool _isMiddle: _anchorSection === "middle"
+    readonly property bool _isConnected: connectedMode && (_isRight || _isLeft || _isMiddle)
+    readonly property int _bulge: Theming.radiusLg
+    readonly property int _effectiveOvershoot: _isConnected ? (root._isMiddle ? root._bulge * 2 : root._bulge) : (_overshootBuffer * 2)
+    readonly property int _contentX: _isConnected ? 0 : _overshootBuffer
+    readonly property int _transformOrigin: _isConnected ? (root._isRight ? Item.TopRight : (root._isLeft ? Item.TopLeft : Item.Top)) : Item.Top
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
 
     signal closeRequested()
@@ -52,13 +60,13 @@ Item {
         contentWindow.WlrLayershell.margins.right = 0;
 
         if (root._anchorSection === "left")
-            contentWindow.WlrLayershell.margins.left = marginSide - root._overshootBuffer;
+            contentWindow.WlrLayershell.margins.left = root._isConnected ? 0 : marginSide - root._overshootBuffer;
         else if (root._anchorSection === "right")
-            contentWindow.WlrLayershell.margins.right = marginSide - root._overshootBuffer;
+            contentWindow.WlrLayershell.margins.right = root._isConnected ? 0 : marginSide - root._overshootBuffer;
         else if (root._anchorSection === "middle")
-            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._overshootBuffer);
+            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._isConnected ? root._bulge : root._overshootBuffer);
 
-        contentWindow.WlrLayershell.margins.top = barWindow.barBottomY + Theming.barPadding;
+        contentWindow.WlrLayershell.margins.top = root._isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding;
 
         bgWindow.visible = true;
         contentWindow.visible = true;
@@ -156,15 +164,13 @@ Item {
                 }
             }
 
-            Rectangle {
-                id: contentRect
-
+            Item {
+                id: animatedWrapper
+                
                 x: root._contentX
-                width: root.popupWidth
+                width: root._isConnected ? root.popupWidth + (root._isMiddle ? root._bulge * 2 : root._bulge) : root.popupWidth
                 height: root.contentHeight
-                radius: Theming.radiusLg
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
-                clip: true
+                
                 opacity: panelAnim.panelOpacity
                 scale: panelAnim.panelScale
                 transformOrigin: root._transformOrigin
@@ -172,15 +178,84 @@ Item {
                 layer.enabled: panelAnim._animating
                 layer.smooth: panelAnim._animating
 
+                Rectangle {
+                    id: contentRect
+
+                    visible: !root._isConnected
+                    anchors.fill: parent
+                    radius: Theming.radiusLg
+                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                }
+
+                Item {
+                    id: panelMask
+
+                    property color _shapeColor: contentRect.color
+
+                    visible: root._isConnected
+                    anchors.fill: parent
+                    layer.enabled: root._isConnected
+                    layer.smooth: true
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: panelMaskTexture
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
+                        shadowEnabled: true
+                        shadowBlur: 1.0
+                        shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                        shadowVerticalOffset: 0
+                        shadowHorizontalOffset: 0
+                    }
+
+                    ClippingRectangle {
+                        x: root._isConnected && (root._isRight || root._isMiddle) ? root._bulge : 0; y: 0
+                        width: root.popupWidth; height: root.contentHeight
+                        color: panelMask._shapeColor
+                        topLeftRadius: 0
+                        topRightRadius: 0
+                        bottomLeftRadius: root._isConnected && (root._isRight || root._isMiddle) ? Theming.radiusLg : 0
+                        bottomRightRadius: root._isConnected && (root._isLeft || root._isMiddle) ? Theming.radiusLg : 0
+                    }
+
+                    RoundCorner {
+                        visible: root._isConnected && (root._isRight || root._isMiddle)
+                        x: 0; y: 0
+                        implicitSize: root._bulge
+                        corner: RoundCorner.CornerEnum.TopRight
+                        color: panelMask._shapeColor
+                    }
+
+                    RoundCorner {
+                        visible: root._isConnected && (root._isLeft || root._isMiddle)
+                        x: root._isConnected && root._isMiddle ? root.popupWidth + root._bulge : root.popupWidth; y: 0
+                        implicitSize: root._bulge
+                        corner: RoundCorner.CornerEnum.TopLeft
+                        color: panelMask._shapeColor
+                    }
+                }
+
+                ShaderEffectSource {
+                    id: panelMaskTexture
+
+                    sourceItem: panelMask
+                    hideSource: true
+                    live: true
+                }
+
                 Item {
                     id: contentSlot
 
-                    anchors.fill: parent
+                    x: root._isConnected && (root._isRight || root._isMiddle) ? root._bulge : 0
+                    y: 0
+                    width: root.popupWidth
+                    height: root.contentHeight
+                    clip: true
                 }
             }
 
             MouseArea {
-                anchors.top: contentRect.bottom
+                anchors.top: animatedWrapper.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
