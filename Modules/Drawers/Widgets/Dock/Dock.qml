@@ -13,7 +13,7 @@ Item {
     property bool hovered: false
 
     // --- State exposed to host ---
-    readonly property bool isActive: MatusConfig.dockEnabled && !fullscreenActive && (MatusConfig.dockPinned || root.hovered || !hasWindows)
+    readonly property bool isActive: MatusConfig.dockEnabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && (MatusConfig.dockPinned || root.hovered || !hasWindows)
     readonly property int desiredWidth: Math.max(Theming.dockMinWidth, dockRow.implicitWidth + Theming.spacingLg * 2)
     readonly property int desiredHeight: Theming.dockHeight
     readonly property int exclusiveZoneHeight: (MatusConfig.dockPinned && !fullscreenActive) ? Theming.dockHeight : 0
