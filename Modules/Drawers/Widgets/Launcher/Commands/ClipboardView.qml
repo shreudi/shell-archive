@@ -433,7 +433,7 @@ Item {
             enabled: root.animateHeight
 
             NumberAnimation {
-                duration: Theming.motionDurationFastSpatial
+                duration: Theming.motionDurationDefaultSpatial
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theming.motionCurveFastSpatial
             }
