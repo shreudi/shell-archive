@@ -5,6 +5,7 @@ WidgetPickerDropdown 1.0 Components/WidgetPickerDropdown.qml
 AnimationSettings 1.0 AnimationSettings.qml
 AppearanceSettings 1.0 AppearanceSettings.qml
 BarSettings 1.0 BarSettings.qml
+DockSettings 1.0 DockSettings.qml
 IdleSettings 1.0 IdleSettings.qml
 NightLightSettings 1.0 NightLightSettings.qml
 NotificationSettings 1.0 NotificationSettings.qml

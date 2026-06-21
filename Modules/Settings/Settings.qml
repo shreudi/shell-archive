@@ -107,6 +107,10 @@ Item {
                     width: parent.width
                 }
 
+                DockSettings {
+                    width: parent.width
+                }
+
                 TooltipSettings {
                     width: parent.width
                 }
