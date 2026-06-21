@@ -21,14 +21,14 @@ PanelWindow {
     readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockWidget.desiredWidth
     readonly property int targetHeight: {
         if (launcherActive) {
-            return launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400;
+            return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
         } else if (dockWidget.isActive) {
             return Theming.dockHeight;
         } else {
             // Standalone mode, closing or closed.
             // Keep the height of the launcher while animating closed so the slide down is calculated correctly.
             if (_closingLauncher && revealProgress > 0) {
-                return launcherLoader.item ? launcherLoader.item.implicitHeight + Theming.panelPaddingLg * 2 : 400;
+                return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
             }
             return Theming.dockHeight;
         }

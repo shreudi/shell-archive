@@ -301,7 +301,7 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        height: Theming.rowHeight
+        height: Theming.fontSizeLarger + Theming.spacingMd
         spacing: Theming.spacingMd
 
         Text {

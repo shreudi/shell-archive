@@ -7,6 +7,10 @@ Item {
 
     property bool isOpen: false
 
+    // view with titles has tighter top margin and spacing (clipboard and calculator)
+    readonly property int topMargin: (launcherContent.mode === "clipboard" || launcherContent.mode === "calculator") ? Theming.spacingMd : Theming.panelPaddingLg
+    readonly property int bottomMargin: Theming.spacing
+
     function open() {
         // Suppress content height animations during open — reset() clears entries
         // and repopulateTimer refills them, which would stutter if animated.
@@ -78,7 +82,7 @@ Item {
         launcherContent.forceSearchFocus();
     }
 
-    implicitHeight: launcherContent.implicitHeight
+    implicitHeight: launcherContent.implicitHeight + topMargin + bottomMargin
     focus: true
 
     // Launcher UI content — search field, results list, and command views.
@@ -91,8 +95,8 @@ Item {
         anchors.bottom: parent.bottom
         anchors.leftMargin: Theming.panelPaddingLg
         anchors.rightMargin: Theming.panelPaddingLg
-        anchors.topMargin: Theming.panelPaddingLg
-        anchors.bottomMargin: Theming.spacing
+        anchors.topMargin: root.topMargin
+        anchors.bottomMargin: root.bottomMargin
         focus: true
         onCloseRequested: root.close()
     }
