@@ -72,7 +72,13 @@ function getSectionAnchorX(section, panelWidth, overshootBuffer) {
 }
 ```
 
-### 3.2 Overshoot Direction Adjustment
+### 3.2 Flat Bar Insets & Connected Mode
+When a panel is in `connectedMode` and anchored to a flat bar (which does not touch the screen edges and has rounded bottom corners), simply anchoring to the screen edge or the physical bar edge will cause visual overlapping with the bar's curved corners, leaving an ugly gap where the desktop shows through.
+
+*   **Flat Safe Margin:** To solve this, `MatusAnchoredOverlay` dynamically forces an inset margin (`barLeft + MatusConfig.barFlatRadius`). This ensures the panel connects seamlessly to the purely flat horizontal segment of the bar, avoiding the corner curves entirely. 
+*   **Forced Double Blobs:** Because this safe margin forces the panel inward and away from the screen edge, flat bar connected panels *always* render concave blobs on both their left and right sides (acting like `middle` anchored panels geometrically) to smoothly bridge the bar and the panel.
+
+### 3.3 Overshoot Direction Adjustment
 Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `MatusAnchoredOverlay` using `_overshootBuffer` (sourced from `Theming.panelOvershootBuffer`):
 
 | Section | `transformOrigin` | Bounce Direction | Overshoot Buffer |

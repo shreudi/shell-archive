@@ -228,3 +228,19 @@ Behavior on height {
 ### 5.7 Standalone Close Height Retention
 *   **Problem:** On standalone launcher close, the active state goes from launcher to hidden (both launcher and dock inactive). The target height instantly jumps from launcher height (~400px) to `Theming.dockHeight` (52px). Because the slide-down distance `_revealTranslateY` depends on `maxHeight = Math.max(container.height, targetHeight)`, this instant height change reduces the translation distance mid-animation. As a result, the panel stops translating and fails to slide fully off-screen, or jumps/stutters.
 *   **Pattern:** Track whether the launcher is specifically closing using a private `_closingLauncher` flag set in `onLauncherActiveChanged` when transitioning to an inactive dock (`_closingLauncher = !dockWidget.isActive`). In the `targetHeight` binding, if `_closingLauncher` is true and the slide-down is in progress (`revealProgress > 0`), return the launcher's open height. This ensures a stable slide-down translation. Once fully off-screen (`revealProgress === 0.0`), reset the flag to allow the default dock height behavior.
+
+---
+
+## 6. Connected Overlay Panels
+
+The `MatusAnchoredOverlay` supports a `connectedMode` where the panel visually merges with the status bar instead of floating. This mode utilizes a specialized "Sliding Curtain" animation to create a seamless physical connection.
+
+### 6.1 The Sliding Curtain Pattern
+> **RULE:** Never translate (`y` animate) a connected panel to slide it open. Translating the panel physically detaches its top anchor points (the concave blobs) from the bar, leaving a visible gap during the animation.
+*   **Pattern:** Instead of moving the panel, lock the container's Y-position (`animatedWrapper.y = 0`) so the top anchor remains perfectly glued to the bar. To create the slide effect, animate the container's `height` from `0` to `contentHeight`. 
+*   Simultaneously, animate the inner content (`contentSlot.y`) from `-contentHeight` to `0` inside a clipped viewport. This creates the exact illusion of the content sliding down in sync with the growing bottom edge of the panel.
+
+### 6.2 Smart Content Overshoot
+*   **Problem:** If the base panel uses an overshoot curve (e.g., `motionCurveFastSpatial`), the panel's bottom edge will stretch downward, but if the content doesn't stretch with it, it looks detached. 
+*   **Pattern:** Drive both the `animatedWrapper.height` and `contentSlot.y` using a single, unified `_contentSpatialProgress` value that employs a spatial spring (`motionCurveDefaultSpatial`). 
+*   Because QML `NumberAnimation` naturally evaluates the bezier curve past `1.0` during a bounce, `animatedWrapper.height` natively stretches past `contentHeight`, and `contentSlot.y` natively pushes past `0`. The result is a heavy, bouncy bottom-edge snap (replicating the Drawer's expansion) while the top edge remains flawlessly locked to the bar without requiring complex overshoot offset calculations.
