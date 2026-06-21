@@ -13,4 +13,5 @@ singleton MatusIdleService 1.0 MatusIdleService.qml
 singleton MatusNotificationService 1.0 MatusNotificationService.qml
 singleton MatusMprisService 1.0 MatusMprisService.qml
 singleton MatusLyricsService 1.0 MatusLyricsService.qml
+singleton MatusTaskbarService 1.0 MatusTaskbarService.qml
 NotifData 1.0 NotifData.qml

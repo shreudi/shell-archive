@@ -39,7 +39,6 @@ Item {
 
     property alias dndEnabled: adapter.dndEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
-    property alias launcherHuggingStrength: adapter.launcherHuggingStrength
     property alias wsPillBg: adapter.wsPillBg
     property alias wsPillPad: adapter.wsPillPad
     property alias lockTransparency: adapter.lockTransparency
@@ -67,6 +66,9 @@ Item {
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
     property alias lyricsBackend: adapter.lyricsBackend
     property alias lyricsVisible: adapter.lyricsVisible
+    property alias dockPinned: adapter.dockPinned
+    property alias dockPinnedApps: adapter.dockPinnedApps
+    property alias dockEnabled: adapter.dockEnabled
 
     readonly property var defaults: QtObject {
         readonly property bool tooltipClickToShow: false
@@ -93,7 +95,6 @@ Item {
         readonly property int radiusScale: 5
         readonly property bool dndEnabled: false
         readonly property bool notifFullscreenPopups: true
-        readonly property int launcherHuggingStrength: 50
         readonly property bool wsPillBg: true
         readonly property int wsPillPad: 16
         readonly property real lockTransparency: 0.85
@@ -117,6 +118,9 @@ Item {
         readonly property string lastPlayerIdentity: ""
         readonly property string lyricsBackend: "Auto"
         readonly property bool lyricsVisible: false
+        readonly property bool dockPinned: false
+        readonly property var dockPinnedApps: ["firefox", "kitty", "org.gnome.Nautilus"]
+        readonly property bool dockEnabled: true
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -207,7 +211,6 @@ Item {
             property int radiusScale: root.defaults.radiusScale
             property bool dndEnabled: root.defaults.dndEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
-            property int launcherHuggingStrength: root.defaults.launcherHuggingStrength
             property bool wsPillBg: root.defaults.wsPillBg
             property int wsPillPad: root.defaults.wsPillPad
             property real lockTransparency: root.defaults.lockTransparency
@@ -231,6 +234,9 @@ Item {
             property string lastPlayerIdentity: root.defaults.lastPlayerIdentity
             property string lyricsBackend: root.defaults.lyricsBackend
             property bool lyricsVisible: root.defaults.lyricsVisible
+            property bool dockPinned: root.defaults.dockPinned
+            property var dockPinnedApps: root.defaults.dockPinnedApps
+            property bool dockEnabled: root.defaults.dockEnabled
         }
     }
 }

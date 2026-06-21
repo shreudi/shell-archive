@@ -1,0 +1,152 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
+import qs.Core
+import qs.Services
+import qs.Components
+
+Button {
+    id: root
+
+    required property var appToplevel
+    property int lastFocused: -1
+    property real iconSize: Theming.dockIconSize
+    property real countDotWidth: 10
+    property real countDotHeight: 4
+
+    readonly property bool isSeparator: appToplevel?.appId === "SEPARATOR"
+    readonly property var desktopEntry: (isSeparator || !appToplevel) ? null : DesktopEntries.heuristicLookup(appToplevel.appId)
+    readonly property bool appIsActive: !isSeparator && (appToplevel?.toplevels?.some(t => t.activated === true) || false)
+    readonly property bool appIsRunning: !isSeparator && (appToplevel?.toplevelCount ?? 0) > 0
+    readonly property bool showIndicators: !isSeparator && appIsRunning
+    readonly property int instanceCount: (isSeparator || !appToplevel) ? 0 : appToplevel.toplevelCount
+    readonly property string iconSource: {
+        if (root.desktopEntry && root.desktopEntry.icon) {
+            return Quickshell.iconPath(root.desktopEntry.icon, true);
+        }
+        if (root.appToplevel && root.appToplevel.appId) {
+            return Quickshell.iconPath(root.appToplevel.appId, true);
+        }
+        return "";
+    }
+
+    implicitWidth: isSeparator ? Theming.spacing : iconSize + Theming.spacingMd
+    implicitHeight: iconSize + Theming.spacingMd
+    padding: 0
+
+    // Hover / press tint background.
+    background: Rectangle {
+        radius: Theming.radiusSm
+        color: {
+            if (root.pressed)
+                return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
+            if (root.hovered)
+                return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
+            return "transparent";
+        }
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Theming.motionDurationFastEffects
+            }
+        }
+    }
+
+    // Icon + running indicator container.
+    contentItem: Item {
+        id: container
+
+        anchors.fill: parent
+
+        // Vertical divider between pinned and running app sections.
+        Rectangle {
+            visible: root.isSeparator
+            anchors.centerIn: parent
+            width: 2
+            height: root.iconSize * 0.6
+            color: Theming.withAlpha(Theming.surfaceOn, 0.15)
+        }
+
+        // Application icon image.
+        Image {
+            id: appIcon
+
+            visible: !root.isSeparator
+            anchors.centerIn: parent
+            width: root.iconSize
+            height: root.iconSize
+            source: root.iconSource
+            fillMode: Image.PreserveAspectFit
+            mipmap: true
+            asynchronous: true
+        }
+
+        // Running instance dots — up to 3, collapses to pill on overflow.
+        Row {
+            visible: root.showIndicators
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: -2
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 3
+
+            Repeater {
+                model: Math.min(root.instanceCount, 3)
+
+                delegate: Rectangle {
+                    required property int index
+
+                    width: root.instanceCount <= 3 ? root.countDotWidth : root.countDotHeight
+                    height: root.countDotHeight
+                    radius: height / 2
+                    color: root.appIsActive ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.4)
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: Theming.motionDurationFastEffects
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    onClicked: {
+        if (isSeparator)
+            return;
+
+        if (appToplevel.toplevelCount === 0) {
+            MatusTaskbarService.launchApp(appToplevel.appId);
+            return;
+        }
+
+        lastFocused = (lastFocused + 1) % appToplevel.toplevelCount;
+        var toplevel = appToplevel.toplevels[lastFocused];
+        if (toplevel)
+            toplevel.activate();
+    }
+
+    // Middle-click launches app, right-click toggles pin.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.MiddleButton | Qt.RightButton
+
+        onClicked: function(mouse) {
+            if (root.isSeparator)
+                return;
+
+            if (mouse.button === Qt.MiddleButton) {
+                MatusTaskbarService.launchApp(root.appToplevel.appId);
+            } else if (mouse.button === Qt.RightButton) {
+                MatusLogger.log("Dock", "Toggling pin for: " + root.appToplevel.appId);
+                MatusTaskbarService.togglePin(root.appToplevel.appId);
+            }
+        }
+    }
+
+    MatusTooltip {
+        text: root.desktopEntry ? root.desktopEntry.name : (root.appToplevel ? root.appToplevel.appId : "")
+    }
+}

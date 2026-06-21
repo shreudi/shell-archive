@@ -119,9 +119,11 @@ Matushell/
 │   ├── ControlCenter/  # Control center panel
 │   │   ├── Components/ # CC shared sub-components (ConfirmActionPopup, AudioDeviceList)
 │   │   └── Widgets/    # CC detail panels (NetworkDetail, BluetoothDetail, AudioDetail)
-│   ├── Drawers/        # Loader host for drawers and launcher toggles
-│   ├── Launcher/       # Application launcher and clipboard drawer
-│   │   └── Commands/   # Dedicated view modes (Calculator, Clipboard, Emojis)
+│   ├── Drawers/        # Dynamic island host (PanelWindow + island canvas + widget coordination)
+│   │   └── Widgets/    # Drawer widgets (each is a self-contained content module)
+│   │       ├── Dock/        # Dock widget (app pins, running apps, reveal logic)
+│   │       └── Launcher/    # Launcher widget (app search + commands)
+│   │           └── Commands/   # Dedicated view modes (Calculator, Clipboard, Emojis)
 │   ├── Lockscreen/     # Lock screen (WlSessionLock + PAM authentication)
 │   ├── MediaPlayer/    # Media player controller and lyrics viewer
 │   ├── Notifications/  # Notification panel + popup system

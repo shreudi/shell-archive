@@ -107,7 +107,7 @@ Item {
                     width: parent.width
                 }
 
-                LauncherSettings {
+                DockSettings {
                     width: parent.width
                 }
 

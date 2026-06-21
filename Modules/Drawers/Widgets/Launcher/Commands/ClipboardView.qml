@@ -30,6 +30,9 @@ Item {
     id: root
 
     property string filterText: ""
+    // Bound from LauncherContent.commandLoader.onLoaded — suppresses height
+    // animation during launcher open. See docs/ui/motion-and-shapes.md section 5.6
+    property bool animateHeight: true
     property int maxVisibleItems: 8
     property list<var> _entries: []
     property list<var> _filteredEntries: []
@@ -139,6 +142,7 @@ Item {
         return headerRow.height + Theming.spacingMd + clipListRect.height
     }
 
+    // Fetches clipboard history from cliphist list.
     Process {
         id: fetchProc
 
@@ -196,6 +200,7 @@ Item {
         }
     }
 
+    // Action process — copies, deletes, or wipes clipboard entries via cliphist.
     Process {
         id: actionProc
 
@@ -221,6 +226,7 @@ Item {
         }
     }
 
+    // Lazy image decoder — decodes visible image entries to /tmp on demand.
     Process {
         id: imageDecodeProc
 
@@ -281,6 +287,7 @@ Item {
         }
     }
 
+    // Cleanup process — removes /tmp/matushell-clip-* temp files.
     Process {
         id: _cleanupProc
 
@@ -288,6 +295,7 @@ Item {
         running: false
     }
 
+    // Header row — title and clear-all action.
     RowLayout {
         id: headerRow
 
@@ -309,6 +317,7 @@ Item {
             Layout.fillWidth: true
         }
 
+        // Clear All button — wipes entire clipboard history (destructive).
         Text {
             id: clearAllBtn
 
@@ -329,6 +338,7 @@ Item {
         }
     }
 
+    // Clipboard list container — clips the ListView of entries.
     Rectangle {
         id: clipListRect
 
@@ -343,6 +353,8 @@ Item {
         clip: true
 
         Behavior on height {
+            enabled: root.animateHeight
+
             NumberAnimation {
                 duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
@@ -350,6 +362,7 @@ Item {
             }
         }
 
+        // Scrollable list of clipboard entries.
         ListView {
             id: clipList
 
@@ -364,6 +377,7 @@ Item {
             onContentYChanged: imageDecodeProc.queueAll(_filteredEntries)
             onHeightChanged: imageDecodeProc.queueAll(_filteredEntries)
 
+            // Single clipboard entry row — icon/image, text, delete button.
             delegate: Item {
                 id: clipDelegate
 
@@ -376,6 +390,7 @@ Item {
                 width: ListView.view.width
                 height: modelData.isImage && clipDelegate._hasImage ? Theming.rowHeightTall * 3 : Theming.rowHeightTall
 
+                // Selection / hover background tint.
                 Rectangle {
                     id: clipBg
 
@@ -467,6 +482,7 @@ Item {
                     onEntered: clipList.currentIndex = clipDelegate.index
                 }
 
+                // Per-entry delete button — removes a single entry from history.
                 Rectangle {
                     id: deleteBtn
 
@@ -506,6 +522,7 @@ Item {
         }
     }
 
+    // Empty state label — shown when no history or no search matches.
     Text {
         id: emptyText
 

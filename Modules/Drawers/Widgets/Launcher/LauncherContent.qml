@@ -13,6 +13,7 @@ Item {
     property int maxVisibleItems: 8
     property string mode: "apps"
     property bool _modeSwitching: false
+    property bool animateHeight: true
 
     property var commands: [
         {
@@ -259,10 +260,16 @@ Item {
         id: repopulateTimer
 
         // on every open we repopulate app list to get the bouncy repopulate animation
-        interval: Theming.motionDurationFastSpatial * 0.15 // start a bit later than the open animation
-        onTriggered: root.foundEntries = DesktopEntries.applications.values
+        interval: Theming.motionDurationFastSpatial * 0.15
+        onTriggered: {
+            root.foundEntries = DesktopEntries.applications.values
+            // Re-enable height animations after repopulation — future interactions
+            // (typing, mode switching) will animate smoothly.
+            root.animateHeight = true
+        }
     }
 
+    // Primary search input — drives app results, command suggestions (>) and shorthand switching.
     TextField {
         id: searchField
 
@@ -354,6 +361,7 @@ Item {
         }
     }
 
+    // App results container — clips a ListView of matching desktop entries.
     Rectangle {
         id: resultsRect
 
@@ -367,8 +375,9 @@ Item {
         color: "transparent"
         clip: true
 
-        // animation for content height changes
         Behavior on height {
+            enabled: root.animateHeight
+
             NumberAnimation {
                 duration: Theming.motionDurationDefaultSpatial
                 easing.type: Easing.BezierSpline
@@ -376,6 +385,7 @@ Item {
             }
         }
 
+        // Scrollable list of application results.
         ListView {
             id: entriesList
 
@@ -387,6 +397,7 @@ Item {
             highlightMoveDuration: Theming.plainDurationShort2
             highlightMoveVelocity: -1
 
+            // Single app result row — icon, name, generic name.
             delegate: Item {
                 id: entryDelegate
 
@@ -396,6 +407,7 @@ Item {
                 width: ListView.view.width
                 height: Theming.rowHeightTall
 
+                // Selection / hover background tint.
                 Rectangle {
                     id: entryBg
 
@@ -480,6 +492,7 @@ Item {
         }
     }
 
+    // Empty state label when search yields no matches.
     Text {
         id: noResultsText
 
@@ -498,6 +511,7 @@ Item {
         verticalAlignment: Text.AlignVCenter
     }
 
+    // Command suggestion container — shows available commands when user types ">".
     Rectangle {
         id: commandSuggestionsRect
 
@@ -512,13 +526,16 @@ Item {
         clip: true
 
         Behavior on height {
+            enabled: root.animateHeight
+
             NumberAnimation {
                 duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
+                easing.bezierCurve: Theming.motionCurveFastEffects
             }
         }
 
+        // Scrollable list of matching commands.
         ListView {
             id: commandList
 
@@ -530,6 +547,7 @@ Item {
             highlightMoveDuration: Theming.plainDurationShort2
             highlightMoveVelocity: -1
 
+            // Single command suggestion row — icon, name, description.
             delegate: Item {
                 id: cmdDelegate
 
@@ -539,6 +557,7 @@ Item {
                 width: ListView.view.width
                 height: Theming.rowHeightTall
 
+                // Selection / hover background tint.
                 Rectangle {
                     id: cmdBg
 
@@ -623,6 +642,7 @@ Item {
         }
     }
 
+    // Dynamically loads the active command view (clipboard, calculator, emoji).
     Loader {
         id: commandLoader
 
@@ -637,6 +657,11 @@ Item {
         onLoaded: {
             item.filterText = Qt.binding(function() {
                 return root._commandFilterText
+            })
+            // Propagate animateHeight to command views so their height Behaviors
+            // are also suppressed during open. See docs/ui/motion-and-shapes.md section 5.6
+            item.animateHeight = Qt.binding(function() {
+                return root.animateHeight
             })
             item.closeRequested.connect(root.closeRequested)
             if (typeof item.refresh === "function")

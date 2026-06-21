@@ -14,6 +14,9 @@ Item {
     id: root
 
     property string filterText: ""
+    // Interface consistency with other command views — bound from LauncherContent
+    // but CalculatorView has no Behavior on height to gate.
+    property bool animateHeight: true
 
     property string _expression: ""
     property string _resultText: ""
@@ -96,6 +99,7 @@ Item {
 
     implicitHeight: headerRow.height + Theming.spacingMd + resultCard.implicitHeight
 
+    // Debounce timer — coalesces rapid keystrokes before evaluating with qalc.
     Timer {
         id: debounceTimer
 
@@ -104,6 +108,7 @@ Item {
         onTriggered: root._queueEvaluation(root._expression)
     }
 
+    // qalc evaluation process — runs on debounced input change.
     Process {
         id: evalProc
 
@@ -157,6 +162,7 @@ Item {
         }
     }
 
+    // Result copy process — copies the raw result to Wayland clipboard via wl-copy.
     Process {
         id: copyProc
 
@@ -170,6 +176,7 @@ Item {
         }
     }
 
+    // Header row — calculator icon and title.
     RowLayout {
         id: headerRow
 
@@ -200,6 +207,7 @@ Item {
         }
     }
 
+    // Result card — displays expression result or error, click to copy.
     Rectangle {
         id: resultCard
 
@@ -212,6 +220,7 @@ Item {
         implicitHeight: Math.max(Theming.rowHeightTall, resultRow.implicitHeight + Theming.spacingMd * 2)
         clip: true
 
+        // Hover / press overlay — shown when a result is available for copying.
         Rectangle {
             anchors.fill: parent
             radius: resultCard.radius
@@ -227,6 +236,7 @@ Item {
             }
         }
 
+        // Result content — function icon, expression text, copy hint.
         RowLayout {
             id: resultRow
 
@@ -278,6 +288,7 @@ Item {
             }
         }
 
+        // Click handler — copies result on Enter / click.
         MouseArea {
             id: resultMouse
 

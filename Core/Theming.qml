@@ -154,6 +154,13 @@ Item {
     readonly property int progressSize: Math.round(48 * paddingMultiplier)
     readonly property int progressThickness: Math.round(4 * paddingMultiplier)
 
+    // --- Dock Dimension Tokens (scaled by paddingMultiplier) ---
+
+    readonly property int dockIconSize: Math.round(35 * paddingMultiplier)
+    readonly property int dockHeight: Math.round(52 * paddingMultiplier)
+    readonly property int dockPanelWidth: Math.round(520 * paddingMultiplier)
+    readonly property int dockMinWidth: Math.round(160 * paddingMultiplier)
+
     // --- Opacity Tokens (unscaled) ---
 
     readonly property real opacityHover: 0.08

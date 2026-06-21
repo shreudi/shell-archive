@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-import "../../../assets/emojis.js" as EmojiDB
+import "../../../../../assets/emojis.js" as EmojiDB
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -23,6 +23,9 @@ Item {
     readonly property int _maxResults: 50
 
     property string filterText: ""
+    // Bound from LauncherContent.commandLoader.onLoaded — suppresses height
+    // animation during launcher open. See docs/ui/motion-and-shapes.md section 5.6
+    property bool animateHeight: true
     property int maxVisibleItems: 8
     // property var keeps this as a raw JS array — avoids the per-element type-conversion
     // overhead that list<var> incurs when assigning large datasets.
@@ -110,6 +113,7 @@ Item {
         return emojiListRect.height
     }
 
+    // Debounce timer — coalesces rapid keystrokes before filtering the emoji DB.
     Timer {
         id: searchDebounce
 
@@ -118,6 +122,7 @@ Item {
         onTriggered: root._updateFilteredEmojis()
     }
 
+    // wl-copy process — copies selected emoji to Wayland clipboard.
     Process {
         id: copyProc
 
@@ -129,6 +134,7 @@ Item {
         }
     }
 
+    // Emoji results container — clips the ListView of matching emojis.
     Rectangle {
         id: emojiListRect
 
@@ -142,6 +148,8 @@ Item {
         clip: true
 
         Behavior on height {
+            enabled: root.animateHeight
+
             NumberAnimation {
                 duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
@@ -149,6 +157,7 @@ Item {
             }
         }
 
+        // Scrollable list of emoji results.
         ListView {
             id: emojiList
 
@@ -160,6 +169,7 @@ Item {
             highlightMoveDuration: Theming.plainDurationShort2
             highlightMoveVelocity: -1
 
+            // Single emoji row — glyph, name, tags.
             delegate: Item {
                 id: emojiDelegate
 
@@ -169,6 +179,7 @@ Item {
                 width: ListView.view.width
                 height: Theming.rowHeightTall
 
+                // Selection / hover background tint.
                 Rectangle {
                     id: emojiBg
 
@@ -273,6 +284,7 @@ Item {
         }
     }
 
+    // Empty state label — shown while DB loads or when no emojis match.
     Text {
         id: emptyText
 
