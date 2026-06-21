@@ -86,6 +86,13 @@ PanelWindow {
     }
 
     onLauncherActiveChanged: {
+        if (reveal) {
+            var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
+            _sizeCurve = (launcherActive && dockIsWider) ? Theming.motionCurveFastEffects : Theming.motionCurveFastSpatial;
+        } else {
+            _sizeCurve = Theming.motionCurveFastEffects;
+        }
+
         if (launcherActive) {
             _pendingOpen = true;
             _closingLauncher = false;
@@ -112,7 +119,14 @@ PanelWindow {
         // See docs/ui/motion-and-shapes.md section 5.1
         _revealCurve = reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
         _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
-        _sizeCurve = reveal ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects;
+        
+        if (reveal) {
+            var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
+            _sizeCurve = (launcherActive && dockIsWider) ? Theming.motionCurveFastEffects : Theming.motionCurveFastSpatial;
+        } else {
+            _sizeCurve = Theming.motionCurveFastEffects;
+        }
+        
         revealProgress = reveal ? 1.0 : 0.0;
     }
 
