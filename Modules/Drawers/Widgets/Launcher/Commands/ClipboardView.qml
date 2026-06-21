@@ -33,13 +33,48 @@ Item {
     // Bound from LauncherContent.commandLoader.onLoaded — suppresses height
     // animation during launcher open. See docs/ui/motion-and-shapes.md section 5.6
     property bool animateHeight: true
+    // Set from LauncherContent.commandLoader.onLoaded — reference to the persistent
+    // LauncherContent instance, used to read/write the shared image cache maps so
+    // decoded file paths survive view recycling (commandLoader unload/reload).
+    property var launcherContent: null
     property int maxVisibleItems: 8
     property list<var> _entries: []
     property list<var> _filteredEntries: []
-    property var _decodedImages: ({})
-    property var _queuedImages: ({})
+
+    // Accessors that transparently read from the shared cache when available,
+    // falling back to local maps if launcherContent is not yet wired.
+    readonly property var _decodedImages: launcherContent ? launcherContent.decodedImages : _localDecodedImages
+    readonly property var _queuedImages: launcherContent ? launcherContent.queuedImages : _localQueuedImages
+    property var _localDecodedImages: ({})
+    property var _localQueuedImages: ({})
 
     signal closeRequested()
+
+    // Write helpers — route writes to the shared LauncherContent cache when
+    // available, otherwise fall back to local maps for standalone usage.
+    function _markQueued(id) {
+        if (launcherContent) {
+            var q = Object.assign({}, launcherContent.queuedImages)
+            q[id] = true
+            launcherContent.queuedImages = q
+        } else {
+            var q2 = Object.assign({}, _localQueuedImages)
+            q2[id] = true
+            _localQueuedImages = q2
+        }
+    }
+
+    function _markDecoded(id, ext) {
+        if (launcherContent) {
+            var d = Object.assign({}, launcherContent.decodedImages)
+            d[id] = ext
+            launcherContent.decodedImages = d
+        } else {
+            var d2 = Object.assign({}, _localDecodedImages)
+            d2[id] = ext
+            _localDecodedImages = d2
+        }
+    }
 
     function refresh() {
         fetchProc.running = true
@@ -127,13 +162,7 @@ Item {
         return "png"
     }
 
-    function _cleanupImages() {
-        _cleanupProc.running = true
-    }
-
     onFilterTextChanged: _updateFilteredEntries()
-
-    Component.onDestruction: _cleanupImages()
 
     implicitHeight: {
         if (_filteredEntries.length === 0) {
@@ -162,14 +191,26 @@ Item {
 
                     var id = parseInt(lines[i].substring(0, tabIdx), 10)
                     var content = lines[i].substring(tabIdx + 1)
-                    var isImage = content.indexOf('%%binary:') === 0
+                    var isImage = content.indexOf('%%binary:') === 0 || /\[\[.*binary data.*\d+x\d+.*\]\]/.test(content)
                     var imageType = ""
                     var dimensions = ""
                     if (isImage) {
-                        var meta = content.substring(9).split(':')
-                        if (meta.length >= 2) {
-                            dimensions = meta[0] || ""
-                            imageType = meta[1] || ""
+                        if (content.indexOf('%%binary:') === 0) {
+                            var meta = content.substring(9).split(':')
+                            if (meta.length >= 2) {
+                                dimensions = meta[0] || ""
+                                imageType = meta[1] || ""
+                            }
+                        } else {
+                            var dimMatch = content.match(/(\d+)x(\d+)/)
+                            if (dimMatch)
+                                dimensions = dimMatch[0]
+
+                            var typeMatch = content.match(/\b(png|jpg|jpeg|gif|webp)\b/i)
+                            if (typeMatch)
+                                imageType = "image/" + typeMatch[1].toLowerCase()
+                            else
+                                imageType = "image/png"
                         }
                     }
                     parsed.push({
@@ -239,7 +280,6 @@ Item {
         }
 
         function queueAll(entries) {
-            _cleanupImages()
             _queue = []
             var firstIdx = Math.floor(clipList.contentY / Theming.rowHeightTall)
             var lastIdx = Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2
@@ -255,8 +295,7 @@ Item {
                     "id": entries[i].id,
                     "ext": ext
                 })
-                root._queuedImages = Object.assign({}, root._queuedImages)
-                root._queuedImages[entries[i].id] = true
+                root._markQueued(entries[i].id)
             }
             if (!running && _queue.length > 0)
                 _startNext()
@@ -267,9 +306,7 @@ Item {
         onExited: function(exitCode) {
             if (exitCode === 0 && _queue.length > 0) {
                 var item = _queue[0]
-                var updated = Object.assign({}, root._decodedImages)
-                updated[item.id] = item.ext
-                root._decodedImages = updated
+                root._markDecoded(item.id, item.ext)
             } else if (exitCode !== 0 && _queue.length > 0) {
                 MatusLogger.error("Clip", "Decode failed for entry " + _queue[0].id + " with code " + exitCode)
             }
@@ -285,14 +322,6 @@ Item {
                     MatusLogger.error("Clip", "Decode stderr: " + text.trim())
             }
         }
-    }
-
-    // Cleanup process — removes /tmp/matushell-clip-* temp files.
-    Process {
-        id: _cleanupProc
-
-        command: ["sh", "-c", "rm -f /tmp/matushell-clip-*"]
-        running: false
     }
 
     // Header row — title and clear-all action.

@@ -10,6 +10,8 @@ Item {
     id: root
 
     property list<DesktopEntry> foundEntries: DesktopEntries.applications.values
+    property var decodedImages: ({})
+    property var queuedImages: ({})
     property int maxVisibleItems: 8
     property string mode: "apps"
     property bool _modeSwitching: false
@@ -273,6 +275,10 @@ Item {
             commandLoader.item.deleteCurrent()
             event.accepted = true
         }
+    }
+
+    Component.onDestruction: {
+        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell-clip-*"])
     }
 
     Timer {
@@ -831,6 +837,10 @@ Item {
             item.animateHeight = Qt.binding(function() {
                 return root.animateHeight
             })
+            // Pass a reference to LauncherContent so ClipboardView can read/write
+            // the persistent image cache maps that survive view recycling.
+            if (typeof item.launcherContent !== "undefined")
+                item.launcherContent = root
             item.closeRequested.connect(root.closeRequested)
             if (typeof item.refresh === "function")
                 item.refresh()
