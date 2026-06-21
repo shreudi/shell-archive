@@ -39,9 +39,13 @@ Item {
     // The radius of the concave corner ("blob") that bridges the panel to the bar
     readonly property int _bulge: Theming.radiusLg
     
+    // When the bar is flat (floating), it doesn't touch the screen edges.
+    // To prevent the panel from overlapping the bar's rounded corners, flat bars force double blobs.
+    readonly property bool _doubleBlobs: root._isConnected && (root._isMiddle || (barWindow && barWindow._isFlat))
+    
     // Buffer added to the invisible Wayland window width to allow spring scaling/bouncing.
     // In connected mode, this also provides the physical space required for the `_bulge` shapes.
-    readonly property int _effectiveOvershoot: _isConnected ? (root._isMiddle ? root._bulge * 2 : root._bulge) : (_overshootBuffer * 2)
+    readonly property int _effectiveOvershoot: _isConnected ? (_doubleBlobs ? root._bulge * 2 : root._bulge) : (_overshootBuffer * 2)
     
     // X offset to shift the visual content away from the window edge, allowing scale bouncing without clipping
     readonly property int _contentX: _isConnected ? 0 : _overshootBuffer
@@ -76,14 +80,17 @@ Item {
         var barW = barWindow._isFlat ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
         var barLeft = barWindow._isFlat ? ((barWindow.width - barW) / 2) : 0;
         var marginSide = barLeft + Theming.barPadding;
+        
+        // Flat bars have rounded corners. The connection point must be inset past the corner radius.
+        var flatSafeMargin = barLeft + MatusConfig.barFlatRadius;
 
         contentWindow.WlrLayershell.margins.left = 0;
         contentWindow.WlrLayershell.margins.right = 0;
 
         if (root._anchorSection === "left")
-            contentWindow.WlrLayershell.margins.left = root._isConnected ? 0 : marginSide - root._overshootBuffer;
+            contentWindow.WlrLayershell.margins.left = root._isConnected ? (barWindow._isFlat ? flatSafeMargin : 0) : marginSide - root._overshootBuffer;
         else if (root._anchorSection === "right")
-            contentWindow.WlrLayershell.margins.right = root._isConnected ? 0 : marginSide - root._overshootBuffer;
+            contentWindow.WlrLayershell.margins.right = root._isConnected ? (barWindow._isFlat ? flatSafeMargin : 0) : marginSide - root._overshootBuffer;
         else if (root._anchorSection === "middle")
             contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._isConnected ? root._bulge : root._overshootBuffer);
 
@@ -210,7 +217,7 @@ Item {
                 id: animatedWrapper
                 
                 x: root._contentX
-                width: root._isConnected ? root.popupWidth + (root._isMiddle ? root._bulge * 2 : root._bulge) : root.popupWidth
+                width: root._isConnected ? root.popupWidth + (_doubleBlobs ? root._bulge * 2 : root._bulge) : root.popupWidth
                 height: root._isConnected ? Math.max(0, root.contentHeight * root._contentSpatialProgress) : root.contentHeight
                 
                 // Opacity is handled entirely by the contentSlot in connected mode
@@ -257,18 +264,18 @@ Item {
 
                     // Main body of the connected panel
                     ClippingRectangle {
-                        x: root._isConnected && (root._isRight || root._isMiddle) ? root._bulge : 0; y: 0
+                        x: root._isConnected && (root._isRight || _doubleBlobs) ? root._bulge : 0; y: 0
                         width: root.popupWidth; height: parent.height
                         color: panelMask._shapeColor
                         topLeftRadius: 0
                         topRightRadius: 0
-                        bottomLeftRadius: root._isConnected && (root._isRight || root._isMiddle) ? Theming.radiusLg : 0
-                        bottomRightRadius: root._isConnected && (root._isLeft || root._isMiddle) ? Theming.radiusLg : 0
+                        bottomLeftRadius: root._isConnected && (root._isRight || _doubleBlobs) ? Theming.radiusLg : 0
+                        bottomRightRadius: root._isConnected && (root._isLeft || _doubleBlobs) ? Theming.radiusLg : 0
                     }
 
                     // Left-side concave "blob" bridging the panel to the bar
                     RoundCorner {
-                        visible: root._isConnected && (root._isRight || root._isMiddle)
+                        visible: root._isConnected && (root._isRight || _doubleBlobs)
                         x: 0; y: 0
                         implicitSize: root._bulge
                         corner: RoundCorner.CornerEnum.TopRight
@@ -277,8 +284,8 @@ Item {
 
                     // Right-side concave "blob" bridging the panel to the bar
                     RoundCorner {
-                        visible: root._isConnected && (root._isLeft || root._isMiddle)
-                        x: root._isConnected && root._isMiddle ? root.popupWidth + root._bulge : root.popupWidth; y: 0
+                        visible: root._isConnected && (root._isLeft || _doubleBlobs)
+                        x: root._isConnected && _doubleBlobs ? root.popupWidth + root._bulge : root.popupWidth; y: 0
                         implicitSize: root._bulge
                         corner: RoundCorner.CornerEnum.TopLeft
                         color: panelMask._shapeColor
@@ -298,7 +305,7 @@ Item {
                 Item {
                     id: contentSlot
 
-                    x: root._isConnected && (root._isRight || root._isMiddle) ? root._bulge : 0
+                    x: root._isConnected && (root._isRight || _doubleBlobs) ? root._bulge : 0
                     // Slide the content upwards synchronously with the curtain height to mimic sliding down
                     y: root._isConnected ? -root.contentHeight * (1.0 - root._contentSpatialProgress) : 0
                     width: root.popupWidth
