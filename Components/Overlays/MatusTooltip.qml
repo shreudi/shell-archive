@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
+import qs.Components
 
 Item {
     id: root
@@ -90,6 +91,19 @@ Item {
         }
     }
 
+    MatusPanelAnimation {
+        id: panelAnim
+
+        isOpen: root._showing
+        // much faster than defaults
+        spatialDuration: Theming.motionDurationFastEffects
+        spatialCurve: Theming.motionCurveDefaultSpatial
+        onCloseFinished: {
+            if (!root._showing && !root._pendingShow)
+                tooltipLoader.active = false;
+        }
+    }
+
     Loader {
         id: tooltipLoader
 
@@ -98,6 +112,8 @@ Item {
         sourceComponent: PanelWindow {
             id: tooltipWindow
 
+            readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+
             visible: true
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
@@ -105,8 +121,8 @@ Item {
             WlrLayershell.namespace: "matushell:tooltip"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            implicitWidth: tooltipBackground.implicitWidth
-            implicitHeight: tooltipBackground.implicitHeight
+            implicitWidth: tooltipBackground.implicitWidth + (_overshootBuffer * 2)
+            implicitHeight: tooltipBackground.implicitHeight + (_overshootBuffer * 2)
             anchors.top: true
             anchors.left: true
             Component.onCompleted: {
@@ -118,15 +134,15 @@ Item {
                     return 0;
 
                 var pos = root.QsWindow.mapFromItem(root.parent, 0, 0);
-                var x = pos.x + (root.parent.width - implicitWidth) / 2;
-                return Math.max(Theming.spacingSm, Math.min(x, screen.width - implicitWidth - Theming.spacingSm));
+                var calculatedX = pos.x + (root.parent.width - tooltipBackground.implicitWidth) / 2;
+                return Math.max(Theming.spacingSm, Math.min(calculatedX, screen.width - tooltipBackground.implicitWidth - Theming.spacingSm)) - _overshootBuffer;
             }
             WlrLayershell.margins.top: {
                 if (!root.parent || !root.QsWindow)
                     return 0;
 
                 var pos = root.QsWindow.mapFromItem(root.parent, 0, root.parent.height);
-                return pos.y + Theming.spacingSm;
+                return pos.y + Theming.spacingSm - _overshootBuffer;
             }
 
             Binding {
@@ -139,14 +155,13 @@ Item {
             Rectangle {
                 id: tooltipBackground
 
-                property real _showProgress: root._showing ? 1 : 0
-
                 radius: Theming.radiusSm
                 color: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency)
                 transformOrigin: Item.Top
-                opacity: root._showing ? 1.0 : _showProgress
-                scale: _showProgress * (MatusConfig.animOvershootEnabled ? 0.14 : 0.08) + (MatusConfig.animOvershootEnabled ? 0.86 : 0.92)
-                y: (1 - _showProgress) * (MatusConfig.animOvershootEnabled ? 20 + (8 * (MatusConfig.animOvershootStrength / 100)) : 6)
+                opacity: panelAnim.panelOpacity
+                scale: panelAnim.panelScale
+                x: tooltipWindow._overshootBuffer
+                y: tooltipWindow._overshootBuffer + panelAnim.panelOffsetY
                 implicitWidth: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitWidth : 0) + root.horizontalPadding * 2
                 implicitHeight: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitHeight : 0) + root.verticalPadding * 2
 
@@ -165,18 +180,6 @@ Item {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmall
-                    }
-                }
-
-                Behavior on _showProgress {
-                    NumberAnimation {
-                        duration: Theming.plainDurationShort4
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastSpatial
-                        onRunningChanged: {
-                            if (!running && !root._showing && !root._pendingShow)
-                                tooltipLoader.active = false;
-                        }
                     }
                 }
             }
