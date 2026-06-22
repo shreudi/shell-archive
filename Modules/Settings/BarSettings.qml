@@ -112,18 +112,22 @@ Column {
         font.weight: Theming.fontWeightDemiBold
     }
 
-    // Bar shape mode: Flat vs Hugging
+    // Bar shape mode: Flat vs Hugging vs Waterdrop
     MatusSettingsRow {
         iconName: "crop_square"
         title: "Bar shape"
         active: true
-        subtitle: MatusConfig.barMode === "hugging" ? "Hugging screen edges" : "Flat with adjustable width"
+        subtitle: {
+            if (MatusConfig.barMode === "hugging") return "Hugging screen edges";
+            if (MatusConfig.barMode === "waterdrop") return "Flush with top bezel";
+            return "Flat floating pill";
+        }
 
         MatusConnectedButton {
-            model: ["Flat", "Hugging"]
-            currentIndex: MatusConfig.barMode === "hugging" ? 1 : 0
+            model: ["Flat", "Hugging", "Waterdrop"]
+            currentIndex: MatusConfig.barMode === "hugging" ? 1 : (MatusConfig.barMode === "waterdrop" ? 2 : 0)
             onSelected: function(index) {
-                const mode = index === 0 ? "flat" : "hugging";
+                const mode = index === 0 ? "flat" : (index === 1 ? "hugging" : "waterdrop");
                 MatusConfig.barMode = mode;
                 MatusLogger.log("Set", "Bar mode: " + mode);
             }
@@ -158,19 +162,19 @@ Column {
         }
     }
 
-    // Flat-mode: bar width percentage
+    // Flat/Waterdrop-mode: bar width percentage
     MatusSliderRow {
         id: barWidthSlider
 
         width: parent.width
-        visible: MatusConfig.barMode === "flat"
+        visible: MatusConfig.barMode === "flat" || MatusConfig.barMode === "waterdrop"
         title: "Bar width"
         subtitle: "Percentage of screen width"
         iconName: "unfold_less"
         sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
         value: MatusConfig.barWidth
-        minValue: 50
+        minValue: 20
         maxValue: 100
         unit: "%"
         defaultValue: MatusConfig.defaults.barWidth

@@ -29,7 +29,10 @@ PanelWindow {
     readonly property real _topPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0
     readonly property real _bottomPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatBottomMargin : 0
     readonly property real _contentHeight: Theming.barHeight + Theming.barPadding
-    readonly property bool _isFlat: MatusConfig.barMode !== "hugging"
+    readonly property bool _isFlat: MatusConfig.barMode === "flat"
+    readonly property bool _isWaterdrop: MatusConfig.barMode === "waterdrop"
+    readonly property bool _isFloatingLayout: _isFlat || _isWaterdrop
+    readonly property bool _isHugging: MatusConfig.barMode === "hugging"
     readonly property color _barColor: Theming.surface
     property real barContentHeight: _contentHeight
     readonly property real barBottomY: _contentHeight + _topPad
@@ -45,8 +48,8 @@ PanelWindow {
     // The returned margin positions the **window's** left edge so the visible panel
     // aligns flush with the bar section's anchor point.
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-        var barW = _isFlat ? (width * MatusConfig.barWidth / 100) : width;
-        var barLeft = _isFlat ? ((width - barW) / 2) : 0;
+        var barW = _isFloatingLayout ? (width * MatusConfig.barWidth / 100) : width;
+        var barLeft = _isFloatingLayout ? ((width - barW) / 2) : 0;
         var contentLeft = barLeft + Theming.barPadding;
         var contentRight = barLeft + barW - Theming.barPadding;
         var contentCenter = barLeft + barW / 2;
@@ -114,26 +117,34 @@ PanelWindow {
             radius: MatusConfig.barFlatRadius
         }
 
+        // Waterdrop mode mask
+        Region {
+            x: root._isWaterdrop ? ((root.width - waterdropBgWrapper.width) / 2) - (root._contentHeight / 2) - 10 : 0
+            y: 0
+            width: root._isWaterdrop ? waterdropBgWrapper.width + root._contentHeight + 20 : 0
+            height: root._isWaterdrop ? waterdropBgWrapper.height + 20 : 0
+        }
+
         // Hugging mode mask: main bar rect
         Region {
             x: 0
             y: 0
-            width: !root._isFlat ? root.width : 0
-            height: !root._isFlat ? root._contentHeight + 10 : 0
+            width: root._isHugging ? root.width : 0
+            height: root._isHugging ? root._contentHeight + 10 : 0
         }
 
         // Left corner (hugging mode)
         Region {
             x: 0
             y: root._contentHeight
-            width: !root._isFlat ? root._bulge + 10 : 0
-            height: !root._isFlat ? root._bulge + 10 : 0
+            width: root._isHugging ? root._bulge + 10 : 0
+            height: root._isHugging ? root._bulge + 10 : 0
 
             Region {
                 x: 0
                 y: root._contentHeight
-                width: !root._isFlat ? 2 * root._bulge : 0
-                height: !root._isFlat ? 2 * root._bulge : 0
+                width: root._isHugging ? 2 * root._bulge : 0
+                height: root._isHugging ? 2 * root._bulge : 0
                 shape: RegionShape.Ellipse
                 intersection: Intersection.Subtract
             }
@@ -143,14 +154,14 @@ PanelWindow {
         Region {
             x: root.width - root._bulge - 10
             y: root._contentHeight
-            width: !root._isFlat ? root._bulge + 10 : 0
-            height: !root._isFlat ? root._bulge + 10 : 0
+            width: root._isHugging ? root._bulge + 10 : 0
+            height: root._isHugging ? root._bulge + 10 : 0
 
             Region {
                 x: root.width - 2 * root._bulge
                 y: root._contentHeight
-                width: !root._isFlat ? 2 * root._bulge : 0
-                height: !root._isFlat ? 2 * root._bulge : 0
+                width: root._isHugging ? 2 * root._bulge : 0
+                height: root._isHugging ? 2 * root._bulge : 0
                 shape: RegionShape.Ellipse
                 intersection: Intersection.Subtract
             }
@@ -298,9 +309,71 @@ PanelWindow {
         }
     }
 
+    // Waterdrop mode: centered pill attached to the top bezel with bridging corners
+    Item {
+        id: waterdropBgWrapper
+
+        visible: root._isWaterdrop
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        width: root.width * (MatusConfig.barWidth / 100)
+        height: root._contentHeight
+        opacity: MatusConfig.baseTransparency
+
+        Item {
+            id: waterdropBgGroup
+
+            anchors.fill: parent
+            layer.enabled: true
+            layer.smooth: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowBlur: 1.0
+                shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                shadowVerticalOffset: 0
+                shadowHorizontalOffset: 0
+            }
+
+            Rectangle {
+                id: waterdropPill
+
+                anchors.fill: parent
+                radius: height / 2
+                color: root._barColor
+            }
+
+            // Flattener to connect the pill flush with the top bezel
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: parent.height / 2
+                color: root._barColor
+            }
+
+            // Left corner concave swoop
+            RoundCorner {
+                anchors.top: parent.top
+                anchors.right: parent.left
+                implicitSize: waterdropPill.radius
+                corner: RoundCorner.CornerEnum.TopRight
+                color: root._barColor
+            }
+
+            // Right corner concave swoop
+            RoundCorner {
+                anchors.top: parent.top
+                anchors.left: parent.right
+                implicitSize: waterdropPill.radius
+                corner: RoundCorner.CornerEnum.TopLeft
+                color: root._barColor
+            }
+        }
+    }
+
     // Hugging mode: full-width flat bar + corner decorators composited as one shadowed unit
     Item {
-        visible: !root._isFlat
+        visible: root._isHugging
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -360,7 +433,7 @@ PanelWindow {
         // needs to add the topPad so flat mode content is pushed down to match the bulge+topPad height of hugging mode
         anchors.topMargin: root._topPad + Math.floor(Theming.barPadding / 2)
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root._isFlat ? (root.width * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.width - 2 * Theming.barPadding)
+        width: root._isFloatingLayout ? (root.width * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.width - 2 * Theming.barPadding)
         height: Theming.barHeight
 
         // Left section — widgets anchored to the left edge

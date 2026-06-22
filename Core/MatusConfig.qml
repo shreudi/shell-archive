@@ -107,8 +107,8 @@ Item {
         readonly property real baseTransparency: 1.0
         readonly property real layerTransparency: 1.0
         readonly property int barHeight: 36
-        readonly property string barMode: "flat"
-        readonly property int barWidth: 100
+        readonly property string barMode: "waterdrop"
+        readonly property int barWidth: 60
         readonly property int barHuggingStrength: 25
         readonly property int barFlatTopMargin: 0
         readonly property int barFlatRadius: 0
