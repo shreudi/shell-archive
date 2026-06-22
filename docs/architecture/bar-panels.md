@@ -89,6 +89,17 @@ Panels adjust their visual layouts to prevent bounce animations from clipping of
 
 ---
 
+## 4. Bar Shadow Rendering
+
+Both flat and hugging bar modes cast a `MultiEffect` drop shadow (`shadowBlur: 1.0`, `shadowColor: Qt.rgba(0, 0, 0, 0.5)`) from their composited shape groups. The bar shapes are drawn **fully opaque** (`Theming.surface`) inside an `Item` with `layer.enabled: true` + `layer.effect: MultiEffect`, then `opacity: MatusConfig.baseTransparency` is applied to the outer wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
+
+*   **Hugging mode:** The main `Rectangle` + two `RoundCorner` jelly-drops are grouped inside a single `huggingBgGroup` Item so the shadow wraps the entire silhouette (bar + curves) as one unit.
+*   **Flat mode:** The flat `Rectangle` has its own `layer.effect` shadow.
+*   **Mask expansion:** The click-through `mask: Region` is expanded by 10px on all sides (`+10` on width/height/x/y) so the shadow region doesn't intercept clicks meant for windows below.
+*   **Window height:** `implicitHeight` includes `+20` to accommodate the shadow bleed below the bar without clipping.
+
+---
+
 ## 4. Sub-Panel Lifecycle Management
 
 *   **Always-Instantiated (Persistent):** Panels whose services run in QML or update reactively (`ControlCenter`, `NotificationPanel`, `NotificationPopups`, `PowerProfile`) are loaded at boot. They run a brief show/hide cycle in `Component.onCompleted` to pre-register their surfaces with the compositor. This pre-registration is now centralized in `MatusAnchoredOverlay.Component.onCompleted` — panels using `MatusAnchoredOverlay` inherit it automatically.
@@ -127,3 +138,5 @@ Separate from the bar's hugging mode, `Modules/ScreenCorners/` spawns overlay `P
 | `dockPinned`          | `bool` | `false` | — | Keep dock always visible (not reveal-on-hover) |
 | `dockPinnedApps`      | `var`  | `[…]`   | — | List of pinned app desktop IDs |
 | `dockIconStyle`       | `int`  | `0`     | — | Dock icon style (0=Normal, 1=Tint, 2=Monochrome) |
+| `connectedOverlay`   | `bool` | `false` | — | Connected overlay mode (panels merge with bar edge) |
+| `blurEnabled`         | `bool` | `true`  | — | Hyprland blur on matushell layer surfaces |
