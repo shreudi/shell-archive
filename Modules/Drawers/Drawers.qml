@@ -61,17 +61,17 @@ PanelWindow {
     WlrLayershell.layer: WlrLayershell.Overlay
     WlrLayershell.exclusiveZone: (!launcherActive && dockWidget.exclusiveZoneHeight > 0) ? dockWidget.exclusiveZoneHeight : -1
     WlrLayershell.keyboardFocus: (launcherActive || _pendingOpen) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    anchors.top: true
     anchors.bottom: true
     anchors.left: true
     anchors.right: true
-    implicitHeight: 650
 
     // Full-screen input region when launcher is open — captures outside-clicks
     // so they close the launcher instead of falling through to windows below.
     mask: Region {
         Region {
             x: 0
-            y: 0
+            y: launcherActive
             width: launcherActive ? root.width : 0
             height: launcherActive ? root.height : 0
         }
