@@ -16,6 +16,7 @@ Run the commands under the `Execute` section to gather information about the pro
 - docs/ui/design-tokens.md
 - docs/ui/components.md
 - docs/architecture/system-services.md
+- docs/constraints/gotchas.md
 - docs/constraints/performance.md
 
 ## Report

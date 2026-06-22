@@ -1,5 +1,5 @@
 # Quickshell & Wayland Gotchas
-`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop`
+`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha`
 
 This document captures critical architectural quirks, race conditions, and silent failures within Quickshell and Wayland APIs, along with proven workarounds.
 
@@ -91,3 +91,22 @@ ListView {
     1. Draw all shapes **fully opaque** (so their anti-aliased edges reach 1.0 alpha).
     2. Apply the user's `opacity: MatusConfig.baseTransparency` to the **parent container** of the mask. `ShaderEffectSource` reads local opacity (meaning it captures the 1.0 opaque shapes), allowing `MultiEffect` to cut a perfect mask, and then Qt fades the final result.
     3. Dynamically set Hyprland's `ignore_alpha` rule to exactly match `baseTransparency` so the compositor skips blurring the thin anti-aliased edge altogether.
+
+---
+
+## 8. Hyprland Reload Layer Rule Wiping
+*   **Problem:** When `hyprctl reload` is executed (e.g., via `matugen` config generation), Hyprland completely drops all dynamic layer rules injected via `hyprctl eval` (like dynamic `ignore_alpha`). It falls back to the default `matus.lua` shell config. If that default config enables blur but omits `ignore_alpha`, Hyprland aggressively blurs the entire `PanelWindow` bounding box, turning fully transparent (`0.0` alpha) pixels into solid frosted glass.
+*   **Rule:** Provide a zero-alpha fallback rule in the Lua config and auto-restore dynamic rules immediately via IPC.
+*   **Pattern:**
+    1. Add `ignore_alpha = 0.0` to the base Lua config (`matus.lua`) to act as a safety net during the split-second reload window.
+    2. In `MatusConfig.qml`, import `Quickshell.Hyprland` and listen to the `configreloaded` raw event to instantly re-inject the dynamic user settings:
+```qml
+Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+        if (event.name === "configreloaded" && root.configLoaded) {
+            root._updateHyprlandIgnoreAlpha();
+        }
+    }
+}
+```

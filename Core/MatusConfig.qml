@@ -5,6 +5,7 @@ import QtQuick
 import QtCore
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 Item {
     id: root
@@ -146,6 +147,16 @@ Item {
     onBaseTransparencyChanged: if (configLoaded) _updateHyprlandIgnoreAlpha()
     onBlurEnabledChanged: if (configLoaded) _updateHyprlandIgnoreAlpha()
     onConfigLoadedChanged: if (configLoaded) _updateHyprlandIgnoreAlpha()
+
+    // restore dynamic layer rules instantly when hyprctl reload drops them
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "configreloaded" && root.configLoaded) {
+                root._updateHyprlandIgnoreAlpha();
+            }
+        }
+    }
 
     Timer {
         id: blockReloadTimer
