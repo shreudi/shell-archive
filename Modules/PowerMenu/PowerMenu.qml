@@ -26,6 +26,7 @@ Item {
 
     function open() {
         MatusLogger.log("PM", "Opening power menu");
+        _pendingAction = "";
         overlay.open();
         holdAction = "";
         holdProgress = 0;

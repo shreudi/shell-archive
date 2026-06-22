@@ -14,19 +14,19 @@ Install all dependencies (Arch Linux): `./scripts/install-deps.sh`
 
 ## Setup
 
-Clone and run:
+Clone, then run the full installer (deps + symlinks + shaders + emojis):
 
 ```bash
 git clone ~/.config/quickshell/Matushell
+./scripts/install.sh
 quickshell -p ~/.config/quickshell/Matushell
 ```
 
-Include Hyprland integration in your config:
+The installer symlinks `dots/hypr` → `~/.config/hypr`, making `hyprland.lua`
+the Hyprland Lua config entry point. Layer rules for `matushell:*` namespaces
+and all keybinds are registered automatically — no manual `source =` lines needed.
 
-```bash
-source = ~/.config/quickshell/Matushell/dots/hypr/conf/binds-matus.conf
-source = ~/.config/quickshell/Matushell/dots/hypr/conf/rules-matus.conf
-```
+For deps only: `./scripts/install.sh -d`
 
 Theme generation via Matugen — see `dots/matugen/config.toml` for template configuration.
 
