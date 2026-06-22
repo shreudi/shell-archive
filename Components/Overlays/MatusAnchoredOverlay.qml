@@ -34,7 +34,7 @@ Item {
     
     // Connected mode triggers when the global setting is on AND we have a valid anchor.
     // In connected mode, the overlay merges visually with the bar edge instead of floating.
-    readonly property bool _isConnected: connectedMode && (_isRight || _isLeft || _isMiddle)
+    readonly property bool _isConnected: connectedMode
     
     // The radius of the concave corner ("blob") that bridges the panel to the bar
     readonly property int _bulge: Theming.radiusLg

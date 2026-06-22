@@ -147,22 +147,22 @@ Item {
                 if (root._pendingShow)
                     showAnimTimer.start();
             }
-        WlrLayershell.margins.left: {
-            if (!root.parent || !root.QsWindow)
-                return 0;
+            WlrLayershell.margins.left: {
+                if (!root.parent || !root.QsWindow)
+                    return 0;
 
-            var pos = root.QsWindow.mapFromItem(root.parent, 0, 0);
-            var calculatedX = pos.x + (root.parent.width - tooltipBackground.implicitWidth) / 2;
-            // ponytail: round to int to prevent wayland subpixel margin crashes on dynamic resize
-            return Math.round(Math.max(Theming.spacingSm, Math.min(calculatedX, screen.width - tooltipBackground.implicitWidth - Theming.spacingSm)) - _overshootBuffer);
-        }
-        WlrLayershell.margins.top: {
-            if (!root.parent || !root.QsWindow)
-                return 0;
+                var pos = root.QsWindow.mapFromItem(root.parent, 0, 0);
+                var calculatedX = pos.x + (root.parent.width - tooltipBackground.implicitWidth) / 2;
+                // ponytail: round to int to prevent wayland subpixel margin crashes on dynamic resize
+                return Math.round(Math.max(Theming.spacingSm, Math.min(calculatedX, screen.width - tooltipBackground.implicitWidth - Theming.spacingSm)) - _overshootBuffer);
+            }
+            WlrLayershell.margins.top: {
+                if (!root.parent || !root.QsWindow)
+                    return 0;
 
-            var pos = root.QsWindow.mapFromItem(root.parent, 0, root.parent.height);
-            return Math.round(pos.y + Theming.spacingSm - _overshootBuffer);
-        }
+                var pos = root.QsWindow.mapFromItem(root.parent, 0, root.parent.height);
+                return Math.round(pos.y + Theming.spacingSm - _overshootBuffer);
+            }
 
             Binding {
                 target: tooltipWindow

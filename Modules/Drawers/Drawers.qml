@@ -71,7 +71,7 @@ PanelWindow {
     mask: Region {
         Region {
             x: 0
-            y: launcherActive
+            y: 0
             width: launcherActive ? root.width : 0
             height: launcherActive ? root.height : 0
         }

@@ -172,7 +172,6 @@ Item {
     readonly property real opacityScrim: 0.4
     readonly property real opacityScrimHeavy: 0.5
     readonly property real opacityScrimModal: 0.45
-    readonly property real opacityOsBg: 0.85
 
     // --- Plain Duration Tokens (scaled by animSpeedScale / 100) ---
 
