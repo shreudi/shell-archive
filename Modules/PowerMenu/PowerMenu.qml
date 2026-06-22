@@ -14,6 +14,7 @@ Item {
     property real holdProgress: 0
     property string keyboardActiveAction: ""
     property string _pendingSleepAction: ""
+    property string _pendingAction: ""
     readonly property int holdDurationMs: 1000
 
     readonly property int gridColumns: 3
@@ -42,10 +43,16 @@ Item {
     }
 
     function executeAction(action) {
-        overlay.close();
         holdAction = "";
         holdProgress = 0;
         keyboardActiveAction = "";
+        root._pendingAction = action;
+        overlay.close();
+    }
+
+    // Runs after the overlay close animation finishes, so the lock screen
+    // background doesn't capture the power menu still being on-screen.
+    function _runPendingAction(action) {
         switch (action) {
         case "poweroff":
             MatusLogger.log("PM", "Executing: poweroff");
@@ -234,6 +241,16 @@ Item {
         modalHeight: root.menuHeight
 
         onCloseRequested: root.close()
+
+        onCloseFinished: {
+            if (root._pendingAction !== "") {
+                var action = root._pendingAction;
+                root._pendingAction = "";
+                Qt.callLater(function() {
+                    root._runPendingAction(action);
+                });
+            }
+        }
 
         Item {
             id: contentContainer
