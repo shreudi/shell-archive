@@ -114,11 +114,10 @@ MatusBarPillWidget {
                 spacing: MatusBatteryService.isCharging ? Math.round(-1.0 * Theming.paddingMultiplier) : 0
 
                 Text {
-                    visible: MatusBatteryService.isCharging
                     font.family: Theming.fontFamilyIcon
                     font.pixelSize: Math.round(10 * Theming.fontMultiplier)
                     font.weight: Theming.fontWeightBold
-                    text: "bolt"
+                    text: MatusBatteryService.isCharging ? "bolt" : ""
                     color: "black"
                 }
 
@@ -126,7 +125,7 @@ MatusBarPillWidget {
                     font.family: Theming.fontFamily
                     font.pixelSize: Math.round(10 * Theming.fontMultiplier)
                     font.weight: Theming.fontWeightBold
-                    text: MatusBatteryService.percentage + (MatusBatteryService.isCharging ? "" : "%")
+                    text: MatusBatteryService.percentage
                     color: "black"
                 }
             }
