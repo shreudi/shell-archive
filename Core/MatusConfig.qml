@@ -4,8 +4,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtCore
 import Quickshell
-import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Io
 
 Item {
     id: root
@@ -45,6 +45,7 @@ Item {
     property alias connectedOverlay: adapter.connectedOverlay
     property alias wsPillShape: adapter.wsPillShape
     property alias wsPillPad: adapter.wsPillPad
+    property alias wsMinCount: adapter.wsMinCount
     property alias lockTransparency: adapter.lockTransparency
     property alias baseTransparency: adapter.baseTransparency
     property alias layerTransparency: adapter.layerTransparency
@@ -103,6 +104,7 @@ Item {
         readonly property bool connectedOverlay: false
         readonly property string wsPillShape: "pill"
         readonly property int wsPillPad: 16
+        readonly property int wsMinCount: 3
         readonly property real lockTransparency: 0.85
         readonly property real baseTransparency: 1.0
         readonly property real layerTransparency: 1.0
@@ -247,6 +249,7 @@ Item {
             property bool connectedOverlay: root.defaults.connectedOverlay
             property string wsPillShape: root.defaults.wsPillShape
             property int wsPillPad: root.defaults.wsPillPad
+            property int wsMinCount: root.defaults.wsMinCount
             property real lockTransparency: root.defaults.lockTransparency
             property real baseTransparency: root.defaults.baseTransparency
             property real layerTransparency: root.defaults.layerTransparency

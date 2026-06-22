@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Hyprland
 import qs.Core
 import qs.Components
@@ -19,6 +20,24 @@ Item {
     implicitHeight: _hasBg ? row.implicitHeight + pillPadV * 2 : row.implicitHeight
     // Note: Layout.alignment is ignored because MatusBarSection uses a Loader in a Row, 
     // so we handle the waterdrop top anchoring visually by drawing outside the bounding box.
+
+    property int _maxWorkspaceId: 0
+
+    function _updateMax() {
+        var maxId = 0;
+        var all = Hyprland.workspaces.values;
+        for (var i = 0; i < all.length; i++) {
+            if (all[i].id > maxId) maxId = all[i].id;
+        }
+        _maxWorkspaceId = maxId;
+    }
+    Component.onCompleted: _updateMax()
+
+    Connections {
+        target: Hyprland.workspaces
+
+        function onValuesChanged() { root._updateMax() }
+    }
 
     // Standard pill background
     Rectangle {
@@ -76,19 +95,28 @@ Item {
         spacing: Math.round(6 * root.s)
 
         Repeater {
-            model: Hyprland.workspaces
+            model: Math.max(MatusConfig.wsMinCount, root._maxWorkspaceId)
 
             Rectangle {
                 id: wsDot
 
-                required property var modelData
-                property var ws: wsDot.modelData
-                property bool isRelevant: ws.id > -1 && (ws.active || (ws.toplevels?.values?.length ?? 0) > 0)
-                property bool isActive: wsDot.ws?.active ?? false
+                required property int index
+                property int wsId: index + 1
+                
+                property var ws: {
+                    var all = Hyprland.workspaces.values;
+                    for (var i = 0; i < all.length; i++) {
+                        if (all[i].id === wsDot.wsId) return all[i];
+                    }
+                    return null;
+                }
+                
+                property bool isRelevant: ws ? (ws.id > -1 && (ws.active || (ws.toplevels && ws.toplevels.values && ws.toplevels.values.length > 0))) : false
+                property bool isActive: ws ? ws.active : false
 
-                visible: isRelevant
-                Layout.preferredWidth: isRelevant ? (isActive ? Math.round(32 * root.s) : Math.round(8 * root.s)) : 0
-                Layout.preferredHeight: isRelevant ? Math.round(8 * root.fs) : 0
+                visible: wsId <= MatusConfig.wsMinCount || isRelevant
+                Layout.preferredWidth: visible ? (isActive ? Math.round(32 * root.s) : Math.round(8 * root.s)) : 0
+                Layout.preferredHeight: visible ? Math.round(8 * root.fs) : 0
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
                 color: wsDot.isActive ? Theming.primary : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
@@ -115,18 +143,19 @@ Item {
                     z: 2
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        MatusLogger.log("Ws", "Clicked: " + wsDot.ws.name);
-                        wsDot.ws.activate();
+                        MatusLogger.log("Ws", "Clicked: " + wsDot.wsId);
+                        Hyprland.dispatch("hl.dsp.focus({ workspace = " + wsDot.wsId + " })");
                     }
                 }
 
                 Connections {
+                    target: wsDot.ws
+                    ignoreUnknownSignals: true
+
                     function onActiveChanged() {
                         if (wsDot.isActive)
                             MatusLogger.log("Ws", "Active: " + wsDot.ws.name);
                     }
-
-                    target: wsDot.ws
                 }
             }
         }
