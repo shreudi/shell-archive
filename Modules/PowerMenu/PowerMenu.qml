@@ -58,7 +58,7 @@ Item {
         case "suspend":
             MatusLogger.log("PM", "Executing: suspend");
             if (MatusConfig.idleLockBeforeSleep) {
-                Hyprland.dispatch("global matushell:lock");
+                Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 root._pendingSleepAction = "suspend";
                 pmSuspendDelayTimer.start();
             } else {
@@ -68,7 +68,7 @@ Item {
         case "hibernate":
             MatusLogger.log("PM", "Executing: hibernate");
             if (MatusConfig.idleLockBeforeSleep) {
-                Hyprland.dispatch("global matushell:lock");
+                Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 root._pendingSleepAction = "hibernate";
                 pmSuspendDelayTimer.start();
             } else {
@@ -77,11 +77,11 @@ Item {
             break;
         case "logout":
             MatusLogger.log("PM", "Executing: logout");
-            Quickshell.execDetached(["hyprctl", "dispatch", "exit"]);
+            Hyprland.dispatch("hl.dsp.exit()");
             break;
         case "lock":
             MatusLogger.log("PM", "Executing: lock");
-            Quickshell.execDetached(["hyprctl", "dispatch", "global", "matushell:lock"]);
+            Hyprland.dispatch("hl.dsp.global('matushell:lock')");
             break;
         }
     }

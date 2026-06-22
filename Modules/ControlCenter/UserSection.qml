@@ -174,7 +174,7 @@ Rectangle {
                 iconSize: Theming.iconSizeSm
                 onClicked: {
                     root.closeRequested();
-                    Quickshell.execDetached(["hyprctl", "dispatch", "global", "matushell:powerMenu"]);
+                    Hyprland.dispatch("hl.dsp.global('matushell:powerMenu')");
                 }
             }
         }
