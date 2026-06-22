@@ -132,6 +132,7 @@ Matushell/
 │   ├── PowerMenu/      # Hold-to-confirm power options menu
 │   ├── PowerProfile/   # CPU governor and power profiles manager
 │   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
+│   ├── ScreenFrame/    # Full-screen border frame overlay (MultiEffect mask)
 │   └── Settings/       # Settings panel
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
 ├── scripts/            # Build/check/test scripts
@@ -215,6 +216,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | OSD | `matushell:osd` |
 | Lockscreen | `matushell:lockscreen` |
 | Screen Corners | `matushell:screencorners` |
+| Screen Frame | `matushell:screenframe` |
 | Settings | `matushell:settings` |
 | Launcher | `matushell:launcher` |
 | Tooltip | `matushell:tooltip` |

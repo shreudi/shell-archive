@@ -67,6 +67,9 @@ Item {
     property alias screenCornerMode: adapter.screenCornerMode
     property alias screenCornerRadius: adapter.screenCornerRadius
 
+    property alias screenFrameMode: adapter.screenFrameMode
+    property alias screenFrameThickness: adapter.screenFrameThickness
+
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
     property alias lyricsBackend: adapter.lyricsBackend
     property alias lyricsVisible: adapter.lyricsVisible
@@ -122,6 +125,8 @@ Item {
         readonly property var barRightLayout: ["systemTray", "colorPicker", "controlCenterToggle", "dateWidget", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
+        readonly property int screenFrameMode: 0
+        readonly property int screenFrameThickness: 6
         readonly property string lastPlayerIdentity: ""
         readonly property string lyricsBackend: "Auto"
         readonly property bool lyricsVisible: false
@@ -143,6 +148,7 @@ Item {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
         }
         luaScript += "hl.layer_rule({ name = 'matushell-screencorners', match = { namespace = '^matushell:screencorners$' }, blur = false });";
+        luaScript += "hl.layer_rule({ name = 'matushell-screenframe', match = { namespace = '^matushell:screenframe$' }, blur = false });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 
@@ -267,6 +273,8 @@ Item {
             property var barRightLayout: root.defaults.barRightLayout
             property int screenCornerMode: root.defaults.screenCornerMode
             property int screenCornerRadius: root.defaults.screenCornerRadius
+            property int screenFrameMode: root.defaults.screenFrameMode
+            property int screenFrameThickness: root.defaults.screenFrameThickness
             property string lastPlayerIdentity: root.defaults.lastPlayerIdentity
             property string lyricsBackend: root.defaults.lyricsBackend
             property bool lyricsVisible: root.defaults.lyricsVisible
