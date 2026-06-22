@@ -99,28 +99,35 @@ PanelWindow {
     anchors.top: true
     anchors.left: true
     anchors.right: true
-    implicitHeight: _contentHeight + _bulge + _topPad + _bottomPad
+    implicitHeight: _contentHeight + _bulge + _topPad + _bottomPad + 20 // Added 20px for shadow bleed
     exclusiveZone: _contentHeight + _topPad + _bottomPad
 
     // add some mask region so click through works on the curved corners in hugging mode, and the area below the bar in flat mode
     mask: Region {
         // Flat mode mask: flat bar rect with radius
+        // Expanded to include the shadow drop
         Region {
-            item: root._isFlat ? flatBg : null
+            x: root._isFlat ? ((root.width - flatBgWrapper.width) / 2) - 10 : 0
+            y: root._isFlat ? MatusConfig.barFlatTopMargin - 10 : 0
+            width: root._isFlat ? flatBgWrapper.width + 20 : 0
+            height: root._isFlat ? flatBgWrapper.height + 20 : 0
             radius: MatusConfig.barFlatRadius
         }
 
         // Hugging mode mask: main bar rect
         Region {
-            item: !root._isFlat ? huggingBg : null
+            x: 0
+            y: 0
+            width: !root._isFlat ? root.width : 0
+            height: !root._isFlat ? root._contentHeight + 10 : 0
         }
 
         // Left corner (hugging mode)
         Region {
             x: 0
             y: root._contentHeight
-            width: !root._isFlat ? root._bulge : 0
-            height: !root._isFlat ? root._bulge : 0
+            width: !root._isFlat ? root._bulge + 10 : 0
+            height: !root._isFlat ? root._bulge + 10 : 0
 
             Region {
                 x: 0
@@ -134,10 +141,10 @@ PanelWindow {
 
         // Right corner (hugging mode)
         Region {
-            x: root.width - root._bulge
+            x: root.width - root._bulge - 10
             y: root._contentHeight
-            width: !root._isFlat ? root._bulge : 0
-            height: !root._isFlat ? root._bulge : 0
+            width: !root._isFlat ? root._bulge + 10 : 0
+            height: !root._isFlat ? root._bulge + 10 : 0
 
             Region {
                 x: root.width - 2 * root._bulge
@@ -262,8 +269,8 @@ PanelWindow {
     }
 
     // Flat mode: centered rectangle with configurable width, top margin, and rounded corners
-    Rectangle {
-        id: flatBg
+    Item {
+        id: flatBgWrapper
 
         visible: root._isFlat
         anchors.horizontalCenter: parent.horizontalCenter
@@ -271,65 +278,76 @@ PanelWindow {
         anchors.topMargin: MatusConfig.barFlatTopMargin
         width: root.width * (MatusConfig.barWidth / 100)
         height: root._contentHeight
-        radius: MatusConfig.barFlatRadius
-        color: root._barColor
         opacity: MatusConfig.baseTransparency
-        layer.enabled: true
-        layer.smooth: true
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowBlur: 1.0
-            shadowColor: Qt.rgba(0, 0, 0, 0.5)
-            shadowVerticalOffset: 0
-            shadowHorizontalOffset: 0
+
+        Rectangle {
+            id: flatBg
+
+            anchors.fill: parent
+            radius: MatusConfig.barFlatRadius
+            color: root._barColor
+            layer.enabled: true
+            layer.smooth: true
+            /* layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowBlur: 1.0
+                shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                shadowVerticalOffset: 0
+                shadowHorizontalOffset: 0
+            } */
         }
     }
 
     // Hugging mode: full-width flat bar + corner decorators composited as one shadowed unit
     Item {
-        id: huggingBgGroup
-
         visible: !root._isFlat
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         height: root._contentHeight + root._bulge
         opacity: MatusConfig.baseTransparency
-        layer.enabled: true
-        layer.smooth: true
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowBlur: 1.0
-            shadowColor: Qt.rgba(0, 0, 0, 0.5)
-            shadowVerticalOffset: 0
-            shadowHorizontalOffset: 0
-        }
 
-        Rectangle {
-            id: huggingBg
+        Item {
+            id: huggingBgGroup
 
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            height: root._contentHeight
-            color: root._barColor
-        }
+            anchors.fill: parent
+            layer.enabled: true
+            layer.smooth: true
+            /* layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowBlur: 1.0
+                shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                shadowVerticalOffset: 0
+                shadowHorizontalOffset: 0
+            } */
 
-        // Hugging mode: jelly-drop quarter-circle decorators at screen-edge corners
-        RoundCorner {
-            anchors.top: huggingBg.bottom
-            anchors.left: parent.left
-            implicitSize: root._bulge
-            color: root._barColor
-            corner: RoundCorner.CornerEnum.TopLeft
-        }
+            Rectangle {
+                id: huggingBg
 
-        RoundCorner {
-            anchors.top: huggingBg.bottom
-            anchors.right: parent.right
-            implicitSize: root._bulge
-            color: root._barColor
-            corner: RoundCorner.CornerEnum.TopRight
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: root._contentHeight
+                color: root._barColor
+            }
+
+            // Hugging mode: jelly-drop quarter-circle decorators at screen-edge corners
+            RoundCorner {
+                anchors.top: huggingBg.bottom
+                anchors.left: parent.left
+                implicitSize: root._bulge
+                color: root._barColor
+                corner: RoundCorner.CornerEnum.TopLeft
+            }
+
+            // Hugging mode: jelly-drop quarter-circle decorators at screen-edge corners
+            RoundCorner {
+                anchors.top: huggingBg.bottom
+                anchors.right: parent.right
+                implicitSize: root._bulge
+                color: root._barColor
+                corner: RoundCorner.CornerEnum.TopRight
+            }
         }
     }
 

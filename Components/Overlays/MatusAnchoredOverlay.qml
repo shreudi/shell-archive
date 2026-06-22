@@ -88,13 +88,13 @@ Item {
         contentWindow.WlrLayershell.margins.right = 0;
 
         if (root._anchorSection === "left")
-            contentWindow.WlrLayershell.margins.left = root._isConnected ? (barWindow._isFlat ? flatSafeMargin : 0) : marginSide - root._overshootBuffer;
+            contentWindow.WlrLayershell.margins.left = (root._isConnected ? (barWindow._isFlat ? flatSafeMargin : 0) : marginSide - root._overshootBuffer) - 20;
         else if (root._anchorSection === "right")
-            contentWindow.WlrLayershell.margins.right = root._isConnected ? (barWindow._isFlat ? flatSafeMargin : 0) : marginSide - root._overshootBuffer;
+            contentWindow.WlrLayershell.margins.right = (root._isConnected ? (barWindow._isFlat ? flatSafeMargin : 0) : marginSide - root._overshootBuffer) - 20;
         else if (root._anchorSection === "middle")
-            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._isConnected ? root._bulge : root._overshootBuffer);
+            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._isConnected ? root._bulge : root._overshootBuffer) - 20;
 
-        contentWindow.WlrLayershell.margins.top = root._isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding;
+        contentWindow.WlrLayershell.margins.top = (root._isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding) - 20;
 
         bgWindow.visible = true;
         contentWindow.visible = true;
@@ -192,8 +192,8 @@ Item {
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
         WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-        implicitWidth: root.popupWidth + root._effectiveOvershoot
-        implicitHeight: root.popupHeight
+        implicitWidth: root.popupWidth + root._effectiveOvershoot + 40 // +40px to safely contain shadow bounds
+        implicitHeight: root.popupHeight + 40
         anchors.left: root._anchorSection === "left" || root._anchorSection === "middle"
         anchors.right: root._anchorSection === "right"
         anchors.top: true
@@ -201,8 +201,8 @@ Item {
         Item {
             id: contentHost
 
-            width: root.popupWidth + root._effectiveOvershoot
-            height: root.popupHeight
+            width: root.popupWidth + root._effectiveOvershoot + 40
+            height: root.popupHeight + 40
             focus: true
 
             Keys.onPressed: function(event) {
@@ -218,7 +218,9 @@ Item {
             Item {
                 id: animatedWrapper
                 
-                x: root._contentX
+                // +20 offsets for the shadow padding in the window
+                x: root._contentX + 20
+                y: root._isConnected ? 20 : panelAnim.panelOffsetY + 20
                 width: root._isConnected ? root.popupWidth + (_doubleBlobs ? root._bulge * 2 : root._bulge) : root.popupWidth
                 height: root._isConnected ? Math.max(0, root.contentHeight * root._contentSpatialProgress) : root.contentHeight
                 
@@ -226,83 +228,106 @@ Item {
                 opacity: root._isConnected ? 1.0 : panelAnim.panelOpacity
                 scale: root._isConnected ? 1.0 : panelAnim.panelScale
                 transformOrigin: root._transformOrigin
-                y: root._isConnected ? 0 : panelAnim.panelOffsetY
                 layer.enabled: panelAnim._animating
                 layer.smooth: panelAnim._animating
 
-                // Standard floating panel background
-                Rectangle {
-                    id: contentRect
-
-                    visible: !root._isConnected
-                    anchors.fill: parent
-                    radius: Theming.radiusLg
-                    color: Theming.surfaceContainer
-                    opacity: MatusConfig.baseTransparency
-                }
-
-                // Connected mode background rendering
-                // Uses a ShaderEffectSource to flatten the composite shapes (rectangle + inverted blobs)
-                // into a single mask texture to prevent overlapping geometry from breaking panel transparency.
+                // Wrapper to apply transparency safely after masking/shadows
+                // Flattens the opaque backgrounds + shadows so shadows don't bleed inwards
                 Item {
-                    id: panelMask
-
-                    property color _shapeColor: contentRect.color
-
-                    visible: root._isConnected
                     anchors.fill: parent
                     opacity: MatusConfig.baseTransparency
-                    layer.enabled: root._isConnected
-                    layer.smooth: true
-                    layer.effect: MultiEffect {
-                        maskEnabled: true
-                        maskSource: panelMaskTexture
-                        maskThresholdMin: 0.5
-                        maskSpreadAtMin: 1.0
-                        shadowEnabled: true
-                        shadowBlur: 1.0
-                        shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                        shadowVerticalOffset: 0
-                        shadowHorizontalOffset: 0
+
+                    // Standard floating panel background
+                    Rectangle {
+                        id: contentRect
+
+                        visible: !root._isConnected
+                        anchors.fill: parent
+                        radius: Theming.radiusLg
+                        color: Theming.surfaceContainer
                     }
 
-                    // Main body of the connected panel
-                    ClippingRectangle {
-                        x: root._isConnected && (root._isRight || _doubleBlobs) ? root._bulge : 0; y: 0
-                        width: root.popupWidth; height: parent.height
-                        color: panelMask._shapeColor
-                        topLeftRadius: 0
-                        topRightRadius: 0
-                        bottomLeftRadius: root._isConnected && (root._isRight || _doubleBlobs) ? Theming.radiusLg : 0
-                        bottomRightRadius: root._isConnected && (root._isLeft || _doubleBlobs) ? Theming.radiusLg : 0
+                    // 1. Generate the complex alpha mask FBO
+                    Item {
+                        id: panelMaskShapes
+
+                        property color _shapeColor: root._isConnected ? Theming.surface : contentRect.color
+
+                        visible: root._isConnected
+                        anchors.fill: parent
+                        // MUST be enabled to flatten overlapping shapes and anti-aliasing!
+                        layer.enabled: root._isConnected
+                        layer.smooth: true
+
+                        // Main body of the connected panel
+                        ClippingRectangle {
+                            // Overlap the blobs by 1px to fix FBO anti-aliasing seam
+                            x: root._isConnected && (root._isRight || _doubleBlobs) ? root._bulge - 1 : 0; y: 0
+                            width: root.popupWidth + (root._isConnected && _doubleBlobs ? 2 : (root._isConnected && (root._isRight || root._isLeft) ? 1 : 0))
+                            height: parent.height
+                            color: panelMaskShapes._shapeColor
+                            topLeftRadius: 0
+                            topRightRadius: 0
+                            bottomLeftRadius: root._isConnected && (root._isRight || _doubleBlobs) ? Theming.radiusLg : 0
+                            bottomRightRadius: root._isConnected && (root._isLeft || _doubleBlobs) ? Theming.radiusLg : 0
+                        }
+
+                        // Left-side concave "blob" bridging the panel to the bar
+                        RoundCorner {
+                            visible: root._isConnected && (root._isRight || _doubleBlobs)
+                            x: 0; y: 0
+                            implicitSize: root._bulge
+                            corner: RoundCorner.CornerEnum.TopRight
+                            color: panelMaskShapes._shapeColor
+                        }
+
+                        // Right-side concave "blob" bridging the panel to the bar
+                        RoundCorner {
+                            visible: root._isConnected && (root._isLeft || _doubleBlobs)
+                            x: root._isConnected && _doubleBlobs ? root.popupWidth + root._bulge : root.popupWidth; y: 0
+                            implicitSize: root._bulge
+                            corner: RoundCorner.CornerEnum.TopLeft
+                            color: panelMaskShapes._shapeColor
+                        }
                     }
 
-                    // Left-side concave "blob" bridging the panel to the bar
-                    RoundCorner {
-                        visible: root._isConnected && (root._isRight || _doubleBlobs)
-                        x: 0; y: 0
-                        implicitSize: root._bulge
-                        corner: RoundCorner.CornerEnum.TopRight
-                        color: panelMask._shapeColor
+                    // Capture the mask FBO while hiding it from the screen
+                    ShaderEffectSource {
+                        id: panelMaskTexture
+
+                        sourceItem: panelMaskShapes
+                        hideSource: true
+                        live: true
+                        visible: false
                     }
 
-                    // Right-side concave "blob" bridging the panel to the bar
-                    RoundCorner {
-                        visible: root._isConnected && (root._isLeft || _doubleBlobs)
-                        x: root._isConnected && _doubleBlobs ? root.popupWidth + root._bulge : root.popupWidth; y: 0
-                        implicitSize: root._bulge
-                        corner: RoundCorner.CornerEnum.TopLeft
-                        color: panelMask._shapeColor
-                    }
-                }
+                    // 2. Render the final masked item with a shadow
+                    // Because this item is rendered natively, Qt automatically expands its FBO to prevent shadow clipping
+                    /* Item {
+                        id: panelMask
 
-                ShaderEffectSource {
-                    id: panelMaskTexture
+                        visible: root._isConnected
+                        anchors.fill: parent
+                        layer.enabled: root._isConnected
+                        layer.smooth: true
+                        layer.effect: MultiEffect {
+                            maskEnabled: true
+                            maskSource: panelMaskTexture
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1.0
+                            shadowEnabled: true
+                            shadowBlur: 1.0
+                            shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                            shadowVerticalOffset: 0
+                            shadowHorizontalOffset: 0
+                        }
 
-                    sourceItem: panelMask
-                    hideSource: true
-                    live: true
-                    visible: root._isConnected
+                        // A solid fill that gets carved out by the maskSource
+                        Rectangle {
+                            anchors.fill: parent
+                            color: panelMaskShapes._shapeColor
+                        }
+                    } */
                 }
 
                 // The actual payload widgets injected by modules
