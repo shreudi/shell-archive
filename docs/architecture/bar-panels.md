@@ -128,7 +128,7 @@ Separate from the bar's hugging mode, `Modules/ScreenCorners/` spawns overlay `P
 | `barFlatBottomMargin`| `int` | `0` | Flat | Gap between bar and windows |
 | `barFlatRadius` | `int` | `0` | Flat | Corner rounding radius |
 | `barHuggingStrength` | `int` | `25` | Hugging | Corner curve size |
-| `wsPillBg` | `bool` | `true` | — | Draw background on workspace pills |
+| `wsPillShape` | `string` | `"pill"` | `"none"`, `"pill"`, `"waterdrop"` | Shape of the background on workspace pills |
 | `wsPillPad` | `int` | `16` | — | Spacing inside workspace pills |
 | `barTrayCompact` | `bool` | `true` | — | Hide tray icons behind toggle arrow |
 | `barTrayIconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) |

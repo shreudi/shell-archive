@@ -43,7 +43,7 @@ Item {
     property alias blurEnabled: adapter.blurEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
     property alias connectedOverlay: adapter.connectedOverlay
-    property alias wsPillBg: adapter.wsPillBg
+    property alias wsPillShape: adapter.wsPillShape
     property alias wsPillPad: adapter.wsPillPad
     property alias lockTransparency: adapter.lockTransparency
     property alias baseTransparency: adapter.baseTransparency
@@ -101,7 +101,7 @@ Item {
         readonly property bool blurEnabled: true
         readonly property bool notifFullscreenPopups: true
         readonly property bool connectedOverlay: false
-        readonly property bool wsPillBg: true
+        readonly property string wsPillShape: "pill"
         readonly property int wsPillPad: 16
         readonly property real lockTransparency: 0.85
         readonly property real baseTransparency: 1.0
@@ -245,7 +245,7 @@ Item {
             property bool blurEnabled: root.defaults.blurEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
             property bool connectedOverlay: root.defaults.connectedOverlay
-            property bool wsPillBg: root.defaults.wsPillBg
+            property string wsPillShape: root.defaults.wsPillShape
             property int wsPillPad: root.defaults.wsPillPad
             property real lockTransparency: root.defaults.lockTransparency
             property real baseTransparency: root.defaults.baseTransparency

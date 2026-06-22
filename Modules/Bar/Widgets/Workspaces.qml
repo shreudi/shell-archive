@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
 import qs.Core
+import qs.Components
 
 Item {
     id: root
@@ -10,16 +11,62 @@ Item {
     readonly property real fs: Theming.fontMultiplier
     readonly property int pillPadH: Math.round(MatusConfig.wsPillPad * s)
     readonly property int pillPadV: Math.round(MatusConfig.wsPillPad * 0.5 * s)
+    readonly property bool _hasBg: MatusConfig.wsPillShape !== "none"
+    readonly property bool _isWaterdrop: MatusConfig.wsPillShape === "waterdrop"
+    readonly property real _topOffset: Math.floor(Theming.barPadding / 2) + (Theming.barHeight - root.implicitHeight) / 2
 
-    implicitWidth: MatusConfig.wsPillBg ? row.implicitWidth + pillPadH * 2 : row.implicitWidth
-    implicitHeight: MatusConfig.wsPillBg ? row.implicitHeight + pillPadV * 2 : row.implicitHeight
-    Layout.alignment: Qt.AlignVCenter
+    implicitWidth: _hasBg ? row.implicitWidth + pillPadH * 2 : row.implicitWidth
+    implicitHeight: _hasBg ? row.implicitHeight + pillPadV * 2 : row.implicitHeight
+    // Note: Layout.alignment is ignored because MatusBarSection uses a Loader in a Row, 
+    // so we handle the waterdrop top anchoring visually by drawing outside the bounding box.
 
+    // Standard pill background
     Rectangle {
-        visible: MatusConfig.wsPillBg
+        visible: MatusConfig.wsPillShape === "pill"
         anchors.fill: parent
         radius: Theming.radiusPill
         color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+    }
+
+    // Waterdrop background
+    Item {
+        visible: root._isWaterdrop
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.top: parent.top
+        anchors.topMargin: -root._topOffset
+        
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        }
+
+        // Flattener
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: parent.height / 2
+            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        }
+
+        RoundCorner {
+            anchors.top: parent.top
+            anchors.right: parent.left
+            implicitSize: parent.height / 2
+            corner: RoundCorner.CornerEnum.TopRight
+            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        }
+
+        RoundCorner {
+            anchors.top: parent.top
+            anchors.left: parent.right
+            implicitSize: parent.height / 2
+            corner: RoundCorner.CornerEnum.TopLeft
+            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        }
     }
 
     RowLayout {
