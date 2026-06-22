@@ -247,7 +247,10 @@ Item {
                         color: Theming.surfaceContainer
                     }
 
-                    // 1. Generate the complex alpha mask FBO
+                    // 1. Generate the complex alpha mask FBO + apply self-masking shadow
+                    // The shape group's own ShaderEffectSource feeds back as maskSource,
+                    // sharpening alpha edges and casting a shadow in a single GPU pass.
+                    // See docs/ui/advanced-masking.md
                     Item {
                         id: panelMaskShapes
 
@@ -258,6 +261,17 @@ Item {
                         // MUST be enabled to flatten overlapping shapes and anti-aliasing!
                         layer.enabled: root._isConnected
                         layer.smooth: true
+                        layer.effect: MultiEffect {
+                            maskEnabled: true
+                            maskSource: panelMaskTexture
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1.0
+                            shadowEnabled: true
+                            shadowBlur: 1.0
+                            shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                            shadowVerticalOffset: 0
+                            shadowHorizontalOffset: 0
+                        }
 
                         // Main body of the connected panel
                         ClippingRectangle {
@@ -291,43 +305,17 @@ Item {
                         }
                     }
 
-                    // Capture the mask FBO while hiding it from the screen
+                    // Capture the mask FBO while hiding the raw shapes from the screen.
+                    // hideSource removes panelMaskShapes from direct rendering; the
+                    // layer.effect MultiEffect on panelMaskShapes is what paints the
+                    // final masked + shadowed result.
                     ShaderEffectSource {
                         id: panelMaskTexture
 
                         sourceItem: panelMaskShapes
                         hideSource: true
                         live: true
-                        visible: false
                     }
-
-                    // 2. Render the final masked item with a shadow
-                    // Because this item is rendered natively, Qt automatically expands its FBO to prevent shadow clipping
-                    /* Item {
-                        id: panelMask
-
-                        visible: root._isConnected
-                        anchors.fill: parent
-                        layer.enabled: root._isConnected
-                        layer.smooth: true
-                        layer.effect: MultiEffect {
-                            maskEnabled: true
-                            maskSource: panelMaskTexture
-                            maskThresholdMin: 0.5
-                            maskSpreadAtMin: 1.0
-                            shadowEnabled: true
-                            shadowBlur: 1.0
-                            shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                            shadowVerticalOffset: 0
-                            shadowHorizontalOffset: 0
-                        }
-
-                        // A solid fill that gets carved out by the maskSource
-                        Rectangle {
-                            anchors.fill: parent
-                            color: panelMaskShapes._shapeColor
-                        }
-                    } */
                 }
 
                 // The actual payload widgets injected by modules

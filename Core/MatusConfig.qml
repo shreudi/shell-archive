@@ -150,12 +150,13 @@ Item {
 
     // restore dynamic layer rules instantly when hyprctl reload drops them
     Connections {
-        target: Hyprland
         function onRawEvent(event) {
             if (event.name === "configreloaded" && root.configLoaded) {
                 root._updateHyprlandIgnoreAlpha();
             }
         }
+
+        target: Hyprland
     }
 
     Timer {

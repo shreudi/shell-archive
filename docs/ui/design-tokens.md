@@ -106,8 +106,7 @@ Colors are generated dynamically from the desktop wallpaper using `matugen` and 
 
 ### 4.2 Persisted User Transparencies
 Theming color transparency is set by the user (stored in `MatusConfig`) and applied using `Theming.withAlpha(color, opacity)`:
-*   `baseTransparency` (Default: `1.0`): Bar background.
-*   `baseTransparency` (Default: `1.0`): Control Center, Settings, Launcher, and Popups.
+*   `baseTransparency` (Default: `1.0`): Bar background, Control Center, Settings, Launcher, and Popups.
 *   `layerTransparency` (Default: `1.0`): Secondary card buttons and list item rows.
 *   `lockTransparency` (Default: `0.85`): Lock screen dialog card.
 

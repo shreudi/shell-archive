@@ -33,17 +33,6 @@ Item {
         showAnimTimer.stop();
     }
 
-    Timer {
-        id: hideTimer
-        interval: 100
-        onTriggered: {
-            if (MatusConfig.tooltipClickToShow && root.parent && !root.parent.containsMouse) {
-                root._clickToggled = false;
-            }
-            _hideTooltip();
-        }
-    }
-
     on_ShouldShowChanged: {
         if (MatusConfig.tooltipClickToShow)
             return ;
@@ -56,6 +45,18 @@ Item {
             showTimer.stop();
             // ponytail: debounce hide to ignore layout-shift containsMouse flickers
             hideTimer.start();
+        }
+    }
+
+    Timer {
+        id: hideTimer
+
+        interval: 100
+        onTriggered: {
+            if (MatusConfig.tooltipClickToShow && root.parent && !root.parent.containsMouse) {
+                root._clickToggled = false;
+            }
+            _hideTooltip();
         }
     }
 

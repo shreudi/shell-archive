@@ -288,13 +288,13 @@ PanelWindow {
             color: root._barColor
             layer.enabled: true
             layer.smooth: true
-            /* layer.effect: MultiEffect {
+            layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowBlur: 1.0
                 shadowColor: Qt.rgba(0, 0, 0, 0.5)
                 shadowVerticalOffset: 0
                 shadowHorizontalOffset: 0
-            } */
+            }
         }
     }
 
@@ -313,13 +313,13 @@ PanelWindow {
             anchors.fill: parent
             layer.enabled: true
             layer.smooth: true
-            /* layer.effect: MultiEffect {
+            layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowBlur: 1.0
                 shadowColor: Qt.rgba(0, 0, 0, 0.5)
                 shadowVerticalOffset: 0
                 shadowHorizontalOffset: 0
-            } */
+            }
 
             Rectangle {
                 id: huggingBg

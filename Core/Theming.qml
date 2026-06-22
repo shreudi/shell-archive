@@ -283,6 +283,7 @@ Item {
 
     Timer {
         id: colorReloadTimer
+
         interval: 500
         repeat: false
         onTriggered: colorFile.reload()
