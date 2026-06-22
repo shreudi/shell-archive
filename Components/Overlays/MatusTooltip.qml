@@ -142,7 +142,7 @@ Item {
                 property real _showProgress: root._showing ? 1 : 0
 
                 radius: Theming.radiusSm
-                color: Theming.withAlpha(Theming.surface, MatusConfig.panelTransparency)
+                color: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency)
                 transformOrigin: Item.Top
                 opacity: _showProgress
                 scale: _showProgress * (MatusConfig.animOvershootEnabled ? 0.14 : 0.08) + (MatusConfig.animOvershootEnabled ? 0.86 : 0.92)

@@ -30,7 +30,7 @@ PanelWindow {
     readonly property real _bottomPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatBottomMargin : 0
     readonly property real _contentHeight: Theming.barHeight + Theming.barPadding
     readonly property bool _isFlat: MatusConfig.barMode !== "hugging"
-    readonly property color _barColor: Theming.withAlpha(Theming.surface, MatusConfig.barTransparency)
+    readonly property color _barColor: Theming.surface
     property real barContentHeight: _contentHeight
     readonly property real barBottomY: _contentHeight + _topPad
     // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
@@ -273,6 +273,7 @@ PanelWindow {
         height: root._contentHeight
         radius: MatusConfig.barFlatRadius
         color: root._barColor
+        opacity: MatusConfig.baseTransparency
         layer.enabled: true
         layer.smooth: true
         layer.effect: MultiEffect {
@@ -293,6 +294,7 @@ PanelWindow {
         anchors.right: parent.right
         anchors.top: parent.top
         height: root._contentHeight + root._bulge
+        opacity: MatusConfig.baseTransparency
         layer.enabled: true
         layer.smooth: true
         layer.effect: MultiEffect {

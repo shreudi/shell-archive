@@ -149,7 +149,7 @@ Item {
         isOpen: root.isOpen
         // the actual panel uses spatial on non connected mode (popup)
         // and uses effects curve on connected mode because connected mode use seperate spatial animation for the height stretching
-        spatialDuration: root._isConnected ? Theming.motionDurationFastSpatial : Theming.motionDurationFastSpatial
+        spatialDuration: Theming.motionDurationFastSpatial
         spatialCurve: root._isConnected ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         onCloseFinished: {
             contentWindow.visible = false;
@@ -237,7 +237,8 @@ Item {
                     visible: !root._isConnected
                     anchors.fill: parent
                     radius: Theming.radiusLg
-                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                    color: Theming.surfaceContainer
+                    opacity: MatusConfig.baseTransparency
                 }
 
                 // Connected mode background rendering
@@ -250,6 +251,7 @@ Item {
 
                     visible: root._isConnected
                     anchors.fill: parent
+                    opacity: MatusConfig.baseTransparency
                     layer.enabled: root._isConnected
                     layer.smooth: true
                     layer.effect: MultiEffect {

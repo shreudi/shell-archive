@@ -27,7 +27,7 @@ Item {
 
 ### 2. The Shape Group (The Mask)
 Assemble the physical shape using `ClippingRectangle` and `RoundCorner`. 
-* Apply the **actual semi-transparent color** (`Theming.withAlpha`) directly to these shapes.
+* Apply the **solid, opaque color** (`Theming.surfaceContainer`) directly to these shapes. Do not use `Theming.withAlpha` here, or the mask threshold will destroy the anti-aliased edges (see `gotchas.md`).
 * The parent `Item` must have `layer.enabled: true` and `layer.smooth: true`.
 
 ```qml
@@ -39,12 +39,12 @@ Assemble the physical shape using `ClippingRectangle` and `RoundCorner`.
 
         ClippingRectangle {
             id: mainBody
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+            color: Theming.surfaceContainer
             // ... radii and anchors ...
         }
 
         RoundCorner {
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+            color: Theming.surfaceContainer
             // ...
         }
     }
@@ -79,12 +79,12 @@ You **must** include `maskThresholdMin: 0.5` and `maskSpreadAtMin: 1.0`, otherwi
 
         ClippingRectangle {
             id: mainBody
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+            color: Theming.surfaceContainer
             // ... radii and anchors ...
         }
 
         RoundCorner {
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+            color: Theming.surfaceContainer
             // ...
         }
     }
@@ -100,8 +100,8 @@ You **must** include `maskThresholdMin: 0.5` and `maskSpreadAtMin: 1.0`, otherwi
 > **Why self-referential?** Qt evaluates `layer.effect` after the item's own FBO is composited. Feeding the item's own `ShaderEffectSource` snapshot back as `maskSource` gives `MultiEffect` a clean, already-flattened alpha texture to cut against — without requiring a second invisible Rectangle or a separate rendering pass.
 
 ### Summary of Data Flow
-1. Shapes are drawn with the actual semi-transparent color inside the shape group.
+1. Shapes are drawn **fully opaque** inside the shape group to guarantee 1.0 alpha on their edges.
 2. `layer.enabled` on the shape group flattens all shapes into a single FBO, eliminating double-blending seams at shared edges.
-3. `ShaderEffectSource { hideSource: true }` captures that FBO as a stable texture while removing the source from the visible scene (avoids the `visible: false` geometry-kill bug).
+3. `ShaderEffectSource { hideSource: true }` captures that opaque FBO as a stable texture while removing the source from the visible scene (avoids the `visible: false` geometry-kill bug). Because it ignores parent opacity, it safely captures the 1.0 alpha.
 4. `layer.effect: MultiEffect` on the same shape group uses that texture as `maskSource` to sharpen alpha edges, then casts a drop shadow from the silhouette — all in one GPU pass.
-5. No separate transparent Rectangle needed; the shadow vehicle and the mask are the same item.
+5. Apply `opacity: MatusConfig.baseTransparency` to the **outermost parent wrapper** (`panelVisuals`) so the final masked, shadowed composite fades smoothly as one unit.

@@ -79,3 +79,15 @@ ListView {
 *   **Problem:** Binding the `height` of a list delegate (`NotificationCard`) to the height of its child `ColumnLayout` triggers QML layout engine recursion warnings (`Binding loop detected for property "height"`).
 *   **Rule:** Never use `ColumnLayout` as the root element inside resizing delegates.
 *   **Pattern:** Use a standard QML `Column` and position elements using explicit `x` offsets rather than `Layout.margins`.
+
+---
+
+## 7. Anti-Aliasing Destruction (Hyprland Blur & MultiEffect)
+*   **Problem:** If you apply transparency directly to the color of shapes (e.g. `Theming.withAlpha(color, 0.8)`) and then use them in a `MultiEffect` mask or blur them with Hyprland, the edges will appear heavily pixelated and jagged.
+*   **Cause 1 (MultiEffect):** When shapes have an anti-aliased edge, their alpha smoothly gradients to 0. `MultiEffect` requires `maskThresholdMin: 0.5` to cut silhouettes. If the shape is already semi-transparent (e.g. max alpha 0.8), the 0.5 threshold slices off the smooth anti-aliasing gradient, destroying the curve.
+*   **Cause 2 (Hyprland Blur):** Hyprland's `ignore_alpha` layer rule acts as a hard cutoff. If set to `ignore_alpha = 0.2`, it stops blurring the moment an anti-aliased pixel falls below 20% opacity, leaving a sharp, unblurred "cliff" visible behind the edge.
+*   **Rule:** Never apply `Theming.withAlpha` to shapes participating in a `MultiEffect` mask. 
+*   **Pattern:** 
+    1. Draw all shapes **fully opaque** (so their anti-aliased edges reach 1.0 alpha).
+    2. Apply the user's `opacity: MatusConfig.baseTransparency` to the **parent container** of the mask. `ShaderEffectSource` reads local opacity (meaning it captures the 1.0 opaque shapes), allowing `MultiEffect` to cut a perfect mask, and then Qt fades the final result.
+    3. Dynamically set Hyprland's `ignore_alpha` rule to exactly match `baseTransparency` so the compositor skips blurring the thin anti-aliased edge altogether.

@@ -15,6 +15,21 @@ Column {
     }
 
     MatusSettingsRow {
+        iconName: "blur_on"
+        title: "Background blur"
+        subtitle: "Blur wallpaper behind panels"
+        active: MatusConfig.blurEnabled
+
+        MatusToggleSwitch {
+            checked: MatusConfig.blurEnabled
+            onToggled: {
+                MatusConfig.blurEnabled = !MatusConfig.blurEnabled;
+                MatusLogger.log("Set", "Blur enabled: " + MatusConfig.blurEnabled);
+            }
+        }
+    }
+
+    MatusSettingsRow {
         iconName: "crop_square"
         title: "Screen corners"
         active: true

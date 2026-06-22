@@ -183,6 +183,7 @@ PanelWindow {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: -100
         anchors.horizontalCenter: parent.horizontalCenter
+        opacity: MatusConfig.baseTransparency
 
         transform: Translate {
             y: root._revealTranslateY
@@ -195,6 +196,7 @@ PanelWindow {
             anchors.fill: parent
             layer.smooth: true
             layer.enabled: true // needs this to actually render
+            antialiasing: true
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: islandMaskTexture
@@ -215,7 +217,7 @@ PanelWindow {
                 anchors.top: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter
                 antialiasing: true
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                color: Theming.surfaceContainer
                 topLeftRadius: islandVisuals.islandRadius
                 topRightRadius: islandVisuals.islandRadius
                 bottomLeftRadius: 0
@@ -225,16 +227,17 @@ PanelWindow {
             RoundCorner {
                 corner: RoundCorner.CornerEnum.BottomRight
                 implicitSize: islandVisuals.bulge
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                color: Theming.surfaceContainer
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 100
                 anchors.right: islandMainBody.left
             }
 
             Rectangle {
+                antialiasing: true
                 width: islandVisuals.bulge
                 height: 100
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                color: Theming.surfaceContainer
                 anchors.bottom: parent.bottom
                 anchors.right: islandMainBody.left
             }
@@ -242,16 +245,17 @@ PanelWindow {
             RoundCorner {
                 corner: RoundCorner.CornerEnum.BottomLeft
                 implicitSize: islandVisuals.bulge
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                color: Theming.surfaceContainer
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 100
                 anchors.left: islandMainBody.right
             }
 
             Rectangle {
+                antialiasing: true
                 width: islandVisuals.bulge
                 height: 100
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                color: Theming.surfaceContainer
                 anchors.bottom: parent.bottom
                 anchors.left: islandMainBody.right
             }

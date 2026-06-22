@@ -121,7 +121,8 @@ Item {
                 id: bgRect
 
                 anchors.fill: parent
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
+                color: Theming.surfaceContainer
+                opacity: MatusConfig.baseTransparency
                 radius: Theming.radiusLg
                 layer.enabled: true
                 layer.smooth: true

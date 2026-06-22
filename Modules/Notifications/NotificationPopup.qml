@@ -76,7 +76,7 @@ Item {
             width: cardWidth
             height: root._targetHeight
             radius: Theming.radiusLg
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.panelTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.baseTransparency)
             border.width: root.isCritical ? 1 : 0
             border.color: Theming.error
             layer.enabled: swipeHandler.active || root.exiting || root._snapping || entryAnim.running

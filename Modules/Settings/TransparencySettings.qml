@@ -29,7 +29,7 @@ Column {
         unit: "%"
         defaultValue: Math.round(MatusConfig.defaults.lockTransparency * 100)
         onSliderValueChanged: function(newValue) {
-            MatusConfig.lockTransparency = newValue / 100;
+            MatusConfig.lockTransparency = Math.round(newValue) / 100;
             MatusLogger.log("Set", "Lock transparency: " + MatusConfig.lockTransparency);
         }
         onResetClicked: {
@@ -42,56 +42,32 @@ Column {
     }
 
     MatusSliderRow {
-        id: barTransparencySlider
+        id: baseTransparencySlider
 
         width: parent.width
-        title: "Bar transparency"
-        subtitle: "Status bar background opacity"
-        iconName: "dock_to_bottom"
-        sliderVariant: MatusSlider.Variant.XXS
-        mode: MatusSliderRow.Mode.Title
-        value: Math.round(MatusConfig.barTransparency * 100)
-        minValue: 10
-        maxValue: 100
-        unit: "%"
-        defaultValue: Math.round(MatusConfig.defaults.barTransparency * 100)
-        onSliderValueChanged: function(newValue) {
-            MatusConfig.barTransparency = newValue / 100;
-            MatusLogger.log("Set", "Bar transparency: " + MatusConfig.barTransparency);
-        }
-        onResetClicked: {
-            MatusConfig.barTransparency = MatusConfig.defaults.barTransparency;
-            barTransparencySlider.value = Qt.binding(function() {
-                return Math.round(MatusConfig.barTransparency * 100);
-            });
-            MatusLogger.log("Set", "Bar transparency reset to " + MatusConfig.barTransparency);
-        }
-    }
-
-    MatusSliderRow {
-        id: panelTransparencySlider
-
-        width: parent.width
-        title: "Panels transparency"
-        subtitle: "Control center, notifications, settings, launcher"
+        title: "Base transparency"
+        subtitle: "Status bar, launcher, and panel backgrounds"
         iconName: "dashboard"
         sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
-        value: Math.round(MatusConfig.panelTransparency * 100)
+        // use update on release to not overload hypr eval exec
+        updateOnRelease: true
+        value: Math.round(MatusConfig.baseTransparency * 100)
         minValue: 10
         maxValue: 100
         unit: "%"
-        defaultValue: Math.round(MatusConfig.defaults.panelTransparency * 100)
+        defaultValue: Math.round(MatusConfig.defaults.baseTransparency * 100)
+        // this one actually calls proper hypr eval for dynamic ignore rules
         onSliderValueChanged: function(newValue) {
-            MatusConfig.panelTransparency = newValue / 100;
-            MatusLogger.log("Set", "Panels transparency: " + MatusConfig.panelTransparency);
+            MatusConfig.baseTransparency = Math.round(newValue) / 100;
+            MatusLogger.log("Set", "Base transparency: " + MatusConfig.baseTransparency);
         }
         onResetClicked: {
-            MatusConfig.panelTransparency = MatusConfig.defaults.panelTransparency;
-            panelTransparencySlider.value = Qt.binding(function() {
-                return Math.round(MatusConfig.panelTransparency * 100);
+            MatusConfig.baseTransparency = MatusConfig.defaults.baseTransparency;
+            baseTransparencySlider.value = Qt.binding(function() {
+                return Math.round(MatusConfig.baseTransparency * 100);
             });
-            MatusLogger.log("Set", "Panels transparency reset to " + MatusConfig.panelTransparency);
+            MatusLogger.log("Set", "Base transparency reset to " + MatusConfig.baseTransparency);
         }
     }
 
@@ -110,7 +86,7 @@ Column {
         unit: "%"
         defaultValue: Math.round(MatusConfig.defaults.layerTransparency * 100)
         onSliderValueChanged: function(newValue) {
-            MatusConfig.layerTransparency = newValue / 100;
+            MatusConfig.layerTransparency = Math.round(newValue) / 100;
             MatusLogger.log("Set", "Layers transparency: " + MatusConfig.layerTransparency);
         }
         onResetClicked: {

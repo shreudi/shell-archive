@@ -9,8 +9,8 @@ local vars = require("variables")
 -- Disable Hyprland layer animations so QML animations are the sole driver;
 -- apply blur + ignore_alpha for consistent rendering across all panels.
 hl.layer_rule({ match = { namespace = "^matushell:.*" }, no_anim = true })
-hl.layer_rule({ match = { namespace = "^matushell:.*" }, blur = true })
-hl.layer_rule({ match = { namespace = "^matushell:.*" }, ignore_alpha = 0.2 })
+hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }, blur = true })
+-- hl.layer_rule({ match = { namespace = "^matushell:.*" }, ignore_alpha = 0.2 }) -- Handled dynamically in MatusConfig.qml
 hl.layer_rule({ match = { namespace = "^matushell:screencorners$" }, blur = false })
 
 -----------------------------

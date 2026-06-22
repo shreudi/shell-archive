@@ -66,7 +66,7 @@ Item {
             Item {
                 anchors.fill: parent
                 layer.enabled: root._artUrl.length > 0
-                opacity: MatusConfig.panelTransparency
+                opacity: MatusConfig.baseTransparency
                 layer.effect: MultiEffect {
                     maskEnabled: true
                     maskSource: bgArtMask
@@ -97,7 +97,7 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                color: Theming.withAlpha(Theming.surface, MatusConfig.panelTransparency * 0.75)
+                color: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency * 0.75)
                 radius: Theming.radiusLg
                 visible: root._artUrl.length > 0
             }
