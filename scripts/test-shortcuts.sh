@@ -10,7 +10,7 @@ echo ""
 dispatch() {
     local name="$1"
     echo ">>> Dispatching: $name"
-    hyprctl dispatch global matushell:"$name" 2>/dev/null || echo "    (hyprctl dispatch attempted)"
+    hyprctl dispatch "hl.dsp.global('matushell:$name')" 2>/dev/null || echo "    (hyprctl dispatch attempted)"
 }
 
 echo "=== Shell shortcuts ==="

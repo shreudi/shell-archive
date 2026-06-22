@@ -74,7 +74,7 @@ Item {
         repeat: false
         onTriggered: {
             MatusLogger.log("Idle", "dpms off");
-            Hyprland.dispatch("dpms off");
+            Hyprland.dispatch("hl.dsp.dpms({ action = 'off' })");
             root.screenIsOff = true;
         }
     }
@@ -132,7 +132,7 @@ Item {
                             dpmsOffTimer.start();
                         } else {
                             MatusLogger.log("Idle", "Screen off timeout reached, dpms off");
-                            Hyprland.dispatch("dpms off");
+                            Hyprland.dispatch("hl.dsp.dpms({ action = 'off' })");
                             root.screenIsOff = true;
                         }
                     }
@@ -152,7 +152,7 @@ Item {
                 onIsIdleChanged: {
                     if (!isIdle) {
                         MatusLogger.log("Idle", "User activity detected, dpms on");
-                        Hyprland.dispatch("dpms on");
+                        Hyprland.dispatch("hl.dsp.dpms({ action = 'on' })");
                         root.screenIsOff = false;
                     }
                 }

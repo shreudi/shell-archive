@@ -14,6 +14,7 @@ Item {
     property real holdProgress: 0
     property string keyboardActiveAction: ""
     property string _pendingSleepAction: ""
+    property string _pendingAction: ""
     readonly property int holdDurationMs: 1000
 
     readonly property int gridColumns: 3
@@ -25,6 +26,7 @@ Item {
 
     function open() {
         MatusLogger.log("PM", "Opening power menu");
+        _pendingAction = "";
         overlay.open();
         holdAction = "";
         holdProgress = 0;
@@ -42,10 +44,16 @@ Item {
     }
 
     function executeAction(action) {
-        overlay.close();
         holdAction = "";
         holdProgress = 0;
         keyboardActiveAction = "";
+        root._pendingAction = action;
+        overlay.close();
+    }
+
+    // Runs after the overlay close animation finishes, so the lock screen
+    // background doesn't capture the power menu still being on-screen.
+    function _runPendingAction(action) {
         switch (action) {
         case "poweroff":
             MatusLogger.log("PM", "Executing: poweroff");
@@ -58,7 +66,7 @@ Item {
         case "suspend":
             MatusLogger.log("PM", "Executing: suspend");
             if (MatusConfig.idleLockBeforeSleep) {
-                Hyprland.dispatch("global matushell:lock");
+                Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 root._pendingSleepAction = "suspend";
                 pmSuspendDelayTimer.start();
             } else {
@@ -68,7 +76,7 @@ Item {
         case "hibernate":
             MatusLogger.log("PM", "Executing: hibernate");
             if (MatusConfig.idleLockBeforeSleep) {
-                Hyprland.dispatch("global matushell:lock");
+                Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 root._pendingSleepAction = "hibernate";
                 pmSuspendDelayTimer.start();
             } else {
@@ -77,11 +85,11 @@ Item {
             break;
         case "logout":
             MatusLogger.log("PM", "Executing: logout");
-            Quickshell.execDetached(["hyprctl", "dispatch", "exit"]);
+            Hyprland.dispatch("hl.dsp.exit()");
             break;
         case "lock":
             MatusLogger.log("PM", "Executing: lock");
-            Quickshell.execDetached(["hyprctl", "dispatch", "global", "matushell:lock"]);
+            Hyprland.dispatch("hl.dsp.global('matushell:lock')");
             break;
         }
     }
@@ -234,6 +242,16 @@ Item {
         modalHeight: root.menuHeight
 
         onCloseRequested: root.close()
+
+        onCloseFinished: {
+            if (root._pendingAction !== "") {
+                var action = root._pendingAction;
+                root._pendingAction = "";
+                Qt.callLater(function() {
+                    root._runPendingAction(action);
+                });
+            }
+        }
 
         Item {
             id: contentContainer

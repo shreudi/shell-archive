@@ -185,10 +185,15 @@ The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`doc
 
 ### Testing shortcuts and OSD
 
-- Global shortcuts are triggered via Hyprland: `hyprctl dispatch global matushell:<name>`
+- Global shortcuts are triggered via Hyprland using Lua expression dispatch:
+  - In QML: `Hyprland.dispatch("hl.dsp.global('matushell:<name>')")` (requires `import Quickshell.Hyprland`)
+  - In shell scripts: `hyprctl dispatch "hl.dsp.global('matushell:<name>')"`
 - Test script: `./scripts/test-shortcuts.sh` — tests all registered GlobalShortcuts (shell toggles + OSD)
-- Keybinds are defined in `dots/hypr/conf/binds-matus.conf` using `bind`/`bindel`
-- When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in `binds-matus.conf`, and add a test case in `test-shortcuts.sh`
+- Keybinds are defined in Lua:
+  - Core window-management binds: `dots/hypr/hyprland/keybinds.lua` (always loaded, shell-agnostic)
+  - Shell-specific binds (matushell globals, gestures): `dots/hypr/shell/matus.lua` (loaded only when `current-shell == "matus"`)
+  - Syntax: `hl.bind("<keyspec>", hl.dsp.global("matushell:<name>"))` or `hl.bind("<keyspec>", hl.dsp.exec_cmd("<cmd>"), { locked = true })`
+- When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in the appropriate `.lua` file, and add a test case in `test-shortcuts.sh`
 - OSD architecture uses a split approach — see `docs/architecture/system-services.md` section 3 for details:
   - **Audio**: XF86Audio Hyprland binds intentionally omitted (wireplumber handles natively, causes double-step). OSD reacts to Pipewire changes via `Connections` on `MatusAudioService`. PC users bind volume to non-XF86 keys (Super+up/down) via `GlobalShortcut`.
   - **Brightness**: GlobalShortcut-based (no double-fire issue on laptops). Both XF86 and fallback binds use GlobalShortcuts.
@@ -214,7 +219,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Launcher | `matushell:launcher` |
 | Tooltip | `matushell:tooltip` |
 
-Layer rules are defined in `dots/hypr/conf/rules-matus.conf` and target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
+Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig._updateHyprlandIgnoreAlpha` (blur/ignore_alpha based on user config). Both target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
 1. Import `Quickshell.Wayland`
 2. Set `WlrLayershell.namespace: "matushell:<name>"`
 3. The layer rules will apply automatically via the regex match

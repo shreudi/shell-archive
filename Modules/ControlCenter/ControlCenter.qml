@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import qs.Core
 import qs.Components
 
@@ -86,7 +87,7 @@ Item {
                 root._pendingAction = "";
                 Qt.callLater(function() {
                     if (action === "lock")
-                        Quickshell.execDetached(["hyprctl", "dispatch", "global", "matushell:lock"]);
+                        Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 });
             }
         }
