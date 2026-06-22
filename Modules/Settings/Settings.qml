@@ -31,7 +31,7 @@ Item {
         barWindow: root.barWindow
         windowNamespace: "matushell:settings"
         // Settings panel is larger — use a slightly longer spatial for a weightier feel
-        spatialDuration: Theming.motionDurationDefaultSpatial
+        spatialCurve: Theming.motionCurveDefaultSpatial
         modalWidth: Math.min((barWindow && barWindow.screen) ? barWindow.screen.width - 80 : 1000, 1000)
         modalHeight: Math.min((barWindow && barWindow.screen) ? barWindow.screen.height - 80 : 660, 660)
 

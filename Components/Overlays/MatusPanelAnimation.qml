@@ -14,10 +14,10 @@ QtObject {
     property bool _animating: false
     // Configurable properties for the open spatial animation
     property var spatialCurve: Theming.motionCurveDefaultSpatial
-    property int spatialDuration: Theming.motionDurationDefaultSpatial
+    property int spatialDuration: Theming.motionDurationFastSpatial
     // Explicit properties to bypass QML Behavior state evaluation quirks
     property var _curve: Theming.motionCurveDefaultSpatial
-    property int _duration: Theming.motionDurationDefaultSpatial
+    property int _duration: Theming.motionDurationFastSpatial
 
     signal closeFinished()
 

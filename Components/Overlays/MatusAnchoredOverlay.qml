@@ -149,7 +149,7 @@ Item {
         isOpen: root.isOpen
         // the actual panel uses spatial on non connected mode (popup)
         // and uses effects curve on connected mode because connected mode use seperate spatial animation for the height stretching
-        spatialDuration: Theming.motionDurationFastSpatial
+        spatialDuration: root._isConnected ? Theming.motionDurationDefaultEffects : Theming.motionDurationFastSpatial
         spatialCurve: root._isConnected ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         onCloseFinished: {
             contentWindow.visible = false;
