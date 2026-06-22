@@ -144,7 +144,7 @@ Item {
                 radius: Theming.radiusSm
                 color: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency)
                 transformOrigin: Item.Top
-                opacity: _showProgress
+                opacity: root._showing ? 1.0 : _showProgress
                 scale: _showProgress * (MatusConfig.animOvershootEnabled ? 0.14 : 0.08) + (MatusConfig.animOvershootEnabled ? 0.86 : 0.92)
                 y: (1 - _showProgress) * (MatusConfig.animOvershootEnabled ? 20 + (8 * (MatusConfig.animOvershootStrength / 100)) : 6)
                 implicitWidth: (tooltipContentLoader.item ? tooltipContentLoader.item.implicitWidth : 0) + root.horizontalPadding * 2

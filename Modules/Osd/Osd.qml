@@ -336,7 +336,7 @@ Item {
                 iconName: root.osdMuted ? "volume_off" : root.osdIcon
                 value: root.osdMuted ? 0 : root.osdValue / 100
                 label: root.osdMuted ? "Mute" : Math.round(root.osdValue) + "%"
-                opacity: _showProgress
+                opacity: root.shouldShow ? 1.0 : _showProgress
                 transformOrigin: Item.Top
                 scale: _showProgress * 0.08 + 0.92
                 y: Theming.spacingMd + (1 - _showProgress) * -Theming.spacingMd
@@ -375,7 +375,7 @@ Item {
 
                 iconName: root.textOsdIcon
                 text: root.textOsdText
-                opacity: _showProgress
+                opacity: root.shouldShowText ? 1.0 : _showProgress
                 transformOrigin: Item.Top
                 scale: _showProgress * 0.08 + 0.92
                 y: Theming.spacingMd + (1 - _showProgress) * -Theming.spacingMd
