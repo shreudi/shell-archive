@@ -26,7 +26,7 @@ return {
 }
 EOF
 
-    hyprctl dispatch global matushell:toggleDnd 2>/dev/null || true
+    hyprctl dispatch "hl.dsp.global('matushell:toggleDnd')" 2>/dev/null || true
     hyprctl reload
     hyprshade off
     pkill wayvibes
@@ -36,7 +36,7 @@ else
     hyprctl keyword cursor:no_hardware_cursors false
     truncate -s 0 "$TOGGLE_FILE"
     hyprshade on sharpen
-    hyprctl dispatch global matushell:toggleDnd 2>/dev/null || true
+    hyprctl dispatch "hl.dsp.global('matushell:toggleDnd')" 2>/dev/null || true
     "$HOME/.config/hypr/scripts/wayvibes.sh"
     hyprctl reload
 fi
