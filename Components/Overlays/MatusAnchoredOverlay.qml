@@ -148,7 +148,7 @@ Item {
 
         isOpen: root.isOpen
         // the actual panel uses spatial on non connected mode (popup)
-        // and uses effects on connected mode because connected mode use seperate spatial animation for the height stretching
+        // and uses effects curve on connected mode because connected mode use seperate spatial animation for the height stretching
         spatialDuration: root._isConnected ? Theming.motionDurationFastSpatial : Theming.motionDurationFastSpatial
         spatialCurve: root._isConnected ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         onCloseFinished: {
@@ -300,20 +300,33 @@ Item {
                     sourceItem: panelMask
                     hideSource: true
                     live: true
+                    visible: root._isConnected
                 }
 
                 // The actual payload widgets injected by modules
-                // Separated from the panelMask so the MultiEffect shadow doesn't distort text/icons
+                // Separated from the panelMask so the MultiEffect shadow doesn't distort text/icons.
+                // contentClip bounds the payload to the growing curtain in connected mode so sliding
+                // content never paints above the panel onto the bar. Floating mode is unaffected
+                // (clip off, full height == original behavior).
                 Item {
-                    id: contentSlot
+                    id: contentClip
 
                     x: root._isConnected && (root._isRight || _doubleBlobs) ? root._bulge : 0
-                    // Slide the content upwards synchronously with the curtain height to mimic sliding down
-                    y: root._isConnected ? -root.contentHeight * (1.0 - root._contentSpatialProgress) : 0
+                    y: 0
                     width: root.popupWidth
-                    height: root.contentHeight
-                    clip: true
-                    opacity: root._isConnected ? panelAnim.panelOpacity : 1.0
+                    height: root._isConnected ? Math.max(0, root.contentHeight * root._contentSpatialProgress) : root.contentHeight
+                    clip: root._isConnected
+
+                    Item {
+                        id: contentSlot
+
+                        width: root.popupWidth
+                        height: root.contentHeight
+                        // Slide the content upwards synchronously with the curtain height to mimic sliding down
+                        y: root._isConnected ? -root.contentHeight * (1.0 - root._contentSpatialProgress) : 0
+                        clip: true
+                        opacity: root._isConnected ? panelAnim.panelOpacity : 1.0
+                    }
                 }
             }
 
