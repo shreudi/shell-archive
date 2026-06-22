@@ -3,7 +3,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtCore
+import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 Item {
     id: root
@@ -38,12 +40,13 @@ Item {
     property alias radiusScale: adapter.radiusScale
 
     property alias dndEnabled: adapter.dndEnabled
+    property alias blurEnabled: adapter.blurEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
+    property alias connectedOverlay: adapter.connectedOverlay
     property alias wsPillBg: adapter.wsPillBg
     property alias wsPillPad: adapter.wsPillPad
     property alias lockTransparency: adapter.lockTransparency
-    property alias barTransparency: adapter.barTransparency
-    property alias panelTransparency: adapter.panelTransparency
+    property alias baseTransparency: adapter.baseTransparency
     property alias layerTransparency: adapter.layerTransparency
 
     property alias barHeight: adapter.barHeight
@@ -95,12 +98,13 @@ Item {
         readonly property int spacingScale: 5
         readonly property int radiusScale: 5
         readonly property bool dndEnabled: false
+        readonly property bool blurEnabled: true
         readonly property bool notifFullscreenPopups: true
+        readonly property bool connectedOverlay: false
         readonly property bool wsPillBg: true
         readonly property int wsPillPad: 16
         readonly property real lockTransparency: 0.85
-        readonly property real barTransparency: 1.0
-        readonly property real panelTransparency: 1.0
+        readonly property real baseTransparency: 1.0
         readonly property real layerTransparency: 1.0
         readonly property int barHeight: 36
         readonly property string barMode: "flat"
@@ -128,6 +132,32 @@ Item {
     readonly property bool configLoaded: configFile._fileLoaded
 
     signal configReloadedExternally()
+
+    function _updateHyprlandIgnoreAlpha() {
+        var ignoreVal = baseTransparency.toFixed(2);
+        var effectiveBlur = blurEnabled && baseTransparency > 0;
+        var luaScript = "hl.layer_rule({ name = 'matushell-blur', match = { namespace = '^matushell:.*' }, blur = " + (effectiveBlur ? "true" : "false") + " }); ";
+        if (effectiveBlur) {
+            luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
+        }
+        luaScript += "hl.layer_rule({ name = 'matushell-screencorners', match = { namespace = '^matushell:screencorners$' }, blur = false });";
+        Quickshell.execDetached(["hyprctl", "eval", luaScript]);
+    }
+
+    onBaseTransparencyChanged: if (configLoaded) _updateHyprlandIgnoreAlpha()
+    onBlurEnabledChanged: if (configLoaded) _updateHyprlandIgnoreAlpha()
+    onConfigLoadedChanged: if (configLoaded) _updateHyprlandIgnoreAlpha()
+
+    // restore dynamic layer rules instantly when hyprctl reload drops them
+    Connections {
+        function onRawEvent(event) {
+            if (event.name === "configreloaded" && root.configLoaded) {
+                root._updateHyprlandIgnoreAlpha();
+            }
+        }
+
+        target: Hyprland
+    }
 
     Timer {
         id: blockReloadTimer
@@ -212,12 +242,13 @@ Item {
             property int spacingScale: root.defaults.spacingScale
             property int radiusScale: root.defaults.radiusScale
             property bool dndEnabled: root.defaults.dndEnabled
+            property bool blurEnabled: root.defaults.blurEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
+            property bool connectedOverlay: root.defaults.connectedOverlay
             property bool wsPillBg: root.defaults.wsPillBg
             property int wsPillPad: root.defaults.wsPillPad
             property real lockTransparency: root.defaults.lockTransparency
-            property real barTransparency: root.defaults.barTransparency
-            property real panelTransparency: root.defaults.panelTransparency
+            property real baseTransparency: root.defaults.baseTransparency
             property real layerTransparency: root.defaults.layerTransparency
             property int barHeight: root.defaults.barHeight
             property string barMode: root.defaults.barMode

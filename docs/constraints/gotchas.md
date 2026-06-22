@@ -1,5 +1,5 @@
 # Quickshell & Wayland Gotchas
-`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop`
+`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha`
 
 This document captures critical architectural quirks, race conditions, and silent failures within Quickshell and Wayland APIs, along with proven workarounds.
 
@@ -79,3 +79,34 @@ ListView {
 *   **Problem:** Binding the `height` of a list delegate (`NotificationCard`) to the height of its child `ColumnLayout` triggers QML layout engine recursion warnings (`Binding loop detected for property "height"`).
 *   **Rule:** Never use `ColumnLayout` as the root element inside resizing delegates.
 *   **Pattern:** Use a standard QML `Column` and position elements using explicit `x` offsets rather than `Layout.margins`.
+
+---
+
+## 7. Anti-Aliasing Destruction (Hyprland Blur & MultiEffect)
+*   **Problem:** If you apply transparency directly to the color of shapes (e.g. `Theming.withAlpha(color, 0.8)`) and then use them in a `MultiEffect` mask or blur them with Hyprland, the edges will appear heavily pixelated and jagged.
+*   **Cause 1 (MultiEffect):** When shapes have an anti-aliased edge, their alpha smoothly gradients to 0. `MultiEffect` requires `maskThresholdMin: 0.5` to cut silhouettes. If the shape is already semi-transparent (e.g. max alpha 0.8), the 0.5 threshold slices off the smooth anti-aliasing gradient, destroying the curve.
+*   **Cause 2 (Hyprland Blur):** Hyprland's `ignore_alpha` layer rule acts as a hard cutoff. If set to `ignore_alpha = 0.2`, it stops blurring the moment an anti-aliased pixel falls below 20% opacity, leaving a sharp, unblurred "cliff" visible behind the edge.
+*   **Rule:** Never apply `Theming.withAlpha` to shapes participating in a `MultiEffect` mask. 
+*   **Pattern:** 
+    1. Draw all shapes **fully opaque** (so their anti-aliased edges reach 1.0 alpha).
+    2. Apply the user's `opacity: MatusConfig.baseTransparency` to the **parent container** of the mask. `ShaderEffectSource` reads local opacity (meaning it captures the 1.0 opaque shapes), allowing `MultiEffect` to cut a perfect mask, and then Qt fades the final result.
+    3. Dynamically set Hyprland's `ignore_alpha` rule to exactly match `baseTransparency` so the compositor skips blurring the thin anti-aliased edge altogether.
+
+---
+
+## 8. Hyprland Reload Layer Rule Wiping
+*   **Problem:** When `hyprctl reload` is executed (e.g., via `matugen` config generation), Hyprland completely drops all dynamic layer rules injected via `hyprctl eval` (like dynamic `ignore_alpha`). It falls back to the default `matus.lua` shell config. If that default config enables blur but omits `ignore_alpha`, Hyprland aggressively blurs the entire `PanelWindow` bounding box, turning fully transparent (`0.0` alpha) pixels into solid frosted glass.
+*   **Rule:** Provide a zero-alpha fallback rule in the Lua config and auto-restore dynamic rules immediately via IPC.
+*   **Pattern:**
+    1. Add `ignore_alpha = 0.0` to the base Lua config (`matus.lua`) to act as a safety net during the split-second reload window.
+    2. In `MatusConfig.qml`, import `Quickshell.Hyprland` and listen to the `configreloaded` raw event to instantly re-inject the dynamic user settings:
+```qml
+Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+        if (event.name === "configreloaded" && root.configLoaded) {
+            root._updateHyprlandIgnoreAlpha();
+        }
+    }
+}
+```

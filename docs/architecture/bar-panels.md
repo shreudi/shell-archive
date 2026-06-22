@@ -72,7 +72,13 @@ function getSectionAnchorX(section, panelWidth, overshootBuffer) {
 }
 ```
 
-### 3.2 Overshoot Direction Adjustment
+### 3.2 Flat Bar Insets & Connected Mode
+When a panel is in `connectedMode` and anchored to a flat bar (which does not touch the screen edges and has rounded bottom corners), simply anchoring to the screen edge or the physical bar edge will cause visual overlapping with the bar's curved corners, leaving an ugly gap where the desktop shows through.
+
+*   **Flat Safe Margin:** To solve this, `MatusAnchoredOverlay` dynamically forces an inset margin (`barLeft + MatusConfig.barFlatRadius`). This ensures the panel connects seamlessly to the purely flat horizontal segment of the bar, avoiding the corner curves entirely. 
+*   **Forced Double Blobs:** Because this safe margin forces the panel inward and away from the screen edge, flat bar connected panels *always* render concave blobs on both their left and right sides (acting like `middle` anchored panels geometrically) to smoothly bridge the bar and the panel.
+
+### 3.3 Overshoot Direction Adjustment
 Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `MatusAnchoredOverlay` using `_overshootBuffer` (sourced from `Theming.panelOvershootBuffer`):
 
 | Section | `transformOrigin` | Bounce Direction | Overshoot Buffer |
@@ -80,6 +86,17 @@ Panels adjust their visual layouts to prevent bounce animations from clipping of
 | **Right** | `Item.TopRight` | Left-to-Right | Left side of panel content |
 | **Left** | `Item.TopLeft` | Right-to-Left | Right side of panel content |
 | **Middle** | `Item.Top` | Center-outwards | Both sides of panel content |
+
+---
+
+## 4. Bar Shadow Rendering
+
+Both flat and hugging bar modes cast a `MultiEffect` drop shadow (`shadowBlur: 1.0`, `shadowColor: Qt.rgba(0, 0, 0, 0.5)`) from their composited shape groups. The bar shapes are drawn **fully opaque** (`Theming.surface`) inside an `Item` with `layer.enabled: true` + `layer.effect: MultiEffect`, then `opacity: MatusConfig.baseTransparency` is applied to the outer wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
+
+*   **Hugging mode:** The main `Rectangle` + two `RoundCorner` jelly-drops are grouped inside a single `huggingBgGroup` Item so the shadow wraps the entire silhouette (bar + curves) as one unit.
+*   **Flat mode:** The flat `Rectangle` has its own `layer.effect` shadow.
+*   **Mask expansion:** The click-through `mask: Region` is expanded by 10px on all sides (`+10` on width/height/x/y) so the shadow region doesn't intercept clicks meant for windows below.
+*   **Window height:** `implicitHeight` includes `+20` to accommodate the shadow bleed below the bar without clipping.
 
 ---
 
@@ -121,3 +138,5 @@ Separate from the bar's hugging mode, `Modules/ScreenCorners/` spawns overlay `P
 | `dockPinned`          | `bool` | `false` | — | Keep dock always visible (not reveal-on-hover) |
 | `dockPinnedApps`      | `var`  | `[…]`   | — | List of pinned app desktop IDs |
 | `dockIconStyle`       | `int`  | `0`     | — | Dock icon style (0=Normal, 1=Tint, 2=Monochrome) |
+| `connectedOverlay`   | `bool` | `false` | — | Connected overlay mode (panels merge with bar edge) |
+| `blurEnabled`         | `bool` | `true`  | — | Hyprland blur on matushell layer surfaces |

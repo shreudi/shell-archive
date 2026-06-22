@@ -172,7 +172,6 @@ Item {
     readonly property real opacityScrim: 0.4
     readonly property real opacityScrimHeavy: 0.5
     readonly property real opacityScrimModal: 0.45
-    readonly property real opacityOsBg: 0.85
 
     // --- Plain Duration Tokens (scaled by animSpeedScale / 100) ---
 
@@ -281,16 +280,27 @@ Item {
         updateAutoTheme();
     }
 
+    Timer {
+        id: colorReloadTimer
+
+        interval: 500
+        repeat: false
+        onTriggered: colorFile.reload()
+    }
+
     FileView {
         id: colorFile
 
         path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matugen/quickshell.json"
         blockLoading: true
         watchChanges: true
-        onFileChanged: reload()
+        // ponytail: debounce to avoid reading half-written matugen JSON
+        onFileChanged: colorReloadTimer.restart()
         onLoaded: {
             _parseColors();
             updateAutoTheme();
+            // ponytail: re-apply dynamic alpha/blur rules wiped by Hyprland's matugen-triggered config reload
+            MatusConfig._updateHyprlandIgnoreAlpha();
         }
     }
 

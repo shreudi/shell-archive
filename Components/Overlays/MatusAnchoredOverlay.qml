@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.Core
 import qs.Components
 
@@ -18,16 +20,47 @@ Item {
     property string windowNamespace: ""
     property string bgNamespace: ""
     property int spatialDuration: Theming.motionDurationFastSpatial
+    property bool connectedMode: MatusConfig.connectedOverlay
     property alias contentRect: contentRect
 
     default property alias contentData: contentSlot.data
 
-    // Internal layout values
+    // --- Internal Layout & Geometry ---
+    // The section of the bar this overlay is currently anchored to ("left", "right", "middle")
     property string _anchorSection: "right"
-    readonly property int _effectiveOvershoot: _overshootBuffer * 2
-    readonly property int _contentX: _overshootBuffer
-    readonly property int _transformOrigin: Item.Top
+    readonly property bool _isRight: _anchorSection === "right"
+    readonly property bool _isLeft: _anchorSection === "left"
+    readonly property bool _isMiddle: _anchorSection === "middle"
+    
+    // Connected mode triggers when the global setting is on AND we have a valid anchor.
+    // In connected mode, the overlay merges visually with the bar edge instead of floating.
+    readonly property bool _isConnected: connectedMode
+    
+    // The radius of the concave corner ("blob") that bridges the panel to the bar
+    readonly property int _bulge: Theming.radiusLg
+    
+    // When the bar is flat (floating), it doesn't touch the screen edges.
+    // To prevent the panel from overlapping the bar's rounded corners, flat bars force double blobs.
+    readonly property bool _doubleBlobs: root._isConnected && (root._isMiddle || (barWindow && barWindow._isFlat))
+    
+    // Buffer added to the invisible Wayland window width to allow spring scaling/bouncing.
+    // In connected mode, this also provides the physical space required for the `_bulge` shapes.
+    readonly property int _effectiveOvershoot: _isConnected ? (_doubleBlobs ? root._bulge * 2 : root._bulge) : (_overshootBuffer * 2)
+    
+    // X offset to shift the visual content away from the window edge, allowing scale bouncing without clipping
+    readonly property int _contentX: _isConnected ? 0 : _overshootBuffer
+    
+    // The anchor point for standard scaling pop-in animations
+    readonly property int _transformOrigin: _isConnected ? (root._isRight ? Item.TopRight : (root._isLeft ? Item.TopLeft : Item.Top)) : Item.Top
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+
+    // --- Connected Mode "Sliding Curtain" Animation ---
+    // This drives the dynamic height stretching and internal content sliding when connected to the bar.
+    // By animating height instead of translating the panel, the top corners remain glued to the bar
+    // while the bottom edge and the content stretch downward with a physics spring.
+    property real _contentSpatialProgress: 0
+    property var _contentCurve: Theming.motionCurveDefaultEffects
+    property int _contentDuration: Theming.motionDurationDefaultEffects
 
     signal closeRequested()
     signal closeFinished()
@@ -47,18 +80,21 @@ Item {
         var barW = barWindow._isFlat ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
         var barLeft = barWindow._isFlat ? ((barWindow.width - barW) / 2) : 0;
         var marginSide = barLeft + Theming.barPadding;
+        
+        // Flat bars have rounded corners. The connection point must be inset past the corner radius.
+        var flatSafeMargin = barLeft + MatusConfig.barFlatRadius;
 
         contentWindow.WlrLayershell.margins.left = 0;
         contentWindow.WlrLayershell.margins.right = 0;
 
         if (root._anchorSection === "left")
-            contentWindow.WlrLayershell.margins.left = marginSide - root._overshootBuffer;
+            contentWindow.WlrLayershell.margins.left = (root._isConnected ? (barWindow._isFlat ? flatSafeMargin : 0) : marginSide - root._overshootBuffer) - 20;
         else if (root._anchorSection === "right")
-            contentWindow.WlrLayershell.margins.right = marginSide - root._overshootBuffer;
+            contentWindow.WlrLayershell.margins.right = (root._isConnected ? (barWindow._isFlat ? flatSafeMargin : 0) : marginSide - root._overshootBuffer) - 20;
         else if (root._anchorSection === "middle")
-            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._overshootBuffer);
+            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._isConnected ? root._bulge : root._overshootBuffer) - 20;
 
-        contentWindow.WlrLayershell.margins.top = barWindow.barBottomY + Theming.barPadding;
+        contentWindow.WlrLayershell.margins.top = root._isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20;
 
         bgWindow.visible = true;
         contentWindow.visible = true;
@@ -90,11 +126,31 @@ Item {
         });
     }
 
+    onIsOpenChanged: {
+        // Connected mode uses a spatial spring on open (for a bouncy stretch) and a linear effects curve on close
+        _contentDuration = isOpen ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects;
+        _contentCurve = isOpen ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
+        _contentSpatialProgress = isOpen ? 1 : 0;
+    }
+
+    Behavior on _contentSpatialProgress {
+        NumberAnimation {
+            duration: root._contentDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root._contentCurve
+        }
+    }
+
+    // --- Standard Floating Animation ---
+    // Drives the scale + opacity + floating Y translation when connectedMode is disabled.
     MatusPanelAnimation {
         id: panelAnim
 
         isOpen: root.isOpen
-        spatialDuration: root.spatialDuration
+        // the actual panel uses spatial on non connected mode (popup)
+        // and uses effects curve on connected mode because connected mode use seperate spatial animation for the height stretching
+        spatialDuration: root._isConnected ? Theming.motionDurationDefaultEffects : Theming.motionDurationFastSpatial
+        spatialCurve: root._isConnected ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
@@ -136,8 +192,8 @@ Item {
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
         WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-        implicitWidth: root.popupWidth + root._effectiveOvershoot
-        implicitHeight: root.popupHeight
+        implicitWidth: root.popupWidth + root._effectiveOvershoot + 40 // +40px to safely contain shadow bounds
+        implicitHeight: root.popupHeight + 40
         anchors.left: root._anchorSection === "left" || root._anchorSection === "middle"
         anchors.right: root._anchorSection === "right"
         anchors.top: true
@@ -145,8 +201,8 @@ Item {
         Item {
             id: contentHost
 
-            width: root.popupWidth + root._effectiveOvershoot
-            height: root.popupHeight
+            width: root.popupWidth + root._effectiveOvershoot + 40
+            height: root.popupHeight + 40
             focus: true
 
             Keys.onPressed: function(event) {
@@ -156,31 +212,141 @@ Item {
                 }
             }
 
-            Rectangle {
-                id: contentRect
-
-                x: root._contentX
-                width: root.popupWidth
-                height: root.contentHeight
-                radius: Theming.radiusLg
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
-                clip: true
-                opacity: panelAnim.panelOpacity
-                scale: panelAnim.panelScale
+            // The visual boundaries of the overlay.
+            // When floating, it translates and scales.
+            // When connected, it locks its Y position to 0 and acts as a sliding curtain by animating its height.
+            Item {
+                id: animatedWrapper
+                
+                // +20 offsets for the shadow padding in the window
+                x: root._contentX + 20
+                y: root._isConnected ? 0 : panelAnim.panelOffsetY + 20
+                width: root._isConnected ? root.popupWidth + (_doubleBlobs ? root._bulge * 2 : root._bulge) : root.popupWidth
+                height: root._isConnected ? Math.max(0, root.contentHeight * root._contentSpatialProgress) : root.contentHeight
+                
+                // Opacity is handled entirely by the contentSlot in connected mode
+                opacity: root._isConnected ? 1.0 : panelAnim.panelOpacity
+                scale: root._isConnected ? 1.0 : panelAnim.panelScale
                 transformOrigin: root._transformOrigin
-                y: panelAnim.panelOffsetY
                 layer.enabled: panelAnim._animating
                 layer.smooth: panelAnim._animating
 
+                // Wrapper to apply transparency safely after masking/shadows
+                // Flattens the opaque backgrounds + shadows so shadows don't bleed inwards
                 Item {
-                    id: contentSlot
-
                     anchors.fill: parent
+                    opacity: MatusConfig.baseTransparency
+
+                    // Standard floating panel background
+                    Rectangle {
+                        id: contentRect
+
+                        visible: !root._isConnected
+                        anchors.fill: parent
+                        radius: Theming.radiusLg
+                        color: Theming.surfaceContainer
+                    }
+
+                    // 1. Generate the complex alpha mask FBO + apply self-masking shadow
+                    // The shape group's own ShaderEffectSource feeds back as maskSource,
+                    // sharpening alpha edges and casting a shadow in a single GPU pass.
+                    // See docs/ui/advanced-masking.md
+                    Item {
+                        id: panelMaskShapes
+
+                        property color _shapeColor: root._isConnected ? Theming.surface : contentRect.color
+
+                        visible: root._isConnected
+                        anchors.fill: parent
+                        // MUST be enabled to flatten overlapping shapes and anti-aliasing!
+                        layer.enabled: root._isConnected
+                        layer.smooth: true
+                        layer.effect: MultiEffect {
+                            maskEnabled: true
+                            maskSource: panelMaskTexture
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1.0
+                            shadowEnabled: true
+                            shadowBlur: 1.0
+                            shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                            shadowVerticalOffset: 0
+                            shadowHorizontalOffset: 0
+                        }
+
+                        // Main body of the connected panel
+                        ClippingRectangle {
+                            // Overlap the blobs by 1px to fix FBO anti-aliasing seam
+                            x: root._isConnected && (root._isRight || _doubleBlobs) ? root._bulge - 1 : 0; y: 0
+                            width: root.popupWidth + (root._isConnected && _doubleBlobs ? 2 : (root._isConnected && (root._isRight || root._isLeft) ? 1 : 0))
+                            height: parent.height
+                            color: panelMaskShapes._shapeColor
+                            topLeftRadius: 0
+                            topRightRadius: 0
+                            bottomLeftRadius: root._isConnected && (root._isRight || _doubleBlobs) ? Theming.radiusLg : 0
+                            bottomRightRadius: root._isConnected && (root._isLeft || _doubleBlobs) ? Theming.radiusLg : 0
+                        }
+
+                        // Left-side concave "blob" bridging the panel to the bar
+                        RoundCorner {
+                            visible: root._isConnected && (root._isRight || _doubleBlobs)
+                            x: 0; y: 0
+                            implicitSize: root._bulge
+                            corner: RoundCorner.CornerEnum.TopRight
+                            color: panelMaskShapes._shapeColor
+                        }
+
+                        // Right-side concave "blob" bridging the panel to the bar
+                        RoundCorner {
+                            visible: root._isConnected && (root._isLeft || _doubleBlobs)
+                            x: root._isConnected && _doubleBlobs ? root.popupWidth + root._bulge : root.popupWidth; y: 0
+                            implicitSize: root._bulge
+                            corner: RoundCorner.CornerEnum.TopLeft
+                            color: panelMaskShapes._shapeColor
+                        }
+                    }
+
+                    // Capture the mask FBO while hiding the raw shapes from the screen.
+                    // hideSource removes panelMaskShapes from direct rendering; the
+                    // layer.effect MultiEffect on panelMaskShapes is what paints the
+                    // final masked + shadowed result.
+                    ShaderEffectSource {
+                        id: panelMaskTexture
+
+                        sourceItem: panelMaskShapes
+                        hideSource: true
+                        live: true
+                    }
+                }
+
+                // The actual payload widgets injected by modules
+                // Separated from the panelMask so the MultiEffect shadow doesn't distort text/icons.
+                // contentClip bounds the payload to the growing curtain in connected mode so sliding
+                // content never paints above the panel onto the bar. Floating mode is unaffected
+                // (clip off, full height == original behavior).
+                Item {
+                    id: contentClip
+
+                    x: root._isConnected && (root._isRight || _doubleBlobs) ? root._bulge : 0
+                    y: 0
+                    width: root.popupWidth
+                    height: root._isConnected ? Math.max(0, root.contentHeight * root._contentSpatialProgress) : root.contentHeight
+                    clip: root._isConnected
+
+                    Item {
+                        id: contentSlot
+
+                        width: root.popupWidth
+                        height: root.contentHeight
+                        // Slide the content upwards synchronously with the curtain height to mimic sliding down
+                        y: root._isConnected ? -root.contentHeight * (1.0 - root._contentSpatialProgress) : 0
+                        clip: true
+                        opacity: root._isConnected ? panelAnim.panelOpacity : 1.0
+                    }
                 }
             }
 
             MouseArea {
-                anchors.top: contentRect.bottom
+                anchors.top: animatedWrapper.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom

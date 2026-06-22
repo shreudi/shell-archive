@@ -1,10 +1,13 @@
 import "Widgets/Dock"
 import "Widgets/Launcher"
 import QtQuick
+import QtQuick.Effects
 import Quickshell
+import Quickshell.Widgets
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
+import qs.Components
 
 PanelWindow {
     id: root
@@ -58,10 +61,10 @@ PanelWindow {
     WlrLayershell.layer: WlrLayershell.Overlay
     WlrLayershell.exclusiveZone: (!launcherActive && dockWidget.exclusiveZoneHeight > 0) ? dockWidget.exclusiveZoneHeight : -1
     WlrLayershell.keyboardFocus: (launcherActive || _pendingOpen) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    anchors.top: true
     anchors.bottom: true
     anchors.left: true
     anchors.right: true
-    implicitHeight: 650
 
     // Full-screen input region when launcher is open — captures outside-clicks
     // so they close the launcher instead of falling through to windows below.
@@ -165,61 +168,105 @@ PanelWindow {
         }
     }
 
-    // Dynamic island background — canvas draws the hugging pill shape with
-    // curved bottom-edge transitions. Slides up/down with reveal progress.
-    Canvas {
-        id: islandBgCanvas
+    // Dynamic island background — built from native hardware-accelerated shapes
+    // to avoid Canvas-to-FBO alpha blending artifacts (white edges).
+    Item {
+        id: islandVisuals
 
-        property real radius: Theming.radiusLg
+        property real islandRadius: Theming.radiusLg
         property real bulge: root.bulge
-        property color bgColor: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.panelTransparency)
         property real islandWidth: islandContainer.width
-        property real islandHeight: islandContainer.height
+        property real islandHeight: Math.max(islandRadius + bulge, islandContainer.height)
 
-        width: parent.width
-        height: parent.height + 100
-        anchors.top: parent.top
+        width: islandWidth + (bulge * 2)
+        height: islandHeight + 100
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: -100
         anchors.horizontalCenter: parent.horizontalCenter
-        antialiasing: true
-
-        onBgColorChanged: requestPaint()
-        onRadiusChanged: requestPaint()
-        onBulgeChanged: requestPaint()
-        onIslandWidthChanged: requestPaint()
-        onIslandHeightChanged: requestPaint()
-
-        onPaint: {
-            var ctx = getContext("2d");
-            ctx.clearRect(0, 0, width, height);
-            ctx.beginPath();
-
-            var centerX = width / 2;
-            var halfW = islandWidth / 2;
-            var leftEdge = centerX - halfW;
-            var rightEdge = centerX + halfW;
-            var clampedHeight = Math.max(radius + bulge, islandHeight);
-            var baseHeight = parent.height;
-
-            ctx.moveTo(leftEdge - bulge, baseHeight);
-            ctx.arcTo(leftEdge, baseHeight, leftEdge, baseHeight - bulge, bulge);
-            ctx.lineTo(leftEdge, baseHeight - clampedHeight + radius);
-            ctx.arcTo(leftEdge, baseHeight - clampedHeight, leftEdge + radius, baseHeight - clampedHeight, radius);
-            ctx.lineTo(rightEdge - radius, baseHeight - clampedHeight);
-            ctx.arcTo(rightEdge, baseHeight - clampedHeight, rightEdge, baseHeight - clampedHeight + radius, radius);
-            ctx.lineTo(rightEdge, baseHeight - bulge);
-            ctx.arcTo(rightEdge, baseHeight, rightEdge + bulge, baseHeight, bulge);
-
-            var extraBottom = 100;
-            ctx.lineTo(rightEdge + bulge, baseHeight + extraBottom);
-            ctx.lineTo(leftEdge - bulge, baseHeight + extraBottom);
-
-            ctx.closePath();
-            ctx.fillStyle = bgColor;
-            ctx.fill();
-        }
+        opacity: MatusConfig.baseTransparency
 
         transform: Translate {
             y: root._revealTranslateY
+        }
+
+        // 1. The Silhouette Mask (The masked rectangle that looks like the island shape, including the bulge) — this is what creates the smooth rounded corners and the bulge without jagged edges.
+        Item {
+            id: islandMask
+
+            anchors.fill: parent
+            layer.smooth: true
+            layer.enabled: true // needs this to actually render
+            antialiasing: true
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: islandMaskTexture
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+                shadowEnabled: true
+                shadowBlur: 1.0
+                shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                shadowVerticalOffset: 0
+                shadowHorizontalOffset: 0
+            }
+
+            ClippingRectangle {
+                id: islandMainBody
+
+                width: islandVisuals.islandWidth
+                height: parent.height
+                anchors.top: parent.top
+                anchors.horizontalCenter: parent.horizontalCenter
+                antialiasing: true
+                color: Theming.surfaceContainer
+                topLeftRadius: islandVisuals.islandRadius
+                topRightRadius: islandVisuals.islandRadius
+                bottomLeftRadius: 0
+                bottomRightRadius: 0
+            }
+
+            RoundCorner {
+                corner: RoundCorner.CornerEnum.BottomRight
+                implicitSize: islandVisuals.bulge
+                color: Theming.surfaceContainer
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 100
+                anchors.right: islandMainBody.left
+            }
+
+            Rectangle {
+                antialiasing: true
+                width: islandVisuals.bulge
+                height: 100
+                color: Theming.surfaceContainer
+                anchors.bottom: parent.bottom
+                anchors.right: islandMainBody.left
+            }
+
+            RoundCorner {
+                corner: RoundCorner.CornerEnum.BottomLeft
+                implicitSize: islandVisuals.bulge
+                color: Theming.surfaceContainer
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 100
+                anchors.left: islandMainBody.right
+            }
+
+            Rectangle {
+                antialiasing: true
+                width: islandVisuals.bulge
+                height: 100
+                color: Theming.surfaceContainer
+                anchors.bottom: parent.bottom
+                anchors.left: islandMainBody.right
+            }
+        }
+
+        ShaderEffectSource {
+            id: islandMaskTexture
+
+            sourceItem: islandMask
+            hideSource: true
+            live: true
         }
     }
 

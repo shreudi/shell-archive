@@ -1,5 +1,5 @@
 # UI Motion & Dynamic Shapes
-`Keywords: animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand, drawers, dock, launcher, reveal, animateHeight, asymmetric, close-only`
+`Keywords: animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand, drawers, dock, launcher, reveal, animateHeight, asymmetric, close-only, ClippingRectangle, RoundCorner, MultiEffect, masking, shadow`
 
 This document details the unified spring animation token system, layout height transition patterns, Wayland window sizing, and edge-hugging shape mathematics.
 
@@ -114,6 +114,8 @@ Behavior on height {
 
 Used for launcher drawers and panels that curve into the screen edge rather than using straight borders.
 
+> **Consumer note:** Do not wire `PathCubic` / `Shape` paths manually. The `RoundCorner` component (`Components/Visual/RoundCorner.qml`) encapsulates the inverse-corner path using `Shape.CurveRenderer` internally. Pair it with `ClippingRectangle` (from `Quickshell.Widgets`) for the main body. For transparent panels with drop shadows, follow the self-masking pattern in `docs/ui/advanced-masking.md` — the raw path math below describes what `RoundCorner` does internally.
+
 ### 4.1 Path Structure (9 Segments Clockwise)
 1.  **Floor Start:** `PathMove` starting at `x = nomX - bulge`, `y = h` (extends below screen floor).
 2.  **Left Jelly Drop:** `PathCubic` curving from floor up to the left wall.
@@ -226,3 +228,23 @@ Behavior on height {
 ### 5.7 Standalone Close Height Retention
 *   **Problem:** On standalone launcher close, the active state goes from launcher to hidden (both launcher and dock inactive). The target height instantly jumps from launcher height (~400px) to `Theming.dockHeight` (52px). Because the slide-down distance `_revealTranslateY` depends on `maxHeight = Math.max(container.height, targetHeight)`, this instant height change reduces the translation distance mid-animation. As a result, the panel stops translating and fails to slide fully off-screen, or jumps/stutters.
 *   **Pattern:** Track whether the launcher is specifically closing using a private `_closingLauncher` flag set in `onLauncherActiveChanged` when transitioning to an inactive dock (`_closingLauncher = !dockWidget.isActive`). In the `targetHeight` binding, if `_closingLauncher` is true and the slide-down is in progress (`revealProgress > 0`), return the launcher's open height. This ensures a stable slide-down translation. Once fully off-screen (`revealProgress === 0.0`), reset the flag to allow the default dock height behavior.
+
+---
+
+## 6. Connected Overlay Panels
+
+The `MatusAnchoredOverlay` supports a `connectedMode` where the panel visually merges with the status bar instead of floating. This mode utilizes a specialized "Sliding Curtain" animation to create a seamless physical connection.
+
+### 6.1 The Sliding Curtain Pattern
+> **RULE:** Never translate (`y` animate) a connected panel to slide it open. Translating the panel physically detaches its top anchor points (the concave blobs) from the bar, leaving a visible gap during the animation.
+*   **Pattern:** Instead of moving the panel, lock the container's Y-position (`animatedWrapper.y = 0`) so the top anchor remains perfectly glued to the bar. To create the slide effect, animate the container's `height` from `0` to `contentHeight`. 
+*   Simultaneously, animate the inner content (`contentSlot.y`) from `-contentHeight` to `0` inside a clipped viewport. This creates the exact illusion of the content sliding down in sync with the growing bottom edge of the panel.
+
+### 6.2 Smart Content Overshoot
+*   **Problem:** If the base panel uses an overshoot curve (e.g., `motionCurveFastSpatial`), the panel's bottom edge will stretch downward, but if the content doesn't stretch with it, it looks detached. 
+*   **Pattern:** Drive both the `animatedWrapper.height` and `contentSlot.y` using a single, unified `_contentSpatialProgress` value that employs a spatial spring (`motionCurveDefaultSpatial`). 
+*   Because QML `NumberAnimation` naturally evaluates the bezier curve past `1.0` during a bounce, `animatedWrapper.height` natively stretches past `contentHeight`, and `contentSlot.y` natively pushes past `0`. The result is a heavy, bouncy bottom-edge snap (replicating the Drawer's expansion) while the top edge remains flawlessly locked to the bar without requiring complex overshoot offset calculations.
+
+### 6.3 Connected Shadow Clipping
+*   **Problem:** The `MultiEffect` shadow on `panelMaskShapes` is omnidirectional. In connected mode, the panel's top edge is glued to the bar. If the content window has 20px top padding (the standard shadow buffer), the upward shadow renders into that padding region — and since the content window is on `WlrLayershell.Overlay` (above the bar), the shadow paints **over** the bar surface.
+*   **Rule:** In connected mode, the window top margin must be `barBottomY` (not `barBottomY - 20`) and `animatedWrapper.y` must be `0` (not `20`). This eliminates the top shadow buffer entirely — the Wayland surface clips the upward shadow at its boundary. Side and bottom shadows retain their 20px buffers from the x-offset and window height. Floating mode keeps full 20px padding on all sides.
