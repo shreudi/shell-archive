@@ -15,7 +15,7 @@ Rectangle {
     implicitWidth: 400
     implicitHeight: 50
     radius: height / 2
-    color: Theming.withAlpha(Theming.surfaceContainer, Theming.opacityOsBg)
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.baseTransparency)
 
     RowLayout {
         anchors.fill: parent
