@@ -94,7 +94,7 @@ Item {
         else if (root._anchorSection === "middle")
             contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._isConnected ? root._bulge : root._overshootBuffer) - 20;
 
-        contentWindow.WlrLayershell.margins.top = (root._isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding) - 20;
+        contentWindow.WlrLayershell.margins.top = root._isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20;
 
         bgWindow.visible = true;
         contentWindow.visible = true;
@@ -220,7 +220,7 @@ Item {
                 
                 // +20 offsets for the shadow padding in the window
                 x: root._contentX + 20
-                y: root._isConnected ? 20 : panelAnim.panelOffsetY + 20
+                y: root._isConnected ? 0 : panelAnim.panelOffsetY + 20
                 width: root._isConnected ? root.popupWidth + (_doubleBlobs ? root._bulge * 2 : root._bulge) : root.popupWidth
                 height: root._isConnected ? Math.max(0, root.contentHeight * root._contentSpatialProgress) : root.contentHeight
                 
