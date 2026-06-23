@@ -139,6 +139,7 @@ Column {
         iconName: "keyboard_capslock"
         title: "Auto-hide bar"
         subtitle: "Overlay bar and hide when not in use"
+        active: MatusConfig.barAutoHide
 
         MatusToggleSwitch {
             checked: MatusConfig.barAutoHide
