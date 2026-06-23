@@ -70,7 +70,7 @@ Item {
 
         visible: false
         color: "transparent"
-        exclusiveZone: 0
+        exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: root.windowNamespace
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: panelWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
