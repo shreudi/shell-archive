@@ -16,17 +16,7 @@ Item {
 
             required property var modelData
             property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
-            readonly property var workspacesForMonitor: Hyprland.workspaces.values.filter(function(workspace) {
-                return workspace.monitor && workspace.monitor.name === monitorScope.monitor.name;
-            })
-            readonly property bool fullscreen: workspacesForMonitor.some(function(workspace) {
-                if (!workspace.active)
-                    return false;
-
-                return workspace.toplevels.values.some(function(toplevel) {
-                    return toplevel.wayland && toplevel.wayland.fullscreen;
-                });
-            })
+            readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitorScope.monitor.name)
 
             PanelWindow {
                 id: frameWindow

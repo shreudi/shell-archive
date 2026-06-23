@@ -16,28 +16,27 @@ Item {
     readonly property bool _isWaterdrop: MatusConfig.wsPillShape === "waterdrop"
     readonly property real _topOffset: Math.floor(Theming.barPadding / 2) + (Theming.barHeight - root.implicitHeight) / 2
 
+    // ponytail: map rebuilt on values change, O(N) total instead of O(M*N) per-dot scan
+    property var _wsMap: {
+        var map = {};
+        var all = Hyprland.workspaces.values;
+        for (var i = 0; i < all.length; i++)
+            map[all[i].id] = all[i];
+        return map;
+    }
+
+    property int _maxWorkspaceId: {
+        var maxId = 0;
+        var all = Hyprland.workspaces.values;
+        for (var i = 0; i < all.length; i++)
+            if (all[i].id > maxId) maxId = all[i].id;
+        return maxId;
+    }
+
     implicitWidth: _hasBg ? row.implicitWidth + pillPadH * 2 : row.implicitWidth
     implicitHeight: _hasBg ? row.implicitHeight + pillPadV * 2 : row.implicitHeight
     // Note: Layout.alignment is ignored because MatusBarSection uses a Loader in a Row, 
     // so we handle the waterdrop top anchoring visually by drawing outside the bounding box.
-
-    property int _maxWorkspaceId: 0
-
-    function _updateMax() {
-        var maxId = 0;
-        var all = Hyprland.workspaces.values;
-        for (var i = 0; i < all.length; i++) {
-            if (all[i].id > maxId) maxId = all[i].id;
-        }
-        _maxWorkspaceId = maxId;
-    }
-    Component.onCompleted: _updateMax()
-
-    Connections {
-        target: Hyprland.workspaces
-
-        function onValuesChanged() { root._updateMax() }
-    }
 
     // Standard pill background
     Rectangle {
@@ -103,13 +102,7 @@ Item {
                 required property int index
                 property int wsId: index + 1
                 
-                property var ws: {
-                    var all = Hyprland.workspaces.values;
-                    for (var i = 0; i < all.length; i++) {
-                        if (all[i].id === wsDot.wsId) return all[i];
-                    }
-                    return null;
-                }
+                property var ws: root._wsMap[wsDot.wsId] || null
                 
                 property bool isRelevant: ws ? (ws.id > -1 && (ws.active || (ws.toplevels && ws.toplevels.values && ws.toplevels.values.length > 0))) : false
                 property bool isActive: ws ? ws.active : false
