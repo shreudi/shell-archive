@@ -1,12 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components
 
 MouseArea {
     id: root
 
-    property alias tooltipContent: tooltip.contentComponent
     default property alias contentData: contentSlot.data
 
     hoverEnabled: true
@@ -19,9 +17,5 @@ MouseArea {
 
     Item {
         id: contentSlot
-    }
-
-    MatusTooltip {
-        id: tooltip
     }
 }

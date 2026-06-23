@@ -113,10 +113,6 @@ Item {
                     width: parent.width
                 }
 
-                TooltipSettings {
-                    width: parent.width
-                }
-
                 IdleSettings {
                     width: parent.width
                 }

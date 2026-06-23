@@ -10,7 +10,6 @@ IdleSettings 1.0 IdleSettings.qml
 NightLightSettings 1.0 NightLightSettings.qml
 NotificationSettings 1.0 NotificationSettings.qml
 ScalingSettings 1.0 ScalingSettings.qml
-TooltipSettings 1.0 TooltipSettings.qml
 TraySettings 1.0 TraySettings.qml
 TransparencySettings 1.0 TransparencySettings.qml
 WeatherSettings 1.0 WeatherSettings.qml

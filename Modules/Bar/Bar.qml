@@ -24,15 +24,25 @@ PanelWindow {
     id: root
 
     // --- Geometry and mode properties ---
-    property bool debugEnabled: true
+    readonly property int _shadowBuffer: 10
+    readonly property int _shadowBufferSize: _shadowBuffer * 2
     readonly property real _bulge: MatusConfig.barMode === "hugging" ? MatusConfig.barHuggingStrength : 0
     readonly property real _topPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0
     readonly property real _bottomPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatBottomMargin : 0
+    readonly property int _frameInset: MatusConfig.screenFrameMode !== 0 ? MatusConfig.screenFrameThickness : 0
     readonly property real _contentHeight: Theming.barHeight + Theming.barPadding
-    readonly property bool _isFlat: MatusConfig.barMode !== "hugging"
+    readonly property bool _isFlat: MatusConfig.barMode === "flat"
+    readonly property bool _isWaterdrop: MatusConfig.barMode === "waterdrop"
+    readonly property bool _isFloatingLayout: _isFlat || _isWaterdrop
+    readonly property bool _isHugging: MatusConfig.barMode === "hugging"
     readonly property color _barColor: Theming.surface
     property real barContentHeight: _contentHeight
-    readonly property real barBottomY: _contentHeight + _topPad
+    readonly property real barBottomY: _contentHeight + _topPad + _frameInset
+    
+    property real revealProgress: 1.0
+    readonly property bool reveal: !MatusConfig.barAutoHide || topHoverZone.hovered || contentHoverZone.hovered || MatusOverlays.activePopups > 0
+    readonly property real _revealTranslateY: (1.0 - Math.min(1.0, revealProgress)) * -(root._contentHeight + root._bulge + root._topPad + 10)
+
     // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
     property var osd: null
 
@@ -45,8 +55,8 @@ PanelWindow {
     // The returned margin positions the **window's** left edge so the visible panel
     // aligns flush with the bar section's anchor point.
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-        var barW = _isFlat ? (width * MatusConfig.barWidth / 100) : width;
-        var barLeft = _isFlat ? ((width - barW) / 2) : 0;
+        var barW = _isFloatingLayout ? (width * MatusConfig.barWidth / 100) : width;
+        var barLeft = (_isFloatingLayout ? ((width - barW) / 2) : 0) + _frameInset;
         var contentLeft = barLeft + Theming.barPadding;
         var contentRight = barLeft + barW - Theming.barPadding;
         var contentCenter = barLeft + barW / 2;
@@ -93,47 +103,64 @@ PanelWindow {
         }
     }
 
+    onRevealChanged: {
+        revealProgress = reveal ? 1.0 : 0.0;
+    }
+
     // --- PanelWindow configuration ---
     WlrLayershell.namespace: "matushell:bar"
+    WlrLayershell.margins.top: _frameInset
+    WlrLayershell.margins.left: _frameInset
+    WlrLayershell.margins.right: _frameInset
     color: "transparent"
     anchors.top: true
     anchors.left: true
     anchors.right: true
-    implicitHeight: _contentHeight + _bulge + _topPad + _bottomPad + 20 // Added 20px for shadow bleed
-    exclusiveZone: _contentHeight + _topPad + _bottomPad
+    implicitHeight: _contentHeight + _bulge + _topPad + _bottomPad + _shadowBufferSize
+    exclusiveZone: MatusConfig.barAutoHide ? -1 : (_frameInset + _contentHeight + _topPad + _bottomPad)
 
     // add some mask region so click through works on the curved corners in hugging mode, and the area below the bar in flat mode
     mask: Region {
+        Region { item: topHoverArea }
+
         // Flat mode mask: flat bar rect with radius
         // Expanded to include the shadow drop
         Region {
-            x: root._isFlat ? ((root.width - flatBgWrapper.width) / 2) - 10 : 0
-            y: root._isFlat ? MatusConfig.barFlatTopMargin - 10 : 0
-            width: root._isFlat ? flatBgWrapper.width + 20 : 0
-            height: root._isFlat ? flatBgWrapper.height + 20 : 0
+            x: root._isFlat ? ((root.width - flatBgWrapper.width) / 2) - root._shadowBuffer : 0
+            y: (root._isFlat ? MatusConfig.barFlatTopMargin - root._shadowBuffer : 0) + root._revealTranslateY
+            width: root._isFlat ? flatBgWrapper.width + root._shadowBufferSize : 0
+            height: root._isFlat ? flatBgWrapper.height + root._shadowBufferSize : 0
             radius: MatusConfig.barFlatRadius
+        }
+
+        // Waterdrop mode mask
+        Region {
+            x: root._isWaterdrop ? ((root.width - waterdropBgWrapper.width) / 2) - (root._contentHeight / 2) - root._shadowBuffer : 0
+            y: root._revealTranslateY
+            width: root._isWaterdrop ? waterdropBgWrapper.width + root._contentHeight + root._shadowBufferSize : 0
+            height: root._isWaterdrop ? waterdropBgWrapper.height + root._shadowBufferSize : 0
         }
 
         // Hugging mode mask: main bar rect
         Region {
             x: 0
-            y: 0
-            width: !root._isFlat ? root.width : 0
-            height: !root._isFlat ? root._contentHeight + 10 : 0
+            y: root._revealTranslateY
+            width: root._isHugging ? root.width : 0
+            height: root._isHugging ? root._contentHeight + root._shadowBuffer : 0
         }
 
         // Left corner (hugging mode)
         Region {
             x: 0
-            y: root._contentHeight
-            width: !root._isFlat ? root._bulge + 10 : 0
-            height: !root._isFlat ? root._bulge + 10 : 0
+            y: root._contentHeight + root._revealTranslateY
+            width: root._isHugging ? root._bulge + root._shadowBuffer : 0
+            height: root._isHugging ? root._bulge + root._shadowBuffer : 0
 
             Region {
                 x: 0
-                y: root._contentHeight
-                width: !root._isFlat ? 2 * root._bulge : 0
-                height: !root._isFlat ? 2 * root._bulge : 0
+                y: root._contentHeight + root._revealTranslateY
+                width: root._isHugging ? 2 * root._bulge : 0
+                height: root._isHugging ? 2 * root._bulge : 0
                 shape: RegionShape.Ellipse
                 intersection: Intersection.Subtract
             }
@@ -141,24 +168,47 @@ PanelWindow {
 
         // Right corner (hugging mode)
         Region {
-            x: root.width - root._bulge - 10
-            y: root._contentHeight
-            width: !root._isFlat ? root._bulge + 10 : 0
-            height: !root._isFlat ? root._bulge + 10 : 0
+            x: root.width - root._bulge - root._shadowBuffer
+            y: root._contentHeight + root._revealTranslateY
+            width: root._isHugging ? root._bulge + root._shadowBuffer : 0
+            height: root._isHugging ? root._bulge + root._shadowBuffer : 0
 
             Region {
                 x: root.width - 2 * root._bulge
-                y: root._contentHeight
-                width: !root._isFlat ? 2 * root._bulge : 0
-                height: !root._isFlat ? 2 * root._bulge : 0
+                y: root._contentHeight + root._revealTranslateY
+                width: root._isHugging ? 2 * root._bulge : 0
+                height: root._isHugging ? 2 * root._bulge : 0
                 shape: RegionShape.Ellipse
                 intersection: Intersection.Subtract
             }
         }
     }
 
-    // --- Control Center is NOT Lazy Loaded so services are available immediately ---
-    // Since control center holds references to various services (wifi, bluetooth, brightness, nightlight, pipewire audios)
+    Behavior on revealProgress {
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultEffects
+        }
+    }
+
+    Item {
+        id: topHoverArea
+
+        visible: MatusConfig.barAutoHide
+        z: 9999
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 20
+
+        HoverHandler {
+            id: topHoverZone
+        }
+    }
+
+    // --- Control Center: directly instantiated for compositor surface pre-registration ---
+    // (services it references are already bootstrapped by OSD and bar widgets)
     ControlCenter {
         id: controlCenter
 
@@ -174,97 +224,60 @@ PanelWindow {
         barWindow: root
     }
 
-    NotificationPanel {
-        id: notificationPanel
+    // Lazy Load Notification Panel
+    MatusLazyLoader {
+        id: notificationPanelLoader
 
-        barWindow: root
+        sourceComponent: NotificationPanel {
+            barWindow: root
+        }
     }
 
-    PowerProfile {
-        id: powerProfile
+    // Lazy Load Power Profile
+    MatusLazyLoader {
+        id: powerProfileLoader
 
-        barWindow: root
+        sourceComponent: PowerProfile {
+            barWindow: root
+        }
     }
 
-    MediaPlayer {
-        id: mediaPlayer
+    // Lazy Load Media Player
+    MatusLazyLoader {
+        id: mediaPlayerLoader
 
-        barWindow: root
+        sourceComponent: MediaPlayer {
+            barWindow: root
+        }
     }
 
     // Lazy Load Power Menu
-    Loader {
+    MatusLazyLoader {
         id: powerMenuLoader
-
-        property bool _pendingToggle: false
-
-        function toggle() {
-            if (!active) {
-                _pendingToggle = true;
-                active = true;
-            } else if (item) {
-                item.toggle();
-            }
-        }
-
-        active: false
-        onLoaded: {
-            if (_pendingToggle) {
-                _pendingToggle = false;
-                _powerMenuInitTimer.start();
-            }
-        }
 
         sourceComponent: PowerMenu {
             barWindow: root
         }
-
-        Timer {
-            id: _powerMenuInitTimer
-
-            interval: 100
-            onTriggered: {
-                if (powerMenuLoader.item)
-                    powerMenuLoader.item.toggle();
-            }
-        }
     }
 
     // Lazy Load Settings
-    Loader {
+    MatusLazyLoader {
         id: settingsLoader
-
-        property bool _pendingToggle: false
-
-        function toggle() {
-            if (!active) {
-                _pendingToggle = true;
-                active = true;
-            } else if (item) {
-                item.toggle();
-            }
-        }
-
-        active: false
-        onLoaded: {
-            if (_pendingToggle) {
-                _pendingToggle = false;
-                _settingsInitTimer.start();
-            }
-        }
 
         sourceComponent: Settings {
             barWindow: root
         }
+    }
 
-        Timer {
-            id: _settingsInitTimer
+    Component {
+        id: barShadowEffect
 
-            interval: 100
-            onTriggered: {
-                if (settingsLoader.item)
-                    settingsLoader.item.toggle();
-            }
+        MultiEffect {
+            shadowEnabled: true
+            shadowBlur: 1.0
+            shadowColor: Qt.rgba(0, 0, 0, 0.5)
+            shadowVerticalOffset: 0
+            shadowHorizontalOffset: 0
         }
     }
 
@@ -279,6 +292,7 @@ PanelWindow {
         width: root.width * (MatusConfig.barWidth / 100)
         height: root._contentHeight
         opacity: MatusConfig.baseTransparency
+        transform: Translate { y: root._revealTranslateY }
 
         Rectangle {
             id: flatBg
@@ -288,24 +302,76 @@ PanelWindow {
             color: root._barColor
             layer.enabled: true
             layer.smooth: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowBlur: 1.0
-                shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                shadowVerticalOffset: 0
-                shadowHorizontalOffset: 0
+            layer.effect: barShadowEffect
+        }
+    }
+
+    // Waterdrop mode: centered pill attached to the top bezel with bridging corners
+    Item {
+        id: waterdropBgWrapper
+
+        visible: root._isWaterdrop
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        width: root.width * (MatusConfig.barWidth / 100)
+        height: root._contentHeight
+        opacity: MatusConfig.baseTransparency
+        transform: Translate { y: root._revealTranslateY }
+
+        Item {
+            id: waterdropBgGroup
+
+            anchors.fill: parent
+            layer.enabled: true
+            layer.smooth: true
+            layer.effect: barShadowEffect
+
+            Rectangle {
+                id: waterdropPill
+
+                anchors.fill: parent
+                radius: height / 2
+                color: root._barColor
+            }
+
+            // Flattener to connect the pill flush with the top bezel
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: parent.height / 2
+                color: root._barColor
+            }
+
+            // Left corner concave swoop
+            RoundCorner {
+                anchors.top: parent.top
+                anchors.right: parent.left
+                implicitSize: waterdropPill.radius
+                corner: RoundCorner.CornerEnum.TopRight
+                color: root._barColor
+            }
+
+            // Right corner concave swoop
+            RoundCorner {
+                anchors.top: parent.top
+                anchors.left: parent.right
+                implicitSize: waterdropPill.radius
+                corner: RoundCorner.CornerEnum.TopLeft
+                color: root._barColor
             }
         }
     }
 
     // Hugging mode: full-width flat bar + corner decorators composited as one shadowed unit
     Item {
-        visible: !root._isFlat
+        visible: root._isHugging
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         height: root._contentHeight + root._bulge
         opacity: MatusConfig.baseTransparency
+        transform: Translate { y: root._revealTranslateY }
 
         Item {
             id: huggingBgGroup
@@ -313,13 +379,7 @@ PanelWindow {
             anchors.fill: parent
             layer.enabled: true
             layer.smooth: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowBlur: 1.0
-                shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                shadowVerticalOffset: 0
-                shadowHorizontalOffset: 0
-            }
+            layer.effect: barShadowEffect
 
             Rectangle {
                 id: huggingBg
@@ -356,12 +416,21 @@ PanelWindow {
     Item {
         id: contentArea
 
+        // Clear widget MouseArea hover/press states when bar is fully hidden.
+        // transform: Translate moves visuals only, not logical geometry —
+        // MouseArea.containsMouse gets orphaned without this visibility toggle.
+        visible: !MatusConfig.barAutoHide || root.reveal || root.revealProgress > 0
         anchors.top: parent.top
         // needs to add the topPad so flat mode content is pushed down to match the bulge+topPad height of hugging mode
         anchors.topMargin: root._topPad + Math.floor(Theming.barPadding / 2)
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root._isFlat ? (root.width * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.width - 2 * Theming.barPadding)
+        width: root._isFloatingLayout ? (root.width * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.width - 2 * Theming.barPadding)
         height: Theming.barHeight
+        transform: Translate { y: root._revealTranslateY }
+
+        HoverHandler {
+            id: contentHoverZone
+        }
 
         // Left section — widgets anchored to the left edge
         MatusBarSection {
@@ -402,9 +471,9 @@ PanelWindow {
         function onToggleControlCenter() { controlCenter.toggle() }
         function onToggleSettings() { settingsLoader.toggle() }
         function onTogglePowerMenu() { powerMenuLoader.toggle() }
-        function onToggleNotifications() { notificationPanel.toggle() }
-        function onToggleMediaPlayer() { mediaPlayer.toggle() }
-        function onTogglePowerProfile() { powerProfile.toggle() }
+        function onToggleNotifications() { notificationPanelLoader.toggle() }
+        function onToggleMediaPlayer() { mediaPlayerLoader.toggle() }
+        function onTogglePowerProfile() { powerProfileLoader.toggle() }
 
         target: MatusOverlays
     }

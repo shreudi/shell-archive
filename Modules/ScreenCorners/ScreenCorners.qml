@@ -17,17 +17,7 @@ Item {
 
             required property var modelData
             property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
-            readonly property var workspacesForMonitor: Hyprland.workspaces.values.filter(function(workspace) {
-                return workspace.monitor && workspace.monitor.name === monitorScope.monitor.name;
-            })
-            readonly property bool fullscreen: workspacesForMonitor.some(function(workspace) {
-                if (!workspace.active)
-                    return false;
-
-                return workspace.toplevels.values.some(function(toplevel) {
-                    return toplevel.wayland && toplevel.wayland.fullscreen;
-                });
-            })
+            readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitorScope.monitor.name)
 
             CornerPanelWindow {
                 screen: modelData
@@ -60,6 +50,7 @@ Item {
 
         property bool fullscreen
         property var corner
+        readonly property bool _frameVisible: MatusConfig.screenFrameMode === 1 || (MatusConfig.screenFrameMode === 2 && !fullscreen)
 
         visible: MatusConfig.screenCornerMode === 1 || (MatusConfig.screenCornerMode === 2 && !fullscreen)
         WlrLayershell.namespace: "matushell:screencorners"
@@ -81,7 +72,7 @@ Item {
 
             anchors.fill: parent
             corner: cornerPanelWindow.corner
-            implicitSize: MatusConfig.screenCornerRadius
+            implicitSize: MatusConfig.screenCornerRadius + (cornerPanelWindow._frameVisible ? MatusConfig.screenFrameThickness : 0)
             color: "#000000"
         }
     }

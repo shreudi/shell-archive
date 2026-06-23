@@ -4,15 +4,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtCore
 import Quickshell
-import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Io
 
 Item {
     id: root
 
     readonly property string configPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/settings.json"
 
-    property alias tooltipClickToShow: adapter.tooltipClickToShow
     property alias weatherLocation: adapter.weatherLocation
 
     property alias nightLightEnabled: adapter.nightLightEnabled
@@ -43,20 +42,23 @@ Item {
     property alias blurEnabled: adapter.blurEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
     property alias connectedOverlay: adapter.connectedOverlay
-    property alias wsPillBg: adapter.wsPillBg
+    property alias wsPillShape: adapter.wsPillShape
     property alias wsPillPad: adapter.wsPillPad
+    property alias wsMinCount: adapter.wsMinCount
     property alias lockTransparency: adapter.lockTransparency
     property alias baseTransparency: adapter.baseTransparency
     property alias layerTransparency: adapter.layerTransparency
 
     property alias barHeight: adapter.barHeight
     property alias barMode: adapter.barMode
+    property alias barAutoHide: adapter.barAutoHide
     property alias barWidth: adapter.barWidth
     property alias barHuggingStrength: adapter.barHuggingStrength
     property alias barFlatTopMargin: adapter.barFlatTopMargin
     property alias barFlatRadius: adapter.barFlatRadius
     property alias barFlatBottomMargin: adapter.barFlatBottomMargin
     property alias barTrayCompact: adapter.barTrayCompact
+    property alias barTrayClickExpand: adapter.barTrayClickExpand
     property alias barTrayIconStyle: adapter.barTrayIconStyle
 
     property alias barLeftLayout: adapter.barLeftLayout
@@ -65,6 +67,9 @@ Item {
 
     property alias screenCornerMode: adapter.screenCornerMode
     property alias screenCornerRadius: adapter.screenCornerRadius
+
+    property alias screenFrameMode: adapter.screenFrameMode
+    property alias screenFrameThickness: adapter.screenFrameThickness
 
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
     property alias lyricsBackend: adapter.lyricsBackend
@@ -75,7 +80,6 @@ Item {
     property alias dockIconStyle: adapter.dockIconStyle
 
     readonly property var defaults: QtObject {
-        readonly property bool tooltipClickToShow: false
         readonly property string weatherLocation: ""
         readonly property bool nightLightEnabled: false
         readonly property int nightLightNightTemp: 4500
@@ -101,25 +105,30 @@ Item {
         readonly property bool blurEnabled: true
         readonly property bool notifFullscreenPopups: true
         readonly property bool connectedOverlay: false
-        readonly property bool wsPillBg: true
+        readonly property string wsPillShape: "pill"
         readonly property int wsPillPad: 16
+        readonly property int wsMinCount: 3
         readonly property real lockTransparency: 0.85
         readonly property real baseTransparency: 1.0
         readonly property real layerTransparency: 1.0
         readonly property int barHeight: 36
-        readonly property string barMode: "flat"
-        readonly property int barWidth: 100
+        readonly property string barMode: "waterdrop"
+        readonly property bool barAutoHide: false
+        readonly property int barWidth: 60
         readonly property int barHuggingStrength: 25
         readonly property int barFlatTopMargin: 0
         readonly property int barFlatRadius: 0
         readonly property int barFlatBottomMargin: 0
         readonly property bool barTrayCompact: true
+        readonly property bool barTrayClickExpand: false
         readonly property int barTrayIconStyle: 0
         readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
         readonly property var barRightLayout: ["systemTray", "colorPicker", "controlCenterToggle", "dateWidget", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
+        readonly property int screenFrameMode: 0
+        readonly property int screenFrameThickness: 6
         readonly property string lastPlayerIdentity: ""
         readonly property string lyricsBackend: "Auto"
         readonly property bool lyricsVisible: false
@@ -214,7 +223,6 @@ Item {
             // binding — so defaults only serves as the initial/factory value.
             // idleInhibited is intentionally NOT in defaults (transient runtime flag).
 
-            property bool tooltipClickToShow: root.defaults.tooltipClickToShow
             property string weatherLocation: root.defaults.weatherLocation
 
             property bool nightLightEnabled: root.defaults.nightLightEnabled
@@ -245,25 +253,30 @@ Item {
             property bool blurEnabled: root.defaults.blurEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
             property bool connectedOverlay: root.defaults.connectedOverlay
-            property bool wsPillBg: root.defaults.wsPillBg
+            property string wsPillShape: root.defaults.wsPillShape
             property int wsPillPad: root.defaults.wsPillPad
+            property int wsMinCount: root.defaults.wsMinCount
             property real lockTransparency: root.defaults.lockTransparency
             property real baseTransparency: root.defaults.baseTransparency
             property real layerTransparency: root.defaults.layerTransparency
             property int barHeight: root.defaults.barHeight
             property string barMode: root.defaults.barMode
+            property bool barAutoHide: root.defaults.barAutoHide
             property int barWidth: root.defaults.barWidth
             property int barHuggingStrength: root.defaults.barHuggingStrength
             property int barFlatTopMargin: root.defaults.barFlatTopMargin
             property int barFlatRadius: root.defaults.barFlatRadius
             property int barFlatBottomMargin: root.defaults.barFlatBottomMargin
             property bool barTrayCompact: root.defaults.barTrayCompact
+            property bool barTrayClickExpand: root.defaults.barTrayClickExpand
             property int barTrayIconStyle: root.defaults.barTrayIconStyle
             property var barLeftLayout: root.defaults.barLeftLayout
             property var barMiddleLayout: root.defaults.barMiddleLayout
             property var barRightLayout: root.defaults.barRightLayout
             property int screenCornerMode: root.defaults.screenCornerMode
             property int screenCornerRadius: root.defaults.screenCornerRadius
+            property int screenFrameMode: root.defaults.screenFrameMode
+            property int screenFrameThickness: root.defaults.screenFrameThickness
             property string lastPlayerIdentity: root.defaults.lastPlayerIdentity
             property string lyricsBackend: root.defaults.lyricsBackend
             property bool lyricsVisible: root.defaults.lyricsVisible

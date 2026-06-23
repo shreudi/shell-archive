@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Hyprland
 import qs.Core
+import qs.Components
 
 Item {
     id: root
@@ -10,16 +12,79 @@ Item {
     readonly property real fs: Theming.fontMultiplier
     readonly property int pillPadH: Math.round(MatusConfig.wsPillPad * s)
     readonly property int pillPadV: Math.round(MatusConfig.wsPillPad * 0.5 * s)
+    readonly property bool _hasBg: MatusConfig.wsPillShape !== "none"
+    readonly property bool _isWaterdrop: MatusConfig.wsPillShape === "waterdrop"
+    readonly property real _topOffset: Math.floor(Theming.barPadding / 2) + (Theming.barHeight - root.implicitHeight) / 2
 
-    implicitWidth: MatusConfig.wsPillBg ? row.implicitWidth + pillPadH * 2 : row.implicitWidth
-    implicitHeight: MatusConfig.wsPillBg ? row.implicitHeight + pillPadV * 2 : row.implicitHeight
-    Layout.alignment: Qt.AlignVCenter
+    // ponytail: map rebuilt on values change, O(N) total instead of O(M*N) per-dot scan
+    property var _wsMap: {
+        var map = {};
+        var all = Hyprland.workspaces.values;
+        for (var i = 0; i < all.length; i++)
+            map[all[i].id] = all[i];
+        return map;
+    }
 
+    property int _maxWorkspaceId: {
+        var maxId = 0;
+        var all = Hyprland.workspaces.values;
+        for (var i = 0; i < all.length; i++)
+            if (all[i].id > maxId) maxId = all[i].id;
+        return maxId;
+    }
+
+    implicitWidth: _hasBg ? row.implicitWidth + pillPadH * 2 : row.implicitWidth
+    implicitHeight: _hasBg ? row.implicitHeight + pillPadV * 2 : row.implicitHeight
+    // Note: Layout.alignment is ignored because MatusBarSection uses a Loader in a Row, 
+    // so we handle the waterdrop top anchoring visually by drawing outside the bounding box.
+
+    // Standard pill background
     Rectangle {
-        visible: MatusConfig.wsPillBg
+        visible: MatusConfig.wsPillShape === "pill"
         anchors.fill: parent
         radius: Theming.radiusPill
         color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+    }
+
+    // Waterdrop background
+    Item {
+        visible: root._isWaterdrop
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.top: parent.top
+        anchors.topMargin: -root._topOffset
+        
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        }
+
+        // Flattener
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: parent.height / 2
+            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        }
+
+        RoundCorner {
+            anchors.top: parent.top
+            anchors.right: parent.left
+            implicitSize: parent.height / 2
+            corner: RoundCorner.CornerEnum.TopRight
+            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        }
+
+        RoundCorner {
+            anchors.top: parent.top
+            anchors.left: parent.right
+            implicitSize: parent.height / 2
+            corner: RoundCorner.CornerEnum.TopLeft
+            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        }
     }
 
     RowLayout {
@@ -29,19 +94,22 @@ Item {
         spacing: Math.round(6 * root.s)
 
         Repeater {
-            model: Hyprland.workspaces
+            model: Math.max(MatusConfig.wsMinCount, root._maxWorkspaceId)
 
             Rectangle {
                 id: wsDot
 
-                required property var modelData
-                property var ws: wsDot.modelData
-                property bool isRelevant: ws.id > -1 && (ws.active || (ws.toplevels?.values?.length ?? 0) > 0)
-                property bool isActive: wsDot.ws?.active ?? false
+                required property int index
+                property int wsId: index + 1
+                
+                property var ws: root._wsMap[wsDot.wsId] || null
+                
+                property bool isRelevant: ws ? (ws.id > -1 && (ws.active || (ws.toplevels && ws.toplevels.values && ws.toplevels.values.length > 0))) : false
+                property bool isActive: ws ? ws.active : false
 
-                visible: isRelevant
-                Layout.preferredWidth: isRelevant ? (isActive ? Math.round(32 * root.s) : Math.round(8 * root.s)) : 0
-                Layout.preferredHeight: isRelevant ? Math.round(8 * root.fs) : 0
+                visible: wsId <= MatusConfig.wsMinCount || isRelevant
+                Layout.preferredWidth: visible ? (isActive ? Math.round(32 * root.s) : Math.round(8 * root.s)) : 0
+                Layout.preferredHeight: visible ? Math.round(8 * root.fs) : 0
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
                 color: wsDot.isActive ? Theming.primary : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
@@ -68,18 +136,19 @@ Item {
                     z: 2
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        MatusLogger.log("Ws", "Clicked: " + wsDot.ws.name);
-                        wsDot.ws.activate();
+                        MatusLogger.log("Ws", "Clicked: " + wsDot.wsId);
+                        Hyprland.dispatch("hl.dsp.focus({ workspace = " + wsDot.wsId + " })");
                     }
                 }
 
                 Connections {
+                    target: wsDot.ws
+                    ignoreUnknownSignals: true
+
                     function onActiveChanged() {
                         if (wsDot.isActive)
                             MatusLogger.log("Ws", "Active: " + wsDot.ws.name);
                     }
-
-                    target: wsDot.ws
                 }
             }
         }

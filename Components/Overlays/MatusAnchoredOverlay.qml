@@ -39,9 +39,9 @@ Item {
     // The radius of the concave corner ("blob") that bridges the panel to the bar
     readonly property int _bulge: Theming.radiusLg
     
-    // When the bar is flat (floating), it doesn't touch the screen edges.
-    // To prevent the panel from overlapping the bar's rounded corners, flat bars force double blobs.
-    readonly property bool _doubleBlobs: root._isConnected && (root._isMiddle || (barWindow && barWindow._isFlat))
+    // When the bar is flat (floating) or waterdrop, it doesn't touch the screen edges.
+    // To prevent the panel from overlapping the bar's rounded corners, floating bars force double blobs.
+    readonly property bool _doubleBlobs: root._isConnected && (root._isMiddle || (barWindow && barWindow._isFloatingLayout))
     
     // Buffer added to the invisible Wayland window width to allow spring scaling/bouncing.
     // In connected mode, this also provides the physical space required for the `_bulge` shapes.
@@ -62,13 +62,34 @@ Item {
     property var _contentCurve: Theming.motionCurveDefaultEffects
     property int _contentDuration: Theming.motionDurationDefaultEffects
 
+    // When true, activePopups has been incremented early to trigger bar reveal,
+    // but the panel animation is held until the bar finishes revealing.
+    property bool _pendingBarReveal: false
+
     signal closeRequested()
     signal closeFinished()
 
     function open() {
-        if (!barWindow)
+        if (!barWindow || isOpen || _pendingBarReveal)
             return ;
 
+        // Mid-close reversal: panel is still animating closed, just reverse it
+        if (contentWindow.visible) {
+            _performOpen();
+            return ;
+        }
+
+        MatusOverlays.activePopups++;
+
+        if (MatusConfig.barAutoHide && barWindow.revealProgress < 1.0) {
+            _pendingBarReveal = true;
+            return ;
+        }
+
+        _performOpen();
+    }
+
+    function _performOpen() {
         const screen = barWindow.screen;
         if (!screen)
             return ;
@@ -77,20 +98,20 @@ Item {
         contentWindow.screen = screen;
         bgWindow.screen = screen;
 
-        var barW = barWindow._isFlat ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
-        var barLeft = barWindow._isFlat ? ((barWindow.width - barW) / 2) : 0;
+        var barW = barWindow._isFloatingLayout ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
+        var barLeft = (barWindow._isFloatingLayout ? ((barWindow.width - barW) / 2) : 0) + barWindow._frameInset;
         var marginSide = barLeft + Theming.barPadding;
         
-        // Flat bars have rounded corners. The connection point must be inset past the corner radius.
-        var flatSafeMargin = barLeft + MatusConfig.barFlatRadius;
+        // Flat/Waterdrop bars have rounded corners. The connection point must be inset past the corner radius.
+        var flatSafeMargin = barLeft + (barWindow._isWaterdrop ? barWindow.barContentHeight / 2 : MatusConfig.barFlatRadius);
 
         contentWindow.WlrLayershell.margins.left = 0;
         contentWindow.WlrLayershell.margins.right = 0;
 
         if (root._anchorSection === "left")
-            contentWindow.WlrLayershell.margins.left = (root._isConnected ? (barWindow._isFlat ? flatSafeMargin : 0) : marginSide - root._overshootBuffer) - 20;
+            contentWindow.WlrLayershell.margins.left = (root._isConnected ? (barWindow._isFloatingLayout ? flatSafeMargin : 0) : marginSide - root._overshootBuffer) - 20;
         else if (root._anchorSection === "right")
-            contentWindow.WlrLayershell.margins.right = (root._isConnected ? (barWindow._isFlat ? flatSafeMargin : 0) : marginSide - root._overshootBuffer) - 20;
+            contentWindow.WlrLayershell.margins.right = (root._isConnected ? (barWindow._isFloatingLayout ? flatSafeMargin : 0) : marginSide - root._overshootBuffer) - 20;
         else if (root._anchorSection === "middle")
             contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._isConnected ? root._bulge : root._overshootBuffer) - 20;
 
@@ -110,10 +131,21 @@ Item {
     }
 
     function close() {
+        if (_pendingBarReveal) {
+            _pendingBarReveal = false;
+            MatusOverlays.activePopups--;
+            return ;
+        }
+
         isOpen = false;
     }
 
     function toggle() {
+        if (_pendingBarReveal) {
+            close();
+            return ;
+        }
+
         isOpen ? close() : open();
     }
 
@@ -131,6 +163,19 @@ Item {
         _contentDuration = isOpen ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects;
         _contentCurve = isOpen ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
         _contentSpatialProgress = isOpen ? 1 : 0;
+    }
+
+    // When pending bar reveal, complete the open once the bar is fully shown
+    Connections {
+        function onRevealProgressChanged() {
+            if (_pendingBarReveal && barWindow.revealProgress >= 1.0) {
+                _pendingBarReveal = false;
+                _performOpen();
+            }
+        }
+
+        target: barWindow
+        ignoreUnknownSignals: true
     }
 
     Behavior on _contentSpatialProgress {
@@ -154,6 +199,7 @@ Item {
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
+            MatusOverlays.activePopups--;
             root.closeFinished();
         }
     }

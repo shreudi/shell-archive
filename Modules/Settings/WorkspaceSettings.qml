@@ -17,14 +17,16 @@ Column {
     MatusSettingsRow {
         iconName: "view_compact"
         title: "Workspace pill background"
-        subtitle: "Show background behind workspace indicator"
-        active: MatusConfig.wsPillBg
+        subtitle: "Shape of the workspace indicator background"
+        active: MatusConfig.wsPillShape !== "none"
 
-        MatusToggleSwitch {
-            checked: MatusConfig.wsPillBg
-            onToggled: {
-                MatusConfig.wsPillBg = !MatusConfig.wsPillBg;
-                MatusLogger.log("Set", "Workspace pill bg: " + MatusConfig.wsPillBg);
+        MatusConnectedButton {
+            model: ["None", "Pill", "Waterdrop"]
+            currentIndex: MatusConfig.wsPillShape === "pill" ? 1 : (MatusConfig.wsPillShape === "waterdrop" ? 2 : 0)
+            onSelected: function(index) {
+                const shape = index === 0 ? "none" : (index === 1 ? "pill" : "waterdrop");
+                MatusConfig.wsPillShape = shape;
+                MatusLogger.log("Set", "Workspace pill shape: " + shape);
             }
         }
     }
@@ -33,7 +35,7 @@ Column {
         id: pillPaddingSlider
 
         width: parent.width
-        visible: MatusConfig.wsPillBg
+        visible: MatusConfig.wsPillShape !== "none"
         title: "Workspace pill padding"
         subtitle: "Padding around workspace indicator"
         iconName: "padding"

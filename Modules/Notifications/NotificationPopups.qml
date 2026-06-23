@@ -44,7 +44,7 @@ PanelWindow {
                 return 0;
             var barW = barWindow._isFlat ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
             var barLeft = barWindow._isFlat ? ((barWindow.width - barW) / 2) : 0;
-            return barLeft + Theming.barPadding - _rightSwipeBuffer;
+            return barLeft + barWindow._frameInset + Theming.barPadding - _rightSwipeBuffer;
         }
     }
 

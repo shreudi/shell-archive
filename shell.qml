@@ -3,6 +3,7 @@ import "Modules/Drawers"
 import "Modules/Lockscreen"
 import "Modules/Osd"
 import "Modules/ScreenCorners"
+import "Modules/ScreenFrame"
 import Quickshell
 
 ShellRoot {
@@ -13,6 +14,9 @@ ShellRoot {
     }
 
     ScreenCorners {
+    }
+
+    ScreenFrame {
     }
 
     Drawers {
