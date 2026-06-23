@@ -14,8 +14,12 @@ Item {
     property real verticalPadding: Theming.spacingSm * 2
     property bool _clickToggled: false
     property bool _showing: false
+    readonly property bool _clickMode: MatusConfig.tooltipClickToShow
     readonly property bool _shouldShow: {
-        if (MatusConfig.tooltipClickToShow)
+        if (MatusConfig.barAutoHide)
+            return false;
+
+        if (_clickMode)
             return root._clickToggled;
 
         return parent && parent.containsMouse !== undefined ? parent.containsMouse : false;
@@ -39,7 +43,7 @@ Item {
     }
 
     on_ShouldShowChanged: {
-        if (MatusConfig.tooltipClickToShow)
+        if (_clickMode)
             return ;
 
         if (_shouldShow) {
@@ -58,7 +62,7 @@ Item {
 
         interval: 100
         onTriggered: {
-            if (MatusConfig.tooltipClickToShow && root.parent && !root.parent.containsMouse) {
+            if (root.parent && !root.parent.containsMouse) {
                 root._clickToggled = false;
             }
             _hideTooltip();
@@ -67,8 +71,8 @@ Item {
 
     Connections {
         function onClicked() {
-            if (!MatusConfig.tooltipClickToShow)
-                return ;
+            if (!_clickMode)
+                return;
 
             root._clickToggled = !root._clickToggled;
             if (root._clickToggled) {
@@ -80,14 +84,16 @@ Item {
         }
 
         function onContainsMouseChanged() {
-            if (!MatusConfig.tooltipClickToShow)
-                return ;
+            // In click mode, tooltip only closes on click — ignore mouse leave entirely.
+            // The tooltip PanelWindow steals the Wayland pointer on open, causing
+            // containsMouse to flicker, which would start/stop the hide timer in a loop.
+            if (_clickMode)
+                return;
 
-            if (!root.parent.containsMouse && root._clickToggled) {
+            if (!root.parent.containsMouse)
                 hideTimer.start();
-            } else if (root.parent.containsMouse && hideTimer.running) {
+            else if (hideTimer.running)
                 hideTimer.stop();
-            }
         }
 
         target: root.parent
