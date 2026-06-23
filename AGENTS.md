@@ -76,7 +76,7 @@ Matushell/
 ├── Services/           # System service singletons (Audio, Network, etc.) — qs.Services
 ├── Components/         # Shared reusable UI building blocks — qs.Components (flat qmldir namespace)
 │   ├── Bar/                  # Bar widget shells
-│   │   ├── MatusBarWidget        # Base MouseArea + Tooltip for bar widgets
+│   │   ├── MatusBarWidget        # Base MouseArea for bar widgets
 │   │   ├── MatusBarPillWidget    # Shared pill-shaped bar widget shell
 │   │   ├── MatusBarIconWidget    # Icon-only bar widget with bar sizing preset
 │   │   └── MatusBarSection       # Repeater-based bar section for widget loading
@@ -101,7 +101,6 @@ Matushell/
 │   │   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog overlay
 │   │   ├── MatusDetailHost       # Animated detail panel host with retained state
 │   │   ├── MatusPanelAnimation   # Shared panel open/close animation state
-│   │   └── MatusTooltip          # Hover/click tooltip popup
 │   ├── Osd/                  # On-screen display overlays
 │   │   ├── MatusOsdProgress      # Progress bar OSD overlay
 │   │   └── MatusOsdText          # Text-only OSD overlay
@@ -219,7 +218,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Screen Frame | `matushell:screenframe` |
 | Settings | `matushell:settings` |
 | Launcher | `matushell:launcher` |
-| Tooltip | `matushell:tooltip` |
+| Tray Menu | `matushell:traymenu` |
 
 Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig._updateHyprlandIgnoreAlpha` (blur/ignore_alpha based on user config). Both target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
 1. Import `Quickshell.Wayland`

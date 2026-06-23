@@ -12,7 +12,6 @@ Item {
 
     readonly property string configPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/settings.json"
 
-    property alias tooltipClickToShow: adapter.tooltipClickToShow
     property alias weatherLocation: adapter.weatherLocation
 
     property alias nightLightEnabled: adapter.nightLightEnabled
@@ -59,6 +58,7 @@ Item {
     property alias barFlatRadius: adapter.barFlatRadius
     property alias barFlatBottomMargin: adapter.barFlatBottomMargin
     property alias barTrayCompact: adapter.barTrayCompact
+    property alias barTrayClickExpand: adapter.barTrayClickExpand
     property alias barTrayIconStyle: adapter.barTrayIconStyle
 
     property alias barLeftLayout: adapter.barLeftLayout
@@ -80,7 +80,6 @@ Item {
     property alias dockIconStyle: adapter.dockIconStyle
 
     readonly property var defaults: QtObject {
-        readonly property bool tooltipClickToShow: false
         readonly property string weatherLocation: ""
         readonly property bool nightLightEnabled: false
         readonly property int nightLightNightTemp: 4500
@@ -121,6 +120,7 @@ Item {
         readonly property int barFlatRadius: 0
         readonly property int barFlatBottomMargin: 0
         readonly property bool barTrayCompact: true
+        readonly property bool barTrayClickExpand: false
         readonly property int barTrayIconStyle: 0
         readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
@@ -223,7 +223,6 @@ Item {
             // binding — so defaults only serves as the initial/factory value.
             // idleInhibited is intentionally NOT in defaults (transient runtime flag).
 
-            property bool tooltipClickToShow: root.defaults.tooltipClickToShow
             property string weatherLocation: root.defaults.weatherLocation
 
             property bool nightLightEnabled: root.defaults.nightLightEnabled
@@ -269,6 +268,7 @@ Item {
             property int barFlatRadius: root.defaults.barFlatRadius
             property int barFlatBottomMargin: root.defaults.barFlatBottomMargin
             property bool barTrayCompact: root.defaults.barTrayCompact
+            property bool barTrayClickExpand: root.defaults.barTrayClickExpand
             property int barTrayIconStyle: root.defaults.barTrayIconStyle
             property var barLeftLayout: root.defaults.barLeftLayout
             property var barMiddleLayout: root.defaults.barMiddleLayout

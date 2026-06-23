@@ -57,11 +57,12 @@ Item {
     onContainsMouseChanged: {
         if (containsMouse) {
             collapseTimer.stop();
-            if (MatusConfig.barTrayCompact) {
+            if (MatusConfig.barTrayCompact && !MatusConfig.barTrayClickExpand) {
                 root.expanded = true;
             }
         } else {
-            collapseTimer.start();
+            if (!MatusConfig.barTrayClickExpand)
+                collapseTimer.start();
         }
     }
 

@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusTooltip, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, API`
 
 All shared components live under `Components/` and are imported via `import qs.Components`. They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`); the flat `qs.Components` qmldir namespace is preserved so consumers never reference the subfolders. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -8,11 +8,11 @@ All shared components live under `Components/` and are imported via `import qs.C
 ## 1. Bar (`Components/Bar/`)
 
 ### 1.1 `MatusBarWidget`
-Base `MouseArea` + `MatusTooltip` wrapper for info-display bar widgets (Clock, DateWidget, Weather, SystemMonitor). Provides built-in hover handling, click forwarding, and tooltip wiring. For pill-shaped widgets use `MatusBarPillWidget`, for icon-only widgets use `MatusBarIconWidget`.
+Base `MouseArea` for info-display bar widgets (Clock, DateWidget, Weather, SystemMonitor). Provides built-in hover handling and click forwarding. For pill-shaped widgets use `MatusBarPillWidget`, for icon-only widgets use `MatusBarIconWidget`.
 
 ### 1.2 `MatusBarPillWidget`
 Pill-shaped base container for status bar widgets (e.g., ControlCenterToggle, MediaPlayer, PowerProfileToggle).
-*   **Features:** Vertically centers items within `Theming.barPillHeight`, adding hover/click overlays, standard margins, and `MatusTooltip` support.
+*   **Features:** Vertically centers items within `Theming.barPillHeight`, adding hover/click overlays and standard margins.
 *   **Naming family:** `MatusBarWidget` (base) → `MatusBarPillWidget` (pill variant) → `MatusBarIconWidget` (icon variant)
 
 ### 1.3 `MatusBarIconWidget`
@@ -215,9 +215,6 @@ Viewport-revealing animator for detail modules (e.g., Wifi details, Bluetooth li
 ### 5.5 `MatusPanelAnimation`
 Shared panel open/close animation state, used by Control Center and Settings panels. Drives `panelOpacity`, `panelScale`, and `panelOffsetY` from a single animated `_openProgress` value.
 *   **Timing:** Uses `motionCurveDefaultSpatial` curve over `plainDurationMedium1` (250ms).
-
-### 5.6 `MatusTooltip`
-Hover/click tooltip popup. Automatically used by `MatusBarWidget` for bar item descriptions. A Wayland `PanelWindow`-based popup.
 
 ---
 

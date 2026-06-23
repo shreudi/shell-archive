@@ -135,6 +135,7 @@ Draws a border ring around the entire physical screen edge, acting as a monitor 
 | `wsPillShape` | `string` | `"pill"` | `"none"`, `"pill"`, `"waterdrop"` | Shape of the background on workspace pills |
 | `wsPillPad` | `int` | `16` | — | Spacing inside workspace pills |
 | `barTrayCompact` | `bool` | `true` | — | Hide tray icons behind toggle arrow |
+| `barTrayClickExpand` | `bool` | `false` | — | Expand tray on click instead of hover (compact mode only) |
 | `barTrayIconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) |
 | `screenCornerMode`    | `int`  | `2`     | — | Bezel rounding mode (0=Off, 1=Always, 2=Auto) |
 | `screenCornerRadius`  | `int`  | `23`    | — | Bezel curve radius |

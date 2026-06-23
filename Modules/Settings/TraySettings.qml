@@ -30,6 +30,22 @@ Column {
     }
 
     MatusSettingsRow {
+        iconName: "ads_click"
+        title: "Click to expand"
+        active: MatusConfig.barTrayClickExpand
+        subtitle: MatusConfig.barTrayClickExpand ? "Expand tray on click instead of hover" : "Expand tray on hover"
+        visible: MatusConfig.barTrayCompact
+
+        MatusToggleSwitch {
+            checked: MatusConfig.barTrayClickExpand
+            onToggled: {
+                MatusConfig.barTrayClickExpand = !MatusConfig.barTrayClickExpand;
+                MatusLogger.log("Set", "Tray click expand: " + MatusConfig.barTrayClickExpand);
+            }
+        }
+    }
+
+    MatusSettingsRow {
         iconName: "palette"
         title: "Tray Icon Style"
         active: MatusConfig.barTrayIconStyle !== 0
