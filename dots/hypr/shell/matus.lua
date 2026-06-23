@@ -13,6 +13,9 @@ hl.layer_rule({ match = { namespace = "^matushell:.*" }, no_anim = true })
 hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }, blur = true, ignore_alpha = 0.0 })
 -- hl.layer_rule({ match = { namespace = "^matushell:.*" }, ignore_alpha = 0.2 }) -- Handled dynamically in MatusConfig.qml
 hl.layer_rule({ match = { namespace = "^matushell:screencorners$" }, blur = false })
+-- Bar and Drawers are transparent content overlays — backgrounds are on the unified screenframe surface
+hl.layer_rule({ match = { namespace = "^matushell:bar$" }, blur = false })
+hl.layer_rule({ match = { namespace = "^matushell:drawers$" }, blur = false })
 
 -----------------------------
 ---- Matushell global binds ----

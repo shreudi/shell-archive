@@ -5,7 +5,6 @@ import "../PowerMenu"
 import "../PowerProfile"
 import "../Settings"
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
@@ -36,6 +35,7 @@ PanelWindow {
     readonly property bool _isFloatingLayout: _isFlat || _isWaterdrop
     readonly property bool _isHugging: MatusConfig.barMode === "hugging"
     readonly property color _barColor: Theming.surface
+    readonly property real _barShapeWidth: root.width * (MatusConfig.barWidth / 100)
     property real barContentHeight: _contentHeight
     readonly property real barBottomY: _contentHeight + _topPad + _frameInset
     
@@ -109,6 +109,7 @@ PanelWindow {
 
     // --- PanelWindow configuration ---
     WlrLayershell.namespace: "matushell:bar"
+    WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.margins.top: _frameInset
     WlrLayershell.margins.left: _frameInset
     WlrLayershell.margins.right: _frameInset
@@ -126,19 +127,19 @@ PanelWindow {
         // Flat mode mask: flat bar rect with radius
         // Expanded to include the shadow drop
         Region {
-            x: root._isFlat ? ((root.width - flatBgWrapper.width) / 2) - root._shadowBuffer : 0
+            x: root._isFlat ? ((root.width - root._barShapeWidth) / 2) - root._shadowBuffer : 0
             y: (root._isFlat ? MatusConfig.barFlatTopMargin - root._shadowBuffer : 0) + root._revealTranslateY
-            width: root._isFlat ? flatBgWrapper.width + root._shadowBufferSize : 0
-            height: root._isFlat ? flatBgWrapper.height + root._shadowBufferSize : 0
+            width: root._isFlat ? root._barShapeWidth + root._shadowBufferSize : 0
+            height: root._isFlat ? root._contentHeight + root._shadowBufferSize : 0
             radius: MatusConfig.barFlatRadius
         }
 
         // Waterdrop mode mask
         Region {
-            x: root._isWaterdrop ? ((root.width - waterdropBgWrapper.width) / 2) - (root._contentHeight / 2) - root._shadowBuffer : 0
+            x: root._isWaterdrop ? ((root.width - root._barShapeWidth) / 2) - (root._contentHeight / 2) - root._shadowBuffer : 0
             y: root._revealTranslateY
-            width: root._isWaterdrop ? waterdropBgWrapper.width + root._contentHeight + root._shadowBufferSize : 0
-            height: root._isWaterdrop ? waterdropBgWrapper.height + root._shadowBufferSize : 0
+            width: root._isWaterdrop ? root._barShapeWidth + root._contentHeight + root._shadowBufferSize : 0
+            height: root._isWaterdrop ? root._contentHeight + root._shadowBufferSize : 0
         }
 
         // Hugging mode mask: main bar rect
@@ -269,150 +270,9 @@ PanelWindow {
         }
     }
 
-    Component {
-        id: barShadowEffect
-
-        MultiEffect {
-            shadowEnabled: true
-            shadowBlur: 1.0
-            shadowColor: Qt.rgba(0, 0, 0, 0.5)
-            shadowVerticalOffset: 0
-            shadowHorizontalOffset: 0
-        }
-    }
-
-    // Flat mode: centered rectangle with configurable width, top margin, and rounded corners
-    Item {
-        id: flatBgWrapper
-
-        visible: root._isFlat
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
-        anchors.topMargin: MatusConfig.barFlatTopMargin
-        width: root.width * (MatusConfig.barWidth / 100)
-        height: root._contentHeight
-        opacity: MatusConfig.baseTransparency
-        transform: Translate { y: root._revealTranslateY }
-
-        Rectangle {
-            id: flatBg
-
-            anchors.fill: parent
-            radius: MatusConfig.barFlatRadius
-            color: root._barColor
-            layer.enabled: true
-            layer.smooth: true
-            layer.effect: barShadowEffect
-        }
-    }
-
-    // Waterdrop mode: centered pill attached to the top bezel with bridging corners
-    Item {
-        id: waterdropBgWrapper
-
-        visible: root._isWaterdrop
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
-        width: root.width * (MatusConfig.barWidth / 100)
-        height: root._contentHeight
-        opacity: MatusConfig.baseTransparency
-        transform: Translate { y: root._revealTranslateY }
-
-        Item {
-            id: waterdropBgGroup
-
-            anchors.fill: parent
-            layer.enabled: true
-            layer.smooth: true
-            layer.effect: barShadowEffect
-
-            Rectangle {
-                id: waterdropPill
-
-                anchors.fill: parent
-                radius: height / 2
-                color: root._barColor
-            }
-
-            // Flattener to connect the pill flush with the top bezel
-            Rectangle {
-                anchors.top: parent.top
-                anchors.left: parent.left
-                anchors.right: parent.right
-                height: parent.height / 2
-                color: root._barColor
-            }
-
-            // Left corner concave swoop
-            RoundCorner {
-                anchors.top: parent.top
-                anchors.right: parent.left
-                implicitSize: waterdropPill.radius
-                corner: RoundCorner.CornerEnum.TopRight
-                color: root._barColor
-            }
-
-            // Right corner concave swoop
-            RoundCorner {
-                anchors.top: parent.top
-                anchors.left: parent.right
-                implicitSize: waterdropPill.radius
-                corner: RoundCorner.CornerEnum.TopLeft
-                color: root._barColor
-            }
-        }
-    }
-
-    // Hugging mode: full-width flat bar + corner decorators composited as one shadowed unit
-    Item {
-        visible: root._isHugging
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        height: root._contentHeight + root._bulge
-        opacity: MatusConfig.baseTransparency
-        transform: Translate { y: root._revealTranslateY }
-
-        Item {
-            id: huggingBgGroup
-
-            anchors.fill: parent
-            layer.enabled: true
-            layer.smooth: true
-            layer.effect: barShadowEffect
-
-            Rectangle {
-                id: huggingBg
-
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                height: root._contentHeight
-                color: root._barColor
-            }
-
-            // Hugging mode: jelly-drop quarter-circle decorators at screen-edge corners
-            RoundCorner {
-                anchors.top: huggingBg.bottom
-                anchors.left: parent.left
-                implicitSize: root._bulge
-                color: root._barColor
-                corner: RoundCorner.CornerEnum.TopLeft
-            }
-
-            // Hugging mode: jelly-drop quarter-circle decorators at screen-edge corners
-            RoundCorner {
-                anchors.top: huggingBg.bottom
-                anchors.right: parent.right
-                implicitSize: root._bulge
-                color: root._barColor
-                corner: RoundCorner.CornerEnum.TopRight
-            }
-        }
-    }
-
     // --- Widget content area (placed above the background) ---
     // Single instance, positioned dynamically per mode
+    // Bar backgrounds are rendered on the unified ScreenFrame surface for seamless blur
     Item {
         id: contentArea
 

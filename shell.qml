@@ -7,19 +7,23 @@ import "Modules/ScreenFrame"
 import Quickshell
 
 ShellRoot {
+    ScreenFrame {
+        barWindow: bar
+        drawersWindow: drawers
+    }
+
+    ScreenCorners {
+    }
+
     Bar {
         id: bar
 
         osd: osd
     }
 
-    ScreenCorners {
-    }
-
-    ScreenFrame {
-    }
-
     Drawers {
+        id: drawers
+
         barWindow: bar
     }
 

@@ -91,12 +91,14 @@ Panels adjust their visual layouts to prevent bounce animations from clipping of
 
 ## 4. Bar Shadow Rendering
 
-All three bar modes (flat, waterdrop, hugging) cast a `MultiEffect` drop shadow from their composited shape groups using a shared `barShadowEffect` Component (`shadowBlur: 1.0`, `shadowColor: Qt.rgba(0, 0, 0, 0.5)`). The bar shapes are drawn **fully opaque** (`Theming.surface`) inside an `Item` with `layer.enabled: true` + `layer.effect: barShadowEffect`, then `opacity: MatusConfig.baseTransparency` is applied to the outer wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
+All three bar modes (flat, waterdrop, hugging) cast a `MultiEffect` drop shadow from their composited shape groups. The bar shapes are drawn **fully opaque** inside an `Item` with `layer.enabled: true` + `layer.effect: barShadowEffect`, then `opacity: MatusConfig.baseTransparency` is applied to the unified background wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
+
+**Bar backgrounds are now rendered on the unified ScreenFrame surface** (see section 6.1), not inside the Bar PanelWindow. The Bar window contains only interactive content (widgets, hover areas). The shadow and shape rendering described below lives in `Modules/ScreenFrame/ScreenFrame.qml`.
 
 *   **Hugging mode:** The main `Rectangle` + two `RoundCorner` jelly-drops are grouped inside a single `huggingBgGroup` Item so the shadow wraps the entire silhouette (bar + curves) as one unit.
 *   **Waterdrop mode:** The pill `Rectangle` + flattener + two `RoundCorner` swoops are grouped inside `waterdropBgGroup` for the same unified shadow.
 *   **Flat mode:** The flat `Rectangle` has its own `layer.effect` shadow.
-*   **Mask expansion:** The click-through `mask: Region` is expanded by `_shadowBuffer` (10px) on all sides so the shadow region doesn't intercept clicks meant for windows below.
+*   **Mask expansion:** The click-through `mask: Region` on the Bar window is expanded by `_shadowBuffer` (10px) on all sides so the shadow region doesn't intercept clicks meant for windows below.
 *   **Window height:** `implicitHeight` includes `_shadowBufferSize` (20px) to accommodate the shadow bleed below the bar without clipping.
 
 ---
@@ -109,16 +111,31 @@ All three bar modes (flat, waterdrop, hugging) cast a `MultiEffect` drop shadow 
 ---
 
 ## 6. Screen Corners & Frame (Bezel Simulation)
-Separate from the bar's hugging mode, Matushell simulates physical hardware bezels using two overlays:
+Matushell simulates physical hardware bezels and rounded corners using overlay surfaces. The Frame also serves as the **unified background surface** for the Bar and Drawers, ensuring seamless Hyprland blur across all shell backgrounds.
 
-### 6.1 Screen Corners (`Modules/ScreenCorners/`)
-Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded hardware corners.
+### 6.1 Unified Background Surface (`Modules/ScreenFrame/`)
+The ScreenFrame `PanelWindow` (namespace `matushell:screenframe`, `WlrLayer.Top`) is a full-screen, pass-through overlay that draws **all shell backgrounds** on a single Wayland surface:
+1.  **Frame ring:** `MultiEffect` with `maskInverted: true` cuts a rounded-rect hole, leaving the `surfaceContainer` border ring. Per-side thickness animates to 0 on fullscreen and restores on bar/dock hover.
+2.  **Bar background:** Renders all 3 bar modes (flat/waterdrop/hugging) using the same shapes, shadows, and animation state as the bar content. Positioned via `barWindow` property references (`_contentHeight`, `_revealTranslateY`, etc.).
+3.  **Dock background:** Renders the dynamic island shape (`ClippingRectangle` + `RoundCorner` self-masking) using dimensions synced from `drawersWindow` (`islandWidth`, `islandHeight`).
+
+**Why unified:** Each `PanelWindow` is a separate Wayland surface. Hyprland applies blur independently per surface. When the Bar and Drawers had their own backgrounds on separate surfaces, the blur created visible seams at boundaries. By drawing all backgrounds on one surface, Hyprland blurs them as a single unit — the blur is seamless.
+
+**Containment Pattern:** The Frame acts as a visual overlay with `mask: Region { item: null }` (no input capture — clicks pass through). The Bar and Drawers apply `_frameInset` margins to position their content inside the frame. Application windows natively slide behind the frame at the edges.
+
+**Bar Containment (`screenFrameContainBar`):** When enabled (default), hugging-mode bar backgrounds extend to the screen edge (topMargin = 0) and use `surfaceContainer` color, visually merging with the frame ring. Flat/waterdrop bars always render as separate floating shapes.
+
+**Layer Strategy:**
+*   Unified background: `WlrLayer.Top` (above normal windows, below bar/dock content)
+*   Bar content: `WlrLayer.Overlay` (above unified background, ensures content renders on top)
+*   Drawers content: `WlrLayer.Overlay` (above unified background)
+*   Hyprland `blur = false` on `matushell:bar` and `matushell:drawers` namespaces — they're transparent content overlays, nothing to blur. Blur applies only to `matushell:screenframe`.
+
+**Fullscreen Behavior:** When `screenFrameMode = 2` (Auto) and a window is fullscreen, the frame ring thickness animates to 0 and the corner radius squares off. If the bar or dock is hovered (revealed), the thickness and radius ramp back via `revealProgress`, matching the bar/dock reveal animation.
+
+### 6.2 Screen Corners (`Modules/ScreenCorners/`)
+Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded hardware corners. Used independently when `screenFrameMode = 0` (frame off) but `screenCornerMode` is on.
 *   **Modes (`screenCornerMode`):** 0 (Off), 1 (Always visible), 2 (Auto - hidden automatically when any window is fullscreen).
-
-### 6.2 Screen Frame (`Modules/ScreenFrame/`)
-Draws a border ring around the entire physical screen edge, acting as a monitor bezel.
-*   **Rendering:** Uses a single full-screen `PanelWindow` per monitor. A `MultiEffect` with `maskInverted: true` cuts a transparent hole in the middle, leaving only the solid `Theming.surfaceContainer` border ring visible.
-*   **Containment Pattern:** Rather than using complex 4-edge exclusive zones, the Frame acts purely as a visual overlay (`WlrLayer.Overlay`). To prevent the Bar and Drawers from overlapping the Frame bezel, both the `Bar` and `Drawers` apply an internal `_frameInset` margin equivalent to the frame thickness. This visually pushes the shell components inside the frame, while application windows natively slide behind the frame at the left/right/bottom edges.
 
 ---
 
@@ -140,6 +157,7 @@ Draws a border ring around the entire physical screen edge, acting as a monitor 
 | `barTrayIconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) |
 | `screenCornerMode`    | `int`  | `2`     | — | Bezel rounding mode (0=Off, 1=Always, 2=Auto) |
 | `screenCornerRadius`  | `int`  | `23`    | — | Bezel curve radius |
+| `screenFrameContainBar` | `bool` | `true` | — | Frame visually wraps bar (hugging mode extends to screen edge) |
 | `dockEnabled`         | `bool` | `true`  | — | Show/hide the dock widget |
 | `dockPinned`          | `bool` | `false` | — | Keep dock always visible (not reveal-on-hover) |
 | `dockPinnedApps`      | `var`  | `[…]`   | — | List of pinned app desktop IDs |

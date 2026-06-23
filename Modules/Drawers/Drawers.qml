@@ -1,9 +1,7 @@
 import "Widgets/Dock"
 import "Widgets/Launcher"
 import QtQuick
-import QtQuick.Effects
 import Quickshell
-import Quickshell.Widgets
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
@@ -38,6 +36,10 @@ PanelWindow {
         }
     }
     property real revealProgress: 0.0
+
+    // Exposed for unified ScreenFrame background rendering (animated island dimensions)
+    readonly property real islandWidth: islandContainer.width
+    readonly property real islandHeight: islandContainer.height
 
     // Asymmetric open/close: open uses spatial spring (overshoot), close uses effects (no overshoot).
     // Set imperatively in onRevealChanged BEFORE revealProgress changes so the Behavior reads the right curve.
@@ -172,107 +174,7 @@ PanelWindow {
         }
     }
 
-    // Dynamic island background — built from native hardware-accelerated shapes
-    // to avoid Canvas-to-FBO alpha blending artifacts (white edges).
-    Item {
-        id: islandVisuals
-
-        property real islandRadius: Theming.radiusLg
-        property real bulge: root.bulge
-        property real islandWidth: islandContainer.width
-        property real islandHeight: Math.max(islandRadius + bulge, islandContainer.height)
-
-        width: islandWidth + (bulge * 2)
-        height: islandHeight + 100
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: -100
-        anchors.horizontalCenter: parent.horizontalCenter
-        opacity: MatusConfig.baseTransparency
-
-        transform: Translate {
-            y: root._revealTranslateY
-        }
-
-        // 1. The Silhouette Mask (The masked rectangle that looks like the island shape, including the bulge) — this is what creates the smooth rounded corners and the bulge without jagged edges.
-        Item {
-            id: islandMask
-
-            anchors.fill: parent
-            layer.smooth: true
-            layer.enabled: true // needs this to actually render
-            antialiasing: true
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: islandMaskTexture
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1.0
-                shadowEnabled: true
-                shadowBlur: 1.0
-                shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                shadowVerticalOffset: 0
-                shadowHorizontalOffset: 0
-            }
-
-            ClippingRectangle {
-                id: islandMainBody
-
-                width: islandVisuals.islandWidth
-                height: parent.height
-                anchors.top: parent.top
-                anchors.horizontalCenter: parent.horizontalCenter
-                antialiasing: true
-                color: Theming.surfaceContainer
-                topLeftRadius: islandVisuals.islandRadius
-                topRightRadius: islandVisuals.islandRadius
-                bottomLeftRadius: 0
-                bottomRightRadius: 0
-            }
-
-            RoundCorner {
-                corner: RoundCorner.CornerEnum.BottomRight
-                implicitSize: islandVisuals.bulge
-                color: Theming.surfaceContainer
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 100
-                anchors.right: islandMainBody.left
-            }
-
-            Rectangle {
-                antialiasing: true
-                width: islandVisuals.bulge
-                height: 100
-                color: Theming.surfaceContainer
-                anchors.bottom: parent.bottom
-                anchors.right: islandMainBody.left
-            }
-
-            RoundCorner {
-                corner: RoundCorner.CornerEnum.BottomLeft
-                implicitSize: islandVisuals.bulge
-                color: Theming.surfaceContainer
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 100
-                anchors.left: islandMainBody.right
-            }
-
-            Rectangle {
-                antialiasing: true
-                width: islandVisuals.bulge
-                height: 100
-                color: Theming.surfaceContainer
-                anchors.bottom: parent.bottom
-                anchors.left: islandMainBody.right
-            }
-        }
-
-        ShaderEffectSource {
-            id: islandMaskTexture
-
-            sourceItem: islandMask
-            hideSource: true
-            live: true
-        }
-    }
+    // Dock background is rendered on the unified ScreenFrame surface for seamless blur
 
     // Dock hover + click capture zone — drives dock reveal on mouse enter
     // and serves as the positioning anchor for the island container.
