@@ -207,8 +207,8 @@ PanelWindow {
         }
     }
 
-    // --- Control Center is NOT Lazy Loaded so services are available immediately ---
-    // Since control center holds references to various services (wifi, bluetooth, brightness, nightlight, pipewire audios)
+    // --- Control Center: directly instantiated for compositor surface pre-registration ---
+    // (services it references are already bootstrapped by OSD and bar widgets)
     ControlCenter {
         id: controlCenter
 
@@ -224,22 +224,31 @@ PanelWindow {
         barWindow: root
     }
 
-    NotificationPanel {
-        id: notificationPanel
+    // Lazy Load Notification Panel
+    MatusLazyLoader {
+        id: notificationPanelLoader
 
-        barWindow: root
+        sourceComponent: NotificationPanel {
+            barWindow: root
+        }
     }
 
-    PowerProfile {
-        id: powerProfile
+    // Lazy Load Power Profile
+    MatusLazyLoader {
+        id: powerProfileLoader
 
-        barWindow: root
+        sourceComponent: PowerProfile {
+            barWindow: root
+        }
     }
 
-    MediaPlayer {
-        id: mediaPlayer
+    // Lazy Load Media Player
+    MatusLazyLoader {
+        id: mediaPlayerLoader
 
-        barWindow: root
+        sourceComponent: MediaPlayer {
+            barWindow: root
+        }
     }
 
     // Lazy Load Power Menu
@@ -462,9 +471,9 @@ PanelWindow {
         function onToggleControlCenter() { controlCenter.toggle() }
         function onToggleSettings() { settingsLoader.toggle() }
         function onTogglePowerMenu() { powerMenuLoader.toggle() }
-        function onToggleNotifications() { notificationPanel.toggle() }
-        function onToggleMediaPlayer() { mediaPlayer.toggle() }
-        function onTogglePowerProfile() { powerProfile.toggle() }
+        function onToggleNotifications() { notificationPanelLoader.toggle() }
+        function onToggleMediaPlayer() { mediaPlayerLoader.toggle() }
+        function onTogglePowerProfile() { powerProfileLoader.toggle() }
 
         target: MatusOverlays
     }

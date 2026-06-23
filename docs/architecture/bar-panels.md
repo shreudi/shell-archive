@@ -103,8 +103,8 @@ All three bar modes (flat, waterdrop, hugging) cast a `MultiEffect` drop shadow 
 
 ## 5. Sub-Panel Lifecycle Management
 
-*   **Always-Instantiated (Persistent):** Panels whose services run in QML or update reactively (`ControlCenter`, `NotificationPanel`, `NotificationPopups`, `PowerProfile`) are loaded at boot. They run a brief show/hide cycle in `Component.onCompleted` to pre-register their surfaces with the compositor. This pre-registration is now centralized in `MatusAnchoredOverlay.Component.onCompleted` — panels using `MatusAnchoredOverlay` inherit it automatically.
-*   **Lazy-Loaded (On-Demand):** Heavy panels accessed rarely (`Settings`, `PowerMenu`) use the `MatusLazyLoader` component (`Components/Overlays/MatusLazyLoader.qml`) with `active: false` and an internal `_pendingToggle` timer (100ms) to ensure smooth transitions and quick boot times.
+*   **Always-Instantiated (Persistent):** `ControlCenter` and `NotificationPopups`. ControlCenter is kept direct-instantiated for compositor surface pre-registration; NotificationPopups is a reactive plain `PanelWindow` (visibility bound to `MatusNotificationService.popups.length`). All services either references are already bootstrapped by OSD and bar widgets.
+*   **Lazy-Loaded (On-Demand):** Panels accessed on-demand (`Settings`, `PowerMenu`, `NotificationPanel`, `PowerProfile`, `MediaPlayer`) use the `MatusLazyLoader` component (`Components/Overlays/MatusLazyLoader.qml`) with `active: false` and an internal `_pendingToggle` timer (100ms) to ensure smooth transitions and quick boot times.
 
 ---
 
