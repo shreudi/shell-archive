@@ -148,7 +148,6 @@ Item {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
         }
         luaScript += "hl.layer_rule({ name = 'matushell-screencorners', match = { namespace = '^matushell:screencorners$' }, blur = false });";
-        luaScript += "hl.layer_rule({ name = 'matushell-screenframe', match = { namespace = '^matushell:screenframe$' }, blur = false });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 

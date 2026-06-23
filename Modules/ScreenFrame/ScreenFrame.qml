@@ -52,7 +52,8 @@ Item {
                     id: frameFill
 
                     anchors.fill: parent
-                    color: Theming.surface
+                    color: Theming.surfaceContainer
+                    opacity: MatusConfig.baseTransparency
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         maskEnabled: true
