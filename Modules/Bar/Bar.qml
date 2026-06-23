@@ -116,7 +116,7 @@ PanelWindow {
     anchors.left: true
     anchors.right: true
     implicitHeight: _contentHeight + _bulge + _topPad + _bottomPad + 20 // Added 20px for shadow bleed
-    exclusiveZone: MatusConfig.barAutoHide ? -1 : (_contentHeight + _topPad + _bottomPad)
+    exclusiveZone: MatusConfig.barAutoHide ? -1 : (_frameInset + _contentHeight + _topPad + _bottomPad)
 
     // add some mask region so click through works on the curved corners in hugging mode, and the area below the bar in flat mode
     mask: Region {
