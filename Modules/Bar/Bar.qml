@@ -470,6 +470,10 @@ PanelWindow {
     Item {
         id: contentArea
 
+        // Clear widget MouseArea hover/press states when bar is fully hidden.
+        // transform: Translate moves visuals only, not logical geometry —
+        // MouseArea.containsMouse gets orphaned without this visibility toggle.
+        visible: !MatusConfig.barAutoHide || root.reveal || root.revealProgress > 0
         anchors.top: parent.top
         // needs to add the topPad so flat mode content is pushed down to match the bulge+topPad height of hugging mode
         anchors.topMargin: root._topPad + Math.floor(Theming.barPadding / 2)
