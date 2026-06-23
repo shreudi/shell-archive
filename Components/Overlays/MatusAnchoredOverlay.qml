@@ -127,6 +127,9 @@ Item {
     }
 
     onIsOpenChanged: {
+        if (isOpen) MatusOverlays.activePopups++;
+        else MatusOverlays.activePopups--;
+
         // Connected mode uses a spatial spring on open (for a bouncy stretch) and a linear effects curve on close
         _contentDuration = isOpen ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects;
         _contentCurve = isOpen ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;

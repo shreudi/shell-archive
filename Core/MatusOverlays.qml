@@ -3,6 +3,8 @@ pragma Singleton
 import QtQuick
 
 QtObject {
+    property int activePopups: 0
+
     signal toggleControlCenter()
     signal toggleSettings()
     signal togglePowerMenu()

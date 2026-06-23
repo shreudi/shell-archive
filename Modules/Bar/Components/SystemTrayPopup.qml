@@ -15,6 +15,11 @@ PanelWindow {
     signal closeRequested()
     signal closeFinished()
 
+    onPopupOpenChanged: {
+        if (popupOpen) MatusOverlays.activePopups++;
+        else MatusOverlays.activePopups--;
+    }
+
     visible: true
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore

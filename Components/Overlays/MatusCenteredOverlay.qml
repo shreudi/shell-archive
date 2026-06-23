@@ -53,6 +53,11 @@ Item {
         isOpen ? close() : open();
     }
 
+    onIsOpenChanged: {
+        if (isOpen) MatusOverlays.activePopups++;
+        else MatusOverlays.activePopups--;
+    }
+
     MatusPanelAnimation {
         id: panelAnim
 

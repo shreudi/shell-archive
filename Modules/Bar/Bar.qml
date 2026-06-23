@@ -39,7 +39,7 @@ PanelWindow {
     readonly property real barBottomY: _contentHeight + _topPad + _frameInset
     
     property real revealProgress: 1.0
-    readonly property bool reveal: !MatusConfig.barAutoHide || topHoverZone.containsMouse || controlCenter.isOpen || notificationPanel.isOpen || powerProfile.isOpen || mediaPlayer.isOpen || (powerMenuLoader.item && powerMenuLoader.item.isOpen) || (settingsLoader.item && settingsLoader.item.isOpen)
+    readonly property bool reveal: !MatusConfig.barAutoHide || topHoverZone.hovered || MatusOverlays.activePopups > 0
     readonly property real _revealTranslateY: (1.0 - Math.min(1.0, revealProgress)) * -(root._contentHeight + root._bulge + root._topPad + 10)
 
     // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
@@ -120,7 +120,7 @@ PanelWindow {
 
     // add some mask region so click through works on the curved corners in hugging mode, and the area below the bar in flat mode
     mask: Region {
-        Region { item: topHoverZone }
+        Region { item: topHoverArea }
 
         // Flat mode mask: flat bar rect with radius
         // Expanded to include the shadow drop
@@ -191,15 +191,18 @@ PanelWindow {
         }
     }
 
-    MouseArea {
-        id: topHoverZone
+    Item {
+        id: topHoverArea
 
+        z: 9999
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: root.reveal ? root._contentHeight + root._topPad : 6
-        hoverEnabled: true
-        acceptedButtons: Qt.NoButton
+        height: root.reveal ? root._contentHeight + root._topPad + root._bulge : 20
+
+        HoverHandler {
+            id: topHoverZone
+        }
     }
 
     // --- Control Center is NOT Lazy Loaded so services are available immediately ---

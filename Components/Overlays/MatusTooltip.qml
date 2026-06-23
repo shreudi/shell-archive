@@ -33,6 +33,11 @@ Item {
         showAnimTimer.stop();
     }
 
+    on_ShowingChanged: {
+        if (_showing) MatusOverlays.activePopups++;
+        else MatusOverlays.activePopups--;
+    }
+
     on_ShouldShowChanged: {
         if (MatusConfig.tooltipClickToShow)
             return ;
