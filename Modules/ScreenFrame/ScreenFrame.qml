@@ -48,19 +48,23 @@ Item {
                     right: true
                 }
 
-                Rectangle {
-                    id: frameFill
-
-                    anchors.fill: parent
-                    color: Theming.surfaceContainer
+                Item {
                     opacity: MatusConfig.baseTransparency
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        maskEnabled: true
-                        maskSource: frameMask
-                        maskInverted: true
-                        maskThresholdMin: 0.5
-                        maskSpreadAtMin: 1.0
+                    anchors.fill: parent
+
+                    Rectangle {
+                        id: frameFill
+
+                        anchors.fill: parent
+                        color: Theming.surfaceContainer
+                        layer.enabled: true
+                        layer.effect: MultiEffect {
+                            maskEnabled: true
+                            maskSource: frameMask
+                            maskInverted: true
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1.0
+                        }
                     }
                 }
 

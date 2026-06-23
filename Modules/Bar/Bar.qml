@@ -28,6 +28,7 @@ PanelWindow {
     readonly property real _bulge: MatusConfig.barMode === "hugging" ? MatusConfig.barHuggingStrength : 0
     readonly property real _topPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0
     readonly property real _bottomPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatBottomMargin : 0
+    readonly property int _frameInset: MatusConfig.screenFrameMode !== 0 ? MatusConfig.screenFrameThickness : 0
     readonly property real _contentHeight: Theming.barHeight + Theming.barPadding
     readonly property bool _isFlat: MatusConfig.barMode === "flat"
     readonly property bool _isWaterdrop: MatusConfig.barMode === "waterdrop"
@@ -35,7 +36,7 @@ PanelWindow {
     readonly property bool _isHugging: MatusConfig.barMode === "hugging"
     readonly property color _barColor: Theming.surface
     property real barContentHeight: _contentHeight
-    readonly property real barBottomY: _contentHeight + _topPad
+    readonly property real barBottomY: _contentHeight + _topPad + _frameInset
     // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
     property var osd: null
 
@@ -49,7 +50,7 @@ PanelWindow {
     // aligns flush with the bar section's anchor point.
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
         var barW = _isFloatingLayout ? (width * MatusConfig.barWidth / 100) : width;
-        var barLeft = _isFloatingLayout ? ((width - barW) / 2) : 0;
+        var barLeft = (_isFloatingLayout ? ((width - barW) / 2) : 0) + _frameInset;
         var contentLeft = barLeft + Theming.barPadding;
         var contentRight = barLeft + barW - Theming.barPadding;
         var contentCenter = barLeft + barW / 2;
@@ -98,6 +99,9 @@ PanelWindow {
 
     // --- PanelWindow configuration ---
     WlrLayershell.namespace: "matushell:bar"
+    WlrLayershell.margins.top: _frameInset
+    WlrLayershell.margins.left: _frameInset
+    WlrLayershell.margins.right: _frameInset
     color: "transparent"
     anchors.top: true
     anchors.left: true

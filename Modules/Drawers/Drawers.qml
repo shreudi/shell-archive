@@ -13,6 +13,7 @@ PanelWindow {
     id: root
 
     property var barWindow: null
+    readonly property int _frameInset: MatusConfig.screenFrameMode !== 0 ? MatusConfig.screenFrameThickness : 0
     property bool _pendingOpen: false
     property bool _pendingClose: false
     property bool _closingLauncher: false // true if closing launcher in standalone mode (no dock)
@@ -59,6 +60,9 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "matushell:drawers"
     WlrLayershell.layer: WlrLayershell.Overlay
+    WlrLayershell.margins.bottom: _frameInset
+    WlrLayershell.margins.left: _frameInset
+    WlrLayershell.margins.right: _frameInset
     WlrLayershell.exclusiveZone: (!launcherActive && dockWidget.exclusiveZoneHeight > 0) ? dockWidget.exclusiveZoneHeight : -1
     WlrLayershell.keyboardFocus: (launcherActive || _pendingOpen) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors.top: true
