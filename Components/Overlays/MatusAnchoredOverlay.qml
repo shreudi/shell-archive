@@ -62,13 +62,34 @@ Item {
     property var _contentCurve: Theming.motionCurveDefaultEffects
     property int _contentDuration: Theming.motionDurationDefaultEffects
 
+    // When true, activePopups has been incremented early to trigger bar reveal,
+    // but the panel animation is held until the bar finishes revealing.
+    property bool _pendingBarReveal: false
+
     signal closeRequested()
     signal closeFinished()
 
     function open() {
-        if (!barWindow)
+        if (!barWindow || isOpen || _pendingBarReveal)
             return ;
 
+        // Mid-close reversal: panel is still animating closed, just reverse it
+        if (contentWindow.visible) {
+            _performOpen();
+            return ;
+        }
+
+        MatusOverlays.activePopups++;
+
+        if (MatusConfig.barAutoHide && barWindow.revealProgress < 1.0) {
+            _pendingBarReveal = true;
+            return ;
+        }
+
+        _performOpen();
+    }
+
+    function _performOpen() {
         const screen = barWindow.screen;
         if (!screen)
             return ;
@@ -110,10 +131,21 @@ Item {
     }
 
     function close() {
+        if (_pendingBarReveal) {
+            _pendingBarReveal = false;
+            MatusOverlays.activePopups--;
+            return ;
+        }
+
         isOpen = false;
     }
 
     function toggle() {
+        if (_pendingBarReveal) {
+            close();
+            return ;
+        }
+
         isOpen ? close() : open();
     }
 
@@ -127,13 +159,23 @@ Item {
     }
 
     onIsOpenChanged: {
-        if (isOpen) MatusOverlays.activePopups++;
-        else MatusOverlays.activePopups--;
-
         // Connected mode uses a spatial spring on open (for a bouncy stretch) and a linear effects curve on close
         _contentDuration = isOpen ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects;
         _contentCurve = isOpen ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
         _contentSpatialProgress = isOpen ? 1 : 0;
+    }
+
+    // When pending bar reveal, complete the open once the bar is fully shown
+    Connections {
+        function onRevealProgressChanged() {
+            if (_pendingBarReveal && barWindow.revealProgress >= 1.0) {
+                _pendingBarReveal = false;
+                _performOpen();
+            }
+        }
+
+        target: barWindow
+        ignoreUnknownSignals: true
     }
 
     Behavior on _contentSpatialProgress {
@@ -157,6 +199,7 @@ Item {
         onCloseFinished: {
             contentWindow.visible = false;
             bgWindow.visible = false;
+            MatusOverlays.activePopups--;
             root.closeFinished();
         }
     }
