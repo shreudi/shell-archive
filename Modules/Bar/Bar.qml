@@ -186,9 +186,9 @@ PanelWindow {
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: Theming.motionDurationDefaultEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: Theming.motionCurveDefaultEffects
         }
     }
 
