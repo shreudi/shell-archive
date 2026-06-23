@@ -110,3 +110,10 @@ Connections {
     }
 }
 ```
+
+---
+
+## 9. Centered Overlays vs Exclusive Zones (`ExclusionMode.Ignore`)
+*   **Problem:** Using `exclusiveZone: 0` on a full-screen `PanelWindow` (like a modal dialog or `MatusCenteredOverlay`) causes the window to respect the exclusive zones of *other* panels. If your top bar has `exclusiveZone: 36`, the compositor shrinks your modal's usable area by 36px from the top. Consequently, `anchors.centerIn: parent` places the modal in the center of the *remaining* space, resulting in it looking physically pushed down and off-center relative to the actual monitor boundaries.
+*   **Rule:** Never use `exclusiveZone: 0` for overlays that need to span the absolute physical screen edges.
+*   **Pattern:** Use `exclusionMode: ExclusionMode.Ignore` (maps to `-1` in the Wayland protocol). This completely detaches the panel from the compositor's usable-area logic, ensuring its bounding box matches the true physical monitor resolution.

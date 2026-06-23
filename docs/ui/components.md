@@ -165,6 +165,7 @@ Shared screen-centered modal overlay. Unlike `MatusAnchoredOverlay` (which ancho
 *   **Default property:** `contentData` — place your modal content directly inside.
 *   **Signals:** `closeRequested()`, `closeFinished()`.
 *   **Animation:** Uses `MatusPanelAnimation` with `Item.Center` transform origin — the card scales/fades from center, not from an edge.
+*   **Wayland Anchoring:** Explicitly uses `exclusionMode: ExclusionMode.Ignore` instead of `exclusiveZone: 0`. This tells the compositor to ignore the bar's reserved space, guaranteeing `anchors.centerIn: parent` places the modal in the absolute physical center of the monitor.
 
 ### 5.3 `MatusConfirmPopup`
 Wayland `PanelWindow` overlay wrapper providing modal dialogs.

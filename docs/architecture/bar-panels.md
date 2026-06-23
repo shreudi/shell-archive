@@ -107,13 +107,17 @@ Both flat and hugging bar modes cast a `MultiEffect` drop shadow (`shadowBlur: 1
 
 ---
 
-## 5. Screen Corner Rounding (Bezel Simulation)
-Separate from the bar's hugging mode, `Modules/ScreenCorners/` spawns overlay `PanelWindow`s at all four screen corners to simulate physical bezel curves.
-*   **Layer:** `WlrLayershell.layer: WlrLayer.Overlay` (ensures they cover client windows).
-*   **Modes (`screenCornerMode`):**
-    *   `0` (Off)
-    *   `1` (Always visible)
-    *   `2` (Auto - hidden automatically when any window is fullscreen on the active monitor)
+## 5. Screen Corners & Frame (Bezel Simulation)
+Separate from the bar's hugging mode, Matushell simulates physical hardware bezels using two overlays:
+
+### 5.1 Screen Corners (`Modules/ScreenCorners/`)
+Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded hardware corners.
+*   **Modes (`screenCornerMode`):** 0 (Off), 1 (Always visible), 2 (Auto - hidden automatically when any window is fullscreen).
+
+### 5.2 Screen Frame (`Modules/ScreenFrame/`)
+Draws a border ring around the entire physical screen edge, acting as a monitor bezel.
+*   **Rendering:** Uses a single full-screen `PanelWindow` per monitor. A `MultiEffect` with `maskInverted: true` cuts a transparent hole in the middle, leaving only the solid `Theming.surfaceContainer` border ring visible.
+*   **Containment Pattern:** Rather than using complex 4-edge exclusive zones, the Frame acts purely as a visual overlay (`WlrLayer.Overlay`). To prevent the Bar and Drawers from overlapping the Frame bezel, both the `Bar` and `Drawers` apply an internal `_frameInset` margin equivalent to the frame thickness. This visually pushes the shell components inside the frame, while application windows natively slide behind the frame at the left/right/bottom edges.
 
 ---
 
