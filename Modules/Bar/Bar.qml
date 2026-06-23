@@ -39,7 +39,7 @@ PanelWindow {
     readonly property real barBottomY: _contentHeight + _topPad + _frameInset
     
     property real revealProgress: 1.0
-    readonly property bool reveal: !MatusConfig.barAutoHide || topHoverZone.hovered || MatusOverlays.activePopups > 0
+    readonly property bool reveal: !MatusConfig.barAutoHide || topHoverZone.hovered || contentHoverZone.hovered || MatusOverlays.activePopups > 0
     readonly property real _revealTranslateY: (1.0 - Math.min(1.0, revealProgress)) * -(root._contentHeight + root._bulge + root._topPad + 10)
 
     // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
@@ -194,11 +194,12 @@ PanelWindow {
     Item {
         id: topHoverArea
 
+        visible: MatusConfig.barAutoHide
         z: 9999
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: root.reveal ? root._contentHeight + root._topPad + root._bulge : 20
+        height: 20
 
         HoverHandler {
             id: topHoverZone
@@ -476,6 +477,10 @@ PanelWindow {
         width: root._isFloatingLayout ? (root.width * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.width - 2 * Theming.barPadding)
         height: Theming.barHeight
         transform: Translate { y: root._revealTranslateY }
+
+        HoverHandler {
+            id: contentHoverZone
+        }
 
         // Left section — widgets anchored to the left edge
         MatusBarSection {
