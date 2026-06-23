@@ -52,6 +52,7 @@ Item {
 
     property alias barHeight: adapter.barHeight
     property alias barMode: adapter.barMode
+    property alias barAutoHide: adapter.barAutoHide
     property alias barWidth: adapter.barWidth
     property alias barHuggingStrength: adapter.barHuggingStrength
     property alias barFlatTopMargin: adapter.barFlatTopMargin
@@ -113,6 +114,7 @@ Item {
         readonly property real layerTransparency: 1.0
         readonly property int barHeight: 36
         readonly property string barMode: "waterdrop"
+        readonly property bool barAutoHide: false
         readonly property int barWidth: 60
         readonly property int barHuggingStrength: 25
         readonly property int barFlatTopMargin: 0
@@ -260,6 +262,7 @@ Item {
             property real layerTransparency: root.defaults.layerTransparency
             property int barHeight: root.defaults.barHeight
             property string barMode: root.defaults.barMode
+            property bool barAutoHide: root.defaults.barAutoHide
             property int barWidth: root.defaults.barWidth
             property int barHuggingStrength: root.defaults.barHuggingStrength
             property int barFlatTopMargin: root.defaults.barFlatTopMargin

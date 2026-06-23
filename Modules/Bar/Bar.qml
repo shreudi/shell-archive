@@ -37,6 +37,11 @@ PanelWindow {
     readonly property color _barColor: Theming.surface
     property real barContentHeight: _contentHeight
     readonly property real barBottomY: _contentHeight + _topPad + _frameInset
+    
+    property real revealProgress: 1.0
+    readonly property bool reveal: !MatusConfig.barAutoHide || topHoverZone.containsMouse || controlCenter.isOpen || notificationPanel.isOpen || powerProfile.isOpen || mediaPlayer.isOpen || (powerMenuLoader.item && powerMenuLoader.item.isOpen) || (settingsLoader.item && settingsLoader.item.isOpen)
+    readonly property real _revealTranslateY: (1.0 - Math.min(1.0, revealProgress)) * -(root._contentHeight + root._bulge + root._topPad + 10)
+
     // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
     property var osd: null
 
@@ -97,6 +102,10 @@ PanelWindow {
         }
     }
 
+    onRevealChanged: {
+        revealProgress = reveal ? 1.0 : 0.0;
+    }
+
     // --- PanelWindow configuration ---
     WlrLayershell.namespace: "matushell:bar"
     WlrLayershell.margins.top: _frameInset
@@ -107,15 +116,17 @@ PanelWindow {
     anchors.left: true
     anchors.right: true
     implicitHeight: _contentHeight + _bulge + _topPad + _bottomPad + 20 // Added 20px for shadow bleed
-    exclusiveZone: _contentHeight + _topPad + _bottomPad
+    exclusiveZone: MatusConfig.barAutoHide ? -1 : (_contentHeight + _topPad + _bottomPad)
 
     // add some mask region so click through works on the curved corners in hugging mode, and the area below the bar in flat mode
     mask: Region {
+        Region { item: topHoverZone }
+
         // Flat mode mask: flat bar rect with radius
         // Expanded to include the shadow drop
         Region {
             x: root._isFlat ? ((root.width - flatBgWrapper.width) / 2) - 10 : 0
-            y: root._isFlat ? MatusConfig.barFlatTopMargin - 10 : 0
+            y: (root._isFlat ? MatusConfig.barFlatTopMargin - 10 : 0) + root._revealTranslateY
             width: root._isFlat ? flatBgWrapper.width + 20 : 0
             height: root._isFlat ? flatBgWrapper.height + 20 : 0
             radius: MatusConfig.barFlatRadius
@@ -124,7 +135,7 @@ PanelWindow {
         // Waterdrop mode mask
         Region {
             x: root._isWaterdrop ? ((root.width - waterdropBgWrapper.width) / 2) - (root._contentHeight / 2) - 10 : 0
-            y: 0
+            y: root._revealTranslateY
             width: root._isWaterdrop ? waterdropBgWrapper.width + root._contentHeight + 20 : 0
             height: root._isWaterdrop ? waterdropBgWrapper.height + 20 : 0
         }
@@ -132,7 +143,7 @@ PanelWindow {
         // Hugging mode mask: main bar rect
         Region {
             x: 0
-            y: 0
+            y: root._revealTranslateY
             width: root._isHugging ? root.width : 0
             height: root._isHugging ? root._contentHeight + 10 : 0
         }
@@ -140,13 +151,13 @@ PanelWindow {
         // Left corner (hugging mode)
         Region {
             x: 0
-            y: root._contentHeight
+            y: root._contentHeight + root._revealTranslateY
             width: root._isHugging ? root._bulge + 10 : 0
             height: root._isHugging ? root._bulge + 10 : 0
 
             Region {
                 x: 0
-                y: root._contentHeight
+                y: root._contentHeight + root._revealTranslateY
                 width: root._isHugging ? 2 * root._bulge : 0
                 height: root._isHugging ? 2 * root._bulge : 0
                 shape: RegionShape.Ellipse
@@ -157,19 +168,38 @@ PanelWindow {
         // Right corner (hugging mode)
         Region {
             x: root.width - root._bulge - 10
-            y: root._contentHeight
+            y: root._contentHeight + root._revealTranslateY
             width: root._isHugging ? root._bulge + 10 : 0
             height: root._isHugging ? root._bulge + 10 : 0
 
             Region {
                 x: root.width - 2 * root._bulge
-                y: root._contentHeight
+                y: root._contentHeight + root._revealTranslateY
                 width: root._isHugging ? 2 * root._bulge : 0
                 height: root._isHugging ? 2 * root._bulge : 0
                 shape: RegionShape.Ellipse
                 intersection: Intersection.Subtract
             }
         }
+    }
+
+    Behavior on revealProgress {
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        }
+    }
+
+    MouseArea {
+        id: topHoverZone
+
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: root.reveal ? root._contentHeight + root._topPad : 6
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
     }
 
     // --- Control Center is NOT Lazy Loaded so services are available immediately ---
@@ -294,6 +324,7 @@ PanelWindow {
         width: root.width * (MatusConfig.barWidth / 100)
         height: root._contentHeight
         opacity: MatusConfig.baseTransparency
+        transform: Translate { y: root._revealTranslateY }
 
         Rectangle {
             id: flatBg
@@ -323,6 +354,7 @@ PanelWindow {
         width: root.width * (MatusConfig.barWidth / 100)
         height: root._contentHeight
         opacity: MatusConfig.baseTransparency
+        transform: Translate { y: root._revealTranslateY }
 
         Item {
             id: waterdropBgGroup
@@ -383,6 +415,7 @@ PanelWindow {
         anchors.top: parent.top
         height: root._contentHeight + root._bulge
         opacity: MatusConfig.baseTransparency
+        transform: Translate { y: root._revealTranslateY }
 
         Item {
             id: huggingBgGroup
@@ -439,6 +472,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         width: root._isFloatingLayout ? (root.width * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.width - 2 * Theming.barPadding)
         height: Theming.barHeight
+        transform: Translate { y: root._revealTranslateY }
 
         // Left section — widgets anchored to the left edge
         MatusBarSection {

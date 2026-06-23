@@ -134,6 +134,21 @@ Column {
         }
     }
 
+    // Auto-hide toggle
+    MatusSettingsRow {
+        iconName: "keyboard_capslock"
+        title: "Auto-hide bar"
+        subtitle: "Overlay bar and hide when not in use"
+
+        MatusToggleSwitch {
+            checked: MatusConfig.barAutoHide
+            onToggled: {
+                MatusConfig.barAutoHide = !MatusConfig.barAutoHide;
+                MatusLogger.log("Set", "Bar auto-hide " + (MatusConfig.barAutoHide ? "enabled" : "disabled"));
+            }
+        }
+    }
+
     // Bar height slider (available in both modes)
     MatusSliderRow {
         id: barHeightSlider
