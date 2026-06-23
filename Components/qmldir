@@ -20,6 +20,7 @@ MatusCenteredOverlay 1.0 Overlays/MatusCenteredOverlay.qml
 MatusConfirmPopup 1.0 Overlays/MatusConfirmPopup.qml
 MatusDetailHost 1.0 Overlays/MatusDetailHost.qml
 MatusPanelAnimation 1.0 Overlays/MatusPanelAnimation.qml
+MatusLazyLoader 1.0 Overlays/MatusLazyLoader.qml
 MatusOsdProgress 1.0 Osd/MatusOsdProgress.qml
 MatusOsdText 1.0 Osd/MatusOsdText.qml
 MatusCircularProgress 1.0 Visual/MatusCircularProgress.qml

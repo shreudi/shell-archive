@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, API`
 
 All shared components live under `Components/` and are imported via `import qs.Components`. They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`); the flat `qs.Components` qmldir namespace is preserved so consumers never reference the subfolders. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -215,6 +215,11 @@ Viewport-revealing animator for detail modules (e.g., Wifi details, Bluetooth li
 ### 5.5 `MatusPanelAnimation`
 Shared panel open/close animation state, used by Control Center and Settings panels. Drives `panelOpacity`, `panelScale`, and `panelOffsetY` from a single animated `_openProgress` value.
 *   **Timing:** Uses `motionCurveDefaultSpatial` curve over `plainDurationMedium1` (250ms).
+
+### 5.6 `MatusLazyLoader`
+Reusable lazy-load wrapper for rarely-accessed panels (Settings, PowerMenu). Extends `Loader` with the toggle/pending/timer pattern so callers don't duplicate it.
+*   **Usage:** `MatusLazyLoader { id: foo; sourceComponent: SomePanel { barWindow: root } }`
+*   **API:** Call `foo.toggle()` to open. On first call, sets `_pendingToggle`, activates the loader, and fires the panel's `toggle()` via a 100ms `Timer` once loaded. Subsequent calls delegate directly to `item.toggle()`.
 
 ---
 

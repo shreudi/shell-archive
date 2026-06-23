@@ -24,7 +24,8 @@ PanelWindow {
     id: root
 
     // --- Geometry and mode properties ---
-    property bool debugEnabled: true
+    readonly property int _shadowBuffer: 10
+    readonly property int _shadowBufferSize: _shadowBuffer * 2
     readonly property real _bulge: MatusConfig.barMode === "hugging" ? MatusConfig.barHuggingStrength : 0
     readonly property real _topPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0
     readonly property real _bottomPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatBottomMargin : 0
@@ -115,7 +116,7 @@ PanelWindow {
     anchors.top: true
     anchors.left: true
     anchors.right: true
-    implicitHeight: _contentHeight + _bulge + _topPad + _bottomPad + 20 // Added 20px for shadow bleed
+    implicitHeight: _contentHeight + _bulge + _topPad + _bottomPad + _shadowBufferSize
     exclusiveZone: MatusConfig.barAutoHide ? -1 : (_frameInset + _contentHeight + _topPad + _bottomPad)
 
     // add some mask region so click through works on the curved corners in hugging mode, and the area below the bar in flat mode
@@ -125,19 +126,19 @@ PanelWindow {
         // Flat mode mask: flat bar rect with radius
         // Expanded to include the shadow drop
         Region {
-            x: root._isFlat ? ((root.width - flatBgWrapper.width) / 2) - 10 : 0
-            y: (root._isFlat ? MatusConfig.barFlatTopMargin - 10 : 0) + root._revealTranslateY
-            width: root._isFlat ? flatBgWrapper.width + 20 : 0
-            height: root._isFlat ? flatBgWrapper.height + 20 : 0
+            x: root._isFlat ? ((root.width - flatBgWrapper.width) / 2) - root._shadowBuffer : 0
+            y: (root._isFlat ? MatusConfig.barFlatTopMargin - root._shadowBuffer : 0) + root._revealTranslateY
+            width: root._isFlat ? flatBgWrapper.width + root._shadowBufferSize : 0
+            height: root._isFlat ? flatBgWrapper.height + root._shadowBufferSize : 0
             radius: MatusConfig.barFlatRadius
         }
 
         // Waterdrop mode mask
         Region {
-            x: root._isWaterdrop ? ((root.width - waterdropBgWrapper.width) / 2) - (root._contentHeight / 2) - 10 : 0
+            x: root._isWaterdrop ? ((root.width - waterdropBgWrapper.width) / 2) - (root._contentHeight / 2) - root._shadowBuffer : 0
             y: root._revealTranslateY
-            width: root._isWaterdrop ? waterdropBgWrapper.width + root._contentHeight + 20 : 0
-            height: root._isWaterdrop ? waterdropBgWrapper.height + 20 : 0
+            width: root._isWaterdrop ? waterdropBgWrapper.width + root._contentHeight + root._shadowBufferSize : 0
+            height: root._isWaterdrop ? waterdropBgWrapper.height + root._shadowBufferSize : 0
         }
 
         // Hugging mode mask: main bar rect
@@ -145,15 +146,15 @@ PanelWindow {
             x: 0
             y: root._revealTranslateY
             width: root._isHugging ? root.width : 0
-            height: root._isHugging ? root._contentHeight + 10 : 0
+            height: root._isHugging ? root._contentHeight + root._shadowBuffer : 0
         }
 
         // Left corner (hugging mode)
         Region {
             x: 0
             y: root._contentHeight + root._revealTranslateY
-            width: root._isHugging ? root._bulge + 10 : 0
-            height: root._isHugging ? root._bulge + 10 : 0
+            width: root._isHugging ? root._bulge + root._shadowBuffer : 0
+            height: root._isHugging ? root._bulge + root._shadowBuffer : 0
 
             Region {
                 x: 0
@@ -167,10 +168,10 @@ PanelWindow {
 
         // Right corner (hugging mode)
         Region {
-            x: root.width - root._bulge - 10
+            x: root.width - root._bulge - root._shadowBuffer
             y: root._contentHeight + root._revealTranslateY
-            width: root._isHugging ? root._bulge + 10 : 0
-            height: root._isHugging ? root._bulge + 10 : 0
+            width: root._isHugging ? root._bulge + root._shadowBuffer : 0
+            height: root._isHugging ? root._bulge + root._shadowBuffer : 0
 
             Region {
                 x: root.width - 2 * root._bulge
@@ -242,78 +243,32 @@ PanelWindow {
     }
 
     // Lazy Load Power Menu
-    Loader {
+    MatusLazyLoader {
         id: powerMenuLoader
-
-        property bool _pendingToggle: false
-
-        function toggle() {
-            if (!active) {
-                _pendingToggle = true;
-                active = true;
-            } else if (item) {
-                item.toggle();
-            }
-        }
-
-        active: false
-        onLoaded: {
-            if (_pendingToggle) {
-                _pendingToggle = false;
-                _powerMenuInitTimer.start();
-            }
-        }
 
         sourceComponent: PowerMenu {
             barWindow: root
         }
-
-        Timer {
-            id: _powerMenuInitTimer
-
-            interval: 100
-            onTriggered: {
-                if (powerMenuLoader.item)
-                    powerMenuLoader.item.toggle();
-            }
-        }
     }
 
     // Lazy Load Settings
-    Loader {
+    MatusLazyLoader {
         id: settingsLoader
-
-        property bool _pendingToggle: false
-
-        function toggle() {
-            if (!active) {
-                _pendingToggle = true;
-                active = true;
-            } else if (item) {
-                item.toggle();
-            }
-        }
-
-        active: false
-        onLoaded: {
-            if (_pendingToggle) {
-                _pendingToggle = false;
-                _settingsInitTimer.start();
-            }
-        }
 
         sourceComponent: Settings {
             barWindow: root
         }
+    }
 
-        Timer {
-            id: _settingsInitTimer
+    Component {
+        id: barShadowEffect
 
-            interval: 100
-            onTriggered: {
-                if (settingsLoader.item)
-                    settingsLoader.item.toggle();
-            }
+        MultiEffect {
+            shadowEnabled: true
+            shadowBlur: 1.0
+            shadowColor: Qt.rgba(0, 0, 0, 0.5)
+            shadowVerticalOffset: 0
+            shadowHorizontalOffset: 0
         }
     }
 
@@ -338,13 +293,7 @@ PanelWindow {
             color: root._barColor
             layer.enabled: true
             layer.smooth: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowBlur: 1.0
-                shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                shadowVerticalOffset: 0
-                shadowHorizontalOffset: 0
-            }
+            layer.effect: barShadowEffect
         }
     }
 
@@ -366,13 +315,7 @@ PanelWindow {
             anchors.fill: parent
             layer.enabled: true
             layer.smooth: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowBlur: 1.0
-                shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                shadowVerticalOffset: 0
-                shadowHorizontalOffset: 0
-            }
+            layer.effect: barShadowEffect
 
             Rectangle {
                 id: waterdropPill
@@ -427,13 +370,7 @@ PanelWindow {
             anchors.fill: parent
             layer.enabled: true
             layer.smooth: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowBlur: 1.0
-                shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                shadowVerticalOffset: 0
-                shadowHorizontalOffset: 0
-            }
+            layer.effect: barShadowEffect
 
             Rectangle {
                 id: huggingBg

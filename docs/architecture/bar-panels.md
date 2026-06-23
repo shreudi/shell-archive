@@ -1,5 +1,5 @@
 # Status Bar & Panels Architecture
-`Keywords: bar, hugging mode, flat mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray`
+`Keywords: bar, hugging mode, flat mode, waterdrop mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray`
 
 The Status Bar is Matushell's root shell window (`PanelWindow`, `WlrLayershell.namespace: "matushell:bar"`). It governs screen layouts, dynamic widget positioning, and dictates the layout positioning and animations of secondary sub-panels.
 
@@ -14,7 +14,13 @@ The status bar window surface itself is transparent (`PanelWindow.color: "transp
 *   **Dimensions:** Width is a percentage of screen width (`barWidth`, 50-100%). Top margin (`barFlatTopMargin`) and bottom margin (`barFlatBottomMargin`) create gaps around the bar.
 *   **Exclusive Zone:** Configured as `_contentHeight + topMargin + bottomMargin`. Windows tile below the bar's bottom margin.
 
-### 1.2 Hugging Mode (`barMode = "hugging"`)
+### 1.2 Waterdrop Mode (`barMode = "waterdrop"`) *(Default)*
+*   **Aesthetic:** Centered pill flush with the top bezel, with concave bridging corners that blend into the screen edge.
+*   **Dimensions:** Same centered-percentage width as flat mode (`barWidth`). The pill's radius is half its height. A flattener rectangle covers the top half so it connects seamlessly to the top bezel.
+*   **Corner Corners:** Two `RoundCorner` shapes (`TopRight` on the left, `TopLeft` on the right) sit outside the pill edges to create concave swoops bridging the pill to the bezel.
+*   **Layout:** Treated as a floating layout (`_isFloatingLayout = _isFlat || _isWaterdrop`) — widget content and panel anchoring calculations are shared with flat mode.
+
+### 1.3 Hugging Mode (`barMode = "hugging"`)
 *   **Aesthetic:** Seamless full-width bar with smooth screen-edge transitions.
 *   **Corner Curves:** Quarter-circle `RoundCorner` shapes (rendered using `Shape.CurveRenderer` for anti-aliasing) are placed in a bottom bulge matching `barHuggingStrength` (0–120px) to curve into the screen edges.
 *   **Exclusive Zone:** Set to `_contentHeight` only. Client windows tile directly behind the corner curves.
@@ -38,14 +44,8 @@ function getWidgetUrl(widgetId) {
 Widgets that require specific hardware are conditionally bypassed using `isWidgetVisible(widgetId)` inside the Loader's `active` property to prevent instantiating dead widgets:
 *   `powerProfileToggle` → Bypassed if `!MatusBatteryService.isPresent && !MatusPowerProfileService.available`.
 
-### 2.3 Reference Injector (`wireWidgetProps`)
-To avoid coupling widgets to services or parent windows, properties are injected dynamically on widget load using name reflection:
-```qml
-function wireWidgetProps(widget, widgetId) {
-    if (widgetId === "controlCenterToggle" && widget.controlCenter !== undefined)
-        widget.controlCenter = controlCenter;
-}
-```
+### 2.3 Widget Decoupling via `MatusOverlays`
+Bar widgets do not hold direct references to panels or services. Instead, toggle widgets call signals on the `MatusOverlays` singleton (e.g. `MatusOverlays.toggleControlCenter()`), and the bar root routes each signal to the corresponding panel instance via `Connections`. See [components.md §8](../ui/components.md) for the full signal list.
 
 ---
 
@@ -57,8 +57,8 @@ Secondary panels (like `ControlCenter`, `NotificationPanel`, `MediaPlayer`, and 
 When a panel opens, it determines its target bar section (`"left"`, `"middle"`, or `"right"`) via `getSectionForWidget(toggleId)`. It then sets its window's `WlrLayershell.margins.left` by calling:
 ```qml
 function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-    var barW = _isFlat ? (width * MatusConfig.barWidth / 100) : width;
-    var barLeft = _isFlat ? ((width - barW) / 2) : 0;
+    var barW = _isFloatingLayout ? (width * MatusConfig.barWidth / 100) : width;
+    var barLeft = (_isFloatingLayout ? ((width - barW) / 2) : 0) + _frameInset;
     var contentLeft = barLeft + Theming.barPadding;
     var contentRight = barLeft + barW - Theming.barPadding;
     var contentCenter = barLeft + barW / 2;
@@ -91,43 +91,44 @@ Panels adjust their visual layouts to prevent bounce animations from clipping of
 
 ## 4. Bar Shadow Rendering
 
-Both flat and hugging bar modes cast a `MultiEffect` drop shadow (`shadowBlur: 1.0`, `shadowColor: Qt.rgba(0, 0, 0, 0.5)`) from their composited shape groups. The bar shapes are drawn **fully opaque** (`Theming.surface`) inside an `Item` with `layer.enabled: true` + `layer.effect: MultiEffect`, then `opacity: MatusConfig.baseTransparency` is applied to the outer wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
+All three bar modes (flat, waterdrop, hugging) cast a `MultiEffect` drop shadow from their composited shape groups using a shared `barShadowEffect` Component (`shadowBlur: 1.0`, `shadowColor: Qt.rgba(0, 0, 0, 0.5)`). The bar shapes are drawn **fully opaque** (`Theming.surface`) inside an `Item` with `layer.enabled: true` + `layer.effect: barShadowEffect`, then `opacity: MatusConfig.baseTransparency` is applied to the outer wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
 
 *   **Hugging mode:** The main `Rectangle` + two `RoundCorner` jelly-drops are grouped inside a single `huggingBgGroup` Item so the shadow wraps the entire silhouette (bar + curves) as one unit.
+*   **Waterdrop mode:** The pill `Rectangle` + flattener + two `RoundCorner` swoops are grouped inside `waterdropBgGroup` for the same unified shadow.
 *   **Flat mode:** The flat `Rectangle` has its own `layer.effect` shadow.
-*   **Mask expansion:** The click-through `mask: Region` is expanded by 10px on all sides (`+10` on width/height/x/y) so the shadow region doesn't intercept clicks meant for windows below.
-*   **Window height:** `implicitHeight` includes `+20` to accommodate the shadow bleed below the bar without clipping.
+*   **Mask expansion:** The click-through `mask: Region` is expanded by `_shadowBuffer` (10px) on all sides so the shadow region doesn't intercept clicks meant for windows below.
+*   **Window height:** `implicitHeight` includes `_shadowBufferSize` (20px) to accommodate the shadow bleed below the bar without clipping.
 
 ---
 
-## 4. Sub-Panel Lifecycle Management
+## 5. Sub-Panel Lifecycle Management
 
 *   **Always-Instantiated (Persistent):** Panels whose services run in QML or update reactively (`ControlCenter`, `NotificationPanel`, `NotificationPopups`, `PowerProfile`) are loaded at boot. They run a brief show/hide cycle in `Component.onCompleted` to pre-register their surfaces with the compositor. This pre-registration is now centralized in `MatusAnchoredOverlay.Component.onCompleted` — panels using `MatusAnchoredOverlay` inherit it automatically.
-*   **Lazy-Loaded (On-Demand):** Heavy panels accessed rarely (`Settings`, `PowerMenu`) use a `Loader` with `active: false` and a `_pendingToggle` timer (100ms) to ensure smooth transitions and quick boot times.
+*   **Lazy-Loaded (On-Demand):** Heavy panels accessed rarely (`Settings`, `PowerMenu`) use the `MatusLazyLoader` component (`Components/Overlays/MatusLazyLoader.qml`) with `active: false` and an internal `_pendingToggle` timer (100ms) to ensure smooth transitions and quick boot times.
 
 ---
 
-## 5. Screen Corners & Frame (Bezel Simulation)
+## 6. Screen Corners & Frame (Bezel Simulation)
 Separate from the bar's hugging mode, Matushell simulates physical hardware bezels using two overlays:
 
-### 5.1 Screen Corners (`Modules/ScreenCorners/`)
+### 6.1 Screen Corners (`Modules/ScreenCorners/`)
 Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded hardware corners.
 *   **Modes (`screenCornerMode`):** 0 (Off), 1 (Always visible), 2 (Auto - hidden automatically when any window is fullscreen).
 
-### 5.2 Screen Frame (`Modules/ScreenFrame/`)
+### 6.2 Screen Frame (`Modules/ScreenFrame/`)
 Draws a border ring around the entire physical screen edge, acting as a monitor bezel.
 *   **Rendering:** Uses a single full-screen `PanelWindow` per monitor. A `MultiEffect` with `maskInverted: true` cuts a transparent hole in the middle, leaving only the solid `Theming.surfaceContainer` border ring visible.
 *   **Containment Pattern:** Rather than using complex 4-edge exclusive zones, the Frame acts purely as a visual overlay (`WlrLayer.Overlay`). To prevent the Bar and Drawers from overlapping the Frame bezel, both the `Bar` and `Drawers` apply an internal `_frameInset` margin equivalent to the frame thickness. This visually pushes the shell components inside the frame, while application windows natively slide behind the frame at the left/right/bottom edges.
 
 ---
 
-## 6. Configuration Schema
+## 7. Configuration Schema
 
 | Config Key | Type | Default | Mode Constraint | Description |
 |---|---|---|---|---|
-| `barMode` | `string` | `"flat"` | — | Layout shape mode (`"flat"` / `"hugging"`) |
+| `barMode` | `string` | `"waterdrop"` | — | Layout shape mode (`"flat"` / `"waterdrop"` / `"hugging"`) |
 | `barHeight` | `int` | `36` | — | Core bar inner height |
-| `barWidth` | `int` | `100` | Flat | Bar width as % of screen |
+| `barWidth` | `int` | `60` | Flat, Waterdrop | Bar width as % of screen |
 | `barFlatTopMargin` | `int` | `0` | Flat | Outer top margin |
 | `barFlatBottomMargin`| `int` | `0` | Flat | Gap between bar and windows |
 | `barFlatRadius` | `int` | `0` | Flat | Corner rounding radius |
