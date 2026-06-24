@@ -56,19 +56,19 @@ ShellRoot
 
 **Goal:** Create the empty unified panel and a registry so other components can find it.
 
-- [ ] Create `Modules/UnifiedShell/qmldir`
-- [ ] Create `Modules/UnifiedShell/UnifiedShellPanel.qml` — per-monitor `PanelWindow` via `Variants { model: Quickshell.screens }`:
+- [x] Create `Modules/UnifiedShell/qmldir`
+- [x] Create `Modules/UnifiedShell/UnifiedShell.qml` — per-monitor `PanelWindow` via `Variants { model: Quickshell.screens }`:
   - `WlrLayershell.namespace: "matushell:shell"`
   - `WlrLayershell.layer: WlrLayer.Overlay`
   - `exclusionMode: ExclusionMode.Ignore`
   - `mask: Region { item: null }` (click-through initially)
   - Full-screen anchors (top/bottom/left/right)
   - `color: "transparent"`
-- [ ] Add registry to `Core/MatusOverlays.qml`:
+- [x] Add registry to `Core/MatusOverlays.qml`:
   - `registerShellPanel(screenName, panel)` / `getShellPanel(screenName)`
   - Mirrors Ambxst's `Visibilities` pattern
-- [ ] Instantiate `UnifiedShell {}` in `shell.qml` alongside existing components (both run in parallel during migration)
-- [ ] Verify: panel appears as invisible full-screen overlay, no visual change, registry works
+- [x] Instantiate `UnifiedShell {}` in `shell.qml` alongside existing components (both run in parallel during migration)
+- [x] Verify: panel appears as invisible full-screen overlay, no visual change, registry works
 
 **Estimate:** Small (~100 lines)
 
