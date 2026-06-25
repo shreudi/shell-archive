@@ -6,7 +6,6 @@ import qs.Core
 Item {
     id: unifiedShell
 
-    property var drawersWindow: null
     property var osd: null
 
     // The bar is a single instance (mirrors the old standalone Bar PanelWindow which
@@ -27,6 +26,9 @@ Item {
             WlrLayershell.layer: WlrLayer.Overlay
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
+            // Keyboard focus goes Exclusive when the launcher needs text input,
+            // driven by DrawersContent.needsKeyboardFocus.
+            WlrLayershell.keyboardFocus: (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             anchors {
                 top: true
                 bottom: true
@@ -34,8 +36,8 @@ Item {
                 right: true
             }
 
-            // Input mask: capture only the bar's interactive hitboxes; everything else
-            // passes through to windows below. Dock/launcher regions are added in Phase 4.
+            // Input mask: capture only the interactive hitboxes from bar + drawers;
+            // everything else passes through to windows below.
             mask: Region {
                 Region {
                     item: barContentLoader.item ? barContentLoader.item.hoverHitbox : null
@@ -43,6 +45,14 @@ Item {
 
                 Region {
                     item: barContentLoader.item ? barContentLoader.item.contentHitbox : null
+                }
+
+                Region {
+                    item: drawersContentLoader.item ? drawersContentLoader.item.launcherHitbox : null
+                }
+
+                Region {
+                    item: drawersContentLoader.item ? drawersContentLoader.item.dockHitbox : null
                 }
             }
 
@@ -56,7 +66,7 @@ Item {
                 z: 1
                 targetScreen: shellPanel.modelData
                 barWindow: MatusOverlays.barContent
-                drawersWindow: unifiedShell.drawersWindow
+                drawersWindow: drawersContentLoader.item
             }
 
             // Bar content (widgets, sub-panels, shortcuts) — single instance on the
@@ -72,6 +82,21 @@ Item {
                     shellPanel: shellPanel
                     screen: shellPanel.modelData
                     osd: unifiedShell.osd
+                }
+            }
+
+            // Drawers content (dock + launcher + shortcuts) — single instance on
+            // the primary screen, stacked above the bar for click-priority.
+            Loader {
+                id: drawersContentLoader
+
+                active: shellPanel.modelData === unifiedShell.barScreen
+                anchors.fill: parent
+                z: 3
+                sourceComponent: DrawersContent {
+                    anchors.fill: parent
+                    shellPanel: shellPanel
+                    screen: shellPanel.modelData
                 }
             }
         }

@@ -1,9 +1,3 @@
-import "../ControlCenter"
-import "../MediaPlayer"
-import "../Notifications"
-import "../PowerMenu"
-import "../PowerProfile"
-import "../Settings"
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -12,6 +6,12 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 import qs.Components
+import "../ControlCenter"
+import "../MediaPlayer"
+import "../Notifications"
+import "../PowerMenu"
+import "../PowerProfile"
+import "../Settings"
 
 // Bar content migrated from a standalone PanelWindow into the unified shell
 // surface. Renders on "matushell:shell" for seamless blur with the frame ring.

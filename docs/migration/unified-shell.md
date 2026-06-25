@@ -124,20 +124,21 @@ ShellRoot
 
 **Goal:** Move dock + launcher content into the unified panel.
 
-- [ ] Create `Modules/UnifiedShell/DrawersContent.qml` as an `Item` (from `Drawers.qml` PanelWindow)
-- [ ] Property migration:
+- [x] Create `Modules/UnifiedShell/DrawersContent.qml` as an `Item` (from `Drawers.qml` PanelWindow)
+- [x] Property migration:
 
 | Current (Drawers.qml PanelWindow) | New (DrawersContent.qml Item) |
 |---|---|
 | `WlrLayershell.namespace/exclusiveZone` | Removed |
-| `screen: barWindow.screen` | `property var screen` from parent |
-| `keyboardFocus: Exclusive` (launcher) | Unified panel manages focus |
-| `mask` (launcher click-catcher + dock hover) | Merged into unified panel mask |
-| `_frameInset` margins | Applied as Item margins |
+| `screen: barWindow.screen` | `property var screen` from parent panel |
+| `keyboardFocus: Exclusive` (launcher) | Exposes `needsKeyboardFocus` bool → unified panel binds `WlrKeyboardFocus` |
+| `mask` (launcher click-catcher + dock hover) | Exposes `launcherHitbox` + `dockHitbox` aliases → unified panel composite mask |
+| `_frameInset` margins | Applied as `bottomHoverZone.anchors.bottomMargin: _frameInset` |
 | Dock/launcher content | Unchanged — moved as-is |
 
-- [ ] **Keyboard focus:** The unified panel needs `WlrKeyboardFocus` logic. When launcher is active → `Exclusive`. Otherwise → `None`. Binding driven by DrawersContent state.
-- [ ] Verify: dock reveals on hover, launcher opens/closes, clipboard/calculator/emoji modes work, outside-click closes launcher
+- [x] **Keyboard focus:** Unified panel's `WlrLayershell.keyboardFocus` binds to `drawersContentLoader.item.needsKeyboardFocus` (true when `launcherActive || _pendingOpen`). Returns `Exclusive` or `None`.
+- [x] **No MatusOverlays registration needed** — ScreenFrameContent accesses `drawersContentLoader.item` directly (same delegate scope). Removed `drawersWindow` property from UnifiedShell and shell.qml.
+- [ ] Verify: dock reveals on hover, launcher opens/closes, clipboard/calculator/emoji modes work, outside-click closes launcher (pending live test)
 
 **Estimate:** Medium (~350 lines, focus logic is the tricky part)
 

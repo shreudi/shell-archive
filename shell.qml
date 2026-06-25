@@ -1,4 +1,3 @@
-import "Modules/Drawers"
 import "Modules/Lockscreen"
 import "Modules/Osd"
 import "Modules/ScreenCorners"
@@ -10,17 +9,10 @@ ShellRoot {
     UnifiedShell {
         id: unifiedShell
 
-        drawersWindow: drawers
         osd: osd
     }
 
     ScreenCorners {
-    }
-
-    Drawers {
-        id: drawers
-
-        barWindow: MatusOverlays.barContent
     }
 
     Osd {
