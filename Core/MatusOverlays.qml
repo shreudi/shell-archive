@@ -5,6 +5,7 @@ import QtQuick
 QtObject {
     property int activePopups: 0
     property var _shellPanels: ({})
+    property var barContent: null
 
     signal toggleControlCenter()
     signal toggleSettings()

@@ -94,28 +94,27 @@ ShellRoot
 
 **Goal:** Move bar content from its own PanelWindow into the unified panel as a child Item. This is the largest phase.
 
-- [ ] Create `Modules/UnifiedShell/BarContent.qml` as an `Item` (from `Bar.qml` PanelWindow)
-- [ ] Property migration:
+- [x] Create `Modules/UnifiedShell/BarContent.qml` as an `Item` (from `Bar.qml` PanelWindow)
+- [x] Property migration:
 
 | Current (Bar.qml PanelWindow) | New (BarContent.qml Item) |
 |---|---|
 | `WlrLayershell.namespace/margins/exclusiveZone` | Removed — unified panel owns these |
-| `mask: Region { ... }` (click-through shapes) | Merged into unified panel's `mask` |
+| `mask: Region { ... }` (click-through shapes) | Replaced by hitbox items (`hoverHitbox`/`contentHitbox`) referenced from the unified panel's `mask` |
 | `screen` property (from PanelWindow) | `property var screen` bound to parent unified panel's screen |
-| `width` (from PanelWindow = screen width) | `property real width` bound to parent width |
+| `width` (from PanelWindow = screen width) | `anchors.fill: parent`; `_insetWidth = width - 2*_frameInset` preserves the old inset-width math |
 | Sub-panels (`ControlCenter`, `NotificationPopups`, etc.) | Stay as children — PanelWindows don't need PanelWindow parents |
 | `barBottomY`, `getSectionAnchorX()`, `getSectionForWidget()` | Unchanged — Item exposes same API |
 | Global shortcuts, MatusOverlays connections | Stay as children of the Item |
-| `_frameInset` margins on window | Applied as Item anchoring margins inside unified panel |
+| `_frameInset` margins on window | Applied as `contentArea`/`topHoverArea` margins inside the full-screen Item |
 | `keyboardFocus` | Removed — launcher focus handled by unified panel (Phase 4) |
 
-- [ ] **`barWindow` API compatibility:** Sub-panels reference `barWindow.screen`, `barWindow.width`, `barWindow.barBottomY`, `barWindow._isFlat`, `barWindow.getSectionAnchorX()`. All resolve correctly from an Item. The `screen` property needs a binding (`property var screen: unifiedPanel.screen`).
-- [ ] **Input mask merging:** The unified panel needs a composite `mask: Region` that includes:
-  - Bar hover/content zones (from BarContent)
-  - Dock hover/content zones (from DrawersContent — Phase 4)
-  - Launcher full-screen click-catcher (when active — Phase 4)
-- [ ] Remove `exclusiveZone` from Bar (Phase 5 adds ReservationWindows)
-- [ ] Verify: bar widgets render, hover zones work, sub-panels open at correct positions, auto-hide works
+- [x] **`barWindow` API compatibility:** Sub-panels reference `barWindow.screen`, `barWindow.width`, `barWindow.barBottomY`, `barWindow._isFlat`, `barWindow.getSectionAnchorX()`. All resolve correctly from an Item. `barWindow` is now `MatusOverlays.barContent` (registered in `Component.onCompleted`) since the single BarContent lives inside a `Variants` delegate, not a named shell.qml child.
+- [x] **Input mask merging:** The unified panel `mask` references `barContentLoader.item.hoverHitbox` / `.contentHitbox` (null-guarded so non-primary screens stay click-through). Dock hover/content zones + launcher click-catcher are added in Phase 4.
+- [x] Remove `exclusiveZone` from Bar (Phase 5 adds ReservationWindows)
+- [ ] Verify: bar widgets render, hover zones work, sub-panels open at correct positions, auto-hide works (pending live test)
+
+> **Simplification noted:** the input mask now covers only the interactive hitboxes (`topHoverArea` + `contentArea`) rather than the full bar shape. Clicks on empty bar background/shadow areas now pass through to windows below (previously captured). Re-add subtractive shape Regions if dead-zone clicks become noticeable.
 
 **Estimate:** Large (rewrite ~400 lines, test all sub-panel anchoring)
 

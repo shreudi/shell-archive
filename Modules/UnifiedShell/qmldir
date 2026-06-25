@@ -1,3 +1,4 @@
 module qs.UnifiedShell
 UnifiedShell 1.0 UnifiedShell.qml
 ScreenFrameContent 1.0 ScreenFrameContent.qml
+BarContent 1.0 BarContent.qml

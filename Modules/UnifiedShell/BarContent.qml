@@ -13,14 +13,22 @@ import qs.Core
 import qs.Services
 import qs.Components
 
-PanelWindow {
-    // --- Panel anchor helpers (used by ControlCenter, NotificationPanel) ---
-    // --- Bar widget loading ---
-    // --- Sub-panels (always-instantiated, positioned relative to the bar) ---
-    // --- Lazy-loaded panels (PowerMenu, Settings) ---
-    // --- Bar backgrounds ---
-
+// Bar content migrated from a standalone PanelWindow into the unified shell
+// surface. Renders on "matushell:shell" for seamless blur with the frame ring.
+// Single instance: gated to the primary screen by the Loader in UnifiedShell.
+Item {
     id: root
+
+    // Unified panel this content lives in (for IdleInhibitor.window) and its screen.
+    property var shellPanel: null
+    property var screen: null
+
+    // Hitboxes exposed for the unified panel's input mask (Region { item: ... }).
+    readonly property alias hoverHitbox: topHoverArea
+    readonly property alias contentHitbox: contentArea
+
+    // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
+    property var osd: null
 
     // --- Geometry and mode properties ---
     readonly property int _shadowBuffer: 10
@@ -30,33 +38,26 @@ PanelWindow {
     readonly property real _bottomPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatBottomMargin : 0
     readonly property int _frameInset: MatusConfig.screenFrameMode !== 0 ? MatusConfig.screenFrameThickness : 0
     readonly property real _contentHeight: Theming.barHeight + Theming.barPadding
+    readonly property real _insetWidth: root.width - 2 * _frameInset
     readonly property bool _isFlat: MatusConfig.barMode === "flat"
     readonly property bool _isWaterdrop: MatusConfig.barMode === "waterdrop"
     readonly property bool _isFloatingLayout: _isFlat || _isWaterdrop
     readonly property bool _isHugging: MatusConfig.barMode === "hugging"
     readonly property color _barColor: Theming.surface
-    readonly property real _barShapeWidth: root.width * (MatusConfig.barWidth / 100)
+    readonly property real _barShapeWidth: root._insetWidth * (MatusConfig.barWidth / 100)
     property real barContentHeight: _contentHeight
-    readonly property real barBottomY: _contentHeight + _topPad + _frameInset
-    
+    readonly property real barBottomY: _frameInset + _contentHeight + _topPad
+
     property real revealProgress: 1.0
     readonly property bool reveal: !MatusConfig.barAutoHide || topHoverZone.hovered || contentHoverZone.hovered || MatusOverlays.activePopups > 0
     readonly property real _revealTranslateY: (1.0 - Math.min(1.0, revealProgress)) * -(root._contentHeight + root._bulge + root._topPad + 10)
 
-    // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
-    property var osd: null
-
-    // Returns the WlrLayershell left margin for a panel anchored to a bar section.
-    // The panel window is wider than the visible panel by `overshootBuffer` on one side:
-    //   right → buffer on left side of window (panel bounces rightward)
-    //   left  → buffer on right side of window (panel bounces leftward)
-    //   middle→ buffer on both sides (panel bounces outward from center)
-    // `panelWidth` is the visible panel width (the caller's popupWidth/panelWidth).
-    // The returned margin positions the **window's** left edge so the visible panel
-    // aligns flush with the bar section's anchor point.
+    // Returns the left margin for a panel anchored to a bar section, in unified-panel
+    // (full-screen) coordinates. The old bar window was inset by _frameInset; now content
+    // centers on the full screen and the left edge offset is _frameInset for hugging mode.
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-        var barW = _isFloatingLayout ? (width * MatusConfig.barWidth / 100) : width;
-        var barLeft = (_isFloatingLayout ? ((width - barW) / 2) : 0) + _frameInset;
+        var barW = _isFloatingLayout ? (_insetWidth * MatusConfig.barWidth / 100) : _insetWidth;
+        var barLeft = _isFloatingLayout ? ((root.width - barW) / 2) : _frameInset;
         var contentLeft = barLeft + Theming.barPadding;
         var contentRight = barLeft + barW - Theming.barPadding;
         var contentCenter = barLeft + barW / 2;
@@ -69,7 +70,6 @@ PanelWindow {
     }
 
     // Returns which bar section a widget ID currently occupies, or "right" as fallback.
-    // Panels call this in open() to anchor themselves relative to their toggle widget's section.
     function getSectionForWidget(widgetId) {
         if (MatusConfig.barLeftLayout.indexOf(widgetId) >= 0)
             return "left";
@@ -83,18 +83,14 @@ PanelWindow {
         return "right";
     }
 
-    // Converts a widget ID (e.g. "clock") to a resolved file URL ("Widgets/Clock.qml")
+    // Converts a widget ID (e.g. "clock") to a resolved file URL ("../Bar/Widgets/Clock.qml")
     function getWidgetUrl(widgetId) {
         var formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
-        return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
+        return Qt.resolvedUrl("../Bar/Widgets/" + formatted + ".qml");
     }
 
     // Returns whether a widget should be loaded in the bar.
-    // Widgets that depend on hardware capabilities (battery, power profile) are
-    // hidden when the hardware isn't available, avoiding unnecessary instantiation.
     function isWidgetVisible(widgetId) {
-        // mediaPlayer always loads — it shows an empty state when no player is active
-
         switch (widgetId) {
         case "powerProfileToggle":
             return MatusBatteryService.isPresent || MatusPowerProfileService.available;
@@ -107,83 +103,12 @@ PanelWindow {
         revealProgress = reveal ? 1.0 : 0.0;
     }
 
-    // --- PanelWindow configuration ---
-    WlrLayershell.namespace: "matushell:bar"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.margins.top: _frameInset
-    WlrLayershell.margins.left: _frameInset
-    WlrLayershell.margins.right: _frameInset
-    color: "transparent"
-    anchors.top: true
-    anchors.left: true
-    anchors.right: true
-    implicitHeight: _contentHeight + _bulge + _topPad + _bottomPad + _shadowBufferSize
-    exclusiveZone: MatusConfig.barAutoHide ? -1 : (_frameInset + _contentHeight + _topPad + _bottomPad)
-
-    // add some mask region so click through works on the curved corners in hugging mode, and the area below the bar in flat mode
-    mask: Region {
-        Region { item: topHoverArea }
-
-        // Flat mode mask: flat bar rect with radius
-        // Expanded to include the shadow drop
-        Region {
-            x: root._isFlat ? ((root.width - root._barShapeWidth) / 2) - root._shadowBuffer : 0
-            y: (root._isFlat ? MatusConfig.barFlatTopMargin - root._shadowBuffer : 0) + root._revealTranslateY
-            width: root._isFlat ? root._barShapeWidth + root._shadowBufferSize : 0
-            height: root._isFlat ? root._contentHeight + root._shadowBufferSize : 0
-            radius: MatusConfig.barFlatRadius
-        }
-
-        // Waterdrop mode mask
-        Region {
-            x: root._isWaterdrop ? ((root.width - root._barShapeWidth) / 2) - (root._contentHeight / 2) - root._shadowBuffer : 0
-            y: root._revealTranslateY
-            width: root._isWaterdrop ? root._barShapeWidth + root._contentHeight + root._shadowBufferSize : 0
-            height: root._isWaterdrop ? root._contentHeight + root._shadowBufferSize : 0
-        }
-
-        // Hugging mode mask: main bar rect
-        Region {
-            x: 0
-            y: root._revealTranslateY
-            width: root._isHugging ? root.width : 0
-            height: root._isHugging ? root._contentHeight + root._shadowBuffer : 0
-        }
-
-        // Left corner (hugging mode)
-        Region {
-            x: 0
-            y: root._contentHeight + root._revealTranslateY
-            width: root._isHugging ? root._bulge + root._shadowBuffer : 0
-            height: root._isHugging ? root._bulge + root._shadowBuffer : 0
-
-            Region {
-                x: 0
-                y: root._contentHeight + root._revealTranslateY
-                width: root._isHugging ? 2 * root._bulge : 0
-                height: root._isHugging ? 2 * root._bulge : 0
-                shape: RegionShape.Ellipse
-                intersection: Intersection.Subtract
-            }
-        }
-
-        // Right corner (hugging mode)
-        Region {
-            x: root.width - root._bulge - root._shadowBuffer
-            y: root._contentHeight + root._revealTranslateY
-            width: root._isHugging ? root._bulge + root._shadowBuffer : 0
-            height: root._isHugging ? root._bulge + root._shadowBuffer : 0
-
-            Region {
-                x: root.width - 2 * root._bulge
-                y: root._contentHeight + root._revealTranslateY
-                width: root._isHugging ? 2 * root._bulge : 0
-                height: root._isHugging ? 2 * root._bulge : 0
-                shape: RegionShape.Ellipse
-                intersection: Intersection.Subtract
-            }
-        }
+    Component.onCompleted: {
+        MatusOverlays.barContent = root;
     }
+
+    anchors.fill: parent
+    z: 2
 
     Behavior on revealProgress {
         NumberAnimation {
@@ -199,6 +124,7 @@ PanelWindow {
         visible: MatusConfig.barAutoHide
         z: 9999
         anchors.top: parent.top
+        anchors.topMargin: root._frameInset
         anchors.left: parent.left
         anchors.right: parent.right
         height: 20
@@ -209,7 +135,6 @@ PanelWindow {
     }
 
     // --- Control Center: directly instantiated for compositor surface pre-registration ---
-    // (services it references are already bootstrapped by OSD and bar widgets)
     ControlCenter {
         id: controlCenter
 
@@ -281,10 +206,10 @@ PanelWindow {
         // MouseArea.containsMouse gets orphaned without this visibility toggle.
         visible: !MatusConfig.barAutoHide || root.reveal || root.revealProgress > 0
         anchors.top: parent.top
-        // needs to add the topPad so flat mode content is pushed down to match the bulge+topPad height of hugging mode
-        anchors.topMargin: root._topPad + Math.floor(Theming.barPadding / 2)
+        // needs to add the frameInset+topPad so flat mode content is pushed down to match the bulge+topPad height of hugging mode
+        anchors.topMargin: root._frameInset + root._topPad + Math.floor(Theming.barPadding / 2)
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root._isFloatingLayout ? (root.width * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.width - 2 * Theming.barPadding)
+        width: root._isFloatingLayout ? (root._insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root._insetWidth - 2 * Theming.barPadding)
         height: Theming.barHeight
         transform: Translate { y: root._revealTranslateY }
 
@@ -321,7 +246,7 @@ PanelWindow {
 
     // --- Service references (startup + idle) ---
     IdleInhibitor {
-        window: root
+        window: root.shellPanel
         // Reference MatusIdleService to ensure it starts at startup
         enabled: MatusIdleService.idleInhibited
     }

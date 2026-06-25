@@ -1,36 +1,32 @@
-import "Modules/Bar"
 import "Modules/Drawers"
 import "Modules/Lockscreen"
 import "Modules/Osd"
 import "Modules/ScreenCorners"
 import "Modules/UnifiedShell"
 import Quickshell
+import qs.Core
 
 ShellRoot {
     UnifiedShell {
-        barWindow: bar
+        id: unifiedShell
+
         drawersWindow: drawers
+        osd: osd
     }
 
     ScreenCorners {
     }
 
-    Bar {
-        id: bar
-
-        osd: osd
-    }
-
     Drawers {
         id: drawers
 
-        barWindow: bar
+        barWindow: MatusOverlays.barContent
     }
 
     Osd {
         id: osd
 
-        barWindowRef: bar
+        barWindowRef: MatusOverlays.barContent
     }
 
     Lockscreen {
