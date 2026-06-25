@@ -78,11 +78,11 @@ ShellRoot
 
 **Goal:** Move frame ring + bar/dock backgrounds from the standalone ScreenFrame PanelWindow into the unified panel.
 
-- [ ] Move the `shellBackground` Item (frame ring, bar backgrounds, dock background) from `Modules/ScreenFrame/ScreenFrame.qml` into `UnifiedShellPanel.qml` as a child Item with `z: 1`
-- [ ] Move `monitorScope` properties with it (thickness, fullscreen, reveal progress, bar/dock geometry mirrors)
-- [ ] `ScreenFrame.qml` becomes a stub or is deleted
-- [ ] Update `shell.qml` — remove `ScreenFrame` instantiation, pass `barWindow`/`drawersWindow` refs to `UnifiedShell`
-- [ ] Verify: frame ring + backgrounds render identically, blur now on unified panel surface
+- [x] Move the `shellBackground` Item (frame ring, bar backgrounds, dock background) from `Modules/ScreenFrame/ScreenFrame.qml` into a new `Modules/UnifiedShell/ScreenFrameContent.qml` (`Item`, `z: 1`), instantiated inside the unified `PanelWindow` delegate
+- [x] Move `monitorScope` properties with it (thickness, fullscreen, reveal progress, bar/dock geometry mirrors)
+- [x] `Modules/ScreenFrame/` deleted (ScreenFrame.qml + qmldir)
+- [x] Update `shell.qml` — remove `ScreenFrame` import+instantiation, pass `barWindow`/`drawersWindow` refs to `UnifiedShell`
+- [ ] Verify: frame ring + backgrounds render identically, blur now on unified panel surface (pending live test)
 
 **Key risk:** The bar/dock geometry bindings (`barWindow._contentHeight`, `drawersWindow.islandWidth`, etc.) still work because bar/dock are still separate PanelWindows at this point — the unified panel just reads from them.
 

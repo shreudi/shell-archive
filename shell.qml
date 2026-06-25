@@ -3,14 +3,11 @@ import "Modules/Drawers"
 import "Modules/Lockscreen"
 import "Modules/Osd"
 import "Modules/ScreenCorners"
-import "Modules/ScreenFrame"
 import "Modules/UnifiedShell"
 import Quickshell
 
 ShellRoot {
-    UnifiedShell {}
-
-    ScreenFrame {
+    UnifiedShell {
         barWindow: bar
         drawersWindow: drawers
     }

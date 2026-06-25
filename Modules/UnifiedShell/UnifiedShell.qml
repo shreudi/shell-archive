@@ -6,6 +6,9 @@ import qs.Core
 Item {
     id: unifiedShell
 
+    property var barWindow: null
+    property var drawersWindow: null
+
     Variants {
         model: Quickshell.screens
 
@@ -33,6 +36,14 @@ Item {
 
             Component.onCompleted: {
                 MatusOverlays.registerShellPanel(modelData.name, shellPanel)
+            }
+
+            ScreenFrameContent {
+                anchors.fill: parent
+                z: 1
+                targetScreen: shellPanel.modelData
+                barWindow: unifiedShell.barWindow
+                drawersWindow: unifiedShell.drawersWindow
             }
         }
     }
