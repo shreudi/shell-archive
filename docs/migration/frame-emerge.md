@@ -1,6 +1,6 @@
 # Frame-Emerge Migration Plan
 
-> **Status:** Planning
+> **Status:** Phases 1–2 complete, Phase 3 deferred
 > **Predecessor:** [unified-shell.md](./unified-shell.md) (surface unification — done)
 > **Reference:** [Axenide/Ambxst](https://github.com/Axenide/Ambxst) — `ScreenFrameContent.qml`, `DockContent.qml`, `BarBg.qml`
 > **Created:** 2026-06-26
@@ -94,10 +94,10 @@ All in `Modules/UnifiedShell/ScreenFrameContent.qml` unless noted.
 
 **Goal:** Make the frame ring's top edge drop to wrap the bar (waterdrop + hugging) when contained.
 
-- [ ] Add per-side thickness properties to `ScreenFrameContent.qml`:
+- [x] Add per-side thickness properties to `ScreenFrameContent.qml`:
   - `leftThickness`, `rightThickness`, `bottomThickness` — keep the current `effectiveThickness` logic (base + fullscreen-hover ramp).
   - `topThickness` — base + fullscreen-hover ramp **+ `barExpansion`**.
-- [ ] Define the bar peninsula expansion:
+- [x] Define the bar peninsula expansion:
   ```qml
   // Visible bar height on the top side (content + hugging bulge).
   readonly property real barExtent: barContentHeight + (isHugging ? barBulge : 0)
@@ -112,7 +112,7 @@ All in `Modules/UnifiedShell/ScreenFrameContent.qml` unless noted.
   ```
   - `topThickness` (non-fullscreen) = `_baseThickness + barExpansion`.
   - `topThickness` (fullscreen) = `_baseThickness * hoverProgress + barExpansion` (peninsula still tracks bar reveal on fullscreen hover).
-- [ ] Switch `maskRect` to per-side insets:
+- [x] Switch `maskRect` to per-side insets:
   ```qml
   Rectangle {
       x: root.leftThickness
@@ -124,8 +124,8 @@ All in `Modules/UnifiedShell/ScreenFrameContent.qml` unless noted.
       visible: width > 0 && height > 0
   }
   ```
-- [ ] No change needed to the bar backgrounds — they are already flush when `containBar` (`huggingBarBg.topMargin: _containBar ? 0 : barInset`). Once the mask drops, they sit *inside* the peninsula.
-- [ ] Animation is free: `barRevealProgress` is already mirrored from `barWindow.revealProgress` (`:25`) and has a `Behavior` in `BarContent.qml`, so the mask drop syncs with the bar slide automatically.
+- [x] No change needed to the bar backgrounds — they are already flush when `containBar` (`huggingBarBg.topMargin: _containBar ? 0 : barInset`). Once the mask drops, they sit *inside* the peninsula.
+- [x] Animation is free: `barRevealProgress` is already mirrored from `barWindow.revealProgress` (`:25`) and has a `Behavior` in `BarContent.qml`, so the mask drop syncs with the bar slide automatically.
 - [ ] Verify: bar (hugging + waterdrop) reads as a continuous piece of the frame ring; auto-hide retracts the peninsula; fullscreen hover restores it.
 
 **Waterdrop caveat to eyeball:** the peninsula is full-width, but the waterdrop pill is `barWidth`% (default 60) centered. Hugging blends seamlessly because its contained color is `surfaceContainer` (== frame fill). Waterdrop uses `surface`, so there may be a two-tone strip beside the pill.
@@ -139,11 +139,11 @@ All in `Modules/UnifiedShell/ScreenFrameContent.qml` unless noted.
 
 **Goal:** Restore the dock's bottom to the frame's inner edge and redirect the jelly tails so they merge *into* the frame ring.
 
-- [ ] Reposition `islandVisuals` so its bottom rests at the frame's inner edge (matching the content and the pre-migration `margins.bottom: _frameInset`):
+- [x] Reposition `islandVisuals` so its bottom rests at the frame's inner edge (matching the content and the pre-migration `margins.bottom: _frameInset`):
   - `anchors.bottomMargin`: `-100` → `_frameInset` (bottom at `screen_bottom − _frameInset`).
   - `height`: `islandHeight + 100` → `islandHeight` (no longer trailing off-screen).
-- [ ] Recalibrate the jelly-tail pieces (`:315-349`) so they terminate at the frame's inner edge and **overlap the frame ring** (`[screen_bottom − _frameInset, screen_bottom]`). Both the dock bg and frame fill are `surfaceContainer`, so the overlap blends into one continuous shape. The `bottomMargin: 100` references become `0` (or a small value tuned so the tail tips land inside the frame strip).
-- [ ] Confirm content alignment: `DrawersContent.bottomHoverZone.bottomMargin: _frameInset` is already correct — buttons re-align to the bottom of their background once the bg is lifted. No change expected in `DrawersContent.qml`.
+- [x] Recalibrate the jelly-tail pieces (`:315-349`) so they terminate at the frame's inner edge: `anchors.bottomMargin: 100` → `0` on both `RoundCorner`s; removed the two filler `Rectangle`s (the gap they filled no longer exists).
+- [x] Confirm content alignment: `DrawersContent.bottomHoverZone.bottomMargin: _frameInset` is already correct — buttons re-align to the bottom of their background once the bg is lifted. No change expected in `DrawersContent.qml`.
 - [ ] Verify: dock buttons sit at the bottom of the dock background (no longer "pushed up"); jelly tails flow into the frame ring; reveal slide animation still works (bg and content share `dockTranslateY` / `_revealTranslateY`).
 
 **This phase is inherently visual** — the tail-curve overlap into the frame must look right. Implement the geometry above, then iterate on the render (tail length, overlap depth, tip position).

@@ -27,18 +27,33 @@ Item {
 
     readonly property bool frameRingVisible: MatusConfig.screenFrameMode === 1 || (MatusConfig.screenFrameMode === 2 && !fullscreen)
 
-    readonly property real effectiveThickness: {
+    // Base ring visibility progress: 0 when frame hidden, 1 normal, animated on fullscreen hover.
+    readonly property real _hoverProgress: {
         if (!frameRingVisible)
             return 0;
         if (fullscreen) {
-            if (barHovered || dockHovered) {
-                var progress = Math.max(barRevealProgress, dockRevealProgress);
-                return root._baseThickness * progress;
-            }
+            if (barHovered || dockHovered)
+                return Math.max(barRevealProgress, dockRevealProgress);
             return 0;
         }
-        return root._baseThickness;
+        return 1.0;
     }
+
+    // Visible bar height on the top side (content + hugging bulge).
+    readonly property real barExtent: barContentHeight + (isHugging ? barBulge : 0)
+
+    // Peninsula: drop the top mask edge to wrap the bar.
+    // Hugging only — waterdrop stays thin and connects to the frame via flush positioning.
+    // Flat is strictly floating and never peninsular.
+    readonly property real barExpansion: (frameRingVisible && _containBar && isHugging)
+        ? Math.round((barExtent + _baseThickness) * barRevealProgress) : 0
+
+    // Per-side frame thickness. Left/right/bottom are uniform (base × hover progress).
+    // Top adds barExpansion so the ring deforms into a peninsula around the bar.
+    readonly property real topThickness: _baseThickness * _hoverProgress + barExpansion
+    readonly property real leftThickness: _baseThickness * _hoverProgress
+    readonly property real rightThickness: _baseThickness * _hoverProgress
+    readonly property real bottomThickness: _baseThickness * _hoverProgress
 
     readonly property real innerRadius: {
         if (fullscreen) {
@@ -105,10 +120,10 @@ Item {
             layer.enabled: true
 
             Rectangle {
-                x: root.effectiveThickness
-                y: root.effectiveThickness
-                width: parent.width - root.effectiveThickness * 2
-                height: parent.height - root.effectiveThickness * 2
+                x: root.leftThickness
+                y: root.topThickness
+                width: parent.width - (root.leftThickness + root.rightThickness)
+                height: parent.height - (root.topThickness + root.bottomThickness)
                 radius: root.innerRadius
                 color: "white"
                 visible: width > 0 && height > 0
@@ -116,19 +131,7 @@ Item {
         }
 
         // === 2. Bar Background ===
-        Component {
-            id: barShadowEffect
-
-            MultiEffect {
-                shadowEnabled: true
-                shadowBlur: 1.0
-                shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                shadowVerticalOffset: 0
-                shadowHorizontalOffset: 0
-            }
-        }
-
-        // Flat mode: centered floating capsule
+        // Flat mode: centered floating capsule (always floating, never peninsular)
         Item {
             id: flatBarBg
 
@@ -148,11 +151,20 @@ Item {
                 color: root.barColor
                 layer.enabled: true
                 layer.smooth: true
-                layer.effect: barShadowEffect
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowBlur: 1.0
+                    shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                    shadowVerticalOffset: 0
+                    shadowHorizontalOffset: 0
+                }
             }
         }
 
-        // Waterdrop mode: centered pill flush with top bezel + bridging corners
+        // Waterdrop mode: centered pill flush with top bezel + bridging corners.
+        // When the frame is active the pill sits flush on the frame's inner edge (same
+        // surfaceContainer colour, same surface) — suppress the shadow so they read as
+        // one connected shape rather than a floating capsule above the ring.
         Item {
             id: waterdropBarBg
 
@@ -172,7 +184,13 @@ Item {
                 anchors.fill: parent
                 layer.enabled: true
                 layer.smooth: true
-                layer.effect: barShadowEffect
+                layer.effect: MultiEffect {
+                    shadowEnabled: root.barInset === 0
+                    shadowBlur: 1.0
+                    shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                    shadowVerticalOffset: 0
+                    shadowHorizontalOffset: 0
+                }
 
                 Rectangle {
                     id: waterdropPill
@@ -208,7 +226,11 @@ Item {
             }
         }
 
-        // Hugging mode: full-width bar + jelly-drop corner decorators
+        // Hugging mode: full-width bar + jelly-drop corner decorators.
+        // When the peninsula is active (barExpansion > 0) the frame fill already covers
+        // the bar's rect — suppress the shadow so the bar bg doesn't read as a second bar
+        // on top of the peninsula. The bulge RoundCorners below the peninsula are still
+        // needed to round the transition into the work area.
         Item {
             id: huggingBarBg
 
@@ -230,7 +252,15 @@ Item {
                 anchors.fill: parent
                 layer.enabled: true
                 layer.smooth: true
-                layer.effect: barShadowEffect
+                layer.effect: MultiEffect {
+                    // Peninsula is active: frame fill already draws the bar's background.
+                    // Shadow would make the bar bg appear as a duplicate floating layer.
+                    shadowEnabled: root.barExpansion === 0
+                    shadowBlur: 1.0
+                    shadowColor: Qt.rgba(0, 0, 0, 0.5)
+                    shadowVerticalOffset: 0
+                    shadowHorizontalOffset: 0
+                }
 
                 Rectangle {
                     id: huggingBg
@@ -270,9 +300,9 @@ Item {
             property real islandHeight: root.dockIslandHeight
 
             width: islandWidth + (bulge * 2)
-            height: islandHeight + 100
+            height: islandHeight
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: -100
+            anchors.bottomMargin: root.barInset
             anchors.horizontalCenter: parent.horizontalCenter
             transform: Translate {
                 y: root.dockTranslateY
@@ -290,7 +320,10 @@ Item {
                     maskSource: islandMaskTexture
                     maskThresholdMin: 0.5
                     maskSpreadAtMin: 1.0
-                    shadowEnabled: true
+                    // When the frame is active the dock rests on the frame ring (same
+                    // surfaceContainer, same surface). The shadow at the bottom junction
+                    // makes them appear as separate surfaces — suppress it.
+                    shadowEnabled: root.barInset === 0
                     shadowBlur: 1.0
                     shadowColor: Qt.rgba(0, 0, 0, 0.5)
                     shadowVerticalOffset: 0
@@ -317,16 +350,7 @@ Item {
                     implicitSize: islandVisuals.bulge
                     color: Theming.surfaceContainer
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 100
-                    anchors.right: islandMainBody.left
-                }
-
-                Rectangle {
-                    antialiasing: true
-                    width: islandVisuals.bulge
-                    height: 100
-                    color: Theming.surfaceContainer
-                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 0
                     anchors.right: islandMainBody.left
                 }
 
@@ -335,16 +359,7 @@ Item {
                     implicitSize: islandVisuals.bulge
                     color: Theming.surfaceContainer
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 100
-                    anchors.left: islandMainBody.right
-                }
-
-                Rectangle {
-                    antialiasing: true
-                    width: islandVisuals.bulge
-                    height: 100
-                    color: Theming.surfaceContainer
-                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 0
                     anchors.left: islandMainBody.right
                 }
             }
