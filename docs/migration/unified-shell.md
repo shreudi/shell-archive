@@ -165,18 +165,13 @@ ShellRoot
 
 **Goal:** Remove dead code, update layer rules, update docs.
 
-- [ ] Delete `Modules/ScreenFrame/` (merged into UnifiedShell)
-- [ ] Delete old `Modules/Bar/Bar.qml` and `Modules/Drawers/Drawers.qml` (content moved to BarContent/DrawersContent)
-- [ ] Final `shell.qml` structure with only `UnifiedShell`, `ReservationWindows`, `ScreenCorners`, `Osd`, `Lockscreen`
-- [ ] Update `dots/hypr/shell/matus.lua` — layer rules:
-  ```lua
-  hl.layer_rule({ match = { namespace = "^matushell:shell$" }, blur = true, ignore_alpha = 0.0 })
-  hl.layer_rule({ match = { namespace = "^matushell:reservation" }, blur = false })
-  -- Remove old bar/drawers/screenframe rules
-  ```
-- [ ] Update `Core/MatusConfig.qml` — `_updateHyprlandIgnoreAlpha` targets `^matushell:shell$` instead of `^matushell:.*`
-- [ ] Update `docs/architecture/bar-panels.md` §6 — rewrite for unified architecture
-- [ ] Update `AGENTS.md` namespace table
+- [x] Delete `Modules/ScreenFrame/` (done in Phase 2)
+- [x] Delete old `Modules/Bar/Bar.qml` and `Modules/Drawers/Drawers.qml` (done in Phases 3 & 4)
+- [x] Final `shell.qml` — `UnifiedShell`, `ReservationWindows`, `ScreenCorners`, `Osd`, `Lockscreen`
+- [x] Update `dots/hypr/shell/matus.lua` — blur rule now targets `^matushell:shell$`; removed dead `matushell:bar` and `matushell:drawers` noblur rules
+- [x] Update `Core/MatusConfig.qml` — `_updateHyprlandIgnoreAlpha` targets `^matushell:shell$`; removed dead bar/drawers noblur injections
+- [x] Update `docs/architecture/bar-panels.md` §6 — rewritten for unified architecture
+- [x] Update `AGENTS.md` namespace table — removed bar/drawers/screenframe, added shell + reservation; updated blur rule note
 
 **Estimate:** Small
 

@@ -110,32 +110,40 @@ All three bar modes (flat, waterdrop, hugging) cast a `MultiEffect` drop shadow 
 
 ---
 
-## 6. Screen Corners & Frame (Bezel Simulation)
-Matushell simulates physical hardware bezels and rounded corners using overlay surfaces. The Frame also serves as the **unified background surface** for the Bar and Drawers, ensuring seamless Hyprland blur across all shell backgrounds.
+## 6. Screen Corners & Unified Shell Surface (Bezel Simulation)
 
-### 6.1 Unified Background Surface (`Modules/ScreenFrame/`)
-The ScreenFrame `PanelWindow` (namespace `matushell:screenframe`, `WlrLayer.Top`) is a full-screen, pass-through overlay that draws **all shell backgrounds** on a single Wayland surface:
-1.  **Frame ring:** `MultiEffect` with `maskInverted: true` cuts a rounded-rect hole, leaving the `surfaceContainer` border ring. Per-side thickness animates to 0 on fullscreen and restores on bar/dock hover.
-2.  **Bar background:** Renders all 3 bar modes (flat/waterdrop/hugging) using the same shapes, shadows, and animation state as the bar content. Positioned via `barWindow` property references (`_contentHeight`, `_revealTranslateY`, etc.).
-3.  **Dock background:** Renders the dynamic island shape (`ClippingRectangle` + `RoundCorner` self-masking) using dimensions synced from `drawersWindow` (`islandWidth`, `islandHeight`).
+Matushell simulates physical hardware bezels and rounded corners using overlay surfaces. The unified shell surface (`matushell:shell`) acts as the **single background surface** for the bar, dock, and frame ring, ensuring seamless Hyprland blur across all shell backgrounds.
 
-**Why unified:** Each `PanelWindow` is a separate Wayland surface. Hyprland applies blur independently per surface. When the Bar and Drawers had their own backgrounds on separate surfaces, the blur created visible seams at boundaries. By drawing all backgrounds on one surface, Hyprland blurs them as a single unit — the blur is seamless.
+### 6.1 Unified Shell Surface (`Modules/UnifiedShell/`)
 
-**Containment Pattern:** The Frame acts as a visual overlay with `mask: Region { item: null }` (no input capture — clicks pass through). The Bar and Drawers apply `_frameInset` margins to position their content inside the frame. Application windows natively slide behind the frame at the edges.
+A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `ExclusionMode.Ignore`) hosts all shell backgrounds and interactive content on one Wayland surface:
 
-**Bar Containment (`screenFrameContainBar`):** When enabled (default), hugging-mode bar backgrounds extend to the screen edge (topMargin = 0) and use `surfaceContainer` color, visually merging with the frame ring. Flat/waterdrop bars always render as separate floating shapes.
+1. **Frame ring** (`ScreenFrameContent`, z:1) — `MultiEffect` with `maskInverted: true` cuts a rounded-rect hole in a `surfaceContainer` fill, leaving the border ring. Thickness animates to 0 on fullscreen and ramps back on bar/dock hover.
+2. **Bar backgrounds** (`ScreenFrameContent`, z:1) — all 3 bar modes (flat/waterdrop/hugging) with shadows. Positioned via `MatusOverlays.barContent` property references (`_contentHeight`, `_revealTranslateY`, etc.).
+3. **Dock background** (`ScreenFrameContent`, z:1) — dynamic island shape synced from `drawersContentLoader.item` (`islandWidth`, `islandHeight`).
+4. **Bar content** (`BarContent`, z:2) — widgets, hover areas, sub-panel launchers, shortcuts. Single instance, gated to primary screen via `Loader { active: modelData === barScreen }`.
+5. **Drawers content** (`DrawersContent`, z:3) — dock + launcher + shortcuts. Single instance, gated to primary screen. Stacked above bar so launcher click-catcher intercepts clicks with z-priority.
 
-**Layer Strategy:**
-*   Unified background: `WlrLayer.Top` (above normal windows, below bar/dock content)
-*   Bar content: `WlrLayer.Overlay` (above unified background, ensures content renders on top)
-*   Drawers content: `WlrLayer.Overlay` (above unified background)
-*   Hyprland `blur = false` on `matushell:bar` and `matushell:drawers` namespaces — they're transparent content overlays, nothing to blur. Blur applies only to `matushell:screenframe`.
+**Why unified:** Each `PanelWindow` is a separate Wayland surface. Hyprland blurs surfaces independently. When bar and dock backgrounds lived on separate surfaces, blur created visible seams at boundaries. One surface = one blur sample = seamless result.
 
-**Fullscreen Behavior:** When `screenFrameMode = 2` (Auto) and a window is fullscreen, the frame ring thickness animates to 0 and the corner radius squares off. If the bar or dock is hovered (revealed), the thickness and radius ramp back via `revealProgress`, matching the bar/dock reveal animation.
+**Input mask:** The panel's `mask: Region` is a union of interactive hitboxes (`BarContent.hoverHitbox`, `.contentHitbox`, `DrawersContent.launcherHitbox`, `.dockHitbox`). Everything else passes through to windows below.
+
+**Keyboard focus:** `WlrLayershell.keyboardFocus` binds to `DrawersContent.needsKeyboardFocus` — goes `Exclusive` when the launcher needs text input, `None` otherwise.
+
+**Space reservation:** `ExclusionMode.Ignore` means the unified panel cannot reserve screen edge space itself. Two invisible `PanelWindow`s in `ReservationWindows.qml` (`matushell:reservation`, `WlrLayer.Top`) claim the bar (top) and dock (bottom) edges via `exclusiveZone`. Values driven by `BarContent.barReservationZone` and `DrawersContent.dockReservationZone`.
+
+**Layer strategy:**
+- Unified shell: `WlrLayer.Overlay` — above all windows, hosts both content and backgrounds.
+- Reservation: `WlrLayer.Top` — below Overlay, claims edge space for tiling.
+- Screen corners: `WlrLayer.Overlay` — independent corner-rounding overlays.
+- Hyprland blur on `^matushell:.*` only. Some namespaces (`screencorners`, `reservation`, sub-panels) have `blur = false`.
+
+**Fullscreen behavior:** `ScreenFrameContent.fullscreen` watches active toplevels via `MatusOverlays.isMonitorFullscreen`. Frame thickness and corner radius animate to 0, restoring on bar/dock hover.
 
 ### 6.2 Screen Corners (`Modules/ScreenCorners/`)
+
 Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded hardware corners. Used independently when `screenFrameMode = 0` (frame off) but `screenCornerMode` is on.
-*   **Modes (`screenCornerMode`):** 0 (Off), 1 (Always visible), 2 (Auto - hidden automatically when any window is fullscreen).
+- **Modes (`screenCornerMode`):** 0 (Off), 1 (Always visible), 2 (Auto — hidden when any window is fullscreen).
 
 ---
 

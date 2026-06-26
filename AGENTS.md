@@ -206,7 +206,8 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 
 | Panel | Namespace |
 |-------|-----------|
-| Bar | `matushell:bar` |
+| Unified Shell (bar + dock + frame ring) | `matushell:shell` |
+| Space reservation (bar top + dock bottom) | `matushell:reservation` |
 | Control Center (background) | `matushell:cc:bg` |
 | Control Center (content) | `matushell:cc` |
 | Notifications (popups) | `matushell:notifpopup` |
@@ -215,15 +216,13 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | OSD | `matushell:osd` |
 | Lockscreen | `matushell:lockscreen` |
 | Screen Corners | `matushell:screencorners` |
-| Screen Frame | `matushell:screenframe` |
 | Settings | `matushell:settings` |
-| Launcher | `matushell:launcher` |
 | Tray Menu | `matushell:traymenu` |
 
 Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig._updateHyprlandIgnoreAlpha` (blur/ignore_alpha based on user config). Both target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
 1. Import `Quickshell.Wayland`
 2. Set `WlrLayershell.namespace: "matushell:<name>"`
-3. The layer rules will apply automatically via the regex match
+3. The `no_anim` rule applies automatically via `^matushell:.*`. Add an explicit `blur = false` rule if the surface has no visual content.
 
 ### Design tokens
 

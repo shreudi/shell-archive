@@ -6,18 +6,16 @@ local vars = require("variables")
 -----------------------------
 ---- Layer rules (matushell:*) ----
 -----------------------------
--- Disable Hyprland layer animations so QML animations are the sole driver;
--- apply blur + ignore_alpha for consistent rendering across all panels.
+-- Disable Hyprland layer animations so QML animations are the sole driver.
 hl.layer_rule({ match = { namespace = "^matushell:.*" }, no_anim = true })
--- fallback ignore_alpha so transparent pixels don't blur before MatusConfig injects dynamic rules
+-- Unified shell surface: blur + ignore_alpha (all shell backgrounds live here).
+-- Overridden dynamically by MatusConfig._updateHyprlandIgnoreAlpha when the user
+-- changes blur/transparency settings.
 hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }, blur = true, ignore_alpha = 0.0 })
--- hl.layer_rule({ match = { namespace = "^matushell:.*" }, ignore_alpha = 0.2 }) -- Handled dynamically in MatusConfig.qml
+-- Non-visual overlays: no blur needed.
 hl.layer_rule({ match = { namespace = "^matushell:screencorners$" }, blur = false })
 -- Reservation windows are invisible space-holders — no blur needed
 hl.layer_rule({ match = { namespace = "^matushell:reservation$" }, blur = false })
--- Bar and Drawers are transparent content overlays — backgrounds are on the unified screenframe surface
-hl.layer_rule({ match = { namespace = "^matushell:bar$" }, blur = false })
-hl.layer_rule({ match = { namespace = "^matushell:drawers$" }, blur = false })
 
 -----------------------------
 ---- Matushell global binds ----

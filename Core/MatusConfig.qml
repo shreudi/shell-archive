@@ -147,13 +147,13 @@ Item {
     function _updateHyprlandIgnoreAlpha() {
         var ignoreVal = baseTransparency.toFixed(2);
         var effectiveBlur = blurEnabled && baseTransparency > 0;
+        // Target only the unified shell surface — it hosts all shell backgrounds.
+        // screencorners and reservation have static noblur rules in matus.lua.
         var luaScript = "hl.layer_rule({ name = 'matushell-blur', match = { namespace = '^matushell:.*' }, blur = " + (effectiveBlur ? "true" : "false") + " }); ";
         if (effectiveBlur) {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
         }
         luaScript += "hl.layer_rule({ name = 'matushell-screencorners', match = { namespace = '^matushell:screencorners$' }, blur = false });";
-        luaScript += "hl.layer_rule({ name = 'matushell-bar-noblur', match = { namespace = '^matushell:bar$' }, blur = false });";
-        luaScript += "hl.layer_rule({ name = 'matushell-drawers-noblur', match = { namespace = '^matushell:drawers$' }, blur = false });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 
