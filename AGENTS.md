@@ -35,6 +35,7 @@ Reference repositories:
 | Repo | Fetch command | Purpose |
 |------|--------------|---------|
 | quickshell-mirror/quickshell | `npx opensrc fetch https://github.com/quickshell-mirror/quickshell` | **Primary source of truth** for all Quickshell APIs. Search before assuming a feature doesn't exist. Use for: understanding QS built-in services, checking API signatures, reading C++ source for exact behavior. |
+| Axenide/Ambxst | `npx opensrc fetch https://github.com/Axenide/Ambxst` | **Unified Shell** — Use when building unified shell, docks, connected bar widgets. |
 | pctrade/end4-pC | `npx opensrc fetch https://github.com/pctrade/end4-pC` | **M3 Expressive component reference** — chips, checkboxes, connected buttons, material shapes, and full M3 UI patterns. Use when building any M3-styled component. |
 | AvengeMedia/DankMaterialShell | `npx opensrc fetch https://github.com/AvengeMedia/DankMaterialShell` | **Architecture & service best practices** — service structuring, process patterns, data flow. Use when designing new services or refactoring architecture. |
 | caelestia-dots/shell | `npx opensrc fetch https://github.com/caelestia-dots/shell` | **Unique design patterns** — blob frag features, jelly-drop hugging panels, creative panel shapes. Use when building panels with curved screen-edge transitions. |
