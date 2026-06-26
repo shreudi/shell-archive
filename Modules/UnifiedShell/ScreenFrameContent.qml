@@ -39,14 +39,11 @@ Item {
         return 1.0;
     }
 
-    // Visible bar height on the top side (content + hugging bulge).
-    readonly property real barExtent: barContentHeight + (isHugging ? barBulge : 0)
-
     // Peninsula: drop the top mask edge to wrap the bar.
-    // Hugging only — waterdrop stays thin and connects to the frame via flush positioning.
-    // Flat is strictly floating and never peninsular.
-    readonly property real barExpansion: (frameRingVisible && _containBar && isHugging)
-        ? Math.round((barExtent + _baseThickness) * barRevealProgress) : 0
+    // Connected only — the frame ring extends down so the bar IS the top of the frame.
+    // Flat is strictly floating and never peninsular. Waterdrop connects via flush positioning.
+    readonly property real barExpansion: (frameRingVisible && _containBar && isConnected)
+        ? Math.round(root.barContentHeight * barRevealProgress) : 0
 
     // Per-side frame thickness. Left/right/bottom are uniform (base × hover progress).
     // Top adds barExpansion so the ring deforms into a peninsula around the bar.
@@ -74,7 +71,6 @@ Item {
 
     readonly property int barInset: MatusConfig.screenFrameMode !== 0 ? MatusConfig.screenFrameThickness : 0
     readonly property real barContentHeight: barWindow ? barWindow._contentHeight : 0
-    readonly property real barBulge: barWindow ? barWindow._bulge : 0
     readonly property real barTopPad: barWindow ? barWindow._topPad : 0
     readonly property real barTranslateY: barWindow ? barWindow._revealTranslateY : 0
     // Waterdrop bg uses the same translate as the content so they stay in sync
@@ -84,7 +80,7 @@ Item {
     readonly property real waterdropBgTranslateY: barTranslateY
     readonly property bool isFlat: barWindow && barWindow._isFlat
     readonly property bool isWaterdrop: barWindow && barWindow._isWaterdrop
-    readonly property bool isHugging: barWindow && barWindow._isHugging
+    readonly property bool isConnected: barWindow && barWindow._isConnected
     readonly property color barColor: root._containBar ? Theming.surfaceContainer : (barWindow ? barWindow._barColor : Theming.surface)
 
     readonly property real dockWidth: drawersWindow ? drawersWindow.islandWidth : 0
@@ -242,66 +238,35 @@ Item {
             }
         }
 
-        // Hugging mode: full-width bar + jelly-drop corner decorators.
-        // When the peninsula is active (barExpansion > 0) the frame fill already covers
-        // the bar's rect — suppress the shadow so the bar bg doesn't read as a second bar
-        // on top of the peninsula. The bulge RoundCorners below the peninsula are still
-        // needed to round the transition into the work area.
+        // Connected mode: the bar IS the top of the frame ring.
+        // When the frame is active the peninsula mask already fills the bar area —
+        // this bg is only needed when there's no frame (or containBar is off).
         Item {
-            id: huggingBarBg
+            id: connectedBarBg
 
-            visible: root.hasBar && root.isHugging
+            visible: root.hasBar && root.isConnected && (!root.frameRingVisible || !root._containBar)
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.leftMargin: root._containBar ? 0 : root.barInset
-            anchors.rightMargin: root._containBar ? 0 : root.barInset
-            anchors.topMargin: root._containBar ? 0 : root.barInset
-            height: root.barContentHeight + root.barBulge
+            anchors.leftMargin: root.barInset
+            anchors.rightMargin: root.barInset
+            anchors.topMargin: root.barInset
+            height: root.barContentHeight
             transform: Translate {
                 y: root.barTranslateY
             }
 
-            Item {
-                id: huggingBgGroup
-
+            Rectangle {
                 anchors.fill: parent
+                color: root.barColor
                 layer.enabled: true
                 layer.smooth: true
                 layer.effect: MultiEffect {
-                    // Peninsula is active: frame fill already draws the bar's background.
-                    // Shadow would make the bar bg appear as a duplicate floating layer.
-                    shadowEnabled: root.barExpansion === 0
+                    shadowEnabled: true
                     shadowBlur: 1.0
                     shadowColor: Qt.rgba(0, 0, 0, 0.5)
                     shadowVerticalOffset: 0
                     shadowHorizontalOffset: 0
-                }
-
-                Rectangle {
-                    id: huggingBg
-
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    height: root.barContentHeight
-                    color: root.barColor
-                }
-
-                RoundCorner {
-                    anchors.top: huggingBg.bottom
-                    anchors.left: parent.left
-                    implicitSize: root.barBulge
-                    color: root.barColor
-                    corner: RoundCorner.CornerEnum.TopLeft
-                }
-
-                RoundCorner {
-                    anchors.top: huggingBg.bottom
-                    anchors.right: parent.right
-                    implicitSize: root.barBulge
-                    color: root.barColor
-                    corner: RoundCorner.CornerEnum.TopRight
                 }
             }
         }

@@ -44,7 +44,7 @@ PanelWindow {
                 return 0;
             // Flat bar: content is centered at barWidth% of the inset width, so the
             // right margin is the distance from the screen edge to the right content edge.
-            // Waterdrop intentionally falls through to the full-width (hugging) formula.
+            // Waterdrop intentionally falls through to the full-width (connected) formula.
             if (barWindow._isFlat) {
                 var contentW = barWindow._insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding;
                 return (barWindow.width - contentW) / 2 - _rightSwipeBuffer;

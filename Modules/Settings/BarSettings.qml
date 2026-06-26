@@ -112,22 +112,22 @@ Column {
         font.weight: Theming.fontWeightDemiBold
     }
 
-    // Bar shape mode: Flat vs Hugging vs Waterdrop
+    // Bar shape mode: Flat vs Connected vs Waterdrop
     MatusSettingsRow {
         iconName: "crop_square"
         title: "Bar shape"
         active: true
         subtitle: {
-            if (MatusConfig.barMode === "hugging") return "Hugging screen edges";
+            if (MatusConfig.barMode === "connected") return "Connected to screen frame";
             if (MatusConfig.barMode === "waterdrop") return "Flush with top bezel";
             return "Flat floating pill";
         }
 
         MatusConnectedButton {
-            model: ["Flat", "Hugging", "Waterdrop"]
-            currentIndex: MatusConfig.barMode === "hugging" ? 1 : (MatusConfig.barMode === "waterdrop" ? 2 : 0)
+            model: ["Flat", "Connected", "Waterdrop"]
+            currentIndex: MatusConfig.barMode === "connected" ? 1 : (MatusConfig.barMode === "waterdrop" ? 2 : 0)
             onSelected: function(index) {
-                const mode = index === 0 ? "flat" : (index === 1 ? "hugging" : "waterdrop");
+                const mode = index === 0 ? "flat" : (index === 1 ? "connected" : "waterdrop");
                 MatusConfig.barMode = mode;
                 MatusLogger.log("Set", "Bar mode: " + mode);
             }
@@ -291,35 +291,6 @@ Column {
                 return MatusConfig.barFlatRadius;
             });
             MatusLogger.log("Set", "Bar flat corner radius reset to " + MatusConfig.defaults.barFlatRadius + "px");
-        }
-    }
-
-    // Hugging-mode: corner curve strength
-    MatusSliderRow {
-        id: huggingSlider
-
-        width: parent.width
-        visible: MatusConfig.barMode === "hugging"
-        title: "Corner rounding"
-        subtitle: "Rounding size of the bar corner curves"
-        iconName: "line_curve"
-        sliderVariant: MatusSlider.Variant.XXS
-        mode: MatusSliderRow.Mode.Title
-        value: MatusConfig.barHuggingStrength
-        minValue: 0
-        maxValue: 120
-        unit: " %"
-        defaultValue: MatusConfig.defaults.barHuggingStrength
-        onSliderValueChanged: function(newValue) {
-            MatusConfig.barHuggingStrength = newValue;
-            MatusLogger.log("Set", "Bar hugging strength: " + newValue + "%");
-        }
-        onResetClicked: {
-            MatusConfig.barHuggingStrength = MatusConfig.defaults.barHuggingStrength;
-            huggingSlider.value = Qt.binding(function() {
-                return MatusConfig.barHuggingStrength;
-            });
-            MatusLogger.log("Set", "Bar hugging strength reset to " + MatusConfig.defaults.barHuggingStrength + "%");
         }
     }
 

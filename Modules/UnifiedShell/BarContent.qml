@@ -33,7 +33,7 @@ Item {
     // --- Geometry and mode properties ---
     readonly property int _shadowBuffer: 10
     readonly property int _shadowBufferSize: _shadowBuffer * 2
-    readonly property real _bulge: MatusConfig.barMode === "hugging" ? MatusConfig.barHuggingStrength : 0
+    readonly property real _bulge: 0
     readonly property real _topPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0
     readonly property real _bottomPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatBottomMargin : 0
     readonly property int _frameInset: MatusConfig.screenFrameMode !== 0 ? MatusConfig.screenFrameThickness : 0
@@ -42,7 +42,7 @@ Item {
     readonly property bool _isFlat: MatusConfig.barMode === "flat"
     readonly property bool _isWaterdrop: MatusConfig.barMode === "waterdrop"
     readonly property bool _isFloatingLayout: _isFlat || _isWaterdrop
-    readonly property bool _isHugging: MatusConfig.barMode === "hugging"
+    readonly property bool _isConnected: MatusConfig.barMode === "connected"
     readonly property color _barColor: Theming.surface
     readonly property real _barShapeWidth: root._insetWidth * (MatusConfig.barWidth / 100)
     property real barContentHeight: _contentHeight
@@ -57,7 +57,7 @@ Item {
 
     // Returns the left margin for a panel anchored to a bar section, in unified-panel
     // (full-screen) coordinates. The old bar window was inset by _frameInset; now content
-    // centers on the full screen and the left edge offset is _frameInset for hugging mode.
+    // centers on the full screen and the left edge offset is _frameInset for connected mode.
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
         var barW = _isFloatingLayout ? (_insetWidth * MatusConfig.barWidth / 100) : _insetWidth;
         var barLeft = _isFloatingLayout ? ((root.width - barW) / 2) : _frameInset;
@@ -209,7 +209,7 @@ Item {
         // MouseArea.containsMouse gets orphaned without this visibility toggle.
         visible: !MatusConfig.barAutoHide || root.reveal || root.revealProgress > 0
         anchors.top: parent.top
-        // needs to add the frameInset+topPad so flat mode content is pushed down to match the bulge+topPad height of hugging mode
+        // needs to add the frameInset+topPad so flat mode content is pushed down to match the height of connected mode
         anchors.topMargin: root._frameInset + root._topPad + Math.floor(Theming.barPadding / 2)
         anchors.horizontalCenter: parent.horizontalCenter
         width: root._isFloatingLayout ? (root._insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root._insetWidth - 2 * Theming.barPadding)
