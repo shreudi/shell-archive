@@ -77,6 +77,11 @@ Item {
     readonly property real barBulge: barWindow ? barWindow._bulge : 0
     readonly property real barTopPad: barWindow ? barWindow._topPad : 0
     readonly property real barTranslateY: barWindow ? barWindow._revealTranslateY : 0
+    // Waterdrop bg uses the same translate as the content so they stay in sync
+    // during show/hide animation. (Previously had a separate formula that left a
+    // frame-overlap strip pinned — no longer needed since the pill starts at the
+    // frame inner edge instead of overlapping the ring.)
+    readonly property real waterdropBgTranslateY: barTranslateY
     readonly property bool isFlat: barWindow && barWindow._isFlat
     readonly property bool isWaterdrop: barWindow && barWindow._isWaterdrop
     readonly property bool isHugging: barWindow && barWindow._isHugging
@@ -161,27 +166,34 @@ Item {
             }
         }
 
-        // Waterdrop mode: centered pill flush with top bezel + bridging corners.
-        // When the frame is active the pill sits flush on the frame's inner edge (same
-        // surfaceContainer colour, same surface) — suppress the shadow so they read as
-        // one connected shape rather than a floating capsule above the ring.
+        // Waterdrop mode: centered pill that emerges from the frame ring.
+        // The pill body starts at the frame inner edge (barInset) — NOT overlapping
+        // the frame ring — to avoid double-transparency darkening where two
+        // semi-transparent surfaceContainer surfaces stack.
+        // Bridging corners at the frame inner edge connect the pill shoulders to
+        // the ring, giving the "waterdrop" silhouette.
         Item {
             id: waterdropBarBg
 
             visible: root.hasBar && root.isWaterdrop
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: root.barInset
+            anchors.topMargin: 0
             width: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
-            height: root.barContentHeight
+            height: root.barInset + root.barContentHeight
             transform: Translate {
-                y: root.barTranslateY
+                y: root.waterdropBgTranslateY
             }
 
             Item {
                 id: waterdropBgGroup
 
-                anchors.fill: parent
+                // Pill body starts below the frame ring — no overlap.
+                anchors.top: parent.top
+                anchors.topMargin: root.barInset
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: root.barContentHeight
                 layer.enabled: true
                 layer.smooth: true
                 layer.effect: MultiEffect {
@@ -192,37 +204,41 @@ Item {
                     shadowHorizontalOffset: 0
                 }
 
+                // Capsule: rounded bottom, flat top (top is flush with frame inner edge).
                 Rectangle {
-                    id: waterdropPill
-
                     anchors.fill: parent
-                    radius: height / 2
+                    radius: root.barContentHeight / 2
                     color: root.barColor
                 }
 
+                // Flatten the top half so only the bottom shows rounded corners.
                 Rectangle {
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    height: parent.height / 2
+                    height: root.barContentHeight / 2
                     color: root.barColor
                 }
+            }
 
-                RoundCorner {
-                    anchors.top: parent.top
-                    anchors.right: parent.left
-                    implicitSize: waterdropPill.radius
-                    corner: RoundCorner.CornerEnum.TopRight
-                    color: root.barColor
-                }
+            // Bridging corners at the frame inner edge — connect the pill shoulders to
+            // the frame ring sides. Outside the layer (layers clip children to bounds).
+            RoundCorner {
+                anchors.top: parent.top
+                anchors.topMargin: root.barInset
+                anchors.right: waterdropBgGroup.left
+                implicitSize: root.barContentHeight / 2
+                corner: RoundCorner.CornerEnum.TopRight
+                color: root.barColor
+            }
 
-                RoundCorner {
-                    anchors.top: parent.top
-                    anchors.left: parent.right
-                    implicitSize: waterdropPill.radius
-                    corner: RoundCorner.CornerEnum.TopLeft
-                    color: root.barColor
-                }
+            RoundCorner {
+                anchors.top: parent.top
+                anchors.topMargin: root.barInset
+                anchors.left: waterdropBgGroup.right
+                implicitSize: root.barContentHeight / 2
+                corner: RoundCorner.CornerEnum.TopLeft
+                color: root.barColor
             }
         }
 
