@@ -148,14 +148,14 @@ ShellRoot
 
 **Goal:** Invisible PanelWindows claim screen edge space so app windows don't slide under bar/dock.
 
-- [ ] Create `Modules/UnifiedShell/ReservationWindows.qml` — per-monitor invisible `PanelWindow`s:
-  - `color: "transparent"`
-  - `mask: Region { item: null }`
+- [x] Create `Modules/UnifiedShell/ReservationWindows.qml` — primary-screen (not per-monitor) invisible `PanelWindow`s:
+  - `color: "transparent"`, `mask: Region { item: null }` (click-through), `WlrLayer.Top`
   - `namespace: "matushell:reservation"`
-- [ ] **Bar reservation** (top edge): `exclusiveZone = _frameInset + _contentHeight + _topPad + _bottomPad`. Disabled when `barAutoHide`.
-- [ ] **Dock reservation** (bottom edge): `exclusiveZone = dockWidget.exclusiveZoneHeight`. Only when dock is pinned/active.
-- [ ] Ambxst pattern: reservation thickens by `_frameInset` when `containBar && frameEnabled`.
-- [ ] Verify: windows tile below bar, dock pinned reserves space, auto-hide bar doesn't reserve
+- [x] **Bar reservation** (top edge): `exclusiveZone` driven by `BarContent.barReservationZone = barAutoHide ? -1 : (_frameInset + _contentHeight + _topPad + _bottomPad)`. Reads via `MatusOverlays.barContent`.
+- [x] **Dock reservation** (bottom edge): `exclusiveZone` driven by `DrawersContent.dockReservationZone = launcherActive ? -1 : dockWidget.exclusiveZoneHeight`. Reads via `MatusOverlays.drawersContent` (new registry slot). `dockWidget.exclusiveZoneHeight` already checks `dockEnabled && dockPinned && !fullscreenActive`.
+- [x] Added `hl.layer_rule({ match = { namespace = "^matushell:reservation$" }, blur = false })` to `matus.lua` — reservation windows are invisible; no blur rendering needed.
+- [ ] Ambxst pattern: reservation thickens by `_frameInset` when `containBar && frameEnabled` — **deferred**, old formula matches the pre-migration behavior exactly.
+- [ ] Verify: windows tile below bar, dock pinned reserves space, auto-hide bar releases reservation (pending live test)
 
 **Estimate:** Small-medium (~150 lines)
 

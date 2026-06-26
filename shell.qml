@@ -12,6 +12,9 @@ ShellRoot {
         osd: osd
     }
 
+    ReservationWindows {
+    }
+
     ScreenCorners {
     }
 

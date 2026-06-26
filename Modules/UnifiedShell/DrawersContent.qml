@@ -23,6 +23,10 @@ Item {
     // Drives the unified panel's WlrKeyboardFocus binding.
     property bool needsKeyboardFocus: launcherActive || _pendingOpen
 
+    // Pixels to reserve at the bottom of the screen so windows don't slide under the dock.
+    // Matches the old Drawers.qml exclusiveZone formula exactly.
+    readonly property int dockReservationZone: launcherActive ? -1 : (dockWidget.exclusiveZoneHeight > 0 ? dockWidget.exclusiveZoneHeight : -1)
+
     // --- State ---
     readonly property int _frameInset: MatusConfig.screenFrameMode !== 0 ? MatusConfig.screenFrameThickness : 0
     property bool _pendingOpen: false
@@ -109,6 +113,7 @@ Item {
     }
 
     Component.onCompleted: {
+        MatusOverlays.drawersContent = root;
         _preloadTimer.start();
     }
 

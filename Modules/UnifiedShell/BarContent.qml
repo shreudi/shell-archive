@@ -47,6 +47,9 @@ Item {
     readonly property real _barShapeWidth: root._insetWidth * (MatusConfig.barWidth / 100)
     property real barContentHeight: _contentHeight
     readonly property real barBottomY: _frameInset + _contentHeight + _topPad
+    // Pixels to reserve at the top of the screen so windows don't slide under the bar.
+    // Matches the old Bar.qml exclusiveZone formula exactly.
+    readonly property int barReservationZone: MatusConfig.barAutoHide ? -1 : (_frameInset + _contentHeight + _topPad + _bottomPad)
 
     property real revealProgress: 1.0
     readonly property bool reveal: !MatusConfig.barAutoHide || topHoverZone.hovered || contentHoverZone.hovered || MatusOverlays.activePopups > 0
