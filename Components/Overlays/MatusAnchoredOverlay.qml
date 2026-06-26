@@ -98,8 +98,8 @@ Item {
         contentWindow.screen = screen;
         bgWindow.screen = screen;
 
-        var barW = barWindow._isFloatingLayout ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
-        var barLeft = (barWindow._isFloatingLayout ? ((barWindow.width - barW) / 2) : 0) + barWindow._frameInset;
+        var barW = barWindow._isFloatingLayout ? (barWindow._insetWidth * MatusConfig.barWidth / 100) : barWindow.width;
+        var barLeft = barWindow._isFloatingLayout ? ((barWindow.width - barW) / 2) : barWindow._frameInset;
         var marginSide = barLeft + Theming.barPadding;
         
         // Flat/Waterdrop bars have rounded corners. The connection point must be inset past the corner radius.

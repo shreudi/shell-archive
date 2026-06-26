@@ -37,10 +37,12 @@ Item {
             }
 
             // Input mask: capture only the interactive hitboxes from bar + drawers;
-            // everything else passes through to windows below.
+            // everything else passes through to windows below. Region uses item
+            // geometry regardless of visibility, so each zone is gated on its
+            // active state to avoid a full-screen catcher eating all clicks.
             mask: Region {
                 Region {
-                    item: barContentLoader.item ? barContentLoader.item.hoverHitbox : null
+                    item: (barContentLoader.item && MatusConfig.barAutoHide) ? barContentLoader.item.hoverHitbox : null
                 }
 
                 Region {
@@ -48,7 +50,7 @@ Item {
                 }
 
                 Region {
-                    item: drawersContentLoader.item ? drawersContentLoader.item.launcherHitbox : null
+                    item: (drawersContentLoader.item && drawersContentLoader.item.launcherActive) ? drawersContentLoader.item.launcherHitbox : null
                 }
 
                 Region {
@@ -79,9 +81,13 @@ Item {
                 z: 2
                 sourceComponent: BarContent {
                     anchors.fill: parent
-                    shellPanel: shellPanel
-                    screen: shellPanel.modelData
-                    osd: unifiedShell.osd
+                    screen: modelData
+                }
+                // sourceComponent is an isolated context where outer ids (shellPanel,
+                // unifiedShell) don't resolve — only the injected modelData does.
+                onLoaded: {
+                    item.shellPanel = shellPanel
+                    item.osd = unifiedShell.osd
                 }
             }
 
@@ -95,8 +101,10 @@ Item {
                 z: 3
                 sourceComponent: DrawersContent {
                     anchors.fill: parent
-                    shellPanel: shellPanel
-                    screen: shellPanel.modelData
+                    screen: modelData
+                }
+                onLoaded: {
+                    item.shellPanel = shellPanel
                 }
             }
         }
