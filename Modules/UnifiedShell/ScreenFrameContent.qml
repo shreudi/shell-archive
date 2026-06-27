@@ -15,7 +15,6 @@ Item {
     property var drawersWindow: null
 
     readonly property int _baseThickness: Math.max(0, Math.min(MatusConfig.screenFrameThickness, 40))
-    readonly property bool _containBar: MatusConfig.screenFrameContainBar
 
     property HyprlandMonitor monitor: targetScreen ? Hyprland.monitorFor(targetScreen) : null
     readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
@@ -44,7 +43,7 @@ Item {
     // IS the top of the frame) — peninsula height tracks the bar, blending back to the
     // base ring as the bar retracts. Waterdrop merges via its own flush pill (no peninsula).
     readonly property real topThickness: {
-        if (root.isConnected && root._containBar && root.frameRingVisible)
+        if (root.isConnected && root.frameRingVisible)
             return root.barContentHeight * root.barRevealProgress
                  + root._baseThickness * root._hoverProgress * (1.0 - root.barRevealProgress);
         return root._baseThickness * root._hoverProgress;
@@ -82,7 +81,7 @@ Item {
     readonly property bool isFlat: barWindow && barWindow._isFlat
     readonly property bool isWaterdrop: barWindow && barWindow._isWaterdrop
     readonly property bool isConnected: barWindow && barWindow._isConnected
-    readonly property color barColor: root._containBar ? Theming.surfaceContainer : (barWindow ? barWindow._barColor : Theming.surface)
+    readonly property color barColor: root.frameRingVisible ? Theming.surfaceContainer : (barWindow ? barWindow._barColor : Theming.surface)
 
     readonly property real dockWidth: drawersWindow ? drawersWindow.islandWidth : 0
     readonly property real dockHeight: drawersWindow ? drawersWindow.islandHeight : 0
@@ -137,7 +136,7 @@ Item {
             Rectangle {
                 readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
 
-                visible: root.hasBar && root.isWaterdrop && root.frameRingVisible && root._containBar
+                visible: root.hasBar && root.isWaterdrop && root.frameRingVisible
                 x: (parent.width - pillWidth) / 2
                 y: 0
                 width: pillWidth
@@ -247,7 +246,7 @@ Item {
         Item {
             id: connectedBarBg
 
-            visible: root.hasBar && root.isConnected && (!root.frameRingVisible || !root._containBar)
+            visible: root.hasBar && root.isConnected && !root.frameRingVisible
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top

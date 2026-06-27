@@ -70,7 +70,6 @@ Item {
 
     property alias screenFrameMode: adapter.screenFrameMode
     property alias screenFrameThickness: adapter.screenFrameThickness
-    property alias screenFrameContainBar: adapter.screenFrameContainBar
 
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
     property alias lyricsBackend: adapter.lyricsBackend
@@ -130,7 +129,6 @@ Item {
         readonly property int screenCornerRadius: 23
         readonly property int screenFrameMode: 0
         readonly property int screenFrameThickness: 6
-        readonly property bool screenFrameContainBar: true
         readonly property string lastPlayerIdentity: ""
         readonly property string lyricsBackend: "Auto"
         readonly property bool lyricsVisible: false
@@ -281,7 +279,6 @@ Item {
             property int screenCornerRadius: root.defaults.screenCornerRadius
             property int screenFrameMode: root.defaults.screenFrameMode
             property int screenFrameThickness: root.defaults.screenFrameThickness
-            property bool screenFrameContainBar: root.defaults.screenFrameContainBar
             property string lastPlayerIdentity: root.defaults.lastPlayerIdentity
             property string lyricsBackend: root.defaults.lyricsBackend
             property bool lyricsVisible: root.defaults.lyricsVisible

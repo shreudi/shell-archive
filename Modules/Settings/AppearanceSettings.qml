@@ -136,20 +136,4 @@ Column {
             MatusLogger.log("Set", "Screen frame thickness reset to " + MatusConfig.defaults.screenFrameThickness + "px");
         }
     }
-
-    MatusSettingsRow {
-        visible: MatusConfig.screenFrameMode !== 0
-        iconName: "crop_din"
-        title: "Frame wraps bar"
-        subtitle: "Bar merges into screen frame edge"
-        active: MatusConfig.screenFrameContainBar
-
-        MatusToggleSwitch {
-            checked: MatusConfig.screenFrameContainBar
-            onToggled: {
-                MatusConfig.screenFrameContainBar = !MatusConfig.screenFrameContainBar;
-                MatusLogger.log("Set", "Frame contains bar: " + MatusConfig.screenFrameContainBar);
-            }
-        }
-    }
 }
