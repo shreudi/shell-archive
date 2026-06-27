@@ -130,6 +130,20 @@ Item {
                 color: "white"
                 visible: width > 0 && height > 0
             }
+
+            // Waterdrop notch: punch through the top ring in the pill's x-range so the
+            // separate pill is the only surface there (no overlap → no double-transparency
+            // darkening, and its rounded corners show against the desktop below).
+            Rectangle {
+                readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
+
+                visible: root.hasBar && root.isWaterdrop && root.frameRingVisible && root._containBar
+                x: (parent.width - pillWidth) / 2
+                y: 0
+                width: pillWidth
+                height: root.topThickness
+                color: "white"
+            }
         }
 
         // === 2. Bar Background ===
@@ -175,7 +189,7 @@ Item {
             anchors.top: parent.top
             anchors.topMargin: 0
             width: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
-            height: root.barInset + root.barContentHeight
+            height: root.barContentHeight
             transform: Translate {
                 y: root.waterdropBgTranslateY
             }
@@ -204,6 +218,26 @@ Item {
                     bottomLeftRadius: root.barContentHeight / 2
                     bottomRightRadius: root.barContentHeight / 2
                 }
+            }
+
+            // Concave swoops right below the frame ring — round the pill's shoulders
+            // where it emerges from beneath the top strip (the waterdrop silhouette).
+            RoundCorner {
+                anchors.top: parent.top
+                anchors.topMargin: root.topThickness
+                anchors.right: waterdropBgGroup.left
+                implicitSize: root.barInset > 0 ? root.barContentHeight / 3 : root.barContentHeight / 2
+                corner: RoundCorner.CornerEnum.TopRight
+                color: root.barColor
+            }
+
+            RoundCorner {
+                anchors.top: parent.top
+                anchors.topMargin: root.topThickness
+                anchors.left: waterdropBgGroup.right
+                implicitSize: root.barInset > 0 ? root.barContentHeight / 3 : root.barContentHeight / 2
+                corner: RoundCorner.CornerEnum.TopLeft
+                color: root.barColor
             }
         }
 
