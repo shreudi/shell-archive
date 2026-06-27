@@ -130,17 +130,21 @@ Item {
                 visible: width > 0 && height > 0
             }
 
-            // Waterdrop notch: punch through the top ring in the pill's x-range so the
-            // separate pill is the only surface there (no overlap → no double-transparency
-            // darkening, and its rounded corners show against the desktop below).
+            // Waterdrop notch: cut the full pill height from the frame ring so frameFill
+            // has zero pixels behind the entire pill area. Uses conditional dimensions
+            // (NOT visible) so the item is always in the render tree — geometry changes
+            // propagate through the visible:false parent's layer and trigger texture updates.
+            // A visible:false binding would not propagate, causing the mask to be stale on
+            // startup (before barWindow loads) and only fix after a manual property change.
             Rectangle {
                 readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
+                readonly property bool active: root.hasBar && root.isWaterdrop && root.frameRingVisible
+                readonly property real notchW: active ? pillWidth : 0
 
-                visible: root.hasBar && root.isWaterdrop && root.frameRingVisible
-                x: (parent.width - pillWidth) / 2
+                x: (parent.width - notchW) / 2
                 y: 0
-                width: pillWidth
-                height: root.topThickness
+                width: notchW
+                height: active ? root.barContentHeight : 0
                 color: "white"
             }
         }
@@ -177,9 +181,11 @@ Item {
         }
 
         // Waterdrop mode: centered pill that merges INTO the frame ring.
-        // The pill starts at the screen top (y=0) and passes through the frame ring.
-        // Its surfaceContainer fill blends with the ring at the overlap, so only the
-        // rounded bottom corners read as a distinct drop below the frame.
+        // The pill starts at y=0 flush with the screen edge, passing through the frame ring.
+        // layer.enabled + shadow only when floating (barInset === 0) — when the frame ring
+        // is active the pill merges with it and needs no shadow. MultiEffect always allocates
+        // padding for shadow geometry even when shadowEnabled:false, which leaks semi-transparent
+        // pixels outside the item bounds and causes visible artifacts at partial opacity.
         Item {
             id: waterdropBarBg
 
@@ -197,17 +203,17 @@ Item {
                 id: waterdropBgGroup
 
                 anchors.fill: parent
-                layer.enabled: true
+                layer.enabled: root.barInset === 0
                 layer.smooth: true
                 layer.effect: MultiEffect {
-                    shadowEnabled: root.barInset === 0
+                    shadowEnabled: true
                     shadowBlur: 1.0
                     shadowColor: Qt.rgba(0, 0, 0, 0.5)
                     shadowVerticalOffset: 0
                     shadowHorizontalOffset: 0
                 }
 
-                // Flat top (hidden behind the frame ring / flush with the screen edge),
+                // Flat top (flush with screen edge / hidden behind the frame ring),
                 // rounded bottom corners form the waterdrop drop below the frame.
                 ClippingRectangle {
                     anchors.fill: parent

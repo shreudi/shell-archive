@@ -11,7 +11,7 @@ hl.layer_rule({ match = { namespace = "^matushell:.*" }, no_anim = true })
 -- Unified shell surface: blur + ignore_alpha (all shell backgrounds live here).
 -- Overridden dynamically by MatusConfig._updateHyprlandIgnoreAlpha when the user
 -- changes blur/transparency settings.
-hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }, blur = true, ignore_alpha = 0.0 })
+hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }, blur = false, ignore_alpha = 0.0 })
 -- Non-visual overlays: no blur needed.
 hl.layer_rule({ match = { namespace = "^matushell:screencorners$" }, blur = false })
 -- Reservation windows are invisible space-holders — no blur needed
