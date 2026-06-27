@@ -108,32 +108,4 @@ Column {
             }
         }
     }
-
-    MatusSliderRow {
-        id: frameThicknessSlider
-
-        width: parent.width
-        visible: MatusConfig.screenFrameMode !== 0
-        title: "Frame thickness"
-        subtitle: "Border width around screen"
-        iconName: "border_style"
-        sliderVariant: MatusSlider.Variant.XXS
-        mode: MatusSliderRow.Mode.Title
-        value: MatusConfig.screenFrameThickness
-        minValue: 1
-        maxValue: 20
-        unit: " px"
-        defaultValue: MatusConfig.defaults.screenFrameThickness
-        onSliderValueChanged: function(newValue) {
-            MatusConfig.screenFrameThickness = newValue;
-            MatusLogger.log("Set", "Screen frame thickness: " + newValue + "px");
-        }
-        onResetClicked: {
-            MatusConfig.screenFrameThickness = MatusConfig.defaults.screenFrameThickness;
-            frameThicknessSlider.value = Qt.binding(function() {
-                return MatusConfig.screenFrameThickness;
-            });
-            MatusLogger.log("Set", "Screen frame thickness reset to " + MatusConfig.defaults.screenFrameThickness + "px");
-        }
-    }
 }

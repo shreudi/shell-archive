@@ -14,7 +14,7 @@ Item {
     property var barWindow: null
     property var drawersWindow: null
 
-    readonly property int _baseThickness: Math.max(0, Math.min(MatusConfig.screenFrameThickness, 40))
+    readonly property int _baseThickness: MatusConfig.screenFrameThickness
 
     property HyprlandMonitor monitor: targetScreen ? Hyprland.monitorFor(targetScreen) : null
     readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
@@ -139,7 +139,11 @@ Item {
             Rectangle {
                 readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
                 readonly property bool active: root.hasBar && root.isWaterdrop && root.frameRingVisible
-                readonly property real notchW: active ? pillWidth : 0
+                // 1px narrower per side than the pill so the pill's opaque vertical edges
+                // overhang the frame's cut edge, covering its texture-softened AA. The
+                // pill renders direct + opaque when framed, so the overhang is single
+                // coverage (no double-stack line). An exact-width notch leaves a side gap.
+                readonly property real notchW: active ? Math.max(0, pillWidth - 2) : 0
 
                 x: (parent.width - notchW) / 2
                 y: 0
@@ -291,7 +295,12 @@ Item {
             width: islandWidth + (bulge * 2)
             height: islandHeight
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: root.barInset
+            // Overlap the frame ring by 1px so the dock's opaque flat bottom covers
+            // the frame's texture-softened inner edge (the ring is painted through a
+            // MultiEffect mask, so its edge is ~1px AA; an exact touch leaves a hairline
+            // gap). Safe now that the dock renders direct + opaque when framed (layer
+            // off above) — opaque-over-frame is single coverage, no double-stack line.
+            anchors.bottomMargin: root.barInset > 0 ? root.barInset - 1 : 0
             anchors.horizontalCenter: parent.horizontalCenter
             transform: Translate {
                 y: root.dockTranslateY
@@ -301,18 +310,18 @@ Item {
                 id: islandMask
 
                 anchors.fill: parent
+                // Layer + MultiEffect shadow only when floating (no frame). When the
+                // frame is active the dock merges with the ring, so render the shapes
+                // directly (opaque) — a persistent layer would leak semi-transparent
+                // shadow-padding pixels at the bottom junction (the faint line), the
+                // same artifact the waterdrop pill avoids at line 206. The former
+                // self-mask (maskSource pointing back at this item) was identity, so
+                // dropping it is safe; the shadow uses the item's own alpha for its shape.
                 layer.smooth: true
-                layer.enabled: true
+                layer.enabled: root.barInset === 0
                 antialiasing: true
                 layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: islandMaskTexture
-                    maskThresholdMin: 0.5
-                    maskSpreadAtMin: 1.0
-                    // When the frame is active the dock rests on the frame ring (same
-                    // surfaceContainer, same surface). The shadow at the bottom junction
-                    // makes them appear as separate surfaces — suppress it.
-                    shadowEnabled: root.barInset === 0
+                    shadowEnabled: true
                     shadowBlur: 1.0
                     shadowColor: Qt.rgba(0, 0, 0, 0.5)
                     shadowVerticalOffset: 0
@@ -351,14 +360,6 @@ Item {
                     anchors.bottomMargin: 0
                     anchors.left: islandMainBody.right
                 }
-            }
-
-            ShaderEffectSource {
-                id: islandMaskTexture
-
-                sourceItem: islandMask
-                hideSource: true
-                live: true
             }
         }
     }

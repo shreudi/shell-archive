@@ -69,7 +69,9 @@ Item {
     property alias screenCornerRadius: adapter.screenCornerRadius
 
     property alias screenFrameMode: adapter.screenFrameMode
-    property alias screenFrameThickness: adapter.screenFrameThickness
+    // Frame ring thickness is fixed (not user-adjustable) so the bar/dock-to-frame
+    // merge geometry is deterministic. See ScreenFrameContent.qml.
+    readonly property int screenFrameThickness: 10
 
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
     property alias lyricsBackend: adapter.lyricsBackend
@@ -128,7 +130,6 @@ Item {
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
         readonly property int screenFrameMode: 0
-        readonly property int screenFrameThickness: 6
         readonly property string lastPlayerIdentity: ""
         readonly property string lyricsBackend: "Auto"
         readonly property bool lyricsVisible: false
@@ -278,7 +279,6 @@ Item {
             property int screenCornerMode: root.defaults.screenCornerMode
             property int screenCornerRadius: root.defaults.screenCornerRadius
             property int screenFrameMode: root.defaults.screenFrameMode
-            property int screenFrameThickness: root.defaults.screenFrameThickness
             property string lastPlayerIdentity: root.defaults.lastPlayerIdentity
             property string lyricsBackend: root.defaults.lyricsBackend
             property bool lyricsVisible: root.defaults.lyricsVisible
