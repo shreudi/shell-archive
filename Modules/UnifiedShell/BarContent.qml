@@ -43,13 +43,15 @@ Item {
     readonly property bool _isWaterdrop: MatusConfig.barMode === "waterdrop"
     readonly property bool _isFloatingLayout: _isFlat || _isWaterdrop
     readonly property bool _isConnected: MatusConfig.barMode === "connected"
+    // True when the connected bar merges into the frame ring (frame on + containBar):
+    // the bar IS the top of the frame, so content/reservation drop the _frameInset gap.
+    readonly property bool _mergedWithFrame: _isConnected && MatusConfig.screenFrameContainBar && _frameInset > 0
     readonly property color _barColor: Theming.surface
     readonly property real _barShapeWidth: root._insetWidth * (MatusConfig.barWidth / 100)
     property real barContentHeight: _contentHeight
-    readonly property real barBottomY: _frameInset + _contentHeight + _topPad
+    readonly property real barBottomY: (_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad
     // Pixels to reserve at the top of the screen so windows don't slide under the bar.
-    // Matches the old Bar.qml exclusiveZone formula exactly.
-    readonly property int barReservationZone: MatusConfig.barAutoHide ? -1 : (_frameInset + _contentHeight + _topPad + _bottomPad)
+    readonly property int barReservationZone: MatusConfig.barAutoHide ? -1 : ((_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad + _bottomPad)
 
     property real revealProgress: 1.0
     readonly property bool reveal: !MatusConfig.barAutoHide || topHoverZone.hovered || contentHoverZone.hovered || MatusOverlays.activePopups > 0
@@ -209,8 +211,9 @@ Item {
         // MouseArea.containsMouse gets orphaned without this visibility toggle.
         visible: !MatusConfig.barAutoHide || root.reveal || root.revealProgress > 0
         anchors.top: parent.top
-        // needs to add the frameInset+topPad so flat mode content is pushed down to match the height of connected mode
-        anchors.topMargin: root._frameInset + root._topPad + Math.floor(Theming.barPadding / 2)
+        // needs to add the frameInset+topPad so flat/waterdrop content is pushed down below
+        // the frame ring. Connected+contained drops the gap — the bar fills from the top.
+        anchors.topMargin: (root._mergedWithFrame ? 0 : root._frameInset) + root._topPad + Math.floor(Theming.barPadding / 2)
         anchors.horizontalCenter: parent.horizontalCenter
         width: root._isFloatingLayout ? (root._insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root._insetWidth - 2 * Theming.barPadding)
         height: Theming.barHeight

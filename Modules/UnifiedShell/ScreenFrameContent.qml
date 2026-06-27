@@ -39,18 +39,19 @@ Item {
         return 1.0;
     }
 
-    // Peninsula: drop the top mask edge to wrap the bar.
-    // Connected only — the frame ring extends down so the bar IS the top of the frame.
-    // Flat is strictly floating and never peninsular. Waterdrop connects via flush positioning.
-    readonly property real barExpansion: (frameRingVisible && _containBar && isConnected)
-        ? Math.round(root.barContentHeight * barRevealProgress) : 0
-
     // Per-side frame thickness. Left/right/bottom are uniform (base × hover progress).
-    // Top adds barExpansion so the ring deforms into a peninsula around the bar.
-    readonly property real topThickness: _baseThickness * _hoverProgress + barExpansion
-    readonly property real leftThickness: _baseThickness * _hoverProgress
-    readonly property real rightThickness: _baseThickness * _hoverProgress
-    readonly property real bottomThickness: _baseThickness * _hoverProgress
+    // Top: when the connected bar is contained, it REPLACES the top frame strip (the bar
+    // IS the top of the frame) — peninsula height tracks the bar, blending back to the
+    // base ring as the bar retracts. Waterdrop merges via its own flush pill (no peninsula).
+    readonly property real topThickness: {
+        if (root.isConnected && root._containBar && root.frameRingVisible)
+            return root.barContentHeight * root.barRevealProgress
+                 + root._baseThickness * root._hoverProgress * (1.0 - root.barRevealProgress);
+        return root._baseThickness * root._hoverProgress;
+    }
+    readonly property real leftThickness: root._baseThickness * root._hoverProgress
+    readonly property real rightThickness: root._baseThickness * root._hoverProgress
+    readonly property real bottomThickness: root._baseThickness * root._hoverProgress
 
     readonly property real innerRadius: {
         if (fullscreen) {
@@ -162,12 +163,10 @@ Item {
             }
         }
 
-        // Waterdrop mode: centered pill that emerges from the frame ring.
-        // The pill body starts at the frame inner edge (barInset) — NOT overlapping
-        // the frame ring — to avoid double-transparency darkening where two
-        // semi-transparent surfaceContainer surfaces stack.
-        // Bridging corners at the frame inner edge connect the pill shoulders to
-        // the ring, giving the "waterdrop" silhouette.
+        // Waterdrop mode: centered pill that merges INTO the frame ring.
+        // The pill starts at the screen top (y=0) and passes through the frame ring.
+        // Its surfaceContainer fill blends with the ring at the overlap, so only the
+        // rounded bottom corners read as a distinct drop below the frame.
         Item {
             id: waterdropBarBg
 
@@ -184,12 +183,7 @@ Item {
             Item {
                 id: waterdropBgGroup
 
-                // Pill body starts below the frame ring — no overlap.
-                anchors.top: parent.top
-                anchors.topMargin: root.barInset
-                anchors.left: parent.left
-                anchors.right: parent.right
-                height: root.barContentHeight
+                anchors.fill: parent
                 layer.enabled: true
                 layer.smooth: true
                 layer.effect: MultiEffect {
@@ -200,41 +194,16 @@ Item {
                     shadowHorizontalOffset: 0
                 }
 
-                // Capsule: rounded bottom, flat top (top is flush with frame inner edge).
-                Rectangle {
+                // Flat top (hidden behind the frame ring / flush with the screen edge),
+                // rounded bottom corners form the waterdrop drop below the frame.
+                ClippingRectangle {
                     anchors.fill: parent
-                    radius: root.barContentHeight / 2
                     color: root.barColor
+                    topLeftRadius: 0
+                    topRightRadius: 0
+                    bottomLeftRadius: root.barContentHeight / 2
+                    bottomRightRadius: root.barContentHeight / 2
                 }
-
-                // Flatten the top half so only the bottom shows rounded corners.
-                Rectangle {
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    height: root.barContentHeight / 2
-                    color: root.barColor
-                }
-            }
-
-            // Bridging corners at the frame inner edge — connect the pill shoulders to
-            // the frame ring sides. Outside the layer (layers clip children to bounds).
-            RoundCorner {
-                anchors.top: parent.top
-                anchors.topMargin: root.barInset
-                anchors.right: waterdropBgGroup.left
-                implicitSize: root.barContentHeight / 2
-                corner: RoundCorner.CornerEnum.TopRight
-                color: root.barColor
-            }
-
-            RoundCorner {
-                anchors.top: parent.top
-                anchors.topMargin: root.barInset
-                anchors.left: waterdropBgGroup.right
-                implicitSize: root.barContentHeight / 2
-                corner: RoundCorner.CornerEnum.TopLeft
-                color: root.barColor
             }
         }
 
