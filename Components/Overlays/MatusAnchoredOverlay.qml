@@ -84,7 +84,7 @@ Item {
 
         MatusOverlays.activePopups++;
 
-        if (MatusConfig.barAutoHide && barWindow.revealProgress < 1.0) {
+        if (barWindow.effectiveAutoHide && barWindow.revealProgress < 1.0) {
             _pendingBarReveal = true;
             return ;
         }

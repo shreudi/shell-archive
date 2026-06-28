@@ -49,10 +49,16 @@ Item {
     property real barContentHeight: _contentHeight
     readonly property real barBottomY: (_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad
     // Pixels to reserve at the top of the screen so windows don't slide under the bar.
-    readonly property int barReservationZone: MatusConfig.barAutoHide ? -1 : ((_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad + _bottomPad)
+    readonly property int barReservationZone: effectiveAutoHide ? -1 : ((_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad + _bottomPad)
+
+    // Fullscreen forces auto-hide behavior regardless of user setting —
+    // bar must retract so fullscreen windows use the full screen.
+    readonly property HyprlandMonitor _monitor: screen ? Hyprland.monitorFor(screen) : null
+    readonly property bool _fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, _monitor ? _monitor.name : "")
+    readonly property bool effectiveAutoHide: MatusConfig.barAutoHide || _fullscreen
 
     property real revealProgress: 1.0
-    readonly property bool reveal: !MatusConfig.barAutoHide || topHoverZone.hovered || contentHoverZone.hovered || MatusOverlays.activePopups > 0
+    readonly property bool reveal: !effectiveAutoHide || topHoverZone.hovered || contentHoverZone.hovered || MatusOverlays.activePopups > 0
     readonly property real _revealTranslateY: (1.0 - Math.min(1.0, revealProgress)) * -(root._contentHeight + root._bulge + root._topPad + 10)
 
     // Returns the left margin for a panel anchored to a bar section, in unified-panel
@@ -124,7 +130,7 @@ Item {
     Item {
         id: topHoverArea
 
-        visible: MatusConfig.barAutoHide
+        visible: effectiveAutoHide
         z: 9999
         anchors.top: parent.top
         anchors.topMargin: root._frameInset
@@ -201,13 +207,14 @@ Item {
     // --- Widget content area (placed above the background) ---
     // Single instance, positioned dynamically per mode
     // Bar backgrounds are rendered on the unified ScreenFrame surface for seamless blur
+    // contentArea is the mask anchor for the Wayland input region (Region { item: contentArea }).
+    // Region tracks x/y/w/h but NOT transformChanged, so the reveal Translate lives on the
+    // inner wrapper — keeping the mask anchor at a stable position across reveal animations.
     Item {
         id: contentArea
 
         // Clear widget MouseArea hover/press states when bar is fully hidden.
-        // transform: Translate moves visuals only, not logical geometry —
-        // MouseArea.containsMouse gets orphaned without this visibility toggle.
-        visible: !MatusConfig.barAutoHide || root.reveal || root.revealProgress > 0
+        visible: !effectiveAutoHide || root.reveal || root.revealProgress > 0
         anchors.top: parent.top
         // needs to add the frameInset+topPad so flat/waterdrop content is pushed down below
         // the frame ring. Connected+contained drops the gap — the bar fills from the top.
@@ -215,36 +222,42 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: root._isFloatingLayout ? (root._insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root._insetWidth - 2 * Theming.barPadding)
         height: Theming.barHeight
-        transform: Translate { y: root._revealTranslateY }
 
-        HoverHandler {
-            id: contentHoverZone
-        }
+        Item {
+            id: contentSlide
 
-        // Left section — widgets anchored to the left edge
-        MatusBarSection {
-            barWindow: root
-            layout: MatusConfig.barLeftLayout
-            anchors.left: parent.left
-            anchors.leftMargin: Theming.spacingMd
-            anchors.verticalCenter: parent.verticalCenter
-        }
+            anchors.fill: parent
+            transform: Translate { y: root._revealTranslateY }
 
-        // Middle section — widgets centered horizontally
-        MatusBarSection {
-            barWindow: root
-            layout: MatusConfig.barMiddleLayout
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-        }
+            HoverHandler {
+                id: contentHoverZone
+            }
 
-        // Right section — widgets anchored to the right edge
-        MatusBarSection {
-            barWindow: root
-            layout: MatusConfig.barRightLayout
-            anchors.right: parent.right
-            anchors.rightMargin: Theming.spacingMd
-            anchors.verticalCenter: parent.verticalCenter
+            // Left section — widgets anchored to the left edge
+            MatusBarSection {
+                barWindow: root
+                layout: MatusConfig.barLeftLayout
+                anchors.left: parent.left
+                anchors.leftMargin: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            // Middle section — widgets centered horizontally
+            MatusBarSection {
+                barWindow: root
+                layout: MatusConfig.barMiddleLayout
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            // Right section — widgets anchored to the right edge
+            MatusBarSection {
+                barWindow: root
+                layout: MatusConfig.barRightLayout
+                anchors.right: parent.right
+                anchors.rightMargin: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
     }
 
