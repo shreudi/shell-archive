@@ -56,9 +56,10 @@ Item {
     readonly property HyprlandMonitor _monitor: screen ? Hyprland.monitorFor(screen) : null
     readonly property bool _fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, _monitor ? _monitor.name : "")
     readonly property bool effectiveAutoHide: MatusConfig.barAutoHide || _fullscreen
+    readonly property bool hoverZoneActive: effectiveAutoHide && !_fullscreen
 
     property real revealProgress: 1.0
-    readonly property bool reveal: !effectiveAutoHide || topHoverZone.hovered || contentHoverZone.hovered || MatusOverlays.activePopups > 0
+    readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered)) || MatusOverlays.activePopups > 0
     readonly property real _revealTranslateY: (1.0 - Math.min(1.0, revealProgress)) * -(root._contentHeight + root._bulge + root._topPad + 10)
 
     // Returns the left margin for a panel anchored to a bar section, in unified-panel
@@ -130,7 +131,7 @@ Item {
     Item {
         id: topHoverArea
 
-        visible: effectiveAutoHide
+        visible: hoverZoneActive
         z: 9999
         anchors.top: parent.top
         anchors.topMargin: root._frameInset

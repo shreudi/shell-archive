@@ -42,7 +42,7 @@ Item {
             // active state to avoid a full-screen catcher eating all clicks.
             mask: Region {
                 Region {
-                    item: (barContentLoader.item && barContentLoader.item.effectiveAutoHide) ? barContentLoader.item.hoverHitbox : null
+                    item: (barContentLoader.item && barContentLoader.item.hoverZoneActive) ? barContentLoader.item.hoverHitbox : null
                 }
 
                 Region {
