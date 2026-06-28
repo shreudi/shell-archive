@@ -217,7 +217,8 @@ Item {
                 anchors.topMargin: root.topThickness - 1
                 anchors.right: parent.left
                 anchors.rightMargin: -1
-                implicitSize: root.barInset > 0 ? root.barContentHeight / 3 : root.barContentHeight / 2
+                //implicitSize: root.barInset > 0 ? root.barContentHeight / 3 : root.barContentHeight / 2
+                implicitSize: Theming.radiusMd
                 corner: RoundCorner.CornerEnum.TopRight
                 color: root.barColor
             }
@@ -227,7 +228,8 @@ Item {
                 anchors.topMargin: root.topThickness - 1
                 anchors.left: parent.right
                 anchors.leftMargin: -1
-                implicitSize: root.barInset > 0 ? root.barContentHeight / 3 : root.barContentHeight / 2
+                //implicitSize: root.barInset > 0 ? root.barContentHeight / 3 : root.barContentHeight / 2
+                implicitSize: Theming.radiusMd
                 corner: RoundCorner.CornerEnum.TopLeft
                 color: root.barColor
             }
