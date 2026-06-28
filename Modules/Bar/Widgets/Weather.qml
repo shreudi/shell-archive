@@ -6,12 +6,9 @@ import qs.Components
 MatusBarWidget {
     id: root
 
-    implicitWidth: Theming.spacing * 6
-
     Row {
         id: weatherRow
 
-        x: root.width > 0 ? (root.width - width) / 2 : 0
         spacing: Theming.spacingSm
 
         Text {
