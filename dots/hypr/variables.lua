@@ -30,14 +30,22 @@ return {
 	blurInputMethods = true,
 	blurSize = 10,
 	blurPasses = 3,
-	blurXray = false,
-	blurNoise = 0.02,
+	blurXray = true,
+	blurNoise = 0.05,
+	blurBrightness = 1,
+	blurContrast = 0.89,
+	blurVibrancy = 0.5,
+	blurVibrancyDark = 0.5,
+
+	-- Motion Blur
+	motionBlurEnabled = true,
+	motionBlurSamples = 7,
 
 	-- Shadow
 	shadowEnabled = true,
-	shadowRange = 20,
+	shadowRange = 25,
 	shadowRenderPower = 4,
-	shadowColour = "rgba(" .. scheme.inversePrimary .. "10)",
+	shadowColour = "rgba(" .. scheme.shadow .. "50)",
 	shadowOffset = "0 0",
 
 	-- Gaps
@@ -47,13 +55,15 @@ return {
 	singleWindowGapsOut = 30,
 
 	-- Window styling
-	opacitySingleMode = 1,
-	singleWindowOpacity = 0.85,
+	opacitySingleMode = 0,
+	singleWindowOpacity = 0.92,
+	-- only works if opacitySingleMode is off (0)
+	activeWindowOpacity = 0.92,
+	inactiveWindowOpacity = 0.86,
+
 	windowRounding = 18,
 	windowRoundingPower = 5,
-	windowBorderSize = 2,
-	activeWindowOpacity = 1.0,
-	inactiveWindowOpacity = 1.0,
+	windowBorderSize = 0,
 	activeWindowBorderColour = "rgba(" .. scheme.primary .. "e6)",
 	inactiveWindowBorderColour = "rgba(" .. scheme.onSurfaceVariant .. "1A)",
 

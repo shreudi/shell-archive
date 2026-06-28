@@ -18,8 +18,18 @@ hl.config({
 			input_methods = vars.blurInputMethods,
 			size = vars.blurSize,
 			passes = vars.blurPasses,
+			brightness = vars.blurBrightness,
 			noise = vars.blurNoise,
+			contrast = vars.blurContrast,
+			vibrancy = vars.blurVibrancy,
+			vibrancy_darkness = vars.blurVibrancyDark,
 		},
+
+		-- latest git required
+		-- motion_blur = {
+		-- 	enabled = vars.motionBlurEnabled,
+		-- 	samples = vars.motionBlueSamples,
+		-- },
 
 		shadow = {
 			enabled = vars.shadowEnabled,

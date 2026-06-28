@@ -8,7 +8,7 @@ hl.window_rule({ match = { fullscreen = true }, opacity = "1.0 override" })
 
 -- opacity mode: single (opacitySingleMode == 1). Split mode (0) adds nothing.
 if vars.opacitySingleMode == 1 then
-    hl.window_rule({ match = { fullscreen = false }, opacity = vars.singleWindowOpacity .. " override" })
+	hl.window_rule({ match = { fullscreen = false }, opacity = vars.singleWindowOpacity .. " override" })
 end
 
 ----------------------
@@ -16,7 +16,10 @@ end
 ----------------------
 
 hl.window_rule({ match = { class = "foot|equibop|org\\.quickshell|imv|swappy" }, opaque = true })
-hl.window_rule({ match = { class = "krita|gimp|inkscape|darktable|resolve|kdenlive|shotcut|blender|godot" }, opaque = true })
+hl.window_rule({
+	match = { class = "krita|gimp|inkscape|darktable|resolve|kdenlive|shotcut|blender|godot" },
+	opaque = true,
+})
 
 ----------------------
 ---- Centering --------
@@ -92,10 +95,10 @@ hl.window_rule({ match = { class = "^(org\\.gnome\\.)" }, rounding = 12 })
 
 hl.window_rule({ match = { class = "btop" }, workspace = "special:sysmon" })
 hl.window_rule({
-    match = {
-        class = "feishin|Spotify|Supersonic|Cider|com.github.th_ch.youtube_music|brave-cinhimbnkkaeohfgghhklpknlkffjgod|Plexamp|com-maxrave-simpmusic-MainKt",
-    },
-    workspace = "special:music",
+	match = {
+		class = "feishin|Spotify|Supersonic|Cider|com.github.th_ch.youtube_music|brave-cinhimbnkkaeohfgghhklpknlkffjgod|Plexamp|com-maxrave-simpmusic-MainKt",
+	},
+	workspace = "special:music",
 })
 hl.window_rule({ match = { initial_title = "Spotify( Free)?|Youtube Music" }, workspace = "special:music" })
 hl.window_rule({ match = { class = "discord|equibop|vesktop|whatsapp" }, workspace = "special:communication" })
@@ -165,12 +168,12 @@ hl.window_rule({ match = { class = "^(steam_app_.*)$" }, suppress_event = "activ
 ----------------------
 
 hl.window_rule({
-    name = "warframe-lock",
-    match = { class = "^(steam_app_230410|Warframe.*|steam_app_default)$" },
-    workspace = "4",
-    suppress_event = "activate activatefocus fullscreen maximize",
-    opaque = true,
-    immediate = true,
+	name = "warframe-lock",
+	match = { class = "^(steam_app_230410|Warframe.*|steam_app_default)$" },
+	workspace = "4",
+	suppress_event = "activate activatefocus fullscreen maximize",
+	opaque = true,
+	immediate = true,
 })
 
 ----------------------
