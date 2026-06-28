@@ -43,7 +43,7 @@ Item {
     // IS the top of the frame) — peninsula height tracks the bar, blending back to the
     // base ring as the bar retracts. Waterdrop merges via its own flush pill (no peninsula).
     readonly property real topThickness: {
-        if (root.isConnected && root.frameRingVisible)
+        if (root.isHugging && root.frameRingVisible)
             return root.barContentHeight * root.barRevealProgress
                  + root._baseThickness * root._hoverProgress * (1.0 - root.barRevealProgress);
         return root._baseThickness * root._hoverProgress;
@@ -80,7 +80,7 @@ Item {
     readonly property real waterdropBgTranslateY: barTranslateY
     readonly property bool isFlat: barWindow && barWindow._isFlat
     readonly property bool isWaterdrop: barWindow && barWindow._isWaterdrop
-    readonly property bool isConnected: barWindow && barWindow._isConnected
+    readonly property bool isHugging: barWindow && barWindow._isHugging
     readonly property color barColor: root.frameRingVisible ? Theming.surfaceContainer : (barWindow ? barWindow._barColor : Theming.surface)
 
     readonly property real dockWidth: drawersWindow ? drawersWindow.islandWidth : 0
@@ -239,9 +239,9 @@ Item {
         // When the frame is active the peninsula mask already fills the bar area —
         // this bg is only needed when there's no frame (or containBar is off).
         Item {
-            id: connectedBarBg
+            id: huggingBarBg
 
-            visible: root.hasBar && root.isConnected && !root.frameRingVisible
+            visible: root.hasBar && root.isHugging && !root.frameRingVisible
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top

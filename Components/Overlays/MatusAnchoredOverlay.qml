@@ -53,6 +53,9 @@ Item {
     // The anchor point for standard scaling pop-in animations
     readonly property int _transformOrigin: _isConnected ? (root._isRight ? Item.TopRight : (root._isLeft ? Item.TopLeft : Item.Top)) : Item.Top
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    
+    // Read MatusConfig directly to prevent property-tracking races before barWindow loads
+    readonly property bool _isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
 
     // --- Connected Mode "Sliding Curtain" Animation ---
     // This drives the dynamic height stretching and internal content sliding when connected to the bar.
@@ -294,7 +297,7 @@ Item {
                     }
 
                     // 1. Generate the complex alpha mask FBO + apply self-masking shadow
-                    // The shape group's own ShaderEffectSource feeds back as maskSource,
+                    // The shape group'own ShaderEffectSource feeds back as maskSource,
                     // sharpening alpha edges and casting a shadow in a single GPU pass.
                     // See docs/ui/advanced-masking.md
                     Item {
@@ -326,10 +329,10 @@ Item {
                             width: root.popupWidth + (root._isConnected && _doubleBlobs ? 2 : (root._isConnected && (root._isRight || root._isLeft) ? 1 : 0))
                             height: parent.height
                             color: panelMaskShapes._shapeColor
-                            topLeftRadius: root._isConnected && (barWindow && barWindow._isConnected) && root._isLeft ? Theming.radiusLg : 0
-                            topRightRadius: root._isConnected && (barWindow && barWindow._isConnected) && root._isRight ? Theming.radiusLg : 0
-                            bottomLeftRadius: root._isConnected ? (root._isLeft && (barWindow && barWindow._isConnected) ? 0 : Theming.radiusLg) : 0
-                            bottomRightRadius: root._isConnected ? (root._isRight && (barWindow && barWindow._isConnected) ? 0 : Theming.radiusLg) : 0
+                            topLeftRadius: root._isConnected && root._isBarHugging && root._isLeft ? Theming.radiusLg : 0
+                            topRightRadius: root._isConnected && root._isBarHugging && root._isRight ? Theming.radiusLg : 0
+                            bottomLeftRadius: root._isConnected ? (root._isLeft && root._isBarHugging ? 0 : Theming.radiusLg) : 0
+                            bottomRightRadius: root._isConnected ? (root._isRight && root._isBarHugging ? 0 : Theming.radiusLg) : 0
                         }
 
                         // Left-side concave "blob" bridging the panel to the bar

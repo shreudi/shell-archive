@@ -40,10 +40,10 @@ Item {
     readonly property bool _isFlat: MatusConfig.barMode === "float"
     readonly property bool _isWaterdrop: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "waterdrop"
     readonly property bool _isFloatingLayout: _isFlat || _isWaterdrop
-    readonly property bool _isConnected: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
+    readonly property bool _isHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
     // True when the bar merges into the frame ring (frame on + containBar):
     // the bar IS the top of the frame, so content/reservation drop the _frameInset gap.
-    readonly property bool _mergedWithFrame: (_isConnected || _isWaterdrop) && _frameInset > 0
+    readonly property bool _mergedWithFrame: (_isHugging || _isWaterdrop) && _frameInset > 0
     readonly property color _barColor: Theming.surface
     readonly property real _barShapeWidth: root._insetWidth * (MatusConfig.barWidth / 100)
     property real barContentHeight: _contentHeight
