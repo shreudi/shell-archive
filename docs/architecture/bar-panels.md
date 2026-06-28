@@ -130,7 +130,12 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 
 **Keyboard focus:** `WlrLayershell.keyboardFocus` binds to `DrawersContent.needsKeyboardFocus` — goes `Exclusive` when the launcher needs text input, `None` otherwise.
 
-**Space reservation:** `ExclusionMode.Ignore` means the unified panel cannot reserve screen edge space itself. Two invisible `PanelWindow`s in `ReservationWindows.qml` (`matushell:reservation`, `WlrLayer.Top`) claim the bar (top) and dock (bottom) edges via `exclusiveZone`. Values driven by `BarContent.barReservationZone` and `DrawersContent.dockReservationZone`.
+**Space reservation:** `ExclusionMode.Ignore` means the unified panel cannot reserve screen edge space itself. `ReservationWindows.qml` uses `Variants` over all screens, spawning **four edge-anchored `PanelWindow`s per screen** (`matushell:reservation`, `WlrLayer.Top`, `ExclusionMode.Normal`, empty `mask: Region`). Each edge's `exclusiveZone`:
+- **Left / Right:** `frameZone` — frame ring thickness (`screenFrameThickness`) when the ring is visible, else `-1`.
+- **Top:** `max(frameZone, barZone)` — frame reserves its strip; the bar adds its taller zone on the primary screen only.
+- **Bottom:** `max(frameZone, dockZone)` — frame reserves its strip; the dock adds its zone on the primary screen only.
+
+`frameZone` mirrors `ScreenFrameContent.frameRingVisible` per screen: it is `screenFrameThickness` when `barMode === "connected"` and the ring isn't fullscreen-hidden (`screenFrameMode !== 2 || !fullscreen`), otherwise `-1`. Bar/dock contributions (`BarContent.barReservationZone`, `DrawersContent.dockReservationZone`) apply only on the primary screen (`Quickshell.screens[0]`), matching the bar/dock gating. In flat/float mode `frameZone` is always `-1`, so left/right retract and top/bottom collapse to the existing bar/dock zones — zero behavior change.
 
 **Layer strategy:**
 - Unified shell: `WlrLayer.Overlay` — above all windows, hosts both content and backgrounds.
