@@ -32,15 +32,15 @@ Item {
 
     // --- Geometry and mode properties ---
     readonly property real _bulge: 0
-    readonly property real _topPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0
-    readonly property real _bottomPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatBottomMargin : 0
-    readonly property int _frameInset: MatusConfig.screenFrameMode !== 0 ? MatusConfig.screenFrameThickness : 0
+    readonly property real _topPad: MatusConfig.barMode === "float" ? MatusConfig.barFlatTopMargin : 0
+    readonly property real _bottomPad: MatusConfig.barMode === "float" ? MatusConfig.barFlatBottomMargin : 0
+    readonly property int _frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     readonly property real _contentHeight: Theming.barHeight + Theming.barPadding
     readonly property real _insetWidth: root.width - 2 * _frameInset
-    readonly property bool _isFlat: MatusConfig.barMode === "flat"
-    readonly property bool _isWaterdrop: MatusConfig.barMode === "waterdrop"
+    readonly property bool _isFlat: MatusConfig.barMode === "float"
+    readonly property bool _isWaterdrop: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "waterdrop"
     readonly property bool _isFloatingLayout: _isFlat || _isWaterdrop
-    readonly property bool _isConnected: MatusConfig.barMode === "connected"
+    readonly property bool _isConnected: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
     // True when the bar merges into the frame ring (frame on + containBar):
     // the bar IS the top of the frame, so content/reservation drop the _frameInset gap.
     readonly property bool _mergedWithFrame: (_isConnected || _isWaterdrop) && _frameInset > 0

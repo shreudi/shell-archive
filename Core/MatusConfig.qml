@@ -51,6 +51,7 @@ Item {
 
     property alias barHeight: adapter.barHeight
     property alias barMode: adapter.barMode
+    property alias barConnectedShape: adapter.barConnectedShape
     property alias barAutoHide: adapter.barAutoHide
     property alias barWidth: adapter.barWidth
     property alias barConnectedStrength: adapter.barConnectedStrength
@@ -114,7 +115,8 @@ Item {
         readonly property real baseTransparency: 1.0
         readonly property real layerTransparency: 1.0
         readonly property int barHeight: 36
-        readonly property string barMode: "waterdrop"
+        readonly property string barMode: "connected"
+        readonly property string barConnectedShape: ""
         readonly property bool barAutoHide: false
         readonly property int barWidth: 60
         readonly property int barConnectedStrength: 25
@@ -129,7 +131,7 @@ Item {
         readonly property var barRightLayout: ["systemTray", "colorPicker", "controlCenterToggle", "dateWidget", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
-        readonly property int screenFrameMode: 0
+        readonly property int screenFrameMode: 2
         readonly property string lastPlayerIdentity: ""
         readonly property string lyricsBackend: "Auto"
         readonly property bool lyricsVisible: false
@@ -193,6 +195,7 @@ Item {
         id: configFile
 
         property bool _fileLoaded: false
+        property bool _fileNotFound: false
 
         path: root.configPath
         watchChanges: true
@@ -202,7 +205,32 @@ Item {
                 manualReloadTimer.restart();
             }
         }
-        onLoaded: _fileLoaded = true
+        onLoaded: {
+            _fileLoaded = true
+            var needWrite = false
+            if (adapter.barMode === "flat") {
+                adapter.barMode = "float"
+                needWrite = true
+            } else if (adapter.barMode === "waterdrop") {
+                adapter.barMode = "connected"
+                adapter.barConnectedShape = "waterdrop"
+                needWrite = true
+            }
+
+            if (adapter.barMode === "connected" && adapter.barConnectedShape === "") {
+                adapter.barConnectedShape = "hugging"
+                needWrite = true
+            }
+
+            if (adapter.barMode === "connected" && adapter.screenFrameMode === 0) {
+                adapter.screenFrameMode = 2
+                needWrite = true
+            }
+
+            if (needWrite) {
+                writeAdapter()
+            }
+        }
         onAdapterUpdated: {
             if (_fileLoaded) {
                 blockReloadTimer.restart();
@@ -211,8 +239,15 @@ Item {
         }
         onLoadFailed: function(error) {
             if (error === FileViewError.FileNotFound) {
+                configFile._fileNotFound = true
                 if (!_fileLoaded) {
                     _fileLoaded = true
+                    if (adapter.barConnectedShape === "") {
+                        adapter.barConnectedShape = "waterdrop"
+                    }
+                    if (adapter.screenFrameMode === 0) {
+                        adapter.screenFrameMode = 2
+                    }
                     writeAdapter()
                 }
             }
@@ -264,6 +299,7 @@ Item {
             property real layerTransparency: root.defaults.layerTransparency
             property int barHeight: root.defaults.barHeight
             property string barMode: root.defaults.barMode
+            property string barConnectedShape: root.defaults.barConnectedShape
             property bool barAutoHide: root.defaults.barAutoHide
             property int barWidth: root.defaults.barWidth
             property int barConnectedStrength: root.defaults.barConnectedStrength

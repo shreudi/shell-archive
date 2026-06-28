@@ -24,7 +24,7 @@ Item {
     readonly property real barRevealProgress: barWindow ? barWindow.revealProgress : 1.0
     readonly property real dockRevealProgress: drawersWindow ? drawersWindow.revealProgress : 0.0
 
-    readonly property bool frameRingVisible: MatusConfig.screenFrameMode === 1 || (MatusConfig.screenFrameMode === 2 && !fullscreen)
+    readonly property bool frameRingVisible: MatusConfig.barMode === "connected" && (MatusConfig.screenFrameMode !== 2 || !fullscreen)
 
     // Base ring visibility progress: 0 when frame hidden, 1 normal, animated on fullscreen hover.
     readonly property real _hoverProgress: {
@@ -69,7 +69,7 @@ Item {
         return barWindow.screen === targetScreen;
     }
 
-    readonly property int barInset: MatusConfig.screenFrameMode !== 0 ? MatusConfig.screenFrameThickness : 0
+    readonly property int barInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     readonly property real barContentHeight: barWindow ? barWindow._contentHeight : 0
     readonly property real barTopPad: barWindow ? barWindow._topPad : 0
     readonly property real barTranslateY: barWindow ? barWindow._revealTranslateY : 0

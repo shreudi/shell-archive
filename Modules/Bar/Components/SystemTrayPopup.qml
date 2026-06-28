@@ -95,8 +95,8 @@ PanelWindow {
             var widget = rootWindow.trayItemWidget;
             if (!widget || !widget.QsWindow || !rootWindow.screen) return 0;
             var pos = widget.QsWindow.mapFromItem(widget, 0, widget.height);
-            var topPad = MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0;
-            var frameInset = MatusConfig.screenFrameMode !== 0 ? MatusConfig.screenFrameThickness : 0;
+            var topPad = MatusConfig.barMode === "float" ? MatusConfig.barFlatTopMargin : 0;
+            var frameInset = MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0;
             var contentHeight = Theming.barHeight + Theming.barPadding;
             var barBottomY = contentHeight + topPad + frameInset;
             var calculatedY = barBottomY + Theming.spacingSm;

@@ -82,30 +82,4 @@ Column {
             MatusLogger.log("Set", "Screen corner radius reset to " + MatusConfig.defaults.screenCornerRadius + "px");
         }
     }
-
-    MatusSettingsRow {
-        iconName: "border_outer"
-        title: "Screen frame"
-        active: true
-        subtitle: {
-            switch (MatusConfig.screenFrameMode) {
-            case 0:
-                return "Off";
-            case 1:
-                return "Always visible";
-            case 2:
-                return "Hidden when fullscreen";
-            }
-            return "Unknown";
-        }
-
-        MatusConnectedButton {
-            model: ["Off", "Always", "Auto"]
-            currentIndex: MatusConfig.screenFrameMode
-            onSelected: function(index) {
-                MatusConfig.screenFrameMode = index;
-                MatusLogger.log("Set", "Screen frame mode: " + index);
-            }
-        }
-    }
 }

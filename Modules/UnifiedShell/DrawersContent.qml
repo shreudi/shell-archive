@@ -28,7 +28,7 @@ Item {
     readonly property int dockReservationZone: launcherActive ? -1 : (dockWidget.exclusiveZoneHeight > 0 ? dockWidget.exclusiveZoneHeight : -1)
 
     // --- State ---
-    readonly property int _frameInset: MatusConfig.screenFrameMode !== 0 ? MatusConfig.screenFrameThickness : 0
+    readonly property int _frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     property bool _pendingOpen: false
     property bool _pendingClose: false
     property bool _closingLauncher: false
