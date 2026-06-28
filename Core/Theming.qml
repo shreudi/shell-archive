@@ -61,7 +61,7 @@ Item {
 
     // --- Shell Shadow Tokens ---
     readonly property color shellShadowColor: shadow
-    readonly property real shellShadowOpacity: 0.5
+    readonly property real shellShadowOpacity: 0.6
     readonly property real shellShadowBlur: 1.0
     readonly property int shellShadowOffsetY: 0
     readonly property int shellShadowOffsetX: 0

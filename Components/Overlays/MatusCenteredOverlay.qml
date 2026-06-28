@@ -117,6 +117,7 @@ Item {
             }
 
             // Background separated from content so MultiEffect shadow does not distort text/icons
+            // ponytail: follows ScreenFrameContent.qml parent shadow flattening pattern
             Rectangle {
                 id: bgRect
 
@@ -128,10 +129,11 @@ Item {
                 layer.smooth: true
                 layer.effect: MultiEffect {
                     shadowEnabled: true
-                    shadowBlur: 1.0
-                    shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                    shadowVerticalOffset: 0
-                    shadowHorizontalOffset: 0
+                    shadowColor: Theming.shellShadowColor
+                    shadowOpacity: Theming.shellShadowOpacity
+                    shadowBlur: Theming.shellShadowBlur
+                    shadowVerticalOffset: Theming.shellShadowOffsetY
+                    shadowHorizontalOffset: Theming.shellShadowOffsetX
                 }
             }
 
