@@ -280,11 +280,24 @@ Item {
                 layer.enabled: panelAnim._animating
                 layer.smooth: panelAnim._animating
 
-                // Wrapper to apply transparency safely after masking/shadows
+                // Wrapper to apply transparency safely after shadows
                 // Flattens the opaque backgrounds + shadows so shadows don't bleed inwards
+                // ponytail: follows ScreenFrameContent.qml parent shadow flattening pattern
                 Item {
+                    id: panelBackground
+
                     anchors.fill: parent
                     opacity: MatusConfig.baseTransparency
+                    layer.enabled: true
+                    layer.smooth: true
+                    layer.effect: MultiEffect {
+                        shadowEnabled: !root._isConnected || !root._isBarHugging
+                        shadowColor: Theming.shellShadowColor
+                        shadowOpacity: Theming.shellShadowOpacity
+                        shadowBlur: Theming.shellShadowBlur
+                        shadowVerticalOffset: Theming.shellShadowOffsetY
+                        shadowHorizontalOffset: Theming.shellShadowOffsetX
+                    }
 
                     // Standard floating panel background
                     Rectangle {
@@ -296,31 +309,12 @@ Item {
                         color: Theming.surfaceContainer
                     }
 
-                    // 1. Generate the complex alpha mask FBO + apply self-masking shadow
-                    // The shape group'own ShaderEffectSource feeds back as maskSource,
-                    // sharpening alpha edges and casting a shadow in a single GPU pass.
-                    // See docs/ui/advanced-masking.md
+                    // Connected panel background shapes (merged via layer flattening)
                     Item {
                         id: panelMaskShapes
 
-                        property color _shapeColor: root._isConnected ? Theming.surface : contentRect.color
-
                         visible: root._isConnected
                         anchors.fill: parent
-                        // MUST be enabled to flatten overlapping shapes and anti-aliasing!
-                        layer.enabled: root._isConnected
-                        layer.smooth: true
-                        layer.effect: MultiEffect {
-                            maskEnabled: true
-                            maskSource: panelMaskTexture
-                            maskThresholdMin: 0.5
-                            maskSpreadAtMin: 1.0
-                            shadowEnabled: true
-                            shadowBlur: 1.0
-                            shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                            shadowVerticalOffset: 0
-                            shadowHorizontalOffset: 0
-                        }
 
                         // Main body of the connected panel
                         ClippingRectangle {
@@ -328,7 +322,7 @@ Item {
                             x: root._isConnected && (root._isRight || _doubleBlobs) ? root._bulge - 1 : 0; y: 0
                             width: root.popupWidth + (root._isConnected && _doubleBlobs ? 2 : (root._isConnected && (root._isRight || root._isLeft) ? 1 : 0))
                             height: parent.height
-                            color: panelMaskShapes._shapeColor
+                            color: Theming.surface
                             topLeftRadius: root._isConnected && root._isBarHugging && root._isLeft ? Theming.radiusLg : 0
                             topRightRadius: root._isConnected && root._isBarHugging && root._isRight ? Theming.radiusLg : 0
                             bottomLeftRadius: root._isConnected ? (root._isLeft && root._isBarHugging ? 0 : Theming.radiusLg) : 0
@@ -341,7 +335,7 @@ Item {
                             x: 0; y: 0
                             implicitSize: root._bulge
                             corner: RoundCorner.CornerEnum.TopRight
-                            color: panelMaskShapes._shapeColor
+                            color: Theming.surface
                         }
 
                         // Right-side concave "blob" bridging the panel to the bar
@@ -350,25 +344,13 @@ Item {
                             x: root._isConnected && _doubleBlobs ? root.popupWidth + root._bulge : root.popupWidth; y: 0
                             implicitSize: root._bulge
                             corner: RoundCorner.CornerEnum.TopLeft
-                            color: panelMaskShapes._shapeColor
+                            color: Theming.surface
                         }
-                    }
-
-                    // Capture the mask FBO while hiding the raw shapes from the screen.
-                    // hideSource removes panelMaskShapes from direct rendering; the
-                    // layer.effect MultiEffect on panelMaskShapes is what paints the
-                    // final masked + shadowed result.
-                    ShaderEffectSource {
-                        id: panelMaskTexture
-
-                        sourceItem: panelMaskShapes
-                        hideSource: true
-                        live: true
                     }
                 }
 
                 // The actual payload widgets injected by modules
-                // Separated from the panelMask so the MultiEffect shadow doesn't distort text/icons.
+                // Separated from the panelBackground so the MultiEffect shadow doesn't distort text/icons.
                 // contentClip bounds the payload to the growing curtain in connected mode so sliding
                 // content never paints above the panel onto the bar. Floating mode is unaffected
                 // (clip off, full height == original behavior).
