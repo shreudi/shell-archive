@@ -109,6 +109,15 @@ Theming color transparency is set by the user (stored in `MatusConfig`) and appl
 *   `layerTransparency` (Default: `1.0`): Secondary card buttons and list item rows.
 *   `lockTransparency` (Default: `0.85`): Lock screen dialog card.
 
+### 4.3 Shell Shadow Tokens
+*   `shellShadowColor`: M3 `shadow` color (from matugen).
+*   `shellShadowOpacity` (0.5): Shadow alpha.
+*   `shellShadowBlur` (1.0): MultiEffect blur radius.
+*   `shellShadowOffsetY` (0): Shadow vertical offset.
+*   `shellShadowOffsetX` (0): Shadow horizontal offset.
+*   `shellShadowPadding` (40): Texture padding bleed room in pixels.
+*   Applied via MultiEffect on the unified shell surface with directional `paddingRect` controlling bleed per element (bar bleeds down, dock bleeds up).
+
 ---
 
 ## 5. Animation Spec Curves

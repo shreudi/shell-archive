@@ -59,6 +59,14 @@ Item {
     readonly property color scrim: colors.scrim
     readonly property color shadow: colors.shadow
 
+    // --- Shell Shadow Tokens ---
+    readonly property color shellShadowColor: shadow
+    readonly property real shellShadowOpacity: 0.5
+    readonly property real shellShadowBlur: 1.0
+    readonly property int shellShadowOffsetY: 0
+    readonly property int shellShadowOffsetX: 0
+    readonly property int shellShadowPadding: 40
+
     readonly property color background: colors.background
     readonly property color backgroundOn: colors.on_background
 

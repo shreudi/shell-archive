@@ -95,6 +95,18 @@ Item {
 
         opacity: MatusConfig.baseTransparency
         anchors.fill: parent
+        layer.enabled: true
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            autoPaddingEnabled: false
+            paddingRect: Qt.rect(0, 0, shellBackground.width, shellBackground.height)
+            shadowEnabled: true
+            shadowColor: Theming.shellShadowColor
+            shadowOpacity: Theming.shellShadowOpacity
+            shadowBlur: Theming.shellShadowBlur
+            shadowVerticalOffset: Theming.shellShadowOffsetY
+            shadowHorizontalOffset: Theming.shellShadowOffsetX
+        }
 
         // === 1. Frame Ring ===
         Rectangle {
@@ -139,13 +151,9 @@ Item {
             Rectangle {
                 readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
                 readonly property bool active: root.hasBar && root.isWaterdrop && root.frameRingVisible
-                // 1px narrower per side than the pill so the pill's opaque vertical edges
-                // overhang the frame's cut edge, covering its texture-softened AA. The
-                // pill renders direct + opaque when framed, so the overhang is single
-                // coverage (no double-stack line). An exact-width notch leaves a side gap.
-                readonly property real notchW: active ? Math.max(0, pillWidth - 2) : 0
+                readonly property real notchW: active ? pillWidth : 0
 
-                x: (parent.width - notchW) / 2
+                anchors.horizontalCenter: parent.horizontalCenter
                 y: 0
                 width: notchW
                 height: active ? root.barContentHeight : 0
@@ -172,24 +180,11 @@ Item {
                 anchors.fill: parent
                 radius: MatusConfig.barFlatRadius
                 color: root.barColor
-                layer.enabled: true
-                layer.smooth: true
-                layer.effect: MultiEffect {
-                    shadowEnabled: true
-                    shadowBlur: 1.0
-                    shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                    shadowVerticalOffset: 0
-                    shadowHorizontalOffset: 0
-                }
             }
         }
 
         // Waterdrop mode: centered pill that merges INTO the frame ring.
         // The pill starts at y=0 flush with the screen edge, passing through the frame ring.
-        // layer.enabled + shadow only when floating (barInset === 0) — when the frame ring
-        // is active the pill merges with it and needs no shadow. MultiEffect always allocates
-        // padding for shadow geometry even when shadowEnabled:false, which leaks semi-transparent
-        // pixels outside the item bounds and causes visible artifacts at partial opacity.
         Item {
             id: waterdropBarBg
 
@@ -197,44 +192,31 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: 0
-            width: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
+            // Overlaps the mask cutout horizontally by
+            width: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100) + 2 
             height: root.barContentHeight
             transform: Translate {
                 y: root.waterdropBgTranslateY
             }
 
-            Item {
-                id: waterdropBgGroup
-
+            // Flat top (flush with screen edge / hidden behind the frame ring),
+            // rounded bottom corners form the waterdrop drop below the frame.
+            ClippingRectangle {
                 anchors.fill: parent
-                layer.enabled: root.barInset === 0
-                layer.smooth: true
-                layer.effect: MultiEffect {
-                    shadowEnabled: true
-                    shadowBlur: 1.0
-                    shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                    shadowVerticalOffset: 0
-                    shadowHorizontalOffset: 0
-                }
-
-                // Flat top (flush with screen edge / hidden behind the frame ring),
-                // rounded bottom corners form the waterdrop drop below the frame.
-                ClippingRectangle {
-                    anchors.fill: parent
-                    color: root.barColor
-                    topLeftRadius: 0
-                    topRightRadius: 0
-                    bottomLeftRadius: root.barContentHeight / 2
-                    bottomRightRadius: root.barContentHeight / 2
-                }
+                color: root.barColor
+                topLeftRadius: 0
+                topRightRadius: 0
+                bottomLeftRadius: root.barContentHeight / 2
+                bottomRightRadius: root.barContentHeight / 2
             }
 
             // Concave swoops right below the frame ring — round the pill's shoulders
             // where it emerges from beneath the top strip (the waterdrop silhouette).
             RoundCorner {
                 anchors.top: parent.top
-                anchors.topMargin: root.topThickness
-                anchors.right: waterdropBgGroup.left
+                anchors.topMargin: root.topThickness - 1
+                anchors.right: parent.left
+                anchors.rightMargin: -1
                 implicitSize: root.barInset > 0 ? root.barContentHeight / 3 : root.barContentHeight / 2
                 corner: RoundCorner.CornerEnum.TopRight
                 color: root.barColor
@@ -242,8 +224,9 @@ Item {
 
             RoundCorner {
                 anchors.top: parent.top
-                anchors.topMargin: root.topThickness
-                anchors.left: waterdropBgGroup.right
+                anchors.topMargin: root.topThickness - 1
+                anchors.left: parent.right
+                anchors.leftMargin: -1
                 implicitSize: root.barInset > 0 ? root.barContentHeight / 3 : root.barContentHeight / 2
                 corner: RoundCorner.CornerEnum.TopLeft
                 color: root.barColor
@@ -271,15 +254,6 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 color: root.barColor
-                layer.enabled: true
-                layer.smooth: true
-                layer.effect: MultiEffect {
-                    shadowEnabled: true
-                    shadowBlur: 1.0
-                    shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                    shadowVerticalOffset: 0
-                    shadowHorizontalOffset: 0
-                }
             }
         }
 
@@ -300,66 +274,45 @@ Item {
             // MultiEffect mask, so its edge is ~1px AA; an exact touch leaves a hairline
             // gap). Safe now that the dock renders direct + opaque when framed (layer
             // off above) — opaque-over-frame is single coverage, no double-stack line.
-            anchors.bottomMargin: root.barInset > 0 ? root.barInset - 1 : 0
+            anchors.bottomMargin: root.barInset - 1
             anchors.horizontalCenter: parent.horizontalCenter
             transform: Translate {
                 y: root.dockTranslateY
             }
 
-            Item {
-                id: islandMask
+            ClippingRectangle {
+                id: islandMainBody
 
-                anchors.fill: parent
-                // Layer + MultiEffect shadow only when floating (no frame). When the
-                // frame is active the dock merges with the ring, so render the shapes
-                // directly (opaque) — a persistent layer would leak semi-transparent
-                // shadow-padding pixels at the bottom junction (the faint line), the
-                // same artifact the waterdrop pill avoids at line 206. The former
-                // self-mask (maskSource pointing back at this item) was identity, so
-                // dropping it is safe; the shadow uses the item's own alpha for its shape.
-                layer.smooth: true
-                layer.enabled: root.barInset === 0
+                width: islandVisuals.islandWidth
+                height: parent.height
+                anchors.top: parent.top
+                anchors.horizontalCenter: parent.horizontalCenter
                 antialiasing: true
-                layer.effect: MultiEffect {
-                    shadowEnabled: true
-                    shadowBlur: 1.0
-                    shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                    shadowVerticalOffset: 0
-                    shadowHorizontalOffset: 0
-                }
+                color: Theming.surfaceContainer
+                topLeftRadius: islandVisuals.islandRadius
+                topRightRadius: islandVisuals.islandRadius
+                bottomLeftRadius: 0
+                bottomRightRadius: 0
+            }
 
-                ClippingRectangle {
-                    id: islandMainBody
+            RoundCorner {
+                corner: RoundCorner.CornerEnum.BottomRight
+                implicitSize: islandVisuals.bulge
+                color: Theming.surfaceContainer
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 0
+                anchors.right: islandMainBody.left
+                anchors.rightMargin: -1
+            }
 
-                    width: islandVisuals.islandWidth
-                    height: parent.height
-                    anchors.top: parent.top
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    antialiasing: true
-                    color: Theming.surfaceContainer
-                    topLeftRadius: islandVisuals.islandRadius
-                    topRightRadius: islandVisuals.islandRadius
-                    bottomLeftRadius: 0
-                    bottomRightRadius: 0
-                }
-
-                RoundCorner {
-                    corner: RoundCorner.CornerEnum.BottomRight
-                    implicitSize: islandVisuals.bulge
-                    color: Theming.surfaceContainer
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 0
-                    anchors.right: islandMainBody.left
-                }
-
-                RoundCorner {
-                    corner: RoundCorner.CornerEnum.BottomLeft
-                    implicitSize: islandVisuals.bulge
-                    color: Theming.surfaceContainer
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 0
-                    anchors.left: islandMainBody.right
-                }
+            RoundCorner {
+                corner: RoundCorner.CornerEnum.BottomLeft
+                implicitSize: islandVisuals.bulge
+                color: Theming.surfaceContainer
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 0
+                anchors.left: islandMainBody.right
+                anchors.leftMargin: -1
             }
         }
     }

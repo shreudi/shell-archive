@@ -31,8 +31,6 @@ Item {
     property var osd: null
 
     // --- Geometry and mode properties ---
-    readonly property int _shadowBuffer: 10
-    readonly property int _shadowBufferSize: _shadowBuffer * 2
     readonly property real _bulge: 0
     readonly property real _topPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatTopMargin : 0
     readonly property real _bottomPad: MatusConfig.barMode === "flat" ? MatusConfig.barFlatBottomMargin : 0
