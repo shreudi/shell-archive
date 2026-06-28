@@ -109,9 +109,9 @@ Item {
         contentWindow.WlrLayershell.margins.right = 0;
 
         if (root._anchorSection === "left")
-            contentWindow.WlrLayershell.margins.left = (root._isConnected ? (barWindow._isFloatingLayout ? flatSafeMargin : 0) : marginSide - root._overshootBuffer) - 20;
+            contentWindow.WlrLayershell.margins.left = (root._isConnected ? (barWindow._isFloatingLayout ? flatSafeMargin : barWindow._frameInset) : marginSide - root._overshootBuffer) - 20;
         else if (root._anchorSection === "right")
-            contentWindow.WlrLayershell.margins.right = (root._isConnected ? (barWindow._isFloatingLayout ? flatSafeMargin : 0) : marginSide - root._overshootBuffer) - 20;
+            contentWindow.WlrLayershell.margins.right = (root._isConnected ? (barWindow._isFloatingLayout ? flatSafeMargin : barWindow._frameInset) : marginSide - root._overshootBuffer) - 20;
         else if (root._anchorSection === "middle")
             contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._isConnected ? root._bulge : root._overshootBuffer) - 20;
 
@@ -326,10 +326,10 @@ Item {
                             width: root.popupWidth + (root._isConnected && _doubleBlobs ? 2 : (root._isConnected && (root._isRight || root._isLeft) ? 1 : 0))
                             height: parent.height
                             color: panelMaskShapes._shapeColor
-                            topLeftRadius: 0
-                            topRightRadius: 0
-                            bottomLeftRadius: root._isConnected && (root._isRight || _doubleBlobs) ? Theming.radiusLg : 0
-                            bottomRightRadius: root._isConnected && (root._isLeft || _doubleBlobs) ? Theming.radiusLg : 0
+                            topLeftRadius: root._isConnected && (barWindow && barWindow._isConnected) && root._isLeft ? Theming.radiusLg : 0
+                            topRightRadius: root._isConnected && (barWindow && barWindow._isConnected) && root._isRight ? Theming.radiusLg : 0
+                            bottomLeftRadius: root._isConnected ? (root._isLeft && (barWindow && barWindow._isConnected) ? 0 : Theming.radiusLg) : 0
+                            bottomRightRadius: root._isConnected ? (root._isRight && (barWindow && barWindow._isConnected) ? 0 : Theming.radiusLg) : 0
                         }
 
                         // Left-side concave "blob" bridging the panel to the bar
