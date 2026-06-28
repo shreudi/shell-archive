@@ -51,7 +51,7 @@ Item {
     readonly property int _contentX: _isConnected ? 0 : _overshootBuffer
     
     // The anchor point for standard scaling pop-in animations
-    readonly property int _transformOrigin: _isConnected ? (root._isRight ? Item.TopRight : (root._isLeft ? Item.TopLeft : Item.Top)) : Item.Top
+    readonly property int _transformOrigin: _isConnected ? (root._isRight ? Item.TopRight : (root._isLeft ? Item.TopLeft : Item.Top)) : Item.Center
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     
     // Read MatusConfig directly to prevent property-tracking races before barWindow loads
@@ -277,8 +277,8 @@ Item {
                 opacity: root._isConnected ? 1.0 : panelAnim.panelOpacity
                 scale: root._isConnected ? 1.0 : panelAnim.panelScale
                 transformOrigin: root._transformOrigin
-                layer.enabled: panelAnim._animating
-                layer.smooth: panelAnim._animating
+                layer.enabled: root._isConnected && panelAnim._animating
+                layer.smooth: root._isConnected && panelAnim._animating
 
                 // Wrapper to apply transparency safely after shadows
                 // Flattens the opaque backgrounds + shadows so shadows don't bleed inwards
