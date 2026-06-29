@@ -69,6 +69,7 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 *   `radiusHandle` (5px): Slider handles, scrollbars.
 *   `radiusSm` (8px): Tooltips, text inputs.
 *   `radius` (12px): Cards, buttons, panel elements.
+*   `radiusMd` (16px): Medium cards, concave swoops.
 *   `radiusLg` (20px): Windows, popups, settings sheets.
 *   `radiusLockCard` (75px): Lockscreen card.
 *   `radiusPill` (999px): Static pill shape (ignores multiplier).
@@ -111,7 +112,7 @@ Theming color transparency is set by the user (stored in `MatusConfig`) and appl
 
 ### 4.3 Shell Shadow Tokens
 *   `shellShadowColor`: M3 `shadow` color (from matugen).
-*   `shellShadowOpacity` (0.5): Shadow alpha.
+*   `shellShadowOpacity` (0.6): Shadow alpha.
 *   `shellShadowBlur` (1.0): MultiEffect blur radius.
 *   `shellShadowOffsetY` (0): Shadow vertical offset.
 *   `shellShadowOffsetX` (0): Shadow horizontal offset.

@@ -7,23 +7,26 @@ The Status Bar is Matushell's root shell window (`PanelWindow`, `WlrLayershell.n
 
 ## 1. Bar Geometry & Shape Modes
 
-The status bar window surface itself is transparent (`PanelWindow.color: "transparent"`). Visual boundaries and colors are drawn by internal QML components depending on the active mode (`MatusConfig.barMode`):
+The status bar renders its interactive content (widgets, hover areas) on the unified shell surface (`matushell:shell`, see section 6.1). The bar's visual boundaries and colors are drawn by internal QML components depending on the active mode. There are two top-level `barMode` values — `"float"` and `"connected"` — and connected mode exposes a secondary `barConnectedShape`:
 
-### 1.1 Flat Mode (`barMode = "flat"`)
+### 1.1 Float Mode (`barMode = "float"`)
 *   **Aesthetic:** Floating, centered capsule.
 *   **Dimensions:** Width is a percentage of screen width (`barWidth`, 50-100%). Top margin (`barFlatTopMargin`) and bottom margin (`barFlatBottomMargin`) create gaps around the bar.
 *   **Exclusive Zone:** Configured as `_contentHeight + topMargin + bottomMargin`. Windows tile below the bar's bottom margin.
 
-### 1.2 Waterdrop Mode (`barMode = "waterdrop"`) *(Default)*
-*   **Aesthetic:** Centered pill flush with the top bezel, with concave bridging corners that blend into the screen edge.
-*   **Dimensions:** Same centered-percentage width as flat mode (`barWidth`). The pill's radius is half its height. A flattener rectangle covers the top half so it connects seamlessly to the top bezel.
-*   **Corner Corners:** Two `RoundCorner` shapes (`TopRight` on the left, `TopLeft` on the right) sit outside the pill edges to create concave swoops bridging the pill to the bezel.
-*   **Layout:** Treated as a floating layout (`_isFloatingLayout = _isFlat || _isWaterdrop`) — widget content and panel anchoring calculations are shared with flat mode.
+### 1.2 Connected Mode (`barMode = "connected"`) *(Default)*
+In connected mode the bar merges into the screen frame ring (see section 6.1). `barConnectedShape` selects one of two silhouettes:
 
-### 1.3 Hugging Mode (`barMode = "hugging"`)
-*   **Aesthetic:** Seamless full-width bar with smooth screen-edge transitions.
-*   **Corner Curves:** Quarter-circle `RoundCorner` shapes (rendered using `Shape.CurveRenderer` for anti-aliasing) are placed in a bottom bulge matching `barHuggingStrength` (0–120px) to curve into the screen edges.
-*   **Exclusive Zone:** Set to `_contentHeight` only. Client windows tile directly behind the corner curves.
+#### 1.2.1 Waterdrop (`barConnectedShape = "waterdrop"`)
+*   **Aesthetic:** Centered pill flush with the top bezel, with concave bridging corners that blend into the screen edge.
+*   **Dimensions:** Same centered-percentage width as float mode (`barWidth`). The pill's bottom corners are rounded at half its height; a flat top connects seamlessly to the top bezel through the frame ring.
+*   **Corner Swoops:** Two `RoundCorner` shapes (`TopRight` on the left, `TopLeft` on the right) sit outside the pill edges to create concave swoops where it emerges beneath the frame ring.
+*   **Layout:** Treated as a floating layout (`_isFloatingLayout = _isFlat || _isWaterdrop`) — widget content and panel anchoring calculations are shared with float mode.
+
+#### 1.2.2 Hugging (`barConnectedShape = "hugging"`) *(Default shape)*
+*   **Aesthetic:** Full-width bar that IS the top of the frame ring, with smooth screen-edge transitions. The frame ring's peninsula height tracks the bar height, blending back to the base ring as the bar retracts.
+*   **Merge:** The bar fills from screen edge to screen edge with no gap; `_mergedWithFrame` is true for both hugging and waterdrop when a frame inset exists.
+*   **Source of truth:** `Modules/UnifiedShell/BarContent.qml:40-46` derives the mode flags; `Modules/UnifiedShell/ScreenFrameContent.qml` renders the backgrounds.
 
 ---
 
@@ -32,7 +35,7 @@ The status bar window surface itself is transparent (`PanelWindow.color: "transp
 Widgets are represented by ID strings (e.g., `"clock"`, `"controlCenterToggle"`) stored in layout arrays inside `MatusConfig` (`barLeftLayout`, `barMiddleLayout`, `barRightLayout`).
 
 ### 2.1 File Resolution
-Layout strings are dynamically mapped to widget source URLs inside `Bar.qml`:
+Layout strings are dynamically mapped to widget source URLs inside `Modules/UnifiedShell/BarContent.qml` (`getWidgetUrl`, which resolves to `"../Bar/Widgets/<Name>.qml"`):
 ```qml
 function getWidgetUrl(widgetId) {
     var formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
@@ -91,15 +94,14 @@ Panels adjust their visual layouts to prevent bounce animations from clipping of
 
 ## 4. Bar Shadow Rendering
 
-All three bar modes (flat, waterdrop, hugging) cast a `MultiEffect` drop shadow from their composited shape groups. The bar shapes are drawn **fully opaque** inside an `Item` with `layer.enabled: true` + `layer.effect: barShadowEffect`, then `opacity: MatusConfig.baseTransparency` is applied to the unified background wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
+All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffect` drop shadow from their composited shape groups. The bar shapes are drawn **fully opaque** inside the unified background `Item` (`shellBackground`) with `layer.enabled: true` + a `MultiEffect` shadow effect, then `opacity: MatusConfig.baseTransparency` is applied to the wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
 
-**Bar backgrounds are now rendered on the unified ScreenFrame surface** (see section 6.1), not inside the Bar PanelWindow. The Bar window contains only interactive content (widgets, hover areas). The shadow and shape rendering described below lives in `Modules/ScreenFrame/ScreenFrame.qml`.
+**Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/UnifiedShell/ScreenFrameContent.qml` (the `shellBackground` Item and the per-mode background items `flatBarBg` / `waterdropBarBg` / `huggingBarBg`).
 
-*   **Hugging mode:** The main `Rectangle` + two `RoundCorner` jelly-drops are grouped inside a single `huggingBgGroup` Item so the shadow wraps the entire silhouette (bar + curves) as one unit.
-*   **Waterdrop mode:** The pill `Rectangle` + flattener + two `RoundCorner` swoops are grouped inside `waterdropBgGroup` for the same unified shadow.
-*   **Flat mode:** The flat `Rectangle` has its own `layer.effect` shadow.
-*   **Mask expansion:** The click-through `mask: Region` on the Bar window is expanded by `_shadowBuffer` (10px) on all sides so the shadow region doesn't intercept clicks meant for windows below.
-*   **Window height:** `implicitHeight` includes `_shadowBufferSize` (20px) to accommodate the shadow bleed below the bar without clipping.
+*   **Float mode:** the `flatBarBg` rectangle carries its own shadow via the shared `shellBackground` MultiEffect.
+*   **Waterdrop mode:** the `waterdropBarBg` pill + its two `RoundCorner` swoops are composited under the same `shellBackground` layer so the shadow wraps the whole silhouette.
+*   **Hugging mode:** when a frame ring is active the bar IS the frame's top edge (rendered through the frame mask); when there is no frame, `huggingBarBg` draws the standalone bar rectangle, again shadowed by `shellBackground`.
+*   **Input mask:** the click-through `mask: Region` on the unified shell panel is a union of interactive hitboxes (see section 6.1); everything outside those hitboxes passes through to windows below.
 
 ---
 
@@ -156,13 +158,14 @@ Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded har
 
 | Config Key | Type | Default | Mode Constraint | Description |
 |---|---|---|---|---|
-| `barMode` | `string` | `"waterdrop"` | — | Layout shape mode (`"flat"` / `"waterdrop"` / `"hugging"`) |
+| `barMode` | `string` | `"connected"` | — | Layout mode (`"float"` = floating capsule, `"connected"` = merges with frame ring) |
+| `barConnectedShape` | `string` | `"hugging"` | Connected | Bar silhouette in connected mode (`"waterdrop"` / `"hugging"`) |
 | `barHeight` | `int` | `36` | — | Core bar inner height |
-| `barWidth` | `int` | `60` | Flat, Waterdrop | Bar width as % of screen |
-| `barFlatTopMargin` | `int` | `0` | Flat | Outer top margin |
-| `barFlatBottomMargin`| `int` | `0` | Flat | Gap between bar and windows |
-| `barFlatRadius` | `int` | `0` | Flat | Corner rounding radius |
-| `barHuggingStrength` | `int` | `25` | Hugging | Corner curve size |
+| `barWidth` | `int` | `60` | Float, Connected/Waterdrop | Bar width as % of screen |
+| `barFlatTopMargin` | `int` | `0` | Float | Outer top margin |
+| `barFlatBottomMargin`| `int` | `0` | Float | Gap between bar and windows |
+| `barFlatRadius` | `int` | `0` | Float | Corner rounding radius |
+| `barConnectedStrength` | `int` | `25` | Connected | Connected-mode curve strength |
 | `wsPillShape` | `string` | `"pill"` | `"none"`, `"pill"`, `"waterdrop"` | Shape of the background on workspace pills |
 | `wsPillPad` | `int` | `16` | — | Spacing inside workspace pills |
 | `barTrayCompact` | `bool` | `true` | — | Hide tray icons behind toggle arrow |
@@ -170,7 +173,6 @@ Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded har
 | `barTrayIconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) |
 | `screenCornerMode`    | `int`  | `2`     | — | Bezel rounding mode (0=Off, 1=Always, 2=Auto) |
 | `screenCornerRadius`  | `int`  | `23`    | — | Bezel curve radius |
-| `screenFrameContainBar` | `bool` | `true` | — | Frame visually wraps bar (hugging mode extends to screen edge) |
 | `dockEnabled`         | `bool` | `true`  | — | Show/hide the dock widget |
 | `dockPinned`          | `bool` | `false` | — | Keep dock always visible (not reveal-on-hover) |
 | `dockPinnedApps`      | `var`  | `[…]`   | — | List of pinned app desktop IDs |

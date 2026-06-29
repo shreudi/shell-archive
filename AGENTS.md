@@ -119,7 +119,7 @@ Matushell/
 │   ├── ControlCenter/  # Control center panel
 │   │   ├── Components/ # CC shared sub-components (ConfirmActionPopup, AudioDeviceList)
 │   │   └── Widgets/    # CC detail panels (NetworkDetail, BluetoothDetail, AudioDetail)
-│   ├── Drawers/        # Dynamic island host (PanelWindow + island canvas + widget coordination)
+│   ├── Drawers/        # Dock + Launcher widget implementations (content hosted by UnifiedShell)
 │   │   └── Widgets/    # Drawer widgets (each is a self-contained content module)
 │   │       ├── Dock/        # Dock widget (app pins, running apps, reveal logic)
 │   │       └── Launcher/    # Launcher widget (app search + commands)
@@ -132,7 +132,7 @@ Matushell/
 │   ├── PowerMenu/      # Hold-to-confirm power options menu
 │   ├── PowerProfile/   # CPU governor and power profiles manager
 │   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
-│   ├── ScreenFrame/    # Full-screen border frame overlay (MultiEffect mask)
+│   ├── UnifiedShell/   # Single matushell:shell surface: bar content, drawers content, frame ring + all shell backgrounds, and edge reservation windows
 │   └── Settings/       # Settings panel
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
 ├── scripts/            # Build/check/test scripts
@@ -150,7 +150,7 @@ Matushell/
 
 ### Lazy loading
 
-- Rarely accessed modules (Settings) use a `Loader` with `active: false`, a `_pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `Bar.qml` for the reference pattern.
+- Rarely accessed modules (Settings) use a `Loader` with `active: false`, a `_pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `Components/Overlays/MatusLazyLoader.qml` (used by `Modules/UnifiedShell/BarContent.qml`) for the reference pattern.
 - Modules whose services must run at startup (ControlCenter: Network, Bluetooth, Display) are directly instantiated. Their `Component.onCompleted` briefly shows/hides `PanelWindow` surfaces to pre-register them with the compositor.
 
 ### Service startup
