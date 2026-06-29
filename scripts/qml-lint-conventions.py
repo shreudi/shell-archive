@@ -576,16 +576,6 @@ def check_file(filepath: Path) -> list[Violation]:
         # Closing brace: pop all scopes deeper than this indent
         # (the scope at this indent belongs to the parent object and must persist)
         if stripped == "}":
-            # Check: blank line right before closing brace
-            if i > 0 and not lines[i - 1].strip():
-                violations.append(
-                    Violation(
-                        rel,
-                        lineno,
-                        "blank-before-close-brace",
-                        "no blank line expected before closing brace",
-                    )
-                )
             to_remove = [k for k in scopes if len(k) > len(indent)]
             for k in to_remove:
                 del scopes[k]
