@@ -9,7 +9,7 @@ ShellRoot {
     UnifiedShell {
         id: unifiedShell
 
-        osd: osd
+        osd: osdModule
     }
 
     ReservationWindows {
@@ -19,7 +19,7 @@ ShellRoot {
     }
 
     Osd {
-        id: osd
+        id: osdModule
 
         barWindowRef: MatusOverlays.barContent
     }
