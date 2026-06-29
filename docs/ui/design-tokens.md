@@ -117,7 +117,7 @@ Theming color transparency is set by the user (stored in `MatusConfig`) and appl
 *   `shellShadowOffsetY` (0): Shadow vertical offset.
 *   `shellShadowOffsetX` (0): Shadow horizontal offset.
 *   `shellShadowPadding` (40): Texture padding bleed room in pixels.
-*   Applied via MultiEffect on the unified shell surface with directional `paddingRect` controlling bleed per element (bar bleeds down, dock bleeds up).
+*   Applied via MultiEffect on the unified shell surface with a single full-surface static `paddingRect` (`Qt.rect(0, 0, width, height)`) covering the whole shell background.
 
 ---
 

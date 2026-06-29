@@ -54,7 +54,6 @@ Item {
     property alias barConnectedShape: adapter.barConnectedShape
     property alias barAutoHide: adapter.barAutoHide
     property alias barWidth: adapter.barWidth
-    property alias barConnectedStrength: adapter.barConnectedStrength
     property alias barFlatTopMargin: adapter.barFlatTopMargin
     property alias barFlatRadius: adapter.barFlatRadius
     property alias barFlatBottomMargin: adapter.barFlatBottomMargin
@@ -119,7 +118,6 @@ Item {
         readonly property string barConnectedShape: "hugging"
         readonly property bool barAutoHide: false
         readonly property int barWidth: 60
-        readonly property int barConnectedStrength: 25
         readonly property int barFlatTopMargin: 0
         readonly property int barFlatRadius: 0
         readonly property int barFlatBottomMargin: 0
@@ -271,7 +269,6 @@ Item {
             property string barConnectedShape: root.defaults.barConnectedShape
             property bool barAutoHide: root.defaults.barAutoHide
             property int barWidth: root.defaults.barWidth
-            property int barConnectedStrength: root.defaults.barConnectedStrength
             property int barFlatTopMargin: root.defaults.barFlatTopMargin
             property int barFlatRadius: root.defaults.barFlatRadius
             property int barFlatBottomMargin: root.defaults.barFlatBottomMargin

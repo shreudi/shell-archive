@@ -165,7 +165,6 @@ Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded har
 | `barFlatTopMargin` | `int` | `0` | Float | Outer top margin |
 | `barFlatBottomMargin`| `int` | `0` | Float | Gap between bar and windows |
 | `barFlatRadius` | `int` | `0` | Float | Corner rounding radius |
-| `barConnectedStrength` | `int` | `25` | Connected | Connected-mode curve strength |
 | `wsPillShape` | `string` | `"pill"` | `"none"`, `"pill"`, `"waterdrop"` | Shape of the background on workspace pills |
 | `wsPillPad` | `int` | `16` | — | Spacing inside workspace pills |
 | `barTrayCompact` | `bool` | `true` | — | Hide tray icons behind toggle arrow |

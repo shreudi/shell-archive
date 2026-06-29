@@ -58,10 +58,6 @@ Item {
                 }
             }
 
-            Component.onCompleted: {
-                MatusOverlays.registerShellPanel(modelData.name, shellPanel)
-            }
-
             // Frame ring + bar/dock backgrounds
             ScreenFrameContent {
                 anchors.fill: parent
