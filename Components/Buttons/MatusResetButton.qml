@@ -1,5 +1,5 @@
-import QtQuick
 import qs.Core
+import QtQuick
 
 // Thin wrapper around MatusIconButton sized for settings reset use.
 // Shows only when isModified is true, dims when not hovered.

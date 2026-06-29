@@ -1,12 +1,12 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
+import qs.Core
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Core
 
 Item {
     id: root

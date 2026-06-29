@@ -1,5 +1,5 @@
-import QtQuick
 import qs.Core
+import QtQuick
 
 Item {
     id: root
@@ -18,6 +18,7 @@ Item {
     function _retainActiveDetail() {
         if (_isActive && section !== "")
             _retainedSection = section;
+
     }
 
     width: parent ? parent.width : 0
@@ -33,6 +34,7 @@ Item {
     onHeightChanged: {
         if (!_isActive && height <= 0.5)
             _retainedSection = "";
+
     }
 
     Loader {

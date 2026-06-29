@@ -1,13 +1,12 @@
+import qs.Core
 import QtQuick
 import Quickshell
-import qs.Core
 
 Rectangle {
     id: root
 
     property var notifData: null
     property bool isCritical: false
-
     readonly property string iconSource: notifData ? notifData.image : ""
     readonly property string resolvedAppIcon: (notifData && notifData.appIcon) ? Quickshell.iconPath(notifData.appIcon, true) : ""
     readonly property bool hasImage: iconSource !== ""

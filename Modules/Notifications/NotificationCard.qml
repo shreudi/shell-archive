@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Modules.Notifications.Components
+import QtQuick
+import QtQuick.Layouts
 
 Item {
     id: root
@@ -23,14 +23,13 @@ Item {
     height: contentLayout.implicitHeight + Theming.spacing * 2
     clip: true
     x: _swipeX
-
     onExpandedChanged: {
         _expanding = expanded;
     }
-
     onPanelOpenChanged: {
         if (!panelOpen)
             expanded = false;
+
     }
 
     Rectangle {
@@ -137,14 +136,6 @@ Item {
                 height: root.expanded ? root._detailContentHeight : 0
                 clip: true
 
-                Behavior on height {
-                    NumberAnimation {
-                        duration: root._expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
-                    }
-                }
-
                 Column {
                     id: detailLayout
 
@@ -179,6 +170,14 @@ Item {
                         width: parent.width - x
                         visible: root.notifData && root.notifData.actions && root.notifData.actions.length > 0
                         notifData: root.notifData
+                    }
+                }
+
+                Behavior on height {
+                    NumberAnimation {
+                        duration: root._expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
                     }
                 }
             }

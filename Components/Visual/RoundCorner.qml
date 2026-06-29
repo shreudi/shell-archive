@@ -1,8 +1,12 @@
+import qs.Core
 import QtQuick
 import QtQuick.Shapes
-import qs.Core
 
 Item {
+    // The Shape self-positions to the parent edge matching the corner type, so
+    // callers can size the Item to implicitSize × implicitSize (standard) OR
+    // wrap it in a larger parent (the arc still lands at the correct edge).
+
     id: root
 
     enum CornerEnum {
@@ -26,10 +30,6 @@ Item {
 
     implicitWidth: implicitSize
     implicitHeight: implicitSize
-
-    // The Shape self-positions to the parent edge matching the corner type, so
-    // callers can size the Item to implicitSize × implicitSize (standard) OR
-    // wrap it in a larger parent (the arc still lands at the correct edge).
 
     Shape {
         preferredRendererType: Shape.CurveRenderer

@@ -1,11 +1,11 @@
 pragma ComponentBehavior: Bound
 
+import qs.Core
+import qs.Modules.Drawers.Widgets.Launcher.Components
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Core
-import qs.Modules.Drawers.Widgets.Launcher.Components
 
 /**
  * Clipboard history viewer integrated with the launcher.

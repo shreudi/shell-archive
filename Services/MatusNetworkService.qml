@@ -1,9 +1,9 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
+import qs.Core
 import QtQuick
 import Quickshell.Io
-import qs.Core
 
 Item {
     id: root

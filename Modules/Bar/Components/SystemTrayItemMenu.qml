@@ -1,10 +1,10 @@
+import qs.Components.Visual
+import qs.Core
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
-import qs.Core
-import qs.Components.Visual
 
 StackView {
     id: root
@@ -29,6 +29,7 @@ StackView {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastSpatial
         }
+
         PropertyAnimation {
             property: "opacity"
             from: 0
@@ -47,6 +48,7 @@ StackView {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastSpatial
         }
+
         PropertyAnimation {
             property: "opacity"
             to: 0
@@ -65,6 +67,7 @@ StackView {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastSpatial
         }
+
         PropertyAnimation {
             property: "opacity"
             from: 0
@@ -83,6 +86,7 @@ StackView {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastSpatial
         }
+
         PropertyAnimation {
             property: "opacity"
             to: 0
@@ -234,6 +238,7 @@ StackView {
 
                 Repeater {
                     model: menuOpener.children
+
                     delegate: Rectangle {
                         id: itemBg
 
@@ -242,7 +247,7 @@ StackView {
                         anchors.horizontalCenter: parent.horizontalCenter
                         radius: modelData.isSeparator ? 0 : height / 2
                         color: !modelData.isSeparator && itemMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : "transparent"
-                        opacity: modelData.isSeparator ? 1.0 : (modelData.enabled ? 1.0 : Theming.opacityDisabled)
+                        opacity: modelData.isSeparator ? 1 : (modelData.enabled ? 1 : Theming.opacityDisabled)
 
                         Rectangle {
                             visible: modelData.isSeparator
@@ -281,11 +286,10 @@ StackView {
                                     font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
                                     text: {
-                                        if (modelData.buttonType === QsMenuButtonType.CheckBox) {
+                                        if (modelData.buttonType === QsMenuButtonType.CheckBox)
                                             return modelData.checkState === Qt.Checked ? "check_box" : "check_box_outline_blank";
-                                        } else if (modelData.buttonType === QsMenuButtonType.RadioButton) {
+                                        else if (modelData.buttonType === QsMenuButtonType.RadioButton)
                                             return modelData.checkState === Qt.Checked ? "radio_button_checked" : "radio_button_unchecked";
-                                        }
                                         return "";
                                     }
                                     color: modelData.checkState === Qt.Checked ? Theming.primary : Theming.surfaceVariantOn
@@ -330,11 +334,12 @@ StackView {
                                 itemRipple.triggerRipple(mouse.x, mouse.y);
                             }
                             onClicked: {
-                                if (modelData.isSeparator || !modelData.enabled) return;
+                                if (modelData.isSeparator || !modelData.enabled)
+                                    return ;
 
                                 if (modelData.hasChildren) {
                                     root.push(subMenuComponentNested, {
-                                        handle: modelData
+                                        "handle": modelData
                                     });
                                 } else {
                                     modelData.triggered();

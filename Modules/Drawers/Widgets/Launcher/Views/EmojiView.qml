@@ -1,12 +1,12 @@
 pragma ComponentBehavior: Bound
 
+import qs.Core
+import qs.Modules.Drawers.Widgets.Launcher.Components
+import "../../../../../assets/emojis.js" as EmojiDB
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Core
-import qs.Modules.Drawers.Widgets.Launcher.Components
-import "../../../../../assets/emojis.js" as EmojiDB
 
 Item {
     id: root
@@ -81,6 +81,7 @@ Item {
 
     Timer {
         id: searchDebounce
+
         interval: 60
         repeat: false
         onTriggered: root._updateFilteredEmojis()
@@ -88,6 +89,7 @@ Item {
 
     Process {
         id: copyProc
+
         running: false
         onExited: function(exitCode) {
             if (exitCode !== 0)
@@ -106,6 +108,7 @@ Item {
         
         delegate: Item {
             id: emojiDelegate
+
             required property int index
             required property var modelData
 
@@ -122,6 +125,7 @@ Item {
                     if (emojiMouseArea.containsMouse) return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
                     return "transparent"
                 }
+
                 Behavior on color { ColorAnimation { duration: Theming.plainDurationShort2 } }
             }
 
@@ -182,6 +186,7 @@ Item {
 
             MouseArea {
                 id: emojiMouseArea
+
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: {
@@ -195,6 +200,7 @@ Item {
 
     Text {
         id: emptyText
+
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top

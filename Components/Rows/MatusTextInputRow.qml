@@ -1,7 +1,7 @@
+import qs.Components.Buttons
+import qs.Core
 import QtQuick
 import QtQuick.Layouts
-import qs.Core
-import qs.Components.Buttons
 
 // Settings row with a styled text input box and optional reset button.
 // Follows the MatusSettingsRow pattern: icon + title/subtitle + right content.
@@ -61,6 +61,7 @@ MatusSettingsRow {
                 if (root.commitOnFocusLoss) {
                     if (text.trim() !== root.inputText)
                         root.textSubmitted(text.trim());
+
                 } else if (root.inputValidator && !acceptableInput) {
                     text = Qt.binding(function() {
                         return root.inputText;

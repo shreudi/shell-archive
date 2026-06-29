@@ -1,11 +1,11 @@
+import qs.Components.Visual
+import qs.Core
 import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
-import qs.Core
-import qs.Components.Visual
 
 Item {
     id: root
@@ -13,62 +13,58 @@ Item {
     property var targetScreen: null
     property var barWindow: null
     property var drawersWindow: null
-
     readonly property int _baseThickness: MatusConfig.screenFrameThickness
-
     property HyprlandMonitor monitor: targetScreen ? Hyprland.monitorFor(targetScreen) : null
     readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
-
     readonly property bool barHovered: barWindow && barWindow.reveal
     readonly property bool dockHovered: drawersWindow && drawersWindow.reveal
-    readonly property real barRevealProgress: barWindow ? barWindow.revealProgress : 1.0
-    readonly property real dockRevealProgress: drawersWindow ? drawersWindow.revealProgress : 0.0
-
+    readonly property real barRevealProgress: barWindow ? barWindow.revealProgress : 1
+    readonly property real dockRevealProgress: drawersWindow ? drawersWindow.revealProgress : 0
     readonly property bool frameRingVisible: MatusConfig.barMode === "connected" && !fullscreen
-
     // Base ring visibility progress: 0 when frame hidden, 1 normal, animated on fullscreen hover.
     readonly property real _hoverProgress: {
         if (!frameRingVisible)
             return 0;
+
         if (fullscreen) {
             if (barHovered || dockHovered)
                 return Math.max(barRevealProgress, dockRevealProgress);
+
             return 0;
         }
-        return 1.0;
+        return 1;
     }
-
     // Per-side frame thickness. Left/right/bottom are uniform (base × hover progress).
     // Top: when the connected bar is contained, it REPLACES the top frame strip (the bar
     // IS the top of the frame) — peninsula height tracks the bar, blending back to the
     // base ring as the bar retracts. Waterdrop merges via its own flush pill (no peninsula).
     readonly property real topThickness: {
         if (root.isHugging && root.frameRingVisible)
-            return root.barContentHeight * root.barRevealProgress
-                 + root._baseThickness * root._hoverProgress * (1.0 - root.barRevealProgress);
+            return root.barContentHeight * root.barRevealProgress + root._baseThickness * root._hoverProgress * (1 - root.barRevealProgress);
+
         return root._baseThickness * root._hoverProgress;
     }
     readonly property real leftThickness: root._baseThickness * root._hoverProgress
     readonly property real rightThickness: root._baseThickness * root._hoverProgress
     readonly property real bottomThickness: root._baseThickness * root._hoverProgress
-
     readonly property real innerRadius: {
         if (fullscreen) {
             if (!barHovered && !dockHovered)
                 return 0;
+
             return MatusConfig.screenCornerRadius * Math.max(barRevealProgress, dockRevealProgress);
         }
         return MatusConfig.screenCornerRadius;
     }
-
     readonly property bool hasBar: {
         if (!barWindow)
             return false;
+
         if (!barWindow.screen)
             return true;
+
         return barWindow.screen === targetScreen;
     }
-
     readonly property int barInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     readonly property real barContentHeight: barWindow ? barWindow._contentHeight : 0
     readonly property real barTopPad: barWindow ? barWindow._topPad : 0
@@ -82,7 +78,6 @@ Item {
     readonly property bool isWaterdrop: barWindow && barWindow._isWaterdrop
     readonly property bool isHugging: barWindow && barWindow._isHugging
     readonly property color barColor: root.frameRingVisible ? Theming.surfaceContainer : (barWindow ? barWindow._barColor : Theming.surface)
-
     readonly property real dockWidth: drawersWindow ? drawersWindow.islandWidth : 0
     readonly property real dockHeight: drawersWindow ? drawersWindow.islandHeight : 0
     readonly property real dockBulge: drawersWindow ? drawersWindow.bulge : Theming.radiusLg
@@ -116,12 +111,13 @@ Item {
             color: Theming.surfaceContainer
             visible: root.frameRingVisible
             layer.enabled: true
+
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: frameMask
                 maskInverted: true
                 maskThresholdMin: 0.5
-                maskSpreadAtMin: 1.0
+                maskSpreadAtMin: 1
             }
         }
 
@@ -172,6 +168,7 @@ Item {
             anchors.topMargin: root.barInset + root.barTopPad
             width: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
             height: root.barContentHeight
+
             transform: Translate {
                 y: root.barTranslateY
             }
@@ -196,12 +193,12 @@ Item {
             // edge fully covers the mask's anti-aliased seam — exact equality leaves a
             // hairline of frame-ring color bleeding through at the notch boundary.
             width: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100) + 2
-            height: root.barContentHeight
-            transform: Translate {
-                y: root.waterdropBgTranslateY
-            }
+                height: root.barContentHeight
+                transform: Translate {
+                    y: root.waterdropBgTranslateY
+                }
 
-            // Flat top (flush with screen edge / hidden behind the frame ring),
+                // Flat top (flush with screen edge / hidden behind the frame ring),
             // rounded bottom corners form the waterdrop drop below the frame.
             ClippingRectangle {
                 anchors.fill: parent
@@ -231,9 +228,9 @@ Item {
                 anchors.leftMargin: -1
                 implicitSize: Theming.radiusMd
                 corner: RoundCorner.CornerEnum.TopLeft
-                color: root.barColor
+                    color: root.barColor
+                }
             }
-        }
 
         // Connected mode: the bar IS the top of the frame ring.
         // When the frame is active the peninsula mask already fills the bar area —

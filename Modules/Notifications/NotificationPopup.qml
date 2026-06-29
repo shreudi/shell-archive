@@ -1,8 +1,8 @@
+import qs.Core
+import qs.Modules.Notifications.Components
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Core
-import qs.Modules.Notifications.Components
 
 Item {
     id: root
@@ -12,7 +12,6 @@ Item {
     property bool exiting: false
     property real _dragX: 0
     property bool _snapping: false
-
     readonly property bool hovered: cardHoverHandler.hovered
     readonly property bool isCritical: notifData ? notifData.isCritical : false
     readonly property bool _showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
@@ -32,7 +31,7 @@ Item {
 
     function startExit() {
         if (exiting)
-            return;
+            return ;
 
         exiting = true;
         if (notifData)
@@ -49,7 +48,6 @@ Item {
 
     implicitWidth: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
     implicitHeight: contentCard.height
-
     onHoveredChanged: {
         if (root.notifData) {
             if (hovered)
@@ -58,7 +56,6 @@ Item {
                 root.notifData.resumeTimer();
         }
     }
-
     Component.onCompleted: {
         contentItem.x = cardWidth + _leftSwipeBuffer + _rightSwipeBuffer;
         entryTimer.start();
@@ -194,6 +191,7 @@ Item {
                     onLinkActivated: function(link) {
                         if (link.startsWith("http://") || link.startsWith("https://"))
                             Qt.openUrlExternally(link);
+
                     }
                 }
 
@@ -225,7 +223,7 @@ Item {
                     height: parent.height
                     radius: parent.radius
                     anchors.left: parent.left
-                    width: parent.width * (root.notifData ? root.notifData.timeoutProgress : 1.0)
+                    width: parent.width * (root.notifData ? root.notifData.timeoutProgress : 1)
                     color: root.isCritical ? Theming.error : Theming.primary
                 }
             }

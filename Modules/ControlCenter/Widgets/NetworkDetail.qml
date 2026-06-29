@@ -1,12 +1,12 @@
-import QtQuick
-import QtQuick.Layouts
-import qs.Core
-import qs.Services as MatusServices
 import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Visual
+import qs.Core
 import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Components
+import qs.Services as MatusServices
+import QtQuick
+import QtQuick.Layouts
 
 Rectangle {
     id: root
@@ -53,6 +53,7 @@ Rectangle {
         var now = Date.now();
         if (now - _lastScanTime > 10000)
             MatusServices.MatusNetworkService.scanWifi();
+
     }
 
     ColumnLayout {

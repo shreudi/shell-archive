@@ -1,9 +1,9 @@
+import qs.Components.Overlays
+import qs.Core
 import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
-import qs.Core
-import qs.Components.Overlays
 
 Item {
     id: root
@@ -16,11 +16,9 @@ Item {
     property string _pendingSleepAction: ""
     property string _pendingAction: ""
     readonly property int holdDurationMs: 1000
-
     readonly property int gridColumns: 3
     readonly property int cellSize: Math.round(110 * Theming.paddingMultiplier)
     readonly property int gridSpacing: Theming.spacing
-
     readonly property int menuWidth: gridColumns * cellSize + (gridColumns - 1) * gridSpacing + Theming.spacingXl * 2
     readonly property int menuHeight: hintRow.implicitHeight + Theming.spacingLg + 2 * cellSize + gridSpacing + Theming.spacingXl * 2
 
@@ -240,9 +238,7 @@ Item {
         windowNamespace: "matushell:powermenu"
         modalWidth: root.menuWidth
         modalHeight: root.menuHeight
-
         onCloseRequested: root.close()
-
         onCloseFinished: {
             if (root._pendingAction !== "") {
                 var action = root._pendingAction;
@@ -258,7 +254,6 @@ Item {
 
             anchors.fill: parent
             focus: true
-
             Keys.onPressed: function(event) {
                 if (event.isAutoRepeat) {
                     event.accepted = true;

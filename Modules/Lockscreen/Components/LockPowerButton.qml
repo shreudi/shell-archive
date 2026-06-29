@@ -1,7 +1,7 @@
+import qs.Core
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import qs.Core
 
 Rectangle {
     id: root
@@ -83,7 +83,7 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onPressed: {
             if (!root.requireHold)
-                return;
+                return ;
 
             holding = true;
             holdAnim.start();
@@ -91,7 +91,7 @@ Rectangle {
         }
         onReleased: {
             if (!root.requireHold)
-                return;
+                return ;
 
             holding = false;
             holdAnim.stop();
@@ -100,17 +100,18 @@ Rectangle {
         }
         onClicked: {
             if (root.requireHold)
-                return;
+                return ;
 
             if (root.onClickedAction)
                 root.onClickedAction();
 
             if (root.onRestoreFocus)
                 root.onRestoreFocus();
+
         }
         onExited: {
             if (!root.requireHold)
-                return;
+                return ;
 
             holding = false;
             holdAnim.stop();
@@ -135,6 +136,7 @@ Rectangle {
 
                 if (root.onRestoreFocus)
                     root.onRestoreFocus();
+
             }
         }
     }

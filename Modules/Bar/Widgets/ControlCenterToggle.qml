@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Layouts
+import qs.Components.Bar
 import qs.Core
 import qs.Services
-import qs.Components.Bar
+import QtQuick
+import QtQuick.Layouts
 
 MatusBarPillWidget {
     id: root

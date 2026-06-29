@@ -1,10 +1,10 @@
-import QtQuick
-import QtQuick.Layouts
-import qs.Core
-import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
+import qs.Core
+import qs.Services
+import QtQuick
+import QtQuick.Layouts
 
 Column {
     id: root
@@ -113,9 +113,6 @@ Column {
         opacity: MatusNightLightService.nightLightEnabled ? 1 : Theming.opacityDisabled
         inputText: MatusConfig.nightLightNightTime
         inputEnabled: MatusNightLightService.nightLightEnabled
-        inputValidator: RegularExpressionValidator {
-            regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
-        }
         isModified: MatusConfig.nightLightNightTime !== MatusConfig.defaults.nightLightNightTime
         onTextSubmitted: function(text) {
             MatusConfig.nightLightNightTime = text;
@@ -126,6 +123,10 @@ Column {
             MatusNightLightService.applySettings();
             MatusLogger.log("Set", "Reset night time to " + MatusConfig.defaults.nightLightNightTime);
         }
+
+        inputValidator: RegularExpressionValidator {
+            regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
+        }
     }
 
     MatusTextInputRow {
@@ -135,9 +136,6 @@ Column {
         opacity: MatusNightLightService.nightLightEnabled ? 1 : Theming.opacityDisabled
         inputText: MatusConfig.nightLightDayTime
         inputEnabled: MatusNightLightService.nightLightEnabled
-        inputValidator: RegularExpressionValidator {
-            regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
-        }
         isModified: MatusConfig.nightLightDayTime !== MatusConfig.defaults.nightLightDayTime
         onTextSubmitted: function(text) {
             MatusConfig.nightLightDayTime = text;
@@ -147,6 +145,10 @@ Column {
             MatusConfig.nightLightDayTime = MatusConfig.defaults.nightLightDayTime;
             MatusNightLightService.applySettings();
             MatusLogger.log("Set", "Reset day time to " + MatusConfig.defaults.nightLightDayTime);
+        }
+
+        inputValidator: RegularExpressionValidator {
+            regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
         }
     }
 }

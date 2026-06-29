@@ -1,18 +1,17 @@
-import QtQuick
 import qs.Core
+import QtQuick
 
 Item {
     id: root
 
     property bool isOpen: false
-
     // view with titles has tighter top margin and spacing (clipboard and calculator)
     readonly property int topMargin: (launcherContent.mode === "clipboard" || launcherContent.mode === "calculator") ? Theming.spacingMd : Theming.panelPaddingLg
     readonly property int bottomMargin: Theming.spacing
 
     function open() {
         isOpen = true;
-        // reset() instantly clears content so height drops to 0. 
+        // reset() instantly clears content so height drops to 0.
         // This allows repopulateTimer to animate the bouncy expansion.
         launcherContent.reset();
         Qt.callLater(function() {
@@ -56,7 +55,7 @@ Item {
 
     function openCommand(commandName, initialText) {
         isOpen = true;
-        // reset() instantly clears content so height drops to 0. 
+        // reset() instantly clears content so height drops to 0.
         // This allows repopulateTimer to animate the bouncy expansion.
         launcherContent.reset();
         launcherContent.openCommand(commandName, initialText || "");

@@ -1,11 +1,11 @@
+import qs.Components.Overlays
+import qs.Components.Visual
+import qs.Core
 import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
-import qs.Core
-import qs.Components.Overlays
-import qs.Components.Visual
 
 PanelWindow {
     id: rootWindow
@@ -13,10 +13,8 @@ PanelWindow {
     property var trayItemWidget: null
     property bool popupOpen: false
     property var trayItemData: null
-
     readonly property bool _connected: MatusConfig.connectedOverlay
     readonly property int _bulge: Theming.radiusLg
-
     // Sliding curtain animation (connected mode) — same method as MatusAnchoredOverlay
     property real _contentSpatialProgress: 0
     property var _contentCurve: Theming.motionCurveDefaultEffects
@@ -38,7 +36,6 @@ PanelWindow {
             _contentSpatialProgress = 0;
         }
     }
-
     visible: true
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
@@ -74,14 +71,6 @@ PanelWindow {
         }
     }
 
-    Behavior on _contentSpatialProgress {
-        NumberAnimation {
-            duration: rootWindow._contentDuration
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: rootWindow._contentCurve
-        }
-    }
-
     // Click outside to dismiss the menu
     MouseArea {
         anchors.fill: parent
@@ -95,11 +84,10 @@ PanelWindow {
         id: menuBackground
 
         transformOrigin: Item.Top
-        opacity: rootWindow._connected ? 1.0 : panelAnim.panelOpacity
-        scale: rootWindow._connected ? 1.0 : panelAnim.panelScale
+        opacity: rootWindow._connected ? 1 : panelAnim.panelOpacity
+        scale: rootWindow._connected ? 1 : panelAnim.panelScale
         implicitWidth: menuContent.implicitWidth + (rootWindow._connected ? 2 * rootWindow._bulge : 0)
         implicitHeight: menuContent.implicitHeight
-
         focus: true
         Keys.onPressed: function(event) {
             if (event.key === Qt.Key_Escape) {
@@ -107,37 +95,35 @@ PanelWindow {
                 event.accepted = true;
             }
         }
-
         Component.onCompleted: forceActiveFocus()
-
         width: implicitWidth
         height: rootWindow._connected ? Math.max(0, implicitHeight * rootWindow._contentSpatialProgress) : implicitHeight
-
         // During connected animation, render to an FBO clipped to the growing height.
         // This is what progressively reveals the blobs — same pattern as MatusAnchoredOverlay's
         // animatedWrapper.layer.enabled. Disabled outside animation for performance.
         layer.enabled: rootWindow._connected && panelAnim._animating
         layer.smooth: rootWindow._connected && panelAnim._animating
-
         x: {
             var widget = rootWindow.trayItemWidget;
-            if (!widget || !widget.QsWindow || !rootWindow.screen) return 0;
+            if (!widget || !widget.QsWindow || !rootWindow.screen)
+                return 0;
+
             var pos = widget.QsWindow.mapFromItem(widget, 0, 0);
             var calculatedX = pos.x + (widget.width - implicitWidth) / 2;
             return Math.max(Theming.spacingSm, Math.min(calculatedX, rootWindow.screen.width - implicitWidth - Theming.spacingSm));
         }
-
         y: {
             var widget = rootWindow.trayItemWidget;
-            if (!widget || !widget.QsWindow || !rootWindow.screen) return 0;
+            if (!widget || !widget.QsWindow || !rootWindow.screen)
+                return 0;
+
             var pos = widget.QsWindow.mapFromItem(widget, 0, widget.height);
-            var barBottomY = MatusOverlays.barContent ? MatusOverlays.barContent.barBottomY
-                                                      : (Theming.barHeight + Theming.barPadding);
+            var barBottomY = MatusOverlays.barContent ? MatusOverlays.barContent.barBottomY : (Theming.barHeight + Theming.barPadding);
             var gap = rootWindow._connected ? 0 : Theming.barPadding;
             var calculatedY = barBottomY + gap;
-            if (calculatedY + implicitHeight > rootWindow.screen.height - Theming.spacingSm && pos.y > rootWindow.screen.height / 2) {
+            if (calculatedY + implicitHeight > rootWindow.screen.height - Theming.spacingSm && pos.y > rootWindow.screen.height / 2)
                 return pos.y - implicitHeight - Theming.spacingSm - (rootWindow._connected ? 0 : panelAnim.panelOffsetY);
-            }
+
             return calculatedY + (rootWindow._connected ? 0 : panelAnim.panelOffsetY);
         }
 
@@ -213,7 +199,7 @@ PanelWindow {
             SystemTrayItemMenu {
                 id: menuContent
 
-                y: rootWindow._connected ? -menuBackground.implicitHeight * (1.0 - rootWindow._contentSpatialProgress) : 0
+                y: rootWindow._connected ? -menuBackground.implicitHeight * (1 - rootWindow._contentSpatialProgress) : 0
                 menuHandle: rootWindow.trayItemData ? rootWindow.trayItemData.menu : null
                 trayTitle: rootWindow.trayItemData ? rootWindow.trayItemData.title : ""
                 trayIcon: rootWindow.trayItemData ? rootWindow.trayItemData.icon : ""
@@ -221,6 +207,14 @@ PanelWindow {
                     rootWindow.closeRequested();
                 }
             }
+        }
+    }
+
+    Behavior on _contentSpatialProgress {
+        NumberAnimation {
+            duration: rootWindow._contentDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: rootWindow._contentCurve
         }
     }
 }

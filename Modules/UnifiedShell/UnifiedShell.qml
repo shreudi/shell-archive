@@ -1,13 +1,12 @@
+import qs.Core
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.Core
 
 Item {
     id: unifiedShell
 
     property var osd: null
-
     // The bar is a single instance (mirrors the old standalone Bar PanelWindow which
     // defaulted to the primary screen). Lockscreen.qml also relies on screens[0].
     property var barScreen: Quickshell.screens[0]
@@ -29,6 +28,7 @@ Item {
             // Keyboard focus goes Exclusive when the launcher needs text input,
             // driven by DrawersContent.needsKeyboardFocus.
             WlrLayershell.keyboardFocus: (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
             anchors {
                 top: true
                 bottom: true
@@ -75,16 +75,17 @@ Item {
                 active: shellPanel.modelData === unifiedShell.barScreen
                 anchors.fill: parent
                 z: 2
+                // unifiedShell) don't resolve — only the injected modelData does.
+                onLoaded: {
+                    item.shellPanel = shellPanel;
+                    item.osd = unifiedShell.osd;
+                }
+
                 sourceComponent: BarContent {
                     anchors.fill: parent
                     screen: modelData
                 }
                 // sourceComponent is an isolated context where outer ids (shellPanel,
-                // unifiedShell) don't resolve — only the injected modelData does.
-                onLoaded: {
-                    item.shellPanel = shellPanel
-                    item.osd = unifiedShell.osd
-                }
             }
 
             // Drawers content (dock + launcher + shortcuts) — single instance on
@@ -95,12 +96,13 @@ Item {
                 active: shellPanel.modelData === unifiedShell.barScreen
                 anchors.fill: parent
                 z: 3
+                onLoaded: {
+                    item.shellPanel = shellPanel;
+                }
+
                 sourceComponent: DrawersContent {
                     anchors.fill: parent
                     screen: modelData
-                }
-                onLoaded: {
-                    item.shellPanel = shellPanel
                 }
             }
         }

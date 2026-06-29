@@ -1,10 +1,10 @@
+import qs.Components.Buttons
+import qs.Components.Overlays
+import qs.Core
+import qs.Services
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.Core
-import qs.Services
-import qs.Components.Buttons
-import qs.Components.Overlays
 
 Item {
     id: root
@@ -12,7 +12,6 @@ Item {
     property var barWindow: null
     property alias isOpen: overlay.isOpen
     readonly property int panelWidth: 380
-
     readonly property int _maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
@@ -29,6 +28,7 @@ Item {
         for (var i = 0; i < src.length; i++) {
             if (!src[i].closed)
                 active.push(src[i]);
+
         }
         root._notifModel = active;
     }
@@ -70,7 +70,6 @@ Item {
         contentHeight: root._contentHeight
         windowNamespace: "matushell:notifpanel"
         bgNamespace: "matushell:notifpanel:bg"
-
         onCloseRequested: root.close()
 
         ColumnLayout {
@@ -80,7 +79,6 @@ Item {
             anchors.margins: Theming.panelPadding
             spacing: Theming.spacingMd
             focus: true
-
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Escape) {
                     root.close();
@@ -179,6 +177,7 @@ Item {
                         function onNotificationAdded(notifData) {
                             if (!notifData.closed)
                                 root._notifModel = [notifData].concat(root._notifModel);
+
                         }
 
                         function onNotificationRemoved(notifData) {

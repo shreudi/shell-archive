@@ -1,10 +1,10 @@
-import QtQuick
-import QtQuick.Layouts
-import qs.Core
-import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
+import qs.Core
+import qs.Services
+import QtQuick
+import QtQuick.Layouts
 
 Column {
     id: root

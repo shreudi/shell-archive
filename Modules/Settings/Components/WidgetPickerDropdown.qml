@@ -1,5 +1,5 @@
-import QtQuick
 import qs.Core
+import QtQuick
 
 Rectangle {
     id: picker
@@ -82,6 +82,7 @@ Rectangle {
                     onClicked: {
                         if (typeof _data._onAdd === "function")
                             _data._onAdd(_data.id);
+
                     }
                 }
 

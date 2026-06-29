@@ -18,7 +18,6 @@ Loader {
     }
 
     active: false
-
     onLoaded: {
         if (_pendingToggle) {
             _pendingToggle = false;
@@ -33,6 +32,7 @@ Loader {
         onTriggered: {
             if (root.item)
                 root.item.toggle();
+
         }
     }
 }

@@ -1,5 +1,5 @@
-import QtQuick
 import qs.Core
+import QtQuick
 
 // Rotating "sync" icon spinner for loading/scanning states.
 // Override color, font.pixelSize, opacity, Layout props as needed.

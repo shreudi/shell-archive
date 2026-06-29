@@ -1,11 +1,11 @@
+import qs.Components.Osd
+import qs.Core
+import qs.Services
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Core
-import qs.Services
-import qs.Components.Osd
 
 Item {
     id: root
@@ -108,6 +108,7 @@ Item {
         function onConfigReloadedExternally() {
             if (!root._suppressOsd)
                 root.showTextOsd("sync", "Config Reloaded");
+
         }
 
         target: MatusConfig
@@ -225,8 +226,10 @@ Item {
 
                 if (parts.length >= 2)
                     root._numlockOn = parts[1] === "1";
+
             }
         }
+
     }
 
     Connections {
@@ -258,6 +261,7 @@ Item {
                 const ssid = MatusNetworkService.currentWifiSSID;
                 if (ssid !== "")
                     root.showTextOsd("network_wifi", "Connected: " + ssid);
+
             } else if (current === "ethernet") {
                 root.showTextOsd("lan", "Connected: Ethernet");
             } else if (current === "disconnected") {
@@ -275,6 +279,7 @@ Item {
                 _prevSSID = ssid;
                 if (!root._suppressOsd && MatusNetworkService.networkStatus === "wifi")
                     root.showTextOsd("network_wifi", "Connected: " + ssid);
+
             }
         }
 
@@ -336,7 +341,7 @@ Item {
                 iconName: root.osdMuted ? "volume_off" : root.osdIcon
                 value: root.osdMuted ? 0 : root.osdValue / 100
                 label: root.osdMuted ? "Mute" : Math.round(root.osdValue) + "%"
-                opacity: root.shouldShow ? 1.0 : _showProgress
+                opacity: root.shouldShow ? 1 : _showProgress
                 transformOrigin: Item.Top
                 scale: _showProgress * 0.08 + 0.92
                 y: Theming.spacingMd + (1 - _showProgress) * -Theming.spacingMd
@@ -350,9 +355,13 @@ Item {
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.motionCurveFastEffects
                     }
+
                 }
+
             }
+
         }
+
     }
 
     Loader {
@@ -375,7 +384,7 @@ Item {
 
                 iconName: root.textOsdIcon
                 text: root.textOsdText
-                opacity: root.shouldShowText ? 1.0 : _showProgress
+                opacity: root.shouldShowText ? 1 : _showProgress
                 transformOrigin: Item.Top
                 scale: _showProgress * 0.08 + 0.92
                 y: Theming.spacingMd + (1 - _showProgress) * -Theming.spacingMd
@@ -389,8 +398,13 @@ Item {
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.motionCurveFastEffects
                     }
+
                 }
+
             }
+
         }
+
     }
+
 }

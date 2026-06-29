@@ -1,5 +1,5 @@
-import QtQuick
 import qs.Core
+import QtQuick
 
 // Repeater-based bar section that loads widgets from a layout model.
 // The caller sets anchors (left/right/horizontalCenter) and verticalCenter.

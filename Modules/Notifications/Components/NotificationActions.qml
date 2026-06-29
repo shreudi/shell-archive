@@ -1,5 +1,5 @@
-import QtQuick
 import qs.Core
+import QtQuick
 
 Row {
     id: root
@@ -54,6 +54,7 @@ Row {
                 onClicked: {
                     if (parent.action)
                         parent.action.invoke();
+
                 }
             }
         }

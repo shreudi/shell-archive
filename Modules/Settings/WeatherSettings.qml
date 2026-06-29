@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Layouts
+import qs.Components.Rows
 import qs.Core
 import qs.Services
-import qs.Components.Rows
+import QtQuick
+import QtQuick.Layouts
 
 Column {
     width: parent.width

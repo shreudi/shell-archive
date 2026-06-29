@@ -1,10 +1,10 @@
+import qs.Components.Overlays
+import qs.Components.Visual
+import qs.Core
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import qs.Core
-import qs.Components.Overlays
-import qs.Components.Visual
 
 Item {
     id: root
@@ -35,7 +35,6 @@ Item {
         spatialCurve: Theming.motionCurveDefaultSpatial
         modalWidth: Math.min((barWindow && barWindow.screen) ? barWindow.screen.width - 80 : 1000, 1000)
         modalHeight: Math.min((barWindow && barWindow.screen) ? barWindow.screen.height - 80 : 660, 660)
-
         onCloseRequested: root.close()
         onCloseFinished: barSettings.resetDropdowns()
 
@@ -77,7 +76,8 @@ Item {
                         font.weight: Theming.fontWeightDemiBold
                     }
 
-                    MatusDivider {}
+                    MatusDivider {
+                    }
                 }
 
                 ScalingSettings {

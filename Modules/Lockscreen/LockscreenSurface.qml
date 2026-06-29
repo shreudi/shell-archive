@@ -1,3 +1,5 @@
+import qs.Core
+import qs.Modules.Lockscreen.Components
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
@@ -5,8 +7,6 @@ import QtCore
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
-import qs.Core
-import qs.Modules.Lockscreen.Components
 
 WlSessionLockSurface {
     // --- Background: ScreencopyView + blur ---
@@ -43,6 +43,7 @@ WlSessionLockSurface {
     function restoreFocus() {
         if (!keyHandler.activeFocus)
             keyHandler.forceActiveFocus();
+
     }
 
     color: "transparent"
@@ -288,6 +289,7 @@ WlSessionLockSurface {
                                 onStatusChanged: {
                                     if (status === Image.Error && root._avatarIndex < root._avatarCandidates.length - 1)
                                         root._avatarIndex += 1;
+
                                 }
                             }
 
@@ -359,7 +361,6 @@ WlSessionLockSurface {
                             width: parent.width * 0.55
                             height: parent.height
                             clip: true
-
                             transform: Translate {
                                 id: shakeTransform
 
@@ -549,29 +550,25 @@ WlSessionLockSurface {
                         spacing: Theming.spacingLg
 
                         Repeater {
-                            model: [
-                                {
-                                    icon: "\ue8ac",
-                                    label: "poweroff",
-                                    command: ["systemctl", "poweroff"],
-                                    isError: true,
-                                    requireHold: true
-                                },
-                                {
-                                    icon: "\uf053",
-                                    label: "reboot",
-                                    command: ["systemctl", "reboot"],
-                                    isError: true,
-                                    requireHold: true
-                                },
-                                {
-                                    icon: "bedtime",
-                                    label: "suspend",
-                                    command: ["systemctl", "suspend"],
-                                    isError: false,
-                                    requireHold: false
-                                }
-                            ]
+                            model: [{
+                                "icon": "\ue8ac",
+                                "label": "poweroff",
+                                "command": ["systemctl", "poweroff"],
+                                "isError": true,
+                                "requireHold": true
+                            }, {
+                                "icon": "\uf053",
+                                "label": "reboot",
+                                "command": ["systemctl", "reboot"],
+                                "isError": true,
+                                "requireHold": true
+                            }, {
+                                "icon": "bedtime",
+                                "label": "suspend",
+                                "command": ["systemctl", "suspend"],
+                                "isError": false,
+                                "requireHold": false
+                            }]
 
                             delegate: LockPowerButton {
                                 required property var modelData
@@ -639,6 +636,7 @@ WlSessionLockSurface {
         function onUnlockingChanged() {
             if (root.lockModule.unlocking)
                 unlockAnim.restart();
+
         }
 
         function onLockedChanged() {

@@ -18,8 +18,12 @@ QtObject {
 
     function isMonitorFullscreen(workspaces, monitorName) {
         return workspaces.some(function(workspace) {
-            if (!workspace.active) return false;
-            if (!workspace.monitor || workspace.monitor.name !== monitorName) return false;
+            if (!workspace.active)
+                return false;
+
+            if (!workspace.monitor || workspace.monitor.name !== monitorName)
+                return false;
+
             return workspace.toplevels.values.some(function(toplevel) {
                 return toplevel.wayland && toplevel.wayland.fullscreen;
             });

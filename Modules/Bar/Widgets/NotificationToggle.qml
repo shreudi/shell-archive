@@ -1,7 +1,7 @@
-import QtQuick
+import qs.Components.Bar
 import qs.Core
 import qs.Services
-import qs.Components.Bar
+import QtQuick
 
 MatusBarIconWidget {
     id: root

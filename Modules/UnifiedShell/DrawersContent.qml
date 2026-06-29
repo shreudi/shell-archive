@@ -1,10 +1,10 @@
+import qs.Core
+import qs.Modules.Drawers.Widgets.Dock
+import qs.Modules.Drawers.Widgets.Launcher
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import qs.Core
-import qs.Modules.Drawers.Widgets.Dock
-import qs.Modules.Drawers.Widgets.Launcher
 
 // Drawers content migrated from a standalone PanelWindow into the unified shell
 // surface. Renders on "matushell:shell" for seamless blur with the frame ring.
@@ -14,24 +14,19 @@ Item {
 
     property var shellPanel: null
     property var screen: null
-
     // Hitboxes exposed for the unified panel's input mask (Region { item: ... }).
     readonly property alias launcherHitbox: outsideClickCatcher
     readonly property alias dockHitbox: bottomHoverZone
-
     // Drives the unified panel's WlrKeyboardFocus binding.
     property bool needsKeyboardFocus: launcherActive || _pendingOpen
-
     // Pixels to reserve at the bottom of the screen so windows don't slide under the dock.
     // Matches the old Drawers.qml exclusiveZone formula exactly.
     readonly property int dockReservationZone: launcherActive ? -1 : (dockWidget.exclusiveZoneHeight > 0 ? dockWidget.exclusiveZoneHeight : -1)
-
     // --- State ---
     readonly property int _frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     property bool _pendingOpen: false
     property bool _pendingClose: false
     property bool _closingLauncher: false
-
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
     readonly property bool showDock: !launcherActive && dockWidget.isActive
     readonly property bool reveal: launcherActive || showDock
@@ -43,37 +38,33 @@ Item {
         } else if (dockWidget.isActive) {
             return Theming.dockHeight;
         } else {
-            if (_closingLauncher && revealProgress > 0) {
+            if (_closingLauncher && revealProgress > 0)
                 return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
-            }
+
             return Theming.dockHeight;
         }
     }
-
-    property real revealProgress: 0.0
-
+    property real revealProgress: 0
     // Exposed for unified ScreenFrame background rendering (animated island dimensions)
     readonly property real islandWidth: islandContainer.width
     readonly property real islandHeight: islandContainer.height
-
     // Asymmetric open/close: open uses spatial spring (overshoot), close uses effects (no overshoot).
     property var _revealCurve: Theming.motionCurveDefaultEffects
     property int _revealDuration: Theming.motionDurationDefaultSpatial
     property var _sizeCurve: Theming.motionCurveDefaultEffects
     readonly property bool _animatingOpenClose: revealAnimation && revealAnimation.running
     readonly property real _revealTranslateY: {
-        var maxHeight = Math.max(islandContainer.height, targetHeight) + 20
-        var baseSlide = (1.0 - Math.min(1.0, revealProgress)) * maxHeight
-        var overshoot = Math.max(0, revealProgress - 1.0) * Theming.panelOvershootOffset
-        return baseSlide - overshoot
+        var maxHeight = Math.max(islandContainer.height, targetHeight) + 20;
+        var baseSlide = (1 - Math.min(1, revealProgress)) * maxHeight;
+        var overshoot = Math.max(0, revealProgress - 1) * Theming.panelOvershootOffset;
+        return baseSlide - overshoot;
     }
 
     onRevealProgressChanged: {
-        if (revealProgress === 0.0) {
+        if (revealProgress === 0)
             _closingLauncher = false;
-        }
-    }
 
+    }
     onLauncherActiveChanged: {
         if (reveal) {
             var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
@@ -81,7 +72,6 @@ Item {
         } else {
             _sizeCurve = Theming.motionCurveFastEffects;
         }
-
         if (launcherActive) {
             _pendingOpen = true;
             _closingLauncher = false;
@@ -96,38 +86,23 @@ Item {
             });
         }
     }
-
     onRevealChanged: {
         _revealCurve = reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
         _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
-
         if (reveal) {
             var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
             _sizeCurve = (launcherActive && dockIsWider) ? Theming.motionCurveFastEffects : Theming.motionCurveFastSpatial;
         } else {
             _sizeCurve = Theming.motionCurveFastEffects;
         }
-
-        revealProgress = reveal ? 1.0 : 0.0;
+        revealProgress = reveal ? 1 : 0;
     }
-
     Component.onCompleted: {
         MatusOverlays.drawersContent = root;
         _preloadTimer.start();
     }
-
     anchors.fill: parent
     z: 3
-
-    Behavior on revealProgress {
-        NumberAnimation {
-            id: revealAnimation
-
-            duration: root._revealDuration
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._revealCurve
-        }
-    }
 
     Timer {
         id: _preloadTimer
@@ -136,6 +111,7 @@ Item {
         onTriggered: {
             if (!launcherLoader.active)
                 launcherLoader.active = true;
+
         }
     }
 
@@ -149,6 +125,7 @@ Item {
         onClicked: {
             if (launcherLoader.item)
                 launcherLoader.item.close();
+
         }
     }
 
@@ -174,30 +151,12 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             clip: true
-            focus: true
-            transform: Translate {
-                y: root._revealTranslateY
-            }
-
-            Behavior on width {
-                NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root._sizeCurve
+                focus: true
+                transform: Translate {
+                    y: root._revealTranslateY
                 }
-            }
 
-            Behavior on height {
-                enabled: root._pendingClose
-
-                NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root._sizeCurve
-                }
-            }
-
-            // Dock content — fades out when launcher is active.
+                // Dock content — fades out when launcher is active.
             Dock {
                 id: dockWidget
 
@@ -239,15 +198,9 @@ Item {
                 onLoaded: {
                     if (_pendingCommand !== "")
                         _launcherInitTimer.start();
-                }
-                sourceComponent: Launcher {}
 
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Theming.motionDurationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
-                    }
+                }
+                sourceComponent: Launcher {
                 }
 
                 Timer {
@@ -268,6 +221,32 @@ Item {
                                 launcherLoader.item.toggleEmoji();
                         }
                     }
+                }
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theming.motionDurationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
+                    }
+                }
+            }
+
+            Behavior on width {
+                NumberAnimation {
+                    duration: Theming.motionDurationDefaultSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: root._sizeCurve
+                }
+            }
+
+            Behavior on height {
+                enabled: root._pendingClose
+
+                NumberAnimation {
+                    duration: Theming.motionDurationDefaultSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: root._sizeCurve
                 }
             }
         }
@@ -330,6 +309,16 @@ Item {
             } else if (launcherLoader.item) {
                 launcherLoader.item.toggleEmoji();
             }
+        }
+    }
+
+    Behavior on revealProgress {
+        NumberAnimation {
+            id: revealAnimation
+
+            duration: root._revealDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root._revealCurve
         }
     }
 }

@@ -1,3 +1,5 @@
+import qs.Components.Visual
+import qs.Core
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
@@ -5,8 +7,6 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
-import qs.Core
-import qs.Components.Visual
 
 MouseArea {
     id: root
@@ -22,11 +22,11 @@ MouseArea {
     implicitHeight: Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
-
     onClicked: function(mouse) {
         ripple.triggerRipple(mouse.x, mouse.y);
         if (!trayItemData)
-            return;
+            return ;
+
         if (mouse.button === Qt.LeftButton) {
             if (trayItemData.onlyMenu && trayItemData.hasMenu)
                 root.popupOpen = !root.popupOpen;
@@ -35,22 +35,22 @@ MouseArea {
         } else if (mouse.button === Qt.RightButton) {
             if (trayItemData.hasMenu)
                 root.popupOpen = !root.popupOpen;
+
         } else if (mouse.button === Qt.MiddleButton) {
             trayItemData.secondaryActivate();
         }
     }
-
     onWheel: function(wheel) {
         if (!trayItemData)
-            return;
+            return ;
+
         var horizontal = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y);
         trayItemData.scroll(horizontal ? wheel.angleDelta.x : wheel.angleDelta.y, horizontal);
     }
-
     onPopupOpenChanged: {
-        if (popupOpen) {
+        if (popupOpen)
             menuLoader.active = true;
-        }
+
     }
 
     Rectangle {
@@ -85,12 +85,13 @@ MouseArea {
         source: root.trayItemData ? root.trayItemData.icon : ""
         asynchronous: true
         layer.enabled: MatusConfig.barTrayIconStyle !== 0
+
         layer.effect: MultiEffect {
-            colorization: MatusConfig.barTrayIconStyle === 2 ? 1.0 : 0.40
+            colorization: MatusConfig.barTrayIconStyle === 2 ? 1 : 0.4
             colorizationColor: Theming.primary
-            saturation: MatusConfig.barTrayIconStyle === 2 ? -1.0 : -0.25
-            contrast: MatusConfig.barTrayIconStyle === 2 ? 0.25 : 0.0
-            brightness: MatusConfig.barTrayIconStyle === 2 ? -0.25 : 0.0
+            saturation: MatusConfig.barTrayIconStyle === 2 ? -1 : -0.25
+            contrast: MatusConfig.barTrayIconStyle === 2 ? 0.25 : 0
+            brightness: MatusConfig.barTrayIconStyle === 2 ? -0.25 : 0
         }
     }
 
@@ -99,10 +100,8 @@ MouseArea {
 
         active: false
         source: Qt.resolvedUrl("SystemTrayPopup.qml")
-
         onLoaded: {
             item.trayItemWidget = root;
-            
             item.closeFinished.connect(function() {
                 menuLoader.active = false;
             });

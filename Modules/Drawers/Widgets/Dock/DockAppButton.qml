@@ -1,12 +1,12 @@
 pragma ComponentBehavior: Bound
 
+import qs.Core
+import qs.Services
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
-import qs.Core
-import qs.Services
 
 Button {
     id: root

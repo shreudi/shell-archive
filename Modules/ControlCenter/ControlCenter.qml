@@ -1,12 +1,12 @@
+import qs.Components.Overlays
+import qs.Components.Visual
+import qs.Core
+import qs.Modules.ControlCenter.Components as CCComp // scanner anchor: loaded dynamically via MatusDetailHost
+import qs.Modules.ControlCenter.Widgets as CCWidgets // scanner anchor: detail panels loaded via MatusDetailHost
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
-import qs.Core
-import qs.Components.Overlays
-import qs.Components.Visual
-import qs.Modules.ControlCenter.Components as CCComp  // scanner anchor: loaded dynamically via MatusDetailHost
-import qs.Modules.ControlCenter.Widgets as CCWidgets  // scanner anchor: detail panels loaded via MatusDetailHost
 
 Item {
     id: root
@@ -16,7 +16,6 @@ Item {
     property alias isOpen: overlay.isOpen
     readonly property int popupWidth: 380
     readonly property int popupMaxMargin: 80
-
     property string expandedSection: ""
     property string _pendingAction: ""
     property real _collapsedContentHeight: 400
@@ -82,7 +81,6 @@ Item {
         popupHeight: root._sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:cc"
-
         onCloseRequested: root.close()
         onCloseFinished: {
             if (root._pendingAction !== "") {
@@ -91,6 +89,7 @@ Item {
                 Qt.callLater(function() {
                     if (action === "lock")
                         Hyprland.dispatch("hl.dsp.global('matushell:lock')");
+
                 });
             }
         }
@@ -104,7 +103,6 @@ Item {
             anchors.margins: Theming.panelPadding
             spacing: Theming.spacingMd
             focus: true
-
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Escape) {
                     if (root.expandedSection !== "")
@@ -124,7 +122,8 @@ Item {
                 }
             }
 
-            MatusDivider {}
+            MatusDivider {
+            }
 
             ConnectivitySection {
                 width: parent.width
@@ -136,7 +135,8 @@ Item {
                 }
             }
 
-            MatusDivider {}
+            MatusDivider {
+            }
 
             MediaSection {
                 width: parent.width
@@ -147,7 +147,8 @@ Item {
                 }
             }
 
-            MatusDivider {}
+            MatusDivider {
+            }
 
             QuickActions {
                 width: parent.width
@@ -162,6 +163,7 @@ Item {
         function onImplicitHeightChanged() {
             if (root.expandedSection === "")
                 heightUpdateTimer.restart();
+
         }
 
         target: contentInner
@@ -175,6 +177,7 @@ Item {
         onTriggered: {
             if (root.expandedSection === "" && contentInner)
                 root._collapsedContentHeight = contentInner.implicitHeight;
+
         }
     }
 }

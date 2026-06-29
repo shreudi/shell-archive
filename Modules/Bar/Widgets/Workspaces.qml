@@ -1,9 +1,9 @@
+import qs.Core
+import qs.Components.Visual
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
-import qs.Core
-import qs.Components.Visual
 
 Item {
     id: root
@@ -142,13 +142,13 @@ Item {
                 }
 
                 Connections {
-                    target: wsDot.ws
-                    ignoreUnknownSignals: true
-
                     function onActiveChanged() {
                         if (wsDot.isActive)
                             MatusLogger.log("Ws", "Active: " + wsDot.ws.name);
                     }
+
+                    target: wsDot.ws
+                    ignoreUnknownSignals: true
                 }
             }
         }

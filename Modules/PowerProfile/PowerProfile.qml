@@ -1,20 +1,19 @@
+import qs.Components.Buttons
+import qs.Components.Overlays
+import qs.Components.Visual
+import qs.Core
+import qs.Services
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
-import qs.Core
-import qs.Services
-import qs.Components.Buttons
-import qs.Components.Overlays
-import qs.Components.Visual
 
 Item {
     id: root
 
     property var barWindow: null
     property alias isOpen: overlay.isOpen
-
     readonly property string _activeProfileName: {
         var p = MatusPowerProfileService.activeProfile;
         if (p === "power-saver")
@@ -25,13 +24,12 @@ Item {
 
         return "Balanced";
     }
-
     readonly property int popupWidth: {
         var baseMin = MatusBatteryService.isPresent ? 330 : 180;
         var scaledMin = baseMin * Theming.paddingMultiplier;
-        if (contentInner && contentInner.implicitWidth !== undefined) {
+        if (contentInner && contentInner.implicitWidth !== undefined)
             return Math.ceil(Math.max(scaledMin, contentInner.implicitWidth + Theming.panelPadding * 2));
-        }
+
         return Math.ceil(scaledMin);
     }
     readonly property int popupMaxMargin: 80
@@ -54,9 +52,9 @@ Item {
         }
         if (MatusPowerProfileService.available) {
             h += Theming.rowHeightSlim;
-            if (!MatusBatteryService.isPresent) {
+            if (!MatusBatteryService.isPresent)
                 h += Theming.fontSizeNormal + Theming.spacing;
-            }
+
             sections++;
         }
         h += Theming.spacingMd * Math.max(0, sections - 1);
@@ -86,7 +84,6 @@ Item {
         popupHeight: root._sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:powerprofile"
-
         onCloseRequested: root.close()
 
         Column {
@@ -154,9 +151,8 @@ Item {
                     Item {
                         id: waveBattery
 
-                        property real phase: 0.0
-                        property real splashAmplitude: 0.0
-
+                        property real phase: 0
+                        property real splashAmplitude: 0
                         readonly property real baseAmplitude: MatusBatteryService.isCharging ? 3 * Theming.paddingMultiplier : 1 * Theming.paddingMultiplier
                         readonly property real currentAmplitude: baseAmplitude + splashAmplitude
 
@@ -168,10 +164,8 @@ Item {
                             var amp = currentAmplitude;
                             var wavelength = w;
                             var ph = phase;
-
                             var d = "M 0 " + h;
                             d += " L 0 " + (yMid + amp * Math.sin(ph));
-
                             var segments = 16;
                             for (var i = 1; i <= segments; i++) {
                                 var x = (i / segments) * w;
@@ -179,7 +173,6 @@ Item {
                                 var y = yMid + amp * Math.sin(angle);
                                 d += " L " + x + " " + y;
                             }
-
                             d += " L " + w + " " + h;
                             d += " Z";
                             waveSvgPath.path = d;
@@ -193,6 +186,7 @@ Item {
                             function onIsOpenChanged() {
                                 if (root.isOpen)
                                     splashAnim.restart();
+
                             }
 
                             target: root
@@ -213,7 +207,6 @@ Item {
 
                         FrameAnimation {
                             running: root.isOpen
-
                             onTriggered: {
                                 waveBattery.phase += 0.05 * frameTime * 60;
                                 waveBattery.updatePath();

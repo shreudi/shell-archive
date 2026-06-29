@@ -1,7 +1,7 @@
+import qs.Components.Bar
+import qs.Core
 import QtQuick
 import Quickshell.Io
-import qs.Core
-import qs.Components.Bar
 
 MatusBarIconWidget {
     id: root
@@ -31,11 +31,6 @@ MatusBarIconWidget {
 
         running: false
         command: ["hyprpicker", "-a", "-l"]
-
-        stdout: StdioCollector {
-            id: pickerCollector
-        }
-
         onExited: function(exitCode) {
             var hex = pickerCollector.text.trim();
             // Escape/cancel exits non-zero or with no output — skip feedback.
@@ -43,9 +38,12 @@ MatusBarIconWidget {
                 MatusLogger.log("Pick", "Cancelled (exit " + exitCode + ")");
                 return ;
             }
-
             MatusLogger.log("Pick", "Picked " + hex);
             MatusOverlays.showTextOsd("palette", "Copied " + hex);
+        }
+
+        stdout: StdioCollector {
+            id: pickerCollector
         }
     }
 }

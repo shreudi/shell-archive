@@ -1,11 +1,11 @@
+import qs.Components.Buttons
+import qs.Core
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import qs.Core
-import qs.Components.Buttons
 
 Rectangle {
     id: root
@@ -20,12 +20,11 @@ Rectangle {
 
     function updateUptime() {
         if (root.bootTimeMs <= 0)
-            return;
+            return ;
 
         var now = new Date().getTime();
         var diffMs = now - root.bootTimeMs;
         var diffMinutes = Math.floor(diffMs / 60000);
-
         if (diffMinutes < 60) {
             root.uptimeString = "up " + diffMinutes + " minute" + (diffMinutes !== 1 ? "s" : "");
         } else {
@@ -47,6 +46,7 @@ Rectangle {
 
         command: ["cat", "/proc/uptime"]
         running: true
+
         stdout: StdioCollector {
             onStreamFinished: {
                 var output = text.trim();
@@ -117,17 +117,17 @@ Rectangle {
                 source: "file://" + root.userHome + "/.face"
                 visible: status === Image.Ready
                 layer.enabled: status === Image.Ready
+                onStatusChanged: {
+                    if (status === Image.Error && source === "file://" + root.userHome + "/.face")
+                        source = "file://" + root.userHome + "/.face.icon";
+
+                }
+
                 layer.effect: MultiEffect {
                     maskEnabled: true
                     maskSource: progressMask
                     maskSpreadAtMin: 1
                     maskThresholdMin: 0.5
-                }
-
-                onStatusChanged: {
-                    if (status === Image.Error && source === "file://" + root.userHome + "/.face") {
-                        source = "file://" + root.userHome + "/.face.icon";
-                    }
                 }
             }
         }

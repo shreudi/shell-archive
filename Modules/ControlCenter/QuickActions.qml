@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Layouts
+import qs.Components.Buttons
 import qs.Core
 import qs.Services as MatusServices
-import qs.Components.Buttons
+import QtQuick
+import QtQuick.Layouts
 
 ColumnLayout {
     id: root
@@ -27,6 +27,7 @@ ColumnLayout {
                 root.closeRequested();
                 if (root.settingsToggleFn)
                     root.settingsToggleFn();
+
             }
         }
 

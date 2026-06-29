@@ -1,6 +1,6 @@
-import QtQuick
-import qs.Core
 import qs.Components.Bar
+import qs.Core
+import QtQuick
 
 MatusBarIconWidget {
     iconName: "power_settings_new"

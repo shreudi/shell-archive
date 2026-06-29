@@ -1,6 +1,6 @@
+import qs.Core
 import QtQuick
 import QtQuick.Layouts
-import qs.Core
 
 Rectangle {
     id: root
@@ -65,6 +65,7 @@ Rectangle {
         function onIsOpenChanged() {
             if (!root.isOpen)
                 root.dismissed();
+
         }
 
         target: root

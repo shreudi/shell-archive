@@ -1,9 +1,9 @@
+import qs.Components.Bar
+import qs.Core
+import qs.Services
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
-import qs.Core
-import qs.Services
-import qs.Components.Bar
 
 MatusBarPillWidget {
     id: root
@@ -74,14 +74,6 @@ MatusBarPillWidget {
             color: prevMa.containsMouse ? Theming.secondary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             visible: root._hasPlayer && root._player.canGoPrevious
 
-            Behavior on color {
-                ColorAnimation {
-                    duration: Theming.motionDurationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
-                }
-            }
-
             MouseArea {
                 id: prevMa
 
@@ -90,6 +82,14 @@ MatusBarPillWidget {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: MatusMprisService.previousOrRewind()
+            }
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theming.motionDurationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
+                }
             }
         }
 
@@ -116,6 +116,7 @@ MatusBarPillWidget {
                 onClicked: {
                     if (root._player)
                         root._player.togglePlaying();
+
                 }
             }
 
@@ -142,14 +143,6 @@ MatusBarPillWidget {
             color: nextMa.containsMouse ? Theming.secondary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             visible: root._hasPlayer && root._player.canGoNext
 
-            Behavior on color {
-                ColorAnimation {
-                    duration: Theming.motionDurationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
-                }
-            }
-
             MouseArea {
                 id: nextMa
 
@@ -160,6 +153,15 @@ MatusBarPillWidget {
                 onClicked: {
                     if (root._player)
                         root._player.next();
+
+                }
+            }
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theming.motionDurationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
                 }
             }
         }

@@ -1,13 +1,13 @@
-import QtQuick
-import QtQuick.Layouts
-import qs.Core
-import qs.Components.Visual
-
 // Shared pill-shaped bar widget shell.
 // Handles the background, hover/press overlay, ripple, and MouseArea.
 // Children are placed inside an inner RowLayout so items with varying
 // font sizes always stay vertically centred.
-//
+
+import qs.Components.Visual
+import qs.Core
+import QtQuick
+import QtQuick.Layouts
+
 // Naming family: MatusBarWidget (base) → MatusBarPillWidget (pill variant)
 Item {
     id: root

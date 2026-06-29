@@ -1,6 +1,6 @@
-import QtQuick
-import qs.Core
 import qs.Components.Visual
+import qs.Core
+import QtQuick
 
 Rectangle {
     id: root
@@ -76,6 +76,7 @@ Rectangle {
             onRunningChanged: {
                 if (!running)
                     iconText.rotation = 0;
+
             }
         }
     }

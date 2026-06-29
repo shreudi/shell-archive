@@ -1,12 +1,12 @@
-import QtQuick
-import QtQuick.Layouts
-import qs.Core
-import qs.Services as MatusServices
 import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Visual
+import qs.Core
 import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Components
+import qs.Services as MatusServices
+import QtQuick
+import QtQuick.Layouts
 
 Rectangle {
     id: root
@@ -60,6 +60,7 @@ Rectangle {
                 onClicked: {
                     if (MatusServices.MatusBluetoothService.btEnabled)
                         MatusServices.MatusBluetoothService.toggleDiscovery();
+
                 }
             }
         }
@@ -159,6 +160,7 @@ Rectangle {
 
                                                 if (s === "connecting" || s === "disconnecting")
                                                     return "Connecting...";
+
                                             }
                                             return isConn ? "Connected" : "Paired";
                                         }
