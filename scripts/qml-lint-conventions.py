@@ -54,14 +54,15 @@ RULE_COLOURS = {
     "import-order": GREEN,
     "section-order": YELLOW,
     "missing-section-separator": CYAN,
-    "brace-spacing": MAGENTA,
+    "blank-after-open-brace": MAGENTA,
+    "blank-before-close-brace": MAGENTA,
 }
 
 IMPORT_RE = re.compile(r"^import\s+(\S+)")
 
 
 def import_group(module: str) -> tuple[int, int] | None:
-    """Return (group, depth) for a module import, or None for relative imports."""
+    """Return (group, depth) for a module import, or None to skip."""
     if module.startswith('"'):
         return None
     depth = module.count(".") + 1
@@ -71,16 +72,20 @@ def import_group(module: str) -> tuple[int, int] | None:
         return (2, depth)
     if module == "Quickshell" or module.startswith("Quickshell."):
         return (3, depth)
-    if module == "qs.Core" or module.startswith("qs.Core."):
+    if module == "M3Shapes":
         return (4, depth)
-    if module == "qs.Services" or module.startswith("qs.Services."):
+    if module == "Caelestia" or module.startswith("Caelestia."):
         return (5, depth)
-    if module == "qs.Components" or module.startswith("qs.Components."):
+    if module == "qs.components" or module.startswith("qs.components."):
         return (6, depth)
-    if module == "qs.Modules" or module.startswith("qs.Modules."):
+    if module == "qs.services":
         return (7, depth)
-    if module.startswith("qs."):
+    if module == "qs.config":
         return (8, depth)
+    if module == "qs.utils":
+        return (9, depth)
+    if module == "qs.modules" or module.startswith("qs.modules."):
+        return (10, depth)
     return None
 
 
@@ -369,33 +374,50 @@ def fix_section_separators(lines: list[str]) -> list[str]:
     return result
 
 
-def fix_brace_spacing(lines: list[str]) -> list[str]:
-    """Remove blank lines immediately after { or before }."""
-    to_remove = set()
-    for i in range(len(lines)):
-        stripped = lines[i].strip()
-        if not stripped:
-            prev_line_idx = i - 1
-            while prev_line_idx >= 0 and prev_line_idx in to_remove:
-                prev_line_idx -= 1
-            while prev_line_idx >= 0 and not lines[prev_line_idx].strip() and prev_line_idx not in to_remove:
-                prev_line_idx -= 1
-                
-            next_line_idx = i + 1
-            while next_line_idx < len(lines) and not lines[next_line_idx].strip():
-                next_line_idx += 1
-                
-            is_after_open = (prev_line_idx >= 0 and lines[prev_line_idx].strip().endswith("{"))
-            is_before_close = (next_line_idx < len(lines) and lines[next_line_idx].strip().startswith("}"))
-            
-            if is_after_open or is_before_close:
-                to_remove.add(i)
-                
-    result = []
+def fix_blank_before_close_brace(lines: list[str]) -> list[str]:
+    """Remove blank lines immediately before closing braces (outside function bodies)."""
+    to_remove: set[int] = set()
+    in_block_comment = False
+    func_skip_depth = 0
+
     for i, line in enumerate(lines):
-        if i not in to_remove:
-            result.append(line)
-    return result
+        stripped = line.strip()
+
+        if in_block_comment:
+            if BLOCK_COMMENT_END.search(stripped):
+                in_block_comment = False
+            continue
+        if BLOCK_COMMENT_START.search(stripped) and not BLOCK_COMMENT_END.search(stripped):
+            in_block_comment = True
+            continue
+
+        if COMMENT_LINE_RE.match(stripped):
+            continue
+
+        if func_skip_depth > 0:
+            func_skip_depth += stripped.count("{") - stripped.count("}")
+            if func_skip_depth <= 0:
+                func_skip_depth = 0
+            continue
+
+        if stripped == "}":
+            j = i - 1
+            while j >= 0 and not lines[j].strip():
+                to_remove.add(j)
+                j -= 1
+            continue
+
+        section = classify_line(stripped)
+        brace_count = stripped.count("{") - stripped.count("}")
+        if brace_count > 0 and section == Section.FUNCTION:
+            func_skip_depth = brace_count
+        if brace_count > 0 and section == Section.BINDING:
+            colon_idx = stripped.index(":")
+            after_colon = stripped[colon_idx + 1:].strip()
+            if not re.match(r"^[A-Z]", after_colon):
+                func_skip_depth = brace_count
+
+    return [line for i, line in enumerate(lines) if i not in to_remove]
 
 
 def fix_file(filepath: Path) -> bool:
@@ -408,8 +430,8 @@ def fix_file(filepath: Path) -> bool:
     lines = text.splitlines()
     lines = fix_imports(lines)
     lines = fix_file_structure(lines)
-    lines = fix_brace_spacing(lines)
     lines = fix_section_separators(lines)
+    lines = fix_blank_before_close_brace(lines)
     new_text = "\n".join(lines)
     if text.endswith("\n"):
         new_text += "\n"
@@ -431,9 +453,13 @@ BLOCK_COMMENT_START = re.compile(r"/\*")
 BLOCK_COMMENT_END = re.compile(r"\*/")
 BINDING_RE = re.compile(r"^[a-z][a-zA-Z0-9_.]*\s*:")
 SIGNAL_HANDLER_RE = re.compile(r"^on[A-Z][a-zA-Z]*\s*:")
+# Child object: starts with uppercase or is a known child-like pattern
 CHILD_OBJECT_RE = re.compile(r"^[A-Z][a-zA-Z0-9_.]*\s*\{")
+# Inline component: Component { ... }
 INLINE_COMPONENT_RE = re.compile(r"^Component\s*\{")
+# Behavior on <property> {, NumberAnimation on <property> {, etc.
 BEHAVIOR_ON_RE = re.compile(r"^[A-Z]\w+\s+on\s+\w[\w.]*\s*\{")
+# Attached signal handler: Component.onCompleted:, Drag.onDragStarted:, etc.
 ATTACHED_HANDLER_RE = re.compile(r"^[A-Z]\w+\.on[A-Z]\w*\s*:")
 
 
@@ -455,7 +481,7 @@ class ScopeTracker:
     def __init__(self):
         self.last_section: Section | None = None
         self.last_section_line: int = 0
-        self.had_blank_before_current: bool = True
+        self.had_blank_before_current: bool = True  # no separator needed at start
 
 
 def get_indent(line: str) -> str:
@@ -473,7 +499,7 @@ def classify_line(stripped: str) -> Section | None:
     if FUNCTION_RE.match(stripped):
         return Section.FUNCTION
     if ENUM_RE.match(stripped):
-        return Section.PROPERTY
+        return Section.PROPERTY  # enums go with declarations
     if COMPONENT_DEF_RE.match(stripped):
         return Section.COMPONENT_DEF
     if BEHAVIOR_ON_RE.match(stripped):
@@ -489,33 +515,6 @@ def classify_line(stripped: str) -> Section | None:
     return None
 
 
-def check_brace_spacing(lines: list[str], rel: str) -> list[Violation]:
-    """Check that there is no blank line immediately after { or before }."""
-    violations = []
-    
-    for i in range(len(lines)):
-        stripped = lines[i].strip()
-        if not stripped:
-            prev_line_idx = i - 1
-            while prev_line_idx >= 0 and not lines[prev_line_idx].strip():
-                prev_line_idx -= 1
-            
-            if prev_line_idx >= 0 and lines[prev_line_idx].strip().endswith("{"):
-                violations.append(
-                    Violation(rel, i + 1, "brace-spacing", "no blank line expected immediately after '{'")
-                )
-            
-            next_line_idx = i + 1
-            while next_line_idx < len(lines) and not lines[next_line_idx].strip():
-                next_line_idx += 1
-                
-            if next_line_idx < len(lines) and lines[next_line_idx].strip().startswith("}"):
-                violations.append(
-                    Violation(rel, i + 1, "brace-spacing", "no blank line expected immediately before '}'")
-                )
-    return violations
-
-
 def check_file(filepath: Path) -> list[Violation]:
     violations = []
     rel = str(filepath.relative_to(REPO_ROOT))
@@ -526,13 +525,12 @@ def check_file(filepath: Path) -> list[Violation]:
         return violations
 
     violations.extend(check_file_structure(lines, rel))
-    violations.extend(check_brace_spacing(lines, rel))
     violations.extend(check_imports(filepath, lines, rel))
 
-    scopes: dict[str, ScopeTracker] = {}
+    scopes: dict[str, ScopeTracker] = {}  # indent -> tracker
     in_block_comment = False
-    func_skip_depth = 0
-    prev_blank: dict[str, bool] = {}
+    func_skip_depth = 0  # brace depth for skipping function bodies only
+    prev_blank: dict[str, bool] = {}  # indent -> was previous relevant line a blank?
 
     for i, line in enumerate(lines):
         lineno = i + 1
@@ -550,6 +548,16 @@ def check_file(filepath: Path) -> list[Violation]:
 
         # Track blank lines per indent
         if not stripped:
+            # Check: blank line right after opening brace of a QML object
+            if i > 0 and func_skip_depth == 0 and not in_block_comment and lines[i - 1].strip().endswith("{"):
+                violations.append(
+                    Violation(
+                        rel,
+                        lineno,
+                        "blank-after-open-brace",
+                        "no blank line expected after opening brace",
+                    )
+                )
             for key in prev_blank:
                 prev_blank[key] = True
             continue
@@ -566,7 +574,18 @@ def check_file(filepath: Path) -> list[Violation]:
             continue
 
         # Closing brace: pop all scopes deeper than this indent
+        # (the scope at this indent belongs to the parent object and must persist)
         if stripped == "}":
+            # Check: blank line right before closing brace
+            if i > 0 and not lines[i - 1].strip():
+                violations.append(
+                    Violation(
+                        rel,
+                        lineno,
+                        "blank-before-close-brace",
+                        "no blank line expected before closing brace",
+                    )
+                )
             to_remove = [k for k in scopes if len(k) > len(indent)]
             for k in to_remove:
                 del scopes[k]
@@ -580,7 +599,7 @@ def check_file(filepath: Path) -> list[Violation]:
         # Get or create scope tracker for this indent
         if indent not in scopes:
             scopes[indent] = ScopeTracker()
-            prev_blank[indent] = True
+            prev_blank[indent] = True  # treat start of object as having separator
 
         tracker = scopes[indent]
         had_blank = prev_blank.get(indent, True)
@@ -626,6 +645,8 @@ def check_file(filepath: Path) -> list[Violation]:
         if brace_count > 0 and section == Section.BINDING:
             colon_idx = stripped.index(":")
             after_colon = stripped[colon_idx + 1 :].strip()
+            # If content after : doesn't start with an uppercase type name,
+            # it's a JS block (not an inline QML object like `contentItem: Rect {`)
             if not re.match(r"^[A-Z]", after_colon):
                 func_skip_depth = brace_count
 

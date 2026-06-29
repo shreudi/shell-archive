@@ -45,7 +45,7 @@ fi
 echo
 
 if [ $failed -ne 0 ]; then
-    echo -e "${BOLD}${RED}Convention violations found. Run scripts/fix.sh to auto-fix.${RESET}"
+    echo -e "${BOLD}${RED}Convention violations found.${RESET}"
     exit 1
 else
     echo -e "${BOLD}${GREEN}All checks passed.${RESET}"
