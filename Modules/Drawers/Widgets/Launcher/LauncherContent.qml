@@ -5,8 +5,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
-import qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp
-import qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews
+import qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp  // scanner anchor: loaded dynamically via Loader
+import qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews  // scanner anchor: loaded dynamically via Loader source strings
 
 Item {
     id: root

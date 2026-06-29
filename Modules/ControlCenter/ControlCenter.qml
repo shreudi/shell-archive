@@ -5,8 +5,8 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
 import qs.Components.Visual
-import qs.Modules.ControlCenter.Components as CCComp
-import qs.Modules.ControlCenter.Widgets as CCWidgets
+import qs.Modules.ControlCenter.Components as CCComp  // scanner anchor: loaded dynamically via MatusDetailHost
+import qs.Modules.ControlCenter.Widgets as CCWidgets  // scanner anchor: detail panels loaded via MatusDetailHost
 
 Item {
     id: root
