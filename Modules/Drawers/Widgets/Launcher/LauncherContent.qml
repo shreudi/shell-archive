@@ -79,7 +79,7 @@ Item {
 
     function openCommand(commandName, initialText) {
         var cmd = null
-        for (var i = 0; i < commands.length; i++) {
+        for (let i = 0; i < commands.length; i++) {
             if (commands[i].name === commandName) {
                 cmd = commands[i]
                 break
@@ -95,20 +95,20 @@ Item {
         if (!text || text.charAt(0) !== '>')
             return null
 
-        for (var i = 0; i < commands.length; i++) {
-            var cmd = commands[i]
-            var shorthands = cmd.shorthands || [cmd.name]
-            for (var j = 0; j < shorthands.length; j++) {
-                var prefix = ">" + shorthands[j]
+        for (let i = 0; i < commands.length; i++) {
+            const cmd = commands[i]
+            const shorthands = cmd.shorthands || [cmd.name]
+            for (let j = 0; j < shorthands.length; j++) {
+                const prefix = ">" + shorthands[j]
                 if (text.indexOf(prefix) !== 0)
                     continue
 
-                var nextChar = text.length > prefix.length ? text.charAt(prefix.length) : ""
-                var shouldSwitch = nextChar === "" || nextChar === " " || /[0-9().,+\-*/%^]/.test(nextChar)
+                const nextChar = text.length > prefix.length ? text.charAt(prefix.length) : ""
+                const shouldSwitch = nextChar === "" || nextChar === " " || /[0-9().,+\-*/%^]/.test(nextChar)
                 if (!shouldSwitch)
                     continue
 
-                var expr = text.substring(prefix.length)
+                let expr = text.substring(prefix.length)
                 if (expr.indexOf(" ") === 0)
                     expr = expr.substring(1)
                 return {
@@ -141,8 +141,8 @@ Item {
         if (nextMode === "apps") {
             _switchToAppsMode()
         } else {
-            var cmd = null
-            for (var i = 0; i < commands.length; i++) {
+            let cmd = null
+            for (let i = 0; i < commands.length; i++) {
                 if (commands[i].name === nextMode) {
                     cmd = commands[i]
                     break

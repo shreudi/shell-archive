@@ -20,7 +20,7 @@ Item {
     property var _wsMap: {
         var map = {};
         var all = Hyprland.workspaces.values;
-        for (var i = 0; i < all.length; i++)
+        for (let i = 0; i < all.length; i++)
             map[all[i].id] = all[i];
         return map;
     }
@@ -28,7 +28,7 @@ Item {
     property int _maxWorkspaceId: {
         var maxId = 0;
         var all = Hyprland.workspaces.values;
-        for (var i = 0; i < all.length; i++)
+        for (let i = 0; i < all.length; i++)
             if (all[i].id > maxId) maxId = all[i].id;
         return maxId;
     }

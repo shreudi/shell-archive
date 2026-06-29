@@ -45,7 +45,7 @@ Item {
             }
         } else {
             if (entriesList.currentIndex >= 0 && entriesList.currentIndex < foundEntries.length) {
-                var entry = foundEntries[entriesList.currentIndex];
+                const entry = foundEntries[entriesList.currentIndex];
                 if (entry) {
                     entry.execute();
                     MatusLogger.log("Launcher", "Launched: " + entry.name);
@@ -60,13 +60,13 @@ Item {
         if (query.length === 0) {
             foundEntries = DesktopEntries.applications.values;
         } else {
-            var results = [];
-            var source = DesktopEntries.applications.values;
-            for (var i = 0; i < source.length; i++) {
-                var e = source[i];
-                var name = e.name.toLowerCase();
-                var genericName = (e.genericName || "").toLowerCase();
-                var keywords = (e.keywords || []).join(" ").toLowerCase();
+            const results = [];
+            const source = DesktopEntries.applications.values;
+            for (let i = 0; i < source.length; i++) {
+                const e = source[i];
+                const name = e.name.toLowerCase();
+                const genericName = (e.genericName || "").toLowerCase();
+                const keywords = (e.keywords || []).join(" ").toLowerCase();
                 if (name.indexOf(query) !== -1 || genericName.indexOf(query) !== -1 || keywords.indexOf(query) !== -1) {
                     results.push(e);
                     if (results.length >= 50)

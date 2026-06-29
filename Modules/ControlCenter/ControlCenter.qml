@@ -84,7 +84,7 @@ Item {
         onCloseRequested: root.close()
         onCloseFinished: {
             if (root._pendingAction !== "") {
-                var action = root._pendingAction;
+                const action = root._pendingAction;
                 root._pendingAction = "";
                 Qt.callLater(function() {
                     if (action === "lock")

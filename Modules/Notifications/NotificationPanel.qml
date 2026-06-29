@@ -25,7 +25,7 @@ Item {
     function _syncModel() {
         var active = [];
         var src = MatusNotificationService.notifications;
-        for (var i = 0; i < src.length; i++) {
+        for (let i = 0; i < src.length; i++) {
             if (!src[i].closed)
                 active.push(src[i]);
 
@@ -183,7 +183,7 @@ Item {
                         function onNotificationRemoved(notifData) {
                             var idx = root._notifModel.indexOf(notifData);
                             if (idx >= 0) {
-                                var newList = root._notifModel.slice();
+                                const newList = root._notifModel.slice();
                                 newList.splice(idx, 1);
                                 root._notifModel = newList;
                             }

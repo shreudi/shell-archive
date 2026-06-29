@@ -23,7 +23,7 @@ WlSessionLockSurface {
         var list = [];
         var home = StandardPaths.writableLocation(StandardPaths.HomeLocation).toString();
         if (home && home !== "") {
-            var path = home.startsWith("file://") ? home.substring(7) : home;
+            const path = home.startsWith("file://") ? home.substring(7) : home;
             list.push(path + "/.face.icon");
             list.push(path + "/.face");
         }
