@@ -2,9 +2,7 @@ import qs.Components.Visual
 import qs.Core
 import QtQuick
 import QtQuick.Effects
-import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Wayland
 import Quickshell.Widgets
 
 Item {

@@ -2,7 +2,6 @@ import qs.Core
 import qs.Components.Visual
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Hyprland
 
 Item {
