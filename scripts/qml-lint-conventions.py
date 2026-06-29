@@ -59,6 +59,7 @@ RULE_COLOURS = {
 }
 
 IMPORT_RE = re.compile(r"^import\s+(\S+)")
+QMLLINT_DIRECTIVE_RE = re.compile(r"^//\s*qmllint\s+(disable|enable)")
 
 
 def import_group(module: str) -> tuple[int, int] | None:
@@ -189,7 +190,7 @@ def check_file_structure(lines: list[str], rel: str) -> list[Violation]:
             continue
         if stripped.startswith("pragma "):
             pragma_indices.append(i)
-        elif IMPORT_RE.match(stripped):
+        elif IMPORT_RE.match(stripped) or QMLLINT_DIRECTIVE_RE.match(stripped):
             import_indices.append(i)
         else:
             content_start = i
@@ -266,7 +267,7 @@ def fix_file_structure(lines: list[str]) -> list[str]:
             continue
         if stripped.startswith("pragma "):
             pragmas.append(line)
-        elif IMPORT_RE.match(stripped):
+        elif IMPORT_RE.match(stripped) or QMLLINT_DIRECTIVE_RE.match(stripped):
             imports.append(line)
         else:
             content_start = i

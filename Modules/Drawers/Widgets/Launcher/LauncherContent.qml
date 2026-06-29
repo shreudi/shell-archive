@@ -1,8 +1,10 @@
 pragma ComponentBehavior: Bound
 
 import qs.Core
+// qmllint disable unused-imports
 import qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp  // scanner anchor: loaded dynamically via Loader
 import qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews  // scanner anchor: loaded dynamically via Loader source strings
+// qmllint enable unused-imports
 import QtQuick
 import QtQuick.Controls
 import Quickshell

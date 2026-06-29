@@ -3,8 +3,10 @@ pragma ComponentBehavior: Bound
 import qs.Components.Bar
 import qs.Components.Overlays
 import qs.Core
+// qmllint disable unused-imports
 import qs.Modules.Bar.Components as BarComp // scanner anchor: loaded dynamically via MatusBarSection
 import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing
+// qmllint enable unused-imports
 import qs.Modules.ControlCenter
 import qs.Modules.MediaPlayer
 import qs.Modules.Notifications
