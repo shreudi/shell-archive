@@ -5,6 +5,8 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
 import qs.Components.Visual
+import qs.Modules.ControlCenter.Components as CCComp
+import qs.Modules.ControlCenter.Widgets as CCWidgets
 
 Item {
     id: root

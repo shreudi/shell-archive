@@ -13,6 +13,8 @@ import qs.Modules.Notifications
 import qs.Modules.PowerMenu
 import qs.Modules.PowerProfile
 import qs.Modules.Settings
+import qs.Modules.Bar.Components as BarComp
+import qs.Modules.Bar.Widgets as BarWidgets
 
 // Bar content migrated from a standalone PanelWindow into the unified shell
 // surface. Renders on "matushell:shell" for seamless blur with the frame ring.

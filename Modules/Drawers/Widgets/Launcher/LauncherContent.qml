@@ -5,6 +5,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp
+import qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews
 
 Item {
     id: root
