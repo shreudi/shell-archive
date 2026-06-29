@@ -149,25 +149,6 @@ Column {
         }
     }
 
-    // Connected frame: Always vs Auto (visible only when Connected)
-    MatusSettingsRow {
-        iconName: "border_outer"
-        title: "Connected frame"
-        visible: MatusConfig.barMode === "connected"
-        active: true
-        subtitle: MatusConfig.screenFrameMode === 2 ? "Hidden when fullscreen" : "Always visible"
-
-        MatusConnectedButton {
-            model: ["Always", "Auto"]
-            currentIndex: MatusConfig.screenFrameMode === 2 ? 1 : 0
-            onSelected: function(index) {
-                const mode = index === 0 ? 1 : 2;
-                MatusConfig.screenFrameMode = mode;
-                MatusLogger.log("Set", "Screen frame mode: " + mode);
-            }
-        }
-    }
-
     // Auto-hide toggle
     MatusSettingsRow {
         iconName: "keyboard_capslock"

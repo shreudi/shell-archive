@@ -137,7 +137,7 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 - **Top:** `max(frameZone, barZone)` — frame reserves its strip; the bar adds its taller zone on the primary screen only.
 - **Bottom:** `max(frameZone, dockZone)` — frame reserves its strip; the dock adds its zone on the primary screen only.
 
-`frameZone` mirrors `ScreenFrameContent.frameRingVisible` per screen: it is `screenFrameThickness` when `barMode === "connected"` and the ring isn't fullscreen-hidden (`screenFrameMode !== 2 || !fullscreen`), otherwise `-1`. Bar/dock contributions (`BarContent.barReservationZone`, `DrawersContent.dockReservationZone`) apply only on the primary screen (`Quickshell.screens[0]`), matching the bar/dock gating. In flat/float mode `frameZone` is always `-1`, so left/right retract and top/bottom collapse to the existing bar/dock zones — zero behavior change.
+`frameZone` mirrors `ScreenFrameContent.frameRingVisible` per screen: it is `screenFrameThickness` when `barMode === "connected" && !fullscreen` (the frame auto-hides on any fullscreen window), otherwise `-1`. Bar/dock contributions (`BarContent.barReservationZone`, `DrawersContent.dockReservationZone`) apply only on the primary screen (`Quickshell.screens[0]`), matching the bar/dock gating. In flat/float mode `frameZone` is always `-1`, so left/right retract and top/bottom collapse to the existing bar/dock zones — zero behavior change.
 
 **Layer strategy:**
 - Unified shell: `WlrLayer.Overlay` — above all windows, hosts both content and backgrounds.
@@ -149,7 +149,7 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 
 ### 6.2 Screen Corners (`Modules/ScreenCorners/`)
 
-Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded hardware corners. Used independently when `screenFrameMode = 0` (frame off) but `screenCornerMode` is on.
+Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded hardware corners. Operates independently of the frame ring — usable in flat/float mode or alongside it — gated only by `screenCornerMode`.
 - **Modes (`screenCornerMode`):** 0 (Off), 1 (Always visible), 2 (Auto — hidden when any window is fullscreen).
 
 ---

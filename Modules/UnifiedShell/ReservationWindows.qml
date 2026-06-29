@@ -35,7 +35,7 @@ Item {
             readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
             // Mirrors ScreenFrameContent.frameRingVisible — frame ring reserves
             // space only while it's actually drawing on this screen.
-            readonly property bool frameVisible: MatusConfig.barMode === "connected" && (MatusConfig.screenFrameMode !== 2 || !fullscreen)
+            readonly property bool frameVisible: MatusConfig.barMode === "connected" && !fullscreen
             readonly property int frameZone: frameVisible ? MatusConfig.screenFrameThickness : -1
 
             // Top reservation — frame ring + bar (primary only).

@@ -68,7 +68,6 @@ Item {
     property alias screenCornerMode: adapter.screenCornerMode
     property alias screenCornerRadius: adapter.screenCornerRadius
 
-    property alias screenFrameMode: adapter.screenFrameMode
     // Frame ring thickness is fixed (not user-adjustable) so the bar/dock-to-frame
     // merge geometry is deterministic. See ScreenFrameContent.qml.
     readonly property int screenFrameThickness: 10
@@ -129,7 +128,6 @@ Item {
         readonly property var barRightLayout: ["systemTray", "colorPicker", "controlCenterToggle", "dateWidget", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
-        readonly property int screenFrameMode: 2
         readonly property string lastPlayerIdentity: ""
         readonly property string lyricsBackend: "Auto"
         readonly property bool lyricsVisible: false
@@ -280,7 +278,6 @@ Item {
             property var barRightLayout: root.defaults.barRightLayout
             property int screenCornerMode: root.defaults.screenCornerMode
             property int screenCornerRadius: root.defaults.screenCornerRadius
-            property int screenFrameMode: root.defaults.screenFrameMode
             property string lastPlayerIdentity: root.defaults.lastPlayerIdentity
             property string lyricsBackend: root.defaults.lyricsBackend
             property bool lyricsVisible: root.defaults.lyricsVisible
