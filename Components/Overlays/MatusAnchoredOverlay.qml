@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import qs.Components.Visual
 import qs.Core
 import QtQuick

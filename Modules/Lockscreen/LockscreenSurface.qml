@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import qs.Core
 import qs.Modules.Lockscreen.Components
 import QtQuick

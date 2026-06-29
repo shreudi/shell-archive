@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Core

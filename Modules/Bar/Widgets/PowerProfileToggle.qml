@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import qs.Components.Bar
 import qs.Core
 import qs.Services
