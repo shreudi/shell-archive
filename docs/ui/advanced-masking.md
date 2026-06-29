@@ -1,107 +1,104 @@
 # Advanced Masking & Seamless Transparency
-`Keywords: masking, ShaderEffectSource, MultiEffect, transparency, alpha blending, FBO, white edge artifact, drop shadow, ClippingRectangle, RoundCorner, seamless, self-masking, layer.effect, dynamic island`
+`Keywords: masking, MultiEffect, transparency, alpha blending, FBO, white edge artifact, drop shadow, ClippingRectangle, RoundCorner, seamless, layer.effect, shadow-flatten, hole-cutting mask, maskInverted, unified shell, shellBackground`
 
-When building complex panel shapes (e.g., dynamic islands, hugging docks) from multiple QML primitives, combining them with semi-transparent colors and drop shadows natively causes severe visual artifacts in Quickshell/Wayland:
+When building complex panel shapes (e.g., dynamic islands, hugging docks, frame rings) from multiple QML primitives, combining them with semi-transparent colors and drop shadows natively causes severe visual artifacts in Quickshell/Wayland:
 1. **Lego Brick Seams:** Two adjacent semi-transparent shapes will double-blend their anti-aliased edge pixels, creating a dark seam.
 2. **White Fringing:** Qt's FBO (Frame Buffer Object) alpha-premultiplication often leaves white halos around curved edges on transparent Wayland surfaces.
 3. **Hidden Geometry Bugs:** Complex shapes (`Shape`, `ClippingRectangle`) silently fail to render to FBOs if their parent is `visible: false`.
 
-To fix this uniformly, **all** complex transparent panels with shadows must strictly follow the `ShaderEffectSource` masking architecture.
+To fix this uniformly, all shell surfaces use one of two `MultiEffect` masking patterns, depending on whether they need a **shadow** or a **cut-out hole**.
 
 ---
 
-## The Masking Architecture
+## Pattern 1: Shadow-Flatten (the shell backgrounds)
 
-Do not apply `MultiEffect` shadows directly to groups of semi-transparent shapes, and do not use full-screen transparent bounding boxes. Follow these exact steps:
+Used by the unified shell background (`shellBackground` in `Modules/UnifiedShell/ScreenFrameContent.qml`) and the connected-overlay panel background (`panelBackground` in `Components/Overlays/MatusAnchoredOverlay.qml`). This is the pattern for a group of opaque shapes that share one drop shadow and one user-transparency.
 
-### 1. Tight Bounding Box
-The parent `Item` must perfectly wrap the physical dimensions of the shapes. Do not use `anchors.fill: parent` for floating panels, as `MultiEffect` will stretch or crop the mask texture unexpectedly.
+### Steps
+
+1. **Draw all shapes fully opaque** (`Theming.surfaceContainer` / `Theming.surface`). Never `Theming.withAlpha` on the shapes themselves — semi-transparent edges destroy the anti-aliasing gradient when the FBO is later composited (see `gotchas.md`).
+2. **Group them under one `Item` with `layer.enabled: true`.** This flattens every child shape into a single FBO, eliminating double-blend seams at shared edges in one GPU pass.
+3. **Apply a shadow-only `MultiEffect` as `layer.effect`** — no `maskEnabled`, no `maskSource`. The flattened FBO's own alpha silhouette is what the shadow is cast from.
+4. **Apply `opacity: MatusConfig.baseTransparency` to the grouped `Item`** (the parent), *not* to the individual shapes. Because `layer.enabled` captures the scene *before* parent opacity, the FBO holds the opaque 1.0-alpha shapes; Qt then fades the already-shadowed composite as one unit. This is what keeps anti-aliased edges clean under Hyprland blur.
 
 ```qml
 Item {
-    id: panelVisuals
-    width: islandWidth + (bulge * 2)
-    height: islandHeight
-    // ... tight anchoring ...
+    id: shellBackground
+
+    opacity: MatusConfig.baseTransparency   // ← fade the whole composite, AFTER the FBO capture
+    anchors.fill: parent
+    layer.enabled: true
+    layer.smooth: true
+    layer.effect: MultiEffect {
+        autoPaddingEnabled: false
+        paddingRect: Qt.rect(0, 0, shellBackground.width, shellBackground.height)
+        shadowEnabled: true
+        shadowColor: Theming.shellShadowColor
+        shadowOpacity: Theming.shellShadowOpacity
+        shadowBlur: Theming.shellShadowBlur
+        shadowVerticalOffset: Theming.shellShadowOffsetY
+        shadowHorizontalOffset: Theming.shellShadowOffsetX
+    }
+
+    // Opaque shapes only — the frame ring fill, bar backgrounds, dock body, RoundCorner swoops.
+    Rectangle { color: Theming.surfaceContainer; /* ... */ }
+    RoundCorner { color: Theming.surface; /* ... */ }
+}
 ```
 
-### 2. The Shape Group (The Mask)
-Assemble the physical shape using `ClippingRectangle` and `RoundCorner`. 
-* Apply the **solid, opaque color** (`Theming.surfaceContainer`) directly to these shapes. Do not use `Theming.withAlpha` here, or the mask threshold will destroy the anti-aliased edges (see `gotchas.md`).
-* The parent `Item` must have `layer.enabled: true` and `layer.smooth: true`.
+> **`layer.enabled` is mandatory and must stay `true` at all times** for the unified shell background — do not gate it behind an `_animating` flag. The flattened FBO *is* the unit Hyprland blurs; without the layer, separate shapes blur independently and seams reappear. This is the one documented, tested exception to [`docs/constraints/performance.md §1`](../constraints/performance.md), which normally forbids layers on resizing items. The per-frame FBO reallocation during frame/dock morph is the *cost of seamless blur*.
+
+---
+
+## Pattern 2: Hole-Cutting Mask (the frame ring)
+
+Used by the frame ring (`frameFill` in `ScreenFrameContent.qml`). This is the pattern when you need a solid fill with a transparent *hole* cut through its center — i.e. a border ring around the screen.
+
+### Steps
+
+1. **A full-rect fill** (`frameFill`, color `Theming.surfaceContainer`) with `layer.enabled: true` and a `MultiEffect` effect that has `maskEnabled: true` + `maskInverted: true`.
+2. **A separate mask source `Item`** (`frameMask`, `visible: false`, `layer.enabled: true`) containing a white `Rectangle` sized to the *hole* (inner screen area). `maskSource` points to this item, not to the fill itself.
+3. `maskInverted: true` means the mask **cuts away** everywhere the white rect covers — leaving only the ring border visible. `maskThresholdMin: 0.5` + `maskSpreadAtMin: 1.0` are required for a clean silhouette cut.
 
 ```qml
-    Item {
-        id: panelMask
-        anchors.fill: parent
-        layer.enabled: true
-        layer.smooth: true
-
-        ClippingRectangle {
-            id: mainBody
-            color: Theming.surfaceContainer
-            // ... radii and anchors ...
-        }
-
-        RoundCorner {
-            color: Theming.surfaceContainer
-            // ...
-        }
+Rectangle {
+    id: frameFill
+    anchors.fill: parent
+    color: Theming.surfaceContainer
+    visible: root.frameRingVisible
+    layer.enabled: true
+    layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: frameMask
+        maskInverted: true
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1.0
     }
+}
+
+Item {
+    id: frameMask
+    anchors.fill: parent
+    visible: false
+    layer.enabled: true
+
+    Rectangle {
+        x: root.leftThickness; y: root.topThickness
+        width: parent.width - (root.leftThickness + root.rightThickness)
+        height: parent.height - (root.topThickness + root.bottomThickness)
+        radius: root.innerRadius
+        color: "white"
+        visible: width > 0 && height > 0
+    }
+}
 ```
 
-> **`layer.enabled` is mandatory and must stay `true` at all times — do not gate it behind an `_animating` flag like other panels.** The shape group's flattened FBO *is* the mask texture: without `layer.enabled`, `MultiEffect` has nothing to cut against and the panel renders as nothing (or a flat rectangle). This is the one documented, tested exception to [`docs/constraints/performance.md §1`](../constraints/performance.md), which normally forbids layers on resizing items. For self-masking panels the per-frame FBO reallocation during width/height animation is the *cost of correctness* — keep the layer on whether the panel is static or morphing. If morph-time jank is ever measured, the mitigation is a **fixed-max-size** bounding box (so the FBO stops reallocating), never disabling the layer.
+> **Never use a `visible:` binding to gate the mask child's *dimensions*.** `visible: false` on the mask *Item* itself is fine (it only hides the source from the scene, the FBO is still captured via `layer.enabled`), but a `visible: false` binding on the inner white `Rectangle` stops its geometry from propagating through the parent's layer — the mask texture goes stale and only recovers after a manual property change. Use conditional *dimensions* (width/height → 0) instead of conditional visibility. This is a real trap hit during the frame-ring build (`ScreenFrameContent.qml:146-150`).
 
-### 3. The Self-Masking Effect
-Apply `layer.effect: MultiEffect` directly to the shape group `Item` (not to a separate Rectangle). The `MultiEffect` uses the shape group's **own** `ShaderEffectSource` snapshot as its `maskSource` — the item masks itself. This sharpens the alpha edges of the flattened FBO and casts the shadow from the same exact silhouette in a single pass.
+---
 
-Do **not** use `visible: false` or `opacity: 0` on the shape group — this silently kills Qt's geometry generation for `ClippingRectangle` and `Shape` paths. Use `ShaderEffectSource { hideSource: true }` instead to capture the FBO while hiding the source from the scene.
+## Shared rules (both patterns)
 
-You **must** include `maskThresholdMin: 0.5` and `maskSpreadAtMin: 1.0`, otherwise `MultiEffect` cannot cut the alpha silhouette correctly and falls back to rendering a flat rectangle.
-
-```qml
-    Item {
-        id: panelMask
-        anchors.fill: parent
-        layer.smooth: true
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: panelMaskTexture   // ← ShaderEffectSource of self (see below)
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1.0
-            shadowEnabled: true
-            shadowBlur: 1.0
-            shadowColor: Qt.rgba(0, 0, 0, 0.5)
-            shadowVerticalOffset: 0
-            shadowHorizontalOffset: 0
-        }
-
-        ClippingRectangle {
-            id: mainBody
-            color: Theming.surfaceContainer
-            // ... radii and anchors ...
-        }
-
-        RoundCorner {
-            color: Theming.surfaceContainer
-            // ...
-        }
-    }
-
-    ShaderEffectSource {
-        id: panelMaskTexture
-        sourceItem: panelMask   // ← points back to the shape group
-        hideSource: true
-        live: true
-    }
-```
-
-> **Why self-referential?** Qt evaluates `layer.effect` after the item's own FBO is composited. Feeding the item's own `ShaderEffectSource` snapshot back as `maskSource` gives `MultiEffect` a clean, already-flattened alpha texture to cut against — without requiring a second invisible Rectangle or a separate rendering pass.
-
-### Summary of Data Flow
-1. Shapes are drawn **fully opaque** inside the shape group to guarantee 1.0 alpha on their edges.
-2. `layer.enabled` on the shape group flattens all shapes into a single FBO, eliminating double-blending seams at shared edges.
-3. `ShaderEffectSource { hideSource: true }` captures that opaque FBO as a stable texture while removing the source from the visible scene (avoids the `visible: false` geometry-kill bug). Because it ignores parent opacity, it safely captures the 1.0 alpha.
-4. `layer.effect: MultiEffect` on the same shape group uses that texture as `maskSource` to sharpen alpha edges, then casts a drop shadow from the silhouette — all in one GPU pass.
-5. Apply `opacity: MatusConfig.baseTransparency` to the **outermost parent wrapper** (`panelVisuals`) so the final masked, shadowed composite fades smoothly as one unit.
+*   **Opaque shapes only.** Transparency is applied to the *parent wrapper*, never baked into the shape colors. This is what defeats the white-fringing and AA-cliff artifacts under Hyprland blur (see `gotchas.md` §7).
+*   **Never `visible: false` on a `ClippingRectangle` or `Shape` whose geometry you need.** Qt's scene graph skips geometry generation for invisible shapes, so the FBO is empty. For mask sources use a `visible: false` *parent Item* (its `layer.enabled` still captures children); for conditional content use zero dimensions, not zero visibility.
+*   **One surface, one blur sample.** Because every shell background (frame ring, bar, dock) lives under the single `shellBackground` layer on the `matushell:shell` surface, Hyprland blurs them as one composite — there are no inter-surface seams. Splitting backgrounds across surfaces reintroduces them.

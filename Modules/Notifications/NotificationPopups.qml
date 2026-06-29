@@ -42,9 +42,14 @@ PanelWindow {
         right: {
             if (!barWindow)
                 return 0;
-            var barW = barWindow._isFlat ? (barWindow.width * MatusConfig.barWidth / 100) : barWindow.width;
-            var barLeft = barWindow._isFlat ? ((barWindow.width - barW) / 2) : 0;
-            return barLeft + barWindow._frameInset + Theming.barPadding - _rightSwipeBuffer;
+            // Flat bar: content is centered at barWidth% of the inset width, so the
+            // right margin is the distance from the screen edge to the right content edge.
+            // Waterdrop intentionally falls through to the full-width (connected) formula.
+            if (barWindow._isFlat) {
+                var contentW = barWindow._insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding;
+                return (barWindow.width - contentW) / 2 - _rightSwipeBuffer;
+            }
+            return barWindow._frameInset + Theming.barPadding - _rightSwipeBuffer;
         }
     }
 

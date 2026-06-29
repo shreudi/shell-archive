@@ -1,22 +1,37 @@
-import "Widgets/Dock"
-import "Widgets/Launcher"
 import QtQuick
-import QtQuick.Effects
 import Quickshell
-import Quickshell.Widgets
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Components
+import "../Drawers/Widgets/Dock"
+import "../Drawers/Widgets/Launcher"
 
-PanelWindow {
+// Drawers content migrated from a standalone PanelWindow into the unified shell
+// surface. Renders on "matushell:shell" for seamless blur with the frame ring.
+// Single instance: gated to the primary screen by the Loader in UnifiedShell.
+Item {
     id: root
 
-    property var barWindow: null
-    readonly property int _frameInset: MatusConfig.screenFrameMode !== 0 ? MatusConfig.screenFrameThickness : 0
+    property var shellPanel: null
+    property var screen: null
+
+    // Hitboxes exposed for the unified panel's input mask (Region { item: ... }).
+    readonly property alias launcherHitbox: outsideClickCatcher
+    readonly property alias dockHitbox: bottomHoverZone
+
+    // Drives the unified panel's WlrKeyboardFocus binding.
+    property bool needsKeyboardFocus: launcherActive || _pendingOpen
+
+    // Pixels to reserve at the bottom of the screen so windows don't slide under the dock.
+    // Matches the old Drawers.qml exclusiveZone formula exactly.
+    readonly property int dockReservationZone: launcherActive ? -1 : (dockWidget.exclusiveZoneHeight > 0 ? dockWidget.exclusiveZoneHeight : -1)
+
+    // --- State ---
+    readonly property int _frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     property bool _pendingOpen: false
     property bool _pendingClose: false
-    property bool _closingLauncher: false // true if closing launcher in standalone mode (no dock)
+    property bool _closingLauncher: false
 
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
     readonly property bool showDock: !launcherActive && dockWidget.isActive
@@ -29,61 +44,29 @@ PanelWindow {
         } else if (dockWidget.isActive) {
             return Theming.dockHeight;
         } else {
-            // Standalone mode, closing or closed.
-            // Keep the height of the launcher while animating closed so the slide down is calculated correctly.
             if (_closingLauncher && revealProgress > 0) {
                 return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
             }
             return Theming.dockHeight;
         }
     }
+
     property real revealProgress: 0.0
 
+    // Exposed for unified ScreenFrame background rendering (animated island dimensions)
+    readonly property real islandWidth: islandContainer.width
+    readonly property real islandHeight: islandContainer.height
+
     // Asymmetric open/close: open uses spatial spring (overshoot), close uses effects (no overshoot).
-    // Set imperatively in onRevealChanged BEFORE revealProgress changes so the Behavior reads the right curve.
-    // See docs/ui/motion-and-shapes.md section 5.1
     property var _revealCurve: Theming.motionCurveDefaultEffects
     property int _revealDuration: Theming.motionDurationDefaultSpatial
     property var _sizeCurve: Theming.motionCurveDefaultEffects
     readonly property bool _animatingOpenClose: revealAnimation && revealAnimation.running
-    // Overshoot is a FIXED pixel offset, not proportional to panel height.
-    // Without this, standalone launcher (~420px) overshoots 8x more than dock (~52px).
-    // See docs/ui/motion-and-shapes.md section 5.2
     readonly property real _revealTranslateY: {
         var maxHeight = Math.max(islandContainer.height, targetHeight) + 20
         var baseSlide = (1.0 - Math.min(1.0, revealProgress)) * maxHeight
         var overshoot = Math.max(0, revealProgress - 1.0) * Theming.panelOvershootOffset
         return baseSlide - overshoot
-    }
-
-    screen: barWindow ? barWindow.screen : null
-    color: "transparent"
-    WlrLayershell.namespace: "matushell:drawers"
-    WlrLayershell.layer: WlrLayershell.Overlay
-    WlrLayershell.margins.bottom: _frameInset
-    WlrLayershell.margins.left: _frameInset
-    WlrLayershell.margins.right: _frameInset
-    WlrLayershell.exclusiveZone: (!launcherActive && dockWidget.exclusiveZoneHeight > 0) ? dockWidget.exclusiveZoneHeight : -1
-    WlrLayershell.keyboardFocus: (launcherActive || _pendingOpen) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    anchors.top: true
-    anchors.bottom: true
-    anchors.left: true
-    anchors.right: true
-
-    // Full-screen input region when launcher is open — captures outside-clicks
-    // so they close the launcher instead of falling through to windows below.
-    mask: Region {
-        Region {
-            x: 0
-            y: 0
-            width: launcherActive ? root.width : 0
-            height: launcherActive ? root.height : 0
-        }
-
-        // Dock hover + content (mask IS the hover detector — prevents feedback loop)
-        Region {
-            item: bottomHoverZone
-        }
     }
 
     onRevealProgressChanged: {
@@ -108,7 +91,6 @@ PanelWindow {
             });
         } else {
             _pendingClose = true;
-            // Standalone close: keep launcher height during slide-down if dock is inactive
             _closingLauncher = !dockWidget.isActive;
             Qt.callLater(function() {
                 root._pendingClose = false;
@@ -117,29 +99,35 @@ PanelWindow {
     }
 
     onRevealChanged: {
-        // Reveal uses Default spatial (mild overshoot, y-control 1.21) — subtle
-        // bounce without the extreme bottom-edge gap of Fast spatial (1.67).
-        // The heavy bounce of the launcher actually comes from the content's
-        // repopulate height animation (layered on top of this translation).
-        // Size uses Fast spatial on open (consistent spring on width growth) and
-        // Fast effects on close (no overshoot, reaches zero smoothly).
-        // See docs/ui/motion-and-shapes.md section 5.1
         _revealCurve = reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
         _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
-        
+
         if (reveal) {
             var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
             _sizeCurve = (launcherActive && dockIsWider) ? Theming.motionCurveFastEffects : Theming.motionCurveFastSpatial;
         } else {
             _sizeCurve = Theming.motionCurveFastEffects;
         }
-        
+
         revealProgress = reveal ? 1.0 : 0.0;
     }
 
     Component.onCompleted: {
-        root.visible = true;
+        MatusOverlays.drawersContent = root;
         _preloadTimer.start();
+    }
+
+    anchors.fill: parent
+    z: 3
+
+    Behavior on revealProgress {
+        NumberAnimation {
+            id: revealAnimation
+
+            duration: root._revealDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root._revealCurve
+        }
     }
 
     Timer {
@@ -152,125 +140,16 @@ PanelWindow {
         }
     }
 
-    Behavior on revealProgress {
-        NumberAnimation {
-            id: revealAnimation
-
-            duration: root._revealDuration
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._revealCurve
-        }
-    }
-
     // Outside-click catcher — closes the launcher when clicking empty space.
+    // Also serves as the full-screen mask hitbox when launcher is active.
     MouseArea {
+        id: outsideClickCatcher
+
         anchors.fill: parent
         visible: launcherActive
         onClicked: {
             if (launcherLoader.item)
                 launcherLoader.item.close();
-        }
-    }
-
-    // Dynamic island background — built from native hardware-accelerated shapes
-    // to avoid Canvas-to-FBO alpha blending artifacts (white edges).
-    Item {
-        id: islandVisuals
-
-        property real islandRadius: Theming.radiusLg
-        property real bulge: root.bulge
-        property real islandWidth: islandContainer.width
-        property real islandHeight: Math.max(islandRadius + bulge, islandContainer.height)
-
-        width: islandWidth + (bulge * 2)
-        height: islandHeight + 100
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: -100
-        anchors.horizontalCenter: parent.horizontalCenter
-        opacity: MatusConfig.baseTransparency
-
-        transform: Translate {
-            y: root._revealTranslateY
-        }
-
-        // 1. The Silhouette Mask (The masked rectangle that looks like the island shape, including the bulge) — this is what creates the smooth rounded corners and the bulge without jagged edges.
-        Item {
-            id: islandMask
-
-            anchors.fill: parent
-            layer.smooth: true
-            layer.enabled: true // needs this to actually render
-            antialiasing: true
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: islandMaskTexture
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1.0
-                shadowEnabled: true
-                shadowBlur: 1.0
-                shadowColor: Qt.rgba(0, 0, 0, 0.5)
-                shadowVerticalOffset: 0
-                shadowHorizontalOffset: 0
-            }
-
-            ClippingRectangle {
-                id: islandMainBody
-
-                width: islandVisuals.islandWidth
-                height: parent.height
-                anchors.top: parent.top
-                anchors.horizontalCenter: parent.horizontalCenter
-                antialiasing: true
-                color: Theming.surfaceContainer
-                topLeftRadius: islandVisuals.islandRadius
-                topRightRadius: islandVisuals.islandRadius
-                bottomLeftRadius: 0
-                bottomRightRadius: 0
-            }
-
-            RoundCorner {
-                corner: RoundCorner.CornerEnum.BottomRight
-                implicitSize: islandVisuals.bulge
-                color: Theming.surfaceContainer
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 100
-                anchors.right: islandMainBody.left
-            }
-
-            Rectangle {
-                antialiasing: true
-                width: islandVisuals.bulge
-                height: 100
-                color: Theming.surfaceContainer
-                anchors.bottom: parent.bottom
-                anchors.right: islandMainBody.left
-            }
-
-            RoundCorner {
-                corner: RoundCorner.CornerEnum.BottomLeft
-                implicitSize: islandVisuals.bulge
-                color: Theming.surfaceContainer
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 100
-                anchors.left: islandMainBody.right
-            }
-
-            Rectangle {
-                antialiasing: true
-                width: islandVisuals.bulge
-                height: 100
-                color: Theming.surfaceContainer
-                anchors.bottom: parent.bottom
-                anchors.left: islandMainBody.right
-            }
-        }
-
-        ShaderEffectSource {
-            id: islandMaskTexture
-
-            sourceItem: islandMask
-            hideSource: true
-            live: true
         }
     }
 
@@ -281,6 +160,7 @@ PanelWindow {
 
         acceptedButtons: Qt.NoButton
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: root._frameInset
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.targetWidth
         height: root.reveal ? (root.targetHeight + 20) : (MatusConfig.dockEnabled ? 6 : 0)
@@ -309,11 +189,6 @@ PanelWindow {
             }
 
             Behavior on height {
-                // Only animate the launcher→dock height shrink on close.
-                // During open and content-driven changes (typing), height follows
-                // targetHeight via plain binding — no double animation (section 5.3).
-                // _pendingClose is true for one tick (cleared by Qt.callLater);
-                // the animation continues after the Behavior disables.
                 enabled: root._pendingClose
 
                 NumberAnimation {
@@ -399,7 +274,7 @@ PanelWindow {
         }
     }
 
-    // Global shortcut: toggle app launcher.
+    // --- Global shortcuts ---
     GlobalShortcut {
         appid: "matushell"
         name: "launcher"
@@ -414,7 +289,6 @@ PanelWindow {
         }
     }
 
-    // Global shortcut: toggle clipboard manager.
     GlobalShortcut {
         appid: "matushell"
         name: "clipboard"
@@ -430,7 +304,6 @@ PanelWindow {
         }
     }
 
-    // Global shortcut: toggle calculator.
     GlobalShortcut {
         appid: "matushell"
         name: "calculator"
@@ -446,7 +319,6 @@ PanelWindow {
         }
     }
 
-    // Global shortcut: toggle emoji picker.
     GlobalShortcut {
         appid: "matushell"
         name: "emoji"

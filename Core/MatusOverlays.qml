@@ -4,6 +4,8 @@ import QtQuick
 
 QtObject {
     property int activePopups: 0
+    property var barContent: null
+    property var drawersContent: null
 
     signal toggleControlCenter()
     signal toggleSettings()

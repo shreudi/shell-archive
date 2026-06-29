@@ -35,6 +35,7 @@ Reference repositories:
 | Repo | Fetch command | Purpose |
 |------|--------------|---------|
 | quickshell-mirror/quickshell | `npx opensrc fetch https://github.com/quickshell-mirror/quickshell` | **Primary source of truth** for all Quickshell APIs. Search before assuming a feature doesn't exist. Use for: understanding QS built-in services, checking API signatures, reading C++ source for exact behavior. |
+| Axenide/Ambxst | `npx opensrc fetch https://github.com/Axenide/Ambxst` | **Unified Shell** — Use when building unified shell, docks, connected bar widgets. |
 | pctrade/end4-pC | `npx opensrc fetch https://github.com/pctrade/end4-pC` | **M3 Expressive component reference** — chips, checkboxes, connected buttons, material shapes, and full M3 UI patterns. Use when building any M3-styled component. |
 | AvengeMedia/DankMaterialShell | `npx opensrc fetch https://github.com/AvengeMedia/DankMaterialShell` | **Architecture & service best practices** — service structuring, process patterns, data flow. Use when designing new services or refactoring architecture. |
 | caelestia-dots/shell | `npx opensrc fetch https://github.com/caelestia-dots/shell` | **Unique design patterns** — blob frag features, jelly-drop hugging panels, creative panel shapes. Use when building panels with curved screen-edge transitions. |
@@ -118,7 +119,7 @@ Matushell/
 │   ├── ControlCenter/  # Control center panel
 │   │   ├── Components/ # CC shared sub-components (ConfirmActionPopup, AudioDeviceList)
 │   │   └── Widgets/    # CC detail panels (NetworkDetail, BluetoothDetail, AudioDetail)
-│   ├── Drawers/        # Dynamic island host (PanelWindow + island canvas + widget coordination)
+│   ├── Drawers/        # Dock + Launcher widget implementations (content hosted by UnifiedShell)
 │   │   └── Widgets/    # Drawer widgets (each is a self-contained content module)
 │   │       ├── Dock/        # Dock widget (app pins, running apps, reveal logic)
 │   │       └── Launcher/    # Launcher widget (app search + commands)
@@ -131,7 +132,7 @@ Matushell/
 │   ├── PowerMenu/      # Hold-to-confirm power options menu
 │   ├── PowerProfile/   # CPU governor and power profiles manager
 │   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
-│   ├── ScreenFrame/    # Full-screen border frame overlay (MultiEffect mask)
+│   ├── UnifiedShell/   # Single matushell:shell surface: bar content, drawers content, frame ring + all shell backgrounds, and edge reservation windows
 │   └── Settings/       # Settings panel
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
 ├── scripts/            # Build/check/test scripts
@@ -149,7 +150,7 @@ Matushell/
 
 ### Lazy loading
 
-- Rarely accessed modules (Settings) use a `Loader` with `active: false`, a `_pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `Bar.qml` for the reference pattern.
+- Rarely accessed modules (Settings) use a `Loader` with `active: false`, a `_pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `Components/Overlays/MatusLazyLoader.qml` (used by `Modules/UnifiedShell/BarContent.qml`) for the reference pattern.
 - Modules whose services must run at startup (ControlCenter: Network, Bluetooth, Display) are directly instantiated. Their `Component.onCompleted` briefly shows/hides `PanelWindow` surfaces to pre-register them with the compositor.
 
 ### Service startup
@@ -206,7 +207,8 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 
 | Panel | Namespace |
 |-------|-----------|
-| Bar | `matushell:bar` |
+| Unified Shell (bar + dock + frame ring) | `matushell:shell` |
+| Space reservation (bar top + dock bottom) | `matushell:reservation` |
 | Control Center (background) | `matushell:cc:bg` |
 | Control Center (content) | `matushell:cc` |
 | Notifications (popups) | `matushell:notifpopup` |
@@ -215,15 +217,13 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | OSD | `matushell:osd` |
 | Lockscreen | `matushell:lockscreen` |
 | Screen Corners | `matushell:screencorners` |
-| Screen Frame | `matushell:screenframe` |
 | Settings | `matushell:settings` |
-| Launcher | `matushell:launcher` |
 | Tray Menu | `matushell:traymenu` |
 
 Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig._updateHyprlandIgnoreAlpha` (blur/ignore_alpha based on user config). Both target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
 1. Import `Quickshell.Wayland`
 2. Set `WlrLayershell.namespace: "matushell:<name>"`
-3. The layer rules will apply automatically via the regex match
+3. The `no_anim` rule applies automatically via `^matushell:.*`. Add an explicit `blur = false` rule if the surface has no visual content.
 
 ### Design tokens
 

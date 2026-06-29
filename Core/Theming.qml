@@ -59,6 +59,14 @@ Item {
     readonly property color scrim: colors.scrim
     readonly property color shadow: colors.shadow
 
+    // --- Shell Shadow Tokens ---
+    readonly property color shellShadowColor: shadow
+    readonly property real shellShadowOpacity: 0.6
+    readonly property real shellShadowBlur: 1.0
+    readonly property int shellShadowOffsetY: 0
+    readonly property int shellShadowOffsetX: 0
+    readonly property int shellShadowPadding: 40
+
     readonly property color background: colors.background
     readonly property color backgroundOn: colors.on_background
 
@@ -128,8 +136,9 @@ Item {
     readonly property int radiusHandle: Math.round(5 * radiusMultiplier)
     readonly property int radiusSm: Math.round(8 * radiusMultiplier)
     readonly property int radius: Math.round(12 * radiusMultiplier)
-    readonly property int radiusLockCard: Math.round(75 * radiusMultiplier)
+    readonly property int radiusMd: Math.round(16 * radiusMultiplier)
     readonly property int radiusLg: Math.round(20 * radiusMultiplier)
+    readonly property int radiusLockCard: Math.round(75 * radiusMultiplier)
     readonly property int radiusPill: 999
 
     // --- Padding / Dimension Tokens (scaled by paddingMultiplier) ---

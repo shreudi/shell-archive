@@ -51,7 +51,7 @@ Compact, icon-only circle button. Inherits standard hover overlays and ripple ef
 Reset-to-default circular button. Typically rendered alongside sliders or config fields. Size is `iconCircleSize * 0.75`. Shows only when `isModified` is true, dims when not hovered.
 
 ### 2.4 `MatusConnectedButton`
-M3 connected segmented button group. Used for mutually exclusive mode selections (e.g., Flat vs. Hugging).
+M3 connected segmented button group. Used for mutually exclusive mode selections (e.g., Float vs. Connected).
 *   **Properties:**
     *   `model` (`var`, Default: `[]`): Array of strings or objects.
     *   `currentIndex` (`int`, Default: `0`): Selected segment index.
@@ -150,9 +150,11 @@ Shared anchored panel overlay that centralizes section-aware positioning, oversh
     *   `contentHeight` (`int`): Height of the inner content rect (drives the visible card height). Usually `contentInner.implicitHeight + Theming.panelPadding * 2`.
     *   `windowNamespace` / `bgNamespace` (`string`): Wayland namespaces for the content and scrim windows. `bgNamespace` defaults to `windowNamespace + ":bg"`.
     *   `spatialDuration` (`int`, Default: `Theming.motionDurationFastSpatial`): Open/close animation duration.
+    *   `connectedMode` (`bool`, Default: `MatusConfig.connectedOverlay`): When true, the panel visually merges with the bar edge (concave "blob" bridges) instead of floating with a drop shadow. Drives the sliding-curtain open animation — see [motion-and-shapes.md section 6](motion-and-shapes.md).
     *   `contentRect` (alias): Direct access to the inner `Rectangle` for advanced cases.
 *   **Default property:** `contentData` — place your panel's root layout directly inside the `MatusAnchoredOverlay {}` block.
 *   **Signals:** `closeRequested()`, `closeFinished()`.
+*   **Connected mode:** When `connectedMode` is active the panel's top edge glues to `barWindow.barBottomY`; instead of scaling/translating, it animates its height (the "sliding curtain") while the content slides inside a clipped viewport. Floating bars force concave blobs on both sides (double blobs) since the connection point is inset past the bar's rounded corners. The full animation geometry is documented in [motion-and-shapes.md section 6](motion-and-shapes.md).
 *   **Overshoot handling:** When `MatusConfig.animOvershootEnabled`, the window width is inflated by `_overshootBuffer * 2` and the content rect is offset by `_overshootBuffer` to absorb bounce without clipping. The buffer is sourced from `Theming.panelOvershootBuffer`.
 *   **Pre-registration:** `Component.onCompleted` briefly shows both windows then hides them via `Qt.callLater` to pre-register the Wayland surfaces with the compositor at startup. See [bar-panels.md section 4](../architecture/bar-panels.md).
 

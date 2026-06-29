@@ -69,6 +69,7 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 *   `radiusHandle` (5px): Slider handles, scrollbars.
 *   `radiusSm` (8px): Tooltips, text inputs.
 *   `radius` (12px): Cards, buttons, panel elements.
+*   `radiusMd` (16px): Medium cards, concave swoops.
 *   `radiusLg` (20px): Windows, popups, settings sheets.
 *   `radiusLockCard` (75px): Lockscreen card.
 *   `radiusPill` (999px): Static pill shape (ignores multiplier).
@@ -108,6 +109,15 @@ Theming color transparency is set by the user (stored in `MatusConfig`) and appl
 *   `baseTransparency` (Default: `1.0`): Bar background, Control Center, Settings, Launcher, and Popups.
 *   `layerTransparency` (Default: `1.0`): Secondary card buttons and list item rows.
 *   `lockTransparency` (Default: `0.85`): Lock screen dialog card.
+
+### 4.3 Shell Shadow Tokens
+*   `shellShadowColor`: M3 `shadow` color (from matugen).
+*   `shellShadowOpacity` (0.6): Shadow alpha.
+*   `shellShadowBlur` (1.0): MultiEffect blur radius.
+*   `shellShadowOffsetY` (0): Shadow vertical offset.
+*   `shellShadowOffsetX` (0): Shadow horizontal offset.
+*   `shellShadowPadding` (40): Texture padding bleed room in pixels.
+*   Applied via MultiEffect on the unified shell surface with a single full-surface static `paddingRect` (`Qt.rect(0, 0, width, height)`) covering the whole shell background.
 
 ---
 

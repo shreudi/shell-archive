@@ -1,58 +1,61 @@
 # Drawers Architecture
-`Keywords: drawers, dynamic island, dock, launcher, PanelWindow, hugging shape, input mask, exclusive zone, Wayland, animation curves, ClippingRectangle, RoundCorner, MultiEffect, ShaderEffectSource, masking, shadow`
+`Keywords: drawers, dynamic island, dock, launcher, unified shell, matushell:shell, DrawersContent, ScreenFrameContent, input mask, Region, exclusive zone, ReservationWindows, keyboard focus, animation curves, ClippingRectangle, RoundCorner, MultiEffect, shellBackground, masking, shadow`
 
-The Drawers module (`Modules/Drawers/`) is Matushell's bottom-anchored "dynamic island." Instead of maintaining separate windows for the application dock and the app launcher, it unifies them into a single continuous `PanelWindow` (`matushell:drawers`). This design allows seamless, fluid width and height morphing between the compact dock and the massive launcher without Wayland surface-creation stutter.
+The dynamic island is Matushell's bottom-anchored dock/launcher container. The dock and the app launcher share one continuous content surface so width and height can morph fluidly between the compact dock and the full launcher without Wayland surface-creation stutter.
+
+**Where it lives now:** The island's *content* (dock + launcher + hover zones) is `Modules/UnifiedShell/DrawersContent.qml`, a single instance on the primary screen rendered on the unified `matushell:shell` surface (z:3, stacked above the bar at z:2 so the launcher click-catcher wins z-priority). The island's *background shape* is rendered by `Modules/UnifiedShell/ScreenFrameContent.qml` on the same surface, reading live dimensions from `DrawersContent`. The standalone `Modules/Drawers/Drawers.qml` `PanelWindow` and its `matushell:drawers` namespace no longer exist — migrating onto one Wayland surface eliminates the Hyprland blur seam that previously appeared between the dock and the bar/frame (see `bar-panels.md` §6.1 for the unified-surface rationale).
+
+`Modules/Drawers/` now contains only the widget implementations (`Widgets/Dock/`, `Widgets/Launcher/`), imported relatively by `DrawersContent`.
 
 ---
 
 ## 1. The Dynamic Island Concept
 
-The Drawers window operates as an invisible full-screen-width container docked to the bottom edge. Visual boundaries are drawn strictly by internal clipping containers and a native hardware-accelerated shape background.
+The content surface operates as an invisible full-screen-width container docked to the bottom edge. Visual boundaries are drawn by the background shape in `ScreenFrameContent` and by `clip: true` on the inner `islandContainer`.
 
 ### 1.1 State Transitions
 The island shifts between three primary logical states:
-*   **Hidden:** Fully translated off-screen (y-offset pushes it below the monitor bounds).
-*   **Dock Mode (`showDock`):** Triggered by edge-hover or pinned via `MatusConfig.dockPinned`. The island morphs to the exact `dockWidget.desiredWidth` and `Theming.dockHeight`.
+*   **Hidden:** Fully translated off-screen (the `_revealTranslateY` offset pushes it below the monitor bounds).
+*   **Dock Mode (`showDock`):** Triggered by edge-hover or pinned via `MatusConfig.dockPinned`. The island morphs to `dockWidget.desiredWidth` and `Theming.dockHeight`.
 *   **Launcher Mode (`launcherActive`):** Triggered by global shortcuts or clicking the dock's app-grid button. The island morphs to `Theming.dockPanelWidth` and the height of the active command view (e.g., `AppView`, `ClipboardView`).
 
 ---
 
-## 2. Wayland Integration & Input Masking
+## 2. Unified-Surface Input Masking
 
-A core architectural challenge of an edge-anchored island is handling mouse inputs. A Wayland `PanelWindow` defaults to capturing all clicks within its bounds, which would block interaction with the maximized windows beneath it.
+Because `DrawersContent` lives on the full-screen `matushell:shell` panel (which uses `ExclusionMode.Ignore` to cover the whole monitor for the frame ring), the surface's bounding box would block all clicks across the entire screen. The unified panel solves this with a single `mask: Region` that is a **union of interactive hitboxes** from both the bar and the drawers (`Modules/UnifiedShell/UnifiedShell.qml`):
 
-### 2.1 The Two-Tiered Region Mask
-To solve this, the Drawers panel utilizes `Quickshell.Wayland.Region` to dynamically shape the compositor's input-hit-test geometry:
 ```qml
 mask: Region {
-    // 1. Full-screen catcher (active ONLY when launcher is open)
-    Region {
-        width: launcherActive ? root.width : 0
-        height: launcherActive ? root.height : 0
-    }
-    // 2. Dock hover detector (always active at the screen edge)
-    Region {
-        item: bottomHoverZone
-    }
+    Region { item: (barContentLoader.item && ...) ? barContentLoader.item.hoverHitbox : null }
+    Region { item: (...) ? barContentLoader.item.contentHitbox : null }
+    Region { item: (drawersContentLoader.item && drawersContentLoader.item.launcherActive) ? drawersContentLoader.item.launcherHitbox : null }
+    Region { item: drawersContentLoader.item ? drawersContentLoader.item.dockHitbox : null }
 }
 ```
-*   **Why?** When the dock is collapsed, the mask is physically restricted to a tiny strip at the bottom of the screen (`bottomHoverZone`). This prevents the invisible bounds of the `PanelWindow` from blocking normal desktop usage. 
-*   **Outside-Click Catcher:** When the launcher opens, the mask instantly expands to the full screen. This allows the transparent background of the launcher to catch stray clicks, which are routed to a `MouseArea` that calls `launcherLoader.item.close()`.
 
-### 2.2 Keyboard & Exclusive Zones
-*   **Keyboard Focus:** The Dock is fully passive (`WlrKeyboardFocus.None`). When transitioning to Launcher mode, the panel requests `WlrKeyboardFocus.Exclusive` so the `MatusTextInputRow` search field can immediately capture typing.
-*   **Exclusive Zone:** Only the Dock reserves screen space (`exclusiveZoneHeight`). The Launcher expands as an overlay, covering existing windows rather than pushing them up.
+`DrawersContent` exposes two hitboxes for this union:
+*   **`dockHitbox`** (alias `bottomHoverZone`): always active at the screen edge — a thin strip that drives dock reveal on hover and positions the island container.
+*   **`launcherHitbox`** (alias `outsideClickCatcher`): the full-screen catcher, active **only** when the launcher is open. It catches outside-clicks to close the launcher and doubles as the full-screen mask region.
+
+*   **Why each zone is gated, not just `visible`:** `Region` tracks item geometry regardless of the item's `visible` state, so each region must return `null` (zero geometry) when inactive — otherwise a full-screen catcher would eat all desktop clicks even while the launcher is closed.
+
+### 2.1 Keyboard Focus & Space Reservation
+These are no longer properties of a dedicated Drawers window; they are delegated upward:
+*   **Keyboard Focus:** `DrawersContent.needsKeyboardFocus` (`launcherActive || _pendingOpen`) is bound to the unified panel's `WlrLayershell.keyboardFocus` — `Exclusive` while the launcher search field needs typing, `None` otherwise.
+*   **Space Reservation:** `DrawersContent.dockReservationZone` is consumed by `Modules/UnifiedShell/ReservationWindows.qml`, which claims the bottom screen edge on the primary monitor. The launcher expands as an overlay (zone `-1`) rather than pushing windows up.
 
 ---
 
 ## 3. The Island Background (`islandVisuals`)
 
-The physical shape of the island is built from native Qt hardware-accelerated primitives rather than a `Canvas`. This avoids the alpha-premultiplication artifacts (white fringing, Lego-brick seams) that arise when compositing semi-transparent shapes on a transparent Wayland surface.
+The physical shape is built from native Qt hardware-accelerated primitives rather than a `Canvas`, and now lives in `Modules/UnifiedShell/ScreenFrameContent.qml` (the `islandVisuals` Item) so it shares the unified `shellBackground` layer with the frame ring and bar — guaranteeing one seamless blur sample across all shell backgrounds.
 
-*   **Shape assembly:** A `ClippingRectangle` forms the main rounded body. Two `RoundCorner` items (using Quickshell's `Shape.CurveRenderer`-based inverse corner component) extend the left and right "bulge" transitions into the screen edge. Two `Rectangle` skirts (height 100, extending below the screen floor) fill the gap during spring overshoot bounce.
-*   **Self-masking shadow pattern:** All shape primitives live inside an `Item` (`islandMask`) with `layer.enabled: true`. A `ShaderEffectSource` captures this group's FBO with `hideSource: true` (using `visible: false` would silently kill geometry generation for `ClippingRectangle`). That texture is fed back into a `MultiEffect` applied as `layer.effect` on the same `islandMask` item — the item masks itself with its own snapshot — sharpening alpha edges and casting a drop shadow in a single GPU pass.
-*   **Why not Canvas?** `Canvas` requires explicit `requestPaint()` calls and repaints synchronously on the QML thread. Native shapes offload path tessellation to the scene graph's render thread and integrate with Qt's layer/FBO system without any paint callbacks.
-*   **Tight bounding box:** `islandVisuals` is sized to exactly `islandWidth + (bulge * 2)` × `islandHeight + 100`, anchored `bottom: parent.bottom` with `bottomMargin: -100`. This guarantees `MultiEffect`'s mask texture coordinates map 1:1 to the shapes — a full-screen bounding box causes the shadow to mismatch the silhouette.
+*   **Shape assembly:** A `ClippingRectangle` (`islandMainBody`, color `Theming.surfaceContainer`) forms the main body with rounded top corners (`Theming.radiusLg`) and square bottom corners. Two `RoundCorner` items (`BottomRight` on the left, `BottomLeft` on the right) extend the left/right "bulge" transitions into the screen edge, each overlapping the body by 1px to fix the FBO anti-aliasing seam.
+*   **Shared self-masking shadow:** `islandVisuals` is a child of the `shellBackground` `Item` (which has `layer.enabled: true`, `opacity: MatusConfig.baseTransparency`, and a `MultiEffect` shadow effect). All shell backgrounds are drawn fully opaque, flattened into one FBO, shadowed, then faded by the parent opacity — the same pattern used by the bar and frame ring (see `docs/ui/advanced-masking.md`). The previous per-island `islandMask` + `ShaderEffectSource` self-mask is gone; flattening onto the shared layer achieves the same edge-sharpening without a second FBO.
+*   **Frame overlap:** `anchors.bottomMargin: barInset - 1` overlaps the frame ring by 1px so the dock's opaque flat bottom covers the ring's texture-softened inner edge (an exact touch leaves a hairline gap).
+*   **Live dimension sync:** `islandVisuals` reads `islandWidth`, `islandHeight`, `bulge`, and `_revealTranslateY` directly from `DrawersContent`, so the background morphs in lockstep with the content during dock↔launcher transitions.
+*   **Why not Canvas?** `Canvas` repaints synchronously on the QML thread and needs explicit `requestPaint()` calls. Native shapes offload path tessellation to the scene-graph render thread and integrate with the layer/FBO system without paint callbacks.
 
 For the complete masking rules and code template, see `docs/ui/advanced-masking.md`.
 
@@ -64,8 +67,8 @@ Animating a dual-purpose container requires careful orchestration to prevent hei
 
 ### 4.1 Target Tracking
 The container sets `targetWidth` and `targetHeight` bindings. The components inside (`islandContainer` and `islandVisuals`) animate towards these targets.
-*   **Standalone Close Retention:** If the launcher is closed while the dock is disabled, `_closingLauncher` keeps the `targetHeight` pegged to the massive ~400px launcher height during the slide-down. Without this, the container would instantly snap to 52px, causing the mathematical slide-down translation (`_revealTranslateY`) to clip the panel out of existence mid-frame.
+*   **Standalone Close Retention:** If the launcher is closed while the dock is disabled, `_closingLauncher` keeps the `targetHeight` pegged to the launcher height during the slide-down. Without this, the container would instantly snap to `Theming.dockHeight`, causing the mathematical slide-down translation (`_revealTranslateY`) to clip the panel out of existence mid-frame.
 
 ### 4.2 Decoupled Spring Animations
-The island does not use a monolithic `Behavior on height`. Instead, the drawer translates up and down via a mathematical translation (`_revealTranslateY`), which intersects with internal content expansions (like the `repopulateTimer` jump). 
+The island does not use a monolithic `Behavior on height`. Instead, the drawer translates up and down via a mathematical translation (`_revealTranslateY`), which intersects with internal content expansions (like the `repopulateTimer` jump). Asymmetric curves are used: open takes a spatial spring (overshoot allowed), close takes an effects curve (reaches zero without clamping a dead zone).
 *   For the exact math on how the launcher achieves its bouncy expansion without double-animating, and how shrinking overshoot is mitigated, see the comprehensive breakdown in `docs/ui/motion-and-shapes.md` sections 5.1 and 5.5.

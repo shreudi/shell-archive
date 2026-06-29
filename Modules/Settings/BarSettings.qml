@@ -112,24 +112,39 @@ Column {
         font.weight: Theming.fontWeightDemiBold
     }
 
-    // Bar shape mode: Flat vs Hugging vs Waterdrop
+    // Bar shape mode: Float vs Connected
     MatusSettingsRow {
         iconName: "crop_square"
         title: "Bar shape"
         active: true
-        subtitle: {
-            if (MatusConfig.barMode === "hugging") return "Hugging screen edges";
-            if (MatusConfig.barMode === "waterdrop") return "Flush with top bezel";
-            return "Flat floating pill";
-        }
+        subtitle: MatusConfig.barMode === "connected" ? "Connected to screen frame" : "Float floating pill"
 
         MatusConnectedButton {
-            model: ["Flat", "Hugging", "Waterdrop"]
-            currentIndex: MatusConfig.barMode === "hugging" ? 1 : (MatusConfig.barMode === "waterdrop" ? 2 : 0)
+            model: ["Float", "Connected"]
+            currentIndex: MatusConfig.barMode === "connected" ? 1 : 0
             onSelected: function(index) {
-                const mode = index === 0 ? "flat" : (index === 1 ? "hugging" : "waterdrop");
+                const mode = index === 0 ? "float" : "connected";
                 MatusConfig.barMode = mode;
                 MatusLogger.log("Set", "Bar mode: " + mode);
+            }
+        }
+    }
+
+    // Connected style: Hugging vs Waterdrop (visible only when Connected)
+    MatusSettingsRow {
+        iconName: "category"
+        title: "Connected style"
+        visible: MatusConfig.barMode === "connected"
+        active: true
+        subtitle: MatusConfig.barConnectedShape === "waterdrop" ? "Flush with top bezel" : "Merged with frame edges"
+
+        MatusConnectedButton {
+            model: ["Hugging", "Waterdrop"]
+            currentIndex: MatusConfig.barConnectedShape === "waterdrop" ? 1 : 0
+            onSelected: function(index) {
+                const shape = index === 0 ? "hugging" : "waterdrop";
+                MatusConfig.barConnectedShape = shape;
+                MatusLogger.log("Set", "Bar connected shape: " + shape);
             }
         }
     }
@@ -178,12 +193,12 @@ Column {
         }
     }
 
-    // Flat/Waterdrop-mode: bar width percentage
+    // Float/Waterdrop-mode: bar width percentage
     MatusSliderRow {
         id: barWidthSlider
 
         width: parent.width
-        visible: MatusConfig.barMode === "flat" || MatusConfig.barMode === "waterdrop"
+        visible: MatusConfig.barMode === "float" || (MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "waterdrop")
         title: "Bar width"
         subtitle: "Percentage of screen width"
         iconName: "unfold_less"
@@ -207,12 +222,12 @@ Column {
         }
     }
 
-    // Flat-mode: top margin from screen edge
+    // Float-mode: top margin from screen edge
     MatusSliderRow {
         id: barTopMarginSlider
 
         width: parent.width
-        visible: MatusConfig.barMode === "flat"
+        visible: MatusConfig.barMode === "float"
         title: "Top margin"
         subtitle: "Shift the bar down from the screen edge"
         iconName: "vertical_align_top"
@@ -236,12 +251,12 @@ Column {
         }
     }
 
-    // Flat-mode: bottom margin to windows below
+    // Float-mode: bottom margin to windows below
     MatusSliderRow {
         id: barBottomMarginSlider
 
         width: parent.width
-        visible: MatusConfig.barMode === "flat"
+        visible: MatusConfig.barMode === "float"
         title: "Bottom margin"
         subtitle: "Gap between the bar and windows below it"
         iconName: "vertical_align_bottom"
@@ -265,12 +280,12 @@ Column {
         }
     }
 
-    // Flat-mode: rounded corners slider
+    // Float-mode: rounded corners slider
     MatusSliderRow {
         id: barFlatRadiusSlider
 
         width: parent.width
-        visible: MatusConfig.barMode === "flat"
+        visible: MatusConfig.barMode === "float"
         title: "Corner radius"
         subtitle: "Rounding size of the bar corners"
         iconName: "rounded_corner"
@@ -291,35 +306,6 @@ Column {
                 return MatusConfig.barFlatRadius;
             });
             MatusLogger.log("Set", "Bar flat corner radius reset to " + MatusConfig.defaults.barFlatRadius + "px");
-        }
-    }
-
-    // Hugging-mode: corner curve strength
-    MatusSliderRow {
-        id: huggingSlider
-
-        width: parent.width
-        visible: MatusConfig.barMode === "hugging"
-        title: "Corner rounding"
-        subtitle: "Rounding size of the bar corner curves"
-        iconName: "line_curve"
-        sliderVariant: MatusSlider.Variant.XXS
-        mode: MatusSliderRow.Mode.Title
-        value: MatusConfig.barHuggingStrength
-        minValue: 0
-        maxValue: 120
-        unit: " %"
-        defaultValue: MatusConfig.defaults.barHuggingStrength
-        onSliderValueChanged: function(newValue) {
-            MatusConfig.barHuggingStrength = newValue;
-            MatusLogger.log("Set", "Bar hugging strength: " + newValue + "%");
-        }
-        onResetClicked: {
-            MatusConfig.barHuggingStrength = MatusConfig.defaults.barHuggingStrength;
-            huggingSlider.value = Qt.binding(function() {
-                return MatusConfig.barHuggingStrength;
-            });
-            MatusLogger.log("Set", "Bar hugging strength reset to " + MatusConfig.defaults.barHuggingStrength + "%");
         }
     }
 

@@ -51,9 +51,9 @@ Item {
 
     property alias barHeight: adapter.barHeight
     property alias barMode: adapter.barMode
+    property alias barConnectedShape: adapter.barConnectedShape
     property alias barAutoHide: adapter.barAutoHide
     property alias barWidth: adapter.barWidth
-    property alias barHuggingStrength: adapter.barHuggingStrength
     property alias barFlatTopMargin: adapter.barFlatTopMargin
     property alias barFlatRadius: adapter.barFlatRadius
     property alias barFlatBottomMargin: adapter.barFlatBottomMargin
@@ -68,8 +68,9 @@ Item {
     property alias screenCornerMode: adapter.screenCornerMode
     property alias screenCornerRadius: adapter.screenCornerRadius
 
-    property alias screenFrameMode: adapter.screenFrameMode
-    property alias screenFrameThickness: adapter.screenFrameThickness
+    // Frame ring thickness is fixed (not user-adjustable) so the bar/dock-to-frame
+    // merge geometry is deterministic. See ScreenFrameContent.qml.
+    readonly property int screenFrameThickness: 10
 
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
     property alias lyricsBackend: adapter.lyricsBackend
@@ -112,10 +113,10 @@ Item {
         readonly property real baseTransparency: 1.0
         readonly property real layerTransparency: 1.0
         readonly property int barHeight: 36
-        readonly property string barMode: "waterdrop"
+        readonly property string barMode: "connected"
+        readonly property string barConnectedShape: "hugging"
         readonly property bool barAutoHide: false
         readonly property int barWidth: 60
-        readonly property int barHuggingStrength: 25
         readonly property int barFlatTopMargin: 0
         readonly property int barFlatRadius: 0
         readonly property int barFlatBottomMargin: 0
@@ -127,8 +128,6 @@ Item {
         readonly property var barRightLayout: ["systemTray", "colorPicker", "controlCenterToggle", "dateWidget", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
-        readonly property int screenFrameMode: 0
-        readonly property int screenFrameThickness: 6
         readonly property string lastPlayerIdentity: ""
         readonly property string lyricsBackend: "Auto"
         readonly property bool lyricsVisible: false
@@ -145,6 +144,8 @@ Item {
     function _updateHyprlandIgnoreAlpha() {
         var ignoreVal = baseTransparency.toFixed(2);
         var effectiveBlur = blurEnabled && baseTransparency > 0;
+        // Target only the unified shell surface — it hosts all shell backgrounds.
+        // screencorners and reservation have static noblur rules in matus.lua.
         var luaScript = "hl.layer_rule({ name = 'matushell-blur', match = { namespace = '^matushell:.*' }, blur = " + (effectiveBlur ? "true" : "false") + " }); ";
         if (effectiveBlur) {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
@@ -199,7 +200,9 @@ Item {
                 manualReloadTimer.restart();
             }
         }
-        onLoaded: _fileLoaded = true
+        onLoaded: {
+            _fileLoaded = true
+        }
         onAdapterUpdated: {
             if (_fileLoaded) {
                 blockReloadTimer.restart();
@@ -261,9 +264,9 @@ Item {
             property real layerTransparency: root.defaults.layerTransparency
             property int barHeight: root.defaults.barHeight
             property string barMode: root.defaults.barMode
+            property string barConnectedShape: root.defaults.barConnectedShape
             property bool barAutoHide: root.defaults.barAutoHide
             property int barWidth: root.defaults.barWidth
-            property int barHuggingStrength: root.defaults.barHuggingStrength
             property int barFlatTopMargin: root.defaults.barFlatTopMargin
             property int barFlatRadius: root.defaults.barFlatRadius
             property int barFlatBottomMargin: root.defaults.barFlatBottomMargin
@@ -275,8 +278,6 @@ Item {
             property var barRightLayout: root.defaults.barRightLayout
             property int screenCornerMode: root.defaults.screenCornerMode
             property int screenCornerRadius: root.defaults.screenCornerRadius
-            property int screenFrameMode: root.defaults.screenFrameMode
-            property int screenFrameThickness: root.defaults.screenFrameThickness
             property string lastPlayerIdentity: root.defaults.lastPlayerIdentity
             property string lyricsBackend: root.defaults.lyricsBackend
             property bool lyricsVisible: root.defaults.lyricsVisible

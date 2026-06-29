@@ -152,7 +152,7 @@ Control points for the left curves are defined as:
 
 ## 5. Drawers Panel Animation
 
-The Drawers host (`Modules/Drawers/Drawers.qml`) is a bottom-anchored dynamic island that hosts the Dock and Launcher widgets. The panel slides up from the screen edge, with a Canvas-drawn edge-hugging shape. This section covers the animationarchitecture discovered and refined during the dock/launcher refactor.
+The Drawers content (`Modules/UnifiedShell/DrawersContent.qml`) is a bottom-anchored dynamic island that hosts the Dock and Launcher widgets on the unified `matushell:shell` surface. The panel slides up from the screen edge; its background shape (native `ClippingRectangle` + `RoundCorner`, rendered by `Modules/UnifiedShell/ScreenFrameContent.qml`) morphs in lockstep with the content. This section covers the animation architecture discovered and refined during the dock/launcher refactor.
 
 ### 5.1 Asymmetric Open/Close Curves
 > **RULE:** Bottom drawer panels use Default spatial (mild overshoot) for the reveal translate and Fast spatial (stronger overshoot) for the size change.
