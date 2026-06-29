@@ -116,7 +116,7 @@ Item {
         readonly property real layerTransparency: 1.0
         readonly property int barHeight: 36
         readonly property string barMode: "connected"
-        readonly property string barConnectedShape: ""
+        readonly property string barConnectedShape: "hugging"
         readonly property bool barAutoHide: false
         readonly property int barWidth: 60
         readonly property int barConnectedStrength: 25
@@ -207,29 +207,6 @@ Item {
         }
         onLoaded: {
             _fileLoaded = true
-            var needWrite = false
-            if (adapter.barMode === "flat") {
-                adapter.barMode = "float"
-                needWrite = true
-            } else if (adapter.barMode === "waterdrop") {
-                adapter.barMode = "connected"
-                adapter.barConnectedShape = "waterdrop"
-                needWrite = true
-            }
-
-            if (adapter.barMode === "connected" && adapter.barConnectedShape === "") {
-                adapter.barConnectedShape = "hugging"
-                needWrite = true
-            }
-
-            if (adapter.barMode === "connected" && adapter.screenFrameMode === 0) {
-                adapter.screenFrameMode = 2
-                needWrite = true
-            }
-
-            if (needWrite) {
-                writeAdapter()
-            }
         }
         onAdapterUpdated: {
             if (_fileLoaded) {
@@ -242,12 +219,6 @@ Item {
                 configFile._fileNotFound = true
                 if (!_fileLoaded) {
                     _fileLoaded = true
-                    if (adapter.barConnectedShape === "") {
-                        adapter.barConnectedShape = "waterdrop"
-                    }
-                    if (adapter.screenFrameMode === 0) {
-                        adapter.screenFrameMode = 2
-                    }
                     writeAdapter()
                 }
             }

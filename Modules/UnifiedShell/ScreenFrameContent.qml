@@ -192,8 +192,10 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: 0
-            // Overlaps the mask cutout horizontally by
-            width: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100) + 2 
+            // Pill is 2px wider than the mask notch (1px per side) so the pill's opaque
+            // edge fully covers the mask's anti-aliased seam — exact equality leaves a
+            // hairline of frame-ring color bleeding through at the notch boundary.
+            width: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100) + 2
             height: root.barContentHeight
             transform: Translate {
                 y: root.waterdropBgTranslateY
