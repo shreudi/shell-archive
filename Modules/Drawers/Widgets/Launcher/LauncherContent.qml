@@ -336,11 +336,11 @@ Item {
         anchors.bottomMargin: Theming.spacing
         height: Theming.rowHeight // search should be slightly shorter than entries for better visual hierarchy
         placeholderText: {
-            if (mode === "commands")
+            if (root.mode === "commands")
                 return "Type a command..."
 
-            if (_activeCommand && _activeCommand.placeholder)
-                return _activeCommand.placeholder
+            if (root._activeCommand && root._activeCommand.placeholder)
+                return root._activeCommand.placeholder
 
             return "Search applications..."
         }
@@ -365,27 +365,27 @@ Item {
             }
         }
         onTextChanged: {
-            if (_modeSwitching)
+            if (root._modeSwitching)
                 return
 
-            var text = searchField.text
-            if (_activeCommand) {
-                _commandFilterText = text
+            const text = searchField.text
+            if (root._activeCommand) {
+                root._commandFilterText = text
                 return
             }
-            var matched = _matchCommandShorthand(text)
+            const matched = root._matchCommandShorthand(text)
             if (matched) {
-                _switchToCommandMode(matched.command, matched.arg)
+                root._switchToCommandMode(matched.command, matched.arg)
                 return
             }
-            
-            _commandFilterText = text
+
+            root._commandFilterText = text
             if (text.length > 0 && text.charAt(0) === '>') {
-                if (mode !== "commands")
-                    mode = "commands"
+                if (root.mode !== "commands")
+                    root.mode = "commands"
             } else {
-                if (mode !== "apps")
-                    mode = "apps"
+                if (root.mode !== "apps")
+                    root.mode = "apps"
             }
         }
         onAccepted: {
@@ -403,7 +403,7 @@ Item {
             event.accepted = true
         }
         Keys.onEscapePressed: function(event) {
-            if (mode === "apps") {
+            if (root.mode === "apps") {
                 root.closeRequested()
                 event.accepted = true
             } else {

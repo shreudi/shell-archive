@@ -74,7 +74,7 @@ Rectangle {
                 MouseArea {
                     id: addMa
 
-                    property var _data: modelData
+                    property var _data: pill.modelData
 
                     anchors.fill: parent
                     hoverEnabled: true

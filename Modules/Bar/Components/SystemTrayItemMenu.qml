@@ -242,15 +242,17 @@ StackView {
                     delegate: Rectangle {
                         id: itemBg
 
+                        required property var modelData
+
                         width: parent.width
-                        height: modelData.isSeparator ? 1 + Theming.spacingSm * 2 : Math.round(28 * Theming.paddingMultiplier)
+                        height: itemBg.modelData.isSeparator ? 1 + Theming.spacingSm * 2 : Math.round(28 * Theming.paddingMultiplier)
                         anchors.horizontalCenter: parent.horizontalCenter
-                        radius: modelData.isSeparator ? 0 : height / 2
-                        color: !modelData.isSeparator && itemMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : "transparent"
-                        opacity: modelData.isSeparator ? 1 : (modelData.enabled ? 1 : Theming.opacityDisabled)
+                        radius: itemBg.modelData.isSeparator ? 0 : height / 2
+                        color: !itemBg.modelData.isSeparator && itemMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : "transparent"
+                        opacity: itemBg.modelData.isSeparator ? 1 : (itemBg.modelData.enabled ? 1 : Theming.opacityDisabled)
 
                         Rectangle {
-                            visible: modelData.isSeparator
+                            visible: itemBg.modelData.isSeparator
                             width: parent.width - Theming.spacingSm * 2
                             height: 1
                             color: Theming.outline
@@ -269,7 +271,7 @@ StackView {
                         RowLayout {
                             id: itemRowLayout
 
-                            visible: !modelData.isSeparator
+                            visible: !itemBg.modelData.isSeparator
                             anchors.fill: parent
                             anchors.leftMargin: Theming.spacingMd
                             anchors.rightMargin: Theming.spacingMd
@@ -282,29 +284,29 @@ StackView {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    visible: modelData.buttonType !== QsMenuButtonType.None
+                                    visible: itemBg.modelData.buttonType !== QsMenuButtonType.None
                                     font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
                                     text: {
-                                        if (modelData.buttonType === QsMenuButtonType.CheckBox)
-                                            return modelData.checkState === Qt.Checked ? "check_box" : "check_box_outline_blank";
-                                        else if (modelData.buttonType === QsMenuButtonType.RadioButton)
-                                            return modelData.checkState === Qt.Checked ? "radio_button_checked" : "radio_button_unchecked";
+                                        if (itemBg.modelData.buttonType === QsMenuButtonType.CheckBox)
+                                            return itemBg.modelData.checkState === Qt.Checked ? "check_box" : "check_box_outline_blank";
+                                        else if (itemBg.modelData.buttonType === QsMenuButtonType.RadioButton)
+                                            return itemBg.modelData.checkState === Qt.Checked ? "radio_button_checked" : "radio_button_unchecked";
                                         return "";
                                     }
-                                    color: modelData.checkState === Qt.Checked ? Theming.primary : Theming.surfaceVariantOn
+                                    color: itemBg.modelData.checkState === Qt.Checked ? Theming.primary : Theming.surfaceVariantOn
                                 }
 
                                 IconImage {
                                     anchors.fill: parent
-                                    visible: modelData.buttonType === QsMenuButtonType.None && modelData.icon !== ""
-                                    source: modelData.icon
+                                    visible: itemBg.modelData.buttonType === QsMenuButtonType.None && itemBg.modelData.icon !== ""
+                                    source: itemBg.modelData.icon
                                     asynchronous: true
                                 }
                             }
 
                             Text {
-                                text: modelData.text
+                                text: itemBg.modelData.text
                                 color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
@@ -315,7 +317,7 @@ StackView {
                             }
 
                             Text {
-                                visible: modelData.hasChildren
+                                visible: itemBg.modelData.hasChildren
                                 font.family: Theming.fontFamilyIcon
                                 font.pixelSize: Theming.iconSizeSm
                                 text: "keyboard_arrow_right"
@@ -328,21 +330,21 @@ StackView {
                             id: itemMouseArea
 
                             anchors.fill: parent
-                            hoverEnabled: !modelData.isSeparator && modelData.enabled
-                            cursorShape: modelData.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            hoverEnabled: !itemBg.modelData.isSeparator && itemBg.modelData.enabled
+                            cursorShape: itemBg.modelData.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                             onPressed: function(mouse) {
                                 itemRipple.triggerRipple(mouse.x, mouse.y);
                             }
                             onClicked: {
-                                if (modelData.isSeparator || !modelData.enabled)
+                                if (itemBg.modelData.isSeparator || !itemBg.modelData.enabled)
                                     return ;
 
-                                if (modelData.hasChildren) {
+                                if (itemBg.modelData.hasChildren) {
                                     root.push(subMenuComponentNested, {
-                                        "handle": modelData
+                                        "handle": itemBg.modelData
                                     });
                                 } else {
-                                    modelData.triggered();
+                                    itemBg.modelData.triggered();
                                     root.triggered();
                                 }
                             }

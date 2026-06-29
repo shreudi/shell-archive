@@ -118,7 +118,7 @@ Item {
     Item {
         id: topHoverArea
 
-        visible: hoverZoneActive
+        visible: root.hoverZoneActive
         z: 9999
         anchors.top: parent.top
         anchors.topMargin: root._frameInset
@@ -202,7 +202,7 @@ Item {
         id: contentArea
 
         // Clear widget MouseArea hover/press states when bar is fully hidden.
-        visible: !effectiveAutoHide || root.reveal || root.revealProgress > 0
+        visible: !root.effectiveAutoHide || root.reveal || root.revealProgress > 0
         anchors.top: parent.top
         // needs to add the frameInset+topPad so flat/waterdrop content is pushed down below
         // the frame ring. Connected+contained drops the gap — the bar fills from the top.

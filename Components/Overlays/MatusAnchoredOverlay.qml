@@ -146,13 +146,13 @@ Item {
     // When pending bar reveal, complete the open once the bar is fully shown
     Connections {
         function onRevealProgressChanged() {
-            if (_pendingBarReveal && barWindow.revealProgress >= 1) {
-                _pendingBarReveal = false;
-                _performOpen();
+            if (root._pendingBarReveal && root.barWindow.revealProgress >= 1) {
+                root._pendingBarReveal = false;
+                root._performOpen();
             }
         }
 
-        target: barWindow
+        target: root.barWindow
         ignoreUnknownSignals: true
     }
 
@@ -284,9 +284,9 @@ Item {
                         // Main body of the connected panel
                         ClippingRectangle {
                             // Overlap the blobs by 1px to fix FBO anti-aliasing seam
-                            x: root._isConnected && (root._isRight || _doubleBlobs) ? root._bulge - 1 : 0
+                            x: root._isConnected && (root._isRight || root._doubleBlobs) ? root._bulge - 1 : 0
                             y: 0
-                            width: root.popupWidth + (root._isConnected && _doubleBlobs ? 2 : (root._isConnected && (root._isRight || root._isLeft) ? 1 : 0))
+                            width: root.popupWidth + (root._isConnected && root._doubleBlobs ? 2 : (root._isConnected && (root._isRight || root._isLeft) ? 1 : 0))
                             height: parent.height
                             color: Theming.surface
                             topLeftRadius: root._isConnected && root._isBarHugging && root._isLeft ? Theming.radiusLg : 0
@@ -297,7 +297,7 @@ Item {
 
                         // Left-side concave "blob" bridging the panel to the bar
                         RoundCorner {
-                            visible: root._isConnected && (root._isRight || _doubleBlobs)
+                            visible: root._isConnected && (root._isRight || root._doubleBlobs)
                             x: 0
                             y: 0
                             implicitSize: root._bulge
@@ -307,8 +307,8 @@ Item {
 
                         // Right-side concave "blob" bridging the panel to the bar
                         RoundCorner {
-                            visible: root._isConnected && (root._isLeft || _doubleBlobs)
-                            x: root._isConnected && _doubleBlobs ? root.popupWidth + root._bulge : root.popupWidth
+                            visible: root._isConnected && (root._isLeft || root._doubleBlobs)
+                            x: root._isConnected && root._doubleBlobs ? root.popupWidth + root._bulge : root.popupWidth
                             y: 0
                             implicitSize: root._bulge
                             corner: RoundCorner.CornerEnum.TopLeft
@@ -325,7 +325,7 @@ Item {
                 Item {
                     id: contentClip
 
-                    x: root._isConnected && (root._isRight || _doubleBlobs) ? root._bulge : 0
+                    x: root._isConnected && (root._isRight || root._doubleBlobs) ? root._bulge : 0
                     y: 0
                     width: root.popupWidth
                     height: root._isConnected ? Math.max(0, root.contentHeight * root._contentSpatialProgress) : root.contentHeight
