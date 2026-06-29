@@ -195,7 +195,6 @@ Item {
         id: configFile
 
         property bool _fileLoaded: false
-        property bool _fileNotFound: false
 
         path: root.configPath
         watchChanges: true
@@ -216,7 +215,6 @@ Item {
         }
         onLoadFailed: function(error) {
             if (error === FileViewError.FileNotFound) {
-                configFile._fileNotFound = true
                 if (!_fileLoaded) {
                     _fileLoaded = true
                     writeAdapter()
