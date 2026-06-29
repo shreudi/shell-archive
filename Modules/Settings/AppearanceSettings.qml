@@ -1,6 +1,8 @@
 import QtQuick
 import qs.Core
-import qs.Components
+import qs.Components.Buttons
+import qs.Components.Rows
+import qs.Components.Sliders
 
 Column {
     width: parent.width

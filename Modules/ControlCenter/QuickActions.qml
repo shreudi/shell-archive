@@ -1,8 +1,8 @@
-import "../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components
+import qs.Services as MatusServices
+import qs.Components.Buttons
 
 ColumnLayout {
     id: root

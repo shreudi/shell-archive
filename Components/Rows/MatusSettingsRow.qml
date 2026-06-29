@@ -1,6 +1,5 @@
 import QtQuick
 import qs.Core
-import qs.Components
 
 Rectangle {
     id: root

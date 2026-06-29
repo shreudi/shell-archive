@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
-import "../Components"
+import qs.Modules.Drawers.Widgets.Launcher.Components
 
 Item {
     id: root

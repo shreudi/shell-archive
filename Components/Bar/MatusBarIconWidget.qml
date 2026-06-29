@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Core
-import qs.Components
+import qs.Components.Buttons
 
 // Icon-only bar widget with bar sizing preset.
 // Extends MatusIconButton with the standard bar icon dimensions.

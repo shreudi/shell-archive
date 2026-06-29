@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components
+import qs.Components.Buttons
 
 // Settings row with a styled text input box and optional reset button.
 // Follows the MatusSettingsRow pattern: icon + title/subtitle + right content.

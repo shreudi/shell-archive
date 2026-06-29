@@ -3,7 +3,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components
+import qs.Components.Bar
 
 MatusBarPillWidget {
     id: root

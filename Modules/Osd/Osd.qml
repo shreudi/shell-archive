@@ -5,7 +5,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
-import qs.Components
+import qs.Components.Osd
 
 Item {
     id: root

@@ -5,13 +5,14 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
-import qs.Components
-import "../ControlCenter"
-import "../MediaPlayer"
-import "../Notifications"
-import "../PowerMenu"
-import "../PowerProfile"
-import "../Settings"
+import qs.Components.Bar
+import qs.Components.Overlays
+import qs.Modules.ControlCenter
+import qs.Modules.MediaPlayer
+import qs.Modules.Notifications
+import qs.Modules.PowerMenu
+import qs.Modules.PowerProfile
+import qs.Modules.Settings
 
 // Bar content migrated from a standalone PanelWindow into the unified shell
 // surface. Renders on "matushell:shell" for seamless blur with the frame ring.

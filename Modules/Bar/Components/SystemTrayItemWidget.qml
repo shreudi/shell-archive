@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import qs.Core
-import qs.Components
+import qs.Components.Visual
 
 MouseArea {
     id: root

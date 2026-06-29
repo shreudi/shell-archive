@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components
+import qs.Components.Visual
 
 // Shared pill-shaped bar widget shell.
 // Handles the background, hover/press overlay, ripple, and MouseArea.

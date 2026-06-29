@@ -1,9 +1,12 @@
-import "../../../Services" as MatusServices
-import "../"
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components
+import qs.Services as MatusServices
+import qs.Components.Buttons
+import qs.Components.Overlays
+import qs.Components.Visual
+import qs.Modules.ControlCenter
+import qs.Modules.ControlCenter.Components
 
 Rectangle {
     id: root

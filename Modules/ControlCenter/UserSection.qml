@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Core
-import qs.Components
+import qs.Components.Buttons
 
 Rectangle {
     id: root

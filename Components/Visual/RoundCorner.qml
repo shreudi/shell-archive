@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.Core
-import qs.Components
 
 Item {
     id: root

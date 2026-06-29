@@ -3,9 +3,8 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
-import qs.Components
-import "../Drawers/Widgets/Dock"
-import "../Drawers/Widgets/Launcher"
+import qs.Modules.Drawers.Widgets.Dock
+import qs.Modules.Drawers.Widgets.Launcher
 
 // Drawers content migrated from a standalone PanelWindow into the unified shell
 // surface. Renders on "matushell:shell" for seamless blur with the frame ring.

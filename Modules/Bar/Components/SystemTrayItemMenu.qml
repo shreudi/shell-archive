@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.Core
-import qs.Components
+import qs.Components.Visual
 
 StackView {
     id: root

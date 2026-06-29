@@ -1,7 +1,9 @@
-import "Components"
 import QtQuick
 import qs.Core
-import qs.Components
+import qs.Components.Buttons
+import qs.Components.Rows
+import qs.Components.Sliders
+import qs.Modules.Settings.Components
 
 Column {
     // --- Helpers used by LayoutSection cards ---

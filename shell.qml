@@ -1,9 +1,9 @@
-import "Modules/Lockscreen"
-import "Modules/Osd"
-import "Modules/ScreenCorners"
-import "Modules/UnifiedShell"
 import Quickshell
 import qs.Core
+import qs.Modules.Lockscreen
+import qs.Modules.Osd
+import qs.Modules.ScreenCorners
+import qs.Modules.UnifiedShell
 
 ShellRoot {
     UnifiedShell {

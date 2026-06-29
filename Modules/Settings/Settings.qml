@@ -3,7 +3,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
-import qs.Components
+import qs.Components.Overlays
+import qs.Components.Visual
 
 Item {
     id: root

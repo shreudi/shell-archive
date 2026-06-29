@@ -3,7 +3,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import qs.Core
-import qs.Components
+import qs.Components.Overlays
 
 Item {
     id: root

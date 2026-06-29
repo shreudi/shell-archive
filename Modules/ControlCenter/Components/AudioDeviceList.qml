@@ -1,8 +1,8 @@
-import "../../Services" as MatusServices
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import qs.Core
+import qs.Services as MatusServices
 
 Rectangle {
     id: root

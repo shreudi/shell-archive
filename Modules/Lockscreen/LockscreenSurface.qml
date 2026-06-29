@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Core
+import qs.Modules.Lockscreen.Components
 
 WlSessionLockSurface {
     // --- Background: ScreencopyView + blur ---

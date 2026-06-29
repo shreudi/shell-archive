@@ -1,12 +1,12 @@
 pragma ComponentBehavior: Bound
 
-import "../../../../../assets/emojis.js" as EmojiDB
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Core
-import "../Components"
+import qs.Modules.Drawers.Widgets.Launcher.Components
+import "../../../../../assets/emojis.js" as EmojiDB
 
 Item {
     id: root

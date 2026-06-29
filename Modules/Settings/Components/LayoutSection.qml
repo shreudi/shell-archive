@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components
+import qs.Components.Buttons
+import qs.Components.Overlays
 
 Rectangle {
     id: root

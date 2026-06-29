@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
-import qs.Components
+import qs.Components.Bar
 
 MatusBarPillWidget {
     id: root

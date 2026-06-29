@@ -5,7 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Core
-import qs.Components
+import qs.Components.Visual
 
 Item {
     id: root
