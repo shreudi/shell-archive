@@ -1,7 +1,7 @@
 # Shared Components API Reference
 `Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, API`
 
-All shared components live under `Components/` and are imported via `import qs.Components`. They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`); the flat `qs.Components` qmldir namespace is preserved so consumers never reference the subfolders. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
+All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
 ---
 
