@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -12,12 +13,29 @@ PanelWindow {
     property bool popupOpen: false
     property var trayItemData: null
 
+    readonly property bool _connected: MatusConfig.connectedOverlay
+    readonly property int _bulge: Theming.radiusLg
+
+    // Sliding curtain animation (connected mode) — same method as MatusAnchoredOverlay
+    property real _contentSpatialProgress: 0
+    property var _contentCurve: Theming.motionCurveDefaultEffects
+    property int _contentDuration: Theming.motionDurationDefaultEffects
+
     signal closeRequested()
     signal closeFinished()
 
     onPopupOpenChanged: {
-        if (popupOpen) MatusOverlays.activePopups++;
-        else MatusOverlays.activePopups--;
+        if (popupOpen) {
+            MatusOverlays.activePopups++;
+            _contentCurve = Theming.motionCurveDefaultSpatial;
+            _contentDuration = Theming.motionDurationDefaultSpatial;
+            _contentSpatialProgress = 1;
+        } else {
+            MatusOverlays.activePopups--;
+            _contentCurve = Theming.motionCurveDefaultEffects;
+            _contentDuration = Theming.motionDurationDefaultEffects;
+            _contentSpatialProgress = 0;
+        }
     }
 
     visible: true
@@ -46,10 +64,20 @@ PanelWindow {
         id: panelAnim
 
         isOpen: rootWindow.popupOpen
-        spatialDuration: Theming.motionDurationFastSpatial
-        spatialCurve: Theming.motionCurveDefaultSpatial
+        // Connected mode bypasses panelAnim's visual outputs (opacity/scale/offsetY);
+        // the curtain drives the visual. panelAnim still handles close lifecycle.
+        spatialDuration: rootWindow._connected ? Theming.motionDurationDefaultEffects : Theming.motionDurationFastSpatial
+        spatialCurve: rootWindow._connected ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         onCloseFinished: {
             rootWindow.closeFinished();
+        }
+    }
+
+    Behavior on _contentSpatialProgress {
+        NumberAnimation {
+            duration: rootWindow._contentDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: rootWindow._contentCurve
         }
     }
 
@@ -62,15 +90,13 @@ PanelWindow {
         }
     }
 
-    Rectangle {
+    Item {
         id: menuBackground
 
-        radius: Theming.radius
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.baseTransparency)
         transformOrigin: Item.Top
-        opacity: panelAnim.panelOpacity
-        scale: panelAnim.panelScale
-        implicitWidth: menuContent.implicitWidth
+        opacity: rootWindow._connected ? 1.0 : panelAnim.panelOpacity
+        scale: rootWindow._connected ? 1.0 : panelAnim.panelScale
+        implicitWidth: menuContent.implicitWidth + (rootWindow._connected ? 2 * rootWindow._bulge : 0)
         implicitHeight: menuContent.implicitHeight
 
         focus: true
@@ -82,6 +108,15 @@ PanelWindow {
         }
 
         Component.onCompleted: forceActiveFocus()
+
+        width: implicitWidth
+        height: rootWindow._connected ? Math.max(0, implicitHeight * rootWindow._contentSpatialProgress) : implicitHeight
+
+        // During connected animation, render to an FBO clipped to the growing height.
+        // This is what progressively reveals the blobs — same pattern as MatusAnchoredOverlay's
+        // animatedWrapper.layer.enabled. Disabled outside animation for performance.
+        layer.enabled: rootWindow._connected && panelAnim._animating
+        layer.smooth: rootWindow._connected && panelAnim._animating
 
         x: {
             var widget = rootWindow.trayItemWidget;
@@ -95,25 +130,95 @@ PanelWindow {
             var widget = rootWindow.trayItemWidget;
             if (!widget || !widget.QsWindow || !rootWindow.screen) return 0;
             var pos = widget.QsWindow.mapFromItem(widget, 0, widget.height);
-            var topPad = MatusConfig.barMode === "float" ? MatusConfig.barFlatTopMargin : 0;
-            var frameInset = MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0;
-            var contentHeight = Theming.barHeight + Theming.barPadding;
-            var barBottomY = contentHeight + topPad + frameInset;
-            var calculatedY = barBottomY + Theming.spacingSm;
+            var barBottomY = MatusOverlays.barContent ? MatusOverlays.barContent.barBottomY
+                                                      : (Theming.barHeight + Theming.barPadding);
+            var gap = rootWindow._connected ? 0 : Theming.barPadding;
+            var calculatedY = barBottomY + gap;
             if (calculatedY + implicitHeight > rootWindow.screen.height - Theming.spacingSm && pos.y > rootWindow.screen.height / 2) {
-                return pos.y - implicitHeight - Theming.spacingSm - panelAnim.panelOffsetY;
+                return pos.y - implicitHeight - Theming.spacingSm - (rootWindow._connected ? 0 : panelAnim.panelOffsetY);
             }
-            return calculatedY + panelAnim.panelOffsetY;
+            return calculatedY + (rootWindow._connected ? 0 : panelAnim.panelOffsetY);
         }
 
-        SystemTrayItemMenu {
-            id: menuContent
+        // Popup mode background
+        Rectangle {
+            visible: !rootWindow._connected
+            anchors.fill: parent
+            radius: Theming.radius
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.baseTransparency)
+        }
 
-            menuHandle: rootWindow.trayItemData ? rootWindow.trayItemData.menu : null
-            trayTitle: rootWindow.trayItemData ? rootWindow.trayItemData.title : ""
-            trayIcon: rootWindow.trayItemData ? rootWindow.trayItemData.icon : ""
-            onTriggered: {
-                rootWindow.closeRequested();
+        // Connected mode background — shadow-flattened panel with double blobs.
+        // Mirrors MatusAnchoredOverlay's panelBackground + panelMaskShapes pattern.
+        Item {
+            id: panelBackground
+
+            visible: rootWindow._connected
+            anchors.fill: parent
+            opacity: MatusConfig.baseTransparency
+            layer.enabled: true
+            layer.smooth: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: Theming.shellShadowColor
+                shadowOpacity: Theming.shellShadowOpacity
+                shadowBlur: Theming.shellShadowBlur
+                shadowVerticalOffset: Theming.shellShadowOffsetY
+                shadowHorizontalOffset: Theming.shellShadowOffsetX
+            }
+
+            // Main body — flat square top, rounded bottom
+            ClippingRectangle {
+                // 1px AA seam overlap with blobs on each side
+                x: rootWindow._bulge - 1
+                y: 0
+                width: menuContent.implicitWidth + 2
+                height: parent.height
+                color: Theming.surface
+                topLeftRadius: 0
+                topRightRadius: 0
+                bottomLeftRadius: Theming.radiusLg
+                bottomRightRadius: Theming.radiusLg
+            }
+
+            // Left-side concave blob bridging panel to bar
+            RoundCorner {
+                x: 0
+                y: 0
+                implicitSize: rootWindow._bulge
+                corner: RoundCorner.CornerEnum.TopRight
+                color: Theming.surface
+            }
+
+            // Right-side concave blob bridging panel to bar
+            RoundCorner {
+                x: menuContent.implicitWidth + rootWindow._bulge
+                y: 0
+                implicitSize: rootWindow._bulge
+                corner: RoundCorner.CornerEnum.TopLeft
+                color: Theming.surface
+            }
+        }
+
+        // Content — clipped + sliding in connected mode (curtain reveal)
+        Item {
+            id: contentClip
+
+            x: rootWindow._connected ? rootWindow._bulge : 0
+            width: menuContent.implicitWidth
+            height: parent.height
+            clip: rootWindow._connected
+
+            SystemTrayItemMenu {
+                id: menuContent
+
+                y: rootWindow._connected ? -menuBackground.implicitHeight * (1.0 - rootWindow._contentSpatialProgress) : 0
+                menuHandle: rootWindow.trayItemData ? rootWindow.trayItemData.menu : null
+                trayTitle: rootWindow.trayItemData ? rootWindow.trayItemData.title : ""
+                trayIcon: rootWindow.trayItemData ? rootWindow.trayItemData.icon : ""
+                onTriggered: {
+                    rootWindow.closeRequested();
+                }
             }
         }
     }
