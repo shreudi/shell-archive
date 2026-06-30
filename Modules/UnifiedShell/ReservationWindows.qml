@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 // Invisible PanelWindows that claim screen edge space so app windows don't
 // slide under the frame ring, bar, or dock. The unified shell panel uses
 // ExclusionMode.Ignore (needed to cover the full screen for the frame ring),

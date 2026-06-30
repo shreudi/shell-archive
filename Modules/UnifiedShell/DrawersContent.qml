@@ -117,7 +117,7 @@ Item {
         id: outsideClickCatcher
 
         anchors.fill: parent
-        visible: launcherActive
+        visible: root.launcherActive
         onClicked: {
             if (launcherLoader.item)
                 launcherLoader.item.close();
@@ -187,7 +187,7 @@ Item {
 
                 active: false
                 anchors.fill: parent
-                opacity: launcherActive ? 1 : 0
+                opacity: root.launcherActive ? 1 : 0
                 visible: opacity > 0.01
                 focus: true
                 onLoaded: {

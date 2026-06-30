@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
@@ -86,7 +88,7 @@ Rectangle {
                 Rectangle {
                     anchors.fill: parent
                     radius: parent.radius
-                    visible: isDefault && deviceMouseArea.containsMouse
+                    visible: deviceDelegate.isDefault && deviceMouseArea.containsMouse
                     color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, Theming.opacityHover)
                 }
 
@@ -98,24 +100,24 @@ Rectangle {
 
                     Text {
                         text: root.deviceIcon
-                        color: isDefault ? Theming.primary : Theming.surfaceOn
+                        color: deviceDelegate.isDefault ? Theming.primary : Theming.surfaceOn
                         font.family: Theming.fontFamilyIcon
                         font.pixelSize: Theming.iconSize
                         Layout.alignment: Qt.AlignVCenter
                     }
 
                     Text {
-                        text: modelData.description || modelData.name || "Unknown Device"
+                        text: deviceDelegate.modelData.description || deviceDelegate.modelData.name || "Unknown Device"
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeNormal
-                        font.weight: isDefault ? Theming.fontWeightMedium : Theming.fontWeightNormal
+                        font.weight: deviceDelegate.isDefault ? Theming.fontWeightMedium : Theming.fontWeightNormal
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                     }
 
                     Text {
-                        visible: isDefault
+                        visible: deviceDelegate.isDefault
                         text: "check_circle"
                         color: Theming.primary
                         font.family: Theming.fontFamilyIcon
@@ -131,9 +133,9 @@ Rectangle {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        if (!isDefault) {
-                            MatusLogger.log(root.logTag, "Selecting device: " + (modelData.description || modelData.name));
-                            root.setDefault(modelData);
+                        if (!deviceDelegate.isDefault) {
+                            MatusLogger.log(root.logTag, "Selecting device: " + (deviceDelegate.modelData.description || deviceDelegate.modelData.name));
+                            root.setDefault(deviceDelegate.modelData);
                         }
                     }
                 }

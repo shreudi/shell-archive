@@ -85,7 +85,7 @@ Item {
 
                 sourceComponent: BarContent {
                     anchors.fill: parent
-                    screen: modelData
+                    screen: shellPanel.modelData
                 }
                 // sourceComponent is an isolated context where outer ids (shellPanel,
             }
@@ -104,7 +104,7 @@ Item {
 
                 sourceComponent: DrawersContent {
                     anchors.fill: parent
-                    screen: modelData
+                    screen: shellPanel.modelData
                 }
             }
         }

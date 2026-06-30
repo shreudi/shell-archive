@@ -11,31 +11,31 @@ Rectangle {
     property int maxVisibleItems: 8
     property int rowHeight: Theming.rowHeightTall
 
-    property alias currentIndex: listView.currentIndex
-    property alias count: listView.count
-    property alias contentY: listView.contentY
-    property alias contentHeight: listView.contentHeight
-    property alias listView: listView
+    property alias currentIndex: listViewRef.currentIndex
+    property alias count: listViewRef.count
+    property alias contentY: listViewRef.contentY
+    property alias contentHeight: listViewRef.contentHeight
+    property alias listView: listViewRef
 
     function incrementCurrentIndex() {
-        if (listView.count > 0) {
-            listView.incrementCurrentIndex();
-            listView.positionViewAtIndex(listView.currentIndex, ListView.Contain);
+        if (listViewRef.count > 0) {
+            listViewRef.incrementCurrentIndex();
+            listViewRef.positionViewAtIndex(listViewRef.currentIndex, ListView.Contain);
         }
     }
 
     function decrementCurrentIndex() {
-        if (listView.count > 0) {
-            listView.decrementCurrentIndex();
-            listView.positionViewAtIndex(listView.currentIndex, ListView.Contain);
+        if (listViewRef.count > 0) {
+            listViewRef.decrementCurrentIndex();
+            listViewRef.positionViewAtIndex(listViewRef.currentIndex, ListView.Contain);
         }
     }
 
     function positionViewAtIndex(index, mode) {
-        listView.positionViewAtIndex(index, mode);
+        listViewRef.positionViewAtIndex(index, mode);
     }
 
-    height: (model && model.length > 0) ? Math.min(maxVisibleItems * rowHeight, listView.contentHeight) : 0
+    height: (model && model.length > 0) ? Math.min(maxVisibleItems * rowHeight, listViewRef.contentHeight) : 0
     visible: height > 0
     radius: Theming.radius
     color: "transparent"
@@ -50,7 +50,7 @@ Rectangle {
     }
 
     ListView {
-        id: listView
+        id: listViewRef
 
         anchors.fill: parent
         model: root.model

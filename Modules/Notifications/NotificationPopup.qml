@@ -63,14 +63,14 @@ Item {
     Item {
         id: contentItem
 
-        width: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
+        width: root.cardWidth + root._leftSwipeBuffer + root._rightSwipeBuffer
         height: contentCard.height
 
         Rectangle {
             id: contentCard
 
-            x: _leftSwipeBuffer
-            width: cardWidth
+            x: root._leftSwipeBuffer
+            width: root.cardWidth
             height: root._targetHeight
             radius: Theming.radiusLg
             color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.baseTransparency)
@@ -284,7 +284,7 @@ Item {
 
         target: contentItem
         property: "x"
-        from: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
+            from: root.cardWidth + root._leftSwipeBuffer + root._rightSwipeBuffer
         to: 0
         duration: Theming.motionDurationFastSpatial
         easing.type: Easing.BezierSpline
@@ -330,7 +330,7 @@ Item {
         NumberAnimation {
             target: contentItem
             property: "x"
-            to: cardWidth * 2 + _leftSwipeBuffer + _rightSwipeBuffer
+            to: root.cardWidth * 2 + root._leftSwipeBuffer + root._rightSwipeBuffer
             duration: Theming.plainDurationMedium1
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.plainEasingStandardAccel
