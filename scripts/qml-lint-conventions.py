@@ -55,7 +55,6 @@ RULE_COLOURS = {
     "section-order": YELLOW,
     "missing-section-separator": CYAN,
     "blank-after-open-brace": MAGENTA,
-    "blank-before-close-brace": MAGENTA,
 }
 
 IMPORT_RE = re.compile(r"^import\s+(\S+)")
@@ -63,7 +62,7 @@ QMLLINT_DIRECTIVE_RE = re.compile(r"^//\s*qmllint\s+(disable|enable)")
 
 
 def import_group(module: str) -> tuple[int, int] | None:
-    """Return (group, depth) for a module import, or None to skip."""
+    """Return (group, depth) for a module import, or None for relative imports."""
     if module.startswith('"'):
         return None
     depth = module.count(".") + 1
@@ -73,20 +72,16 @@ def import_group(module: str) -> tuple[int, int] | None:
         return (2, depth)
     if module == "Quickshell" or module.startswith("Quickshell."):
         return (3, depth)
-    if module == "M3Shapes":
+    if module == "qs.Core" or module.startswith("qs.Core."):
         return (4, depth)
-    if module == "Caelestia" or module.startswith("Caelestia."):
+    if module == "qs.Services" or module.startswith("qs.Services."):
         return (5, depth)
-    if module == "qs.components" or module.startswith("qs.components."):
+    if module == "qs.Components" or module.startswith("qs.Components."):
         return (6, depth)
-    if module == "qs.services":
+    if module == "qs.Modules" or module.startswith("qs.Modules."):
         return (7, depth)
-    if module == "qs.config":
+    if module.startswith("qs."):
         return (8, depth)
-    if module == "qs.utils":
-        return (9, depth)
-    if module == "qs.modules" or module.startswith("qs.modules."):
-        return (10, depth)
     return None
 
 
@@ -375,52 +370,6 @@ def fix_section_separators(lines: list[str]) -> list[str]:
     return result
 
 
-def fix_blank_before_close_brace(lines: list[str]) -> list[str]:
-    """Remove blank lines immediately before closing braces (outside function bodies)."""
-    to_remove: set[int] = set()
-    in_block_comment = False
-    func_skip_depth = 0
-
-    for i, line in enumerate(lines):
-        stripped = line.strip()
-
-        if in_block_comment:
-            if BLOCK_COMMENT_END.search(stripped):
-                in_block_comment = False
-            continue
-        if BLOCK_COMMENT_START.search(stripped) and not BLOCK_COMMENT_END.search(stripped):
-            in_block_comment = True
-            continue
-
-        if COMMENT_LINE_RE.match(stripped):
-            continue
-
-        if func_skip_depth > 0:
-            func_skip_depth += stripped.count("{") - stripped.count("}")
-            if func_skip_depth <= 0:
-                func_skip_depth = 0
-            continue
-
-        if stripped == "}":
-            j = i - 1
-            while j >= 0 and not lines[j].strip():
-                to_remove.add(j)
-                j -= 1
-            continue
-
-        section = classify_line(stripped)
-        brace_count = stripped.count("{") - stripped.count("}")
-        if brace_count > 0 and section == Section.FUNCTION:
-            func_skip_depth = brace_count
-        if brace_count > 0 and section == Section.BINDING:
-            colon_idx = stripped.index(":")
-            after_colon = stripped[colon_idx + 1:].strip()
-            if not re.match(r"^[A-Z]", after_colon):
-                func_skip_depth = brace_count
-
-    return [line for i, line in enumerate(lines) if i not in to_remove]
-
-
 def fix_file(filepath: Path) -> bool:
     """Fix auto-fixable violations. Returns True if file was modified."""
     try:
@@ -432,7 +381,6 @@ def fix_file(filepath: Path) -> bool:
     lines = fix_imports(lines)
     lines = fix_file_structure(lines)
     lines = fix_section_separators(lines)
-    lines = fix_blank_before_close_brace(lines)
     new_text = "\n".join(lines)
     if text.endswith("\n"):
         new_text += "\n"
