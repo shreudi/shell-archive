@@ -1,8 +1,9 @@
+pragma ComponentBehavior: Bound
+
 import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Visual
 import qs.Core
-import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Components
 import qs.Services as MatusServices
 import QtQuick
@@ -188,6 +189,8 @@ Rectangle {
                     model: MatusServices.MatusNetworkService.wifiNetworks
 
                     delegate: Rectangle {
+                        id: networkRow
+
                         required property var modelData
                         readonly property bool isConnected: modelData.ssid === MatusServices.MatusNetworkService.currentWifiSSID
                         readonly property bool isSaved: modelData.saved || (modelData.ssid in MatusServices.MatusNetworkService.ssidToConnectionName)
@@ -202,7 +205,7 @@ Rectangle {
                         Rectangle {
                             anchors.fill: parent
                             radius: parent.radius
-                            visible: isConnected && networkMouseArea.containsMouse
+                            visible: networkRow.isConnected && networkMouseArea.containsMouse
                             color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, Theming.opacityHover)
                         }
 
@@ -214,7 +217,7 @@ Rectangle {
 
                             Text {
                                 text: {
-                                    const sig = modelData.signal;
+                                    const sig = networkRow.modelData.signal;
                                     if (sig >= 66)
                                         return "network_wifi";
 
@@ -223,7 +226,7 @@ Rectangle {
 
                                     return "network_wifi_1_bar";
                                 }
-                                color: isConnected ? Theming.primary : Theming.surfaceOn
+                                color: networkRow.isConnected ? Theming.primary : Theming.surfaceOn
                                 font.family: Theming.fontFamilyIcon
                                 font.pixelSize: Theming.iconSize
                                 Layout.alignment: Qt.AlignVCenter
@@ -234,11 +237,11 @@ Rectangle {
                                 spacing: 2
 
                                 Text {
-                                    text: modelData.ssid || "Hidden Network"
+                                    text: networkRow.modelData.ssid || "Hidden Network"
                                     color: Theming.surfaceOn
                                     font.family: Theming.fontFamily
                                     font.pixelSize: Theming.fontSizeNormal
-                                    font.weight: isConnected ? Theming.fontWeightMedium : Theming.fontWeightNormal
+                                    font.weight: networkRow.isConnected ? Theming.fontWeightMedium : Theming.fontWeightNormal
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                 }
@@ -248,12 +251,12 @@ Rectangle {
 
                                     Text {
                                         text: {
-                                            if (isConnectingNetwork)
+                                            if (networkRow.isConnectingNetwork)
                                                 return "Connecting...";
 
-                                            return isConnected ? "Connected" : (modelData.secured ? "Secured" : "Open");
+                                            return networkRow.isConnected ? "Connected" : (networkRow.modelData.secured ? "Secured" : "Open");
                                         }
-                                        color: isConnectingNetwork ? Theming.primary : Theming.surfaceVariantOn
+                                        color: networkRow.isConnectingNetwork ? Theming.primary : Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSmall
                                     }
@@ -263,7 +266,7 @@ Rectangle {
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSmall
-                                        visible: isSaved
+                                        visible: networkRow.isSaved
                                     }
 
                                     Text {
@@ -271,7 +274,7 @@ Rectangle {
                                         color: Theming.primary
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSmall
-                                        visible: isSaved
+                                        visible: networkRow.isSaved
                                     }
 
                                     Text {
@@ -282,7 +285,7 @@ Rectangle {
                                     }
 
                                     Text {
-                                        text: modelData.signal + "%"
+                                        text: networkRow.modelData.signal + "%"
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSmall
@@ -295,16 +298,16 @@ Rectangle {
                                 spacing: Theming.spacingSm
 
                                 MatusSpinner {
-                                    visible: isConnectingNetwork
+                                    visible: networkRow.isConnectingNetwork
                                     color: Theming.primary
                                     font.pixelSize: Theming.iconSizeSm
                                     speed: 1000
-                                    running: isConnectingNetwork
+                                    running: networkRow.isConnectingNetwork
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
                                 Text {
-                                    visible: isConnected && !isConnectingNetwork
+                                    visible: networkRow.isConnected && !networkRow.isConnectingNetwork
                                     text: "check_circle"
                                     color: Theming.primary
                                     font.family: Theming.fontFamilyIcon
@@ -313,7 +316,7 @@ Rectangle {
                                 }
 
                                 Text {
-                                    visible: !isConnected && isSaved
+                                    visible: !networkRow.isConnected && networkRow.isSaved
                                     text: "bookmark"
                                     color: Theming.primary
                                     font.family: Theming.fontFamilyIcon
@@ -322,7 +325,7 @@ Rectangle {
                                 }
 
                                 Text {
-                                    visible: modelData.secured && !isConnected
+                                    visible: networkRow.modelData.secured && !networkRow.isConnected
                                     text: "lock"
                                     color: Theming.surfaceVariantOn
                                     font.family: Theming.fontFamilyIcon
@@ -331,7 +334,7 @@ Rectangle {
                                 }
 
                                 Text {
-                                    visible: isConnected && !isConnectingNetwork
+                                    visible: networkRow.isConnected && !networkRow.isConnectingNetwork
                                     text: "link_off"
                                     color: disconnectBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
                                     font.family: Theming.fontFamilyIcon
@@ -347,14 +350,14 @@ Rectangle {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: function(mouse) {
                                             mouse.accepted = true;
-                                            MatusLogger.log("NetDetail", "Disconnect: " + modelData.ssid);
+                                            MatusLogger.log("NetDetail", "Disconnect: " + networkRow.modelData.ssid);
                                             MatusServices.MatusNetworkService.disconnectWifi();
                                         }
                                     }
                                 }
 
                                 Text {
-                                    visible: !isConnected && isSaved && !isConnectingNetwork
+                                    visible: !networkRow.isConnected && networkRow.isSaved && !networkRow.isConnectingNetwork
                                     text: "delete"
                                     color: forgetBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
                                     font.family: Theming.fontFamilyIcon
@@ -370,7 +373,7 @@ Rectangle {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: function(mouse) {
                                             mouse.accepted = true;
-                                            root.showConfirmPopup("Forget Network?", modelData.ssid, "This device will not connect to this network automatically.", "Forget");
+                                            root.showConfirmPopup("Forget Network?", networkRow.modelData.ssid, "This device will not connect to this network automatically.", "Forget");
                                         }
                                     }
                                 }
@@ -383,15 +386,15 @@ Rectangle {
                             z: -1
                             anchors.fill: parent
                             hoverEnabled: true
-                            cursorShape: !isConnected && !MatusServices.MatusNetworkService.isConnecting ? Qt.PointingHandCursor : Qt.ArrowCursor
-                            enabled: !isConnected && !MatusServices.MatusNetworkService.isConnecting
+                            cursorShape: !networkRow.isConnected && !MatusServices.MatusNetworkService.isConnecting ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            enabled: !networkRow.isConnected && !MatusServices.MatusNetworkService.isConnecting
                             onClicked: function(mouse) {
                                 mouse.accepted = true;
-                                MatusLogger.log("NetDetail", "Click to connect: " + modelData.ssid);
-                                if (modelData.secured && !isSaved)
-                                    root.showPasswordPopup(modelData.ssid, modelData.bssid);
+                                MatusLogger.log("NetDetail", "Click to connect: " + networkRow.modelData.ssid);
+                                if (networkRow.modelData.secured && !networkRow.isSaved)
+                                    root.showPasswordPopup(networkRow.modelData.ssid, networkRow.modelData.bssid);
                                 else
-                                    MatusServices.MatusNetworkService.connectToWifi(modelData.ssid);
+                                    MatusServices.MatusNetworkService.connectToWifi(networkRow.modelData.ssid);
                             }
                         }
                     }

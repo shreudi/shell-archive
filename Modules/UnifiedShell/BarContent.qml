@@ -15,7 +15,6 @@ import qs.Modules.PowerProfile
 import qs.Modules.Settings
 import qs.Services
 import QtQuick
-import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 

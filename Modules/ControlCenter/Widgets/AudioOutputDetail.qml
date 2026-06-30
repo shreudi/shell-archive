@@ -1,5 +1,3 @@
-import qs.Core
-import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Components
 import qs.Services as MatusServices
 import QtQuick

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import qs.Components.Buttons
 import qs.Core
 import QtQuick
@@ -22,16 +24,16 @@ Rectangle {
         if (root.bootTimeMs <= 0)
             return ;
 
-        var now = new Date().getTime();
-        var diffMs = now - root.bootTimeMs;
-        var diffMinutes = Math.floor(diffMs / 60000);
+        const now = new Date().getTime();
+        const diffMs = now - root.bootTimeMs;
+        const diffMinutes = Math.floor(diffMs / 60000);
         if (diffMinutes < 60) {
             root.uptimeString = "up " + diffMinutes + " minute" + (diffMinutes !== 1 ? "s" : "");
         } else {
-            var hours = Math.floor(diffMinutes / 60);
-            var minutes = diffMinutes % 60;
-            var hourStr = hours + " hour" + (hours !== 1 ? "s" : "");
-            var minuteStr = minutes > 0 ? ", " + minutes + " minute" + (minutes !== 1 ? "s" : "") : "";
+            const hours = Math.floor(diffMinutes / 60);
+            const minutes = diffMinutes % 60;
+            const hourStr = hours + " hour" + (hours !== 1 ? "s" : "");
+            const minuteStr = minutes > 0 ? ", " + minutes + " minute" + (minutes !== 1 ? "s" : "") : "";
             root.uptimeString = "up " + hourStr + minuteStr;
         }
     }
@@ -49,12 +51,12 @@ Rectangle {
 
         stdout: StdioCollector {
             onStreamFinished: {
-                var output = text.trim();
-                var parts = output.split(" ");
+                const output = text.trim();
+                const parts = output.split(" ");
                 if (parts.length > 0) {
-                    var uptimeSeconds = parseFloat(parts[0]);
+                    const uptimeSeconds = parseFloat(parts[0]);
                     if (!isNaN(uptimeSeconds)) {
-                        var now = new Date().getTime();
+                        const now = new Date().getTime();
                         root.bootTimeMs = now - (uptimeSeconds * 1000);
                         root.updateUptime();
                     }
