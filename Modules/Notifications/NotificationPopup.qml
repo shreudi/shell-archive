@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.Core
 import qs.Modules.Notifications.Components
 
@@ -26,12 +25,12 @@ Item {
     // self-referencing binding loop of `height: cond ? height : ...`.
     readonly property real _targetHeight: layout.implicitHeight + Theming.panelPadding * 2 + (root._hasTimeout ? Theming.spacingLg : 0)
 
-    signal exitFinished()
-    signal dismissRequested()
+    signal exitFinished
+    signal dismissRequested
 
     function startExit() {
         if (exiting)
-            return ;
+            return;
 
         exiting = true;
         if (notifData)
@@ -188,10 +187,9 @@ Item {
                     maximumLineCount: 2
                     elide: Text.ElideRight
                     textFormat: Text.RichText
-                    onLinkActivated: function(link) {
+                    onLinkActivated: function (link) {
                         if (link.startsWith("http://") || link.startsWith("https://"))
                             Qt.openUrlExternally(link);
-
                     }
                 }
 

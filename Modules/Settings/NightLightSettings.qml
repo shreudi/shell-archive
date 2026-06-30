@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
@@ -62,13 +61,13 @@ Column {
         unit: "K"
         defaultValue: MatusConfig.defaults.nightLightNightTemp
         updateOnRelease: true
-        onSliderValueChanged: function(v) {
+        onSliderValueChanged: function (v) {
             MatusConfig.nightLightNightTemp = v;
             MatusNightLightService.applySettings();
         }
         onResetClicked: {
             MatusConfig.nightLightNightTemp = MatusConfig.defaults.nightLightNightTemp;
-            nightTempSlider.value = Qt.binding(function() {
+            nightTempSlider.value = Qt.binding(function () {
                 return MatusConfig.nightLightNightTemp;
             });
             MatusNightLightService.applySettings();
@@ -92,13 +91,13 @@ Column {
         unit: "K"
         defaultValue: MatusConfig.defaults.nightLightDayTemp
         updateOnRelease: true
-        onSliderValueChanged: function(v) {
+        onSliderValueChanged: function (v) {
             MatusConfig.nightLightDayTemp = v;
             MatusNightLightService.applySettings();
         }
         onResetClicked: {
             MatusConfig.nightLightDayTemp = MatusConfig.defaults.nightLightDayTemp;
-            dayTempSlider.value = Qt.binding(function() {
+            dayTempSlider.value = Qt.binding(function () {
                 return MatusConfig.nightLightDayTemp;
             });
             MatusNightLightService.applySettings();
@@ -114,7 +113,7 @@ Column {
         inputText: MatusConfig.nightLightNightTime
         inputEnabled: MatusNightLightService.nightLightEnabled
         isModified: MatusConfig.nightLightNightTime !== MatusConfig.defaults.nightLightNightTime
-        onTextSubmitted: function(text) {
+        onTextSubmitted: function (text) {
             MatusConfig.nightLightNightTime = text;
             MatusNightLightService.applySettings();
         }
@@ -137,7 +136,7 @@ Column {
         inputText: MatusConfig.nightLightDayTime
         inputEnabled: MatusNightLightService.nightLightEnabled
         isModified: MatusConfig.nightLightDayTime !== MatusConfig.defaults.nightLightDayTime
-        onTextSubmitted: function(text) {
+        onTextSubmitted: function (text) {
             MatusConfig.nightLightDayTime = text;
             MatusNightLightService.applySettings();
         }

@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Services.SystemTray
 import qs.Core
 import qs.Components.Visual
@@ -44,7 +43,6 @@ Item {
             var widget = itemsRepeater.itemAt(i);
             if (widget && widget.popupOpen)
                 return true;
-
         }
         return false;
     }
@@ -59,11 +57,9 @@ Item {
             collapseTimer.stop();
             if (MatusConfig.barTrayCompact && !MatusConfig.barTrayClickExpand)
                 root.expanded = true;
-
         } else {
             if (!MatusConfig.barTrayClickExpand)
                 collapseTimer.start();
-
         }
     }
     Component.onCompleted: {
@@ -82,7 +78,6 @@ Item {
         onTriggered: {
             if (!root.containsMouse && !root.isAnyMenuOpen())
                 root.expanded = false;
-
         }
     }
 
@@ -189,7 +184,7 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onPressed: function(mouse) {
+                onPressed: function (mouse) {
                     expandRipple.triggerRipple(mouse.x, mouse.y);
                 }
                 onClicked: {
@@ -230,7 +225,6 @@ Item {
                     onPopupOpenChanged: {
                         if (!popupOpen && !root.containsMouse && !root.isAnyMenuOpen())
                             collapseTimer.start();
-
                     }
                 }
             }

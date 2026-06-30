@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Shapes
-import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
@@ -186,7 +185,6 @@ Item {
                             function onIsOpenChanged() {
                                 if (root.isOpen)
                                     splashAnim.restart();
-
                             }
 
                             target: root
@@ -424,16 +422,20 @@ Item {
                     id: profileBtn
 
                     anchors.horizontalCenter: parent.horizontalCenter
-                    model: [{
-                        "text": MatusBatteryService.isPresent ? "Saver" : "",
-                        "icon": "energy_savings_leaf"
-                    }, {
-                        "text": MatusBatteryService.isPresent ? "Balanced" : "",
-                        "icon": "cable"
-                    }, {
-                        "text": MatusBatteryService.isPresent ? "Perf" : "",
-                        "icon": "rocket_launch"
-                    }]
+                    model: [
+                        {
+                            "text": MatusBatteryService.isPresent ? "Saver" : "",
+                            "icon": "energy_savings_leaf"
+                        },
+                        {
+                            "text": MatusBatteryService.isPresent ? "Balanced" : "",
+                            "icon": "cable"
+                        },
+                        {
+                            "text": MatusBatteryService.isPresent ? "Perf" : "",
+                            "icon": "rocket_launch"
+                        }
+                    ]
                     currentIndex: {
                         var p = MatusPowerProfileService.activeProfile;
                         if (p === "power-saver")
@@ -444,7 +446,7 @@ Item {
 
                         return 1;
                     }
-                    onSelected: function(index) {
+                    onSelected: function (index) {
                         var profiles = ["power-saver", "balanced", "performance"];
                         MatusPowerProfileService.setProfile(profiles[index]);
                     }

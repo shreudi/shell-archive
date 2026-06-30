@@ -1,7 +1,5 @@
 import QtQuick
-import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Wayland
 import qs.Core
 import qs.Modules.Drawers.Widgets.Dock
 import qs.Modules.Drawers.Widgets.Launcher
@@ -63,7 +61,6 @@ Item {
     onRevealProgressChanged: {
         if (revealProgress === 0)
             _closingLauncher = false;
-
     }
     onLauncherActiveChanged: {
         if (reveal) {
@@ -75,13 +72,13 @@ Item {
         if (launcherActive) {
             _pendingOpen = true;
             _closingLauncher = false;
-            Qt.callLater(function() {
+            Qt.callLater(function () {
                 root._pendingOpen = false;
             });
         } else {
             _pendingClose = true;
             _closingLauncher = !dockWidget.isActive;
-            Qt.callLater(function() {
+            Qt.callLater(function () {
                 root._pendingClose = false;
             });
         }
@@ -111,7 +108,6 @@ Item {
         onTriggered: {
             if (!launcherLoader.active)
                 launcherLoader.active = true;
-
         }
     }
 
@@ -125,7 +121,6 @@ Item {
         onClicked: {
             if (launcherLoader.item)
                 launcherLoader.item.close();
-
         }
     }
 
@@ -151,12 +146,12 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             clip: true
-                focus: true
-                transform: Translate {
-                    y: root._revealTranslateY
-                }
+            focus: true
+            transform: Translate {
+                y: root._revealTranslateY
+            }
 
-                // Dock content — fades out when launcher is active.
+            // Dock content — fades out when launcher is active.
             Dock {
                 id: dockWidget
 
@@ -198,10 +193,8 @@ Item {
                 onLoaded: {
                     if (_pendingCommand !== "")
                         _launcherInitTimer.start();
-
                 }
-                sourceComponent: Launcher {
-                }
+                sourceComponent: Launcher {}
 
                 Timer {
                     id: _launcherInitTimer

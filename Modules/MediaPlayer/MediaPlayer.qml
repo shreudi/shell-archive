@@ -1,7 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Layouts
-import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Overlays
@@ -109,7 +107,7 @@ Item {
                 anchors.margins: Theming.panelPadding
                 spacing: Theming.spacingMd
                 focus: true
-                Keys.onPressed: function(event) {
+                Keys.onPressed: function (event) {
                     if (event.key === Qt.Key_Escape) {
                         root.close();
                         event.accepted = true;
@@ -121,7 +119,6 @@ Item {
                     onFocusRequested: {
                         if (root.isOpen)
                             root.close();
-
                     }
                 }
             }

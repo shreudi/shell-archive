@@ -1,7 +1,5 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Layouts
-import Quickshell
 import qs.Core
 import qs.Components.Overlays
 import qs.Components.Visual
@@ -76,8 +74,7 @@ Item {
                         font.weight: Theming.fontWeightDemiBold
                     }
 
-                    MatusDivider {
-                    }
+                    MatusDivider {}
                 }
 
                 ScalingSettings {

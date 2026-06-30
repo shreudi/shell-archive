@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import Quickshell
 import qs.Core
 
 Rectangle {
@@ -14,9 +13,9 @@ Rectangle {
     property bool requireHold: true
     property real _holdProgress: 0
 
-    signal clicked()
-    signal holdStarted()
-    signal holdCancelled()
+    signal clicked
+    signal holdStarted
+    signal holdCancelled
 
     width: 70
     height: 70
@@ -83,7 +82,7 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onPressed: {
             if (!root.requireHold)
-                return ;
+                return;
 
             holding = true;
             holdAnim.start();
@@ -91,7 +90,7 @@ Rectangle {
         }
         onReleased: {
             if (!root.requireHold)
-                return ;
+                return;
 
             holding = false;
             holdAnim.stop();
@@ -100,18 +99,17 @@ Rectangle {
         }
         onClicked: {
             if (root.requireHold)
-                return ;
+                return;
 
             if (root.onClickedAction)
                 root.onClickedAction();
 
             if (root.onRestoreFocus)
                 root.onRestoreFocus();
-
         }
         onExited: {
             if (!root.requireHold)
-                return ;
+                return;
 
             holding = false;
             holdAnim.stop();
@@ -136,7 +134,6 @@ Rectangle {
 
                 if (root.onRestoreFocus)
                     root.onRestoreFocus();
-
             }
         }
     }

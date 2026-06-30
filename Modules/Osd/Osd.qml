@@ -1,8 +1,6 @@
 import QtQuick
-import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import Quickshell.Wayland
 import qs.Core
 import qs.Services
 import qs.Components.Osd
@@ -86,7 +84,7 @@ Item {
     Connections {
         function onOutputVolumeChanged() {
             if (MatusAudioService._osdSuppressed)
-                return ;
+                return;
 
             showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
             MatusLogger.log("OSD", "Volume changed: " + MatusAudioService.outputVolume);
@@ -94,7 +92,7 @@ Item {
 
         function onOutputMutedChanged() {
             if (MatusAudioService._osdSuppressed)
-                return ;
+                return;
 
             showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
             MatusLogger.log("OSD", "Mute changed: " + MatusAudioService.outputMuted);
@@ -108,7 +106,6 @@ Item {
         function onConfigReloadedExternally() {
             if (!root._suppressOsd)
                 root.showTextOsd("sync", "Config Reloaded");
-
         }
 
         target: MatusConfig
@@ -117,7 +114,7 @@ Item {
     Connections {
         function onCurrentThemeChanged() {
             if (root._suppressOsd)
-                return ;
+                return;
 
             var icon = Theming.currentTheme === "dark" ? "dark_mode" : "light_mode";
             var label = Theming.currentTheme === "dark" ? "Dark Theme" : "Light Theme";
@@ -226,10 +223,8 @@ Item {
 
                 if (parts.length >= 2)
                     root._numlockOn = parts[1] === "1";
-
             }
         }
-
     }
 
     Connections {
@@ -255,13 +250,12 @@ Item {
             const current = MatusNetworkService.networkStatus;
             if (root._suppressOsd) {
                 _prevStatus = current;
-                return ;
+                return;
             }
             if (current === "wifi") {
                 const ssid = MatusNetworkService.currentWifiSSID;
                 if (ssid !== "")
                     root.showTextOsd("network_wifi", "Connected: " + ssid);
-
             } else if (current === "ethernet") {
                 root.showTextOsd("lan", "Connected: Ethernet");
             } else if (current === "disconnected") {
@@ -279,13 +273,12 @@ Item {
                 _prevSSID = ssid;
                 if (!root._suppressOsd && MatusNetworkService.networkStatus === "wifi")
                     root.showTextOsd("network_wifi", "Connected: " + ssid);
-
             }
         }
 
         function onConnectionResult(status) {
             if (root._suppressOsd)
-                return ;
+                return;
 
             if (status === "failed" || status === "timeout" || status === "invalid_password") {
                 const ssid = MatusNetworkService.connectingSSID;
@@ -307,7 +300,7 @@ Item {
                 _prevDevice = device;
 
             if (root._suppressOsd)
-                return ;
+                return;
 
             if (status === "connected")
                 root.showTextOsd("bluetooth", "Connected: " + (device || _prevDevice));
@@ -355,13 +348,9 @@ Item {
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.motionCurveFastEffects
                     }
-
                 }
-
             }
-
         }
-
     }
 
     Loader {
@@ -398,13 +387,8 @@ Item {
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theming.motionCurveFastEffects
                     }
-
                 }
-
             }
-
         }
-
     }
-
 }

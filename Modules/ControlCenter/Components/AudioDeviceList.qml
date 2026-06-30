@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import qs.Core
-import qs.Services as MatusServices
 
 Rectangle {
     id: root
@@ -13,11 +12,10 @@ Rectangle {
     property string emptyIcon: "volume_off"
     property string emptyText: "No devices found"
     property var defaultNode: null
-    property var filterNodes: function(nodes) {
+    property var filterNodes: function (nodes) {
         return [];
     }
-    property var setDefault: function(node) {
-    }
+    property var setDefault: function (node) {}
 
     anchors.fill: parent
     // No background — the outer bubble Rectangle in MediaSection
@@ -60,7 +58,7 @@ Rectangle {
                 var devices = root.filterNodes(Pipewire.nodes.values);
                 var def = root.defaultNode;
                 if (def) {
-                    var idx = devices.findIndex((n) => {
+                    var idx = devices.findIndex(n => {
                         return n === def;
                     });
                     if (idx > 0) {
