@@ -1,6 +1,6 @@
-import qs.Core
 import QtQuick
 import QtQuick.Layouts
+import qs.Core
 
 RowLayout {
     id: root

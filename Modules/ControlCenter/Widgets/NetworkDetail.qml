@@ -1,13 +1,13 @@
 pragma ComponentBehavior: Bound
 
+import QtQuick
+import QtQuick.Layouts
+import qs.Core
+import qs.Services as MatusServices
 import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Visual
-import qs.Core
 import qs.Modules.ControlCenter.Components
-import qs.Services as MatusServices
-import QtQuick
-import QtQuick.Layouts
 
 Rectangle {
     id: root

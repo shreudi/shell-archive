@@ -1,11 +1,11 @@
-import qs.Components.Overlays
-import qs.Components.Visual
-import qs.Core
 import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
+import qs.Core
+import qs.Components.Overlays
+import qs.Components.Visual
 
 PanelWindow {
     id: rootWindow

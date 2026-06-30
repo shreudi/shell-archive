@@ -3,11 +3,11 @@
 // ExclusionMode.Ignore (needed to cover the full screen for the frame ring),
 // so it cannot reserve space itself — that job is delegated here.
 
-import qs.Core
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import qs.Core
 
 // Per-screen: the frame ring renders on every monitor (see ScreenFrameContent),
 // so reservations follow. Four edge-anchored PanelWindows per screen reserve:

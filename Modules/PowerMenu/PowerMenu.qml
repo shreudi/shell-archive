@@ -1,9 +1,9 @@
-import qs.Components.Overlays
-import qs.Core
 import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
+import qs.Core
+import qs.Components.Overlays
 
 Item {
     id: root

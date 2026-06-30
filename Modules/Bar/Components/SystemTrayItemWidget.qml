@@ -1,5 +1,3 @@
-import qs.Components.Visual
-import qs.Core
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
@@ -7,6 +5,8 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
+import qs.Core
+import qs.Components.Visual
 
 MouseArea {
     id: root

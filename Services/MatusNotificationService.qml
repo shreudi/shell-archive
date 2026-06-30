@@ -1,10 +1,10 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
-import qs.Core
 import QtQuick
 import Quickshell.Hyprland
 import Quickshell.Services.Notifications
+import qs.Core
 
 Item {
     id: root

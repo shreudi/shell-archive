@@ -1,7 +1,7 @@
+import QtQuick
+import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
-import qs.Core
-import QtQuick
 
 Column {
     width: parent.width

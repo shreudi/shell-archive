@@ -1,7 +1,7 @@
-import qs.Core
-import qs.Modules.Notifications.Components
 import QtQuick
 import QtQuick.Layouts
+import qs.Core
+import qs.Modules.Notifications.Components
 
 Item {
     id: root

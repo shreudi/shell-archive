@@ -1,5 +1,5 @@
-import qs.Core
 import QtQuick
+import qs.Core
 
 Item {
     id: root

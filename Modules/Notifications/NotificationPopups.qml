@@ -1,8 +1,8 @@
-import qs.Core
-import qs.Services
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.Core
+import qs.Services
 
 PanelWindow {
     id: root

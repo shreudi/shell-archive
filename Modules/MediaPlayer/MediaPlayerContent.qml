@@ -1,13 +1,13 @@
 pragma ComponentBehavior: Bound
 
+import QtQuick
+import QtQuick.Layouts
+import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Sliders
-import QtQuick
-import QtQuick.Layouts
-import Quickshell.Services.Mpris
 
 Item {
     id: root

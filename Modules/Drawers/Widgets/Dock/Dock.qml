@@ -1,10 +1,10 @@
 pragma ComponentBehavior: Bound
 
+import QtQuick
+import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 import qs.Components.Overlays
-import QtQuick
-import Quickshell.Hyprland
 
 Item {
     id: root

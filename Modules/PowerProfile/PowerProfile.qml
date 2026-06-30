@@ -1,13 +1,13 @@
-import qs.Components.Buttons
-import qs.Components.Overlays
-import qs.Components.Visual
-import qs.Core
-import qs.Services
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
+import qs.Core
+import qs.Services
+import qs.Components.Buttons
+import qs.Components.Overlays
+import qs.Components.Visual
 
 Item {
     id: root

@@ -1,6 +1,6 @@
-import qs.Core
 import QtQuick
 import QtQuick.Shapes
+import qs.Core
 
 Item {
     // The Shape self-positions to the parent edge matching the corner type, so

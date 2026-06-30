@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
+import QtQuick
 import qs.Core
 import qs.Services
-import QtQuick
 
 ListView {
     id: root

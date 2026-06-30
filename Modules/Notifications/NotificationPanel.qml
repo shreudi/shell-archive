@@ -1,11 +1,11 @@
 pragma ComponentBehavior: Bound
 
-import qs.Components.Buttons
-import qs.Components.Overlays
-import qs.Core
-import qs.Services
 import QtQuick
 import QtQuick.Layouts
+import qs.Core
+import qs.Services
+import qs.Components.Buttons
+import qs.Components.Overlays
 
 Item {
     id: root

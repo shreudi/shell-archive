@@ -1,7 +1,7 @@
-import qs.Core
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.Core
 
 // Shared PanelWindow shell for OSD overlays.
 // Encapsulates the namespace, layer, keyboard focus, top anchor, and screen binding.

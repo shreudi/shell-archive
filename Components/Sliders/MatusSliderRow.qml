@@ -1,8 +1,8 @@
-import qs.Components.Buttons
-import qs.Components.Rows
-import qs.Core
 import QtQuick
 import QtQuick.Layouts
+import qs.Core
+import qs.Components.Buttons
+import qs.Components.Rows
 
 Rectangle {
     id: root

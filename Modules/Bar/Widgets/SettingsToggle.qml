@@ -1,6 +1,6 @@
-import qs.Components.Bar
-import qs.Core
 import QtQuick
+import qs.Core
+import qs.Components.Bar
 
 MatusBarIconWidget {
     iconName: "settings"

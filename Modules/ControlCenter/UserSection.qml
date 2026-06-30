@@ -1,13 +1,13 @@
 pragma ComponentBehavior: Bound
 
-import qs.Components.Buttons
-import qs.Core
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import qs.Core
+import qs.Components.Buttons
 
 Rectangle {
     id: root

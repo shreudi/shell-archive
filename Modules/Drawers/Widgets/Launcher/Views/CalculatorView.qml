@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 
-import qs.Core
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
+import qs.Core
 
 /**
  * Calculator command view for the launcher.

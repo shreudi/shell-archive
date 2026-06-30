@@ -2,12 +2,12 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import "lrcparser.js" as Lrc
-import qs.Core
 import QtQuick
 import QtCore
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import qs.Core
 
 Item {
     id: root

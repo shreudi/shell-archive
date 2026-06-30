@@ -1,7 +1,7 @@
-import qs.Components.Bar
+import QtQuick
 import qs.Core
 import qs.Services
-import QtQuick
+import qs.Components.Bar
 
 MatusBarIconWidget {
     iconName: MatusIdleService.idleInhibited ? "coffee" : "flashlight_off"

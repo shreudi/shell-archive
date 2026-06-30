@@ -1,10 +1,10 @@
 pragma ComponentBehavior: Bound
 
-import qs.Core
-import qs.Modules.Drawers.Widgets.Launcher.Components
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import qs.Core
+import qs.Modules.Drawers.Widgets.Launcher.Components
 
 Item {
     id: root

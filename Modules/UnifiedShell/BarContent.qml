@@ -1,22 +1,20 @@
 pragma ComponentBehavior: Bound
 
+import QtQuick
+import Quickshell.Hyprland
+import Quickshell.Wayland
+import qs.Core
+import qs.Services
 import qs.Components.Bar
 import qs.Components.Overlays
-import qs.Core
-// qmllint disable unused-imports
-import qs.Modules.Bar.Components as BarComp // scanner anchor: loaded dynamically via MatusBarSection
-import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing
-// qmllint enable unused-imports
 import qs.Modules.ControlCenter
 import qs.Modules.MediaPlayer
 import qs.Modules.Notifications
 import qs.Modules.PowerMenu
 import qs.Modules.PowerProfile
 import qs.Modules.Settings
-import qs.Services
-import QtQuick
-import Quickshell.Hyprland
-import Quickshell.Wayland
+import qs.Modules.Bar.Components as BarComp // scanner anchor: loaded dynamically via MatusBarSection
+import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing
 
 // Bar content migrated from a standalone PanelWindow into the unified shell
 // surface. Renders on "matushell:shell" for seamless blur with the frame ring.

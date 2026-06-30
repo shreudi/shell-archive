@@ -1,7 +1,7 @@
-import qs.Modules.ControlCenter.Components
-import qs.Services as MatusServices
 import QtQuick
 import Quickshell.Services.Pipewire
+import qs.Services as MatusServices
+import qs.Modules.ControlCenter.Components
 
 AudioDeviceList {
     logTag: "AudIn"

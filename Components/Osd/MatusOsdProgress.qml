@@ -1,7 +1,7 @@
-import qs.Components.Sliders
-import qs.Core
 import QtQuick
 import QtQuick.Layouts
+import qs.Core
+import qs.Components.Sliders
 
 Rectangle {
     id: root

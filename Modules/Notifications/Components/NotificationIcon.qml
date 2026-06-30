@@ -1,6 +1,6 @@
-import qs.Core
 import QtQuick
 import Quickshell
+import qs.Core
 
 Rectangle {
     id: root

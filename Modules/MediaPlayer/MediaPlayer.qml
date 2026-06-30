@@ -1,10 +1,10 @@
-import qs.Components.Overlays
-import qs.Core
-import qs.Services
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import qs.Core
+import qs.Services
+import qs.Components.Overlays
 
 Item {
     id: root

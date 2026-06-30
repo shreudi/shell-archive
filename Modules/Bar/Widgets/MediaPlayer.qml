@@ -1,9 +1,9 @@
-import qs.Components.Bar
-import qs.Core
-import qs.Services
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
+import qs.Core
+import qs.Services
+import qs.Components.Bar
 
 MatusBarPillWidget {
     id: root

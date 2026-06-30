@@ -1,8 +1,8 @@
-import qs.Components.Overlays
-import qs.Components.Rows
+import QtQuick
 import qs.Core
 import qs.Services as MatusServices
-import QtQuick
+import qs.Components.Overlays
+import qs.Components.Rows
 
 Column {
     id: root

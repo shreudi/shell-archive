@@ -1,6 +1,6 @@
-import qs.Components.Buttons
-import qs.Core
 import QtQuick
+import qs.Core
+import qs.Components.Buttons
 
 Rectangle {
     id: root

@@ -1,13 +1,13 @@
 pragma ComponentBehavior: Bound
 
-import qs.Components.Visual
-import qs.Core
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
+import qs.Core
+import qs.Components.Visual
 
 Item {
     id: root

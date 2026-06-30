@@ -3,10 +3,10 @@
 // Children are placed inside an inner RowLayout so items with varying
 // font sizes always stay vertically centred.
 
-import qs.Components.Visual
-import qs.Core
 import QtQuick
 import QtQuick.Layouts
+import qs.Core
+import qs.Components.Visual
 
 // Naming family: MatusBarWidget (base) → MatusBarPillWidget (pill variant)
 Item {

@@ -1,11 +1,11 @@
-import qs.Components.Osd
-import qs.Core
-import qs.Services
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
+import qs.Core
+import qs.Services
+import qs.Components.Osd
 
 Item {
     id: root

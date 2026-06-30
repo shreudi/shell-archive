@@ -1,6 +1,6 @@
-import qs.Components.Visual
-import qs.Core
 import QtQuick
+import qs.Core
+import qs.Components.Visual
 
 Rectangle {
     id: root
