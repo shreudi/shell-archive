@@ -42,7 +42,6 @@ Item {
     property alias blurEnabled: adapter.blurEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
     property alias connectedOverlay: adapter.connectedOverlay
-    property alias wsPillShape: adapter.wsPillShape
     property alias wsPillPad: adapter.wsPillPad
     property alias wsMinCount: adapter.wsMinCount
     property alias lockTransparency: adapter.lockTransparency
@@ -106,7 +105,6 @@ Item {
         readonly property bool blurEnabled: true
         readonly property bool notifFullscreenPopups: true
         readonly property bool connectedOverlay: false
-        readonly property string wsPillShape: "pill"
         readonly property int wsPillPad: 16
         readonly property int wsMinCount: 3
         readonly property real lockTransparency: 0.85
@@ -139,7 +137,7 @@ Item {
 
     readonly property bool configLoaded: configFile._fileLoaded
 
-    signal configReloadedExternally()
+    signal configReloadedExternally
 
     function _updateHyprlandIgnoreAlpha() {
         var ignoreVal = baseTransparency.toFixed(2);
@@ -154,9 +152,12 @@ Item {
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 
-    onBaseTransparencyChanged: if (configLoaded) _updateHyprlandIgnoreAlpha()
-    onBlurEnabledChanged: if (configLoaded) _updateHyprlandIgnoreAlpha()
-    onConfigLoadedChanged: if (configLoaded) _updateHyprlandIgnoreAlpha()
+    onBaseTransparencyChanged: if (configLoaded)
+        _updateHyprlandIgnoreAlpha()
+    onBlurEnabledChanged: if (configLoaded)
+        _updateHyprlandIgnoreAlpha()
+    onConfigLoadedChanged: if (configLoaded)
+        _updateHyprlandIgnoreAlpha()
 
     // restore dynamic layer rules instantly when hyprctl reload drops them
     Connections {
@@ -201,7 +202,7 @@ Item {
             }
         }
         onLoaded: {
-            _fileLoaded = true
+            _fileLoaded = true;
         }
         onAdapterUpdated: {
             if (_fileLoaded) {
@@ -209,11 +210,11 @@ Item {
                 writeAdapter();
             }
         }
-        onLoadFailed: function(error) {
+        onLoadFailed: function (error) {
             if (error === FileViewError.FileNotFound) {
                 if (!_fileLoaded) {
-                    _fileLoaded = true
-                    writeAdapter()
+                    _fileLoaded = true;
+                    writeAdapter();
                 }
             }
         }
@@ -256,7 +257,6 @@ Item {
             property bool blurEnabled: root.defaults.blurEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
             property bool connectedOverlay: root.defaults.connectedOverlay
-            property string wsPillShape: root.defaults.wsPillShape
             property int wsPillPad: root.defaults.wsPillPad
             property int wsMinCount: root.defaults.wsMinCount
             property real lockTransparency: root.defaults.lockTransparency
