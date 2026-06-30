@@ -4,8 +4,8 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import qs.Core
-import qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp  // scanner anchor: loaded dynamically via Loader
-import qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews  // scanner anchor: loaded dynamically via Loader source strings
+import qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp  // scanner anchor: loaded dynamically via Loader (IGNORE UNUSED IMPORTS)
+import qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews  // scanner anchor: loaded dynamically via Loader source strings (IGNORE UNUSED IMPORTS)
 
 Item {
     id: root
@@ -41,156 +41,155 @@ Item {
             "shorthands": ["calc", "calculator"]
         }
     ]
-    
+
     property var _activeCommand: null
     property string _commandFilterText: ""
 
-    signal closeRequested()
+    signal closeRequested
 
     function _switchToAppsMode() {
-        _modeSwitching = true
-        mode = "apps"
-        searchField.text = ""
-        commandLoader.source = "Views/AppView.qml"
+        _modeSwitching = true;
+        mode = "apps";
+        searchField.text = "";
+        commandLoader.source = "Views/AppView.qml";
         if (!commandLoader.active)
-            commandLoader.active = true
-        _activeCommand = null
-        _commandFilterText = ""
-        _modeSwitching = false
-        _isPopulating = true
-        repopulateTimer.start()
+            commandLoader.active = true;
+        _activeCommand = null;
+        _commandFilterText = "";
+        _modeSwitching = false;
+        _isPopulating = true;
+        repopulateTimer.start();
     }
 
     function _switchToCommandMode(cmd, initialText) {
-        _modeSwitching = true
-        mode = cmd.name
-        searchField.text = initialText || ""
-        _activeCommand = cmd
-        _commandFilterText = initialText || ""
-        commandLoader.source = cmd.source
+        _modeSwitching = true;
+        mode = cmd.name;
+        searchField.text = initialText || "";
+        _activeCommand = cmd;
+        _commandFilterText = initialText || "";
+        commandLoader.source = cmd.source;
         if (!commandLoader.active)
-            commandLoader.active = true
-        _modeSwitching = false
-        _isPopulating = true
-        repopulateTimer.start()
-        MatusLogger.log("Launcher", "Activated command: " + cmd.name)
+            commandLoader.active = true;
+        _modeSwitching = false;
+        _isPopulating = true;
+        repopulateTimer.start();
+        MatusLogger.log("Launcher", "Activated command: " + cmd.name);
     }
 
     function openCommand(commandName, initialText) {
-        var cmd = null
+        var cmd = null;
         for (let i = 0; i < commands.length; i++) {
             if (commands[i].name === commandName) {
-                cmd = commands[i]
-                break
+                cmd = commands[i];
+                break;
             }
         }
         if (!cmd)
-            return
-
-        _switchToCommandMode(cmd, initialText || "")
+            return;
+        _switchToCommandMode(cmd, initialText || "");
     }
 
     function _matchCommandShorthand(text) {
         if (!text || text.charAt(0) !== '>')
-            return null
+            return null;
 
         for (let i = 0; i < commands.length; i++) {
-            const cmd = commands[i]
-            const shorthands = cmd.shorthands || [cmd.name]
+            const cmd = commands[i];
+            const shorthands = cmd.shorthands || [cmd.name];
             for (let j = 0; j < shorthands.length; j++) {
-                const prefix = ">" + shorthands[j]
+                const prefix = ">" + shorthands[j];
                 if (text.indexOf(prefix) !== 0)
-                    continue
-
-                const nextChar = text.length > prefix.length ? text.charAt(prefix.length) : ""
-                const shouldSwitch = nextChar === "" || nextChar === " " || /[0-9().,+\-*/%^]/.test(nextChar)
+                    continue;
+                const nextChar = text.length > prefix.length ? text.charAt(prefix.length) : "";
+                const shouldSwitch = nextChar === "" || nextChar === " " || /[0-9().,+\-*/%^]/.test(nextChar);
                 if (!shouldSwitch)
-                    continue
-
-                let expr = text.substring(prefix.length)
+                    continue;
+                let expr = text.substring(prefix.length);
                 if (expr.indexOf(" ") === 0)
-                    expr = expr.substring(1)
+                    expr = expr.substring(1);
                 return {
                     "command": cmd,
                     "arg": expr
-                }
+                };
             }
         }
 
-        return null
+        return null;
     }
 
     function reset() {
-        _switchToAppsMode()
+        _switchToAppsMode();
     }
 
     function forceSearchFocus() {
-        searchField.forceActiveFocus()
+        searchField.forceActiveFocus();
     }
 
     function cycleMode(forward) {
-        var modes = ["apps"].concat(commands.map(function(c) { return c.name }))
-        var currentIdx = modes.indexOf(_activeCommand ? _activeCommand.name : (mode === "commands" ? "apps" : mode))
+        var modes = ["apps"].concat(commands.map(function (c) {
+            return c.name;
+        }));
+        var currentIdx = modes.indexOf(_activeCommand ? _activeCommand.name : (mode === "commands" ? "apps" : mode));
         if (currentIdx === -1)
-            currentIdx = 0
-        var dir = forward ? 1 : -1
-        var nextIdx = (currentIdx + dir + modes.length) % modes.length
-        var nextMode = modes[nextIdx]
+            currentIdx = 0;
+        var dir = forward ? 1 : -1;
+        var nextIdx = (currentIdx + dir + modes.length) % modes.length;
+        var nextMode = modes[nextIdx];
 
         if (nextMode === "apps") {
-            _switchToAppsMode()
+            _switchToAppsMode();
         } else {
-            let cmd = null
+            let cmd = null;
             for (let i = 0; i < commands.length; i++) {
                 if (commands[i].name === nextMode) {
-                    cmd = commands[i]
-                    break
+                    cmd = commands[i];
+                    break;
                 }
             }
             if (cmd)
-                _switchToCommandMode(cmd, "")
+                _switchToCommandMode(cmd, "");
         }
     }
 
     implicitHeight: {
-        var contentH = 0
+        var contentH = 0;
         if (commandLoader.active && commandLoader.item) {
-            contentH = commandLoader.item.implicitHeight + Theming.spacingMd
+            contentH = commandLoader.item.implicitHeight + Theming.spacingMd;
         }
 
-        return contentH + searchField.height + controlHints.height + Theming.spacing
+        return contentH + searchField.height + controlHints.height + Theming.spacing;
     }
 
-    Keys.onDownPressed: function(event) {
+    Keys.onDownPressed: function (event) {
         if (commandLoader.item && typeof commandLoader.item.selectDown === "function") {
-            commandLoader.item.selectDown()
+            commandLoader.item.selectDown();
         }
-        event.accepted = true
+        event.accepted = true;
     }
 
-    Keys.onUpPressed: function(event) {
+    Keys.onUpPressed: function (event) {
         if (commandLoader.item && typeof commandLoader.item.selectUp === "function") {
-            commandLoader.item.selectUp()
+            commandLoader.item.selectUp();
         }
-        event.accepted = true
+        event.accepted = true;
     }
 
-    Keys.onEscapePressed: function(event) {
+    Keys.onEscapePressed: function (event) {
         if (_activeCommand || mode === "commands") {
-            _switchToAppsMode()
-            event.accepted = true
+            _switchToAppsMode();
+            event.accepted = true;
         }
     }
 
-    Keys.onRightPressed: function(event) {
+    Keys.onRightPressed: function (event) {
         if (_activeCommand && commandLoader.item && typeof commandLoader.item.deleteCurrent === "function") {
-            commandLoader.item.deleteCurrent()
-            event.accepted = true
+            commandLoader.item.deleteCurrent();
+            event.accepted = true;
         }
     }
 
     Component.onDestruction: {
-        Quickshell.execDetached(["sh", "-c", "rm -rf /tmp/matushell/cliphist-image/"])
+        Quickshell.execDetached(["sh", "-c", "rm -rf /tmp/matushell/cliphist-image/"]);
     }
 
     Timer {
@@ -201,7 +200,7 @@ Item {
         // so that populating entries triggers a bouncy FastSpatial height expansion.
         interval: Theming.motionDurationFastSpatial * 0.15
         onTriggered: {
-            root._isPopulating = false
+            root._isPopulating = false;
         }
     }
 
@@ -278,10 +277,10 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: {
                     if (root._activeCommand)
-                        return "Copy"
+                        return "Copy";
                     if (root.mode === "commands")
-                        return "Select"
-                    return "Open"
+                        return "Select";
+                    return "Open";
                 }
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmaller
@@ -337,12 +336,12 @@ Item {
         height: Theming.rowHeight // search should be slightly shorter than entries for better visual hierarchy
         placeholderText: {
             if (root.mode === "commands")
-                return "Type a command..."
+                return "Type a command...";
 
             if (root._activeCommand && root._activeCommand.placeholder)
-                return root._activeCommand.placeholder
+                return root._activeCommand.placeholder;
 
-            return "Search applications..."
+            return "Search applications...";
         }
         placeholderTextColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         color: Theming.surfaceOn
@@ -366,48 +365,47 @@ Item {
         }
         onTextChanged: {
             if (root._modeSwitching)
-                return
-
-            const text = searchField.text
+                return;
+            const text = searchField.text;
             if (root._activeCommand) {
-                root._commandFilterText = text
-                return
+                root._commandFilterText = text;
+                return;
             }
-            const matched = root._matchCommandShorthand(text)
+            const matched = root._matchCommandShorthand(text);
             if (matched) {
-                root._switchToCommandMode(matched.command, matched.arg)
-                return
+                root._switchToCommandMode(matched.command, matched.arg);
+                return;
             }
 
-            root._commandFilterText = text
+            root._commandFilterText = text;
             if (text.length > 0 && text.charAt(0) === '>') {
                 if (root.mode !== "commands")
-                    root.mode = "commands"
+                    root.mode = "commands";
             } else {
                 if (root.mode !== "apps")
-                    root.mode = "apps"
+                    root.mode = "apps";
             }
         }
         onAccepted: {
             if (commandLoader.item && typeof commandLoader.item.activateCurrent === "function") {
-                commandLoader.item.activateCurrent()
+                commandLoader.item.activateCurrent();
             }
         }
 
-        Keys.onTabPressed: function(event) {
-            root.cycleMode(true)
-            event.accepted = true
+        Keys.onTabPressed: function (event) {
+            root.cycleMode(true);
+            event.accepted = true;
         }
-        Keys.onBacktabPressed: function(event) {
-            root.cycleMode(false)
-            event.accepted = true
+        Keys.onBacktabPressed: function (event) {
+            root.cycleMode(false);
+            event.accepted = true;
         }
-        Keys.onEscapePressed: function(event) {
+        Keys.onEscapePressed: function (event) {
             if (root.mode === "apps") {
-                root.closeRequested()
-                event.accepted = true
+                root.closeRequested();
+                event.accepted = true;
             } else {
-                event.accepted = false
+                event.accepted = false;
             }
         }
 
@@ -420,12 +418,12 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: {
                 if (root._activeCommand)
-                    return root._activeCommand.icon
+                    return root._activeCommand.icon;
 
                 if (root.mode === "commands")
-                    return "terminal"
+                    return "terminal";
 
-                return "search"
+                return "search";
             }
             font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.iconSizeLg
@@ -451,22 +449,22 @@ Item {
         height: active && item ? item.implicitHeight : 0
 
         onLoaded: {
-            item.filterText = Qt.binding(function() {
-                return root._commandFilterText
-            })
-            item.isPopulating = Qt.binding(function() {
-                return root._isPopulating
-            })
+            item.filterText = Qt.binding(function () {
+                return root._commandFilterText;
+            });
+            item.isPopulating = Qt.binding(function () {
+                return root._isPopulating;
+            });
             if (typeof item.commandActivated === "function") {
-                item.commandActivated.connect(function(cmd) {
-                    root._switchToCommandMode(cmd, "")
-                })
+                item.commandActivated.connect(function (cmd) {
+                    root._switchToCommandMode(cmd, "");
+                });
             }
             if (typeof item.launcherContent !== "undefined")
-                item.launcherContent = root
-            item.closeRequested.connect(root.closeRequested)
+                item.launcherContent = root;
+            item.closeRequested.connect(root.closeRequested);
             if (typeof item.refresh === "function")
-                item.refresh()
+                item.refresh();
         }
     }
 }

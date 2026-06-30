@@ -13,8 +13,8 @@ import qs.Modules.Notifications
 import qs.Modules.PowerMenu
 import qs.Modules.PowerProfile
 import qs.Modules.Settings
-import qs.Modules.Bar.Components as BarComp // scanner anchor: loaded dynamically via MatusBarSection
-import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing
+import qs.Modules.Bar.Components as BarComp // scanner anchor: loaded dynamically via MatusBarSection (IGNORE UNUSED IMPORTS)
+import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing (IGNORE UNUSED IMPORTS)
 
 // Bar content migrated from a standalone PanelWindow into the unified shell
 // surface. Renders on "matushell:shell" for seamless blur with the frame ring.
