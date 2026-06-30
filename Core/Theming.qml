@@ -61,7 +61,7 @@ Item {
 
     // --- Shell Shadow Tokens ---
     readonly property color shellShadowColor: shadow
-    readonly property real shellShadowOpacity: 0.6
+    readonly property real shellShadowOpacity: 0.3
     readonly property real shellShadowBlur: 1.0
     readonly property int shellShadowOffsetY: 0
     readonly property int shellShadowOffsetX: 0
@@ -88,10 +88,22 @@ Item {
     // --- Variable Font Axes (for Google Sans Flex) ---
     // Note: These are forward-looking placeholder tokens. QML's Text element
     // does not natively support variable axes prior to Qt 6.7 (Font.variableAxes).
-    readonly property var fontAxesRegular: ({ "wght": 450, "wdth": 100 })
-    readonly property var fontAxesMedium: ({ "wght": 500, "wdth": 100 })
-    readonly property var fontAxesDemiBold: ({ "wght": 550, "wdth": 100 })
-    readonly property var fontAxesBold: ({ "wght": 700, "wdth": 100 })
+    readonly property var fontAxesRegular: ({
+            "wght": 450,
+            "wdth": 100
+        })
+    readonly property var fontAxesMedium: ({
+            "wght": 500,
+            "wdth": 100
+        })
+    readonly property var fontAxesDemiBold: ({
+            "wght": 550,
+            "wdth": 100
+        })
+    readonly property var fontAxesBold: ({
+            "wght": 700,
+            "wdth": 100
+        })
 
     // --- Scale Multipliers ---
 
@@ -267,7 +279,7 @@ Item {
     }
 
     function withAlpha(baseColor, alpha) {
-        return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha)
+        return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha);
     }
 
     function _parseColors() {
