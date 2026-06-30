@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Core
-import qs.Components
+import qs.Components.Buttons
+import qs.Components.Rows
 
 Column {
     width: parent.width
@@ -50,8 +51,12 @@ Column {
         title: "Tray Icon Style"
         active: MatusConfig.barTrayIconStyle !== 0
         subtitle: {
-            if (MatusConfig.barTrayIconStyle === 0) return "Show all tray icons with their original colors";
-            if (MatusConfig.barTrayIconStyle === 1) return "Tint tray icons with the primary theme color";
+            if (MatusConfig.barTrayIconStyle === 0)
+                return "Show all tray icons with their original colors";
+
+            if (MatusConfig.barTrayIconStyle === 1)
+                return "Tint tray icons with the primary theme color";
+
             return "Render tray icons in high-contrast monochrome tint";
         }
 

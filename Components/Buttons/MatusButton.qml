@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components
+import qs.Components.Visual
 
 Rectangle {
     id: root

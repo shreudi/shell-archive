@@ -17,7 +17,6 @@ RowLayout {
     property color activeIconTextColor: Theming.primaryContainerOn
     property color inactiveIconBgColor: Theming.surfaceContainerHighest
     property color inactiveIconTextColor: Theming.surfaceVariantOn
-
     // Slots
     default property alias middleChildren: middleSlot.data
     property alias rightChildren: rightSlot.data

@@ -54,6 +54,7 @@ Rectangle {
                 onRunningChanged: {
                     if (!running)
                         statusIcon.rotation = 0;
+
                 }
             }
         }

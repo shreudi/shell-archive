@@ -5,7 +5,9 @@ import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
-import qs.Components
+import qs.Components.Buttons
+import qs.Components.Overlays
+import qs.Components.Sliders
 
 Item {
     id: root

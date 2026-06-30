@@ -1,25 +1,28 @@
-import "Modules/Lockscreen"
-import "Modules/Osd"
-import "Modules/ScreenCorners"
-import "Modules/UnifiedShell"
+//@ pragma Env QT_SCALE_FACTOR=1
+//@ pragma DefaultEnv QSG_RENDER_LOOP=threaded
+//@ pragma DropExpensiveFonts
+//@ pragma IconTheme Papirus
+
 import Quickshell
 import qs.Core
+import qs.Modules.Lockscreen
+import qs.Modules.Osd
+import qs.Modules.ScreenCorners
+import qs.Modules.UnifiedShell
 
 ShellRoot {
     UnifiedShell {
         id: unifiedShell
 
-        osd: osd
+        osd: osdModule
     }
 
-    ReservationWindows {
-    }
+    ReservationWindows {}
 
-    ScreenCorners {
-    }
+    ScreenCorners {}
 
     Osd {
-        id: osd
+        id: osdModule
 
         barWindowRef: MatusOverlays.barContent
     }

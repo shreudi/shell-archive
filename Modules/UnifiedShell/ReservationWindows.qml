@@ -1,14 +1,16 @@
+pragma ComponentBehavior: Bound
+
+// Invisible PanelWindows that claim screen edge space so app windows don't
+// slide under the frame ring, bar, or dock. The unified shell panel uses
+// ExclusionMode.Ignore (needed to cover the full screen for the frame ring),
+// so it cannot reserve space itself — that job is delegated here.
+
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 
-// Invisible PanelWindows that claim screen edge space so app windows don't
-// slide under the frame ring, bar, or dock. The unified shell panel uses
-// ExclusionMode.Ignore (needed to cover the full screen for the frame ring),
-// so it cannot reserve space itself — that job is delegated here.
-//
 // Per-screen: the frame ring renders on every monitor (see ScreenFrameContent),
 // so reservations follow. Four edge-anchored PanelWindows per screen reserve:
 //   - Left/Right: frame ring thickness (connected mode only).
@@ -28,7 +30,6 @@ Item {
             id: screenScope
 
             required property var modelData
-
             readonly property var screen: modelData
             readonly property bool isPrimary: screen === root.barScreen
             readonly property var monitor: Hyprland.monitorFor(screen)
@@ -50,8 +51,8 @@ Item {
                 anchors.left: true
                 anchors.right: true
                 exclusiveZone: {
-                    var bz = screenScope.isPrimary && MatusOverlays.barContent ? MatusOverlays.barContent.barReservationZone : -1
-                    return Math.max(screenScope.frameZone, bz)
+                    var bz = screenScope.isPrimary && MatusOverlays.barContent ? MatusOverlays.barContent.barReservationZone : -1;
+                    return Math.max(screenScope.frameZone, bz);
                 }
 
                 mask: Region {
@@ -71,8 +72,8 @@ Item {
                 anchors.left: true
                 anchors.right: true
                 exclusiveZone: {
-                    var dz = screenScope.isPrimary && MatusOverlays.drawersContent ? MatusOverlays.drawersContent.dockReservationZone : -1
-                    return Math.max(screenScope.frameZone, dz)
+                    var dz = screenScope.isPrimary && MatusOverlays.drawersContent ? MatusOverlays.drawersContent.dockReservationZone : -1;
+                    return Math.max(screenScope.frameZone, dz);
                 }
 
                 mask: Region {

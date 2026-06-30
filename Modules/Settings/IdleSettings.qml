@@ -1,8 +1,8 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
-import qs.Services
-import qs.Components
+import qs.Components.Buttons
+import qs.Components.Rows
+import qs.Components.Sliders
 
 Column {
     id: root
@@ -49,13 +49,13 @@ Column {
         unit: "s"
         updateOnRelease: true
         defaultValue: MatusConfig.defaults.idleLockTimeout
-        onSliderValueChanged: function(v) {
+        onSliderValueChanged: function (v) {
             MatusConfig.idleLockTimeout = v;
             MatusLogger.log("Set", "Lock timeout set to " + v + " seconds");
         }
         onResetClicked: {
             MatusConfig.idleLockTimeout = MatusConfig.defaults.idleLockTimeout;
-            lockTimeoutSlider.value = Qt.binding(function() {
+            lockTimeoutSlider.value = Qt.binding(function () {
                 return MatusConfig.idleLockTimeout;
             });
             MatusLogger.log("Set", "Reset lock timeout to " + MatusConfig.defaults.idleLockTimeout + " seconds");
@@ -93,13 +93,13 @@ Column {
         unit: "s"
         updateOnRelease: true
         defaultValue: MatusConfig.defaults.idleScreenOffTimeout
-        onSliderValueChanged: function(v) {
+        onSliderValueChanged: function (v) {
             MatusConfig.idleScreenOffTimeout = v;
             MatusLogger.log("Set", "Screen off timeout set to " + v + " seconds");
         }
         onResetClicked: {
             MatusConfig.idleScreenOffTimeout = MatusConfig.defaults.idleScreenOffTimeout;
-            screenOffTimeoutSlider.value = Qt.binding(function() {
+            screenOffTimeoutSlider.value = Qt.binding(function () {
                 return MatusConfig.idleScreenOffTimeout;
             });
             MatusLogger.log("Set", "Reset screen off timeout to " + MatusConfig.defaults.idleScreenOffTimeout + " seconds");
@@ -138,13 +138,13 @@ Column {
         unit: "s"
         updateOnRelease: true
         defaultValue: MatusConfig.defaults.idleSuspendTimeout
-        onSliderValueChanged: function(v) {
+        onSliderValueChanged: function (v) {
             MatusConfig.idleSuspendTimeout = v;
             MatusLogger.log("Set", "Suspend timeout set to " + v + " seconds");
         }
         onResetClicked: {
             MatusConfig.idleSuspendTimeout = MatusConfig.defaults.idleSuspendTimeout;
-            suspendTimeoutSlider.value = Qt.binding(function() {
+            suspendTimeoutSlider.value = Qt.binding(function () {
                 return MatusConfig.idleSuspendTimeout;
             });
             MatusLogger.log("Set", "Reset suspend timeout to " + MatusConfig.defaults.idleSuspendTimeout + " seconds");

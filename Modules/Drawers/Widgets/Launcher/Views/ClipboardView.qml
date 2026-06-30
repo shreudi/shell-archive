@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Core
-import "../Components"
+import qs.Modules.Drawers.Widgets.Launcher.Components
 
 /**
  * Clipboard history viewer integrated with the launcher.

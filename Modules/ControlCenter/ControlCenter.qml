@@ -1,9 +1,10 @@
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
 import Quickshell.Hyprland
 import qs.Core
-import qs.Components
+import qs.Components.Overlays
+import qs.Components.Visual
+import qs.Modules.ControlCenter.Components as CCComp // scanner anchor: loaded dynamically via MatusDetailHost (IGNORE UNUSED IMPORTS)
+import qs.Modules.ControlCenter.Widgets as CCWidgets // scanner anchor: detail panels loaded via MatusDetailHost (IGNORE UNUSED IMPORTS)
 
 Item {
     id: root
@@ -13,7 +14,6 @@ Item {
     property alias isOpen: overlay.isOpen
     readonly property int popupWidth: 380
     readonly property int popupMaxMargin: 80
-
     property string expandedSection: ""
     property string _pendingAction: ""
     property real _collapsedContentHeight: 400
@@ -79,13 +79,12 @@ Item {
         popupHeight: root._sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:cc"
-
         onCloseRequested: root.close()
         onCloseFinished: {
             if (root._pendingAction !== "") {
-                var action = root._pendingAction;
+                const action = root._pendingAction;
                 root._pendingAction = "";
-                Qt.callLater(function() {
+                Qt.callLater(function () {
                     if (action === "lock")
                         Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 });
@@ -101,8 +100,7 @@ Item {
             anchors.margins: Theming.panelPadding
             spacing: Theming.spacingMd
             focus: true
-
-            Keys.onPressed: function(event) {
+            Keys.onPressed: function (event) {
                 if (event.key === Qt.Key_Escape) {
                     if (root.expandedSection !== "")
                         root.expandedSection = "";
@@ -128,7 +126,7 @@ Item {
                 detailHeightForSection: root._detailHeightForSection
                 expandedSection: root.expandedSection
                 barWindow: root.barWindow
-                onExpandRequested: function(section) {
+                onExpandRequested: function (section) {
                     root._toggleExpand(section);
                 }
             }
@@ -139,7 +137,7 @@ Item {
                 width: parent.width
                 detailHeightForSection: root._detailHeightForSection
                 expandedSection: root.expandedSection
-                onExpandRequested: function(section) {
+                onExpandRequested: function (section) {
                     root._toggleExpand(section);
                 }
             }

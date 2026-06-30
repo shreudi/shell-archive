@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Core
-import qs.Components
+import qs.Components.Buttons
 
 Rectangle {
     id: root
@@ -31,12 +31,10 @@ Rectangle {
         active: root.active
         iconClickable: true
         activeIconTextColor: Theming.primary
-
         onIconClicked: {
             MatusLogger.log("Row", root.title + " icon clicked");
             root.iconClicked();
         }
-
         rightChildren: [
             Text {
                 visible: root.expandable
@@ -61,8 +59,8 @@ Rectangle {
                         duration: Theming.plainDurationShort3
                     }
                 }
-            },
 
+            },
             MatusToggleSwitch {
                 checked: root.active
                 onToggled: {

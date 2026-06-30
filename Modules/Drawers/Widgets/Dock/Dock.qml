@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
-import qs.Components
+import qs.Components.Overlays
 
 Item {
     id: root

@@ -1,9 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components
+import qs.Components.Bar
 
 MatusBarPillWidget {
     id: root
@@ -111,7 +113,7 @@ MatusBarPillWidget {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: Math.round(-1 * Theming.paddingMultiplier)
                 // abit more compact when charging, since the bolt icon is big
-                spacing: MatusBatteryService.isCharging ? Math.round(-1.0 * Theming.paddingMultiplier) : 0
+                spacing: MatusBatteryService.isCharging ? Math.round(-1 * Theming.paddingMultiplier) : 0
 
                 Text {
                     font.family: Theming.fontFamilyIcon

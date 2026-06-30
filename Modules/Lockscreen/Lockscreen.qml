@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -138,6 +140,7 @@ Scope {
         onMessageChanged: {
             if (messageIsError && message !== "")
                 root.isError = true;
+
         }
     }
 

@@ -3,7 +3,6 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
-import qs.Components
 
 Item {
     id: root
@@ -17,7 +16,6 @@ Item {
     // Fast Spatial is the default; Settings overrides to Default Spatial for its larger panel
     property int spatialDuration: Theming.motionDurationFastSpatial
     property var spatialCurve: Theming.motionCurveDefaultSpatial
-
     default property alias contentData: contentSlot.data
 
     signal closeRequested()
@@ -35,11 +33,10 @@ Item {
         panelWindow.visible = true;
         isOpen = true;
         Qt.callLater(function() {
-            if (contentSlot.children.length > 0) {
+            if (contentSlot.children.length > 0)
                 contentSlot.children[0].forceActiveFocus();
-            } else {
+            else
                 animatedWrapper.forceActiveFocus();
-            }
         });
     }
 
@@ -99,7 +96,6 @@ Item {
             opacity: panelAnim.panelOpacity
             scale: panelAnim.panelScale
             transformOrigin: Item.Center
-
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Escape) {
                     root.closeRequested();
@@ -127,6 +123,7 @@ Item {
                 radius: Theming.radiusLg
                 layer.enabled: true
                 layer.smooth: true
+
                 layer.effect: MultiEffect {
                     shadowEnabled: true
                     shadowColor: Theming.shellShadowColor

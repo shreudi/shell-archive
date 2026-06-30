@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
-import "../Components"
+import qs.Modules.Drawers.Widgets.Launcher.Components
 
 Item {
     id: root
@@ -19,110 +19,112 @@ Item {
 
     readonly property bool _isCommandMode: filterText.length > 0 && filterText.charAt(0) === '>'
 
-    signal closeRequested()
+    signal closeRequested
     signal commandActivated(var cmd)
 
     function selectUp() {
         if (_isCommandMode) {
-            commandList.decrementCurrentIndex()
+            commandList.decrementCurrentIndex();
         } else {
-            entriesList.decrementCurrentIndex()
+            entriesList.decrementCurrentIndex();
         }
     }
 
     function selectDown() {
         if (_isCommandMode) {
-            commandList.incrementCurrentIndex()
+            commandList.incrementCurrentIndex();
         } else {
-            entriesList.incrementCurrentIndex()
+            entriesList.incrementCurrentIndex();
         }
     }
 
     function activateCurrent() {
         if (_isCommandMode) {
             if (commandList.currentIndex >= 0 && commandList.currentIndex < filteredCommands.length) {
-                commandActivated(filteredCommands[commandList.currentIndex])
+                commandActivated(filteredCommands[commandList.currentIndex]);
             }
         } else {
             if (entriesList.currentIndex >= 0 && entriesList.currentIndex < foundEntries.length) {
-                var entry = foundEntries[entriesList.currentIndex]
+                const entry = foundEntries[entriesList.currentIndex];
                 if (entry) {
-                    entry.execute()
-                    MatusLogger.log("Launcher", "Launched: " + entry.name)
-                    closeRequested()
+                    entry.execute();
+                    MatusLogger.log("Launcher", "Launched: " + entry.name);
+                    closeRequested();
                 }
             }
         }
     }
 
     function _updateFoundEntries() {
-        var query = filterText.toLowerCase().trim()
+        var query = filterText.toLowerCase().trim();
         if (query.length === 0) {
-            foundEntries = DesktopEntries.applications.values
+            foundEntries = DesktopEntries.applications.values;
         } else {
-            var results = []
-            var source = DesktopEntries.applications.values
-            for (var i = 0; i < source.length; i++) {
-                var e = source[i]
-                var name = e.name.toLowerCase()
-                var genericName = (e.genericName || "").toLowerCase()
-                var keywords = (e.keywords || []).join(" ").toLowerCase()
+            const results = [];
+            const source = DesktopEntries.applications.values;
+            for (let i = 0; i < source.length; i++) {
+                const e = source[i];
+                const name = e.name.toLowerCase();
+                const genericName = (e.genericName || "").toLowerCase();
+                const keywords = (e.keywords || []).join(" ").toLowerCase();
                 if (name.indexOf(query) !== -1 || genericName.indexOf(query) !== -1 || keywords.indexOf(query) !== -1) {
-                    results.push(e)
-                    if (results.length >= 50) break
+                    results.push(e);
+                    if (results.length >= 50)
+                        break;
                 }
             }
-            foundEntries = results
+            foundEntries = results;
         }
-        entriesList.currentIndex = foundEntries.length > 0 ? 0 : -1
-        entriesList.positionViewAtIndex(0, ListView.Beginning)
+        entriesList.currentIndex = foundEntries.length > 0 ? 0 : -1;
+        entriesList.positionViewAtIndex(0, ListView.Beginning);
     }
 
     function _updateCommandSuggestions() {
-        var query = filterText.length > 0 && filterText.charAt(0) === '>' ? filterText.substring(1).toLowerCase().trim() : ""
-        if (!launcherContent || !launcherContent.commands) return
-
-        filteredCommands = launcherContent.commands.filter(function(c) {
-            var nameMatch = c.name.toLowerCase().indexOf(query) !== -1
-            var shorthandMatch = (c.shorthands || []).some(function(s) {
-                return s.toLowerCase().indexOf(query) !== -1
-            })
-            return nameMatch || shorthandMatch
-        })
-        commandList.currentIndex = filteredCommands.length > 0 ? 0 : -1
-        commandList.positionViewAtIndex(0, ListView.Beginning)
+        var query = filterText.length > 0 && filterText.charAt(0) === '>' ? filterText.substring(1).toLowerCase().trim() : "";
+        if (!launcherContent || !launcherContent.commands)
+            return;
+        filteredCommands = launcherContent.commands.filter(function (c) {
+            var nameMatch = c.name.toLowerCase().indexOf(query) !== -1;
+            var shorthandMatch = (c.shorthands || []).some(function (s) {
+                return s.toLowerCase().indexOf(query) !== -1;
+            });
+            return nameMatch || shorthandMatch;
+        });
+        commandList.currentIndex = filteredCommands.length > 0 ? 0 : -1;
+        commandList.positionViewAtIndex(0, ListView.Beginning);
     }
 
     onFilterTextChanged: searchDebounceTimer.restart()
+    implicitHeight: {
+        var h = 0;
+        if (_isCommandMode) {
+            if (!isPopulating && filteredCommands.length > 0)
+                h = commandList.height;
+        } else {
+            if (!isPopulating && foundEntries.length > 0)
+                h = entriesList.height;
+            else if (!isPopulating && filterText.length > 0)
+                h = noResultsText.height;
+        }
+        return h;
+    }
 
     Timer {
         id: searchDebounceTimer
+
         interval: 60
         onTriggered: {
             if (root._isCommandMode) {
-                root._updateCommandSuggestions()
+                root._updateCommandSuggestions();
             } else {
-                root._updateFoundEntries()
+                root._updateFoundEntries();
             }
         }
-    }
-
-    implicitHeight: {
-        var h = 0
-        if (_isCommandMode) {
-            if (!isPopulating && filteredCommands.length > 0)
-                h = commandList.height
-        } else {
-            if (!isPopulating && foundEntries.length > 0)
-                h = entriesList.height
-            else if (!isPopulating && filterText.length > 0)
-                h = noResultsText.height
-        }
-        return h
     }
 
     LauncherList {
         id: entriesList
+
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -130,6 +132,7 @@ Item {
         model: (root.isPopulating || root._isCommandMode) ? [] : root.foundEntries
         delegate: Item {
             id: entryDelegate
+
             required property int index
             required property DesktopEntry modelData
 
@@ -142,14 +145,19 @@ Item {
                 radius: Theming.radiusSm
                 color: {
                     if (entryMouseArea.pressed)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
                     if (entryDelegate.index === entriesList.currentIndex)
-                        return Theming.withAlpha(Theming.primary, Theming.opacityHover)
+                        return Theming.withAlpha(Theming.primary, Theming.opacityHover);
                     if (entryMouseArea.containsMouse)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
-                    return "transparent"
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
+                    return "transparent";
                 }
-                Behavior on color { ColorAnimation { duration: Theming.plainDurationShort2 } }
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theming.plainDurationShort2
+                    }
+                }
             }
 
             RowLayout {
@@ -195,11 +203,12 @@ Item {
 
             MouseArea {
                 id: entryMouseArea
+
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: {
-                    entriesList.currentIndex = entryDelegate.index
-                    root.activateCurrent()
+                    entriesList.currentIndex = entryDelegate.index;
+                    root.activateCurrent();
                 }
                 onEntered: entriesList.currentIndex = entryDelegate.index
             }
@@ -208,6 +217,7 @@ Item {
 
     Text {
         id: noResultsText
+
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -224,6 +234,7 @@ Item {
 
     LauncherList {
         id: commandList
+
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -231,6 +242,7 @@ Item {
         model: (root.isPopulating || !root._isCommandMode) ? [] : root.filteredCommands
         delegate: Item {
             id: cmdDelegate
+
             required property int index
             required property var modelData
 
@@ -243,14 +255,19 @@ Item {
                 radius: Theming.radiusSm
                 color: {
                     if (cmdMouseArea.pressed)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
                     if (cmdDelegate.index === commandList.currentIndex)
-                        return Theming.withAlpha(Theming.primary, Theming.opacityHover)
+                        return Theming.withAlpha(Theming.primary, Theming.opacityHover);
                     if (cmdMouseArea.containsMouse)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
-                    return "transparent"
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
+                    return "transparent";
                 }
-                Behavior on color { ColorAnimation { duration: Theming.plainDurationShort2 } }
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theming.plainDurationShort2
+                    }
+                }
             }
 
             RowLayout {
@@ -296,11 +313,12 @@ Item {
 
             MouseArea {
                 id: cmdMouseArea
+
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: {
-                    commandList.currentIndex = cmdDelegate.index
-                    root.activateCurrent()
+                    commandList.currentIndex = cmdDelegate.index;
+                    root.activateCurrent();
                 }
                 onEntered: commandList.currentIndex = cmdDelegate.index
             }

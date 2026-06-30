@@ -1,7 +1,8 @@
-import "../../Services" as MatusServices
 import QtQuick
 import qs.Core
-import qs.Components
+import qs.Services as MatusServices
+import qs.Components.Overlays
+import qs.Components.Rows
 
 Column {
     id: root
@@ -54,6 +55,7 @@ Column {
                 onItemChanged: {
                     if (item)
                         item.barWindow = root.barWindow;
+
                 }
             }
         }
@@ -94,6 +96,7 @@ Column {
                 onItemChanged: {
                     if (item)
                         item.barWindow = root.barWindow;
+
                 }
             }
         }

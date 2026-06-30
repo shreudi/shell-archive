@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components
+import qs.Components.Buttons
+import qs.Components.Rows
 
 Rectangle {
     id: root
@@ -31,10 +32,8 @@ Rectangle {
     property int sliderVariant: MatusSlider.Variant.XS
     property int rowHeightOverride: 0
     property bool updateOnRelease: false
-
     // Expose the internal slider directly for advanced/direct layout logic
     property alias slider: slider
-
     readonly property bool _hasTitle: root.mode !== MatusSliderRow.Mode.Compact && root.title !== ""
     readonly property bool _hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
     readonly property bool _hideLeftIcon: root.sliderIconMode === MatusSlider.IconMode.Inset
@@ -89,7 +88,6 @@ Rectangle {
                 root.iconClicked();
             }
         }
-
         rightChildren: [
             Text {
                 Layout.alignment: Qt.AlignVCenter
@@ -101,13 +99,11 @@ Rectangle {
                 horizontalAlignment: Text.AlignRight
                 Layout.minimumWidth: Theming.spacingMd * 3
             },
-
             MatusResetButton {
                 Layout.alignment: Qt.AlignVCenter
                 isModified: root.defaultValue !== undefined && root.value !== root.defaultValue
                 onClicked: root.resetClicked()
             },
-
             Text {
                 visible: root.expandable
                 text: "expand_more"
@@ -151,10 +147,12 @@ Rectangle {
             onMoved: {
                 if (!root.updateOnRelease)
                     root.sliderValueChanged(Math.round(slider.value));
+
             }
             onPressedChanged: {
                 if (!slider.pressed && root.updateOnRelease)
                     root.sliderValueChanged(Math.round(slider.value));
+
             }
             onIconClicked: root.iconClicked()
 

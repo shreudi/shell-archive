@@ -1,5 +1,5 @@
 {
-    "qt-core.qtInstallationRoot": "/usr/lib/qt6/bin/qtpaths6",
+    "qt-core.qtInstallationRoot": "/usr/lib/qt6",
     "editor.defaultFormatter": "theqtcompany.qt-qml",
     "editor.formatOnSave": true
 }

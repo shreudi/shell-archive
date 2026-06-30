@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Core
 
@@ -74,7 +76,7 @@ Rectangle {
                 MouseArea {
                     id: addMa
 
-                    property var _data: modelData
+                    property var _data: pill.modelData
 
                     anchors.fill: parent
                     hoverEnabled: true
@@ -82,6 +84,7 @@ Rectangle {
                     onClicked: {
                         if (typeof _data._onAdd === "function")
                             _data._onAdd(_data.id);
+
                     }
                 }
 

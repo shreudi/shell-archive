@@ -1,10 +1,10 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Layouts
-import Quickshell
 import qs.Core
 import qs.Services
-import qs.Components
+import qs.Components.Overlays
 
 Item {
     id: root
@@ -15,7 +15,6 @@ Item {
     readonly property string _artUrl: _player ? _player.trackArtUrl : ""
     readonly property int popupWidth: 550
     readonly property int popupMaxMargin: 80
-
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 700;
@@ -46,7 +45,6 @@ Item {
         popupHeight: root._maxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:mediaplayer"
-
         onCloseRequested: root.close()
 
         Item {
@@ -111,8 +109,7 @@ Item {
                 anchors.margins: Theming.panelPadding
                 spacing: Theming.spacingMd
                 focus: true
-
-                Keys.onPressed: function(event) {
+                Keys.onPressed: function (event) {
                     if (event.key === Qt.Key_Escape) {
                         root.close();
                         event.accepted = true;

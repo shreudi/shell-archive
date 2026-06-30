@@ -30,10 +30,12 @@ Item {
     on_TargetSweepChanged: {
         if (!indeterminate)
             _sweepAngle = _targetSweep;
+
     }
     onIndeterminateChanged: {
         if (indeterminate)
             _sweepAngle = 270;
+
     }
 
     Shape {

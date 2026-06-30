@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
-import qs.Components
+import qs.Components.Buttons
 
 Item {
     id: root
@@ -56,10 +56,10 @@ Item {
             errorMessage = "";
             isSubmitting = false;
         }
-
         overlay.open();
         if (showInput)
             forceFocusInput();
+
     }
 
     function close() {
@@ -70,8 +70,9 @@ Item {
     function forceFocusInput() {
         if (showInput)
             Qt.callLater(() => {
-                inputField.forceActiveFocus();
-            });
+            inputField.forceActiveFocus();
+        });
+
     }
 
     MatusCenteredOverlay {
@@ -81,7 +82,6 @@ Item {
         windowNamespace: "matushell:cc:popup"
         modalWidth: Math.min((barWindow && barWindow.screen) ? barWindow.screen.width - 80 : root.modalWidth, root.modalWidth)
         modalHeight: modalContent.implicitHeight + Theming.spacingXl * 2
-
         onCloseRequested: {
             root.cancelled();
             root.close();
@@ -171,6 +171,7 @@ Item {
                         Keys.onReturnPressed: {
                             if (root.confirmEnabled && !root.isSubmitting)
                                 root.confirmed();
+
                         }
                     }
 
@@ -235,6 +236,7 @@ Item {
                         root.confirmed();
                         if (root.closeOnConfirm)
                             root.close();
+
                     }
                 }
             }

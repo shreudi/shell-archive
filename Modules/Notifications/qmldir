@@ -1,7 +1,0 @@
-module Notifications
-NotificationPopups 1.0 NotificationPopups.qml
-NotificationPanel 1.0 NotificationPanel.qml
-NotificationPopup 1.0 NotificationPopup.qml
-NotificationCard 1.0 NotificationCard.qml
-NotificationIcon 1.0 Components/NotificationIcon.qml
-NotificationActions 1.0 Components/NotificationActions.qml

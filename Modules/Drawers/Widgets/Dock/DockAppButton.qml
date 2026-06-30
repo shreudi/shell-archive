@@ -7,7 +7,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Services
-import qs.Components
 
 Button {
     id: root

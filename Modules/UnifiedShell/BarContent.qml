@@ -1,17 +1,20 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
-import qs.Components
-import "../ControlCenter"
-import "../MediaPlayer"
-import "../Notifications"
-import "../PowerMenu"
-import "../PowerProfile"
-import "../Settings"
+import qs.Components.Bar
+import qs.Components.Overlays
+import qs.Modules.ControlCenter
+import qs.Modules.MediaPlayer
+import qs.Modules.Notifications
+import qs.Modules.PowerMenu
+import qs.Modules.PowerProfile
+import qs.Modules.Settings
+import qs.Modules.Bar.Components as BarComp // scanner anchor: loaded dynamically via MatusBarSection (IGNORE UNUSED IMPORTS)
+import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing (IGNORE UNUSED IMPORTS)
 
 // Bar content migrated from a standalone PanelWindow into the unified shell
 // surface. Renders on "matushell:shell" for seamless blur with the frame ring.
@@ -22,14 +25,11 @@ Item {
     // Unified panel this content lives in (for IdleInhibitor.window) and its screen.
     property var shellPanel: null
     property var screen: null
-
     // Hitboxes exposed for the unified panel's input mask (Region { item: ... }).
     readonly property alias hoverHitbox: topHoverArea
     readonly property alias contentHitbox: contentArea
-
     // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
     property var osd: null
-
     // --- Geometry and mode properties ---
     readonly property real _bulge: 0
     readonly property real _topPad: MatusConfig.barMode === "float" ? MatusConfig.barFlatTopMargin : 0
@@ -50,17 +50,15 @@ Item {
     readonly property real barBottomY: (_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad
     // Pixels to reserve at the top of the screen so windows don't slide under the bar.
     readonly property int barReservationZone: effectiveAutoHide ? -1 : ((_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad + _bottomPad)
-
     // Fullscreen forces auto-hide behavior regardless of user setting —
     // bar must retract so fullscreen windows use the full screen.
     readonly property HyprlandMonitor _monitor: screen ? Hyprland.monitorFor(screen) : null
     readonly property bool _fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, _monitor ? _monitor.name : "")
     readonly property bool effectiveAutoHide: MatusConfig.barAutoHide || _fullscreen
     readonly property bool hoverZoneActive: effectiveAutoHide && !_fullscreen
-
-    property real revealProgress: 1.0
+    property real revealProgress: 1
     readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered)) || MatusOverlays.activePopups > 0
-    readonly property real _revealTranslateY: (1.0 - Math.min(1.0, revealProgress)) * -(root._contentHeight + root._bulge + root._topPad + 10)
+    readonly property real _revealTranslateY: (1 - Math.min(1, revealProgress)) * -(root._contentHeight + root._bulge + root._topPad + 10)
 
     // Returns the left margin for a panel anchored to a bar section, in unified-panel
     // (full-screen) coordinates. The old bar window was inset by _frameInset; now content
@@ -110,28 +108,18 @@ Item {
     }
 
     onRevealChanged: {
-        revealProgress = reveal ? 1.0 : 0.0;
+        revealProgress = reveal ? 1 : 0;
     }
-
     Component.onCompleted: {
         MatusOverlays.barContent = root;
     }
-
     anchors.fill: parent
     z: 2
-
-    Behavior on revealProgress {
-        NumberAnimation {
-            duration: Theming.motionDurationDefaultEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
-        }
-    }
 
     Item {
         id: topHoverArea
 
-        visible: hoverZoneActive
+        visible: root.hoverZoneActive
         z: 9999
         anchors.top: parent.top
         anchors.topMargin: root._frameInset
@@ -215,7 +203,7 @@ Item {
         id: contentArea
 
         // Clear widget MouseArea hover/press states when bar is fully hidden.
-        visible: !effectiveAutoHide || root.reveal || root.revealProgress > 0
+        visible: !root.effectiveAutoHide || root.reveal || root.revealProgress > 0
         anchors.top: parent.top
         // needs to add the frameInset+topPad so flat/waterdrop content is pushed down below
         // the frame ring. Connected+contained drops the gap — the bar fills from the top.
@@ -228,7 +216,9 @@ Item {
             id: contentSlide
 
             anchors.fill: parent
-            transform: Translate { y: root._revealTranslateY }
+            transform: Translate {
+                y: root._revealTranslateY
+            }
 
             HoverHandler {
                 id: contentHoverZone
@@ -271,12 +261,29 @@ Item {
 
     // --- Global overlays listener ---
     Connections {
-        function onToggleControlCenter() { controlCenter.toggle() }
-        function onToggleSettings() { settingsLoader.toggle() }
-        function onTogglePowerMenu() { powerMenuLoader.toggle() }
-        function onToggleNotifications() { notificationPanelLoader.toggle() }
-        function onToggleMediaPlayer() { mediaPlayerLoader.toggle() }
-        function onTogglePowerProfile() { powerProfileLoader.toggle() }
+        function onToggleControlCenter() {
+            controlCenter.toggle();
+        }
+
+        function onToggleSettings() {
+            settingsLoader.toggle();
+        }
+
+        function onTogglePowerMenu() {
+            powerMenuLoader.toggle();
+        }
+
+        function onToggleNotifications() {
+            notificationPanelLoader.toggle();
+        }
+
+        function onToggleMediaPlayer() {
+            mediaPlayerLoader.toggle();
+        }
+
+        function onTogglePowerProfile() {
+            powerProfileLoader.toggle();
+        }
 
         target: MatusOverlays
     }
@@ -336,5 +343,13 @@ Item {
         name: "colorPicker"
         description: "Pick a screen color with hyprpicker"
         onPressed: MatusOverlays.pickColor()
+    }
+
+    Behavior on revealProgress {
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultEffects
+        }
     }
 }

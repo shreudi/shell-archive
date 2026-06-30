@@ -1,11 +1,13 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Effects
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Core
-import qs.Components
+import qs.Components.Visual
 
 Item {
     id: root
@@ -22,41 +24,31 @@ Item {
     property int spatialDuration: Theming.motionDurationFastSpatial
     property bool connectedMode: MatusConfig.connectedOverlay
     property alias contentRect: contentRect
-
     default property alias contentData: contentSlot.data
-
     // --- Internal Layout & Geometry ---
     // The section of the bar this overlay is currently anchored to ("left", "right", "middle")
     property string _anchorSection: "right"
     readonly property bool _isRight: _anchorSection === "right"
     readonly property bool _isLeft: _anchorSection === "left"
     readonly property bool _isMiddle: _anchorSection === "middle"
-    
     // Connected mode triggers when the global setting is on AND we have a valid anchor.
     // In connected mode, the overlay merges visually with the bar edge instead of floating.
     readonly property bool _isConnected: connectedMode
-    
     // The radius of the concave corner ("blob") that bridges the panel to the bar
     readonly property int _bulge: Theming.radiusLg
-    
     // When the bar is flat (floating) or waterdrop, it doesn't touch the screen edges.
     // To prevent the panel from overlapping the bar's rounded corners, floating bars force double blobs.
     readonly property bool _doubleBlobs: root._isConnected && (root._isMiddle || (barWindow && barWindow._isFloatingLayout))
-    
     // Buffer added to the invisible Wayland window width to allow spring scaling/bouncing.
     // In connected mode, this also provides the physical space required for the `_bulge` shapes.
     readonly property int _effectiveOvershoot: _isConnected ? (_doubleBlobs ? root._bulge * 2 : root._bulge) : (_overshootBuffer * 2)
-    
     // X offset to shift the visual content away from the window edge, allowing scale bouncing without clipping
     readonly property int _contentX: _isConnected ? 0 : _overshootBuffer
-    
     // The anchor point for standard scaling pop-in animations
     readonly property int _transformOrigin: _isConnected ? (root._isRight ? Item.TopRight : (root._isLeft ? Item.TopLeft : Item.Top)) : Item.Center
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
-    
     // Read MatusConfig directly to prevent property-tracking races before barWindow loads
     readonly property bool _isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
-
     // --- Connected Mode "Sliding Curtain" Animation ---
     // This drives the dynamic height stretching and internal content sliding when connected to the bar.
     // By animating height instead of translating the panel, the top corners remain glued to the bar
@@ -64,7 +56,6 @@ Item {
     property real _contentSpatialProgress: 0
     property var _contentCurve: Theming.motionCurveDefaultEffects
     property int _contentDuration: Theming.motionDurationDefaultEffects
-
     // When true, activePopups has been incremented early to trigger bar reveal,
     // but the panel animation is held until the bar finishes revealing.
     property bool _pendingBarReveal: false
@@ -81,14 +72,11 @@ Item {
             _performOpen();
             return ;
         }
-
         MatusOverlays.activePopups++;
-
-        if (barWindow.effectiveAutoHide && barWindow.revealProgress < 1.0) {
+        if (barWindow.effectiveAutoHide && barWindow.revealProgress < 1) {
             _pendingBarReveal = true;
             return ;
         }
-
         _performOpen();
     }
 
@@ -100,36 +88,28 @@ Item {
         _anchorSection = barWindow.getSectionForWidget(toggleWidgetId);
         contentWindow.screen = screen;
         bgWindow.screen = screen;
-
         var barW = barWindow._isFloatingLayout ? (barWindow._insetWidth * MatusConfig.barWidth / 100) : barWindow.width;
         var barLeft = barWindow._isFloatingLayout ? ((barWindow.width - barW) / 2) : barWindow._frameInset;
         var marginSide = barLeft + Theming.barPadding;
-        
         // Flat/Waterdrop bars have rounded corners. The connection point must be inset past the corner radius.
         var flatSafeMargin = barLeft + (barWindow._isWaterdrop ? barWindow.barContentHeight / 2 : MatusConfig.barFlatRadius);
-
         contentWindow.WlrLayershell.margins.left = 0;
         contentWindow.WlrLayershell.margins.right = 0;
-
         if (root._anchorSection === "left")
             contentWindow.WlrLayershell.margins.left = (root._isConnected ? (barWindow._isFloatingLayout ? flatSafeMargin : barWindow._frameInset) : marginSide - root._overshootBuffer) - 20;
         else if (root._anchorSection === "right")
             contentWindow.WlrLayershell.margins.right = (root._isConnected ? (barWindow._isFloatingLayout ? flatSafeMargin : barWindow._frameInset) : marginSide - root._overshootBuffer) - 20;
         else if (root._anchorSection === "middle")
             contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root._isConnected ? root._bulge : root._overshootBuffer) - 20;
-
         contentWindow.WlrLayershell.margins.top = root._isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20;
-
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
-
         Qt.callLater(function() {
-            if (contentSlot.children.length > 0) {
+            if (contentSlot.children.length > 0)
                 contentSlot.children[0].forceActiveFocus();
-            } else {
+            else
                 contentHost.forceActiveFocus();
-            }
         });
     }
 
@@ -139,7 +119,6 @@ Item {
             MatusOverlays.activePopups--;
             return ;
         }
-
         isOpen = false;
     }
 
@@ -148,7 +127,6 @@ Item {
             close();
             return ;
         }
-
         isOpen ? close() : open();
     }
 
@@ -160,7 +138,6 @@ Item {
             contentWindow.visible = false;
         });
     }
-
     onIsOpenChanged: {
         // Connected mode uses a spatial spring on open (for a bouncy stretch) and a linear effects curve on close
         _contentDuration = isOpen ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects;
@@ -171,22 +148,14 @@ Item {
     // When pending bar reveal, complete the open once the bar is fully shown
     Connections {
         function onRevealProgressChanged() {
-            if (_pendingBarReveal && barWindow.revealProgress >= 1.0) {
-                _pendingBarReveal = false;
-                _performOpen();
+            if (root._pendingBarReveal && root.barWindow.revealProgress >= 1) {
+                root._pendingBarReveal = false;
+                root._performOpen();
             }
         }
 
-        target: barWindow
+        target: root.barWindow
         ignoreUnknownSignals: true
-    }
-
-    Behavior on _contentSpatialProgress {
-        NumberAnimation {
-            duration: root._contentDuration
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._contentCurve
-        }
     }
 
     // --- Standard Floating Animation ---
@@ -253,7 +222,6 @@ Item {
             width: root.popupWidth + root._effectiveOvershoot + 40
             height: root.popupHeight + 40
             focus: true
-
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Escape) {
                     root.closeRequested();
@@ -266,16 +234,15 @@ Item {
             // When connected, it locks its Y position to 0 and acts as a sliding curtain by animating its height.
             Item {
                 id: animatedWrapper
-                
+
                 // +20 offsets for the shadow padding in the window
                 x: root._contentX + 20
                 y: root._isConnected ? 0 : panelAnim.panelOffsetY + 20
                 width: root._isConnected ? root.popupWidth + (_doubleBlobs ? root._bulge * 2 : root._bulge) : root.popupWidth
                 height: root._isConnected ? Math.max(0, root.contentHeight * root._contentSpatialProgress) : root.contentHeight
-                
                 // Opacity is handled entirely by the contentSlot in connected mode
-                opacity: root._isConnected ? 1.0 : panelAnim.panelOpacity
-                scale: root._isConnected ? 1.0 : panelAnim.panelScale
+                opacity: root._isConnected ? 1 : panelAnim.panelOpacity
+                scale: root._isConnected ? 1 : panelAnim.panelScale
                 transformOrigin: root._transformOrigin
                 layer.enabled: root._isConnected && panelAnim._animating
                 layer.smooth: root._isConnected && panelAnim._animating
@@ -319,8 +286,9 @@ Item {
                         // Main body of the connected panel
                         ClippingRectangle {
                             // Overlap the blobs by 1px to fix FBO anti-aliasing seam
-                            x: root._isConnected && (root._isRight || _doubleBlobs) ? root._bulge - 1 : 0; y: 0
-                            width: root.popupWidth + (root._isConnected && _doubleBlobs ? 2 : (root._isConnected && (root._isRight || root._isLeft) ? 1 : 0))
+                            x: root._isConnected && (root._isRight || root._doubleBlobs) ? root._bulge - 1 : 0
+                            y: 0
+                            width: root.popupWidth + (root._isConnected && root._doubleBlobs ? 2 : (root._isConnected && (root._isRight || root._isLeft) ? 1 : 0))
                             height: parent.height
                             color: Theming.surface
                             topLeftRadius: root._isConnected && root._isBarHugging && root._isLeft ? Theming.radiusLg : 0
@@ -331,8 +299,9 @@ Item {
 
                         // Left-side concave "blob" bridging the panel to the bar
                         RoundCorner {
-                            visible: root._isConnected && (root._isRight || _doubleBlobs)
-                            x: 0; y: 0
+                            visible: root._isConnected && (root._isRight || root._doubleBlobs)
+                            x: 0
+                            y: 0
                             implicitSize: root._bulge
                             corner: RoundCorner.CornerEnum.TopRight
                             color: Theming.surface
@@ -340,8 +309,9 @@ Item {
 
                         // Right-side concave "blob" bridging the panel to the bar
                         RoundCorner {
-                            visible: root._isConnected && (root._isLeft || _doubleBlobs)
-                            x: root._isConnected && _doubleBlobs ? root.popupWidth + root._bulge : root.popupWidth; y: 0
+                            visible: root._isConnected && (root._isLeft || root._doubleBlobs)
+                            x: root._isConnected && root._doubleBlobs ? root.popupWidth + root._bulge : root.popupWidth
+                            y: 0
                             implicitSize: root._bulge
                             corner: RoundCorner.CornerEnum.TopLeft
                             color: Theming.surface
@@ -357,7 +327,7 @@ Item {
                 Item {
                     id: contentClip
 
-                    x: root._isConnected && (root._isRight || _doubleBlobs) ? root._bulge : 0
+                    x: root._isConnected && (root._isRight || root._doubleBlobs) ? root._bulge : 0
                     y: 0
                     width: root.popupWidth
                     height: root._isConnected ? Math.max(0, root.contentHeight * root._contentSpatialProgress) : root.contentHeight
@@ -369,9 +339,9 @@ Item {
                         width: root.popupWidth
                         height: root.contentHeight
                         // Slide the content upwards synchronously with the curtain height to mimic sliding down
-                        y: root._isConnected ? -root.contentHeight * (1.0 - root._contentSpatialProgress) : 0
+                        y: root._isConnected ? -root.contentHeight * (1 - root._contentSpatialProgress) : 0
                         clip: true
-                        opacity: root._isConnected ? panelAnim.panelOpacity : 1.0
+                        opacity: root._isConnected ? panelAnim.panelOpacity : 1
                     }
                 }
             }
@@ -383,6 +353,14 @@ Item {
                 anchors.bottom: parent.bottom
                 onClicked: root.closeRequested()
             }
+        }
+    }
+
+    Behavior on _contentSpatialProgress {
+        NumberAnimation {
+            duration: root._contentDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root._contentCurve
         }
     }
 }

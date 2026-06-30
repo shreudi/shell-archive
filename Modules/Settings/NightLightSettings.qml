@@ -1,8 +1,9 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components
+import qs.Components.Buttons
+import qs.Components.Rows
+import qs.Components.Sliders
 
 Column {
     id: root
@@ -60,13 +61,13 @@ Column {
         unit: "K"
         defaultValue: MatusConfig.defaults.nightLightNightTemp
         updateOnRelease: true
-        onSliderValueChanged: function(v) {
+        onSliderValueChanged: function (v) {
             MatusConfig.nightLightNightTemp = v;
             MatusNightLightService.applySettings();
         }
         onResetClicked: {
             MatusConfig.nightLightNightTemp = MatusConfig.defaults.nightLightNightTemp;
-            nightTempSlider.value = Qt.binding(function() {
+            nightTempSlider.value = Qt.binding(function () {
                 return MatusConfig.nightLightNightTemp;
             });
             MatusNightLightService.applySettings();
@@ -90,13 +91,13 @@ Column {
         unit: "K"
         defaultValue: MatusConfig.defaults.nightLightDayTemp
         updateOnRelease: true
-        onSliderValueChanged: function(v) {
+        onSliderValueChanged: function (v) {
             MatusConfig.nightLightDayTemp = v;
             MatusNightLightService.applySettings();
         }
         onResetClicked: {
             MatusConfig.nightLightDayTemp = MatusConfig.defaults.nightLightDayTemp;
-            dayTempSlider.value = Qt.binding(function() {
+            dayTempSlider.value = Qt.binding(function () {
                 return MatusConfig.nightLightDayTemp;
             });
             MatusNightLightService.applySettings();
@@ -111,11 +112,8 @@ Column {
         opacity: MatusNightLightService.nightLightEnabled ? 1 : Theming.opacityDisabled
         inputText: MatusConfig.nightLightNightTime
         inputEnabled: MatusNightLightService.nightLightEnabled
-        inputValidator: RegularExpressionValidator {
-            regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
-        }
         isModified: MatusConfig.nightLightNightTime !== MatusConfig.defaults.nightLightNightTime
-        onTextSubmitted: function(text) {
+        onTextSubmitted: function (text) {
             MatusConfig.nightLightNightTime = text;
             MatusNightLightService.applySettings();
         }
@@ -123,6 +121,10 @@ Column {
             MatusConfig.nightLightNightTime = MatusConfig.defaults.nightLightNightTime;
             MatusNightLightService.applySettings();
             MatusLogger.log("Set", "Reset night time to " + MatusConfig.defaults.nightLightNightTime);
+        }
+
+        inputValidator: RegularExpressionValidator {
+            regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
         }
     }
 
@@ -133,11 +135,8 @@ Column {
         opacity: MatusNightLightService.nightLightEnabled ? 1 : Theming.opacityDisabled
         inputText: MatusConfig.nightLightDayTime
         inputEnabled: MatusNightLightService.nightLightEnabled
-        inputValidator: RegularExpressionValidator {
-            regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
-        }
         isModified: MatusConfig.nightLightDayTime !== MatusConfig.defaults.nightLightDayTime
-        onTextSubmitted: function(text) {
+        onTextSubmitted: function (text) {
             MatusConfig.nightLightDayTime = text;
             MatusNightLightService.applySettings();
         }
@@ -145,6 +144,10 @@ Column {
             MatusConfig.nightLightDayTime = MatusConfig.defaults.nightLightDayTime;
             MatusNightLightService.applySettings();
             MatusLogger.log("Set", "Reset day time to " + MatusConfig.defaults.nightLightDayTime);
+        }
+
+        inputValidator: RegularExpressionValidator {
+            regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
         }
     }
 }

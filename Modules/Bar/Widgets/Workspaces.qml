@@ -1,9 +1,10 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Hyprland
 import qs.Core
-import qs.Components
+import qs.Components.Visual
 
 Item {
     id: root
@@ -20,7 +21,7 @@ Item {
     property var _wsMap: {
         var map = {};
         var all = Hyprland.workspaces.values;
-        for (var i = 0; i < all.length; i++)
+        for (let i = 0; i < all.length; i++)
             map[all[i].id] = all[i];
         return map;
     }
@@ -28,7 +29,7 @@ Item {
     property int _maxWorkspaceId: {
         var maxId = 0;
         var all = Hyprland.workspaces.values;
-        for (var i = 0; i < all.length; i++)
+        for (let i = 0; i < all.length; i++)
             if (all[i].id > maxId) maxId = all[i].id;
         return maxId;
     }
@@ -142,13 +143,13 @@ Item {
                 }
 
                 Connections {
-                    target: wsDot.ws
-                    ignoreUnknownSignals: true
-
                     function onActiveChanged() {
                         if (wsDot.isActive)
                             MatusLogger.log("Ws", "Active: " + wsDot.ws.name);
                     }
+
+                    target: wsDot.ws
+                    ignoreUnknownSignals: true
                 }
             }
         }

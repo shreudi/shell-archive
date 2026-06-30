@@ -1,8 +1,7 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components
+import qs.Components.Rows
 
 Column {
     width: parent.width
@@ -24,7 +23,7 @@ Column {
         inputText: MatusConfig.weatherLocation
         commitOnFocusLoss: true
         isModified: MatusConfig.weatherLocation !== MatusConfig.defaults.weatherLocation
-        onTextSubmitted: function(text) {
+        onTextSubmitted: function (text) {
             MatusConfig.weatherLocation = text;
             MatusWeatherService._fetchWeather();
             MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);

@@ -1,6 +1,7 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
-import Quickshell
 import qs.Core
 
 Rectangle {
@@ -14,9 +15,9 @@ Rectangle {
     property bool requireHold: true
     property real _holdProgress: 0
 
-    signal clicked()
-    signal holdStarted()
-    signal holdCancelled()
+    signal clicked
+    signal holdStarted
+    signal holdCancelled
 
     width: 70
     height: 70

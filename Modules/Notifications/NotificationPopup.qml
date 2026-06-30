@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.Core
+import qs.Modules.Notifications.Components
 
 Item {
     id: root
@@ -11,7 +11,6 @@ Item {
     property bool exiting: false
     property real _dragX: 0
     property bool _snapping: false
-
     readonly property bool hovered: cardHoverHandler.hovered
     readonly property bool isCritical: notifData ? notifData.isCritical : false
     readonly property bool _showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
@@ -26,8 +25,8 @@ Item {
     // self-referencing binding loop of `height: cond ? height : ...`.
     readonly property real _targetHeight: layout.implicitHeight + Theming.panelPadding * 2 + (root._hasTimeout ? Theming.spacingLg : 0)
 
-    signal exitFinished()
-    signal dismissRequested()
+    signal exitFinished
+    signal dismissRequested
 
     function startExit() {
         if (exiting)
@@ -48,7 +47,6 @@ Item {
 
     implicitWidth: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
     implicitHeight: contentCard.height
-
     onHoveredChanged: {
         if (root.notifData) {
             if (hovered)
@@ -57,7 +55,6 @@ Item {
                 root.notifData.resumeTimer();
         }
     }
-
     Component.onCompleted: {
         contentItem.x = cardWidth + _leftSwipeBuffer + _rightSwipeBuffer;
         entryTimer.start();
@@ -66,14 +63,14 @@ Item {
     Item {
         id: contentItem
 
-        width: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
+        width: root.cardWidth + root._leftSwipeBuffer + root._rightSwipeBuffer
         height: contentCard.height
 
         Rectangle {
             id: contentCard
 
-            x: _leftSwipeBuffer
-            width: cardWidth
+            x: root._leftSwipeBuffer
+            width: root.cardWidth
             height: root._targetHeight
             radius: Theming.radiusLg
             color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.baseTransparency)
@@ -190,7 +187,7 @@ Item {
                     maximumLineCount: 2
                     elide: Text.ElideRight
                     textFormat: Text.RichText
-                    onLinkActivated: function(link) {
+                    onLinkActivated: function (link) {
                         if (link.startsWith("http://") || link.startsWith("https://"))
                             Qt.openUrlExternally(link);
                     }
@@ -224,7 +221,7 @@ Item {
                     height: parent.height
                     radius: parent.radius
                     anchors.left: parent.left
-                    width: parent.width * (root.notifData ? root.notifData.timeoutProgress : 1.0)
+                    width: parent.width * (root.notifData ? root.notifData.timeoutProgress : 1)
                     color: root.isCritical ? Theming.error : Theming.primary
                 }
             }
@@ -287,7 +284,7 @@ Item {
 
         target: contentItem
         property: "x"
-        from: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
+            from: root.cardWidth + root._leftSwipeBuffer + root._rightSwipeBuffer
         to: 0
         duration: Theming.motionDurationFastSpatial
         easing.type: Easing.BezierSpline
@@ -333,7 +330,7 @@ Item {
         NumberAnimation {
             target: contentItem
             property: "x"
-            to: cardWidth * 2 + _leftSwipeBuffer + _rightSwipeBuffer
+            to: root.cardWidth * 2 + root._leftSwipeBuffer + root._rightSwipeBuffer
             duration: Theming.plainDurationMedium1
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.plainEasingStandardAccel

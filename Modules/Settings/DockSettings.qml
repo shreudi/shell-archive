@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Core
-import qs.Components
+import qs.Components.Buttons
+import qs.Components.Rows
 
 Column {
     width: parent.width
@@ -34,8 +35,12 @@ Column {
         title: "Dock Icon Style"
         active: MatusConfig.dockIconStyle !== 0
         subtitle: {
-            if (MatusConfig.dockIconStyle === 0) return "Show all dock icons with their original colors";
-            if (MatusConfig.dockIconStyle === 1) return "Tint dock icons with the primary theme color";
+            if (MatusConfig.dockIconStyle === 0)
+                return "Show all dock icons with their original colors";
+
+            if (MatusConfig.dockIconStyle === 1)
+                return "Tint dock icons with the primary theme color";
+
             return "Render dock icons in high-contrast monochrome tint";
         }
         visible: MatusConfig.dockEnabled
@@ -77,13 +82,15 @@ Column {
         inputWidth: 300
         inputText: MatusConfig.dockPinnedApps.join(", ")
         isModified: JSON.stringify(MatusConfig.dockPinnedApps) !== JSON.stringify(MatusConfig.defaults.dockPinnedApps)
-
         onTextSubmitted: function(text) {
-            let list = text.split(",").map(item => item.trim()).filter(item => item.length > 0);
+            let list = text.split(",").map((item) => {
+                return item.trim();
+            }).filter((item) => {
+                return item.length > 0;
+            });
             MatusConfig.dockPinnedApps = list;
             MatusLogger.log("Set", "Dock pinned apps: " + JSON.stringify(list));
         }
-
         onResetClicked: {
             MatusConfig.dockPinnedApps = MatusConfig.defaults.dockPinnedApps;
             MatusLogger.log("Set", "Dock pinned apps reset to defaults");

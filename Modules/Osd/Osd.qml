@@ -1,11 +1,9 @@
 import QtQuick
-import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import Quickshell.Wayland
 import qs.Core
 import qs.Services
-import qs.Components
+import qs.Components.Osd
 
 Item {
     id: root
@@ -86,7 +84,7 @@ Item {
     Connections {
         function onOutputVolumeChanged() {
             if (MatusAudioService._osdSuppressed)
-                return ;
+                return;
 
             showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
             MatusLogger.log("OSD", "Volume changed: " + MatusAudioService.outputVolume);
@@ -94,7 +92,7 @@ Item {
 
         function onOutputMutedChanged() {
             if (MatusAudioService._osdSuppressed)
-                return ;
+                return;
 
             showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
             MatusLogger.log("OSD", "Mute changed: " + MatusAudioService.outputMuted);
@@ -116,7 +114,7 @@ Item {
     Connections {
         function onCurrentThemeChanged() {
             if (root._suppressOsd)
-                return ;
+                return;
 
             var icon = Theming.currentTheme === "dark" ? "dark_mode" : "light_mode";
             var label = Theming.currentTheme === "dark" ? "Dark Theme" : "Light Theme";
@@ -252,7 +250,7 @@ Item {
             const current = MatusNetworkService.networkStatus;
             if (root._suppressOsd) {
                 _prevStatus = current;
-                return ;
+                return;
             }
             if (current === "wifi") {
                 const ssid = MatusNetworkService.currentWifiSSID;
@@ -280,7 +278,7 @@ Item {
 
         function onConnectionResult(status) {
             if (root._suppressOsd)
-                return ;
+                return;
 
             if (status === "failed" || status === "timeout" || status === "invalid_password") {
                 const ssid = MatusNetworkService.connectingSSID;
@@ -302,7 +300,7 @@ Item {
                 _prevDevice = device;
 
             if (root._suppressOsd)
-                return ;
+                return;
 
             if (status === "connected")
                 root.showTextOsd("bluetooth", "Connected: " + (device || _prevDevice));
@@ -336,7 +334,7 @@ Item {
                 iconName: root.osdMuted ? "volume_off" : root.osdIcon
                 value: root.osdMuted ? 0 : root.osdValue / 100
                 label: root.osdMuted ? "Mute" : Math.round(root.osdValue) + "%"
-                opacity: root.shouldShow ? 1.0 : _showProgress
+                opacity: root.shouldShow ? 1 : _showProgress
                 transformOrigin: Item.Top
                 scale: _showProgress * 0.08 + 0.92
                 y: Theming.spacingMd + (1 - _showProgress) * -Theming.spacingMd
@@ -375,7 +373,7 @@ Item {
 
                 iconName: root.textOsdIcon
                 text: root.textOsdText
-                opacity: root.shouldShowText ? 1.0 : _showProgress
+                opacity: root.shouldShowText ? 1 : _showProgress
                 transformOrigin: Item.Top
                 scale: _showProgress * 0.08 + 0.92
                 y: Theming.spacingMd + (1 - _showProgress) * -Theming.spacingMd
