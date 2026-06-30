@@ -1,3 +1,8 @@
+//@ pragma Env QT_SCALE_FACTOR=1
+//@ pragma DefaultEnv QSG_RENDER_LOOP=threaded
+//@ pragma DropExpensiveFonts
+//@ pragma IconTheme Papirus
+
 import qs.Core
 import qs.Modules.Lockscreen
 import qs.Modules.Osd
@@ -12,11 +17,9 @@ ShellRoot {
         osd: osdModule
     }
 
-    ReservationWindows {
-    }
+    ReservationWindows {}
 
-    ScreenCorners {
-    }
+    ScreenCorners {}
 
     Osd {
         id: osdModule
