@@ -193,9 +193,19 @@ hl.window_rule({ match = { title = "Fusion360|(Marking Menu)", class = "fusion36
 ---- Xwayland popups ----
 ----------------------
 
-hl.window_rule({ match = { xwayland = true, title = "win[0-9]+" }, no_dim = true })
-hl.window_rule({ match = { xwayland = true, title = "win[0-9]+" }, no_shadow = true })
-hl.window_rule({ match = { xwayland = true, title = "win[0-9]+" }, rounding = 10 })
+hl.window_rule({ match = { xwayland = true, title = "win[0-9]+" }, tag = "+xwl_popup" })
+hl.window_rule({
+	match = { xwayland = true, title = "", class = "", initial_title = "", initial_class = "" },
+	tag = "+xwl_popup",
+})
+hl.window_rule({
+	match = { tag = "xwl_popup" },
+	no_dim = true,
+	no_shadow = true,
+	no_blur = true,
+	opaque = true,
+	rounding = 10,
+})
 
 ----------------------
 ---- Zoom ------------
