@@ -193,12 +193,12 @@ Item {
             // edge fully covers the mask's anti-aliased seam — exact equality leaves a
             // hairline of frame-ring color bleeding through at the notch boundary.
             width: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100) + 2
-                height: root.barContentHeight
-                transform: Translate {
-                    y: root.waterdropBgTranslateY
-                }
+            height: root.barContentHeight
+            transform: Translate {
+                y: root.waterdropBgTranslateY
+            }
 
-                // Flat top (flush with screen edge / hidden behind the frame ring),
+            // Flat top (flush with screen edge / hidden behind the frame ring),
             // rounded bottom corners form the waterdrop drop below the frame.
             ClippingRectangle {
                 anchors.fill: parent
@@ -216,7 +216,7 @@ Item {
                 anchors.topMargin: root.topThickness - 1
                 anchors.right: parent.left
                 anchors.rightMargin: -1
-                implicitSize: Theming.radiusMd
+                implicitSize: Theming.radiusLg
                 corner: RoundCorner.CornerEnum.TopRight
                 color: root.barColor
             }
@@ -226,11 +226,11 @@ Item {
                 anchors.topMargin: root.topThickness - 1
                 anchors.left: parent.right
                 anchors.leftMargin: -1
-                implicitSize: Theming.radiusMd
+                implicitSize: Theming.radiusLg
                 corner: RoundCorner.CornerEnum.TopLeft
-                    color: root.barColor
-                }
+                color: root.barColor
             }
+        }
 
         // Connected mode: the bar IS the top of the frame ring.
         // When the frame is active the peninsula mask already fills the bar area —
