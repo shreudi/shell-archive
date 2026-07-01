@@ -13,6 +13,7 @@ QtObject {
     signal toggleNotifications()
     signal toggleMediaPlayer()
     signal togglePowerProfile()
+    signal toggleLauncher()
     signal pickColor()
     signal showTextOsd(string icon, string text)
 

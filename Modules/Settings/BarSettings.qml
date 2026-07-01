@@ -71,6 +71,10 @@ Column {
         "id": "colorPicker",
         "name": "Color Picker",
         "icon": "colorize"
+    }, {
+        "id": "osIcon",
+        "name": "OS Icon",
+        "icon": "dvr"
     }]
     // Shared expanded-section state for accordion behavior across LayoutSection cards
     // (opening one collapses any others). Reset when Settings closes.
@@ -333,6 +337,41 @@ Column {
                 MatusConfig.connectedOverlay = index === 1;
                 MatusLogger.log("Set", "Connected overlay: " + MatusConfig.connectedOverlay);
             }
+        }
+    }
+
+    // OS icon mode: auto-detect from distro or custom path
+    MatusSettingsRow {
+        iconName: "dvr"
+        title: "OS icon"
+        active: true
+        subtitle: MatusConfig.osIconMode === "custom" ? "Custom icon path" : "Auto-detect from distro"
+
+        MatusConnectedButton {
+            model: ["Auto", "Custom"]
+            currentIndex: MatusConfig.osIconMode === "custom" ? 1 : 0
+            onSelected: function(index) {
+                MatusConfig.osIconMode = index === 1 ? "custom" : "auto";
+                MatusLogger.log("Set", "OS icon mode: " + MatusConfig.osIconMode);
+            }
+        }
+    }
+
+    // Custom OS icon path (visible only in custom mode)
+    MatusTextInputRow {
+        title: "Icon path"
+        subtitle: "Absolute path to SVG or PNG"
+        iconName: "image"
+        visible: MatusConfig.osIconMode === "custom"
+        inputText: MatusConfig.osIconPath
+        inputWidth: 180
+        isModified: MatusConfig.osIconPath !== MatusConfig.defaults.osIconPath
+        onTextSubmitted: function(text) {
+            MatusConfig.osIconPath = text;
+            MatusLogger.log("Set", "OS icon path: " + text);
+        }
+        onResetClicked: {
+            MatusConfig.osIconPath = MatusConfig.defaults.osIconPath;
         }
     }
 

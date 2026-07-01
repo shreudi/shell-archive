@@ -79,6 +79,9 @@ Item {
     property alias dockEnabled: adapter.dockEnabled
     property alias dockIconStyle: adapter.dockIconStyle
 
+    property alias osIconMode: adapter.osIconMode
+    property alias osIconPath: adapter.osIconPath
+
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
         readonly property bool nightLightEnabled: false
@@ -133,6 +136,8 @@ Item {
         readonly property var dockPinnedApps: ["firefox", "kitty", "org.gnome.Nautilus"]
         readonly property bool dockEnabled: true
         readonly property int dockIconStyle: 0
+        readonly property string osIconMode: "auto"
+        readonly property string osIconPath: ""
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -285,6 +290,8 @@ Item {
             property var dockPinnedApps: root.defaults.dockPinnedApps
             property bool dockEnabled: root.defaults.dockEnabled
             property int dockIconStyle: root.defaults.dockIconStyle
+            property string osIconMode: root.defaults.osIconMode
+            property string osIconPath: root.defaults.osIconPath
         }
     }
 }

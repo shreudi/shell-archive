@@ -305,6 +305,14 @@ Item {
         }
     }
 
+    Connections {
+        function onToggleLauncher() {
+            launcherLoader.toggle();
+        }
+
+        target: MatusOverlays
+    }
+
     Behavior on revealProgress {
         NumberAnimation {
             id: revealAnimation
