@@ -168,8 +168,8 @@ Item {
 
                 Image {
                     source: entryDelegate.modelData ? Quickshell.iconPath(entryDelegate.modelData.icon, true) : ""
-                    sourceSize.width: Theming.iconSizeLg
-                    sourceSize.height: Theming.iconSizeLg
+                    sourceSize.width: Theming.iconSizeXl
+                    sourceSize.height: Theming.iconSizeXl
                     visible: source !== ""
                     Layout.alignment: Qt.AlignVCenter
                 }

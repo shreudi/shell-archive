@@ -349,7 +349,7 @@ Item {
         font.pixelSize: Theming.fontSizeNormal
         font.weight: Theming.fontWeightDemiBold
         verticalAlignment: Text.AlignVCenter
-        leftPadding: Theming.spacingMd + Theming.iconSizeLg + Theming.spacing
+        leftPadding: Theming.spacingMd + Theming.iconSizeXl + Theming.spacing
         rightPadding: Theming.spacingMd
         selectedTextColor: Theming.primaryOn
         selectionColor: Theming.primary
@@ -426,7 +426,7 @@ Item {
                 return "search";
             }
             font.family: Theming.fontFamilyIcon
-            font.pixelSize: Theming.iconSizeLg
+            font.pixelSize: Theming.iconSizeXl
             color: searchField.activeFocus ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
             Behavior on color {
