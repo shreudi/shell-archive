@@ -60,7 +60,7 @@ MatusBarWidget {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            anchors.topMargin: -0.5 // move it abit up
+            anchors.topMargin: -0.3 // move it abit up
 
             visible: MatusConfig.osIconMode === "auto" && root._iconResolved
 
@@ -95,7 +95,7 @@ MatusBarWidget {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            anchors.topMargin: -0.5 // move it abit up
+            anchors.topMargin: -0.3 // move it abit up
 
             visible: MatusConfig.osIconMode === "custom" && MatusConfig.osIconPath !== ""
             source: MatusConfig.osIconPath
