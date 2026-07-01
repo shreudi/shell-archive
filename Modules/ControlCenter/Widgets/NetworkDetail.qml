@@ -200,7 +200,7 @@ Rectangle {
                         width: networksColumn.width
                         height: 52
                         radius: Theming.radius
-                        color: isConnected ? Theming.primaryContainer : (networkMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface)
+                        color: isConnected ? Theming.primaryContainer : (networkMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha((Theming.surfaceContainer), MatusConfig.layerTransparency))
 
                         Rectangle {
                             anchors.fill: parent
