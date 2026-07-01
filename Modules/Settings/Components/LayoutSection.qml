@@ -126,7 +126,7 @@ Rectangle {
                                 implicitWidth: placedRow.implicitWidth + root._pillHPad * 2
                                 implicitHeight: placedRow.implicitHeight + root._pillVPad * 2
                                 radius: Theming.radiusPill
-                                color: _isDragging ? Theming.surfaceContainerHighest : Theming.surfaceContainer
+                                color: _isDragging ? Theming.surfaceContainerHighest : Theming.withAlpha((Theming.surfaceContainer), MatusConfig.layerTransparency)
 
                                 // Primary overlay for hover/press feedback
                                 Rectangle {
