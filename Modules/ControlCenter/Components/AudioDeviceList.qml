@@ -158,7 +158,7 @@ Rectangle {
                 text: root.emptyIcon
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamilyIcon
-                font.pixelSize: Theming.iconSizeXl
+                font.pixelSize: Theming.iconSizeXXl
                 opacity: Theming.opacityHint
             }
 

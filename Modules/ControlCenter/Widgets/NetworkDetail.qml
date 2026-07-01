@@ -25,7 +25,7 @@ Rectangle {
         if (!wifiPasswordPopupLoader.active) {
             _passwordPopupNeeded = true;
             wifiPasswordPopupLoader.active = true;
-            return ;
+            return;
         }
         wifiPasswordPopupLoader.item.show();
     }
@@ -54,7 +54,6 @@ Rectangle {
         var now = Date.now();
         if (now - _lastScanTime > 10000)
             MatusServices.MatusNetworkService.scanWifi();
-
     }
 
     ColumnLayout {
@@ -69,15 +68,18 @@ Rectangle {
             MatusConnectedButton {
                 buttonHeight: Theming.barHeight // I like height 36, barHeight is exactly 36 with scaling
                 iconSize: Theming.iconSizeSm
-                model: [{
-                    "text": "Wi-Fi",
-                    "icon": "wifi"
-                }, {
-                    "text": "Ethernet",
-                    "icon": "settings_ethernet"
-                }]
+                model: [
+                    {
+                        "text": "Wi-Fi",
+                        "icon": "wifi"
+                    },
+                    {
+                        "text": "Ethernet",
+                        "icon": "settings_ethernet"
+                    }
+                ]
                 currentIndex: root._currentTab
-                onSelected: function(index) {
+                onSelected: function (index) {
                     root._currentTab = index;
                     MatusLogger.log("NetDetail", "Switched to tab: " + (index === 0 ? "Wi-Fi" : "Ethernet"));
                 }
@@ -136,7 +138,7 @@ Rectangle {
                             text: "signal_wifi_off"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: Theming.iconSizeXl
+                            font.pixelSize: Theming.iconSizeXXl
                             opacity: Theming.opacityHint
                         }
 
@@ -348,7 +350,7 @@ Rectangle {
                                         anchors.margins: -4
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: function(mouse) {
+                                        onClicked: function (mouse) {
                                             mouse.accepted = true;
                                             MatusLogger.log("NetDetail", "Disconnect: " + networkRow.modelData.ssid);
                                             MatusServices.MatusNetworkService.disconnectWifi();
@@ -371,7 +373,7 @@ Rectangle {
                                         anchors.margins: -4
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: function(mouse) {
+                                        onClicked: function (mouse) {
                                             mouse.accepted = true;
                                             root.showConfirmPopup("Forget Network?", networkRow.modelData.ssid, "This device will not connect to this network automatically.", "Forget");
                                         }
@@ -388,7 +390,7 @@ Rectangle {
                             hoverEnabled: true
                             cursorShape: !networkRow.isConnected && !MatusServices.MatusNetworkService.isConnecting ? Qt.PointingHandCursor : Qt.ArrowCursor
                             enabled: !networkRow.isConnected && !MatusServices.MatusNetworkService.isConnecting
-                            onClicked: function(mouse) {
+                            onClicked: function (mouse) {
                                 mouse.accepted = true;
                                 MatusLogger.log("NetDetail", "Click to connect: " + networkRow.modelData.ssid);
                                 if (networkRow.modelData.secured && !networkRow.isSaved)
@@ -414,7 +416,7 @@ Rectangle {
                             text: "signal_wifi_0_bar"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: Theming.iconSizeXl
+                            font.pixelSize: Theming.iconSizeXXl
                             opacity: Theming.opacityHint
                         }
 
@@ -454,7 +456,7 @@ Rectangle {
                     text: "settings_ethernet"
                     color: MatusServices.MatusNetworkService.ethernetConnected ? Theming.primary : Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.iconSizeXl
+                    font.pixelSize: Theming.iconSizeXXl
                     opacity: MatusServices.MatusNetworkService.ethernetConnected ? 1 : Theming.opacityHint
                 }
 
@@ -562,7 +564,7 @@ Rectangle {
 
         function onPasswordRequired(ssid) {
             MatusLogger.log("NetDetail", "Password required for: " + ssid);
-            const network = MatusServices.MatusNetworkService.wifiNetworks.find((n) => {
+            const network = MatusServices.MatusNetworkService.wifiNetworks.find(n => {
                 return n.ssid === ssid;
             });
             root.showPasswordPopup(ssid, network ? network.bssid : "");
@@ -571,7 +573,7 @@ Rectangle {
         function onConnectionResult(status) {
             const popup = wifiPasswordPopupLoader.item;
             if (!popup || !popup.isSubmitting)
-                return ;
+                return;
 
             if (status === "connected") {
                 popup.isSubmitting = false;

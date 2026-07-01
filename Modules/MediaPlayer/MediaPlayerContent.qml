@@ -17,13 +17,13 @@ Item {
     readonly property bool _lyricsActive: MatusLyricsService.lyricsVisible
     property bool _lyricsExpanding: false
 
-    signal focusRequested()
+    signal focusRequested
 
     implicitHeight: contentColumn.implicitHeight
     height: implicitHeight
 
     on_LyricsActiveChanged: {
-        _lyricsExpanding = _lyricsActive
+        _lyricsExpanding = _lyricsActive;
     }
 
     // Content Column: holds all media player UI elements
@@ -54,7 +54,7 @@ Item {
                     text: "music_note"
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamilyIcon
-                    font.pixelSize: Theming.iconSizeXl
+                    font.pixelSize: Theming.iconSizeXXl
                     visible: artImg.status !== Image.Ready
                 }
 
@@ -117,9 +117,9 @@ Item {
                 to: root._player && root._player.lengthSupported ? Math.max(0.1, root._player.length) : 0.1
                 isPlaying: root._player ? root._player.isPlaying : false
                 seekEnabled: root._player ? root._player.canSeek && root._player.positionSupported : false
-                onSeekRequested: function(pos) {
+                onSeekRequested: function (pos) {
                     if (root._player && root._player.canSeek && root._player.positionSupported)
-                        root._player.position = pos
+                        root._player.position = pos;
                 }
             }
 
@@ -159,7 +159,7 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (root._player)
-                        root._player.shuffle = !root._player.shuffle
+                        root._player.shuffle = !root._player.shuffle;
                 }
             }
 
@@ -174,15 +174,13 @@ Item {
             MatusIconButton {
                 iconName: root._player && root._player.isPlaying ? "pause" : "play_arrow"
                 variant: MatusIconButton.Variant.Filled
-                buttonSize: root._player && root._player.isPlaying
-                    ? Theming.iconCircleSize * 1.50 + 10
-                    : Theming.iconCircleSize * 1.50
+                buttonSize: root._player && root._player.isPlaying ? Theming.iconCircleSize * 1.50 + 10 : Theming.iconCircleSize * 1.50
                 height: width
                 iconSize: Theming.iconSizeLg
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (root._player)
-                        root._player.togglePlaying()
+                        root._player.togglePlaying();
                 }
 
                 Behavior on width {
@@ -201,7 +199,7 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (root._player)
-                        root._player.next()
+                        root._player.next();
                 }
             }
 
@@ -215,11 +213,11 @@ Item {
                 onClicked: {
                     if (root._player) {
                         if (root._player.loopState === MprisLoopState.None)
-                            root._player.loopState = MprisLoopState.Playlist
+                            root._player.loopState = MprisLoopState.Playlist;
                         else if (root._player.loopState === MprisLoopState.Playlist)
-                            root._player.loopState = MprisLoopState.Track
+                            root._player.loopState = MprisLoopState.Track;
                         else
-                            root._player.loopState = MprisLoopState.None
+                            root._player.loopState = MprisLoopState.None;
                     }
                 }
             }
@@ -241,29 +239,29 @@ Item {
             MatusConnectedButton {
                 model: {
                     if (MatusMprisService.availablePlayers.length === 0)
-                        return ["No Player"]
+                        return ["No Player"];
 
-                    var players = []
+                    var players = [];
                     for (var i = 0; i < MatusMprisService.availablePlayers.length; i++)
-                        players.push(MatusMprisService.availablePlayers[i].identity || "Player " + i)
+                        players.push(MatusMprisService.availablePlayers[i].identity || "Player " + i);
 
-                    return players
+                    return players;
                 }
                 currentIndex: {
                     if (!root._player)
-                        return 0
+                        return 0;
 
-                    var idx = MatusMprisService.availablePlayers.indexOf(root._player)
-                    return idx >= 0 ? idx : 0
+                    var idx = MatusMprisService.availablePlayers.indexOf(root._player);
+                    return idx >= 0 ? idx : 0;
                 }
-                onSelected: function(index) {
+                onSelected: function (index) {
                     if (index >= 0 && index < MatusMprisService.availablePlayers.length) {
-                        var clickedPlayer = MatusMprisService.availablePlayers[index]
+                        var clickedPlayer = MatusMprisService.availablePlayers[index];
                         if (clickedPlayer === root._player) {
-                            clickedPlayer.raise()
-                            root.focusRequested()
+                            clickedPlayer.raise();
+                            root.focusRequested();
                         } else {
-                            MatusMprisService.setActivePlayer(clickedPlayer)
+                            MatusMprisService.setActivePlayer(clickedPlayer);
                         }
                     }
                 }
@@ -291,9 +289,9 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (!root._lyricsActive)
-                        MatusLyricsService.toggleVisibility()
+                        MatusLyricsService.toggleVisibility();
 
-                    MatusLyricsService.loadLyrics()
+                    MatusLyricsService.loadLyrics();
                 }
             }
         }

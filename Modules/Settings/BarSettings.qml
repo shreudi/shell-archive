@@ -11,67 +11,88 @@ Column {
     id: root
 
     // --- Widget catalog (all available bar widgets, their display names and icons) ---
-    property var allWidgets: [{
-        "id": "powerMenuToggle",
-        "name": "Power Menu",
-        "icon": "power_settings_new"
-    }, {
-        "id": "themeToggle",
-        "name": "Theme",
-        "icon": "light_mode"
-    }, {
-        "id": "idleToggle",
-        "name": "Idle",
-        "icon": "visibility"
-    }, {
-        "id": "systemMonitor",
-        "name": "System Monitor",
-        "icon": "memory"
-    }, {
-        "id": "clock",
-        "name": "Clock",
-        "icon": "schedule"
-    }, {
-        "id": "workspaces",
-        "name": "Workspaces",
-        "icon": "apps"
-    }, {
-        "id": "weather",
-        "name": "Weather",
-        "icon": "cloudy"
-    }, {
-        "id": "dateWidget",
-        "name": "Date",
-        "icon": "calendar_month"
-    }, {
-        "id": "powerProfileToggle",
-        "name": "Power Profile",
-        "icon": "bolt"
-    }, {
-        "id": "controlCenterToggle",
-        "name": "Control Center",
-        "icon": "tune"
-    }, {
-        "id": "settingsToggle",
-        "name": "Settings",
-        "icon": "settings"
-    }, {
-        "id": "notificationToggle",
-        "name": "Notifications",
-        "icon": "notifications"
-    }, {
-        "id": "mediaPlayer",
-        "name": "Media Player",
-        "icon": "music_note"
-    }, {
-        "id": "systemTray",
-        "name": "System Tray",
-        "icon": "grid_view"
-    }, {
-        "id": "colorPicker",
-        "name": "Color Picker",
-        "icon": "colorize"
-    }]
+    property var allWidgets: [
+        {
+            "id": "powerMenuToggle",
+            "name": "Power Menu",
+            "icon": "power_settings_new"
+        },
+        {
+            "id": "themeToggle",
+            "name": "Theme",
+            "icon": "light_mode"
+        },
+        {
+            "id": "idleToggle",
+            "name": "Idle",
+            "icon": "visibility"
+        },
+        {
+            "id": "systemMonitor",
+            "name": "System Monitor",
+            "icon": "memory"
+        },
+        {
+            "id": "clock",
+            "name": "Clock",
+            "icon": "schedule"
+        },
+        {
+            "id": "workspaces",
+            "name": "Workspaces",
+            "icon": "apps"
+        },
+        {
+            "id": "weather",
+            "name": "Weather",
+            "icon": "cloudy"
+        },
+        {
+            "id": "dateWidget",
+            "name": "Date",
+            "icon": "calendar_month"
+        },
+        {
+            "id": "powerProfileToggle",
+            "name": "Power Profile",
+            "icon": "bolt"
+        },
+        {
+            "id": "controlCenterToggle",
+            "name": "Control Center",
+            "icon": "tune"
+        },
+        {
+            "id": "settingsToggle",
+            "name": "Settings",
+            "icon": "settings"
+        },
+        {
+            "id": "notificationToggle",
+            "name": "Notifications",
+            "icon": "notifications"
+        },
+        {
+            "id": "mediaPlayer",
+            "name": "Media Player",
+            "icon": "music_note"
+        },
+        {
+            "id": "systemTray",
+            "name": "System Tray",
+            "icon": "grid_view"
+        },
+        {
+            "id": "colorPicker",
+            "name": "Color Picker",
+            "icon": "colorize"
+        },
+        {
+            "id": "osIcon",
+            "name": "OS Icon",
+            "icon": "dvr"
+        }
+    ]
     // Shared expanded-section state for accordion behavior across LayoutSection cards
     // (opening one collapses any others). Reset when Settings closes.
     property string expandedSection: ""
@@ -79,7 +100,7 @@ Column {
     // Returns widgets not yet placed in any section
     function availableFor() {
         var used = [].concat(MatusConfig.barLeftLayout, MatusConfig.barMiddleLayout, MatusConfig.barRightLayout);
-        return root.allWidgets.filter(function(w) {
+        return root.allWidgets.filter(function (w) {
             return !used.includes(w.id);
         });
     }
@@ -89,14 +110,14 @@ Column {
     }
 
     function getWidgetName(id) {
-        var w = root.allWidgets.find(function(w) {
+        var w = root.allWidgets.find(function (w) {
             return w.id === id;
         });
         return w ? w.name : id;
     }
 
     function getWidgetIcon(id) {
-        var w = root.allWidgets.find(function(w) {
+        var w = root.allWidgets.find(function (w) {
             return w.id === id;
         });
         return w ? w.icon : "";
@@ -124,7 +145,7 @@ Column {
         MatusConnectedButton {
             model: ["Float", "Connected"]
             currentIndex: MatusConfig.barMode === "connected" ? 1 : 0
-            onSelected: function(index) {
+            onSelected: function (index) {
                 const mode = index === 0 ? "float" : "connected";
                 MatusConfig.barMode = mode;
                 MatusLogger.log("Set", "Bar mode: " + mode);
@@ -143,7 +164,7 @@ Column {
         MatusConnectedButton {
             model: ["Hugging", "Waterdrop"]
             currentIndex: MatusConfig.barConnectedShape === "waterdrop" ? 1 : 0
-            onSelected: function(index) {
+            onSelected: function (index) {
                 const shape = index === 0 ? "hugging" : "waterdrop";
                 MatusConfig.barConnectedShape = shape;
                 MatusLogger.log("Set", "Bar connected shape: " + shape);
@@ -182,13 +203,13 @@ Column {
         maxValue: 50
         unit: " px"
         defaultValue: MatusConfig.defaults.barHeight
-        onSliderValueChanged: function(newValue) {
+        onSliderValueChanged: function (newValue) {
             MatusConfig.barHeight = newValue;
             MatusLogger.log("Set", "Bar height: " + newValue + "px");
         }
         onResetClicked: {
             MatusConfig.barHeight = MatusConfig.defaults.barHeight;
-            barHeightSlider.value = Qt.binding(function() {
+            barHeightSlider.value = Qt.binding(function () {
                 return MatusConfig.barHeight;
             });
             MatusLogger.log("Set", "Bar height reset to " + MatusConfig.defaults.barHeight + "px");
@@ -211,13 +232,13 @@ Column {
         maxValue: 100
         unit: "%"
         defaultValue: MatusConfig.defaults.barWidth
-        onSliderValueChanged: function(newValue) {
+        onSliderValueChanged: function (newValue) {
             MatusConfig.barWidth = newValue;
             MatusLogger.log("Set", "Bar width: " + newValue + "%");
         }
         onResetClicked: {
             MatusConfig.barWidth = MatusConfig.defaults.barWidth;
-            barWidthSlider.value = Qt.binding(function() {
+            barWidthSlider.value = Qt.binding(function () {
                 return MatusConfig.barWidth;
             });
             MatusLogger.log("Set", "Bar width reset to " + MatusConfig.defaults.barWidth + "%");
@@ -240,13 +261,13 @@ Column {
         maxValue: 30
         unit: " px"
         defaultValue: MatusConfig.defaults.barFlatTopMargin
-        onSliderValueChanged: function(newValue) {
+        onSliderValueChanged: function (newValue) {
             MatusConfig.barFlatTopMargin = newValue;
             MatusLogger.log("Set", "Bar top margin: " + newValue + "px");
         }
         onResetClicked: {
             MatusConfig.barFlatTopMargin = MatusConfig.defaults.barFlatTopMargin;
-            barTopMarginSlider.value = Qt.binding(function() {
+            barTopMarginSlider.value = Qt.binding(function () {
                 return MatusConfig.barFlatTopMargin;
             });
             MatusLogger.log("Set", "Bar top margin reset to " + MatusConfig.defaults.barFlatTopMargin + "px");
@@ -269,13 +290,13 @@ Column {
         maxValue: 30
         unit: " px"
         defaultValue: MatusConfig.defaults.barFlatBottomMargin
-        onSliderValueChanged: function(newValue) {
+        onSliderValueChanged: function (newValue) {
             MatusConfig.barFlatBottomMargin = newValue;
             MatusLogger.log("Set", "Bar bottom margin: " + newValue + "px");
         }
         onResetClicked: {
             MatusConfig.barFlatBottomMargin = MatusConfig.defaults.barFlatBottomMargin;
-            barBottomMarginSlider.value = Qt.binding(function() {
+            barBottomMarginSlider.value = Qt.binding(function () {
                 return MatusConfig.barFlatBottomMargin;
             });
             MatusLogger.log("Set", "Bar bottom margin reset to " + MatusConfig.defaults.barFlatBottomMargin + "px");
@@ -298,13 +319,13 @@ Column {
         maxValue: 30
         unit: " px"
         defaultValue: MatusConfig.defaults.barFlatRadius
-        onSliderValueChanged: function(newValue) {
+        onSliderValueChanged: function (newValue) {
             MatusConfig.barFlatRadius = newValue;
             MatusLogger.log("Set", "Bar flat corner radius: " + newValue + "px");
         }
         onResetClicked: {
             MatusConfig.barFlatRadius = MatusConfig.defaults.barFlatRadius;
-            barFlatRadiusSlider.value = Qt.binding(function() {
+            barFlatRadiusSlider.value = Qt.binding(function () {
                 return MatusConfig.barFlatRadius;
             });
             MatusLogger.log("Set", "Bar flat corner radius reset to " + MatusConfig.defaults.barFlatRadius + "px");
@@ -329,10 +350,46 @@ Column {
         MatusConnectedButton {
             model: ["Popup", "Connected"]
             currentIndex: MatusConfig.connectedOverlay ? 1 : 0
-            onSelected: function(index) {
+            onSelected: function (index) {
                 MatusConfig.connectedOverlay = index === 1;
                 MatusLogger.log("Set", "Connected overlay: " + MatusConfig.connectedOverlay);
             }
+        }
+    }
+
+    // OS icon mode: auto-detect from distro or custom path
+    MatusSettingsRow {
+        iconName: "dvr"
+        title: "OS icon"
+        active: true
+        subtitle: MatusConfig.osIconMode === "custom" ? "Custom icon path" : "Auto-detect from distro"
+
+        MatusConnectedButton {
+            model: ["Auto", "Custom"]
+            currentIndex: MatusConfig.osIconMode === "custom" ? 1 : 0
+            onSelected: function (index) {
+                MatusConfig.osIconMode = index === 1 ? "custom" : "auto";
+                MatusLogger.log("Set", "OS icon mode: " + MatusConfig.osIconMode);
+            }
+        }
+    }
+
+    // Custom OS icon path (visible only in custom mode)
+    MatusTextInputRow {
+        title: "Icon path"
+        subtitle: "Absolute path to SVG or PNG"
+        iconName: "image"
+        active: isModified
+        visible: MatusConfig.osIconMode === "custom"
+        inputText: MatusConfig.osIconPath
+        inputWidth: 180
+        isModified: MatusConfig.osIconPath !== MatusConfig.defaults.osIconPath
+        onTextSubmitted: function (text) {
+            MatusConfig.osIconPath = text;
+            MatusLogger.log("Set", "OS icon path: " + text);
+        }
+        onResetClicked: {
+            MatusConfig.osIconPath = MatusConfig.defaults.osIconPath;
         }
     }
 
@@ -355,7 +412,7 @@ Column {
         getWidgetIcon: root.getWidgetIcon
         expandedSection: root.expandedSection
         onToggleRequest: root.expandedSection = root.expandedSection === "Left" ? "" : "Left"
-        onUpdate: function(list) {
+        onUpdate: function (list) {
             MatusConfig.barLeftLayout = list;
         }
     }
@@ -368,7 +425,7 @@ Column {
         getWidgetIcon: root.getWidgetIcon
         expandedSection: root.expandedSection
         onToggleRequest: root.expandedSection = root.expandedSection === "Middle" ? "" : "Middle"
-        onUpdate: function(list) {
+        onUpdate: function (list) {
             MatusConfig.barMiddleLayout = list;
         }
     }
@@ -381,7 +438,7 @@ Column {
         getWidgetIcon: root.getWidgetIcon
         expandedSection: root.expandedSection
         onToggleRequest: root.expandedSection = root.expandedSection === "Right" ? "" : "Right"
-        onUpdate: function(list) {
+        onUpdate: function (list) {
             MatusConfig.barRightLayout = list;
         }
     }

@@ -50,8 +50,9 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 *   `iconSizeSm` (16px): Button icons, chevrons.
 *   `iconSize` (18px): Standard UI status indicators.
 *   `iconSizeMd` (20px): Grid/list icons.
-*   `iconSizeLg` (24px): Panel headers.
-*   `iconSizeXl` (32px): Empty states, hero illustrations.
+*   `iconSizeLg` (22px): Panel headers.
+*   `iconSizeXLg` (24px): Larger.
+*   `iconSizeXXl` (28px): Empty states, hero illustrations.
 
 ---
 

@@ -29,14 +29,13 @@ Item {
         for (let i = 0; i < src.length; i++) {
             if (!src[i].closed)
                 active.push(src[i]);
-
         }
         root._notifModel = active;
     }
 
     function open() {
         if (!barWindow || isOpen)
-            return ;
+            return;
 
         MatusLogger.log("Notif", "Opening notification panel");
         _syncModel();
@@ -80,7 +79,7 @@ Item {
             anchors.margins: Theming.panelPadding
             spacing: Theming.spacingMd
             focus: true
-            Keys.onPressed: function(event) {
+            Keys.onPressed: function (event) {
                 if (event.key === Qt.Key_Escape) {
                     root.close();
                     event.accepted = true;
@@ -178,7 +177,6 @@ Item {
                         function onNotificationAdded(notifData) {
                             if (!notifData.closed)
                                 root._notifModel = [notifData].concat(root._notifModel);
-
                         }
 
                         function onNotificationRemoved(notifData) {
@@ -228,7 +226,7 @@ Item {
                         text: "notifications_off"
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                         font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.iconSizeXl
+                        font.pixelSize: Theming.iconSizeXXl
                     }
 
                     Text {

@@ -61,7 +61,6 @@ Rectangle {
                 onClicked: {
                     if (MatusServices.MatusBluetoothService.btEnabled)
                         MatusServices.MatusBluetoothService.toggleDiscovery();
-
                 }
             }
         }
@@ -163,7 +162,6 @@ Rectangle {
 
                                                 if (s === "connecting" || s === "disconnecting")
                                                     return "Connecting...";
-
                                             }
                                             return deviceRow.isConn ? "Connected" : "Paired";
                                         }
@@ -206,7 +204,7 @@ Rectangle {
                                         anchors.margins: -4
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: function(mouse) {
+                                        onClicked: function (mouse) {
                                             mouse.accepted = true;
                                             MatusLogger.log("BtDetail", "Disconnect: " + deviceRow.modelData.name);
                                             MatusServices.MatusBluetoothService.disconnectDevice(deviceRow.modelData);
@@ -229,7 +227,7 @@ Rectangle {
                                         anchors.margins: -4
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: function(mouse) {
+                                        onClicked: function (mouse) {
                                             mouse.accepted = true;
                                             const deviceName = deviceRow.modelData.name || deviceRow.modelData.deviceName || "Unknown Device";
                                             root.showConfirmPopup("Forget Device?", deviceName, "You will need to pair again to use this device.", "Forget");
@@ -385,7 +383,7 @@ Rectangle {
                             text: "bluetooth"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: Theming.iconSizeXl
+                            font.pixelSize: Theming.iconSizeXXl
                             opacity: Theming.opacityHint
                         }
 
@@ -423,7 +421,7 @@ Rectangle {
                             text: "bluetooth_disabled"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamilyIcon
-                            font.pixelSize: Theming.iconSizeXl
+                            font.pixelSize: Theming.iconSizeXXl
                             opacity: Theming.opacityHint
                         }
 
