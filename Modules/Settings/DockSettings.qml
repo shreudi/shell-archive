@@ -48,7 +48,7 @@ Column {
         MatusConnectedButton {
             model: ["Normal", "Tint", "Mono"]
             currentIndex: MatusConfig.dockIconStyle
-            onSelected: function(index) {
+            onSelected: function (index) {
                 MatusConfig.dockIconStyle = index;
                 MatusLogger.log("Set", "Dock icon style: " + index);
             }
@@ -79,13 +79,14 @@ Column {
         iconName: "apps"
         title: "Pinned applications"
         subtitle: "Comma-separated list of application desktop IDs"
+        active: isModified
         inputWidth: 300
         inputText: MatusConfig.dockPinnedApps.join(", ")
         isModified: JSON.stringify(MatusConfig.dockPinnedApps) !== JSON.stringify(MatusConfig.defaults.dockPinnedApps)
-        onTextSubmitted: function(text) {
-            let list = text.split(",").map((item) => {
+        onTextSubmitted: function (text) {
+            let list = text.split(",").map(item => {
                 return item.trim();
-            }).filter((item) => {
+            }).filter(item => {
                 return item.length > 0;
             });
             MatusConfig.dockPinnedApps = list;

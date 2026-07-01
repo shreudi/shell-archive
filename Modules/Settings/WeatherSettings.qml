@@ -19,6 +19,7 @@ Column {
         iconName: "location_on"
         title: "Weather location"
         subtitle: "Leave empty to auto-detect, or enter a city name"
+        active: isModified
         inputWidth: 140
         inputText: MatusConfig.weatherLocation
         commitOnFocusLoss: true
