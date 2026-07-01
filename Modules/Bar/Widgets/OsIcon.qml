@@ -56,6 +56,7 @@ MatusBarWidget {
         id: osRelease
 
         path: "/etc/os-release"
+        blockLoading: true // make sure the loading is done first
     }
 
     // Auto mode: tinted system icon via MultiEffect alpha mask
