@@ -50,128 +50,129 @@ Item {
     // ponytail: populated by lsTmpProc at load; lets queueAll skip re-decoding already-present /tmp files
     property var _existingTmpFiles: ({})
 
-    signal closeRequested()
+    signal closeRequested
 
     // Write helpers — route writes to the shared LauncherContent cache when
     // available, otherwise fall back to local maps for standalone usage.
     function _markQueued(id) {
-        var q = Object.assign({}, _queuedImages)
-        q[id] = true
-        _queuedImages = q
+        var q = Object.assign({}, _queuedImages);
+        q[id] = true;
+        _queuedImages = q;
     }
 
     function _markDecoded(id, ext) {
         if (launcherContent) {
-            var d = Object.assign({}, launcherContent.decodedImages)
-            d[id] = ext
-            launcherContent.decodedImages = d
+            var d = Object.assign({}, launcherContent.decodedImages);
+            d[id] = ext;
+            launcherContent.decodedImages = d;
         } else {
-            var d2 = Object.assign({}, _localDecodedImages)
-            d2[id] = ext
-            _localDecodedImages = d2
+            var d2 = Object.assign({}, _localDecodedImages);
+            d2[id] = ext;
+            _localDecodedImages = d2;
         }
     }
 
     function refresh() {
-        fetchProc.running = true
+        fetchProc.running = true;
     }
 
     function selectUp() {
         if (clipList.count > 0) {
-            clipList.decrementCurrentIndex()
-            clipList.positionViewAtIndex(clipList.currentIndex, ListView.Contain)
+            clipList.decrementCurrentIndex();
+            clipList.positionViewAtIndex(clipList.currentIndex, ListView.Contain);
         }
     }
 
     function selectDown() {
         if (clipList.count > 0) {
-            clipList.incrementCurrentIndex()
-            clipList.positionViewAtIndex(clipList.currentIndex, ListView.Contain)
+            clipList.incrementCurrentIndex();
+            clipList.positionViewAtIndex(clipList.currentIndex, ListView.Contain);
         }
     }
 
     function activateCurrent() {
         if (clipList.currentIndex >= 0 && clipList.currentIndex < clipList.count) {
-            var entry = _filteredEntries[clipList.currentIndex]
+            var entry = _filteredEntries[clipList.currentIndex];
             if (!entry)
-                return ;
+                return;
 
             if (entry.isImage) {
-                var type = entry.imageType || "image/png"
-                actionProc.command = ["sh", "-c", "cliphist decode " + entry.id + " | wl-copy -t " + type]
+                var type = entry.imageType || "image/png";
+                actionProc.command = ["sh", "-c", "cliphist decode " + entry.id + " | wl-copy -t " + type];
             } else {
-                actionProc.command = ["sh", "-c", "cliphist decode " + entry.id + " | wl-copy"]
+                actionProc.command = ["sh", "-c", "cliphist decode " + entry.id + " | wl-copy"];
             }
-            actionProc.running = true
-            MatusLogger.log("Clip", "Copied entry " + entry.id)
-            closeRequested()
+            actionProc.running = true;
+            MatusLogger.log("Clip", "Copied entry " + entry.id);
+            closeRequested();
         }
     }
 
     function deleteCurrent() {
         if (clipList.currentIndex >= 0 && clipList.currentIndex < clipList.count) {
-            var entry = _filteredEntries[clipList.currentIndex]
+            var entry = _filteredEntries[clipList.currentIndex];
             if (entry)
-                _deleteEntry(entry.id)
+                _deleteEntry(entry.id);
         }
     }
 
     function clearAll() {
-        actionProc.command = ["cliphist", "wipe"]
-        actionProc._pendingAction = "wipe"
-        actionProc.running = true
-        imageDecodeProc._queue = []
-        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell/cliphist-image/*"])
+        actionProc.command = ["cliphist", "wipe"];
+        actionProc._pendingAction = "wipe";
+        actionProc.running = true;
+        imageDecodeProc._queue = [];
+        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell/cliphist-image/*"]);
         // Reset image caches so re-populated entries aren't falsely skipped.
         if (launcherContent) {
-            launcherContent.decodedImages = {}
+            launcherContent.decodedImages = {};
         } else {
-            _localDecodedImages = {}
+            _localDecodedImages = {};
         }
-        _queuedImages = {}
-        _existingTmpFiles = {}
-        MatusLogger.log("Clip", "Cleared all entries — image cache reset")
+        _queuedImages = {};
+        _existingTmpFiles = {};
+        MatusLogger.log("Clip", "Cleared all entries — image cache reset");
     }
 
     function _deleteEntry(id) {
-        actionProc.command = ["sh", "-c", "cliphist list | awk -F'\\t' '$1==\"" + id + "\"' | cliphist delete"]
-        actionProc._pendingAction = "delete"
-        actionProc.running = true
-        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell/cliphist-image/" + id + ".*"])
-        MatusLogger.log("Clip", "Deleted entry " + id)
+        actionProc.command = ["sh", "-c", "cliphist list | awk -F'\\t' '$1==\"" + id + "\"' | cliphist delete"];
+        actionProc._pendingAction = "delete";
+        actionProc.running = true;
+        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell/cliphist-image/" + id + ".*"]);
+        MatusLogger.log("Clip", "Deleted entry " + id);
     }
 
     function _updateFilteredEntries() {
-        var query = filterText.toLowerCase().trim()
+        var query = filterText.toLowerCase().trim();
         if (query.length === 0) {
-            _filteredEntries = _entries.slice() // ponytail: no need to slice to 50, QML ListView lazily instantiates items
+            _filteredEntries = _entries.slice(); // ponytail: no need to slice to 50, QML ListView lazily instantiates items
         } else {
-            var results = []
+            var results = [];
             for (var i = 0; i < _entries.length; i++) {
-                var e = _entries[i]
+                var e = _entries[i];
                 if (e.isImage)
-                    continue
+                    continue;
                 if (e.content.toLowerCase().indexOf(query) !== -1) {
-                    results.push(e)
-                    if (results.length >= 50) break
+                    results.push(e);
+                    if (results.length >= 50)
+                        break;
                 }
             }
-            _filteredEntries = results
+            _filteredEntries = results;
         }
-        clipList.currentIndex = _filteredEntries.length > 0 ? 0 : -1
-        clipList.positionViewAtIndex(0, ListView.Beginning)
+        clipList.currentIndex = _filteredEntries.length > 0 ? 0 : -1;
+        clipList.positionViewAtIndex(0, ListView.Beginning);
     }
 
     function _extForMime(mime) {
         if (!mime)
-            return "png"
+            return "png";
         if (mime.indexOf("jpeg") !== -1)
-            return "jpg"
+            return "jpg";
         if (mime.indexOf("webp") !== -1)
-            return "webp"
+            return "webp";
         if (mime.indexOf("gif") !== -1)
-            return "gif"
-        return "png"
+            return "gif";
+        return "png";
     }
 
     onFilterTextChanged: searchDebounceTimer.restart()
@@ -186,9 +187,9 @@ Item {
 
     implicitHeight: {
         if (!isPopulating && _filteredEntries.length === 0) {
-            return headerRow.height + Theming.spacingMd + emptyText.height
+            return headerRow.height + Theming.spacingMd + emptyText.height;
         }
-        return headerRow.height + Theming.spacingMd + clipList.height
+        return headerRow.height + Theming.spacingMd + clipList.height;
     }
 
     // Fetches clipboard history from cliphist list.
@@ -200,37 +201,36 @@ Item {
 
         stdout: StdioCollector {
             onStreamFinished: {
-                var lines = text.split('\n').filter(function(line) {
-                    return line.trim() !== ""
-                })
-                var parsed = []
+                var lines = text.split('\n').filter(function (line) {
+                    return line.trim() !== "";
+                });
+                var parsed = [];
                 for (var i = 0; i < lines.length; i++) {
-                    var tabIdx = lines[i].indexOf('\t')
+                    var tabIdx = lines[i].indexOf('\t');
                     if (tabIdx === -1)
-                        continue
-
-                    var id = parseInt(lines[i].substring(0, tabIdx), 10)
-                    var content = lines[i].substring(tabIdx + 1)
-                    var isImage = content.indexOf('%%binary:') === 0 || /\[\[.*binary data.*\d+x\d+.*\]\]/.test(content)
-                    var imageType = ""
-                    var dimensions = ""
+                        continue;
+                    var id = parseInt(lines[i].substring(0, tabIdx), 10);
+                    var content = lines[i].substring(tabIdx + 1);
+                    var isImage = content.indexOf('%%binary:') === 0 || /\[\[.*binary data.*\d+x\d+.*\]\]/.test(content);
+                    var imageType = "";
+                    var dimensions = "";
                     if (isImage) {
                         if (content.indexOf('%%binary:') === 0) {
-                            var meta = content.substring(9).split(':')
+                            var meta = content.substring(9).split(':');
                             if (meta.length >= 2) {
-                                dimensions = meta[0] || ""
-                                imageType = meta[1] || ""
+                                dimensions = meta[0] || "";
+                                imageType = meta[1] || "";
                             }
                         } else {
-                            var dimMatch = content.match(/(\d+)x(\d+)/)
+                            var dimMatch = content.match(/(\d+)x(\d+)/);
                             if (dimMatch)
-                                dimensions = dimMatch[0]
+                                dimensions = dimMatch[0];
 
-                            var typeMatch = content.match(/\b(png|jpg|jpeg|gif|webp)\b/i)
+                            var typeMatch = content.match(/\b(png|jpg|jpeg|gif|webp)\b/i);
                             if (typeMatch)
-                                imageType = "image/" + typeMatch[1].toLowerCase()
+                                imageType = "image/" + typeMatch[1].toLowerCase();
                             else
-                                imageType = "image/png"
+                                imageType = "image/png";
                         }
                     }
                     parsed.push({
@@ -239,25 +239,25 @@ Item {
                         "isImage": isImage,
                         "imageType": imageType,
                         "dimensions": dimensions
-                    })
+                    });
                 }
-                root._entries = parsed
-                root._updateFilteredEntries()
-                imageDecodeProc.queueAll(parsed)
-                MatusLogger.log("Clip", "Loaded " + parsed.length + " entries")
+                root._entries = parsed;
+                root._updateFilteredEntries();
+                imageDecodeProc.queueAll(parsed);
+                MatusLogger.log("Clip", "Loaded " + parsed.length + " entries");
             }
         }
 
         stderr: StdioCollector {
             onStreamFinished: {
                 if (text.trim().length > 0)
-                    MatusLogger.error("Clip", "cliphist list failed: " + text.trim())
+                    MatusLogger.error("Clip", "cliphist list failed: " + text.trim());
             }
         }
 
-        onExited: function(exitCode) {
+        onExited: function (exitCode) {
             if (exitCode !== 0)
-                MatusLogger.error("Clip", "cliphist list exited with code " + exitCode)
+                MatusLogger.error("Clip", "cliphist list exited with code " + exitCode);
         }
     }
 
@@ -269,20 +269,20 @@ Item {
 
         running: false
 
-        onExited: function(exitCode) {
+        onExited: function (exitCode) {
             if (exitCode !== 0) {
-                MatusLogger.error("Clip", "Action failed with code " + exitCode)
+                MatusLogger.error("Clip", "Action failed with code " + exitCode);
             }
             if (_pendingAction === "delete" || _pendingAction === "wipe") {
-                _pendingAction = ""
-                fetchProc.running = true
+                _pendingAction = "";
+                fetchProc.running = true;
             }
         }
 
         stderr: StdioCollector {
             onStreamFinished: {
                 if (text.trim().length > 0)
-                    MatusLogger.error("Clip", "Action stderr: " + text.trim())
+                    MatusLogger.error("Clip", "Action stderr: " + text.trim());
             }
         }
     }
@@ -294,56 +294,56 @@ Item {
         property var _queue: []
 
         function _startNext() {
-            var e = _queue[0]
-            command = ["sh", "-c", "cliphist decode " + e.id + " > /tmp/matushell/cliphist-image/" + e.id + "." + e.ext + " || rm -f /tmp/matushell/cliphist-image/" + e.id + "." + e.ext]
-            running = true
+            var e = _queue[0];
+            command = ["sh", "-c", "cliphist decode " + e.id + " > /tmp/matushell/cliphist-image/" + e.id + "." + e.ext + " || rm -f /tmp/matushell/cliphist-image/" + e.id + "." + e.ext];
+            running = true;
         }
 
         function queueAll(entries) {
-            var firstIdx = Math.floor(clipList.contentY / Theming.rowHeightTall)
-            var lastIdx = Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2
+            var firstIdx = Math.floor(clipList.contentY / Theming.rowHeightTall);
+            var lastIdx = Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2;
             for (var i = 0; i < entries.length; i++) {
                 if (!entries[i].isImage)
-                    continue
+                    continue;
                 if (i < firstIdx || i > lastIdx)
-                    continue
+                    continue;
                 if (root._decodedImages[entries[i].id] !== undefined || root._queuedImages[entries[i].id])
-                    continue
-                var ext = root._extForMime(entries[i].imageType)
+                    continue;
+                var ext = root._extForMime(entries[i].imageType);
                 // If the file was decoded in a previous shell session, mark it decoded now — no re-decode needed.
                 if (root._existingTmpFiles[entries[i].id] !== undefined) {
-                    root._markDecoded(entries[i].id, root._existingTmpFiles[entries[i].id])
-                    continue
+                    root._markDecoded(entries[i].id, root._existingTmpFiles[entries[i].id]);
+                    continue;
                 }
                 _queue.push({
                     "id": entries[i].id,
                     "ext": ext
-                })
-                root._markQueued(entries[i].id)
+                });
+                root._markQueued(entries[i].id);
             }
             if (!running && _queue.length > 0)
-                _startNext()
+                _startNext();
         }
 
         running: false
 
-        onExited: function(exitCode) {
+        onExited: function (exitCode) {
             if (exitCode === 0 && _queue.length > 0) {
-                var item = _queue[0]
-                root._markDecoded(item.id, item.ext)
+                var item = _queue[0];
+                root._markDecoded(item.id, item.ext);
             } else if (exitCode !== 0 && _queue.length > 0) {
-                MatusLogger.error("Clip", "Decode failed for entry " + _queue[0].id + " with code " + exitCode)
+                MatusLogger.error("Clip", "Decode failed for entry " + _queue[0].id + " with code " + exitCode);
             }
             if (_queue.length > 0)
-                _queue.shift()
+                _queue.shift();
             if (_queue.length > 0)
-                _startNext()
+                _startNext();
         }
 
         stderr: StdioCollector {
             onStreamFinished: {
                 if (text.trim().length > 0)
-                    MatusLogger.error("Clip", "Decode stderr: " + text.trim())
+                    MatusLogger.error("Clip", "Decode stderr: " + text.trim());
             }
         }
     }
@@ -358,15 +358,15 @@ Item {
 
         stdout: StdioCollector {
             onStreamFinished: {
-                var map = {}
-                var lines = text.split('\n')
+                var map = {};
+                var lines = text.split('\n');
                 for (var i = 0; i < lines.length; i++) {
-                    var m = lines[i].match(/^(\d+)\.(\w+)$/)
+                    var m = lines[i].match(/^(\d+)\.(\w+)$/);
                     if (m)
-                        map[parseInt(m[1], 10)] = m[2]
+                        map[parseInt(m[1], 10)] = m[2];
                 }
-                root._existingTmpFiles = map
-                MatusLogger.log("Clip", "Found " + Object.keys(map).length + " pre-decoded images in /tmp")
+                root._existingTmpFiles = map;
+                MatusLogger.log("Clip", "Found " + Object.keys(map).length + " pre-decoded images in /tmp");
             }
         }
     }
@@ -449,15 +449,15 @@ Item {
                 radius: Theming.radiusSm
                 color: {
                     if (clipMouseArea.pressed)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
 
                     if (clipDelegate.index === clipList.currentIndex)
-                        return Theming.withAlpha(Theming.primary, Theming.opacityHover)
+                        return Theming.withAlpha(Theming.primary, Theming.opacityHover);
 
                     if (clipMouseArea.containsMouse)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
 
-                    return "transparent"
+                    return "transparent";
                 }
 
                 Behavior on color {
@@ -502,11 +502,11 @@ Item {
                     text: {
                         if (clipDelegate.modelData.isImage) {
                             if (clipDelegate._hasImage)
-                                return ""
+                                return "";
 
-                            return "Image" + (clipDelegate.modelData.dimensions ? " (" + clipDelegate.modelData.dimensions + ")" : "")
+                            return "Image" + (clipDelegate.modelData.dimensions ? " (" + clipDelegate.modelData.dimensions + ")" : "");
                         }
-                        return clipDelegate.modelData.content
+                        return clipDelegate.modelData.content;
                     }
                     visible: text.length > 0
                     color: clipDelegate.modelData.isImage ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint) : Theming.surfaceOn
@@ -526,8 +526,8 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: {
-                    clipList.currentIndex = clipDelegate.index
-                    root.activateCurrent()
+                    clipList.currentIndex = clipDelegate.index;
+                    root.activateCurrent();
                 }
                 onEntered: clipList.currentIndex = clipDelegate.index
             }
@@ -539,7 +539,7 @@ Item {
                 anchors.right: parent.right
                 anchors.rightMargin: Theming.spacingMd
                 anchors.verticalCenter: parent.verticalCenter
-                width: Theming.iconSizeXl
+                width: Theming.iconSizeXXl
                 height: width
                 radius: Theming.radiusSm
                 color: deleteMouse.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : "transparent"

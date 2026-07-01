@@ -131,8 +131,9 @@ Item {
     readonly property int iconSizeSm: Math.round(16 * fontMultiplier)
     readonly property int iconSize: Math.round(18 * fontMultiplier)
     readonly property int iconSizeMd: Math.round(20 * fontMultiplier)
-    readonly property int iconSizeLg: Math.round(24 * fontMultiplier)
-    readonly property int iconSizeXl: Math.round(32 * fontMultiplier)
+    readonly property int iconSizeLg: Math.round(22 * fontMultiplier)
+    readonly property int iconSizeXl: Math.round(24 * fontMultiplier)
+    readonly property int iconSizeXXl: Math.round(28 * fontMultiplier)
 
     // --- Spacing Tokens (scaled by spacingMultiplier) ---
 

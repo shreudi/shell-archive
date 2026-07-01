@@ -19,64 +19,64 @@ Item {
     property int maxVisibleItems: 8
     property var _filteredEmojis: []
 
-    signal closeRequested()
+    signal closeRequested
 
     function refresh() {
-        _updateFilteredEmojis()
+        _updateFilteredEmojis();
     }
 
     function selectUp() {
-        emojiList.decrementCurrentIndex()
+        emojiList.decrementCurrentIndex();
     }
 
     function selectDown() {
-        emojiList.incrementCurrentIndex()
+        emojiList.incrementCurrentIndex();
     }
 
     function activateCurrent() {
         if (emojiList.currentIndex >= 0 && emojiList.currentIndex < emojiList.count) {
-            var entry = _filteredEmojis[emojiList.currentIndex]
-            if (!entry) return
-
-            copyProc.command = ["wl-copy", entry.u]
-            copyProc.running = true
-            MatusLogger.log("Emoji", "Copied " + entry.n)
-            closeRequested()
+            var entry = _filteredEmojis[emojiList.currentIndex];
+            if (!entry)
+                return;
+            copyProc.command = ["wl-copy", entry.u];
+            copyProc.running = true;
+            MatusLogger.log("Emoji", "Copied " + entry.n);
+            closeRequested();
         }
     }
 
     function _updateFilteredEmojis() {
-        var query = filterText.toLowerCase().trim()
+        var query = filterText.toLowerCase().trim();
 
         if (query.length === 0) {
-            _filteredEmojis = EmojiDB.data
-            emojiList.currentIndex = _filteredEmojis.length > 0 ? 0 : -1
-            emojiList.positionViewAtIndex(0, ListView.Beginning)
-            return
+            _filteredEmojis = EmojiDB.data;
+            emojiList.currentIndex = _filteredEmojis.length > 0 ? 0 : -1;
+            emojiList.positionViewAtIndex(0, ListView.Beginning);
+            return;
         }
 
-        var results = []
-        var source = EmojiDB.data
+        var results = [];
+        var source = EmojiDB.data;
         for (var i = 0; i < source.length; i++) {
             if (source[i].s.indexOf(query) !== -1) {
-                results.push(source[i])
+                results.push(source[i]);
                 if (results.length >= _maxResults)
-                    break
+                    break;
             }
         }
 
-        _filteredEmojis = results
-        emojiList.currentIndex = results.length > 0 ? 0 : -1
-        emojiList.positionViewAtIndex(0, ListView.Beginning)
+        _filteredEmojis = results;
+        emojiList.currentIndex = results.length > 0 ? 0 : -1;
+        emojiList.positionViewAtIndex(0, ListView.Beginning);
     }
 
     onFilterTextChanged: searchDebounce.restart()
 
     implicitHeight: {
         if (!isPopulating && _filteredEmojis.length === 0) {
-            return emptyText.height
+            return emptyText.height;
         }
-        return emojiList.height
+        return emojiList.height;
     }
 
     Timer {
@@ -91,9 +91,9 @@ Item {
         id: copyProc
 
         running: false
-        onExited: function(exitCode) {
+        onExited: function (exitCode) {
             if (exitCode !== 0)
-                MatusLogger.error("Emoji", "wl-copy failed with code " + exitCode)
+                MatusLogger.error("Emoji", "wl-copy failed with code " + exitCode);
         }
     }
 
@@ -105,7 +105,7 @@ Item {
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
         model: root.isPopulating ? [] : root._filteredEmojis
-        
+
         delegate: Item {
             id: emojiDelegate
 
@@ -120,13 +120,20 @@ Item {
                 anchors.margins: 1
                 radius: Theming.radiusSm
                 color: {
-                    if (emojiMouseArea.pressed) return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
-                    if (emojiDelegate.index === emojiList.currentIndex) return Theming.withAlpha(Theming.primary, Theming.opacityHover)
-                    if (emojiMouseArea.containsMouse) return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
-                    return "transparent"
+                    if (emojiMouseArea.pressed)
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
+                    if (emojiDelegate.index === emojiList.currentIndex)
+                        return Theming.withAlpha(Theming.primary, Theming.opacityHover);
+                    if (emojiMouseArea.containsMouse)
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
+                    return "transparent";
                 }
 
-                Behavior on color { ColorAnimation { duration: Theming.plainDurationShort2 } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theming.plainDurationShort2
+                    }
+                }
             }
 
             RowLayout {
@@ -136,7 +143,7 @@ Item {
                 spacing: Theming.spacingMd
 
                 Item {
-                    Layout.preferredWidth: Theming.iconSizeXl * 1.5
+                    Layout.preferredWidth: Theming.iconSizeXXl * 1.5
                     Layout.fillHeight: true
 
                     Text {
@@ -144,14 +151,18 @@ Item {
                         text: emojiDelegate.modelData ? emojiDelegate.modelData.u : ""
                         color: Theming.surfaceOn
                         font.family: {
-                            if (!emojiDelegate.modelData) return Theming.fontFamily
-                            if (emojiDelegate.modelData.type === 'emoji') return "Noto Color Emoji"
-                            return Theming.fontFamily
+                            if (!emojiDelegate.modelData)
+                                return Theming.fontFamily;
+                            if (emojiDelegate.modelData.type === 'emoji')
+                                return "Noto Color Emoji";
+                            return Theming.fontFamily;
                         }
                         font.pixelSize: {
-                            if (!emojiDelegate.modelData) return Theming.iconSizeXl
-                            if (emojiDelegate.modelData.type === 'symbol' && emojiDelegate.modelData.u.length > 2) return Theming.fontSizeLarger
-                            return Theming.iconSizeXl
+                            if (!emojiDelegate.modelData)
+                                return Theming.iconSizeXXl;
+                            if (emojiDelegate.modelData.type === 'symbol' && emojiDelegate.modelData.u.length > 2)
+                                return Theming.fontSizeLarger;
+                            return Theming.iconSizeXXl;
                         }
                         horizontalAlignment: Text.AlignHCenter
                     }
@@ -190,8 +201,8 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: {
-                    emojiList.currentIndex = emojiDelegate.index
-                    root.activateCurrent()
+                    emojiList.currentIndex = emojiDelegate.index;
+                    root.activateCurrent();
                 }
                 onEntered: emojiList.currentIndex = emojiDelegate.index
             }
