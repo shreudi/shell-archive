@@ -13,6 +13,11 @@ MatusBarWidget {
     property string iconSource: ""
     property bool _iconResolved: false
 
+    readonly property string _resolvedIconPath: {
+        var p = MatusConfig.osIconPath
+        return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p
+    }
+
     function _parseOsRelease() {
         var text = osRelease.text();
         var logoMatch = text.match(/^LOGO="?(.+?)"?$/m);
@@ -98,7 +103,7 @@ MatusBarWidget {
             anchors.topMargin: -0.3 // move it abit up
 
             visible: MatusConfig.osIconMode === "custom" && MatusConfig.osIconPath !== ""
-            source: MatusConfig.osIconPath
+            source: root._resolvedIconPath
             fillMode: Image.PreserveAspectFit
             sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
         }
