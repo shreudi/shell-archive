@@ -42,8 +42,8 @@ Item {
         return 5000;
     }
 
-    signal popupExpired()
-    signal closeRequested()
+    signal popupExpired
+    signal closeRequested
 
     function dismiss() {
         if (!closed) {

@@ -54,7 +54,6 @@ Row {
                 onClicked: {
                     if (parent.action)
                         parent.action.invoke();
-
                 }
             }
         }

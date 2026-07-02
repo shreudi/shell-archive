@@ -68,7 +68,6 @@ PanelWindow {
             onDismissRequested: {
                 if (notifData)
                     MatusNotificationService.dismissPopup(notifData);
-
             }
         }
 

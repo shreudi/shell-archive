@@ -291,7 +291,7 @@ Item {
 
         target: contentItem
         property: "x"
-            from: root.cardWidth + root._leftSwipeBuffer + root._rightSwipeBuffer
+        from: root.cardWidth + root._leftSwipeBuffer + root._rightSwipeBuffer
         to: 0
         duration: Theming.motionDurationFastSpatial
         easing.type: Easing.BezierSpline
