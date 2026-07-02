@@ -66,13 +66,12 @@ Rectangle {
             implicitWidth: root.iconSize
             Layout.fillHeight: true
 
-            Text {
+            MatusIcon {
                 id: iconText
 
                 anchors.centerIn: parent
                 text: root.iconName
                 color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn)
-                font.family: Theming.fontFamilyIcon
                 font.pixelSize: root.iconSize
 
                 RotationAnimator on rotation {

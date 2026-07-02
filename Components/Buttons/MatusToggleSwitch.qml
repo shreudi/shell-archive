@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -57,10 +58,9 @@ Rectangle {
         x: root._amplifiedX
         color: root.checked ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, 0.5)
 
-        Text {
+        MatusIcon {
             anchors.centerIn: parent
             text: parent._icon
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Math.round(parent.currentSize * 0.65)
             color: Theming.primary
             opacity: parent._iconOpacity

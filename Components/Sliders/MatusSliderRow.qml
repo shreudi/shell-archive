@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -104,11 +105,10 @@ Rectangle {
                 isModified: root.defaultValue !== undefined && root.value !== root.defaultValue
                 onClicked: root.resetClicked()
             },
-            Text {
+            MatusIcon {
                 visible: root.expandable
                 text: "expand_more"
                 color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.iconSizeSm
                 Layout.alignment: Qt.AlignVCenter
                 rotation: root.expanded ? 180 : 0

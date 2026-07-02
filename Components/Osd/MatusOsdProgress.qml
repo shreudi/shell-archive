@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Sliders
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -23,11 +24,10 @@ Rectangle {
         anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingSm
 
-        Text {
+        MatusIcon {
             visible: root.showIcon && root.iconName !== ""
             text: root.iconName
             color: Theming.surfaceOn
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeTitle
             Layout.alignment: Qt.AlignVCenter
             Layout.rightMargin: Theming.spacingSm

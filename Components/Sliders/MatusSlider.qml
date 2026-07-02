@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Templates as T
 import qs.Core
+import qs.Components.Visual
 
 T.Slider {
     id: root
@@ -142,11 +143,10 @@ T.Slider {
             sourceComponent: Item {
                 visible: root.icon !== "" && root._iconSize > 0
 
-                Text {
+                MatusIcon {
                     text: root.icon
                     color: root.active && root.visualPosition > 0 ? Theming.primaryOn : Theming.surfaceVariantOn
                     font.pixelSize: root._iconSize
-                    font.family: Theming.fontFamilyIcon
 
                     anchors.centerIn: parent
                     horizontalAlignment: Text.AlignHCenter

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -23,13 +24,12 @@ Rectangle {
         anchors.centerIn: parent
         spacing: root._iconTextSpacing
 
-        Text {
+        MatusIcon {
             id: iconText
 
             visible: root.showIcon && root.iconName !== ""
             text: root.iconName
             color: Theming.primary
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeTitle
             anchors.verticalCenter: parent.verticalCenter
         }

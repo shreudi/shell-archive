@@ -53,14 +53,13 @@ Rectangle {
         z: 1
     }
 
-    Text {
+    MatusIcon {
         id: iconText
 
         width: parent.width
         height: parent.height
         text: root.iconName
         color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (root.active ? Theming.primary : Theming.surfaceVariantOn)
-        font.family: Theming.fontFamilyIcon
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

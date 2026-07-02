@@ -77,11 +77,10 @@ Item {
                     anchors.centerIn: parent
                     spacing: Theming.spacingSm
 
-                    Text {
+                    MatusIcon {
                         visible: segment._hasIcon
                         text: segment._iconName
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
-                        font.family: Theming.fontFamilyIcon
                         font.pixelSize: root.iconSize
                         anchors.verticalCenter: parent.verticalCenter
 
