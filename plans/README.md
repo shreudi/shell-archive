@@ -9,7 +9,7 @@ honor its STOP conditions, and update your row when done.
 | Plan | Title | Priority | Effort | Depends on | Status |
 |------|-------|----------|--------|------------|--------|
 | 001  | Notification pipeline (queue stall + ScriptModel + timer) | P1 | S | — | DONE |
-| 002  | install.sh `awwww` typo + README onboarding | P1 | S | — | TODO |
+| 002  | install.sh `awwww` typo + README onboarding | P1 | S | — | DONE |
 | 003  | Docs accuracy (namespaces, signals, index, collector) | P2 | S | — | TODO |
 | 004  | Battery OSD + low-battery alert + persistent notification | P2 | S | — | TODO |
 

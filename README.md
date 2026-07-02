@@ -10,14 +10,14 @@ A custom desktop shell for [Hyprland](https://hyprland.org/), built with [Quicks
 - `google-sans` font (or change `Theming.fontFamily`)
 - `material-symbols-rounded` font (or change `Theming.fontFamilyIcon`)
 
-Install all dependencies (Arch Linux): `./scripts/install-deps.sh`
+Install all dependencies (Arch Linux): `./scripts/install.sh -d`
 
 ## Setup
 
 Clone, then run the full installer (deps + symlinks + shaders + emojis):
 
 ```bash
-git clone ~/.config/quickshell/Matushell
+git clone https://github.com/haikalllp/Matushell-Shell-priv ~/.config/quickshell/Matushell
 ./scripts/install.sh
 quickshell -p ~/.config/quickshell/Matushell
 ```
