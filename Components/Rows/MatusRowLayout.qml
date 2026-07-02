@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Visual
 
 RowLayout {
     id: root
@@ -38,11 +39,10 @@ RowLayout {
         radius: Theming.iconCircleSize / 2
         color: root.active ? root.activeIconBgColor : root.inactiveIconBgColor
 
-        Text {
+        MatusIcon {
             anchors.centerIn: parent
             text: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
             color: root.active ? root.activeIconTextColor : root.inactiveIconTextColor
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.iconSizeSm
         }
 
@@ -54,11 +54,10 @@ RowLayout {
         }
     }
 
-    Text {
+    MatusIcon {
         visible: root.showIcon && !root.showIconCircle
         text: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
         color: root.active ? Theming.primary : root.inactiveIconTextColor
-        font.family: Theming.fontFamilyIcon
         font.pixelSize: Theming.iconSizeSm
         Layout.alignment: Qt.AlignVCenter
     }
@@ -80,7 +79,7 @@ RowLayout {
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
-            font.weight: Theming.fontWeightDemiBold
+            font.variableAxes: Theming.fontAxesDemiBold
             Layout.fillWidth: true
             elide: Text.ElideRight
         }

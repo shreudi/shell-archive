@@ -46,7 +46,7 @@ Rectangle {
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
-                font.weight: Theming.fontWeightDemiBold
+                font.variableAxes: Theming.fontAxesDemiBold
                 Layout.fillWidth: true
             }
 
@@ -93,7 +93,7 @@ Rectangle {
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeNormal
-                        font.weight: Theming.fontWeightDemiBold
+                        font.variableAxes: Theming.fontAxesDemiBold
                         visible: pairedRepeater.count > 0
                     }
 
@@ -128,10 +128,9 @@ Rectangle {
                                 anchors.rightMargin: Theming.spacingMd
                                 spacing: Theming.spacingSm
 
-                                Text {
+                                MatusIcon {
                                     text: MatusServices.MatusBluetoothService.getDeviceIcon(deviceRow.modelData)
                                     color: deviceRow.isConn ? Theming.primary : Theming.surfaceOn
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSize
                                     Layout.alignment: Qt.AlignVCenter
                                 }
@@ -145,7 +144,7 @@ Rectangle {
                                         color: Theming.surfaceOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeNormal
-                                        font.weight: deviceRow.isConn ? Theming.fontWeightMedium : Theming.fontWeightNormal
+                                        font.variableAxes: deviceRow.isConn ? Theming.fontAxesMedium : Theming.fontAxesRegular
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
                                     }
@@ -180,20 +179,18 @@ Rectangle {
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
-                                Text {
+                                MatusIcon {
                                     visible: deviceRow.isConn && !deviceRow.isBusy
                                     text: "check_circle"
                                     color: Theming.primary
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
-                                Text {
+                                MatusIcon {
                                     visible: deviceRow.isConn && !deviceRow.isBusy
                                     text: "link_off"
                                     color: btDisconnectMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
 
@@ -212,11 +209,10 @@ Rectangle {
                                     }
                                 }
 
-                                Text {
+                                MatusIcon {
                                     visible: !deviceRow.isConn && !deviceRow.isBusy
                                     text: "delete"
                                     color: btForgetMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
 
@@ -269,7 +265,7 @@ Rectangle {
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeNormal
-                        font.weight: Theming.fontWeightDemiBold
+                        font.variableAxes: Theming.fontAxesDemiBold
                     }
 
                     Repeater {
@@ -294,10 +290,9 @@ Rectangle {
                                 anchors.rightMargin: Theming.spacingMd
                                 spacing: Theming.spacingSm
 
-                                Text {
+                                MatusIcon {
                                     text: MatusServices.MatusBluetoothService.getDeviceIcon(availRow.modelData)
                                     color: Theming.surfaceOn
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSize
                                     Layout.alignment: Qt.AlignVCenter
                                 }
@@ -323,10 +318,9 @@ Rectangle {
                                     }
                                 }
 
-                                Text {
+                                MatusIcon {
                                     text: "add_circle_outline"
                                     color: Theming.primary
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
                                 }
@@ -378,11 +372,10 @@ Rectangle {
                         anchors.centerIn: parent
                         spacing: Theming.spacingMd
 
-                        Text {
+                        MatusIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: "bluetooth"
                             color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamilyIcon
                             font.pixelSize: Theming.iconSizeXXl
                             opacity: Theming.opacityHint
                         }
@@ -416,11 +409,10 @@ Rectangle {
                         anchors.centerIn: parent
                         spacing: Theming.spacingMd
 
-                        Text {
+                        MatusIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: "bluetooth_disabled"
                             color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamilyIcon
                             font.pixelSize: Theming.iconSizeXXl
                             opacity: Theming.opacityHint
                         }

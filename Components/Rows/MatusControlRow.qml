@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -36,11 +37,10 @@ Rectangle {
             root.iconClicked();
         }
         rightChildren: [
-            Text {
+            MatusIcon {
                 visible: root.expandable
                 text: "expand_more"
                 color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.iconSizeSm
                 rotation: root.expanded ? 180 : 0
 

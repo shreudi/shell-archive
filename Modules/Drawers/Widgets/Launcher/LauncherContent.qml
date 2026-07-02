@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import qs.Core
+import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp  // scanner anchor: loaded dynamically via Loader (IGNORE UNUSED IMPORTS)
 import qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews  // scanner anchor: loaded dynamically via Loader source strings (IGNORE UNUSED IMPORTS)
 
@@ -243,7 +244,7 @@ Item {
                 text: "Navigate"
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmaller
-                font.weight: Theming.fontWeightMedium
+                font.variableAxes: Theming.fontAxesMedium
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             }
         }
@@ -284,7 +285,7 @@ Item {
                 }
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmaller
-                font.weight: Theming.fontWeightMedium
+                font.variableAxes: Theming.fontAxesMedium
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             }
         }
@@ -319,7 +320,7 @@ Item {
                 text: "Switch View"
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmaller
-                font.weight: Theming.fontWeightMedium
+                font.variableAxes: Theming.fontAxesMedium
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             }
         }
@@ -347,7 +348,7 @@ Item {
         color: Theming.surfaceOn
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
-        font.weight: Theming.fontWeightDemiBold
+        font.variableAxes: Theming.fontAxesDemiBold
         verticalAlignment: Text.AlignVCenter
         leftPadding: Theming.spacingMd + Theming.iconSizeXl + Theming.spacing
         rightPadding: Theming.spacingMd
@@ -410,7 +411,7 @@ Item {
         }
 
         // Contextual search/mode icon
-        Text {
+        MatusIcon {
             id: searchIcon
 
             anchors.left: parent.left
@@ -425,7 +426,6 @@ Item {
 
                 return "search";
             }
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.iconSizeXl
             color: searchField.activeFocus ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 

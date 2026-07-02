@@ -8,6 +8,7 @@ import qs.Services
 import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Sliders
+import qs.Components.Visual
 
 Item {
     id: root
@@ -49,11 +50,10 @@ Item {
                 color: Theming.surfaceContainerHigh
                 clip: true
 
-                Text {
+                MatusIcon {
                     anchors.centerIn: parent
                     text: "music_note"
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.iconSizeXXl
                     visible: artImg.status !== Image.Ready
                 }
@@ -77,7 +77,7 @@ Item {
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeLarger
-                    font.weight: Theming.fontWeightDemiBold
+                    font.variableAxes: Theming.fontAxesDemiBold
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     maximumLineCount: 2
@@ -228,10 +228,9 @@ Item {
             width: parent.width
             spacing: Theming.spacingSm
 
-            Text {
+            MatusIcon {
                 text: "music_note"
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.iconSizeSm
                 Layout.alignment: Qt.AlignVCenter
             }

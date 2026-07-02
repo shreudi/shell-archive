@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
+import qs.Components.Visual
 
 Item {
     id: root
@@ -371,11 +372,10 @@ Item {
                             anchors.centerIn: parent
                             spacing: Theming.spacingSm
 
-                            Text {
+                            MatusIcon {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: cell.actionData.icon
                                 color: cell.textColor
-                                font.family: Theming.fontFamilyIcon
                                 font.pixelSize: Theming.iconSizeLg
 
                                 Behavior on color {
@@ -439,11 +439,10 @@ Item {
                 spacing: Theming.spacingSm
                 opacity: root.holdProgress > 0 ? 1 : Theming.opacityHint
 
-                Text {
+                MatusIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "touch_app"
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.fontSizeSmallie
                 }
 

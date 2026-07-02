@@ -1,5 +1,6 @@
 //@ pragma Env QT_SCALE_FACTOR=1
 //@ pragma DefaultEnv QSG_RENDER_LOOP=threaded
+//@ pragma NativeTextRendering
 //@ pragma DropExpensiveFonts
 //@ pragma IconTheme Papirus
 

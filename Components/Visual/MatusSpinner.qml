@@ -1,9 +1,10 @@
 import QtQuick
 import qs.Core
+import qs.Components.Visual
 
 // Rotating "sync" icon spinner for loading/scanning states.
 // Override color, font.pixelSize, opacity, Layout props as needed.
-Text {
+MatusIcon {
     id: root
 
     property bool running: true
@@ -11,7 +12,6 @@ Text {
 
     text: "sync"
     color: Theming.surfaceVariantOn
-    font.family: Theming.fontFamilyIcon
     font.pixelSize: Theming.iconSize
 
     RotationAnimator on rotation {

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Visual
 import qs.Modules.Notifications.Components
 
 Item {
@@ -82,7 +83,7 @@ Item {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeNormal
-                        font.weight: Theming.fontWeightDemiBold
+                        font.variableAxes: Theming.fontAxesDemiBold
                         elide: Text.ElideRight
                         maximumLineCount: 1
                     }
@@ -99,10 +100,9 @@ Item {
                     }
                 }
 
-                Text {
+                MatusIcon {
                     text: "expand_" + (root.expanded ? "less" : "more")
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.iconSizeSm
 
                     MouseArea {
@@ -113,10 +113,9 @@ Item {
                     }
                 }
 
-                Text {
+                MatusIcon {
                     text: "close"
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.iconSizeSm
 
                     MouseArea {

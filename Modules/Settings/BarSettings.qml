@@ -132,7 +132,7 @@ Column {
         color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
-        font.weight: Theming.fontWeightDemiBold
+        font.variableAxes: Theming.fontAxesDemiBold
     }
 
     // Bar shape mode: Float vs Connected
@@ -338,7 +338,7 @@ Column {
         color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
-        font.weight: Theming.fontWeightDemiBold
+        font.variableAxes: Theming.fontAxesDemiBold
     }
 
     MatusSettingsRow {
@@ -399,7 +399,7 @@ Column {
         color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
-        font.weight: Theming.fontWeightDemiBold
+        font.variableAxes: Theming.fontAxesDemiBold
     }
 
     // Each LayoutSection card manages the widgets for one bar position

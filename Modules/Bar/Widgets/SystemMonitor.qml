@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Bar
+import qs.Components.Visual
 
 MatusBarWidget {
     id: root
@@ -12,10 +13,9 @@ MatusBarWidget {
 
         spacing: Theming.spacingSm
 
-        Text {
+        MatusIcon {
             text: "memory"
             color: Theming.primary
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeNormal
         }
 
@@ -24,7 +24,7 @@ MatusBarWidget {
             color: Theming.primary
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
-            font.weight: Theming.fontWeightMedium
+            font.variableAxes: Theming.fontAxesMedium
         }
 
         Rectangle {
@@ -33,10 +33,9 @@ MatusBarWidget {
             color: Theming.outlineVariant
         }
 
-        Text {
+        MatusIcon {
             text: "memory_alt"
             color: Theming.secondary
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeNormal
         }
 
@@ -45,7 +44,7 @@ MatusBarWidget {
             color: Theming.secondary
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
-            font.weight: Theming.fontWeightMedium
+            font.variableAxes: Theming.fontAxesMedium
         }
     }
 }

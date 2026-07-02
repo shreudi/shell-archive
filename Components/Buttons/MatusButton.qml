@@ -20,7 +20,7 @@ Rectangle {
     readonly property real contentWidth: contentRow.implicitWidth + Theming.spacingLg * 2
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
 
-    signal clicked()
+    signal clicked
 
     implicitHeight: root.buttonHeight
     implicitWidth: root.contentWidth
@@ -66,13 +66,12 @@ Rectangle {
             implicitWidth: root.iconSize
             Layout.fillHeight: true
 
-            Text {
+            MatusIcon {
                 id: iconText
 
                 anchors.centerIn: parent
                 text: root.iconName
                 color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn)
-                font.family: Theming.fontFamilyIcon
                 font.pixelSize: root.iconSize
 
                 RotationAnimator on rotation {
@@ -91,7 +90,8 @@ Rectangle {
             color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceOn)
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
-            font.weight: Theming.fontWeightDemiBold
+            font.variableAxes: Theming.fontAxesDemiBold
+            renderType: Text.QtRendering // look better here
             Layout.fillWidth: true
             Layout.fillHeight: true
             elide: Text.ElideRight
@@ -106,7 +106,7 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onPressed: function(mouse) {
+        onPressed: function (mouse) {
             ripple.triggerRipple(mouse.x, mouse.y);
         }
         onClicked: root.clicked()

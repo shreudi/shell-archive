@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Components
 
 Item {
@@ -184,7 +185,7 @@ Item {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeNormal
-                        font.weight: Theming.fontWeightDemiBold
+                        font.variableAxes: Theming.fontAxesDemiBold
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
@@ -227,7 +228,7 @@ Item {
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
-        font.weight: Theming.fontWeightDemiBold
+        font.variableAxes: Theming.fontAxesDemiBold
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
@@ -276,10 +277,9 @@ Item {
                 anchors.rightMargin: Theming.spacingMd
                 spacing: Theming.spacingMd
 
-                Text {
+                MatusIcon {
                     text: cmdDelegate.modelData ? cmdDelegate.modelData.icon : ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.iconSizeLg
                     Layout.alignment: Qt.AlignVCenter
                 }
@@ -294,7 +294,7 @@ Item {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeNormal
-                        font.weight: Theming.fontWeightDemiBold
+                        font.variableAxes: Theming.fontAxesDemiBold
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -38,8 +39,7 @@ Rectangle {
         anchors.centerIn: parent
         spacing: Theming.spacing
 
-        Text {
-            font.family: Theming.fontFamilyIcon
+        MatusIcon {
             font.pixelSize: Math.round(Theming.iconSize * 1.1)
             text: "\ue000"
             color: Theming.errorOn
@@ -48,7 +48,7 @@ Rectangle {
         Text {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeLarger
-            font.weight: Theming.fontWeightMedium
+            font.variableAxes: Theming.fontAxesMedium
             text: "Incorrect password"
             color: Theming.errorOn
         }

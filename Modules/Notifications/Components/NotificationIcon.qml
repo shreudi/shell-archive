@@ -43,6 +43,6 @@ Rectangle {
         color: root.isCritical ? Theming.error : Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeSmall
-        font.weight: Theming.fontWeightMedium
+        font.variableAxes: Theming.fontAxesMedium
     }
 }

@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Core
+import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Components
 
 /**
@@ -385,7 +386,7 @@ Item {
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeLarger
-            font.weight: Theming.fontWeightMedium
+            font.variableAxes: Theming.fontAxesMedium
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -473,10 +474,9 @@ Item {
                 anchors.rightMargin: Theming.spacingMd + deleteBtn.width + Theming.spacingMd
                 spacing: Theming.spacingMd
 
-                Text {
+                MatusIcon {
                     text: clipDelegate.modelData.isImage ? "image" : "content_paste"
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.iconSizeLg
                     visible: !(clipDelegate.modelData.isImage && clipDelegate._hasImage)
                     Layout.alignment: Qt.AlignVCenter
@@ -544,11 +544,10 @@ Item {
                 radius: Theming.radiusSm
                 color: deleteMouse.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : "transparent"
 
-                Text {
+                MatusIcon {
                     anchors.centerIn: parent
                     text: "delete"
                     color: deleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.iconSize
 
                     Behavior on color {

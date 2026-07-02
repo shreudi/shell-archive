@@ -21,17 +21,21 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 
 ### 2.1 Font Families & Weights
 *   `fontFamily`: `"Google Sans Flex"` (Body text axes: light, regular, medium, bold)
-*   `fontFamilyIcon`: `"Material Symbols Rounded"` (System icons)
+*   `fontFamilyIcon`: `"Material Symbols Rounded"` (System icons — use `MatusIcon` component)
 *   `fontFamilyMono`: `"Google Sans Code"` (Monospace text)
 *   `fontFamilyNerd`: `"JetBrainsMono Nerd Font"` (Fallback icon support)
 
-| Weight Token | Qt Font Enum | Variable Axis (wght) | Width Axis (wdth) |
+> **Active variable axes:** Google Sans Flex text uses `font.variableAxes: Theming.fontAxes*` (not `font.weight`). See [font-rendering.md](font-rendering.md) for the full rendering strategy.
+
+| Axes Token | Weight Token (mono only) | wght | wdth |
 |---|---|---|---|
-| `fontWeightLight` | `Font.Light` | 300 | 100 |
-| `fontWeightNormal` | `Font.Normal` | 450 | 100 |
-| `fontWeightMedium` | `Font.Medium` | 500 | 100 |
-| `fontWeightDemiBold` | `Font.DemiBold` | 550 | 100 |
-| `fontWeightBold` | `Font.Bold` | 700 | 100 |
+| `fontAxesLight` | `fontWeightLight` | 300 | 100 |
+| `fontAxesRegular` | `fontWeightNormal` | **450** | 100 |
+| `fontAxesMedium` | `fontWeightMedium` | 500 | 100 |
+| `fontAxesDemiBold` | `fontWeightDemiBold` | **550** | 100 |
+| `fontAxesBold` | `fontWeightBold` | 700 | 100 |
+
+> `fontWeight*` tokens remain for non-variable fonts (mono, nerd). `fontIconGrad` provides theme-aware icon grade (`-25` dark / `0` light).
 
 ### 2.2 Font Sizes (Scaled by `fontMultiplier`)
 *   `fontSizeSmallest` (10px): Badges, counters.

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Overlays
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -59,7 +60,7 @@ Rectangle {
                 color: Theming.primary
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
-                font.weight: Theming.fontWeightDemiBold
+                font.variableAxes: Theming.fontAxesDemiBold
                 Layout.leftMargin: Theming.spacing
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -216,19 +217,17 @@ Rectangle {
                                     anchors.centerIn: parent
                                     spacing: root._pillSpacing
 
-                                    Text {
+                                    MatusIcon {
                                         text: "drag_indicator"
                                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                        font.family: Theming.fontFamilyIcon
                                         font.pixelSize: Theming.iconSizeSm
                                         Layout.alignment: Qt.AlignVCenter
                                     }
 
-                                    Text {
+                                    MatusIcon {
                                         visible: _icon !== ""
                                         text: _icon
                                         color: Theming.primary
-                                        font.family: Theming.fontFamilyIcon
                                         font.pixelSize: Theming.iconSizeSm
                                         Layout.alignment: Qt.AlignVCenter
                                     }
@@ -238,16 +237,15 @@ Rectangle {
                                         color: Theming.surfaceOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSmall
-                                        font.weight: Theming.fontWeightMedium
+                                        font.variableAxes: Theming.fontAxesMedium
                                         elide: Text.ElideRight
                                         Layout.maximumWidth: 140
                                         Layout.alignment: Qt.AlignVCenter
                                     }
 
-                                    Text {
+                                    MatusIcon {
                                         text: "close"
                                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                        font.family: Theming.fontFamilyIcon
                                         font.pixelSize: Theming.iconSizeSm
                                         Layout.alignment: Qt.AlignVCenter
 

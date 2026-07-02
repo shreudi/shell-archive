@@ -77,12 +77,12 @@ Item {
                     anchors.centerIn: parent
                     spacing: Theming.spacingSm
 
-                    Text {
+                    MatusIcon {
                         visible: segment._hasIcon
                         text: segment._iconName
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
-                        font.family: Theming.fontFamilyIcon
                         font.pixelSize: root.iconSize
+                        renderType: Text.QtRendering // look better here
                         anchors.verticalCenter: parent.verticalCenter
 
                         Behavior on color {
@@ -101,7 +101,10 @@ Item {
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
                         font.family: Theming.fontFamily
                         font.pixelSize: root.fontSize
-                        font.weight: Theming.fontWeightDemiBold
+                        font.variableAxes: Theming.fontAxesDemiBold
+                        renderType: Text.QtRendering // look better here
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                         anchors.verticalCenter: parent.verticalCenter
 
                         Behavior on color {
@@ -128,7 +131,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onPressed: function(mouse) {
+                    onPressed: function (mouse) {
                         ripple.triggerRipple(mouse.x, mouse.y);
                     }
                     onClicked: root.selected(index)

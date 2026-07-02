@@ -246,6 +246,14 @@ Text-only OSD overlay. Shows icon + label text (suspend countdown, notifications
 
 ## 7. Visual (`Components/Visual/`)
 
+### 7.0 `MatusIcon`
+Material Symbols icon text element with variable-font axes. Extends `Text`. All icons must use `MatusIcon` instead of bare `Text` — see [font-rendering.md](font-rendering.md).
+*   **Properties:**
+    *   `fill` (`real`, Default: `0`): 0 = outlined, 1 = filled icon variant.
+    *   `grad` (`int`, Default: `Theming.fontIconGrad`): Theme-aware grade (-25 dark / 0 light).
+*   **Built-in:** Sets `font.family: Theming.fontFamilyIcon`, `font.hintingPreference: Font.PreferNoHinting`, and `font.variableAxes` with `FILL`/`GRAD`/`opsz`/`wght` (opsz tracks pixel size, wght mirrors inherited weight).
+*   **Usage:** Override `text`, `color`, `font.pixelSize`, `Layout.*` as needed. Use `fill: 1` for filled icons.
+
 ### 7.1 `RoundCorner`
 Shape that renders a precise 90-degree quarter circle. Used for hugging panels.
 *   **Properties:**

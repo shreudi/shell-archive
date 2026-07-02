@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Visual
 
 Rectangle {
     id: picker
@@ -53,11 +54,10 @@ Rectangle {
                     anchors.centerIn: parent
                     spacing: Theming.spacingSm
 
-                    Text {
+                    MatusIcon {
                         visible: pill._addIcon !== ""
                         text: pill._addIcon
                         color: Theming.primary
-                        font.family: Theming.fontFamilyIcon
                         font.pixelSize: Theming.iconSizeSm
                         anchors.verticalCenter: parent.verticalCenter
                     }
@@ -67,7 +67,7 @@ Rectangle {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmall
-                        font.weight: Theming.fontWeightMedium
+                        font.variableAxes: Theming.fontAxesMedium
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                     }
