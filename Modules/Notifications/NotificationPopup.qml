@@ -223,6 +223,13 @@ Item {
                     anchors.left: parent.left
                     width: parent.width * (root.notifData ? root.notifData.timeoutProgress : 1)
                     color: root.isCritical ? Theming.error : Theming.primary
+
+                    Behavior on width {
+                        NumberAnimation {
+                            duration: 100
+                            easing.type: Easing.Linear
+                        }
+                    }
                 }
             }
         }
