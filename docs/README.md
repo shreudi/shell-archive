@@ -14,6 +14,9 @@ This directory contains the developer documentation and design constraints for M
 *   **[drawers.md](architecture/drawers.md)**
     *   *Keywords:* drawers, dynamic island, dock, launcher, PanelWindow, hugging shape, input mask, exclusive zone, Wayland.
     *   *Focus:* Unification of the Dock and Launcher into a fluid, bottom-anchored dynamic island.
+*   **[imports-and-vfs.md](architecture/imports-and-vfs.md)**
+    *   *Keywords:* imports, VFS, scanner, qmldir, qmlls, module not installed, scanner anchor, dynamic loading, Loader, Repeater, VSCode, linting, qmlformat.
+    *   *Focus:* How Quickshell's import-driven scanner resolves `qs.*` modules from directory paths, synthesizes qmldirs, and the anchor-import rule for dynamically-loaded modules.
 
 ### 2. User Interface (UI)
 *   **[design-tokens.md](ui/design-tokens.md)**
@@ -25,6 +28,9 @@ This directory contains the developer documentation and design constraints for M
 *   **[motion-and-shapes.md](ui/motion-and-shapes.md)**
     *   *Keywords:* animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand.
     *   *Focus:* Animation systems, transition timing, panel scaling, viewport clipping, and edge curves.
+*   **[advanced-masking.md](ui/advanced-masking.md)**
+    *   *Keywords:* masking, MultiEffect, ShaderEffectSource, transparency, alpha blending, FBO, white edge artifact, drop shadow, shadow-flatten, hole-cutting mask, maskInverted, layer.enabled, unified shell.
+    *   *Focus:* The two `MultiEffect` masking patterns (shadow-flatten and hole-cutting) used to build seamless transparent shell surfaces under Hyprland blur.
 
 ### 3. Constraints & Gotchas
 *   **[performance.md](constraints/performance.md)**

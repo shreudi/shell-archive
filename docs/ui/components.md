@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -24,6 +24,15 @@ Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions
     *   `barWindow` (`var`): Must provide `isWidgetVisible(widgetId)` and `getWidgetUrl(widgetId)`.
     *   `layout` (`var`, Default: `[]`): Array of widget ID strings (e.g., `["clock", "weather"]`).
 *   **Pattern:** Each entry is loaded via a `Loader` whose `active` property is gated by `barWindow.isWidgetVisible()` for hardware guards (e.g., hiding `powerProfileToggle` on desktops).
+
+### 1.5 `OsIcon` (bar widget)
+Bar widget that displays the OS/distro logo and fires the Launcher toggle. Lives in `Modules/Bar/Widgets/OsIcon.qml` (a bar widget, not a `Components/Bar/` primitive) and extends `MatusBarWidget`.
+*   **Modes:** Driven by `MatusConfig.osIconMode`:
+    *   `"auto"` — resolves a system icon from `/etc/os-release` (`LOGO` then `ID`/`ID-logo` fields) via `Quickshell.iconPath()`, then tints it with `Theming.primary` using a `MultiEffect` alpha mask.
+    *   `"custom"` — renders a full-color image from `MatusConfig.osIconPath` (`~` expanded to `$HOME`).
+    *   Fallback — Material Symbol `dvr` glyph (color `Theming.primary`) if no icon resolves in auto mode, or when custom mode has an empty path.
+*   **Config:** `MatusConfig.osIconMode` (`"auto"` default | `"custom"`), `MatusConfig.osIconPath` (path for custom mode; `""` default).
+*   **Action:** Fires `MatusOverlays.toggleLauncher()` on click (see [§8 MatusOverlays](#8-related-matusoverlays-core-singleton)).
 
 ---
 
@@ -267,5 +276,5 @@ Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVa
 ## 8. Related: `MatusOverlays` (Core Singleton)
 
 Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouples bar toggle widgets from their target panels. Instead of injecting panel references into widgets, widgets emit signals via `MatusOverlays` and the shell root wires them to the appropriate panel's `toggle()`.
-*   **Signals:** `toggleControlCenter()`, `toggleSettings()`, `togglePowerMenu()`, `toggleNotifications()`, `toggleMediaPlayer()`, `togglePowerProfile()`, `pickColor()`, `showTextOsd(string icon, string text)`.
+*   **Signals:** `toggleControlCenter()`, `toggleSettings()`, `togglePowerMenu()`, `toggleNotifications()`, `toggleMediaPlayer()`, `togglePowerProfile()`, `toggleLauncher()`, `pickColor()`, `showTextOsd(string icon, string text)`.
 *   **Pattern:** Bar widgets call `MatusOverlays.toggleControlCenter()` in `onClicked`. The shell root has a `Connections { target: MatusOverlays }` that routes each signal to the corresponding panel instance. This avoids tight coupling between widget Loaders and panel singletons.
