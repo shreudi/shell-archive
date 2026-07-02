@@ -20,7 +20,7 @@ Rectangle {
     readonly property real contentWidth: contentRow.implicitWidth + Theming.spacingLg * 2
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
 
-    signal clicked()
+    signal clicked
 
     implicitHeight: root.buttonHeight
     implicitWidth: root.contentWidth
@@ -91,6 +91,7 @@ Rectangle {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
             font.variableAxes: Theming.fontAxesDemiBold
+            renderType: Text.QtRendering // look better here
             Layout.fillWidth: true
             Layout.fillHeight: true
             elide: Text.ElideRight
@@ -105,7 +106,7 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onPressed: function(mouse) {
+        onPressed: function (mouse) {
             ripple.triggerRipple(mouse.x, mouse.y);
         }
         onClicked: root.clicked()
