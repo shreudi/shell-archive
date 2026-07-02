@@ -11,7 +11,7 @@ honor its STOP conditions, and update your row when done.
 | 001  | Notification pipeline (queue stall + ScriptModel + timer) | P1 | S | — | DONE |
 | 002  | install.sh `awwww` typo + README onboarding | P1 | S | — | DONE |
 | 003  | Docs accuracy (namespaces, signals, index) | P2 | S | — | DONE |
-| 004  | Battery OSD + low-battery alert + persistent notification | P2 | S | — | TODO |
+| 004  | Battery OSD + low-battery alert + persistent notification | P2 | S | — | DONE |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale — finding fixed independently or approach abandoned)
 
