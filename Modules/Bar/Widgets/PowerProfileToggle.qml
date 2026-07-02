@@ -145,9 +145,15 @@ MatusBarPillWidget {
         // Percentage only — properly centered, no Row
         Text {
             visible: !MatusBatteryService.isCharging
-            anchors.centerIn: parent
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.horizontalCenterOffset: Math.round(-1 * Theming.paddingMultiplier)
+            width: Math.round(32 * Theming.paddingMultiplier)
+            height: parent.height
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             font.family: Theming.fontFamily
-            font.pixelSize: Math.round(10 * Theming.fontMultiplier)
+            font.pixelSize: Math.round(11 * Theming.fontMultiplier)
             font.variableAxes: Theming.fontAxesBold
             text: MatusBatteryService.percentage
             color: Theming.primaryOn
@@ -169,7 +175,7 @@ MatusBarPillWidget {
 
             Text {
                 font.family: Theming.fontFamily
-                font.pixelSize: Math.round(10 * Theming.fontMultiplier)
+                font.pixelSize: Math.round(11 * Theming.fontMultiplier)
                 font.variableAxes: Theming.fontAxesBold
                 text: MatusBatteryService.percentage
                 color: Theming.primaryOn
