@@ -71,7 +71,7 @@ Item {
                     }
                 }
 
-                Row {
+                RowLayout {
                     id: contentRow
 
                     anchors.centerIn: parent
@@ -83,7 +83,7 @@ Item {
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
                         font.pixelSize: root.iconSize
                         renderType: Text.QtRendering // look better here
-                        anchors.verticalCenter: parent.verticalCenter
+                        Layout.alignment: Qt.AlignVCenter
 
                         Behavior on color {
                             ColorAnimation {
@@ -105,7 +105,7 @@ Item {
                         renderType: Text.QtRendering // look better here
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
-                        anchors.verticalCenter: parent.verticalCenter
+                        Layout.alignment: Qt.AlignVCenter
 
                         Behavior on color {
                             ColorAnimation {
