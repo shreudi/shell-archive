@@ -91,7 +91,6 @@ Rectangle {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
             font.variableAxes: Theming.fontAxesDemiBold
-            renderType: Text.QtRendering // look better here
             Layout.fillWidth: true
             Layout.fillHeight: true
             elide: Text.ElideRight

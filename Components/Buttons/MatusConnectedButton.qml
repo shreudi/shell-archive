@@ -82,7 +82,6 @@ Item {
                         text: segment._iconName
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
                         font.pixelSize: root.iconSize
-                        renderType: Text.QtRendering // look better here
                         Layout.alignment: Qt.AlignVCenter
 
                         Behavior on color {
@@ -102,7 +101,6 @@ Item {
                         font.family: Theming.fontFamily
                         font.pixelSize: root.fontSize
                         font.variableAxes: Theming.fontAxesDemiBold
-                        renderType: Text.QtRendering // look better here
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         Layout.alignment: Qt.AlignVCenter
