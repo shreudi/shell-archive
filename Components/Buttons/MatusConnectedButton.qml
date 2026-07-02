@@ -82,6 +82,7 @@ Item {
                         text: segment._iconName
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
                         font.pixelSize: root.iconSize
+                        renderType: Text.QtRendering // look better here
                         anchors.verticalCenter: parent.verticalCenter
 
                         Behavior on color {
@@ -101,6 +102,9 @@ Item {
                         font.family: Theming.fontFamily
                         font.pixelSize: root.fontSize
                         font.variableAxes: Theming.fontAxesDemiBold
+                        renderType: Text.QtRendering // look better here
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                         anchors.verticalCenter: parent.verticalCenter
 
                         Behavior on color {
@@ -127,7 +131,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onPressed: function(mouse) {
+                    onPressed: function (mouse) {
                         ripple.triggerRipple(mouse.x, mouse.y);
                     }
                     onClicked: root.selected(index)
