@@ -59,13 +59,14 @@ Item {
 
                 property bool isRelevant: ws ? (ws.id > -1 && (ws.active || (ws.toplevels && ws.toplevels.values && ws.toplevels.values.length > 0))) : false
                 property bool isActive: ws ? ws.active : false
+                property bool isOccupied: ws ? (!ws.active && ws.toplevels?.values?.length > 0) : false
 
                 visible: wsId <= MatusConfig.wsMinCount || isRelevant
                 Layout.preferredWidth: visible ? (isActive ? Math.round(32 * root.s) : Math.round(8 * root.s)) : 0
                 Layout.preferredHeight: visible ? Math.round(8 * root.fs) : 0
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                color: wsDot.isActive ? Theming.primary : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                color: wsDot.isActive ? Theming.primary : wsDot.isOccupied ? Theming.withAlpha(Theming.primary, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
 
                 Behavior on Layout.preferredWidth {
                     NumberAnimation {
