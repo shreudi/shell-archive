@@ -164,7 +164,7 @@ Item {
                             text: root.notifData ? root.notifData.summary : ""
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeLarge
+                            font.pixelSize: Theming.fontSizeNormal
                             font.weight: Theming.fontWeightDemiBold
                             elide: Text.ElideRight
                             maximumLineCount: 1
