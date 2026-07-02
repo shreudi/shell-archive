@@ -85,9 +85,14 @@ Item {
     readonly property int fontWeightDemiBold: Font.DemiBold
     readonly property int fontWeightBold: Font.Bold
 
-    // --- Variable Font Axes (for Google Sans Flex) ---
-    // Note: These are forward-looking placeholder tokens. QML's Text element
-    // does not natively support variable axes prior to Qt 6.7 (Font.variableAxes).
+    // --- Variable Font Axes (Google Sans Flex) ---
+    // Qt 6.7+ Font.variableAxes. These provide true intermediate weights that
+    // Font.* enums cannot (Font.Normal=400 but design wants 450; Font.DemiBold=600
+    // but design wants 550). Use these instead of font.weight for Flex text.
+    readonly property var fontAxesLight: ({
+            "wght": 300,
+            "wdth": 100
+        })
     readonly property var fontAxesRegular: ({
             "wght": 450,
             "wdth": 100
@@ -104,6 +109,11 @@ Item {
             "wght": 700,
             "wdth": 100
         })
+
+    // --- Material Symbols Icon Grade ---
+    // Grade compensation for dark mode (icons get lighter grade so light-on-dark
+    // reads as the same visual weight as dark-on-light). Matches Caelestia pattern.
+    readonly property int fontIconGrad: currentTheme === "dark" ? -25 : 0
 
     // --- Scale Multipliers ---
 
