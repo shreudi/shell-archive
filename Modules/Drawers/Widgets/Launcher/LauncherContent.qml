@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import qs.Core
+import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp  // scanner anchor: loaded dynamically via Loader (IGNORE UNUSED IMPORTS)
 import qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews  // scanner anchor: loaded dynamically via Loader source strings (IGNORE UNUSED IMPORTS)
 
@@ -410,7 +411,7 @@ Item {
         }
 
         // Contextual search/mode icon
-        Text {
+        MatusIcon {
             id: searchIcon
 
             anchors.left: parent.left
@@ -425,7 +426,6 @@ Item {
 
                 return "search";
             }
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.iconSizeXl
             color: searchField.activeFocus ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 

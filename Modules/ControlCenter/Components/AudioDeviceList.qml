@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import qs.Core
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -98,10 +99,9 @@ Rectangle {
                     anchors.rightMargin: Theming.spacingMd
                     spacing: Theming.spacingSm
 
-                    Text {
+                    MatusIcon {
                         text: root.deviceIcon
                         color: deviceDelegate.isDefault ? Theming.primary : Theming.surfaceOn
-                        font.family: Theming.fontFamilyIcon
                         font.pixelSize: Theming.iconSize
                         Layout.alignment: Qt.AlignVCenter
                     }
@@ -116,11 +116,10 @@ Rectangle {
                         elide: Text.ElideRight
                     }
 
-                    Text {
+                    MatusIcon {
                         visible: deviceDelegate.isDefault
                         text: "check_circle"
                         color: Theming.primary
-                        font.family: Theming.fontFamilyIcon
                         font.pixelSize: Theming.iconSizeSm
                         Layout.alignment: Qt.AlignVCenter
                     }
@@ -153,11 +152,10 @@ Rectangle {
                 height: Theming.spacingMd * 2
             }
 
-            Text {
+            MatusIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.emptyIcon
                 color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.iconSizeXXl
                 opacity: Theming.opacityHint
             }

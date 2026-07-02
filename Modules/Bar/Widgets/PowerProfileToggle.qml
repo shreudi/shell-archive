@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Bar
+import qs.Components.Visual
 
 MatusBarPillWidget {
     id: root
@@ -115,8 +116,7 @@ MatusBarPillWidget {
                 // abit more compact when charging, since the bolt icon is big
                 spacing: MatusBatteryService.isCharging ? Math.round(-1 * Theming.paddingMultiplier) : 0
 
-                Text {
-                    font.family: Theming.fontFamilyIcon
+                MatusIcon {
                     font.pixelSize: Math.round(10 * Theming.fontMultiplier)
                     font.variableAxes: Theming.fontAxesBold
                     text: MatusBatteryService.isCharging ? "bolt" : ""
@@ -211,10 +211,9 @@ MatusBarPillWidget {
         }
     }
 
-    Text {
+    MatusIcon {
         Layout.alignment: Qt.AlignVCenter
         visible: root._profileIcon !== ""
-        font.family: Theming.fontFamilyIcon
         font.pixelSize: Theming.fontSizeNormal
         text: root._profileIcon
         color: root._profileIconColor

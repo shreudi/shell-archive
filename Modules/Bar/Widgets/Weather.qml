@@ -2,6 +2,7 @@ import QtQuick
 import qs.Core
 import qs.Services
 import qs.Components.Bar
+import qs.Components.Visual
 
 MatusBarWidget {
     id: root
@@ -11,10 +12,9 @@ MatusBarWidget {
 
         spacing: Theming.spacingSm
 
-        Text {
+        MatusIcon {
             text: MatusWeatherService.iconName
             color: Theming.primary
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeNormal
         }
 

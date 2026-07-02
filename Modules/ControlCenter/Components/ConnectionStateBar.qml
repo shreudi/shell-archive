@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -25,7 +26,7 @@ Rectangle {
         anchors.centerIn: parent
         spacing: Theming.spacingSm
 
-        Text {
+        MatusIcon {
             id: statusIcon
 
             text: {
@@ -38,7 +39,6 @@ Rectangle {
                 return "sync";
             }
             color: root.isError ? Theming.error : Theming.primary
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.iconSizeSm
             anchors.verticalCenter: parent.verticalCenter
 

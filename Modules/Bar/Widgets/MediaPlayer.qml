@@ -4,6 +4,7 @@ import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
 import qs.Components.Bar
+import qs.Components.Visual
 
 MatusBarPillWidget {
     id: root
@@ -14,11 +15,10 @@ MatusBarPillWidget {
     onClicked: MatusOverlays.toggleMediaPlayer()
 
     // Music state icon — music_note when playing, music_off when idle/no player
-    Text {
+    MatusIcon {
         Layout.alignment: Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
-        font.family: Theming.fontFamilyIcon
         font.pixelSize: Theming.fontSizeNormal
         text: root._hasPlayer && root._player.isPlaying ? "music_note" : "music_off"
         color: root._hasPlayer && root._player.isPlaying ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
@@ -60,7 +60,7 @@ MatusBarPillWidget {
         spacing: 0
         visible: root._hasPlayer
 
-        Text {
+        MatusIcon {
             Layout.alignment: Qt.AlignVCenter
             Layout.fillHeight: true
             // Tighten the layout footprint — icon font bounding boxes add invisible
@@ -68,7 +68,6 @@ MatusBarPillWidget {
             Layout.preferredWidth: Math.round(font.pixelSize * 0.9)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeLarger
             text: "skip_previous"
             color: prevMa.containsMouse ? Theming.secondary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
@@ -94,14 +93,13 @@ MatusBarPillWidget {
         }
 
         // Play / pause — largest icon, primary action
-        Text {
+        MatusIcon {
             Layout.alignment: Qt.AlignVCenter
             Layout.fillHeight: true
             // Tighter footprint for the bigger icon so it doesn't balloon the spacing
             Layout.preferredWidth: Math.round(font.pixelSize * 0.9)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeLarger
             text: root._hasPlayer && root._player.isPlaying ? "pause" : "play_arrow"
             color: playMa.containsMouse ? Theming.secondary : (root._hasPlayer && root._player.isPlaying ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary))
@@ -129,7 +127,7 @@ MatusBarPillWidget {
             }
         }
 
-        Text {
+        MatusIcon {
             Layout.alignment: Qt.AlignVCenter
             Layout.fillHeight: true
             // Tighten the layout footprint — icon font bounding boxes add invisible
@@ -137,7 +135,6 @@ MatusBarPillWidget {
             Layout.preferredWidth: Math.round(font.pixelSize * 0.9)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeLarger
             text: "skip_next"
             color: nextMa.containsMouse ? Theming.secondary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)

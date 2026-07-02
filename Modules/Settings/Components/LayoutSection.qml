@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Overlays
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -216,19 +217,17 @@ Rectangle {
                                     anchors.centerIn: parent
                                     spacing: root._pillSpacing
 
-                                    Text {
+                                    MatusIcon {
                                         text: "drag_indicator"
                                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                        font.family: Theming.fontFamilyIcon
                                         font.pixelSize: Theming.iconSizeSm
                                         Layout.alignment: Qt.AlignVCenter
                                     }
 
-                                    Text {
+                                    MatusIcon {
                                         visible: _icon !== ""
                                         text: _icon
                                         color: Theming.primary
-                                        font.family: Theming.fontFamilyIcon
                                         font.pixelSize: Theming.iconSizeSm
                                         Layout.alignment: Qt.AlignVCenter
                                     }
@@ -244,10 +243,9 @@ Rectangle {
                                         Layout.alignment: Qt.AlignVCenter
                                     }
 
-                                    Text {
+                                    MatusIcon {
                                         text: "close"
                                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                        font.family: Theming.fontFamilyIcon
                                         font.pixelSize: Theming.iconSizeSm
                                         Layout.alignment: Qt.AlignVCenter
 

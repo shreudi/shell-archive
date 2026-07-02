@@ -153,8 +153,7 @@ StackView {
                     anchors.leftMargin: Theming.spacingSm
                     spacing: Theming.spacingSm
 
-                    Text {
-                        font.family: Theming.fontFamilyIcon
+                    MatusIcon {
                         font.pixelSize: Theming.fontSizeNormal
                         text: "keyboard_arrow_left"
                         color: Theming.primary
@@ -284,10 +283,9 @@ StackView {
                                 Layout.preferredHeight: Theming.iconSizeSm
                                 Layout.alignment: Qt.AlignVCenter
 
-                                Text {
+                                MatusIcon {
                                     anchors.centerIn: parent
                                     visible: itemBg.modelData.buttonType !== QsMenuButtonType.None
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
                                     text: {
                                         if (itemBg.modelData.buttonType === QsMenuButtonType.CheckBox)
@@ -318,9 +316,8 @@ StackView {
                                 elide: Text.ElideRight
                             }
 
-                            Text {
+                            MatusIcon {
                                 visible: itemBg.modelData.hasChildren
-                                font.family: Theming.fontFamilyIcon
                                 font.pixelSize: Theming.iconSizeSm
                                 text: "keyboard_arrow_right"
                                 color: Theming.surfaceVariantOn

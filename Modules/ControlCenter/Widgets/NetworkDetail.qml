@@ -133,11 +133,10 @@ Rectangle {
                         anchors.centerIn: parent
                         spacing: Theming.spacingMd
 
-                        Text {
+                        MatusIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: "signal_wifi_off"
                             color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamilyIcon
                             font.pixelSize: Theming.iconSizeXXl
                             opacity: Theming.opacityHint
                         }
@@ -217,7 +216,7 @@ Rectangle {
                             anchors.rightMargin: Theming.spacingMd
                             spacing: Theming.spacingSm
 
-                            Text {
+                            MatusIcon {
                                 text: {
                                     const sig = networkRow.modelData.signal;
                                     if (sig >= 66)
@@ -229,7 +228,6 @@ Rectangle {
                                     return "network_wifi_1_bar";
                                 }
                                 color: networkRow.isConnected ? Theming.primary : Theming.surfaceOn
-                                font.family: Theming.fontFamilyIcon
                                 font.pixelSize: Theming.iconSize
                                 Layout.alignment: Qt.AlignVCenter
                             }
@@ -308,38 +306,34 @@ Rectangle {
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
-                                Text {
+                                MatusIcon {
                                     visible: networkRow.isConnected && !networkRow.isConnectingNetwork
                                     text: "check_circle"
                                     color: Theming.primary
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
-                                Text {
+                                MatusIcon {
                                     visible: !networkRow.isConnected && networkRow.isSaved
                                     text: "bookmark"
                                     color: Theming.primary
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
-                                Text {
+                                MatusIcon {
                                     visible: networkRow.modelData.secured && !networkRow.isConnected
                                     text: "lock"
                                     color: Theming.surfaceVariantOn
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
-                                Text {
+                                MatusIcon {
                                     visible: networkRow.isConnected && !networkRow.isConnectingNetwork
                                     text: "link_off"
                                     color: disconnectBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
 
@@ -358,11 +352,10 @@ Rectangle {
                                     }
                                 }
 
-                                Text {
+                                MatusIcon {
                                     visible: !networkRow.isConnected && networkRow.isSaved && !networkRow.isConnectingNetwork
                                     text: "delete"
                                     color: forgetBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
-                                    font.family: Theming.fontFamilyIcon
                                     font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
 
@@ -411,11 +404,10 @@ Rectangle {
                         anchors.centerIn: parent
                         spacing: Theming.spacingMd
 
-                        Text {
+                        MatusIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: "signal_wifi_0_bar"
                             color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamilyIcon
                             font.pixelSize: Theming.iconSizeXXl
                             opacity: Theming.opacityHint
                         }
@@ -451,11 +443,10 @@ Rectangle {
                 anchors.centerIn: parent
                 spacing: Theming.spacingMd
 
-                Text {
+                MatusIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "settings_ethernet"
                     color: MatusServices.MatusNetworkService.ethernetConnected ? Theming.primary : Theming.surfaceVariantOn
-                    font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.iconSizeXXl
                     opacity: MatusServices.MatusNetworkService.ethernetConnected ? 1 : Theming.opacityHint
                 }

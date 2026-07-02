@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Components
 
 Item {
@@ -276,10 +277,9 @@ Item {
                 anchors.rightMargin: Theming.spacingMd
                 spacing: Theming.spacingMd
 
-                Text {
+                MatusIcon {
                     text: cmdDelegate.modelData ? cmdDelegate.modelData.icon : ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.iconSizeLg
                     Layout.alignment: Qt.AlignVCenter
                 }

@@ -8,6 +8,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -101,11 +102,10 @@ Rectangle {
                 radius: width / 2
                 color: Theming.surfaceContainerHighest
 
-                Text {
+                MatusIcon {
                     anchors.centerIn: parent
                     text: "person"
                     color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamilyIcon
                     font.pixelSize: Theming.iconSizeLg
                     visible: faceImage.status !== Image.Ready
                 }

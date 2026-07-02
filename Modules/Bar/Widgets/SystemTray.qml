@@ -146,11 +146,10 @@ Item {
                 rippleColor: Theming.primary
             }
 
-            Text {
+            MatusIcon {
                 id: expandIcon
 
                 anchors.centerIn: parent
-                font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.fontSizeNormal
                 text: root.expanded ? "keyboard_arrow_right" : "keyboard_arrow_left"
                 color: Theming.primary

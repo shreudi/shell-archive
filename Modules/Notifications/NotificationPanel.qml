@@ -7,6 +7,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Overlays
+import qs.Components.Visual
 
 Item {
     id: root
@@ -225,11 +226,10 @@ Item {
                     anchors.centerIn: parent
                     spacing: Theming.spacingMd
 
-                    Text {
+                    MatusIcon {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "notifications_off"
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.family: Theming.fontFamilyIcon
                         font.pixelSize: Theming.iconSizeXXl
                     }
 

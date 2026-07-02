@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 import qs.Core
+import qs.Components.Visual
 
 /**
  * Calculator command view for the launcher.
@@ -183,10 +184,9 @@ Item {
         height: Theming.fontSizeLarger + Theming.spacingMd
         spacing: Theming.spacingMd
 
-        Text {
+        MatusIcon {
             text: "calculate"
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.iconSize
             Layout.alignment: Qt.AlignVCenter
         }
@@ -242,10 +242,9 @@ Item {
             anchors.margins: Theming.spacingMd
             spacing: Theming.spacingMd
 
-            Text {
+            MatusIcon {
                 text: "function"
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.iconSizeLg
                 Layout.alignment: Qt.AlignVCenter
             }

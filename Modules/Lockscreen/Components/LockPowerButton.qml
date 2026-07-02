@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.Core
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -26,9 +27,8 @@ Rectangle {
     border.color: hoverMA.containsMouse ? Theming.withAlpha(hoverColor, 0.7) : Theming.withAlpha(Theming.outline, 0.4)
     border.width: 2
 
-    Text {
+    MatusIcon {
         anchors.centerIn: parent
-        font.family: Theming.fontFamilyIcon
         font.pixelSize: Theming.iconSizeLg
         text: root.iconText
         color: hoverMA.containsMouse ? root.hoverColor : root.normalColor

@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Visual
 import qs.Modules.Lockscreen.Components
 
 WlSessionLockSurface {
@@ -295,10 +296,9 @@ WlSessionLockSurface {
                                 }
                             }
 
-                            Text {
+                            MatusIcon {
                                 anchors.centerIn: parent
                                 text: "person"
-                                font.family: Theming.fontFamilyIcon
                                 font.pixelSize: Math.round(parent.width * 0.35)
                                 color: Theming.surfaceOn
                                 visible: avatarImage.status !== Image.Ready
@@ -346,11 +346,10 @@ WlSessionLockSurface {
                         border.width: 2
 
                         // Lock icon
-                        Text {
+                        MatusIcon {
                             anchors.left: parent.left
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.leftMargin: Theming.spacingMd
-                            font.family: Theming.fontFamilyIcon
                             font.pixelSize: Theming.iconSize
                             text: "\ue897"
                             color: Theming.surfaceVariantOn
@@ -437,9 +436,8 @@ WlSessionLockSurface {
                             anchors.rightMargin: 8
                             color: root.lockModule.buffer === "" ? Theming.surfaceVariant : Theming.primary
 
-                            Text {
+                            MatusIcon {
                                 anchors.centerIn: parent
-                                font.family: Theming.fontFamilyIcon
                                 font.pixelSize: Theming.iconSize
                                 text: "\ue5c8"
                                 color: root.lockModule.buffer === "" ? Theming.surfaceOn : Theming.primaryOn
@@ -594,10 +592,9 @@ WlSessionLockSurface {
                         spacing: Theming.spacingSm
                         opacity: root._anyHolding ? 1 : Theming.opacityHint
 
-                        Text {
+                        MatusIcon {
                             text: "touch_app"
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                            font.family: Theming.fontFamilyIcon
                             font.pixelSize: Theming.fontSizeSmallie
                             anchors.verticalCenter: parent.verticalCenter
                         }

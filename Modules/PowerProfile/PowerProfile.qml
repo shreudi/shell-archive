@@ -279,10 +279,9 @@ Item {
                             }
 
                             // High-contrast bolt icon centered in body when charging
-                            Text {
+                            MatusIcon {
                                 anchors.centerIn: parent
                                 visible: MatusBatteryService.isCharging
-                                font.family: Theming.fontFamilyIcon
                                 font.pixelSize: Theming.iconSizeLg
                                 font.variableAxes: Theming.fontAxesBold
                                 text: "bolt"
