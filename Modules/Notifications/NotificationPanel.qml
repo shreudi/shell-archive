@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
@@ -111,7 +112,10 @@ Item {
                     anchors.bottom: parent.bottom
                     spacing: Theming.spacing
                     clip: true
-                    model: root._notifModel
+                    model: ScriptModel {
+                        objectProp: "notifId"
+                        values: root._notifModel
+                    }
 
                     delegate: NotificationCard {
                         width: ListView.view.width

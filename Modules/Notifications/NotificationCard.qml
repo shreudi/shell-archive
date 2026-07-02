@@ -16,9 +16,9 @@ Item {
     readonly property real swipeThreshold: width * 0.3
     property bool _expanding: false
 
-    signal dismissClicked()
-    signal actionInvoked()
-    signal linkClicked()
+    signal dismissClicked
+    signal actionInvoked
+    signal linkClicked
 
     height: contentLayout.implicitHeight + Theming.spacing * 2
     clip: true
@@ -29,7 +29,6 @@ Item {
     onPanelOpenChanged: {
         if (!panelOpen)
             expanded = false;
-
     }
 
     Rectangle {
@@ -82,7 +81,7 @@ Item {
                         text: root.notifData ? root.notifData.summary : ""
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeLarge
+                        font.pixelSize: Theming.fontSizeNormal
                         font.weight: Theming.fontWeightDemiBold
                         elide: Text.ElideRight
                         maximumLineCount: 1
@@ -157,7 +156,7 @@ Item {
                         maximumLineCount: 5
                         elide: Text.ElideRight
                         textFormat: Text.RichText
-                        onLinkActivated: function(link) {
+                        onLinkActivated: function (link) {
                             if (link.startsWith("http://") || link.startsWith("https://"))
                                 Qt.openUrlExternally(link);
 
@@ -188,7 +187,7 @@ Item {
             z: -1
             acceptedButtons: Qt.LeftButton
             propagateComposedEvents: true
-            onClicked: function(mouse) {
+            onClicked: function (mouse) {
                 root.expanded = !root.expanded;
                 mouse.accepted = false;
             }

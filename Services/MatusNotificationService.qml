@@ -125,11 +125,15 @@ Item {
 
     function _processPendingQueue() {
         _addGateBusy = false;
-        if (_pendingQueue.length === 0)
-            return;
-
-        var next = _pendingQueue.shift();
-        _addPopup(next);
+        while (_pendingQueue.length > 0) {
+            var next = _pendingQueue.shift();
+            _addPopup(next);
+            // _addPopup sets _addGateBusy=true only when it actually adds a popup.
+            // If it returned via the duplicate branch, the gate stays false and we
+            // keep draining until the queue empties or a real popup is added.
+            if (_addGateBusy)
+                return;
+        }
     }
 
     function _removeFromPopups(notifData) {

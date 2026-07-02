@@ -164,7 +164,7 @@ Item {
                             text: root.notifData ? root.notifData.summary : ""
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeLarge
+                            font.pixelSize: Theming.fontSizeNormal
                             font.weight: Theming.fontWeightDemiBold
                             elide: Text.ElideRight
                             maximumLineCount: 1
@@ -223,6 +223,13 @@ Item {
                     anchors.left: parent.left
                     width: parent.width * (root.notifData ? root.notifData.timeoutProgress : 1)
                     color: root.isCritical ? Theming.error : Theming.primary
+
+                    Behavior on width {
+                        NumberAnimation {
+                            duration: 100
+                            easing.type: Easing.Linear
+                        }
+                    }
                 }
             }
         }
@@ -284,7 +291,7 @@ Item {
 
         target: contentItem
         property: "x"
-            from: root.cardWidth + root._leftSwipeBuffer + root._rightSwipeBuffer
+        from: root.cardWidth + root._leftSwipeBuffer + root._rightSwipeBuffer
         to: 0
         duration: Theming.motionDurationFastSpatial
         easing.type: Easing.BezierSpline

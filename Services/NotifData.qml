@@ -42,8 +42,8 @@ Item {
         return 5000;
     }
 
-    signal popupExpired()
-    signal closeRequested()
+    signal popupExpired
+    signal closeRequested
 
     function dismiss() {
         if (!closed) {
@@ -95,7 +95,7 @@ Item {
     Timer {
         id: expireTimer
 
-        interval: 16
+        interval: 100
         repeat: true
         running: root.popup && !root.closed && root.effectiveTimeout > 0 && root.remainingTime > 0 && !root.timerPaused
         onTriggered: {
