@@ -1,5 +1,5 @@
 # Font Rendering Strategy
-`Keywords: fonts, NativeTextRendering, fontconfig, variable axes, variableAxes, Google Sans Flex, Material Symbols, MatusIcon, tnum, hinting, hintslight, grayscale, renderType, NativeRendering, QtRendering, fontFeatures`
+`Keywords: fonts, NativeTextRendering, fontconfig, variable axes, variableAxes, Google Sans Flex, Material Symbols, MatusIcon, hinting, hintslight, grayscale, renderType, NativeRendering, QtRendering`
 
 Matushell uses a multi-layer font rendering strategy to achieve crisp, good-looking text. Every decision is intentional and documented here — do not change these settings without understanding the trade-offs.
 
@@ -88,21 +88,6 @@ MatusIcon {
 ```
 
 > **RULE:** Never use bare `Text { font.family: Theming.fontFamilyIcon }` — always use `MatusIcon`.
-
----
-
-## 5. Tabular Figures (`tnum`)
-
-Text elements displaying changing numbers use `font.fontFeatures: ({ "tnum": 1 })` to enable tabular (fixed-width) figures. This prevents digit-column jitter as values change.
-
-Applied to: bar Clock, SystemMonitor percentages, Weather temperature, OSD progress label, SliderRow value, Calculator result, Lockscreen clock.
-
-```qml
-Text {
-    text: cpuUsage + "%"
-    font.fontFeatures: ({ "tnum": 1 })
-}
-```
 
 ---
 

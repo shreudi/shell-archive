@@ -53,7 +53,6 @@ Rectangle {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
             font.variableAxes: Theming.fontAxesDemiBold
-            font.fontFeatures: ({ "tnum": 1 })
             Layout.alignment: Qt.AlignVCenter
             Layout.minimumWidth: implicitWidth
             horizontalAlignment: Text.AlignHCenter
