@@ -145,7 +145,7 @@ Rectangle {
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeLarge
-                font.weight: Theming.fontWeightDemiBold
+                font.variableAxes: Theming.fontAxesDemiBold
             }
 
             Text {

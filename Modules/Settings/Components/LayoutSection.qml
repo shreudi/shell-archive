@@ -59,7 +59,7 @@ Rectangle {
                 color: Theming.primary
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
-                font.weight: Theming.fontWeightDemiBold
+                font.variableAxes: Theming.fontAxesDemiBold
                 Layout.leftMargin: Theming.spacing
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -238,7 +238,7 @@ Rectangle {
                                         color: Theming.surfaceOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSmall
-                                        font.weight: Theming.fontWeightMedium
+                                        font.variableAxes: Theming.fontAxesMedium
                                         elide: Text.ElideRight
                                         Layout.maximumWidth: 140
                                         Layout.alignment: Qt.AlignVCenter

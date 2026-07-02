@@ -46,7 +46,7 @@ Rectangle {
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
-                font.weight: Theming.fontWeightDemiBold
+                font.variableAxes: Theming.fontAxesDemiBold
                 Layout.fillWidth: true
             }
 
@@ -93,7 +93,7 @@ Rectangle {
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeNormal
-                        font.weight: Theming.fontWeightDemiBold
+                        font.variableAxes: Theming.fontAxesDemiBold
                         visible: pairedRepeater.count > 0
                     }
 
@@ -145,7 +145,7 @@ Rectangle {
                                         color: Theming.surfaceOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeNormal
-                                        font.weight: deviceRow.isConn ? Theming.fontWeightMedium : Theming.fontWeightNormal
+                                        font.variableAxes: deviceRow.isConn ? Theming.fontAxesMedium : Theming.fontAxesRegular
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
                                     }
@@ -269,7 +269,7 @@ Rectangle {
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeNormal
-                        font.weight: Theming.fontWeightDemiBold
+                        font.variableAxes: Theming.fontAxesDemiBold
                     }
 
                     Repeater {

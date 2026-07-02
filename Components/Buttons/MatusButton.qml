@@ -90,7 +90,7 @@ Rectangle {
             color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceOn)
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
-            font.weight: Theming.fontWeightDemiBold
+            font.variableAxes: Theming.fontAxesDemiBold
             Layout.fillWidth: true
             Layout.fillHeight: true
             elide: Text.ElideRight

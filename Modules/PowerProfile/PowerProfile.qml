@@ -284,7 +284,7 @@ Item {
                                 visible: MatusBatteryService.isCharging
                                 font.family: Theming.fontFamilyIcon
                                 font.pixelSize: Theming.iconSizeLg
-                                font.weight: Theming.fontWeightBold
+                                font.variableAxes: Theming.fontAxesBold
                                 text: "bolt"
                                 color: batterySection._iconColor
                             }
@@ -312,7 +312,7 @@ Item {
                                 color: batterySection._iconColor
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeDisplay
-                                font.weight: Theming.fontWeightDemiBold
+                                font.variableAxes: Theming.fontAxesDemiBold
                             }
 
                             Text {
@@ -326,7 +326,7 @@ Item {
                                 color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeNormal
-                                font.weight: Theming.fontWeightBold
+                                font.variableAxes: Theming.fontAxesBold
                             }
 
                             Text {
@@ -358,7 +358,7 @@ Item {
                                 color: Theming.surfaceVariantOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeNormal
-                                font.weight: Theming.fontWeightMedium
+                                font.variableAxes: Theming.fontAxesMedium
                             }
 
                             Text {
@@ -372,7 +372,7 @@ Item {
                                 color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeNormal
-                                font.weight: Theming.fontWeightBold
+                                font.variableAxes: Theming.fontAxesBold
                             }
 
                             Text {
@@ -386,7 +386,7 @@ Item {
                                 color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
-                                font.weight: Theming.fontWeightMedium
+                                font.variableAxes: Theming.fontAxesMedium
                             }
                         }
                     }
@@ -415,7 +415,7 @@ Item {
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeLarger
-                    font.weight: Theming.fontWeightDemiBold
+                    font.variableAxes: Theming.fontAxesDemiBold
                 }
 
                 MatusConnectedButton {

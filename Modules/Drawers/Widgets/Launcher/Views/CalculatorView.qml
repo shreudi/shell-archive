@@ -196,7 +196,7 @@ Item {
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeLarger
-            font.weight: Theming.fontWeightMedium
+            font.variableAxes: Theming.fontAxesMedium
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -270,7 +270,7 @@ Item {
                     color: root._hasError ? Theming.error : Theming.surfaceOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeNormal
-                    font.weight: Theming.fontWeightDemiBold
+                    font.variableAxes: Theming.fontAxesDemiBold
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }

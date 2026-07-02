@@ -48,7 +48,7 @@ Rectangle {
         Text {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeLarger
-            font.weight: Theming.fontWeightMedium
+            font.variableAxes: Theming.fontAxesMedium
             text: "Incorrect password"
             color: Theming.errorOn
         }

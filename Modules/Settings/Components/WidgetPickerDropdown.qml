@@ -67,7 +67,7 @@ Rectangle {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmall
-                        font.weight: Theming.fontWeightMedium
+                        font.variableAxes: Theming.fontAxesMedium
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                     }

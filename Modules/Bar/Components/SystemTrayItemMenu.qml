@@ -166,7 +166,7 @@ StackView {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmall
-                        font.weight: Theming.fontWeightMedium
+                        font.variableAxes: Theming.fontAxesMedium
                         Layout.alignment: Qt.AlignVCenter
                     }
                 }
@@ -210,7 +210,7 @@ StackView {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmall
-                        font.weight: Theming.fontWeightDemiBold
+                        font.variableAxes: Theming.fontAxesDemiBold
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
                         elide: Text.ElideRight
@@ -312,7 +312,7 @@ StackView {
                                 color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
-                                font.weight: Theming.fontWeightNormal
+                                font.variableAxes: Theming.fontAxesRegular
                                 Layout.fillWidth: true
                                 Layout.alignment: Qt.AlignVCenter
                                 elide: Text.ElideRight

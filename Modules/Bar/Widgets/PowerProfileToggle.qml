@@ -118,7 +118,7 @@ MatusBarPillWidget {
                 Text {
                     font.family: Theming.fontFamilyIcon
                     font.pixelSize: Math.round(10 * Theming.fontMultiplier)
-                    font.weight: Theming.fontWeightBold
+                    font.variableAxes: Theming.fontAxesBold
                     text: MatusBatteryService.isCharging ? "bolt" : ""
                     color: "black"
                 }
@@ -126,7 +126,7 @@ MatusBarPillWidget {
                 Text {
                     font.family: Theming.fontFamily
                     font.pixelSize: Math.round(10 * Theming.fontMultiplier)
-                    font.weight: Theming.fontWeightBold
+                    font.variableAxes: Theming.fontAxesBold
                     text: MatusBatteryService.percentage
                     color: "black"
                 }

@@ -96,7 +96,7 @@ Rectangle {
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
-                font.weight: Theming.fontWeightDemiBold
+                font.variableAxes: Theming.fontAxesDemiBold
                 horizontalAlignment: Text.AlignRight
                 Layout.minimumWidth: Theming.spacingMd * 3
             },

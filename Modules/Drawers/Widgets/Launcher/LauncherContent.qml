@@ -243,7 +243,7 @@ Item {
                 text: "Navigate"
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmaller
-                font.weight: Theming.fontWeightMedium
+                font.variableAxes: Theming.fontAxesMedium
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             }
         }
@@ -284,7 +284,7 @@ Item {
                 }
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmaller
-                font.weight: Theming.fontWeightMedium
+                font.variableAxes: Theming.fontAxesMedium
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             }
         }
@@ -319,7 +319,7 @@ Item {
                 text: "Switch View"
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmaller
-                font.weight: Theming.fontWeightMedium
+                font.variableAxes: Theming.fontAxesMedium
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             }
         }
@@ -347,7 +347,7 @@ Item {
         color: Theming.surfaceOn
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
-        font.weight: Theming.fontWeightDemiBold
+        font.variableAxes: Theming.fontAxesDemiBold
         verticalAlignment: Text.AlignVCenter
         leftPadding: Theming.spacingMd + Theming.iconSizeXl + Theming.spacing
         rightPadding: Theming.spacingMd
