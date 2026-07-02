@@ -25,6 +25,7 @@ MatusBarWidget {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
             font.variableAxes: Theming.fontAxesMedium
+            font.fontFeatures: ({ "tnum": 1 })
         }
 
         Rectangle {
@@ -45,6 +46,7 @@ MatusBarWidget {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
             font.variableAxes: Theming.fontAxesMedium
+            font.fontFeatures: ({ "tnum": 1 })
         }
     }
 }

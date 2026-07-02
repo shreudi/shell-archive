@@ -258,6 +258,7 @@ WlSessionLockSurface {
                             font.family: Theming.fontFamily
                             font.pixelSize: Math.round(Theming.fontSizeTitle * 4)
                             font.variableAxes: Theming.fontAxesDemiBold
+                            font.fontFeatures: ({ "tnum": 1 })
                             color: Theming.secondary
                         }
 
