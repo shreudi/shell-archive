@@ -31,6 +31,9 @@ This directory contains the developer documentation and design constraints for M
 *   **[advanced-masking.md](ui/advanced-masking.md)**
     *   *Keywords:* masking, MultiEffect, ShaderEffectSource, transparency, alpha blending, FBO, white edge artifact, drop shadow, shadow-flatten, hole-cutting mask, maskInverted, layer.enabled, unified shell.
     *   *Focus:* The two `MultiEffect` masking patterns (shadow-flatten and hole-cutting) used to build seamless transparent shell surfaces under Hyprland blur.
+*   **[font-rendering.md](ui/font-rendering.md)**
+    *   *Keywords:* fonts, NativeTextRendering, fontconfig, variable axes, variableAxes, Google Sans Flex, Material Symbols, MatusIcon, tnum, hinting, hintslight, grayscale, renderType, fontFeatures.
+    *   *Focus:* Font rendering pipeline (native FreeType vs distance-field), fontconfig policy, variable-font axes, icon component, and tabular figures.
 
 ### 3. Constraints & Gotchas
 *   **[performance.md](constraints/performance.md)**
