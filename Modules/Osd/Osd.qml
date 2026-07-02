@@ -314,8 +314,10 @@ Item {
     }
 
     Connections {
-        property bool _prevCharging: MatusBatteryService.isCharging
+        property bool _prevCharging: false
         property int _lastThresholdFired: -1
+
+        Component.onCompleted: _prevCharging = MatusBatteryService.isCharging
 
         function onIsChargingChanged() {
             if (root._suppressOsd || !MatusBatteryService.isPresent)
@@ -340,7 +342,7 @@ Item {
             // ponytail: thresholds hardcoded; add MatusConfig.lowBatteryThreshold if users ask.
             const thresholds = [20, 15, 10];
             let fired = -1;
-            for (let i = 0; i < thresholds.length; i++) {
+            for (let i = thresholds.length - 1; i >= 0; i--) {
                 if (pct <= thresholds[i]) {
                     fired = thresholds[i];
                     break;
