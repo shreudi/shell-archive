@@ -216,14 +216,21 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Space reservation (bar top + dock bottom) | `matushell:reservation` |
 | Control Center (background) | `matushell:cc:bg` |
 | Control Center (content) | `matushell:cc` |
+| Media Player (background) | `matushell:mediaplayer:bg` |
+| Media Player (content) | `matushell:mediaplayer` |
 | Notifications (popups) | `matushell:notifpopup` |
 | Notifications (panel bg) | `matushell:notifpanel:bg` |
 | Notifications (panel) | `matushell:notifpanel` |
+| Power Profile (background) | `matushell:powerprofile:bg` |
+| Power Profile (content) | `matushell:powerprofile` |
+| Power Menu | `matushell:powermenu` |
 | OSD | `matushell:osd` |
-| Lockscreen | `matushell:lockscreen` |
+| Lockscreen | `n/a — WlSessionLockSurface, not PanelWindow` |
 | Screen Corners | `matushell:screencorners` |
 | Settings | `matushell:settings` |
 | Tray Menu | `matushell:traymenu` |
+
+> Namespaces set via `MatusAnchoredOverlay.windowNamespace` / `MatusCenteredOverlay.windowNamespace` (Media Player, Power Profile, Control Center, Notifications, Settings, Power Menu) are not greppable as string literals — cross-check the overlay callers when adding layer rules. `MatusAnchoredOverlay` also auto-synthesizes a `<namespace>:bg` scrim window.
 
 Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig._updateHyprlandIgnoreAlpha` (blur/ignore_alpha based on user config). Both target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
 1. Import `Quickshell.Wayland`

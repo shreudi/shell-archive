@@ -313,6 +313,61 @@ Item {
         target: MatusBluetoothService
     }
 
+    Connections {
+        property bool _prevCharging: false
+        property int _lastThresholdFired: -1
+
+        Component.onCompleted: _prevCharging = MatusBatteryService.isCharging
+
+        function onIsChargingChanged() {
+            if (root._suppressOsd || !MatusBatteryService.isPresent)
+                return;
+
+            const charging = MatusBatteryService.isCharging;
+            if (charging) {
+                root.showOsd("battery_charging_full", MatusBatteryService.percentage, false);
+                _lastThresholdFired = -1; // reset so thresholds re-fire next discharge
+            } else if (_prevCharging) {
+                root.showOsd("battery_full", MatusBatteryService.percentage, false);
+            }
+            _prevCharging = charging;
+            MatusLogger.log("OSD", "Charging state: " + (charging ? "plugged" : "unplugged") + " (" + MatusBatteryService.percentage + "%)");
+        }
+
+        function onPercentageChanged() {
+            if (root._suppressOsd || !MatusBatteryService.isPresent || MatusBatteryService.isCharging)
+                return;
+
+            const pct = MatusBatteryService.percentage;
+            // ponytail: thresholds hardcoded; add MatusConfig.lowBatteryThreshold if users ask.
+            const thresholds = [20, 15, 10];
+            let fired = -1;
+            for (let i = thresholds.length - 1; i >= 0; i--) {
+                if (pct <= thresholds[i]) {
+                    fired = thresholds[i];
+                    break;
+                }
+            }
+            // Only fire when crossing into a new (lower) threshold — avoids repeat OSD
+            // on every 1% drop within the same band. Resets when charging starts.
+            if (fired !== -1 && fired !== _lastThresholdFired) {
+                _lastThresholdFired = fired;
+                const icon = fired <= 10 ? "battery_alert" : "battery_1_bar";
+                root.showTextOsd(icon, "Low Battery: " + pct + "%");
+                MatusLogger.log("OSD", "Low battery threshold " + fired + " crossed (" + pct + "%)");
+
+                // Persistent notification at the lowest threshold — survives in
+                // the notification history panel. Routes through Matushell's own
+                // NotificationServer via D-Bus (fire-and-forget).
+                if (fired <= 10) {
+                    Quickshell.execDetached(["notify-send", "--urgency=critical", "--icon=battery_alert", "Critical Battery", "Battery at " + pct + "% — connect charger"]);
+                }
+            }
+        }
+
+        target: MatusBatteryService
+    }
+
     Loader {
         id: osdProgressLoader
 
