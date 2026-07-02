@@ -283,7 +283,7 @@ Item {
                                 anchors.centerIn: parent
                                 visible: MatusBatteryService.isCharging
                                 font.pixelSize: Theming.iconSizeLg
-                                font.variableAxes: Theming.fontAxesBold
+                                font.weight: Theming.fontWeightBold
                                 text: "bolt"
                                 color: batterySection._iconColor
                             }
