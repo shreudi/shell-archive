@@ -84,7 +84,7 @@ Rectangle {
                 width: deviceFlickable.width
                 height: Theming.rowHeight
                 radius: Theming.radius
-                color: isDefault ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface)
+                color: isDefault ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha((Theming.surfaceContainer), MatusConfig.layerTransparency))
 
                 Rectangle {
                     anchors.fill: parent
