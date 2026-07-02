@@ -39,4 +39,29 @@ Column {
             MatusLogger.log("Set", "Workspace pill padding reset to " + MatusConfig.defaults.wsPillPad + "px");
         }
     }
+
+    MatusSliderRow {
+        id: minCountSlider
+
+        width: parent.width
+        title: "Minimum workspaces"
+        subtitle: "Always-visible workspace slots"
+        iconName: "apps"
+        sliderVariant: MatusSlider.Variant.XXS
+        value: MatusConfig.wsMinCount
+        minValue: 0
+        maxValue: 9
+        defaultValue: MatusConfig.defaults.wsMinCount
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.wsMinCount = newValue;
+            MatusLogger.log("Set", "Workspace min count: " + newValue);
+        }
+        onResetClicked: {
+            MatusConfig.wsMinCount = MatusConfig.defaults.wsMinCount;
+            minCountSlider.value = Qt.binding(function () {
+                return MatusConfig.wsMinCount;
+            });
+            MatusLogger.log("Set", "Workspace min count reset to " + MatusConfig.defaults.wsMinCount);
+        }
+    }
 }
