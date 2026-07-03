@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Overlays
@@ -9,21 +10,9 @@ Item {
     MatusConfirmPopup {
         id: confirmPopup
 
-        readonly property var flow: MatusPolkitService.activeFlow
-
         barWindow: MatusOverlays.barContent
         mode: MatusConfirmPopup.Mode.Password
         closeOnConfirm: false
-        inputLabel: flow ? (flow.inputPrompt || "Password:") : "Password:"
-        title: {
-            if (!flow)
-                return "";
-            var user = flow.selectedIdentity ? (flow.selectedIdentity.displayName || flow.selectedIdentity.string) : "";
-            return user ? "Authentication Required (" + user + ")" : "Authentication Required";
-        }
-        subtitle: ""
-        description: flow ? (flow.message || "") : ""
-        errorText: flow && flow.failed ? "Authentication failed, please try again." : (flow ? (flow.supplementaryMessage || "") : "")
         confirmLabel: "Authenticate"
         confirmEnabled: inputText.length > 0
 
@@ -44,7 +33,16 @@ Item {
 
     Connections {
         function onAuthenticationRequestStarted() {
+            var f = MatusPolkitService.activeFlow;
+            if (!f)
+                return;
+
+            var user = f.selectedIdentity ? (f.selectedIdentity.displayName || f.selectedIdentity.string) : "";
+            confirmPopup.title = user ? "Authentication Required (" + user + ")" : "Authentication Required";
+            confirmPopup.description = f.message || "";
+            confirmPopup.inputLabel = f.inputPrompt || "Password:";
             confirmPopup.inputText = "";
+            confirmPopup.errorText = "";
             confirmPopup.show();
         }
 
@@ -63,8 +61,16 @@ Item {
 
     Connections {
         function onAuthenticationFailed() {
+            confirmPopup.errorText = "Authentication failed, please try again.";
             confirmPopup.inputText = "";
             confirmPopup.forceFocusInput();
+        }
+
+        function onSupplementaryMessageChanged() {
+            var f = MatusPolkitService.activeFlow;
+            if (f && f.supplementaryMessage) {
+                confirmPopup.errorText = f.supplementaryMessage;
+            }
         }
 
         function onIsResponseRequiredChanged() {
