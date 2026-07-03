@@ -13,7 +13,7 @@ Item {
         mode: MatusConfirmPopup.Mode.Password
         closeOnConfirm: false
         confirmLabel: "Authenticate"
-        confirmEnabled: inputText.length > 0
+        confirmEnabled: inputText.length > 0 && MatusPolkitService.activeFlow && MatusPolkitService.activeFlow.isResponseRequired
 
         onConfirmed: {
             var f = MatusPolkitService.activeFlow;
