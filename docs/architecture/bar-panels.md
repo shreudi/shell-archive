@@ -96,10 +96,10 @@ Panels adjust their visual layouts to prevent bounce animations from clipping of
 
 All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffect` drop shadow from their composited shape groups. The bar shapes are drawn **fully opaque** inside the unified background `Item` (`shellBackground`) with `layer.enabled: true` + a `MultiEffect` shadow effect, then `opacity: MatusConfig.baseTransparency` is applied to the wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
 
-**Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/UnifiedShell/ScreenFrameContent.qml` (the `shellBackground` Item and the per-mode background items `flatBarBg` / `waterdropBarBg` / `huggingBarBg`).
+**Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/UnifiedShell/ScreenFrameContent.qml` (the `shellBackground` Item and the per-mode background items `flatBarBg` / `waterdropBarBgContainer` / `huggingBarBg`).
 
 *   **Float mode:** the `flatBarBg` rectangle carries its own shadow via the shared `shellBackground` MultiEffect.
-*   **Waterdrop mode:** the `waterdropBarBg` pill + its two `RoundCorner` swoops are composited under the same `shellBackground` layer so the shadow wraps the whole silhouette.
+*   **Waterdrop mode:** the `waterdropBarBgContainer` holds an FBO-backed `waterdropBarClip` item whose height tracks `barRevealProgress` (enables height-clipping retract-on-hide). Inside, a `ClippingRectangle` pill body + two `RoundCorner` swoops are composited under the same `shellBackground` layer so the shadow wraps the whole silhouette.
 *   **Hugging mode:** when a frame ring is active the bar IS the frame's top edge (rendered through the frame mask); when there is no frame, `huggingBarBg` draws the standalone bar rectangle, again shadowed by `shellBackground`.
 *   **Input mask:** the click-through `mask: Region` on the unified shell panel is a union of interactive hitboxes (see section 6.1); everything outside those hitboxes passes through to windows below.
 
@@ -154,7 +154,22 @@ Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded har
 
 ---
 
-## 7. Configuration Schema
+## 7. Bar Auto-Hide & Hover Zone Architecture
+
+When `barAutoHide` is enabled (or fullscreen forces it), the bar slides up off-screen via `contentLayout.y: _revealTranslateY`. Two non-overlapping hover zones control reveal:
+
+*   **`topHoverArea`** (z:9999, `hoverZoneActive` gated) — thin strip at the screen top edge (`height = contentArea.topMargin`). Catches the cursor entering from the top bezel to trigger `reveal = true`. Deliberately sized to **not overlap** with `contentArea` — see [gotchas.md §10](../constraints/gotchas.md).
+*   **`contentHoverZone`** (`HoverHandler` on `contentLayout`) — covers the widget area. Maintains `reveal = true` while the cursor is over the bar content. Lives on `contentLayout` (not `contentSlide`) so it follows the content during the slide animation, keeping hover aligned with the visible widgets.
+
+The zones are **adjacent**: `topHoverArea` covers y=0 to `topMargin`, `contentArea` covers y=`topMargin` onward. The cursor transitions seamlessly from edge trigger to content hold with no gap and no overlap.
+
+**Reveal formula:** `reveal = !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered)) || MatusOverlays.activePopups > 0`
+
+**Input mask gating:** `topHoverArea` is in the Wayland mask only when `hoverZoneActive`; `contentArea` is in the mask when `!effectiveAutoHide || reveal`. Both use explicit ternary gating (not visibility) because Region tracks item geometry regardless of visibility (see [§6.1](#61-unified-shell-surface-modulesunifiedshell)).
+
+---
+
+## 8. Configuration Schema
 
 | Config Key | Type | Default | Mode Constraint | Description |
 |---|---|---|---|---|
@@ -177,3 +192,4 @@ Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded har
 | `dockIconStyle`       | `int`  | `0`     | — | Dock icon style (0=Normal, 1=Tint, 2=Monochrome) |
 | `connectedOverlay`   | `bool` | `false` | — | Connected overlay mode (panels merge with bar edge) |
 | `blurEnabled`         | `bool` | `true`  | — | Hyprland blur on matushell layer surfaces |
+| `barAutoHide`         | `bool` | `false` | — | Auto-hide bar (slide up off-screen, reveal on top-edge hover) |
