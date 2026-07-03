@@ -510,17 +510,14 @@ Rectangle {
             barWindow: root.barWindow
             showInput: true
             inputPasswordToggle: true
-            closeOnConfirm: false
             confirmColor: Theming.primary
             confirmTextColor: Theming.primaryOn
             title: "Wi-Fi Password"
             subtitle: root._pendingPasswordSsid
             inputLabel: "Password"
-            confirmLabel: isSubmitting ? "Connecting..." : "Connect"
-            confirmEnabled: inputText.length > 0 && !isSubmitting
+            confirmLabel: "Connect"
+            confirmEnabled: inputText.length > 0
             onConfirmed: {
-                isSubmitting = true;
-                errorMessage = "";
                 MatusServices.MatusNetworkService.connectToWifi(root._pendingPasswordSsid, inputText, root._pendingPasswordBssid);
             }
             onCancelled: {
@@ -560,29 +557,6 @@ Rectangle {
                 return n.ssid === ssid;
             });
             root.showPasswordPopup(ssid, network ? network.bssid : "");
-        }
-
-        function onConnectionResult(status) {
-            const popup = wifiPasswordPopupLoader.item;
-            if (!popup || !popup.isSubmitting)
-                return;
-
-            if (status === "connected") {
-                popup.isSubmitting = false;
-                popup.errorMessage = "";
-                popup.close();
-            } else if (status === "invalid_password") {
-                popup.isSubmitting = false;
-                popup.errorMessage = "Wrong password. Try again.";
-                popup.inputText = "";
-                popup.forceFocusInput();
-            } else if (status === "timeout") {
-                popup.isSubmitting = false;
-                popup.errorMessage = "Connection timed out.";
-            } else if (status === "failed") {
-                popup.isSubmitting = false;
-                popup.errorMessage = "Connection failed. Try again.";
-            }
         }
 
         target: MatusServices.MatusNetworkService
