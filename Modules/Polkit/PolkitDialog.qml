@@ -12,9 +12,8 @@ Item {
         readonly property var flow: MatusPolkitService.activeFlow
 
         barWindow: MatusOverlays.barContent
+        mode: MatusConfirmPopup.Mode.Password
         closeOnConfirm: false
-        inputPasswordToggle: true
-        showInput: true
         inputLabel: flow ? (flow.inputPrompt || "Password:") : "Password:"
         title: {
             if (!flow)

@@ -508,8 +508,7 @@ Rectangle {
 
         sourceComponent: MatusConfirmPopup {
             barWindow: root.barWindow
-            showInput: true
-            inputPasswordToggle: true
+            mode: MatusConfirmPopup.Mode.Password
             confirmColor: Theming.primary
             confirmTextColor: Theming.primaryOn
             title: "Wi-Fi Password"

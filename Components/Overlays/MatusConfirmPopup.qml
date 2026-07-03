@@ -6,6 +6,11 @@ import qs.Components.Buttons
 Item {
     id: root
 
+    enum Mode {
+        Default,
+        Password
+    }
+
     property var barWindow: null
     property alias isOpen: overlay.isOpen
     property string title: ""
@@ -18,10 +23,11 @@ Item {
     property color confirmColor: Theming.primary
     property color confirmTextColor: Theming.primaryOn
     property bool confirmEnabled: true
-    property bool showInput: false
+    property int mode: MatusConfirmPopup.Mode.Default
+    property bool showInput: mode === MatusConfirmPopup.Mode.Password
     property string inputLabel: ""
     property string inputText: ""
-    property bool inputPasswordToggle: false
+    property bool inputPasswordToggle: mode === MatusConfirmPopup.Mode.Password
     property bool inputPasswordVisible: false
     property int inputEchoMode: inputPasswordVisible ? TextInput.Normal : TextInput.Password
     property int modalWidth: 400
