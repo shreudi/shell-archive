@@ -168,7 +168,7 @@ Item {
                 iconName: "skip_previous"
                 buttonSize: Theming.iconCircleSize * 1.50
                 iconSize: Theming.iconSizeSm
-                flat: true
+                active: true
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: MatusMprisService.previousOrRewind()
             }
@@ -198,7 +198,7 @@ Item {
                 iconName: "skip_next"
                 buttonSize: Theming.iconCircleSize * 1.50
                 iconSize: Theming.iconSizeSm
-                flat: true
+                active: true
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (root._player)
