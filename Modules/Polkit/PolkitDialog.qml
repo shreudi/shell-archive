@@ -36,6 +36,7 @@ Item {
             if (!f)
                 return;
 
+            // TODO: add identity picker when f.identities.length > 1
             var user = f.selectedIdentity ? (f.selectedIdentity.displayName || f.selectedIdentity.string) : "";
             confirmPopup.title = user ? "Authentication Required (" + user + ")" : "Authentication Required";
             confirmPopup.description = f.message || "";
