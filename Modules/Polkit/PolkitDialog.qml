@@ -74,6 +74,16 @@ Item {
             }
         }
 
+        function onInputPromptChanged() {
+            var f = MatusPolkitService.activeFlow;
+            if (f && f.inputPrompt) {
+                confirmPopup.inputLabel = f.inputPrompt;
+                confirmPopup.inputPasswordVisible = f.responseVisible;
+                confirmPopup.inputPasswordToggle = !f.responseVisible;
+                confirmPopup.inputText = "";
+            }
+        }
+
         function onIsResponseRequiredChanged() {
             var f = MatusPolkitService.activeFlow;
             if (f && f.isResponseRequired) {
