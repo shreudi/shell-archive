@@ -163,7 +163,6 @@ Rectangle {
 
             MatusIconButton {
                 iconName: "lock"
-                active: false
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
                 onClicked: root.lockRequested()
@@ -171,7 +170,6 @@ Rectangle {
 
             MatusIconButton {
                 iconName: "power_settings_new"
-                active: false
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
                 onClicked: {
