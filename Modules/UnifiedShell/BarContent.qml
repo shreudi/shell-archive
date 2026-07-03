@@ -122,10 +122,9 @@ Item {
         visible: root.hoverZoneActive
         z: 9999
         anchors.top: parent.top
-        anchors.topMargin: root._frameInset
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 20
+        height: 20 + (root._mergedWithFrame ? 0 : root._frameInset) + root._topPad
 
         HoverHandler {
             id: topHoverZone
@@ -215,39 +214,52 @@ Item {
         Item {
             id: contentSlide
 
-            anchors.fill: parent
-            transform: Translate {
-                y: root._revealTranslateY
-            }
+            readonly property bool animating: root.revealProgress > 0 && root.revealProgress < 1
+
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            width: parent.width
+            height: root._isWaterdrop ? (parent.height * root.revealProgress) : parent.height
+            clip: root._isWaterdrop
+            layer.enabled: root._isWaterdrop && animating
+            layer.smooth: root._isWaterdrop && animating
 
             HoverHandler {
                 id: contentHoverZone
             }
 
-            // Left section — widgets anchored to the left edge
-            MatusBarSection {
-                barWindow: root
-                layout: MatusConfig.barLeftLayout
-                anchors.left: parent.left
-                anchors.leftMargin: Theming.spacingMd
-                anchors.verticalCenter: parent.verticalCenter
-            }
+            Item {
+                id: contentLayout
 
-            // Middle section — widgets centered horizontally
-            MatusBarSection {
-                barWindow: root
-                layout: MatusConfig.barMiddleLayout
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-            }
+                width: parent.width
+                height: contentArea.height
+                y: root._isWaterdrop ? -height * (1 - root.revealProgress) : root._revealTranslateY
 
-            // Right section — widgets anchored to the right edge
-            MatusBarSection {
-                barWindow: root
-                layout: MatusConfig.barRightLayout
-                anchors.right: parent.right
-                anchors.rightMargin: Theming.spacingMd
-                anchors.verticalCenter: parent.verticalCenter
+                // Left section — widgets anchored to the left edge
+                MatusBarSection {
+                    barWindow: root
+                    layout: MatusConfig.barLeftLayout
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                // Middle section — widgets centered horizontally
+                MatusBarSection {
+                    barWindow: root
+                    layout: MatusConfig.barMiddleLayout
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                // Right section — widgets anchored to the right edge
+                MatusBarSection {
+                    barWindow: root
+                    layout: MatusConfig.barRightLayout
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theming.spacingMd
+                    anchors.verticalCenter: parent.verticalCenter
+                }
             }
         }
     }
@@ -347,9 +359,13 @@ Item {
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: Theming.motionDurationDefaultEffects
+            duration: root._isWaterdrop
+                      ? (root.reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects)
+                      : Theming.motionDurationDefaultEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
+            easing.bezierCurve: root._isWaterdrop
+                                ? (root.reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects)
+                                : Theming.motionCurveDefaultEffects
         }
     }
 }
