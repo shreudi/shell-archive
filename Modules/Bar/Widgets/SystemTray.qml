@@ -128,7 +128,7 @@ Item {
 
                 anchors.fill: parent
                 radius: height / 2
-                color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0)
+                color: Theming.withAlpha(Theming.primary, ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0)
                 visible: color.a > 0
 
                 Behavior on color {

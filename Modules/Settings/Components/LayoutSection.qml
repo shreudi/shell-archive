@@ -133,7 +133,7 @@ Rectangle {
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: parent.radius
-                                    color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, _stateOpacity)
+                                    color: Theming.withAlpha(Theming.primary, _stateOpacity)
 
                                     Behavior on color {
                                         ColorAnimation {
