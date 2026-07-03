@@ -160,8 +160,10 @@ Item {
                         text: root.inputText
                         onTextEdited: root.inputText = text
                         Keys.onReturnPressed: {
-                            if (root.confirmEnabled)
+                            if (root.confirmEnabled) {
                                 root.confirmed();
+                                root.close();
+                            }
                         }
                     }
 
