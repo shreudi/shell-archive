@@ -90,7 +90,7 @@ Rectangle {
                     anchors.fill: parent
                     radius: parent.radius
                     visible: deviceDelegate.isDefault && deviceMouseArea.containsMouse
-                    color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, Theming.opacityHover)
+                    color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHover)
                 }
 
                 RowLayout {
@@ -101,7 +101,7 @@ Rectangle {
 
                     MatusIcon {
                         text: root.deviceIcon
-                        color: deviceDelegate.isDefault ? Theming.primary : Theming.surfaceOn
+                        color: deviceDelegate.isDefault ? Theming.primaryContainerOn : Theming.surfaceOn
                         font.pixelSize: Theming.iconSize
                         Layout.alignment: Qt.AlignVCenter
                     }
@@ -119,7 +119,7 @@ Rectangle {
                     MatusIcon {
                         visible: deviceDelegate.isDefault
                         text: "check_circle"
-                        color: Theming.primary
+                        color: Theming.primaryContainerOn
                         font.pixelSize: Theming.iconSizeSm
                         Layout.alignment: Qt.AlignVCenter
                     }
