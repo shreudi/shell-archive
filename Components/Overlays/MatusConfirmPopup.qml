@@ -112,10 +112,9 @@ Item {
                     Layout.fillWidth: true
                     visible: root.subtitle !== ""
                     text: root.subtitle
-                    color: Theming.surfaceOn
+                    color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    font.variableAxes: Theming.fontAxesMedium
+                    font.pixelSize: Theming.fontSizeSmallie
                     elide: Text.ElideRight
                 }
             }
