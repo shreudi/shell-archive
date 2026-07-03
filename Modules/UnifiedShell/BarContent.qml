@@ -355,9 +355,10 @@ Item {
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: root._isWaterdrop ? (root.reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects) : Theming.motionDurationDefaultEffects
+            duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._isWaterdrop ? (root.reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects) : Theming.motionCurveDefaultEffects
+            // dont use any overshoot
+            easing.bezierCurve: Theming.motionCurveDefaultEffects
         }
     }
 }
