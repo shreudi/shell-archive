@@ -123,7 +123,7 @@ Item {
                 Layout.fillWidth: true
                 visible: root.description !== ""
                 text: root.description
-                textFormat: Text.MarkdownText
+                textFormat: Text.PlainText
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmallie
