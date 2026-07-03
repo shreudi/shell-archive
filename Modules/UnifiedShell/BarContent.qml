@@ -124,7 +124,9 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 20 + (root._mergedWithFrame ? 0 : root._frameInset) + root._topPad
+        // Covers only the gap between screen top and contentArea — prevents overlap
+        // with widget MouseAreas whose hover this HoverHandler would shadow at z:9999.
+        height: (root._mergedWithFrame ? 0 : root._frameInset) + root._topPad + Math.floor(Theming.barPadding / 2)
 
         HoverHandler {
             id: topHoverZone
@@ -220,16 +222,16 @@ Item {
             height: parent.height
             clip: false
 
-            HoverHandler {
-                id: contentHoverZone
-            }
-
             Item {
                 id: contentLayout
 
                 width: parent.width
                 height: contentArea.height
                 y: root._revealTranslateY
+
+                HoverHandler {
+                    id: contentHoverZone
+                }
 
                 // Left section — widgets anchored to the left edge
                 MatusBarSection {
