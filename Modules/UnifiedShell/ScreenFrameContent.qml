@@ -69,11 +69,6 @@ Item {
     readonly property real barContentHeight: barWindow ? barWindow._contentHeight : 0
     readonly property real barTopPad: barWindow ? barWindow._topPad : 0
     readonly property real barTranslateY: barWindow ? barWindow._revealTranslateY : 0
-    // Waterdrop bg uses the same translate as the content so they stay in sync
-    // during show/hide animation. (Previously had a separate formula that left a
-    // frame-overlap strip pinned — no longer needed since the pill starts at the
-    // frame inner edge instead of overlapping the ring.)
-    readonly property real waterdropBgTranslateY: barTranslateY
     readonly property bool isFlat: barWindow && barWindow._isFlat
     readonly property bool isWaterdrop: barWindow && barWindow._isWaterdrop
     readonly property bool isHugging: barWindow && barWindow._isHugging
@@ -183,52 +178,66 @@ Item {
         // Waterdrop mode: centered pill that merges INTO the frame ring.
         // The pill starts at y=0 flush with the screen edge, passing through the frame ring.
         Item {
-            id: waterdropBarBg
+            id: waterdropBarBgContainer
 
             visible: root.hasBar && root.isWaterdrop
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.topMargin: 0
-            // Pill is 2px wider than the mask notch (1px per side) so the pill's opaque
-            // edge fully covers the mask's anti-aliased seam — exact equality leaves a
-            // hairline of frame-ring color bleeding through at the notch boundary.
-            width: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100) + 2
-            height: root.barContentHeight
-            transform: Translate {
-                y: root.waterdropBgTranslateY
-            }
+            anchors.fill: parent
 
-            // Flat top (flush with screen edge / hidden behind the frame ring),
-            // rounded bottom corners form the waterdrop drop below the frame.
-            ClippingRectangle {
-                anchors.fill: parent
-                color: root.barColor
-                topLeftRadius: 0
-                topRightRadius: 0
-                bottomLeftRadius: root.barContentHeight / 2
-                bottomRightRadius: root.barContentHeight / 2
-            }
+            Item {
+                id: waterdropBarClip
 
-            // Concave swoops right below the frame ring — round the pill's shoulders
-            // where it emerges from beneath the top strip (the waterdrop silhouette).
-            RoundCorner {
-                anchors.top: parent.top
-                anchors.topMargin: root.topThickness - 1
-                anchors.right: parent.left
-                anchors.rightMargin: -1
-                implicitSize: Theming.radiusLg
-                corner: RoundCorner.CornerEnum.TopRight
-                color: root.barColor
-            }
+                readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100) + 2
 
-            RoundCorner {
-                anchors.top: parent.top
-                anchors.topMargin: root.topThickness - 1
-                anchors.left: parent.right
-                anchors.leftMargin: -1
-                implicitSize: Theming.radiusLg
-                corner: RoundCorner.CornerEnum.TopLeft
-                color: root.barColor
+                width: pillWidth + 2 * Theming.radiusLg
+                // ponytail: add Theming.radiusLg padding to prevent bottom rounded corners from being clipped by FBO boundaries when fully revealed
+                height: (root.barContentHeight + Theming.radiusLg) * root.barRevealProgress
+                x: (parent.width - width) / 2
+                y: 0
+                clip: true
+                layer.enabled: true
+                layer.smooth: true
+
+                Item {
+                    id: waterdropBarContent
+
+                    width: parent.width
+                    height: root.barContentHeight
+                    y: 0
+
+                    // Flat top (flush with screen edge / hidden behind the frame ring),
+                    // rounded bottom corners form the waterdrop drop below the frame.
+                    ClippingRectangle {
+                        id: waterdropMainBody
+
+                        x: Theming.radiusLg - 1
+                        y: 0
+                        width: waterdropBarClip.pillWidth + 2
+                        height: parent.height
+                        color: root.barColor
+                        topLeftRadius: 0
+                        topRightRadius: 0
+                        bottomLeftRadius: root.barContentHeight / 2
+                        bottomRightRadius: root.barContentHeight / 2
+                    }
+
+                    // Left-side concave "blob" bridging the pill to the bar
+                    RoundCorner {
+                        x: 0
+                        y: root.topThickness - 1
+                        implicitSize: Theming.radiusLg
+                        corner: RoundCorner.CornerEnum.TopRight
+                        color: root.barColor
+                    }
+
+                    // Right-side concave "blob" bridging the pill to the bar
+                    RoundCorner {
+                        x: parent.width - Theming.radiusLg
+                        y: root.topThickness - 1
+                        implicitSize: Theming.radiusLg
+                        corner: RoundCorner.CornerEnum.TopLeft
+                        color: root.barColor
+                    }
+                }
             }
         }
 

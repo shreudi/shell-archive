@@ -214,15 +214,11 @@ Item {
         Item {
             id: contentSlide
 
-            readonly property bool animating: root.revealProgress > 0 && root.revealProgress < 1
-
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             width: parent.width
-            height: root._isWaterdrop ? (parent.height * root.revealProgress) : parent.height
-            clip: root._isWaterdrop
-            layer.enabled: root._isWaterdrop && animating
-            layer.smooth: root._isWaterdrop && animating
+            height: parent.height
+            clip: false
 
             HoverHandler {
                 id: contentHoverZone
@@ -233,7 +229,7 @@ Item {
 
                 width: parent.width
                 height: contentArea.height
-                y: root._isWaterdrop ? -height * (1 - root.revealProgress) : root._revealTranslateY
+                y: root._revealTranslateY
 
                 // Left section — widgets anchored to the left edge
                 MatusBarSection {
@@ -359,13 +355,9 @@ Item {
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: root._isWaterdrop
-                      ? (root.reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects)
-                      : Theming.motionDurationDefaultEffects
+            duration: root._isWaterdrop ? (root.reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects) : Theming.motionDurationDefaultEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._isWaterdrop
-                                ? (root.reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects)
-                                : Theming.motionCurveDefaultEffects
+            easing.bezierCurve: root._isWaterdrop ? (root.reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects) : Theming.motionCurveDefaultEffects
         }
     }
 }
