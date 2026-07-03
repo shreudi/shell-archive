@@ -7,7 +7,7 @@ MatusBarIconWidget {
     id: root
 
     iconName: MatusNotificationService.dndEnabled ? "do_not_disturb_on" : "notifications"
-    active: true
+    active: MatusNotificationService.dndEnabled
     onClicked: MatusOverlays.toggleNotifications()
 
     Rectangle {

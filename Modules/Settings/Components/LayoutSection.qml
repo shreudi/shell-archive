@@ -73,6 +73,7 @@ Rectangle {
                 iconName: root._dropdownOpen ? "close" : "add"
                 buttonSize: Math.round(Theming.iconCircleSize * 0.75)
                 iconSize: Theming.iconSizeSm
+                flat: true
                 active: root._dropdownOpen
                 Layout.rightMargin: Theming.spacing
                 Layout.alignment: Qt.AlignVCenter
@@ -133,7 +134,7 @@ Rectangle {
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: parent.radius
-                                    color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, _stateOpacity)
+                                    color: Theming.withAlpha(Theming.primary, _stateOpacity)
 
                                     Behavior on color {
                                         ColorAnimation {

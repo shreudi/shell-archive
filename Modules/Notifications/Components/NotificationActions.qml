@@ -26,7 +26,7 @@ Row {
             Rectangle {
                 anchors.fill: parent
                 radius: parent.radius
-                color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, actionBtn._stateOpacity)
+                color: Theming.withAlpha(Theming.primary, actionBtn._stateOpacity)
 
                 Behavior on color {
                     ColorAnimation {

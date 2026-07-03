@@ -55,9 +55,20 @@ General-purpose action button that handles and animates its width dynamically.
 
 ### 2.2 `MatusIconButton`
 Compact, icon-only circle button. Inherits standard hover overlays and ripple effects.
+*   **Properties:**
+    *   `iconName` (`string`, Default: `""`): Material Symbols icon identifier.
+    *   `active` (`bool`, Default: `false`): Toggles between active (`primaryContainer` background) and inactive styling.
+    *   `flat` (`bool`, Default: `false`): If true, renders a transparent background when inactive.
+    *   `variant` (`enum`, Default: `MatusIconButton.Variant.Default`): Options are `Default` (circle button) and `Filled` (`primary` background).
+    *   `buttonSize` (`int`, Default: `Theming.iconCircleSize`): Circle background diameter.
+    *   `iconSize` (`int`, Default: `Theming.iconSizeSm`): Size of the inner icon.
+    *   `iconColor` (`color`, Default: `root.active ? Theming.primaryContainerOn : Theming.primary`): Dynamic color for the inner icon when not filled. Can be overridden (e.g., inside `MatusBarIconWidget` to bind to bar config).
+    *   `spinning` (`bool`, Default: `false`): Rotates the icon infinitely when active.
+*   **Signals:**
+    *   `clicked()`: Click event.
 
 ### 2.3 `MatusResetButton`
-Reset-to-default circular button. Typically rendered alongside sliders or config fields. Size is `iconCircleSize * 0.75`. Shows only when `isModified` is true, dims when not hovered.
+Reset-to-default circular button. Typically rendered alongside sliders or config fields. Size is `iconCircleSize * 0.75`. Extends `MatusIconButton` and sets `flat: true`. Shows only when `isModified` is true, dims when not hovered.
 
 ### 2.4 `MatusConnectedButton`
 M3 connected segmented button group. Used for mutually exclusive mode selections (e.g., Float vs. Connected).

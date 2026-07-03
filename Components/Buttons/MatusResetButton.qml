@@ -14,7 +14,8 @@ MatusIconButton {
     iconName: "restart_alt"
     buttonSize: Math.round(Theming.iconCircleSize * 0.75)
     iconSize: Theming.fontSizeNormal
-    active: true
+    flat: true
+    active: false
     visible: root.isModified
     opacity: visible ? (hovered ? 1 : Theming.opacityHint) : 0
 

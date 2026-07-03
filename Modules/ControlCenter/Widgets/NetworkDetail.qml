@@ -207,7 +207,7 @@ Rectangle {
                             anchors.fill: parent
                             radius: parent.radius
                             visible: networkRow.isConnected && networkMouseArea.containsMouse
-                            color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, Theming.opacityHover)
+                            color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHover)
                         }
 
                         RowLayout {
@@ -227,7 +227,7 @@ Rectangle {
 
                                     return "network_wifi_1_bar";
                                 }
-                                color: networkRow.isConnected ? Theming.primary : Theming.surfaceOn
+                                color: networkRow.isConnected ? Theming.primaryContainerOn : Theming.surfaceOn
                                 font.pixelSize: Theming.iconSize
                                 Layout.alignment: Qt.AlignVCenter
                             }
@@ -271,7 +271,7 @@ Rectangle {
 
                                     Text {
                                         text: "Saved"
-                                        color: Theming.primary
+                                        color: networkRow.isConnected ? Theming.primaryContainerOn : Theming.primary
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSmall
                                         visible: networkRow.isSaved
@@ -309,7 +309,7 @@ Rectangle {
                                 MatusIcon {
                                     visible: networkRow.isConnected && !networkRow.isConnectingNetwork
                                     text: "check_circle"
-                                    color: Theming.primary
+                                    color: Theming.primaryContainerOn
                                     font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
                                 }

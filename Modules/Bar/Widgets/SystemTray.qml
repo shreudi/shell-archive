@@ -128,7 +128,7 @@ Item {
 
                 anchors.fill: parent
                 radius: height / 2
-                color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0)
+                color: Theming.withAlpha(Theming.primary, ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0)
                 visible: color.a > 0
 
                 Behavior on color {
@@ -152,29 +152,27 @@ Item {
                 anchors.centerIn: parent
                 font.pixelSize: Theming.fontSizeNormal
                 text: root.expanded ? "keyboard_arrow_right" : "keyboard_arrow_left"
-                color: Theming.primary
+                color: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
                 z: 1
 
-                Behavior on text {
-                    SequentialAnimation {
-                        NumberAnimation {
-                            target: expandIcon
-                            property: "opacity"
-                            to: 0
-                            duration: 75
-                        }
+                SequentialAnimation {
+                    NumberAnimation {
+                        target: expandIcon
+                        property: "opacity"
+                        to: 0
+                        duration: 75
+                    }
 
-                        PropertyAction {
-                            target: expandIcon
-                            property: "text"
-                        }
+                    PropertyAction {
+                        target: expandIcon
+                        property: "text"
+                    }
 
-                        NumberAnimation {
-                            target: expandIcon
-                            property: "opacity"
-                            to: 1
-                            duration: 75
-                        }
+                    NumberAnimation {
+                        target: expandIcon
+                        property: "opacity"
+                        to: 1
+                        duration: 75
                     }
                 }
             }

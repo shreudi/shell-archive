@@ -82,7 +82,7 @@ MatusBarWidget {
             // tint it
             Rectangle {
                 anchors.fill: parent
-                color: Theming.primary
+                color: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     maskEnabled: true
@@ -114,7 +114,7 @@ MatusBarWidget {
             anchors.fill: parent
             visible: !tintedIcon.visible && !customImage.visible
             text: "dvr"
-            color: Theming.primary
+            color: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
             font.pixelSize: root.iconSize
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

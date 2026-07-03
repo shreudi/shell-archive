@@ -155,6 +155,7 @@ Item {
                 active: root._player && root._player.shuffle
                 buttonSize: Theming.iconCircleSize * 0.85
                 iconSize: Theming.iconSizeSm
+                flat: true
                 visible: root._player && root._player.shuffleSupported
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
@@ -167,6 +168,7 @@ Item {
                 iconName: "skip_previous"
                 buttonSize: Theming.iconCircleSize * 1.50
                 iconSize: Theming.iconSizeSm
+                active: true
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: MatusMprisService.previousOrRewind()
             }
@@ -196,6 +198,7 @@ Item {
                 iconName: "skip_next"
                 buttonSize: Theming.iconCircleSize * 1.50
                 iconSize: Theming.iconSizeSm
+                active: true
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (root._player)
@@ -208,6 +211,7 @@ Item {
                 active: root._player && root._player.loopState !== MprisLoopState.None
                 buttonSize: Theming.iconCircleSize * 0.85
                 iconSize: Theming.iconSizeSm
+                flat: true
                 visible: root._player && root._player.loopSupported
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {

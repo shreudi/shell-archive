@@ -18,7 +18,7 @@ Rectangle {
 
     width: parent.width
     radius: Theming.radius
-    color: Theming.surfaceContainer
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency + 0.1) // should not be fully transparent, ensuring the container remains visible
     implicitHeight: availFlow.implicitHeight + _innerPad * 2
 
     // --- Available widgets (wraps to new rows) ---
@@ -46,7 +46,7 @@ Rectangle {
                 implicitWidth: addRow.implicitWidth + picker._pillHPad * 2
                 implicitHeight: addRow.implicitHeight + picker._pillVPad * 2
                 radius: Theming.radiusPill
-                color: addMa.containsPress ? Theming.surfaceContainerHighest : addMa.containsMouse ? Theming.surfaceContainerHigh : Theming.surfaceContainer
+                color: addMa.containsPress ? Theming.surfaceContainerHighest : addMa.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
                 Row {
                     id: addRow
@@ -84,7 +84,6 @@ Rectangle {
                     onClicked: {
                         if (typeof _data._onAdd === "function")
                             _data._onAdd(_data.id);
-
                     }
                 }
 

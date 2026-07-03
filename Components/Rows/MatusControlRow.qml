@@ -31,7 +31,6 @@ Rectangle {
         iconName: root.iconName
         active: root.active
         iconClickable: true
-        activeIconTextColor: Theming.primary
         onIconClicked: {
             MatusLogger.log("Row", root.title + " icon clicked");
             root.iconClicked();

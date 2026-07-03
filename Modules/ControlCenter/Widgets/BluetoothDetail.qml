@@ -119,7 +119,7 @@ Rectangle {
                                 anchors.fill: parent
                                 radius: parent.radius
                                 visible: deviceRow.isConn && deviceMouseArea.containsMouse
-                                color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, Theming.opacityHover)
+                                color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHover)
                             }
 
                             RowLayout {
@@ -130,7 +130,7 @@ Rectangle {
 
                                 MatusIcon {
                                     text: MatusServices.MatusBluetoothService.getDeviceIcon(deviceRow.modelData)
-                                    color: deviceRow.isConn ? Theming.primary : Theming.surfaceOn
+                                    color: deviceRow.isConn ? Theming.primaryContainerOn : Theming.surfaceOn
                                     font.pixelSize: Theming.iconSize
                                     Layout.alignment: Qt.AlignVCenter
                                 }
@@ -164,7 +164,7 @@ Rectangle {
                                             }
                                             return deviceRow.isConn ? "Connected" : "Paired";
                                         }
-                                        color: deviceRow.isBusy ? Theming.primary : (deviceRow.isConn ? Theming.primary : Theming.surfaceVariantOn)
+                                        color: deviceRow.isBusy ? Theming.primary : (deviceRow.isConn ? Theming.primaryContainerOn : Theming.surfaceVariantOn)
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSmall
                                     }
@@ -172,7 +172,7 @@ Rectangle {
 
                                 MatusSpinner {
                                     visible: deviceRow.isBusy
-                                    color: Theming.primary
+                                    color: deviceRow.isConn ? Theming.primaryContainerOn : Theming.primary
                                     font.pixelSize: Theming.iconSizeSm
                                     speed: 1000
                                     running: deviceRow.isBusy
@@ -182,7 +182,7 @@ Rectangle {
                                 MatusIcon {
                                     visible: deviceRow.isConn && !deviceRow.isBusy
                                     text: "check_circle"
-                                    color: Theming.primary
+                                    color: Theming.primaryContainerOn
                                     font.pixelSize: Theming.iconSizeSm
                                     Layout.alignment: Qt.AlignVCenter
                                 }

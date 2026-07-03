@@ -11,30 +11,32 @@ Rectangle {
     }
 
     property string iconName: ""
-    property bool active: true
+    property bool active: false
+    property bool flat: false
     property int variant: MatusIconButton.Variant.Default
     property int buttonSize: Theming.iconCircleSize
     property int iconSize: Theming.iconSizeSm
     property bool spinning: false
     property alias hovered: ma.containsMouse
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
-    readonly property color _bgColor: variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.active ? Theming.surfaceContainerHighest : "transparent")
-    readonly property color _overlayColor: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : Theming.primary
+    readonly property color _bgColor: variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.active ? Theming.primaryContainer : (root.flat ? "transparent" : Theming.surfaceContainerHighest))
+    readonly property color _overlayColor: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (root.active ? Theming.primaryContainerOn : Theming.primary)
+    property color iconColor: root.active ? Theming.primaryContainerOn : Theming.primary
     property alias iconRotation: iconText.rotation
 
-    signal clicked()
+    signal clicked
 
     width: buttonSize
     height: buttonSize
     implicitWidth: width
     implicitHeight: height
     radius: width / 2
-    color: variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.active ? Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency) : "transparent")
+    color: variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.flat && !root.active ? "transparent" : Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency))
 
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
-        color: Qt.rgba(_overlayColor.r, _overlayColor.g, _overlayColor.b, root._stateOpacity)
+        color: Theming.withAlpha(root._overlayColor, root._stateOpacity)
         visible: root._stateOpacity > 0
 
         Behavior on color {
@@ -49,7 +51,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.radius
-        rippleColor: root.variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : Theming.primary
+        rippleColor: root.variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (root.active ? Theming.primaryContainerOn : Theming.primary)
         z: 1
     }
 
@@ -59,7 +61,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (root.active ? Theming.primary : Theming.surfaceVariantOn)
+        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : root.iconColor
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -75,7 +77,6 @@ Rectangle {
             onRunningChanged: {
                 if (!running)
                     iconText.rotation = 0;
-
             }
         }
     }
@@ -86,7 +87,7 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onPressed: function(mouse) {
+        onPressed: function (mouse) {
             ripple.triggerRipple(mouse.x, mouse.y);
         }
         onClicked: root.clicked()

@@ -62,9 +62,9 @@ MatusBarPillWidget {
         if (MatusBatteryService.isCharging)
             return Theming.secondary;
 
-        return Theming.primary;
+        return MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary;
     }
-    readonly property color _profileIconColor: MatusPowerProfileService.available ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+    readonly property color _profileIconColor: MatusPowerProfileService.available ? (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
     visible: MatusBatteryService.isPresent || MatusPowerProfileService.available
     onClicked: MatusOverlays.togglePowerProfile()

@@ -41,7 +41,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: bg.radius
-        color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, root._stateOpacity)
+        color: Theming.withAlpha(Theming.primary, root._stateOpacity)
 
         Behavior on color {
             ColorAnimation {

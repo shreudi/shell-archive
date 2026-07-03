@@ -58,7 +58,7 @@ MouseArea {
 
         anchors.fill: parent
         radius: height / 2
-        color: Qt.rgba(Theming.primary.r, Theming.primary.g, Theming.primary.b, root._stateOpacity)
+        color: Theming.withAlpha(Theming.primary, root._stateOpacity)
         visible: root._stateOpacity > 0
 
         Behavior on color {
