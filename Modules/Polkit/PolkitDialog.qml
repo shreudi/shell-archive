@@ -6,6 +6,8 @@ import qs.Components.Overlays
 Item {
     id: root
 
+    property bool failurePending: false
+
     MatusConfirmPopup {
         id: confirmPopup
 
@@ -45,6 +47,9 @@ Item {
             confirmPopup.inputPasswordToggle = !f.responseVisible;
             confirmPopup.inputText = "";
             confirmPopup.errorText = "";
+            root.failurePending = false;
+            failureTimer.stop();
+            errorClearTimer.stop();
             confirmPopup.show();
         }
 
@@ -66,12 +71,20 @@ Item {
             confirmPopup.errorText = "Authentication failed, please try again.";
             confirmPopup.inputText = "";
             confirmPopup.forceFocusInput();
+            root.failurePending = true;
+            failureTimer.restart();
         }
 
         function onSupplementaryMessageChanged() {
+            if (root.failurePending)
+                return;
+
             var f = MatusPolkitService.activeFlow;
             if (f && f.supplementaryMessage) {
+                errorClearTimer.stop();
                 confirmPopup.errorText = f.supplementaryMessage;
+            } else {
+                errorClearTimer.restart();
             }
         }
 
@@ -93,5 +106,23 @@ Item {
         }
 
         target: MatusPolkitService.activeFlow
+    }
+
+    Timer {
+        id: errorClearTimer
+
+        interval: 3000
+        onTriggered: confirmPopup.errorText = ""
+    }
+
+    Timer {
+        id: failureTimer
+
+        interval: 3000
+        onTriggered: {
+            root.failurePending = false;
+            var f = MatusPolkitService.activeFlow;
+            confirmPopup.errorText = (f && f.supplementaryMessage) ? f.supplementaryMessage : "";
+        }
     }
 }
