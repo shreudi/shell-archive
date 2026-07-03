@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Overlays
