@@ -75,7 +75,7 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 ```
 Matushell/
 ├── Core/               # Global singletons (Theming, MatusConfig, MatusLogger, MatusDebounce, MatusOverlays) — qs.Core
-├── Services/           # System service singletons (Audio, Network, etc.) — qs.Services
+├── Services/           # System service singletons (Audio, Network, Polkit, etc.) — qs.Services
 ├── Components/         # Shared reusable UI building blocks — qs.Components.* (per-subfolder modules)
 │   ├── Bar/                  # Bar widget shells
 │   │   ├── MatusBarWidget        # Base MouseArea for bar widgets
@@ -132,6 +132,7 @@ Matushell/
 │   ├── Osd/            # On-screen display (volume, brightness)
 │   ├── PowerMenu/      # Hold-to-confirm power options menu
 │   ├── PowerProfile/   # CPU governor and power profiles manager
+│   ├── Polkit/         # Polkit authentication dialog (wraps Quickshell PolkitAgent)
 │   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
 │   ├── UnifiedShell/   # Single matushell:shell surface: bar content, drawers content, frame ring + all shell backgrounds, and edge reservation windows
 │   └── Settings/       # Settings panel
@@ -224,6 +225,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Power Profile (background) | `matushell:powerprofile:bg` |
 | Power Profile (content) | `matushell:powerprofile` |
 | Power Menu | `matushell:powermenu` |
+| Polkit | `matushell:cc:popup` (shared with CC popups via MatusConfirmPopup) |
 | OSD | `matushell:osd` |
 | Lockscreen | `n/a — WlSessionLockSurface, not PanelWindow` |
 | Screen Corners | `matushell:screencorners` |
