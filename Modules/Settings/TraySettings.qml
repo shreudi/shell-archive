@@ -61,6 +61,7 @@ Column {
         }
 
         MatusConnectedButton {
+            mode: MatusConnectedButton.Mode.TextOnly
             model: ["Normal", "Tint", "Mono"]
             currentIndex: MatusConfig.barTrayIconStyle
             onSelected: function(index) {

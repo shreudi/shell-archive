@@ -46,6 +46,7 @@ Column {
         visible: MatusConfig.dockEnabled
 
         MatusConnectedButton {
+            mode: MatusConnectedButton.Mode.TextOnly
             model: ["Normal", "Tint", "Mono"]
             currentIndex: MatusConfig.dockIconStyle
             onSelected: function (index) {

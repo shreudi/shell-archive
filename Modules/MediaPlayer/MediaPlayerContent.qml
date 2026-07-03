@@ -240,6 +240,7 @@ Item {
             }
 
             MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
                 model: {
                     if (MatusMprisService.availablePlayers.length === 0)
                         return ["No Player"];

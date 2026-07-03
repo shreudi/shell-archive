@@ -48,6 +48,7 @@ Column {
         }
 
         MatusConnectedButton {
+            mode: MatusConnectedButton.Mode.TextOnly
             model: ["Off", "Always", "Auto"]
             currentIndex: MatusConfig.screenCornerMode
             onSelected: function(index) {

@@ -66,6 +66,7 @@ Rectangle {
             Layout.minimumHeight: 20
 
             MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextAndIcon
                 buttonHeight: Theming.barHeight // I like height 36, barHeight is exactly 36 with scaling
                 iconSize: Theming.iconSizeSm
                 model: [

@@ -143,6 +143,7 @@ Column {
         subtitle: MatusConfig.barMode === "connected" ? "Connected to screen frame" : "Float floating pill"
 
         MatusConnectedButton {
+            mode: MatusConnectedButton.Mode.TextOnly
             model: ["Float", "Connected"]
             currentIndex: MatusConfig.barMode === "connected" ? 1 : 0
             onSelected: function (index) {
@@ -162,6 +163,7 @@ Column {
         subtitle: MatusConfig.barConnectedShape === "waterdrop" ? "Flush with top bezel" : "Merged with frame edges"
 
         MatusConnectedButton {
+            mode: MatusConnectedButton.Mode.TextOnly
             model: ["Hugging", "Waterdrop"]
             currentIndex: MatusConfig.barConnectedShape === "waterdrop" ? 1 : 0
             onSelected: function (index) {
@@ -348,6 +350,7 @@ Column {
         subtitle: MatusConfig.connectedOverlay ? "Panels emerge from the bar" : "Panels float below the bar"
 
         MatusConnectedButton {
+            mode: MatusConnectedButton.Mode.TextOnly
             model: ["Popup", "Connected"]
             currentIndex: MatusConfig.connectedOverlay ? 1 : 0
             onSelected: function (index) {
@@ -364,6 +367,7 @@ Column {
         subtitle: MatusConfig.barWidgetColor === "container" ? "Container accent" : "Primary accent"
 
         MatusConnectedButton {
+            mode: MatusConnectedButton.Mode.TextOnly
             model: ["Primary", "Container"]
             currentIndex: MatusConfig.barWidgetColor === "container" ? 1 : 0
             onSelected: function (index) {
@@ -382,6 +386,7 @@ Column {
         subtitle: MatusConfig.osIconMode === "custom" ? "Custom icon path" : "Auto-detect from distro"
 
         MatusConnectedButton {
+            mode: MatusConnectedButton.Mode.TextOnly
             model: ["Auto", "Custom"]
             currentIndex: MatusConfig.osIconMode === "custom" ? 1 : 0
             onSelected: function (index) {

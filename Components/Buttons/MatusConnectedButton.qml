@@ -6,8 +6,15 @@ import qs.Components.Visual
 Item {
     id: root
 
+    enum Mode {
+        TextAndIcon,
+        TextOnly,
+        IconOnly
+    }
+
     property var model: []
     property int currentIndex: 0
+    property int mode: MatusConnectedButton.Mode.TextAndIcon
     property real buttonHeight: Theming.rowHeightSlim
     property real fontSize: Theming.fontSizeNormal
     property real iconSize: Theming.iconSizeSm
@@ -43,6 +50,8 @@ Item {
                 readonly property string _labelText: typeof modelData === "string" ? modelData : modelData.text
                 readonly property string _iconName: typeof modelData === "object" && modelData.icon ? modelData.icon : ""
                 readonly property bool _hasIcon: _iconName !== ""
+                readonly property bool _showIcon: (root.mode === MatusConnectedButton.Mode.TextAndIcon || root.mode === MatusConnectedButton.Mode.IconOnly) && _hasIcon
+                readonly property bool _showText: (root.mode === MatusConnectedButton.Mode.TextAndIcon || root.mode === MatusConnectedButton.Mode.TextOnly) && _labelText !== ""
 
                 width: contentRow.implicitWidth + Theming.spacingMd * 2
                 height: root.height - row.spacing
@@ -78,7 +87,7 @@ Item {
                     spacing: Theming.spacingSm
 
                     MatusIcon {
-                        visible: segment._hasIcon
+                        visible: segment._showIcon
                         text: segment._iconName
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
                         font.pixelSize: root.iconSize
@@ -96,6 +105,7 @@ Item {
                     Text {
                         id: label
 
+                        visible: segment._showText
                         text: segment._labelText
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
                         font.family: Theming.fontFamily

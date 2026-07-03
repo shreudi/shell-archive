@@ -421,6 +421,7 @@ Item {
                     id: profileBtn
 
                     anchors.horizontalCenter: parent.horizontalCenter
+                    mode: MatusBatteryService.isPresent ? MatusConnectedButton.Mode.TextAndIcon : MatusConnectedButton.Mode.IconOnly
                     model: [
                         {
                             "text": MatusBatteryService.isPresent ? "Saver" : "",
