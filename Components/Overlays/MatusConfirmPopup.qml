@@ -1,7 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Wayland
 import qs.Core
 import qs.Components.Buttons
 
@@ -27,6 +25,8 @@ Item {
     property bool inputPasswordVisible: false
     property int inputEchoMode: inputPasswordVisible ? TextInput.Normal : TextInput.Password
     property int modalWidth: 400
+    property bool closeOnConfirm: true
+    property string errorText: ""
 
     signal confirmed
     signal cancelled
@@ -106,9 +106,10 @@ Item {
                     Layout.fillWidth: true
                     visible: root.subtitle !== ""
                     text: root.subtitle
-                    color: Theming.surfaceVariantOn
+                    color: Theming.surfaceOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+                    font.pixelSize: Theming.fontSizeSmall
+                    font.variableAxes: Theming.fontAxesMedium
                     elide: Text.ElideRight
                 }
             }
@@ -117,6 +118,7 @@ Item {
                 Layout.fillWidth: true
                 visible: root.description !== ""
                 text: root.description
+                textFormat: Text.MarkdownText
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmallie
@@ -162,7 +164,8 @@ Item {
                         Keys.onReturnPressed: {
                             if (root.confirmEnabled) {
                                 root.confirmed();
-                                root.close();
+                                if (root.closeOnConfirm)
+                                    root.close();
                             }
                         }
                     }
@@ -182,6 +185,16 @@ Item {
                         onClicked: root.inputPasswordVisible = !root.inputPasswordVisible
                     }
                 }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: root.errorText !== ""
+                text: root.errorText
+                color: Theming.error
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmallie
+                wrapMode: Text.WordWrap
             }
 
             RowLayout {
@@ -213,7 +226,8 @@ Item {
                     textAlignment: Text.AlignHCenter
                     onClicked: {
                         root.confirmed();
-                        root.close();
+                        if (root.closeOnConfirm)
+                            root.close();
                     }
                 }
             }
