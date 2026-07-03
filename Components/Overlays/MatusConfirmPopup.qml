@@ -31,12 +31,12 @@ Item {
     property int modalWidth: 400
     property bool closeOnConfirm: true
 
-    signal confirmed()
-    signal cancelled()
+    signal confirmed
+    signal cancelled
 
     function show(t, sub, desc, btnLabel) {
         if (!barWindow)
-            return ;
+            return;
 
         if (t !== undefined)
             title = t || "";
@@ -59,7 +59,6 @@ Item {
         overlay.open();
         if (showInput)
             forceFocusInput();
-
     }
 
     function close() {
@@ -70,9 +69,8 @@ Item {
     function forceFocusInput() {
         if (showInput)
             Qt.callLater(() => {
-            inputField.forceActiveFocus();
-        });
-
+                inputField.forceActiveFocus();
+            });
     }
 
     MatusCenteredOverlay {
@@ -171,7 +169,6 @@ Item {
                         Keys.onReturnPressed: {
                             if (root.confirmEnabled && !root.isSubmitting)
                                 root.confirmed();
-
                         }
                     }
 
@@ -184,8 +181,8 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         buttonSize: 28
                         iconSize: 14
-                        active: true
-                        iconName: root.inputPasswordVisible ? "visibility_off" : "visibility"
+                        active: root.inputPasswordVisible
+                        iconName: root.inputPasswordVisible ? "visibility" : "visibility_off"
                         onClicked: root.inputPasswordVisible = !root.inputPasswordVisible
                     }
                 }
@@ -236,7 +233,6 @@ Item {
                         root.confirmed();
                         if (root.closeOnConfirm)
                             root.close();
-
                     }
                 }
             }
