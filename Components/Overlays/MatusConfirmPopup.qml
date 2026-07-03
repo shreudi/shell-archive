@@ -1,12 +1,15 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Wayland
 import qs.Core
 import qs.Components.Buttons
 
 Item {
     id: root
+
+    enum Mode {
+        Default,
+        Password
+    }
 
     property var barWindow: null
     property alias isOpen: overlay.isOpen
@@ -20,13 +23,16 @@ Item {
     property color confirmColor: Theming.primary
     property color confirmTextColor: Theming.primaryOn
     property bool confirmEnabled: true
-    property bool showInput: false
+    property int mode: MatusConfirmPopup.Mode.Default
+    property bool showInput: mode === MatusConfirmPopup.Mode.Password
     property string inputLabel: ""
     property string inputText: ""
-    property bool inputPasswordToggle: false
+    property bool inputPasswordToggle: mode === MatusConfirmPopup.Mode.Password
     property bool inputPasswordVisible: false
     property int inputEchoMode: inputPasswordVisible ? TextInput.Normal : TextInput.Password
     property int modalWidth: 400
+    property bool closeOnConfirm: true
+    property string errorText: ""
 
     signal confirmed
     signal cancelled
@@ -117,6 +123,7 @@ Item {
                 Layout.fillWidth: true
                 visible: root.description !== ""
                 text: root.description
+                textFormat: Text.PlainText
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmallie
@@ -162,7 +169,8 @@ Item {
                         Keys.onReturnPressed: {
                             if (root.confirmEnabled) {
                                 root.confirmed();
-                                root.close();
+                                if (root.closeOnConfirm)
+                                    root.close();
                             }
                         }
                     }
@@ -182,6 +190,16 @@ Item {
                         onClicked: root.inputPasswordVisible = !root.inputPasswordVisible
                     }
                 }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: root.errorText !== ""
+                text: root.errorText
+                color: Theming.error
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmallie
+                wrapMode: Text.WordWrap
             }
 
             RowLayout {
@@ -213,7 +231,8 @@ Item {
                     textAlignment: Text.AlignHCenter
                     onClicked: {
                         root.confirmed();
-                        root.close();
+                        if (root.closeOnConfirm)
+                            root.close();
                     }
                 }
             }

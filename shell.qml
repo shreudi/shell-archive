@@ -8,6 +8,7 @@ import Quickshell
 import qs.Core
 import qs.Modules.Lockscreen
 import qs.Modules.Osd
+import qs.Modules.Polkit
 import qs.Modules.ScreenCorners
 import qs.Modules.UnifiedShell
 
@@ -30,5 +31,9 @@ ShellRoot {
 
     Lockscreen {
         id: lockscreen
+    }
+
+    PolkitDialog {
+        id: polkitDialog
     }
 }
