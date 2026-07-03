@@ -40,6 +40,8 @@ Item {
             confirmPopup.title = user ? "Authentication Required (" + user + ")" : "Authentication Required";
             confirmPopup.description = f.message || "";
             confirmPopup.inputLabel = f.inputPrompt || "Password:";
+            confirmPopup.inputPasswordVisible = f.responseVisible;
+            confirmPopup.inputPasswordToggle = !f.responseVisible;
             confirmPopup.inputText = "";
             confirmPopup.errorText = "";
             confirmPopup.show();
