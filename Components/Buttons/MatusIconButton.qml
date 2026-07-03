@@ -59,7 +59,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (root.active ? Theming.primaryContainerOn : Theming.primary)
+        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (root.active ? Theming.primaryContainerOn : (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary))
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

@@ -21,7 +21,7 @@ MatusBarPillWidget {
         horizontalAlignment: Text.AlignHCenter
         font.pixelSize: Theming.fontSizeNormal
         text: root._hasPlayer && root._player.isPlaying ? "music_note" : "music_off"
-        color: root._hasPlayer && root._player.isPlaying ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        color: root._hasPlayer && root._player.isPlaying ? (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
         Behavior on color {
             ColorAnimation {
@@ -102,7 +102,7 @@ MatusBarPillWidget {
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: Theming.fontSizeLarger
             text: root._hasPlayer && root._player.isPlaying ? "pause" : "play_arrow"
-            color: playMa.containsMouse ? Theming.secondary : (root._hasPlayer && root._player.isPlaying ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary))
+            color: playMa.containsMouse ? Theming.secondary : (root._hasPlayer && root._player.isPlaying ? (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary))
 
             MouseArea {
                 id: playMa

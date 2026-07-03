@@ -66,7 +66,7 @@ Item {
                 Layout.preferredHeight: visible ? Math.round(8 * root.fs) : 0
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                color: wsDot.isActive ? Theming.primary : wsDot.isOccupied ? Theming.withAlpha(Theming.primary, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                color: wsDot.isActive ? (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary) : wsDot.isOccupied ? Theming.withAlpha(MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
 
                 Behavior on Layout.preferredWidth {
                     NumberAnimation {
