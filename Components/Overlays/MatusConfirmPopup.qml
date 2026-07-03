@@ -147,7 +147,7 @@ Item {
                     Layout.fillWidth: true
                     height: Theming.rowHeightSlim
                     radius: Theming.radius
-                    color: Theming.surfaceContainerHigh
+                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
                     border.color: inputField.activeFocus ? Theming.primary : Theming.outlineVariant
                     border.width: inputField.activeFocus ? 2 : 1
 

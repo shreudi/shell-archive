@@ -20,7 +20,7 @@ MatusSettingsRow {
     property alias textInput: inputField
 
     signal textSubmitted(string text)
-    signal resetClicked()
+    signal resetClicked
 
     Rectangle {
         Layout.alignment: Qt.AlignVCenter
@@ -28,7 +28,7 @@ MatusSettingsRow {
         implicitWidth: root.inputWidth
         height: Theming.rowHeightSlim
         radius: Theming.radiusSm
-        color: Theming.surfaceContainerHighest
+        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
         border.color: Theming.primary
         border.width: inputField.activeFocus ? 2 : 0
 
@@ -56,14 +56,13 @@ MatusSettingsRow {
             }
             onActiveFocusChanged: {
                 if (activeFocus)
-                    return ;
+                    return;
 
                 if (root.commitOnFocusLoss) {
                     if (text.trim() !== root.inputText)
                         root.textSubmitted(text.trim());
-
                 } else if (root.inputValidator && !acceptableInput) {
-                    text = Qt.binding(function() {
+                    text = Qt.binding(function () {
                         return root.inputText;
                     });
                 }
@@ -78,7 +77,7 @@ MatusSettingsRow {
         enabled: root.inputEnabled
         onClicked: {
             root.resetClicked();
-            inputField.text = Qt.binding(function() {
+            inputField.text = Qt.binding(function () {
                 return root.inputText;
             });
         }

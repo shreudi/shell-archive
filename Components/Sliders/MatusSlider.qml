@@ -109,11 +109,11 @@ T.Slider {
 
     readonly property color _activeColor: root.active ? Theming.primary : Theming.outlineVariant
 
-    readonly property color _inactiveColor: Theming.surfaceContainerHighest
+    readonly property color _inactiveColor: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency + 0.1) // should not be fully transparent, otherwise the track will be invisible when the slider is disabled
 
     readonly property color _disabledColor: Theming.outlineVariant
 
-    signal iconClicked()
+    signal iconClicked
 
     leftPadding: 0
     rightPadding: 0

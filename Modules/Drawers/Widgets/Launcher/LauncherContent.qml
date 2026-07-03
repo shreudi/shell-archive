@@ -356,7 +356,7 @@ Item {
         selectionColor: Theming.primary
         background: Rectangle {
             radius: Theming.radius
-            color: searchField.activeFocus ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh
+            color: searchField.activeFocus ? Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
             Behavior on color {
                 ColorAnimation {
