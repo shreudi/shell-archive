@@ -69,7 +69,7 @@ Item {
 
         // Mid-close reversal: panel is still animating closed, just reverse it
         if (contentWindow.visible) {
-            _performOpen();
+            Qt.callLater(_performOpen);
             return ;
         }
         MatusOverlays.activePopups++;
@@ -77,7 +77,12 @@ Item {
             _pendingBarReveal = true;
             return ;
         }
-        _performOpen();
+        // Defer window mapping to the next event-loop tick so the click event
+        // (and its ripple animation) finishes processing before the scene graph
+        // initializes the new surface. Synchronous mapping under
+        // QSG_RENDER_LOOP=threaded blocks the GUI thread during FBO/shader
+        // allocation, freezing the ripple and triggering duplicate press events.
+        Qt.callLater(_performOpen);
     }
 
     function _performOpen() {

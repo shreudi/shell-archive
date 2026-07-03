@@ -8,10 +8,20 @@ Item {
     property real cornerRadius: 0
     property bool rippleEnabled: true
     property real _rippleMaxRadius: 0
+    // Guard against duplicate press events synthesized during Wayland focus
+    // transitions when a new window is mapped (QSG_RENDER_LOOP=threaded).
+    property var _lastTriggerTime: 0
 
     function triggerRipple(px, py) {
         if (!root.rippleEnabled)
             return ;
+
+        // Ignore duplicate triggers within 150ms of the previous one.
+        var now = Date.now();
+        if (now - root._lastTriggerTime < 150)
+            return ;
+
+        root._lastTriggerTime = now;
 
         const d = (ox, oy) => {
             return ox * ox + oy * oy;

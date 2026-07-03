@@ -22,17 +22,22 @@ Item {
     signal closeFinished()
 
     function open() {
-        if (!barWindow)
+        if (!barWindow || isOpen)
             return ;
 
-        const screen = barWindow.screen;
-        if (!screen)
-            return ;
-
-        panelWindow.screen = screen;
-        panelWindow.visible = true;
         isOpen = true;
+        // Defer window mapping to the next event-loop tick so the click event
+        // (and its ripple animation) finishes processing before the scene graph
+        // initializes the new surface. Synchronous mapping under
+        // QSG_RENDER_LOOP=threaded blocks the GUI thread during FBO/shader
+        // allocation, freezing the ripple and triggering duplicate press events.
         Qt.callLater(function() {
+            const screen = barWindow.screen;
+            if (!screen)
+                return ;
+
+            panelWindow.screen = screen;
+            panelWindow.visible = true;
             if (contentSlot.children.length > 0)
                 contentSlot.children[0].forceActiveFocus();
             else
