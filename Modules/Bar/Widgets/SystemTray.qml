@@ -154,6 +154,7 @@ Item {
                 text: root.expanded ? "keyboard_arrow_right" : "keyboard_arrow_left"
                 color: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
                 z: 1
+
                 SequentialAnimation {
                     NumberAnimation {
                         target: expandIcon

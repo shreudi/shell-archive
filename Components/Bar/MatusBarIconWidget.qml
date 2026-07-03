@@ -8,4 +8,5 @@ import qs.Components.Buttons
 MatusIconButton {
     buttonSize: Math.round(Theming.iconCircleSize * 0.8125)
     iconSize: Theming.fontSizeNormal
+    iconColor: active ? Theming.primaryContainerOn : (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary)
 }

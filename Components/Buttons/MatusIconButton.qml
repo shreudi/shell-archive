@@ -12,14 +12,16 @@ Rectangle {
 
     property string iconName: ""
     property bool active: false
+    property bool flat: false
     property int variant: MatusIconButton.Variant.Default
     property int buttonSize: Theming.iconCircleSize
     property int iconSize: Theming.iconSizeSm
     property bool spinning: false
     property alias hovered: ma.containsMouse
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
-    readonly property color _bgColor: variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.active ? Theming.primaryContainer : Theming.surfaceContainerHighest)
+    readonly property color _bgColor: variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.active ? Theming.primaryContainer : (root.flat ? "transparent" : Theming.surfaceContainerHighest))
     readonly property color _overlayColor: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (root.active ? Theming.primaryContainerOn : Theming.primary)
+    property color iconColor: root.active ? Theming.primaryContainerOn : Theming.primary
     property alias iconRotation: iconText.rotation
 
     signal clicked
@@ -29,7 +31,7 @@ Rectangle {
     implicitWidth: width
     implicitHeight: height
     radius: width / 2
-    color: variant === MatusIconButton.Variant.Filled ? Theming.primary : Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency)
+    color: variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.flat && !root.active ? "transparent" : Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency))
 
     Rectangle {
         anchors.fill: parent
@@ -59,7 +61,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (root.active ? Theming.primaryContainerOn : (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary))
+        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : root.iconColor
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

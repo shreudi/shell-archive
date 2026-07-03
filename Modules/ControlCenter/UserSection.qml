@@ -165,6 +165,7 @@ Rectangle {
                 iconName: "lock"
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
+                flat: true
                 onClicked: root.lockRequested()
             }
 
@@ -172,6 +173,7 @@ Rectangle {
                 iconName: "power_settings_new"
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
+                flat: true
                 onClicked: {
                     root.closeRequested();
                     Hyprland.dispatch("hl.dsp.global('matushell:powerMenu')");

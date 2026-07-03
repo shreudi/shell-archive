@@ -18,7 +18,7 @@ Rectangle {
 
     width: parent.width
     radius: Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency + 0.1) // should not be fully transparent, otherwise the track will be invisible when the slider is disabled
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency + 0.1) // should not be fully transparent, ensuring the container remains visible
     implicitHeight: availFlow.implicitHeight + _innerPad * 2
 
     // --- Available widgets (wraps to new rows) ---

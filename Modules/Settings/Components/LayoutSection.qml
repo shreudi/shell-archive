@@ -73,6 +73,7 @@ Rectangle {
                 iconName: root._dropdownOpen ? "close" : "add"
                 buttonSize: Math.round(Theming.iconCircleSize * 0.75)
                 iconSize: Theming.iconSizeSm
+                flat: true
                 active: root._dropdownOpen
                 Layout.rightMargin: Theming.spacing
                 Layout.alignment: Qt.AlignVCenter

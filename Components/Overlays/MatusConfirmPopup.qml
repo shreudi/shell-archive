@@ -181,6 +181,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         buttonSize: 28
                         iconSize: 14
+                        flat: true
                         active: root.inputPasswordVisible
                         iconName: root.inputPasswordVisible ? "visibility" : "visibility_off"
                         onClicked: root.inputPasswordVisible = !root.inputPasswordVisible
