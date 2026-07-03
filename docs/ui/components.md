@@ -48,7 +48,6 @@ General-purpose action button that handles and animates its width dynamically.
     *   `textAlignment` (`int`, Default: `Text.AlignLeft`): Text layout alignment.
     *   `buttonHeight` (`real`, Default: `40`): Component height.
     *   `customColor` / `customTextColor` (`color`, Default: `null`): Custom overrides.
-    *   `animateIconRotation` (`bool`, Default: `false`): Spin spinner icon infinitely.
 *   **Signals:**
     *   `clicked()`: Click event.
 *   **Layout Tip:** When distributing width evenly in a `RowLayout`, set `Layout.fillWidth: true` and `Layout.preferredWidth: 1` on each button.
@@ -192,7 +191,7 @@ Shared screen-centered modal overlay. Unlike `MatusAnchoredOverlay` (which ancho
 ### 5.3 `MatusConfirmPopup`
 Wayland `PanelWindow` overlay wrapper providing modal dialogs.
 *   **Features:** Handles text entries, password visibility toggles, loading state locks, error displays, and centers elements cleanly on the active screen.
-*   **Properties:** `isOpen`, `title`, `subtitle`, `description`, `confirmLabel`, `showInput`, `inputText`, `isSubmitting`.
+*   **Properties:** `isOpen`, `title`, `subtitle`, `description`, `confirmLabel`, `showInput`, `inputText`.
 *   **Signals:** `confirmed()`, `cancelled()`.
 
 ### 5.4 `MatusDetailHost`

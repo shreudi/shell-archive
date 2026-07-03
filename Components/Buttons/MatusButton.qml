@@ -16,7 +16,6 @@ Rectangle {
     property real buttonHeight: Theming.rowHeightSlim + Theming.spacingSm
     property var customColor: null
     property var customTextColor: null
-    property bool animateIconRotation: false
     readonly property real contentWidth: contentRow.implicitWidth + Theming.spacingLg * 2
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
 
@@ -73,14 +72,6 @@ Rectangle {
                 text: root.iconName
                 color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn)
                 font.pixelSize: root.iconSize
-
-                RotationAnimator on rotation {
-                    running: root.animateIconRotation
-                    loops: Animation.Infinite
-                    from: 0
-                    to: 360
-                    duration: 1000
-                }
             }
         }
 

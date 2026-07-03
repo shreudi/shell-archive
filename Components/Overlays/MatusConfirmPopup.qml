@@ -20,8 +20,6 @@ Item {
     property color confirmColor: Theming.primary
     property color confirmTextColor: Theming.primaryOn
     property bool confirmEnabled: true
-    property bool isSubmitting: false
-    property string errorMessage: ""
     property bool showInput: false
     property string inputLabel: ""
     property string inputText: ""
@@ -29,7 +27,6 @@ Item {
     property bool inputPasswordVisible: false
     property int inputEchoMode: inputPasswordVisible ? TextInput.Normal : TextInput.Password
     property int modalWidth: 400
-    property bool closeOnConfirm: true
 
     signal confirmed
     signal cancelled
@@ -53,8 +50,6 @@ Item {
         if (showInput) {
             inputText = "";
             inputPasswordVisible = false;
-            errorMessage = "";
-            isSubmitting = false;
         }
         overlay.open();
         if (showInput)
@@ -63,7 +58,6 @@ Item {
 
     function close() {
         overlay.close();
-        isSubmitting = false;
     }
 
     function forceFocusInput() {
@@ -157,7 +151,6 @@ Item {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        enabled: !root.isSubmitting
                         anchors.leftMargin: Theming.spacingMd
                         anchors.rightMargin: root.inputPasswordToggle ? 44 : Theming.spacingMd
                         color: Theming.surfaceOn
@@ -167,8 +160,10 @@ Item {
                         text: root.inputText
                         onTextEdited: root.inputText = text
                         Keys.onReturnPressed: {
-                            if (root.confirmEnabled && !root.isSubmitting)
+                            if (root.confirmEnabled) {
                                 root.confirmed();
+                                root.close();
+                            }
                         }
                     }
 
@@ -189,16 +184,6 @@ Item {
                 }
             }
 
-            Text {
-                Layout.fillWidth: true
-                visible: root.errorMessage !== ""
-                text: root.errorMessage
-                color: Theming.error
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie - 1
-                wrapMode: Text.WordWrap
-            }
-
             RowLayout {
                 Layout.alignment: Qt.AlignRight
                 spacing: Theming.spacingSm
@@ -208,7 +193,6 @@ Item {
 
                     visible: root.showCancel
                     text: root.cancelLabel
-                    enabled: !root.isSubmitting
                     buttonHeight: 32
                     textAlignment: Text.AlignHCenter
                     onClicked: {
@@ -222,18 +206,14 @@ Item {
 
                     visible: root.showConfirm
                     text: root.confirmLabel
-                    iconName: root.isSubmitting ? "sync" : ""
-                    animateIconRotation: root.isSubmitting
-                    showIcon: root.isSubmitting
-                    enabled: root.confirmEnabled && !root.isSubmitting
+                    enabled: root.confirmEnabled
                     customColor: root.confirmColor
                     customTextColor: root.confirmTextColor
                     buttonHeight: 32
                     textAlignment: Text.AlignHCenter
                     onClicked: {
                         root.confirmed();
-                        if (root.closeOnConfirm)
-                            root.close();
+                        root.close();
                     }
                 }
             }
