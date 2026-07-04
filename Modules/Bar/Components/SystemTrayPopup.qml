@@ -19,18 +19,26 @@ PanelWindow {
     property real _contentSpatialProgress: 0
     property var _contentCurve: Theming.motionCurveDefaultEffects
     property int _contentDuration: Theming.motionDurationDefaultEffects
+    // Tracks whether activePopups has been incremented but not yet decremented.
+    // Prevents leak when popupOpen toggles true→false→true during close animation
+    // (closeFinished never fires for the interrupted close, so the decrement is skipped).
+    // Mirrors MatusAnchoredOverlay.open() mid-close guard.
+    property bool _popupCounted: false
 
     signal closeRequested()
     signal closeFinished()
 
     onPopupOpenChanged: {
         if (popupOpen) {
-            MatusOverlays.activePopups++;
+            // Skip increment on mid-close reversal — the interrupted close's
+            // onCloseFinished won't fire, so activePopups is already counted.
+            if (!_popupCounted)
+                MatusOverlays.activePopups++;
+            _popupCounted = true;
             _contentCurve = Theming.motionCurveDefaultSpatial;
             _contentDuration = Theming.motionDurationDefaultSpatial;
             _contentSpatialProgress = 1;
         } else {
-            MatusOverlays.activePopups--;
             _contentCurve = Theming.motionCurveDefaultEffects;
             _contentDuration = Theming.motionDurationDefaultEffects;
             _contentSpatialProgress = 0;
@@ -67,6 +75,9 @@ PanelWindow {
         spatialDuration: rootWindow._connected ? Theming.motionDurationDefaultEffects : Theming.motionDurationFastSpatial
         spatialCurve: rootWindow._connected ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         onCloseFinished: {
+            if (_popupCounted)
+                MatusOverlays.activePopups--;
+            _popupCounted = false;
             rootWindow.closeFinished();
         }
     }

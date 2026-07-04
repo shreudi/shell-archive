@@ -117,7 +117,7 @@ Item {
         readonly property int barHeight: 36
         readonly property string barMode: "connected"
         readonly property string barConnectedShape: "hugging"
-        readonly property bool barAutoHide: false
+        readonly property string barAutoHide: "off"
         readonly property int barWidth: 60
         readonly property int barFlatTopMargin: 0
         readonly property int barFlatRadius: 0
@@ -272,7 +272,7 @@ Item {
             property int barHeight: root.defaults.barHeight
             property string barMode: root.defaults.barMode
             property string barConnectedShape: root.defaults.barConnectedShape
-            property bool barAutoHide: root.defaults.barAutoHide
+            property string barAutoHide: root.defaults.barAutoHide
             property int barWidth: root.defaults.barWidth
             property int barFlatTopMargin: root.defaults.barFlatTopMargin
             property int barFlatRadius: root.defaults.barFlatRadius

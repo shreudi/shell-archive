@@ -44,11 +44,15 @@ Item {
             // active state to avoid a full-screen catcher eating all clicks.
             mask: Region {
                 Region {
-                    item: (barContentLoader.item && barContentLoader.item.hoverZoneActive) ? barContentLoader.item.hoverHitbox : null
+                    item: (barContentLoader.item && barContentLoader.item.hoverZoneActive && MatusOverlays.activePopups === 0) ? barContentLoader.item.hoverHitbox : null
                 }
 
                 Region {
                     item: (barContentLoader.item && (!barContentLoader.item.effectiveAutoHide || barContentLoader.item.reveal)) ? barContentLoader.item.contentHitbox : null
+                }
+
+                Region {
+                    item: (barContentLoader.item && barContentLoader.item.hoverZoneActive && barContentLoader.item.reveal && MatusOverlays.activePopups === 0) ? barContentLoader.item.bottomHoverHitbox : null
                 }
 
                 Region {

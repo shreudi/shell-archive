@@ -27,6 +27,7 @@ Item {
     property var screen: null
     // Hitboxes exposed for the unified panel's input mask (Region { item: ... }).
     readonly property alias hoverHitbox: topHoverArea
+    readonly property alias bottomHoverHitbox: bottomHoverArea
     readonly property alias contentHitbox: contentArea
     // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
     property var osd: null
@@ -49,15 +50,39 @@ Item {
     property real barContentHeight: _contentHeight
     readonly property real barBottomY: (_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad
     // Pixels to reserve at the top of the screen so windows don't slide under the bar.
-    readonly property int barReservationZone: effectiveAutoHide ? -1 : ((_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad + _bottomPad)
+    readonly property int barReservationZone: MatusConfig.barAutoHide !== "off" ? -1 : ((_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad + _bottomPad)
     // Fullscreen forces auto-hide behavior regardless of user setting —
     // bar must retract so fullscreen windows use the full screen.
     readonly property HyprlandMonitor _monitor: screen ? Hyprland.monitorFor(screen) : null
     readonly property bool _fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, _monitor ? _monitor.name : "")
-    readonly property bool effectiveAutoHide: MatusConfig.barAutoHide || _fullscreen
+    readonly property bool effectiveAutoHide: _fullscreen || MatusConfig.barAutoHide === "always" || (MatusConfig.barAutoHide === "smart" && _hasWindows)
+    // --- Smart auto-hide workspace detection (mirrors Dock.qml pattern) ---
+    readonly property string _visibleSpecialWsName: {
+        if (!_monitor || !_monitor.lastIpcObject)
+            return "";
+
+        let sp = _monitor.lastIpcObject.specialWorkspace;
+        return (sp && sp.name) ? sp.name : "";
+    }
+    readonly property var _specialWorkspace: {
+        if (_visibleSpecialWsName === "")
+            return null;
+
+        let ws = Hyprland.workspaces.values;
+        for (let i = 0; i < ws.length; i++)
+            if (ws[i].name === _visibleSpecialWsName)
+                return ws[i];
+        return null;
+    }
+    readonly property bool _hasWindows: {
+        if (_specialWorkspace)
+            return _specialWorkspace.toplevels.values.length > 0;
+
+        return (_monitor && _monitor.activeWorkspace) ? _monitor.activeWorkspace.toplevels.values.length > 0 : false;
+    }
     readonly property bool hoverZoneActive: effectiveAutoHide && !_fullscreen
     property real revealProgress: 1
-    readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered)) || MatusOverlays.activePopups > 0
+    readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0
     readonly property real _revealTranslateY: (1 - Math.min(1, revealProgress)) * -(root._contentHeight + root._bulge + root._topPad + 10)
 
     // Returns the left margin for a panel anchored to a bar section, in unified-panel
@@ -122,13 +147,32 @@ Item {
         visible: root.hoverZoneActive
         z: 9999
         anchors.top: parent.top
-        anchors.topMargin: root._frameInset
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 20
+        // Covers only the gap between screen top and contentArea — prevents overlap
+        // with widget MouseAreas whose hover this HoverHandler would shadow at z:9999.
+        height: (root._mergedWithFrame ? 0 : root._frameInset) + root._topPad + Math.floor(Theming.barPadding / 2)
 
         HoverHandler {
             id: topHoverZone
+        }
+    }
+
+    // Buffer below the bar content — only active when the bar is already
+    // revealed. Prevents accidental close when the mouse drifts slightly
+    // past the content edge. Independent of the hidden-bar top hover zone.
+    Item {
+        id: bottomHoverArea
+
+        visible: root.hoverZoneActive && root.reveal
+        z: 9999
+        anchors.top: contentArea.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: Theming.barHeight * 2 // make it twice the bar height so no accidental close
+
+        HoverHandler {
+            id: bottomHoverZone
         }
     }
 
@@ -215,39 +259,48 @@ Item {
         Item {
             id: contentSlide
 
-            anchors.fill: parent
-            transform: Translate {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            width: parent.width
+            height: parent.height
+            clip: false
+
+            Item {
+                id: contentLayout
+
+                width: parent.width
+                height: contentArea.height
                 y: root._revealTranslateY
-            }
 
-            HoverHandler {
-                id: contentHoverZone
-            }
+                HoverHandler {
+                    id: contentHoverZone
+                }
 
-            // Left section — widgets anchored to the left edge
-            MatusBarSection {
-                barWindow: root
-                layout: MatusConfig.barLeftLayout
-                anchors.left: parent.left
-                anchors.leftMargin: Theming.spacingMd
-                anchors.verticalCenter: parent.verticalCenter
-            }
+                // Left section — widgets anchored to the left edge
+                MatusBarSection {
+                    barWindow: root
+                    layout: MatusConfig.barLeftLayout
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.verticalCenter: parent.verticalCenter
+                }
 
-            // Middle section — widgets centered horizontally
-            MatusBarSection {
-                barWindow: root
-                layout: MatusConfig.barMiddleLayout
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-            }
+                // Middle section — widgets centered horizontally
+                MatusBarSection {
+                    barWindow: root
+                    layout: MatusConfig.barMiddleLayout
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: parent.verticalCenter
+                }
 
-            // Right section — widgets anchored to the right edge
-            MatusBarSection {
-                barWindow: root
-                layout: MatusConfig.barRightLayout
-                anchors.right: parent.right
-                anchors.rightMargin: Theming.spacingMd
-                anchors.verticalCenter: parent.verticalCenter
+                // Right section — widgets anchored to the right edge
+                MatusBarSection {
+                    barWindow: root
+                    layout: MatusConfig.barRightLayout
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theming.spacingMd
+                    anchors.verticalCenter: parent.verticalCenter
+                }
             }
         }
     }
@@ -257,6 +310,28 @@ Item {
         window: root.shellPanel
         // Reference MatusIdleService to ensure it starts at startup
         enabled: MatusIdleService.idleInhibited
+    }
+
+    // Refresh monitor/workspace IPC when special workspaces toggle during
+    // smart auto-hide (Hyprland fires activespecial in bursts).
+    Connections {
+        function onRawEvent(event) {
+            if (event.name === "activespecial" || event.name === "activespecialv2")
+                _specialWsDebounce.schedule();
+        }
+
+        enabled: MatusConfig.barAutoHide === "smart"
+        target: Hyprland
+    }
+
+    MatusDebounce {
+        id: _specialWsDebounce
+
+        interval: 150
+        onTriggered: {
+            Hyprland.refreshMonitors();
+            Hyprland.refreshWorkspaces();
+        }
     }
 
     // --- Global overlays listener ---
@@ -347,8 +422,9 @@ Item {
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: Theming.motionDurationDefaultEffects
+            duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
+            // dont use any overshoot
             easing.bezierCurve: Theming.motionCurveDefaultEffects
         }
     }

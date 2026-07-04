@@ -1,5 +1,5 @@
 # Quickshell & Wayland Gotchas
-`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha`
+`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha, HoverHandler, MouseArea, hover shadow, z-order, activePopups, mid-close reversal`
 
 This document captures critical architectural quirks, race conditions, and silent failures within Quickshell and Wayland APIs, along with proven workarounds.
 
@@ -117,3 +117,40 @@ Connections {
 *   **Problem:** Using `exclusiveZone: 0` on a full-screen `PanelWindow` (like a modal dialog or `MatusCenteredOverlay`) causes the window to respect the exclusive zones of *other* panels. If your top bar has `exclusiveZone: 36`, the compositor shrinks your modal's usable area by 36px from the top. Consequently, `anchors.centerIn: parent` places the modal in the center of the *remaining* space, resulting in it looking physically pushed down and off-center relative to the actual monitor boundaries.
 *   **Rule:** Never use `exclusiveZone: 0` for overlays that need to span the absolute physical screen edges.
 *   **Pattern:** Use `exclusionMode: ExclusionMode.Ignore` (maps to `-1` in the Wayland protocol). This completely detaches the panel from the compositor's usable-area logic, ensuring its bounding box matches the true physical monitor resolution.
+
+---
+
+## 10. HoverHandler Shadowing MouseArea Hover at High Z-Order
+*   **Problem:** An `Item` with a `HoverHandler` placed at a high z-order (e.g. `z: 9999`) will shadow `MouseArea.containsMouse` on items below it in the overlapping region. In Qt 6's unified pointer delivery, the `HoverHandler` on the higher-z item receives the hover event first and the delivery agent does not continue down to lower `MouseArea` items — even though `HoverHandler` is theoretically "passive." The result: widget hover effects (ripple, background highlight, cursor shape) silently fail in the overlap zone, and the user must move the cursor outside the `HoverHandler`'s bounds (typically "slightly lower") to trigger the widget's `MouseArea`.
+*   **Rule:** Never let a `HoverHandler`-equipped `Item` geometrically overlap with interactive `MouseArea` items at a lower z-order. Hover trigger zones must be **adjacent**, not overlapping.
+*   **Pattern:** Size the `HoverHandler` item to cover only the gap between the screen edge and the content area. In `BarContent.qml`, `topHoverArea` (the edge-reveal trigger) has its height set to match `contentArea`'s `topMargin` — the two zones are seamlessly adjacent with zero overlap:
+```qml
+// topHoverArea: covers screen edge → contentArea.topMargin (edge trigger only)
+height: (root._mergedWithFrame ? 0 : root._frameInset) + root._topPad + Math.floor(Theming.barPadding / 2)
+// contentArea starts immediately below at the same topMargin
+```
+
+---
+
+## 11. `activePopups` Leak on Mid-Close Reversal
+*   **Problem:** When a panel defers its `MatusOverlays.activePopups--` to `onCloseFinished` (after the close animation), a rapid `open → close → open` toggle within the close animation window causes a permanent `activePopups` leak of +1. The interrupted close's `onCloseFinished` never fires (because `isOpen` flips back to `true` before the animation ends), but the second open already incremented `activePopups++`. The bar stays stuck revealed.
+*   **Rule:** Any panel that decrements `activePopups` in `onCloseFinished` must track whether it has already incremented, and skip the increment on mid-close reversal.
+*   **Pattern:** Use a `_popupCounted` flag. `MatusAnchoredOverlay` guards via `contentWindow.visible` check in `open()`; `SystemTrayPopup` uses an explicit boolean:
+```qml
+property bool _popupCounted: false
+
+onPopupOpenChanged: {
+    if (popupOpen) {
+        if (!_popupCounted)       // skip if mid-close reversal
+            MatusOverlays.activePopups++;
+        _popupCounted = true;
+        // ... start open animation
+    }
+}
+// In MatusPanelAnimation.onCloseFinished:
+onCloseFinished: {
+    if (_popupCounted)
+        MatusOverlays.activePopups--;
+    _popupCounted = false;
+}
+```

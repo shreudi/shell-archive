@@ -1,5 +1,5 @@
 # Status Bar & Panels Architecture
-`Keywords: bar, hugging mode, flat mode, waterdrop mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray`
+`Keywords: bar, hugging mode, flat mode, waterdrop mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray, auto-hide, smart auto-hide, hover zone, reveal, activePopups`
 
 The Status Bar is Matushell's root shell window (`PanelWindow`, `WlrLayershell.namespace: "matushell:bar"`). It governs screen layouts, dynamic widget positioning, and dictates the layout positioning and animations of secondary sub-panels.
 
@@ -96,10 +96,10 @@ Panels adjust their visual layouts to prevent bounce animations from clipping of
 
 All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffect` drop shadow from their composited shape groups. The bar shapes are drawn **fully opaque** inside the unified background `Item` (`shellBackground`) with `layer.enabled: true` + a `MultiEffect` shadow effect, then `opacity: MatusConfig.baseTransparency` is applied to the wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
 
-**Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/UnifiedShell/ScreenFrameContent.qml` (the `shellBackground` Item and the per-mode background items `flatBarBg` / `waterdropBarBg` / `huggingBarBg`).
+**Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/UnifiedShell/ScreenFrameContent.qml` (the `shellBackground` Item and the per-mode background items `flatBarBg` / `waterdropBarBgContainer` / `huggingBarBg`).
 
 *   **Float mode:** the `flatBarBg` rectangle carries its own shadow via the shared `shellBackground` MultiEffect.
-*   **Waterdrop mode:** the `waterdropBarBg` pill + its two `RoundCorner` swoops are composited under the same `shellBackground` layer so the shadow wraps the whole silhouette.
+*   **Waterdrop mode:** the `waterdropBarBgContainer` holds an FBO-backed `waterdropBarClip` item whose height tracks `barRevealProgress` (enables height-clipping retract-on-hide). Inside, a `ClippingRectangle` pill body + two `RoundCorner` swoops are composited under the same `shellBackground` layer so the shadow wraps the whole silhouette.
 *   **Hugging mode:** when a frame ring is active the bar IS the frame's top edge (rendered through the frame mask); when there is no frame, `huggingBarBg` draws the standalone bar rectangle, again shadowed by `shellBackground`.
 *   **Input mask:** the click-through `mask: Region` on the unified shell panel is a union of interactive hitboxes (see section 6.1); everything outside those hitboxes passes through to windows below.
 
@@ -154,7 +154,72 @@ Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded har
 
 ---
 
-## 7. Configuration Schema
+## 7. Bar Auto-Hide & Hover Zone Architecture
+
+### 7.1 Three auto-hide modes
+
+`MatusConfig.barAutoHide` is a string with three values. The effective hide decision is:
+
+```qml
+effectiveAutoHide: _fullscreen || barAutoHide === "always" || (barAutoHide === "smart" && _hasWindows)
+```
+
+| Mode | Behavior | Reservation zone |
+|------|----------|------------------|
+| `"off"` | Bar always visible. | Full height (windows stop below it). |
+| `"always"` | Bar slides up; reveal on hover. | `-1` (overlay — windows slide under). |
+| `"smart"` | Same as `"always"`, but the bar stays visible when no window/toplevel is on the active workspace (or a special workspace). | `-1` (overlay) **even while the bar is showing**. |
+
+**Note on smart-mode reservation:** `barReservationZone` gates on `barAutoHide !== "off"`, not on `effectiveAutoHide`. This means in smart mode the bar is *always* an overlay (windows slide under it) whether or not it is currently retracted. The bar retracts to give full screen height when windows are present, but never claims exclusive space — that is reserved for `"off"` only. Fullscreen always forces retract regardless of the user setting.
+
+### 7.2 Smart-mode window detection (mirrors Dock.qml)
+
+`_hasWindows` is true when the active workspace (or a visible special workspace) has any toplevel. Detection mirrors the dock pattern exactly:
+
+```qml
+readonly property bool _hasWindows: {
+    if (_specialWorkspace)
+        return _specialWorkspace.toplevels.values.length > 0;
+    return (_monitor && _monitor.activeWorkspace)
+        ? _monitor.activeWorkspace.toplevels.values.length > 0 : false;
+}
+```
+
+Because Hyprland fires `activespecial` / `activespecialv2` in bursts when special workspaces toggle, a `Connections { target: Hyprland; onRawEvent }` (enabled only in smart mode) debounces `Hyprland.refreshMonitors()` + `refreshWorkspaces()` at 150ms via `MatusDebounce`. Multi-monitor safe: uses `_monitor.activeWorkspace`, never the global focused workspace.
+
+### 7.3 Hover zones (three, non-overlapping)
+
+When `effectiveAutoHide` is active the bar slides via `contentLayout.y: _revealTranslateY`. Three `HoverHandler`-equipped zones control reveal:
+
+*   **`topHoverArea`** (z:9999, visible when `hoverZoneActive`) — thin strip at the screen top edge. Height matches `contentArea`'s `topMargin` exactly so it catches the cursor entering from the bezel **without overlapping** the widget area below it — see [gotchas.md §10](../constraints/gotchas.md).
+*   **`contentHoverZone`** (`HoverHandler` on `contentLayout`) — covers the widget area. Maintains `reveal = true` while the cursor is over the bar content. Lives on `contentLayout` (not `contentSlide`) so it follows the content during the slide animation, keeping hover aligned with the visible widgets.
+*   **`bottomHoverArea`** (z:9999, visible when `hoverZoneActive && reveal`) — buffer below the bar content, `height = Theming.barHeight * 2`. Prevents the bar from snapping closed when the cursor drifts slightly past the content edge during interaction. Only armed once the bar is already revealed.
+
+`topHoverArea` and `contentArea` are **adjacent** (y=0 → topMargin, then topMargin onward); the cursor transitions from edge trigger to content hold with no gap and no overlap. `bottomHoverArea` only exists once revealed, so it cannot shadow the edge trigger.
+
+**Reveal formula:**
+
+```qml
+reveal: !effectiveAutoHide
+     || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered))
+     || MatusOverlays.activePopups > 0
+```
+
+### 7.4 Input mask gating
+
+The unified shell's `mask: Region` is a union of hitboxes. Region tracks item geometry regardless of `visible`, so each hitbox uses explicit ternary gating (see [§6.1](#61-unified-shell-surface-modulesunifiedshell)):
+
+| Region hitbox | Gating condition |
+|---------------|------------------|
+| `hoverHitbox` (top edge) | `hoverZoneActive && MatusOverlays.activePopups === 0` |
+| `contentHitbox` (widgets) | `!effectiveAutoHide \|\| reveal` |
+| `bottomHoverHitbox` (buffer) | `hoverZoneActive && reveal && MatusOverlays.activePopups === 0` |
+
+The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Control Center) is open, clicks pass through to it instead of being absorbed by the bar hover zones. `contentHitbox` is ungated by popups so bar widgets stay clickable while a popup is open.
+
+---
+
+## 8. Configuration Schema
 
 | Config Key | Type | Default | Mode Constraint | Description |
 |---|---|---|---|---|
@@ -177,3 +242,4 @@ Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded har
 | `dockIconStyle`       | `int`  | `0`     | — | Dock icon style (0=Normal, 1=Tint, 2=Monochrome) |
 | `connectedOverlay`   | `bool` | `false` | — | Connected overlay mode (panels merge with bar edge) |
 | `blurEnabled`         | `bool` | `true`  | — | Hyprland blur on matushell layer surfaces |
+| `barAutoHide`         | `string` | `"off"` | — | Bar auto-hide mode (`"off"` = always visible, `"always"` = slide up and reveal on hover, `"smart"` = hide only when a window/special workspace is present) |

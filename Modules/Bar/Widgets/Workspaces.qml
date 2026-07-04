@@ -69,6 +69,8 @@ Item {
                 color: wsDot.isActive ? (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary) : wsDot.isOccupied ? Theming.withAlpha(MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
 
                 Behavior on Layout.preferredWidth {
+                    enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+
                     NumberAnimation {
                         duration: Theming.motionDurationFastSpatial
                         easing.type: Easing.BezierSpline
