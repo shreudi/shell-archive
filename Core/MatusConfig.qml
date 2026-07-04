@@ -83,6 +83,9 @@ Item {
     property alias osIconMode: adapter.osIconMode
     property alias osIconPath: adapter.osIconPath
 
+    property alias wallpaperPath: adapter.wallpaperPath
+    property alias wallpaperDirectory: adapter.wallpaperDirectory
+
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
         readonly property bool nightLightEnabled: false
@@ -128,7 +131,7 @@ Item {
         readonly property string barWidgetColor: "primary"
         readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
-        readonly property var barRightLayout: ["systemTray", "colorPicker", "controlCenterToggle", "dateWidget", "notificationToggle"]
+        readonly property var barRightLayout: ["systemTray", "colorPicker", "wallpaperToggle", "controlCenterToggle", "dateWidget", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
         readonly property string lastPlayerIdentity: ""
@@ -140,6 +143,8 @@ Item {
         readonly property int dockIconStyle: 0
         readonly property string osIconMode: "auto"
         readonly property string osIconPath: ""
+        readonly property string wallpaperPath: ""
+        readonly property string wallpaperDirectory: ""
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -295,6 +300,8 @@ Item {
             property int dockIconStyle: root.defaults.dockIconStyle
             property string osIconMode: root.defaults.osIconMode
             property string osIconPath: root.defaults.osIconPath
+            property string wallpaperPath: root.defaults.wallpaperPath
+            property string wallpaperDirectory: root.defaults.wallpaperDirectory
         }
     }
 }

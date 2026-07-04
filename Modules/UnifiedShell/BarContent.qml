@@ -13,6 +13,7 @@ import qs.Modules.Notifications
 import qs.Modules.PowerMenu
 import qs.Modules.PowerProfile
 import qs.Modules.Settings
+import qs.Modules.Wallpaper
 import qs.Modules.Bar.Components as BarComp // scanner anchor: loaded dynamically via MatusBarSection (IGNORE UNUSED IMPORTS)
 import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing (IGNORE UNUSED IMPORTS)
 
@@ -237,6 +238,15 @@ Item {
         }
     }
 
+    // Lazy Load Wallpaper Picker
+    MatusLazyLoader {
+        id: wallpaperPickerLoader
+
+        sourceComponent: WallpaperPicker {
+            barWindow: root
+        }
+    }
+
     // --- Widget content area (placed above the background) ---
     // Single instance, positioned dynamically per mode
     // Bar backgrounds are rendered on the unified ScreenFrame surface for seamless blur
@@ -358,6 +368,10 @@ Item {
 
         function onTogglePowerProfile() {
             powerProfileLoader.toggle();
+        }
+
+        function onToggleWallpaperPicker() {
+            wallpaperPickerLoader.toggle();
         }
 
         target: MatusOverlays

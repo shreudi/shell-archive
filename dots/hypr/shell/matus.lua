@@ -16,6 +16,8 @@ hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }
 hl.layer_rule({ match = { namespace = "^matushell:screencorners$" }, blur = false })
 -- Reservation windows are invisible space-holders — no blur needed
 hl.layer_rule({ match = { namespace = "^matushell:reservation$" }, blur = false })
+-- Wallpaper background renders at WlrLayer.Background — no blur needed
+hl.layer_rule({ match = { namespace = "^matushell:wallpaper$" }, blur = false })
 
 -----------------------------
 ---- Matushell global binds ----
