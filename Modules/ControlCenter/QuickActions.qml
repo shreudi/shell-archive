@@ -9,7 +9,7 @@ ColumnLayout {
 
     property var settingsToggleFn: null
 
-    signal closeRequested()
+    signal closeRequested
 
     width: parent.width
     spacing: Theming.spacingSm

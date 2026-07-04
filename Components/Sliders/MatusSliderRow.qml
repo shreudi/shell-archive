@@ -64,9 +64,9 @@ Rectangle {
     }
 
     signal sliderValueChanged(int newValue)
-    signal iconClicked()
-    signal resetClicked()
-    signal expandClicked()
+    signal iconClicked
+    signal resetClicked
+    signal expandClicked
 
     height: root.rowHeightOverride > 0 ? root.rowHeightOverride : root._computedHeight
     implicitHeight: height

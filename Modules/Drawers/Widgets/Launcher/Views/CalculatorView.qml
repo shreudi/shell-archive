@@ -27,7 +27,7 @@ Item {
     property string _stdoutText: ""
     property string _stderrText: ""
 
-    signal closeRequested()
+    signal closeRequested
 
     function activateCurrent() {
         if (_busy || _hasError || _rawResult.length === 0)

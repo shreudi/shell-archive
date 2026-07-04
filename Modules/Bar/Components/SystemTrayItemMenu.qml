@@ -15,7 +15,7 @@ StackView {
     property string trayTitle: ""
     property string trayIcon: ""
 
-    signal triggered()
+    signal triggered
 
     implicitWidth: currentItem ? currentItem.implicitWidth : 260
     implicitHeight: currentItem ? currentItem.implicitHeight : 0

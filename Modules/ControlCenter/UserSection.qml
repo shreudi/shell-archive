@@ -18,8 +18,8 @@ Rectangle {
     property string uptimeString: "up 0 minutes"
     property real bootTimeMs: 0
 
-    signal closeRequested()
-    signal lockRequested()
+    signal closeRequested
+    signal lockRequested
 
     function updateUptime() {
         if (root.bootTimeMs <= 0)

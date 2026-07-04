@@ -19,7 +19,7 @@ QtObject {
     property var _curve: Theming.motionCurveDefaultSpatial
     property int _duration: Theming.motionDurationFastSpatial
 
-    signal closeFinished()
+    signal closeFinished
 
     onIsOpenChanged: {
         _animating = true;

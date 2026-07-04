@@ -60,8 +60,8 @@ Item {
     // but the panel animation is held until the bar finishes revealing.
     property bool _pendingBarReveal: false
 
-    signal closeRequested()
-    signal closeFinished()
+    signal closeRequested
+    signal closeFinished
 
     function open() {
         if (!barWindow || isOpen || _pendingBarReveal)

@@ -29,7 +29,7 @@ Rectangle {
     readonly property int _pillSpacing: Theming.spacingSm
     property real _pickerHeight: 50
 
-    signal toggleRequest()
+    signal toggleRequest
 
     function toggleDropdown() {
         toggleRequest();

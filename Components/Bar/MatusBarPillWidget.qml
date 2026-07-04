@@ -19,7 +19,7 @@ Item {
     readonly property int _padV: Math.round(Theming.spacingSm * _s)
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
 
-    signal clicked()
+    signal clicked
     signal pressed(real mouseX, real mouseY)
 
     // Width scales with content; height is fixed to barPillHeight so all pills
