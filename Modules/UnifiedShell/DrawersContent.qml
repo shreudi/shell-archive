@@ -44,7 +44,7 @@ Item {
     }
     property real revealProgress: 0
     // Exposed for unified ScreenFrame background rendering (animated island dimensions)
-    readonly property real islandWidth: root.targetWidth
+    readonly property real islandWidth: islandContainer.width
     readonly property real islandHeight: islandContent.height
 
     onRevealProgressChanged: {
@@ -220,7 +220,7 @@ Item {
                 NumberAnimation {
                     duration: Theming.motionDurationFastSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveDefaultEffects
+                    easing.bezierCurve: Theming.motionCurveFastSpatial
                 }
             }
         }
