@@ -76,7 +76,6 @@ Item {
     readonly property real dockWidth: drawersWindow ? drawersWindow.islandWidth : 0
     readonly property real dockHeight: drawersWindow ? drawersWindow.islandHeight : 0
     readonly property real dockBulge: drawersWindow ? drawersWindow.bulge : Theming.radiusLg
-    readonly property real dockTranslateY: drawersWindow ? drawersWindow._revealTranslateY : 0
     readonly property real dockRadius: Theming.radiusLg
     readonly property real dockIslandHeight: Math.max(dockRadius + dockBulge, dockHeight)
 
@@ -269,13 +268,8 @@ Item {
         Item {
             id: islandVisuals
 
-            property real islandRadius: root.dockRadius
-            property real bulge: root.dockBulge
-            property real islandWidth: root.dockWidth
-            property real islandHeight: root.dockIslandHeight
-
-            width: islandWidth + (bulge * 2)
-            height: islandHeight
+            width: root.dockWidth + (root.dockBulge * 2)
+            height: root.dockIslandHeight + Theming.panelOvershootBuffer
             anchors.bottom: parent.bottom
             // Overlap the frame ring by 1px so the dock's opaque flat bottom covers
             // the frame's texture-softened inner edge (the ring is painted through a
@@ -284,43 +278,50 @@ Item {
             // off above) — opaque-over-frame is single coverage, no double-stack line.
             anchors.bottomMargin: root.barInset - 1
             anchors.horizontalCenter: parent.horizontalCenter
-            transform: Translate {
-                y: root.dockTranslateY
-            }
+            clip: true
 
-            ClippingRectangle {
-                id: islandMainBody
+            Item {
+                id: islandShapes
 
-                width: islandVisuals.islandWidth
-                height: parent.height
-                anchors.top: parent.top
-                anchors.horizontalCenter: parent.horizontalCenter
-                antialiasing: true
-                color: Theming.surfaceContainer
-                topLeftRadius: islandVisuals.islandRadius
-                topRightRadius: islandVisuals.islandRadius
-                bottomLeftRadius: 0
-                bottomRightRadius: 0
-            }
+                x: 0
+                y: Theming.panelOvershootBuffer + (root.dockIslandHeight * (1 - root.dockRevealProgress))
+                width: parent.width
+                height: root.dockIslandHeight
 
-            RoundCorner {
-                corner: RoundCorner.CornerEnum.BottomRight
-                implicitSize: islandVisuals.bulge
-                color: Theming.surfaceContainer
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 0
-                anchors.right: islandMainBody.left
-                anchors.rightMargin: -1
-            }
+                ClippingRectangle {
+                    id: islandMainBody
 
-            RoundCorner {
-                corner: RoundCorner.CornerEnum.BottomLeft
-                implicitSize: islandVisuals.bulge
-                color: Theming.surfaceContainer
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 0
-                anchors.left: islandMainBody.right
-                anchors.leftMargin: -1
+                    width: root.dockWidth
+                    height: parent.height
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    antialiasing: true
+                    color: Theming.surfaceContainer
+                    topLeftRadius: root.dockRadius
+                    topRightRadius: root.dockRadius
+                    bottomLeftRadius: 0
+                    bottomRightRadius: 0
+                }
+
+                RoundCorner {
+                    corner: RoundCorner.CornerEnum.BottomRight
+                    implicitSize: root.dockBulge
+                    color: Theming.surfaceContainer
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 0
+                    anchors.right: islandMainBody.left
+                    anchors.rightMargin: -1
+                }
+
+                RoundCorner {
+                    corner: RoundCorner.CornerEnum.BottomLeft
+                    implicitSize: root.dockBulge
+                    color: Theming.surfaceContainer
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 0
+                    anchors.left: islandMainBody.right
+                    anchors.leftMargin: -1
+                }
             }
         }
     }
