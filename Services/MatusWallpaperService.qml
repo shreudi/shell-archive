@@ -99,8 +99,10 @@ Item {
     function updateCurrentLink(cleanPath) {
         if (!cleanPath)
             return;
-        // ponytail: sh -c chain guarantees mkdir completes before ln (first-boot race).
-        Quickshell.execDetached(["sh", "-c", "mkdir -p '" + cacheDir + "' && ln -sf '" + cleanPath + "' '" + cacheDir + "/current'"]);
+        // sh -c chain guarantees mkdir completes before ln (first-boot race).
+        // _shq escapes single quotes so apostrophe-bearing paths (e.g. "it's.jpg")
+        // don't break out of the quoting.
+        Quickshell.execDetached(["sh", "-c", "mkdir -p " + _shq(cacheDir) + " && ln -sf " + _shq(cleanPath) + " " + _shq(cacheDir + "/current")]);
     }
 
     // --- Startup matugen ---
@@ -145,6 +147,11 @@ Item {
         if (typeof p === "string")
             return p;
         return p && p.toString ? p.toString() : "";
+    }
+
+    // POSIX single-quote escape: wraps s in '...' with embedded ' turned to '\''.
+    function _shq(s) {
+        return "'" + s.replace(/'/g, "'\\''") + "'";
     }
 
     Component.onCompleted: _maybeStartupMatugen()

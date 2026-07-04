@@ -272,6 +272,7 @@ PACMAN_PACKAGES=(
   ttf-jetbrains-mono-nerd
   noto-fonts-emoji
   fontconfig
+  imagemagick
   matugen
   quickshell
   kitty
