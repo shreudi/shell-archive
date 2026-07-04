@@ -174,18 +174,21 @@ Column {
         }
     }
 
-    // Auto-hide toggle
+    // Auto-hide mode: Off / Always / Smart
     MatusSettingsRow {
         iconName: "keyboard_capslock"
         title: "Auto-hide bar"
-        subtitle: "Overlay bar and hide when not in use"
-        active: MatusConfig.barAutoHide
+        active: MatusConfig.barAutoHide !== "off"
+        subtitle: MatusConfig.barAutoHide === "smart" ? "Hide when windows are on screen" : MatusConfig.barAutoHide === "always" ? "Always hide when not in use" : "Disabled"
 
-        MatusToggleSwitch {
-            checked: MatusConfig.barAutoHide
-            onToggled: {
-                MatusConfig.barAutoHide = !MatusConfig.barAutoHide;
-                MatusLogger.log("Set", "Bar auto-hide " + (MatusConfig.barAutoHide ? "enabled" : "disabled"));
+        MatusConnectedButton {
+            mode: MatusConnectedButton.Mode.TextOnly
+            model: ["Off", "Always", "Smart"]
+            currentIndex: MatusConfig.barAutoHide === "smart" ? 2 : MatusConfig.barAutoHide === "always" ? 1 : 0
+            onSelected: function (index) {
+                const mode = index === 0 ? "off" : index === 1 ? "always" : "smart";
+                MatusConfig.barAutoHide = mode;
+                MatusLogger.log("Set", "Bar auto-hide: " + mode);
             }
         }
     }

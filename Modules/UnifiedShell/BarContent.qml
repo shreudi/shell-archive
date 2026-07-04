@@ -55,7 +55,31 @@ Item {
     // bar must retract so fullscreen windows use the full screen.
     readonly property HyprlandMonitor _monitor: screen ? Hyprland.monitorFor(screen) : null
     readonly property bool _fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, _monitor ? _monitor.name : "")
-    readonly property bool effectiveAutoHide: MatusConfig.barAutoHide || _fullscreen
+    readonly property bool effectiveAutoHide: _fullscreen || MatusConfig.barAutoHide === "always" || (MatusConfig.barAutoHide === "smart" && _hasWindows)
+    // --- Smart auto-hide workspace detection (mirrors Dock.qml pattern) ---
+    readonly property string _visibleSpecialWsName: {
+        if (!_monitor || !_monitor.lastIpcObject)
+            return "";
+
+        let sp = _monitor.lastIpcObject.specialWorkspace;
+        return (sp && sp.name) ? sp.name : "";
+    }
+    readonly property var _specialWorkspace: {
+        if (_visibleSpecialWsName === "")
+            return null;
+
+        let ws = Hyprland.workspaces.values;
+        for (let i = 0; i < ws.length; i++)
+            if (ws[i].name === _visibleSpecialWsName)
+                return ws[i];
+        return null;
+    }
+    readonly property bool _hasWindows: {
+        if (_specialWorkspace)
+            return _specialWorkspace.toplevels.values.length > 0;
+
+        return (_monitor && _monitor.activeWorkspace) ? _monitor.activeWorkspace.toplevels.values.length > 0 : false;
+    }
     readonly property bool hoverZoneActive: effectiveAutoHide && !_fullscreen
     property real revealProgress: 1
     readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0
@@ -286,6 +310,28 @@ Item {
         window: root.shellPanel
         // Reference MatusIdleService to ensure it starts at startup
         enabled: MatusIdleService.idleInhibited
+    }
+
+    // Refresh monitor/workspace IPC when special workspaces toggle during
+    // smart auto-hide (Hyprland fires activespecial in bursts).
+    Connections {
+        function onRawEvent(event) {
+            if (event.name === "activespecial" || event.name === "activespecialv2")
+                _specialWsDebounce.schedule();
+        }
+
+        enabled: MatusConfig.barAutoHide === "smart"
+        target: Hyprland
+    }
+
+    MatusDebounce {
+        id: _specialWsDebounce
+
+        interval: 150
+        onTriggered: {
+            Hyprland.refreshMonitors();
+            Hyprland.refreshWorkspaces();
+        }
     }
 
     // --- Global overlays listener ---
