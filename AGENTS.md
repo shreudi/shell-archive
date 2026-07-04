@@ -230,6 +230,8 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Lockscreen | `n/a — WlSessionLockSurface, not PanelWindow` |
 | Screen Corners | `matushell:screencorners` |
 | Settings | `matushell:settings` |
+| Wallpaper | `matushell:wallpaper` |
+| Wallpaper Picker | `matushell:wallpaperpicker` |
 | Tray Menu | `matushell:traymenu` |
 
 > Namespaces set via `MatusAnchoredOverlay.windowNamespace` / `MatusCenteredOverlay.windowNamespace` (Media Player, Power Profile, Control Center, Notifications, Settings, Power Menu) are not greppable as string literals — cross-check the overlay callers when adding layer rules. `MatusAnchoredOverlay` also auto-synthesizes a `<namespace>:bg` scrim window.
