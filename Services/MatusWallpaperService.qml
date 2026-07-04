@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtCore
-import Quickshell
+import Quickshell.Io
 import qs.Core
 
 Item {
@@ -31,8 +31,9 @@ Item {
             return;
         }
         MatusConfig.wallpaperPath = "file://" + clean;
-        Quickshell.execDetached(["matugen", "image", clean]);
-        MatusLogger.log("Wp", "Applied wallpaper: " + clean);
+        MatusLogger.log("Wp", "Running matugen image \"" + clean + "\"");
+        matugenProc._imagePath = clean;
+        matugenProc.running = true;
     }
 
     // True if path matches the current wallpaper (case-insensitive, protocol-agnostic).
@@ -59,5 +60,27 @@ Item {
         if (typeof p === "string")
             return p;
         return p && p.toString ? p.toString() : "";
+    }
+
+    // matugen recolor process. Captures stderr so failures (corrupt image, missing
+    // file, config errors) surface in the log instead of dying silently.
+    Process {
+        id: matugenProc
+
+        property string _imagePath
+        property string _stderrText
+
+        running: false
+        command: ["matugen", "image", _imagePath]
+
+        stderr: StdioCollector {
+            onStreamFinished: matugenProc._stderrText = this.text.trim()
+        }
+        onExited: function (exitCode) {
+            if (exitCode === 0)
+                MatusLogger.log("Wp", "matugen recolor done: " + matugenProc._imagePath);
+            else
+                MatusLogger.error("Wp", "matugen failed (exit " + exitCode + "): " + matugenProc._stderrText);
+        }
     }
 }
