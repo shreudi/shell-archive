@@ -156,7 +156,7 @@ The Drawers content (`Modules/UnifiedShell/DrawersContent.qml`) is a bottom-anch
 
 ### 5.1 Asymmetric Open/Close Curves
 > **RULE:** Bottom drawer panels use clipping-based height reveal with a "sliding curtain" Y-position offset. The reveal progress uses the Default effects curve (no overshoot) for the dock, but the Launcher open retains the Default spatial curve (mild overshoot) to keep its signature bouncy feel.
-*   **Pattern:** Dock reveal and all hides use `motionCurveDefaultEffects` to smoothly clip-reveal content. The launcher open uses `motionCurveDefaultSpatial` (`y1=1.21`) so its clip viewport stretches slightly past `1.0`, creating a springy entrance. During overshoot (progress > 1.0), the content bounces upward into a transparent overshoot safety buffer zone at the top of the viewport instead of clipping. Width and height morphs use `motionCurveDefaultEffects` to prevent inward/outward overshoot when sizes scale.
+*   **Pattern:** Dock reveal and all hides use `motionCurveDefaultEffects` to smoothly clip-reveal content. The launcher open uses `motionCurveDefaultSpatial` (`y1=1.21`) so its clip viewport stretches slightly past `1.0`, creating a springy entrance. During overshoot (progress > 1.0), the content bounces upward into a transparent overshoot safety buffer zone at the top of the viewport instead of clipping. The width morph uses the springy `motionCurveFastSpatial` to allow overshoot when sizing launcher↔dock, while the height close morph uses the clean `motionCurveDefaultEffects`.
 *   **Animation settings:** All reveal and size animations share `motionDurationFastSpatial` for consistency.
 
 ### 5.3 Single-Animation Height Chain
