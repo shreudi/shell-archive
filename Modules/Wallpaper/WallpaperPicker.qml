@@ -64,6 +64,8 @@ MatusCenteredOverlay {
                 }
 
                 delegate: Item {
+                    required property url fileUrl
+
                     width: GridView.view.cellWidth - Theming.spacing
                     height: GridView.view.cellHeight - Theming.spacing
 

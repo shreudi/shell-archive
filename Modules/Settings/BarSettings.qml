@@ -88,6 +88,11 @@ Column {
             "icon": "colorize"
         },
         {
+            "id": "wallpaperToggle",
+            "name": "Wallpaper",
+            "icon": "wallpaper"
+        },
+        {
             "id": "osIcon",
             "name": "OS Icon",
             "icon": "dvr"

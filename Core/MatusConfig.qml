@@ -85,6 +85,7 @@ Item {
 
     property alias wallpaperPath: adapter.wallpaperPath
     property alias wallpaperDirectory: adapter.wallpaperDirectory
+    property alias wallpaperTransition: adapter.wallpaperTransition
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -145,6 +146,7 @@ Item {
         readonly property string osIconPath: ""
         readonly property string wallpaperPath: ""
         readonly property string wallpaperDirectory: ""
+        readonly property string wallpaperTransition: "random"
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -302,6 +304,7 @@ Item {
             property string osIconPath: root.defaults.osIconPath
             property string wallpaperPath: root.defaults.wallpaperPath
             property string wallpaperDirectory: root.defaults.wallpaperDirectory
+            property string wallpaperTransition: root.defaults.wallpaperTransition
         }
     }
 }

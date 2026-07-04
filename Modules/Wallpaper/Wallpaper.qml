@@ -23,6 +23,19 @@ Variants {
         property string currentTransitionMode: "fade"
         readonly property var transitionModes: ["fade", "zoomIn", "zoomOut", "slideUp", "slideDown", "slideLeft", "slideRight"]
 
+        function resolveTransitionMode() {
+            var pref = MatusConfig.wallpaperTransition;
+            if (pref === "fade")
+                return "fade";
+            if (pref === "zoom")
+                return Math.random() < 0.5 ? "zoomIn" : "zoomOut";
+            if (pref === "slide") {
+                var slides = ["slideUp", "slideDown", "slideLeft", "slideRight"];
+                return slides[Math.floor(Math.random() * slides.length)];
+            }
+            return transitionModes[Math.floor(Math.random() * transitionModes.length)];
+        }
+
         screen: modelData
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Background
@@ -38,7 +51,7 @@ Variants {
             if (currentPath === "" || currentPath === undefined)
                 return;
 
-            currentTransitionMode = transitionModes[Math.floor(Math.random() * transitionModes.length)];
+            currentTransitionMode = resolveTransitionMode();
 
             if (wallpaper1.visible) {
                 wallpaper2.source = currentPath;
