@@ -22,7 +22,7 @@ RowLayout {
     default property alias middleChildren: middleSlot.data
     property alias rightChildren: rightSlot.data
 
-    signal iconClicked()
+    signal iconClicked
 
     anchors.fill: parent
     anchors.leftMargin: Theming.spacingLg

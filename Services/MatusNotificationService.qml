@@ -22,7 +22,7 @@ Item {
     signal notificationRemoved(var notifData)
     signal popupAdded(var notifData)
     signal popupRemoved(var notifData)
-    signal closeListRequested()
+    signal closeListRequested
 
     function _recalcCount() {
         var count = 0;

@@ -11,8 +11,11 @@ import qs.Modules.Osd
 import qs.Modules.Polkit
 import qs.Modules.ScreenCorners
 import qs.Modules.UnifiedShell
+import qs.Modules.Wallpaper
 
 ShellRoot {
+    Wallpaper {}
+
     UnifiedShell {
         id: unifiedShell
 

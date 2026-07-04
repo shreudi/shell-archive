@@ -10,7 +10,7 @@ Rectangle {
     readonly property real _hPad: Theming.spacingMd
     readonly property real _vPad: Theming.spacingMd
 
-    signal dismissed()
+    signal dismissed
 
     function show() {
         root.isOpen = true;

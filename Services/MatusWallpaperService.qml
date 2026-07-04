@@ -1,0 +1,210 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtCore
+import Quickshell
+import Quickshell.Io
+import qs.Core
+
+Item {
+    id: root
+
+    // Current persisted wallpaper (file:// URL, or "" when unset).
+    readonly property string currentPath: MatusConfig.wallpaperPath
+
+    // Resolved scan directory: user override, else ~/Pictures/Wallpapers.
+    readonly property string effectiveDirectory: {
+        var dir = MatusConfig.wallpaperDirectory;
+        if (dir && dir.length > 0)
+            return dir.indexOf("file://") === 0 ? dir : "file://" + dir;
+        var pics = StandardPaths.standardLocations(StandardPaths.PicturesLocation);
+        return (pics && pics.length > 0 ? pics[0] : "") + "/Wallpapers";
+    }
+
+    // --- Thumbnail cache (~/.cache/matushell/wallthumbs) ---
+    // Keyed by a djb2 hash of the absolute path (no file-content hash — wallpapers
+    // are write-once in practice; rm -rf the dir to force regeneration). Matches
+    // caelestia's on-demand strategy: first picker open misses and warms the cache,
+    // subsequent opens hit instantly.
+    readonly property string _cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
+    readonly property string cacheDir: _cacheBase + "/matushell"
+    readonly property string thumbDir: cacheDir + "/wallthumbs"
+    readonly property string _thumbSize: "400"
+    readonly property string _thumbScript: Qt.resolvedUrl("../scripts/wallthumb.sh").toString().replace(/^file:\/\//, "")
+
+    // --- Startup matugen guard ---
+    // True once matugen has run (startup or apply) so a mid-boot applyWallpaper
+    // suppresses the redundant startup run.
+    property bool _startupMatugenDone: false
+
+    // Apply a wallpaper: persist its path, refresh the current-wallpaper symlink,
+    // and regenerate the matugen color scheme. matugen reads ~/.config/matugen/config.toml
+    // and writes the quickshell.json cache that Theming.qml watches — closing the
+    // recolor loop without extra wiring.
+    function applyWallpaper(path) {
+        var clean = _cleanPath(path);
+        if (!clean || clean.length === 0) {
+            MatusLogger.warn("Wp", "applyWallpaper called with empty path");
+            return;
+        }
+        MatusConfig.wallpaperPath = "file://" + clean;
+        _startupMatugenDone = true; // an apply counts as the startup matugen
+        updateCurrentLink(clean);
+        MatusLogger.log("Wp", "Running matugen image \"" + clean + "\"");
+        matugenProc._imagePath = clean;
+        matugenDebounce.schedule();
+    }
+
+    // True if path matches the current wallpaper (case-insensitive, protocol-agnostic).
+    function isCurrentWallpaper(path) {
+        var a = _key(root.currentPath);
+        var b = _key(path);
+        return a.length > 0 && a === b;
+    }
+
+    // --- Thumbnail helpers ---
+    // djb2 hash → unsigned base36. Pure JS, zero process spawns, short deterministic name.
+    function _hashPath(s) {
+        var h = 5381;
+        for (var i = 0; i < s.length; i++)
+            h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+        return (h >>> 0).toString(36);
+    }
+
+    function thumbKey(path) {
+        return _hashPath(_cleanPath(path));
+    }
+
+    function thumbPath(path) {
+        return thumbDir + "/" + thumbKey(path) + ".jpg";
+    }
+
+    function thumbUrl(path) {
+        return "file://" + thumbPath(path);
+    }
+
+    // Fire-and-forget thumbnail generation. Atomic write inside the script means
+    // duplicate spawns for the same file are harmless (last writer wins).
+    function ensureThumb(sourcePath) {
+        var clean = _cleanPath(sourcePath);
+        if (!clean)
+            return;
+        Quickshell.execDetached([_thumbScript, clean, thumbPath(sourcePath), _thumbSize]);
+    }
+
+    // --- Current wallpaper symlink (~/.cache/matushell/current) ---
+    // Cheap resilience pointer: other tools / future features can grab the last-used
+    // wallpaper without parsing config. mkdir is idempotent; ln -sf overwrites.
+    function updateCurrentLink(cleanPath) {
+        if (!cleanPath)
+            return;
+        // sh -c chain guarantees mkdir completes before ln (first-boot race).
+        // _shq escapes single quotes so apostrophe-bearing paths (e.g. "it's.jpg")
+        // don't break out of the quoting.
+        Quickshell.execDetached(["sh", "-c", "mkdir -p " + _shq(cacheDir) + " && ln -sf " + _shq(cleanPath) + " " + _shq(cacheDir + "/current")]);
+    }
+
+    // --- Startup matugen ---
+    // Runs once after the wallpaper is fully resolved at boot (user path, or the
+    // bundled default on first boot) so colors always match the displayed image.
+    function _defaultPath() {
+        return Qt.resolvedUrl("../assets/wallpaper/matushell.png").toString().replace(/^file:\/\//, "");
+    }
+
+    function _resolvedPath() {
+        var p = _cleanPath(currentPath);
+        if (p)
+            return p;
+        return _defaultPath();
+    }
+
+    function _maybeStartupMatugen() {
+        if (_startupMatugenDone || !MatusConfig.configLoaded)
+            return;
+        _startupMatugenDone = true;
+        var p = _resolvedPath();
+        MatusLogger.log("Wp", "startup: linking + matugen for \"" + p + "\"");
+        updateCurrentLink(p);
+        matugenProc._imagePath = p;
+        matugenDebounce.schedule();
+    }
+
+    // Strip file:// prefix, preserve case (for matugen + storage on case-sensitive FS).
+    function _cleanPath(p) {
+        var s = _asString(p);
+        if (s.indexOf("file://") === 0)
+            s = s.substring(7);
+        return s;
+    }
+
+    // Comparison key: file:// stripped + lowercased.
+    function _key(p) {
+        return _cleanPath(p).toLowerCase();
+    }
+
+    function _asString(p) {
+        if (typeof p === "string")
+            return p;
+        return p && p.toString ? p.toString() : "";
+    }
+
+    // POSIX single-quote escape: wraps s in '...' with embedded ' turned to '\''.
+    function _shq(s) {
+        return "'" + s.replace(/'/g, "'\\''") + "'";
+    }
+
+    Component.onCompleted: _maybeStartupMatugen()
+
+    // Reload-safe: if config finishes loading after the service is constructed.
+    Connections {
+        function onConfigLoadedChanged() {
+            _maybeStartupMatugen();
+        }
+
+        target: MatusConfig
+    }
+
+    // Coalesce rapid wallpaper switches into a single matugen run.
+    MatusDebounce {
+        id: matugenDebounce
+
+        onTriggered: matugenProc.running = true
+    }
+
+    // matugen recolor process. Captures stderr so failures (corrupt image, missing
+    // file, config errors) surface in the log instead of dying silently.
+    Process {
+        id: matugenProc
+
+        property string _imagePath
+        property string _processedPath
+        property string _stderrText
+
+        running: false
+        command: ["matugen", "image", _imagePath, "--source-color-index", "0"]
+
+        stderr: StdioCollector {
+            onStreamFinished: matugenProc._stderrText = this.text.trim()
+        }
+        onRunningChanged: if (running)
+            _processedPath = _imagePath
+        onExited: function (exitCode) {
+            if (exitCode === 0) {
+                MatusLogger.log("Wp", "matugen recolor done: " + _processedPath);
+            } else {
+                var dp = _defaultPath();
+                if (_processedPath !== dp) {
+                    MatusLogger.warn("Wp", "matugen failed for \"" + _processedPath + "\", falling back to default");
+                    _imagePath = dp;
+                    running = true;
+                    return;
+                }
+                MatusLogger.error("Wp", "matugen failed (exit " + exitCode + "): " + _stderrText);
+            }
+            // Re-run if a newer path was queued while we were running.
+            if (_imagePath !== _processedPath)
+                running = true;
+        }
+    }
+}

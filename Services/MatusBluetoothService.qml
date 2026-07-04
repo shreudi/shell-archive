@@ -68,7 +68,7 @@ Item {
     property bool isPairing: false
     property string connectionStatus: ""
 
-    signal stateRefreshed()
+    signal stateRefreshed
 
     // Helper functions
     function sortDevices(a, b) {

@@ -25,8 +25,8 @@ PanelWindow {
     // Mirrors MatusAnchoredOverlay.open() mid-close guard.
     property bool _popupCounted: false
 
-    signal closeRequested()
-    signal closeFinished()
+    signal closeRequested
+    signal closeFinished
 
     onPopupOpenChanged: {
         if (popupOpen) {

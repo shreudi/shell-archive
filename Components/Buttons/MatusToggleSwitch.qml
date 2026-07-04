@@ -21,7 +21,7 @@ Rectangle {
         return Math.max(_minX - _overshootInset, Math.min(_maxX + _overshootInset, x));
     }
 
-    signal toggled()
+    signal toggled
 
     width: Theming.toggleWidth
     height: Theming.toggleHeight

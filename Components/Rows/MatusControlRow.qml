@@ -13,10 +13,10 @@ Rectangle {
     property bool expandable: false
     property bool expanded: false
 
-    signal toggleClicked()
-    signal expandClicked()
-    signal mainClicked()
-    signal iconClicked()
+    signal toggleClicked
+    signal expandClicked
+    signal mainClicked
+    signal iconClicked
 
     height: Theming.rowHeightTall
     implicitHeight: height

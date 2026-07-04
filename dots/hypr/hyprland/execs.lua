@@ -38,9 +38,6 @@ hl.on("hyprland.start", function()
 	-- Audio effects
 	hl.exec_cmd("sleep 2 && easyeffects --daemon")
 
-	-- Wallpaper
-	hl.exec_cmd("awww-daemon && awww restore")
-
 	-- Start the active shell ("off" starts nothing)
 	local shell = switcher.active_shell()
 	if shell == "matus" then

@@ -18,8 +18,8 @@ Item {
     property var spatialCurve: Theming.motionCurveDefaultSpatial
     default property alias contentData: contentSlot.data
 
-    signal closeRequested()
-    signal closeFinished()
+    signal closeRequested
+    signal closeFinished
 
     function open() {
         if (!barWindow || isOpen)

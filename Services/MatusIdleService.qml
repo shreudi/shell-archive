@@ -24,7 +24,7 @@ Item {
     // can be enabled only when needed and dpms on is issued on real activity.
     property bool screenIsOff: false
 
-    signal lockRequested()
+    signal lockRequested
 
     function toggle() {
         MatusConfig.idleInhibited = !MatusConfig.idleInhibited;

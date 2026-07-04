@@ -63,9 +63,9 @@ Item {
     property int refCount: 0
 
     // Signals
-    signal networksUpdated()
+    signal networksUpdated
 
-    signal connectionChanged()
+    signal connectionChanged
 
     signal passwordRequired(string ssid)
 
