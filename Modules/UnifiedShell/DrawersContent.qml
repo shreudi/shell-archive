@@ -44,31 +44,14 @@ Item {
     }
     property real revealProgress: 0
     // Exposed for unified ScreenFrame background rendering (animated island dimensions)
-    readonly property real islandWidth: islandContainer.width
-    readonly property real islandHeight: islandContainer.height
-    // Asymmetric open/close: open uses spatial spring (overshoot), close uses effects (no overshoot).
-    property var _revealCurve: Theming.motionCurveDefaultEffects
-    property int _revealDuration: Theming.motionDurationDefaultSpatial
-    property var _sizeCurve: Theming.motionCurveDefaultEffects
-    readonly property bool _animatingOpenClose: revealAnimation && revealAnimation.running
-    readonly property real _revealTranslateY: {
-        var maxHeight = Math.max(islandContainer.height, targetHeight) + 20;
-        var baseSlide = (1 - Math.min(1, revealProgress)) * maxHeight;
-        var overshoot = Math.max(0, revealProgress - 1) * Theming.panelOvershootOffset;
-        return baseSlide - overshoot;
-    }
+    readonly property real islandWidth: root.targetWidth
+    readonly property real islandHeight: islandContent.height
 
     onRevealProgressChanged: {
         if (revealProgress === 0)
             _closingLauncher = false;
     }
     onLauncherActiveChanged: {
-        if (reveal) {
-            var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
-            _sizeCurve = (launcherActive && dockIsWider) ? Theming.motionCurveFastEffects : Theming.motionCurveFastSpatial;
-        } else {
-            _sizeCurve = Theming.motionCurveFastEffects;
-        }
         if (launcherActive) {
             _pendingOpen = true;
             _closingLauncher = false;
@@ -84,14 +67,6 @@ Item {
         }
     }
     onRevealChanged: {
-        _revealCurve = reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
-        _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
-        if (reveal) {
-            var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
-            _sizeCurve = (launcherActive && dockIsWider) ? Theming.motionCurveFastEffects : Theming.motionCurveFastSpatial;
-        } else {
-            _sizeCurve = Theming.motionCurveFastEffects;
-        }
         revealProgress = reveal ? 1 : 0;
     }
     Component.onCompleted: {
@@ -134,112 +109,118 @@ Item {
         anchors.bottomMargin: root._frameInset
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.targetWidth
-        height: root.reveal ? (root.targetHeight + 20) : (MatusConfig.dockEnabled ? 6 : 0)
+        height: root.reveal ? (root.targetHeight + Theming.panelOvershootBuffer + 20) : (MatusConfig.dockEnabled ? 6 : 0)
         hoverEnabled: true
 
-        // Clipped content viewport — hosts dock + launcher, slides with transform.
+        // Clipped content viewport — hosts dock + launcher, clips to revealProgress.
         Item {
             id: islandContainer
 
             width: root.targetWidth
-            height: root.targetHeight
+            height: islandContent.height + Theming.panelOvershootBuffer
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             clip: true
             focus: true
-            transform: Translate {
-                y: root._revealTranslateY
-            }
 
-            // Dock content — fades out when launcher is active.
-            Dock {
-                id: dockWidget
+            Item {
+                id: islandContent
 
-                anchors.fill: parent
-                panelScreen: root.screen
-                hovered: bottomHoverZone.containsMouse
-                opacity: (root.launcherActive || !dockWidget.isActive) ? 0 : 1
-                visible: opacity > 0.01
+                x: 0
+                y: Theming.panelOvershootBuffer + (islandContent.height * (1 - root.revealProgress))
+                width: parent.width
+                height: root.targetHeight
 
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Theming.motionDurationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
-                    }
-                }
-            }
+                // Dock content — fades out when launcher is active.
+                Dock {
+                    id: dockWidget
 
-            // Lazy-loaded launcher — activated on demand, fades in on open.
-            Loader {
-                id: launcherLoader
+                    anchors.fill: parent
+                    panelScreen: root.screen
+                    hovered: bottomHoverZone.containsMouse
+                    opacity: (root.launcherActive || !dockWidget.isActive) ? 0 : 1
+                    visible: opacity > 0.01
 
-                property string _pendingCommand: ""
-
-                function toggle() {
-                    if (!active) {
-                        _pendingCommand = "launcher";
-                        active = true;
-                    } else if (item) {
-                        item.toggle();
-                    }
-                }
-
-                active: false
-                anchors.fill: parent
-                opacity: root.launcherActive ? 1 : 0
-                visible: opacity > 0.01
-                focus: true
-                onLoaded: {
-                    if (_pendingCommand !== "")
-                        _launcherInitTimer.start();
-                }
-                sourceComponent: Launcher {}
-
-                Timer {
-                    id: _launcherInitTimer
-
-                    interval: 16
-                    onTriggered: {
-                        if (launcherLoader.item) {
-                            var cmd = launcherLoader._pendingCommand;
-                            launcherLoader._pendingCommand = "";
-                            if (cmd === "launcher")
-                                launcherLoader.item.toggle();
-                            else if (cmd === "clipboard")
-                                launcherLoader.item.toggleClipboard();
-                            else if (cmd === "calculator")
-                                launcherLoader.item.toggleCalculator();
-                            else if (cmd === "emoji")
-                                launcherLoader.item.toggleEmoji();
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Theming.motionDurationFastEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastEffects
                         }
                     }
                 }
 
-                Behavior on opacity {
+                // Lazy-loaded launcher — activated on demand, fades in on open.
+                Loader {
+                    id: launcherLoader
+
+                    property string _pendingCommand: ""
+
+                    function toggle() {
+                        if (!active) {
+                            _pendingCommand = "launcher";
+                            active = true;
+                        } else if (item) {
+                            item.toggle();
+                        }
+                    }
+
+                    active: false
+                    anchors.fill: parent
+                    opacity: root.launcherActive ? 1 : 0
+                    visible: opacity > 0.01
+                    focus: true
+                    onLoaded: {
+                        if (_pendingCommand !== "")
+                            _launcherInitTimer.start();
+                    }
+                    sourceComponent: Launcher {}
+
+                    Timer {
+                        id: _launcherInitTimer
+
+                        interval: 16
+                        onTriggered: {
+                            if (launcherLoader.item) {
+                                var cmd = launcherLoader._pendingCommand;
+                                launcherLoader._pendingCommand = "";
+                                if (cmd === "launcher")
+                                    launcherLoader.item.toggle();
+                                else if (cmd === "clipboard")
+                                    launcherLoader.item.toggleClipboard();
+                                else if (cmd === "calculator")
+                                    launcherLoader.item.toggleCalculator();
+                                else if (cmd === "emoji")
+                                    launcherLoader.item.toggleEmoji();
+                            }
+                        }
+                    }
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Theming.motionDurationFastEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastEffects
+                        }
+                    }
+                }
+
+                Behavior on height {
+                    enabled: root._pendingClose
+
                     NumberAnimation {
-                        duration: Theming.motionDurationFastEffects
+                        duration: Theming.motionDurationFastSpatial
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
+                        easing.bezierCurve: Theming.motionCurveDefaultEffects
                     }
                 }
             }
 
             Behavior on width {
                 NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
+                    duration: Theming.motionDurationFastSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root._sizeCurve
-                }
-            }
-
-            Behavior on height {
-                enabled: root._pendingClose
-
-                NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root._sizeCurve
+                    easing.bezierCurve: Theming.motionCurveDefaultEffects
                 }
             }
         }
@@ -317,9 +298,9 @@ Item {
         NumberAnimation {
             id: revealAnimation
 
-            duration: root._revealDuration
+            duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._revealCurve
+            easing.bezierCurve: root.launcherActive ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
         }
     }
 }
