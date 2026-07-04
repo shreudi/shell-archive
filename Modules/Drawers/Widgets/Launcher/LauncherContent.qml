@@ -14,7 +14,6 @@ Item {
     property var decodedImages: ({})
     property string mode: "apps"
     property bool _modeSwitching: false
-    property bool _isPopulating: false
 
     property var commands: [
         {
@@ -48,7 +47,7 @@ Item {
 
     signal closeRequested
 
-    function _switchToAppsMode() {
+    function _switchToAppsMode(isOpening) {
         _modeSwitching = true;
         mode = "apps";
         searchField.text = "";
@@ -58,11 +57,15 @@ Item {
         _activeCommand = null;
         _commandFilterText = "";
         _modeSwitching = false;
-        _isPopulating = true;
-        repopulateTimer.start();
+        if (isOpening) {
+            // Force instant update of AppView if it's already loaded to prevent height jump
+            if (commandLoader.item && typeof commandLoader.item._updateFoundEntries === "function") {
+                commandLoader.item._updateFoundEntries();
+            }
+        }
     }
 
-    function _switchToCommandMode(cmd, initialText) {
+    function _switchToCommandMode(cmd, initialText, isOpening) {
         _modeSwitching = true;
         mode = cmd.name;
         searchField.text = initialText || "";
@@ -72,12 +75,20 @@ Item {
         if (!commandLoader.active)
             commandLoader.active = true;
         _modeSwitching = false;
-        _isPopulating = true;
-        repopulateTimer.start();
+        if (isOpening) {
+            // Force instant update to prevent height jump on reuse
+            if (commandLoader.item) {
+                if (typeof commandLoader.item._updateFilteredEntries === "function")
+                    commandLoader.item._updateFilteredEntries();
+                else if (typeof commandLoader.item._updateFilteredEmojis === "function")
+                    commandLoader.item._updateFilteredEmojis();
+            }
+        }
         MatusLogger.log("Launcher", "Activated command: " + cmd.name);
     }
 
-    function openCommand(commandName, initialText) {
+    // ponytail: openCommand needs isOpening flag to propagate to view switch
+    function openCommand(commandName, initialText, isOpening) {
         var cmd = null;
         for (let i = 0; i < commands.length; i++) {
             if (commands[i].name === commandName) {
@@ -87,7 +98,7 @@ Item {
         }
         if (!cmd)
             return;
-        _switchToCommandMode(cmd, initialText || "");
+        _switchToCommandMode(cmd, initialText || "", isOpening);
     }
 
     function _matchCommandShorthand(text) {
@@ -118,8 +129,8 @@ Item {
         return null;
     }
 
-    function reset() {
-        _switchToAppsMode();
+    function reset(isOpening) {
+        _switchToAppsMode(isOpening);
     }
 
     function forceSearchFocus() {
@@ -191,18 +202,6 @@ Item {
 
     Component.onDestruction: {
         Quickshell.execDetached(["sh", "-c", "rm -rf /tmp/matushell/cliphist-image/"]);
-    }
-
-    Timer {
-        id: repopulateTimer
-
-        // This timer is the explicit driver of the launcher's open animation.
-        // It allows the content to rest at 0 height for ~50ms after reset(),
-        // so that populating entries triggers a bouncy FastSpatial height expansion.
-        interval: Theming.motionDurationFastSpatial * 0.15
-        onTriggered: {
-            root._isPopulating = false;
-        }
     }
 
     // Bottom row of navigation/action hints.
@@ -451,9 +450,6 @@ Item {
         onLoaded: {
             item.filterText = Qt.binding(function () {
                 return root._commandFilterText;
-            });
-            item.isPopulating = Qt.binding(function () {
-                return root._isPopulating;
             });
             if (typeof item.commandActivated === "function") {
                 item.commandActivated.connect(function (cmd) {

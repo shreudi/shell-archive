@@ -73,11 +73,27 @@ Item {
     readonly property bool isWaterdrop: barWindow && barWindow._isWaterdrop
     readonly property bool isHugging: barWindow && barWindow._isHugging
     readonly property color barColor: root.frameRingVisible ? Theming.surfaceContainer : (barWindow ? barWindow._barColor : Theming.surface)
-    readonly property real dockWidth: drawersWindow ? drawersWindow.islandWidth : 0
-    readonly property real dockHeight: drawersWindow ? drawersWindow.islandHeight : 0
+    property real dockWidth: drawersWindow ? drawersWindow.islandWidth : 0
+    property real dockHeight: drawersWindow ? drawersWindow.islandHeight : 0
     readonly property real dockBulge: drawersWindow ? drawersWindow.bulge : Theming.radiusLg
     readonly property real dockRadius: Theming.radiusLg
     readonly property real dockIslandHeight: Math.max(dockRadius + dockBulge, dockHeight)
+
+    Behavior on dockWidth {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: (drawersWindow && drawersWindow.launcherActive && drawersWindow.dockWidget && drawersWindow.dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveFastSpatial
+        }
+    }
+
+    Behavior on dockHeight {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: (drawersWindow && drawersWindow.reveal && drawersWindow.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+        }
+    }
 
     Item {
         id: shellBackground

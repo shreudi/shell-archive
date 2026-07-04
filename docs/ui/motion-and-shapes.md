@@ -161,21 +161,18 @@ The Drawers content (`Modules/UnifiedShell/DrawersContent.qml`) is a bottom-anch
 
 ### 5.3 Single-Animation Height Chain
 > **RULE:** The outer clip container must NOT have a height `Behavior`. The inner content (`islandContent`) slides physically by keeping a constant Y-position offset relative to the viewport's top edge.
-*   **Problem:** If the outer container has a Behavior on height, typing inside the launcher or morphing sizes would cause double animation and lag behind the content.
-*   **Pattern:** Expose the animated `islandContent.height` as `islandHeight` to ScreenFrameContent. The outer clip container `islandContainer` uses a plain computed binding `islandContent.height + Theming.panelOvershootBuffer` (no Behavior). The inner `islandContent` is positioned at `y: Theming.panelOvershootBuffer + (islandContent.height * (1 - revealProgress))`, causing it to physically slide up and down in sync with the viewport top.
+*   **Problem:** If the outer container has a Behavior on height, typing inside the launcher or morphing sizes would cause double animation and lag. Additionally, reading animated values across FBO boundaries introduces a 1-frame binding lag, causing content to temporarily spill out of the background card during overshoot.
+*   **Pattern:** Expose the instant target dimensions (`targetWidth` and `targetHeight`) as `islandWidth` and `islandHeight` to ScreenFrameContent. To prevent 1-frame binding lag, both `DrawersContent.qml` and `ScreenFrameContent.qml` run parallel, identical Behaviors (sharing the same duration and curves) driven by these target dimensions. The outer clip container `islandContainer` uses a plain computed binding `islandContent.height + Theming.panelOvershootBuffer` (no Behavior), and the inner `islandContent` is positioned at `y: Theming.panelOvershootBuffer + (islandContent.height * (1 - revealProgress))`, causing it to physically slide up and down in sync with the viewport top. Only the inner `islandContent` height Behavior is active.
 
-### 5.4 Close-Only Content Height Animation
-> **RULE:** The inner content height `Behavior` may be enabled for the close morph transition only, gated on `_pendingClose`.
-*   **Problem:** On close (launcher → dock), `targetHeight` jumps from ~420px to ~52px. Without animation, the panel snaps instantly while content is crossfading — visually jarring.
-*   **Pattern:** Gate the inner `islandContent` height Behavior on `_pendingClose`, which is true for exactly one event loop tick. The animation runs to completion smoothly while the outer clip viewport matches the animated height.
+### 5.4 Always-Enabled Height Animation
+> **RULE:** The inner content height `Behavior` is always enabled to smoothly animate all transitions (open/close, morphs, and search filtering).
+*   **Problem:** On state changes (dock ↔ launcher), `targetHeight` jumps instantly (e.g. from 52px to ~400px during open). Without animation, the panel snaps instantly while content is crossfading — visually jarring.
+*   **Pattern:** Keep the height Behavior on `islandContent` always active. During open (`_pendingOpen` is true), the curve is set to `motionCurveDefaultEffects` (no overshoot) for a clean expansion. During close and search filtering, the curve dynamically switches to `motionCurveFastSpatial` (with overshoot) to allow springy entries bounce-back.
 
-### 5.5 Implicit Spring Expansion on Open
-> **RULE:** The bouncy expansion effect of the launcher is achieved by a delayed instant-height change intersecting with the ongoing clip progress curve, NOT by a dedicated height `Behavior`.
-*   **Pattern:** When the launcher opens, the clip viewport begins expanding using `DefaultSpatial` (with overshoot). Simultaneously, `Launcher.open()` calls `reset()`, instantly clearing content so `targetHeight` drops to its minimal search field size. A fraction of a second later, `repopulateTimer` triggers, populating entries and instantly jumping `targetHeight` to its full value (~400px).
-*   **Result:** Because the Y position calculates its offset based on `islandContent.height * (1 - revealProgress)`, this sudden mid-animation height jump is scaled by the remainder of the `revealProgress` curve. This produces a bouncy upward pop automatically, combining the smooth slide-in with content expansion without double-animating.
-
-### 5.6 `repopulateTimer` Drives the Expansion
-*   The `repopulateTimer` in `LauncherContent.qml` is not just a loading delay—it is the explicit trigger for the open expansion. By allowing the content to rest at 0 height for ~50ms before populating, it guarantees the instant height jump occurs *during* the steepest part of the slide-up reveal, creating the signature bouncy feel.
+### 5.5 Synchronous Initial Open Population
+> **RULE:** The open height transition from dock to launcher is animated smoothly by the always-enabled height `Behavior`, bypassing the repopulate delay.
+*   **Pattern:** When the launcher opens, the content is populated immediately (`isOpening = true` passed to resets, view search entries updated synchronously). This sets the `targetHeight` to the full launcher size from the very first frame.
+*   **Result:** The `Behavior on height` animates a single, continuous, smooth expansion from dock height (52px) to full launcher height (~400px) with effects easing, avoiding any layout discontinuities or double height jumps.
 
 ### 5.7 Standalone Close Height Retention
 *   **Problem:** On standalone launcher close, the active state goes from launcher to hidden (both launcher and dock inactive). The target height instantly jumps from launcher height (~400px) to `Theming.dockHeight` (52px). If targetHeight drops instantly while `revealProgress` is mid-animation, the Y offset `islandContent.height * (1 - revealProgress)` drops discontinuously, causing a visual jump/glitch.

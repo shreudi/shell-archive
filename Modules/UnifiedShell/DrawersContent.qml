@@ -15,6 +15,7 @@ Item {
     // Hitboxes exposed for the unified panel's input mask (Region { item: ... }).
     readonly property alias launcherHitbox: outsideClickCatcher
     readonly property alias dockHitbox: bottomHoverZone
+    readonly property alias dockWidget: dockWidget
     // Drives the unified panel's WlrKeyboardFocus binding.
     property bool needsKeyboardFocus: launcherActive || _pendingOpen
     // Pixels to reserve at the bottom of the screen so windows don't slide under the dock.
@@ -44,8 +45,8 @@ Item {
     }
     property real revealProgress: 0
     // Exposed for unified ScreenFrame background rendering (animated island dimensions)
-    readonly property real islandWidth: islandContainer.width
-    readonly property real islandHeight: islandContent.height
+    readonly property real islandWidth: root.targetWidth
+    readonly property real islandHeight: root.targetHeight
 
     onRevealProgressChanged: {
         if (revealProgress === 0)
@@ -130,6 +131,7 @@ Item {
                 y: Theming.panelOvershootBuffer + (islandContent.height * (1 - root.revealProgress))
                 width: parent.width
                 height: root.targetHeight
+                clip: true
 
                 // Dock content — fades out when launcher is active.
                 Dock {
@@ -206,12 +208,12 @@ Item {
                 }
 
                 Behavior on height {
-                    enabled: root._pendingClose
-
                     NumberAnimation {
                         duration: Theming.motionDurationFastSpatial
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveDefaultEffects
+                        // Use default effects (no overshoot) during open reveal,
+                        // and default spatial (overshoot) during close and results filtering.
+                        easing.bezierCurve: (root.reveal && root.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
                     }
                 }
             }

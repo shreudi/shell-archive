@@ -14,7 +14,6 @@ Item {
     readonly property int _maxResults: 50
 
     property string filterText: ""
-    property bool isPopulating: false
     property var launcherContent: null
     property int maxVisibleItems: 8
     property var _filteredEmojis: []
@@ -73,7 +72,7 @@ Item {
     onFilterTextChanged: searchDebounce.restart()
 
     implicitHeight: {
-        if (!isPopulating && _filteredEmojis.length === 0) {
+        if (_filteredEmojis.length === 0) {
             return emptyText.height;
         }
         return emojiList.height;
@@ -104,7 +103,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
-        model: root.isPopulating ? [] : root._filteredEmojis
+        model: root._filteredEmojis
 
         delegate: Item {
             id: emojiDelegate
@@ -216,7 +215,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         height: Theming.rowHeightTall
-        visible: !root.isPopulating && root._filteredEmojis.length === 0
+        visible: root._filteredEmojis.length === 0
         text: EmojiDB.data.length === 0 ? "Loading emojis..." : "No emojis found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily

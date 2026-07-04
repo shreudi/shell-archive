@@ -34,7 +34,6 @@ Item {
     id: root
 
     property string filterText: ""
-    property bool isPopulating: false
     // Set from LauncherContent.commandLoader.onLoaded — reference to the persistent
     // LauncherContent instance, used to read/write the shared image cache maps so
     // decoded file paths survive view recycling (commandLoader unload/reload).
@@ -187,7 +186,7 @@ Item {
     }
 
     implicitHeight: {
-        if (!isPopulating && _filteredEntries.length === 0) {
+        if (_filteredEntries.length === 0) {
             return headerRow.height + Theming.spacingMd + emptyText.height;
         }
         return headerRow.height + Theming.spacingMd + clipList.height;
@@ -423,7 +422,7 @@ Item {
         anchors.top: headerRow.bottom
         anchors.topMargin: Theming.spacingMd
         maxVisibleItems: root.maxVisibleItems
-        model: root.isPopulating ? [] : root._filteredEntries
+        model: root._filteredEntries
 
         listView.onContentYChanged: imageDecodeProc.queueAll(_filteredEntries)
         listView.onHeightChanged: imageDecodeProc.queueAll(_filteredEntries)
@@ -579,7 +578,7 @@ Item {
         anchors.top: headerRow.bottom
         anchors.topMargin: Theming.spacingMd
         height: Theming.rowHeightTall
-        visible: !root.isPopulating && _filteredEntries.length === 0
+        visible: _filteredEntries.length === 0
         text: _entries.length === 0 ? "No clipboard history" : "No matches found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily

@@ -125,7 +125,7 @@ Button {
     }
 
     onClicked: {
-        if (isSeparator)
+        if (isSeparator || !appToplevel)
             return;
 
         if (appToplevel.toplevelCount === 0) {
@@ -145,7 +145,7 @@ Button {
         acceptedButtons: Qt.MiddleButton | Qt.RightButton
 
         onClicked: function(mouse) {
-            if (root.isSeparator)
+            if (root.isSeparator || !root.appToplevel)
                 return;
 
             if (mouse.button === Qt.MiddleButton) {
