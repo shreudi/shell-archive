@@ -20,7 +20,7 @@ PanelWindow {
     property var _contentCurve: Theming.motionCurveDefaultEffects
     property int _contentDuration: Theming.motionDurationDefaultEffects
     // Tracks whether activePopups has been incremented but not yet decremented.
-    // Prevents leak when popupOpen toggues true→false→true during close animation
+    // Prevents leak when popupOpen toggles true→false→true during close animation
     // (closeFinished never fires for the interrupted close, so the decrement is skipped).
     // Mirrors MatusAnchoredOverlay.open() mid-close guard.
     property bool _popupCounted: false
