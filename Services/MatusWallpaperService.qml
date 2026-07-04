@@ -99,8 +99,8 @@ Item {
     function updateCurrentLink(cleanPath) {
         if (!cleanPath)
             return;
-        Quickshell.execDetached(["mkdir", "-p", cacheDir]);
-        Quickshell.execDetached(["ln", "-sf", cleanPath, cacheDir + "/current"]);
+        // ponytail: sh -c chain guarantees mkdir completes before ln (first-boot race).
+        Quickshell.execDetached(["sh", "-c", "mkdir -p '" + cacheDir + "' && ln -sf '" + cleanPath + "' '" + cacheDir + "/current'"]);
     }
 
     // --- Startup matugen ---
@@ -167,6 +167,7 @@ Item {
         id: matugenProc
 
         property string _imagePath
+        property string _processedPath
         property string _stderrText
 
         running: false
@@ -175,11 +176,16 @@ Item {
         stderr: StdioCollector {
             onStreamFinished: matugenProc._stderrText = this.text.trim()
         }
+        onRunningChanged: if (running)
+            _processedPath = _imagePath
         onExited: function (exitCode) {
             if (exitCode === 0)
-                MatusLogger.log("Wp", "matugen recolor done: " + matugenProc._imagePath);
+                MatusLogger.log("Wp", "matugen recolor done: " + _processedPath);
             else
-                MatusLogger.error("Wp", "matugen failed (exit " + exitCode + "): " + matugenProc._stderrText);
+                MatusLogger.error("Wp", "matugen failed (exit " + exitCode + "): " + _stderrText);
+            // Re-run if a newer path was queued while we were running.
+            if (_imagePath !== _processedPath)
+                running = true;
         }
     }
 }
