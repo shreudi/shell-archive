@@ -15,7 +15,7 @@ The content surface operates as an invisible full-screen-width container docked 
 
 ### 1.1 State Transitions
 The island shifts between three primary logical states:
-*   **Hidden:** Fully translated off-screen (the `_revealTranslateY` offset pushes it below the monitor bounds).
+*   **Hidden:** Clipped below the screen (the content translates below the bottom edge of the static-height clip viewport).
 *   **Dock Mode (`showDock`):** Triggered by edge-hover or pinned via `MatusConfig.dockPinned`. The island morphs to `dockWidget.desiredWidth` and `Theming.dockHeight`.
 *   **Launcher Mode (`launcherActive`):** Triggered by global shortcuts or clicking the dock's app-grid button. The island morphs to `Theming.dockPanelWidth` and the height of the active command view (e.g., `AppView`, `ClipboardView`).
 
@@ -29,14 +29,19 @@ Because `DrawersContent` lives on the full-screen `matushell:shell` panel (which
 mask: Region {
     Region { item: (barContentLoader.item && ...) ? barContentLoader.item.hoverHitbox : null }
     Region { item: (...) ? barContentLoader.item.contentHitbox : null }
+    // Dock: three zones mirror the bar's HoverHandler-in-Item pattern (bottom-anchored, so top/bottom inverted)
     Region { item: (drawersContentLoader.item && drawersContentLoader.item.launcherActive) ? drawersContentLoader.item.launcherHitbox : null }
-    Region { item: drawersContentLoader.item ? drawersContentLoader.item.dockHitbox : null }
+    Region { item: (drawersContentLoader.item && drawersContentLoader.item.dockHoverZoneActive) ? drawersContentLoader.item.dockEdgeHitbox : null }
+    Region { item: (drawersContentLoader.item && drawersContentLoader.item.reveal) ? drawersContentLoader.item.dockContentHitbox : null }
+    Region { item: (drawersContentLoader.item && drawersContentLoader.item.dockHoverZoneActive && drawersContentLoader.item.reveal) ? drawersContentLoader.item.dockBufferHitbox : null }
 }
 ```
 
-`DrawersContent` exposes two hitboxes for this union:
-*   **`dockHitbox`** (alias `bottomHoverZone`): always active at the screen edge — a thin strip that drives dock reveal on hover and positions the island container.
-*   **`launcherHitbox`** (alias `outsideClickCatcher`): the full-screen catcher, active **only** when the launcher is open. It catches outside-clicks to close the launcher and doubles as the full-screen mask region.
+`DrawersContent` exposes four hitboxes for this union:
+*   **`dockEdgeHitbox`** (alias `bottomEdgeArea`): thin bottom-edge strip, the reveal trigger. Active only when hover-revealable (`dockHoverZoneActive`). When the dock reveals, its height shrinks to `_frameInset` so it covers only the frame ring zone below `islandContainer` (no overlap with dock buttons above it) — it does not collapse, keeping the frame-ring hover state alive.
+*   **`dockContentHitbox`** (alias `islandContainer`): the clipped viewport hosting dock + launcher content. Active whenever the dock or launcher is revealed.
+*   **`dockBufferHitbox`** (alias `topBufferArea`): anti-close buffer above the dock content — prevents accidental close when the mouse drifts upward. Active only when hover-revealable and revealed.
+*   **`launcherHitbox`** (alias `outsideClickCatcher`): the full-screen catcher, active **only** when the launcher is open.
 
 *   **Why each zone is gated, not just `visible`:** `Region` tracks item geometry regardless of the item's `visible` state, so each region must return `null` (zero geometry) when inactive — otherwise a full-screen catcher would eat all desktop clicks even while the launcher is closed.
 
@@ -54,7 +59,7 @@ The physical shape is built from native Qt hardware-accelerated primitives rathe
 *   **Shape assembly:** A `ClippingRectangle` (`islandMainBody`, color `Theming.surfaceContainer`) forms the main body with rounded top corners (`Theming.radiusLg`) and square bottom corners. Two `RoundCorner` items (`BottomRight` on the left, `BottomLeft` on the right) extend the left/right "bulge" transitions into the screen edge, each overlapping the body by 1px to fix the FBO anti-aliasing seam.
 *   **Shared self-masking shadow:** `islandVisuals` is a child of the `shellBackground` `Item` (which has `layer.enabled: true`, `opacity: MatusConfig.baseTransparency`, and a `MultiEffect` shadow effect). All shell backgrounds are drawn fully opaque, flattened into one FBO, shadowed, then faded by the parent opacity — the same pattern used by the bar and frame ring (see `docs/ui/advanced-masking.md`). The previous per-island `islandMask` + `ShaderEffectSource` self-mask is gone; flattening onto the shared layer achieves the same edge-sharpening without a second FBO.
 *   **Frame overlap:** `anchors.bottomMargin: barInset - 1` overlaps the frame ring by 1px so the dock's opaque flat bottom covers the ring's texture-softened inner edge (an exact touch leaves a hairline gap).
-*   **Live dimension sync:** `islandVisuals` reads `islandWidth`, `islandHeight`, `bulge`, and `_revealTranslateY` directly from `DrawersContent`, so the background morphs in lockstep with the content during dock↔launcher transitions.
+*   **Live dimension sync:** `islandVisuals` reads `islandWidth`, `islandHeight`, `bulge`, and `revealProgress` directly from `DrawersContent`, so the background morphs in lockstep with the content during dock↔launcher transitions.
 *   **Why not Canvas?** `Canvas` repaints synchronously on the QML thread and needs explicit `requestPaint()` calls. Native shapes offload path tessellation to the scene-graph render thread and integrate with the layer/FBO system without paint callbacks.
 
 For the complete masking rules and code template, see `docs/ui/advanced-masking.md`.
@@ -67,8 +72,8 @@ Animating a dual-purpose container requires careful orchestration to prevent hei
 
 ### 4.1 Target Tracking
 The container sets `targetWidth` and `targetHeight` bindings. The components inside (`islandContainer` and `islandVisuals`) animate towards these targets.
-*   **Standalone Close Retention:** If the launcher is closed while the dock is disabled, `_closingLauncher` keeps the `targetHeight` pegged to the launcher height during the slide-down. Without this, the container would instantly snap to `Theming.dockHeight`, causing the mathematical slide-down translation (`_revealTranslateY`) to clip the panel out of existence mid-frame.
+*   **Standalone Close Retention:** If the launcher is closed while the dock is disabled, `_closingLauncher` keeps the `targetHeight` pegged to the launcher height during the slide-down. Without this, the container would instantly snap to `Theming.dockHeight`, causing a visual height discontinuity (clipping jump) mid-frame.
 
 ### 4.2 Decoupled Spring Animations
-The island does not use a monolithic `Behavior on height`. Instead, the drawer translates up and down via a mathematical translation (`_revealTranslateY`), which intersects with internal content expansions (like the `repopulateTimer` jump). Asymmetric curves are used: open takes a spatial spring (overshoot allowed), close takes an effects curve (reaches zero without clamping a dead zone).
+The island does not use manual translate properties relative to the screen. Instead, the drawer reveals and hides via a bottom-anchored "sliding curtain" clipping viewport. The viewport itself remains at `contentHeight + Theming.panelOvershootBuffer` while the inner content (`islandContent`) translates dynamically via its `y` position: `y: Theming.panelOvershootBuffer + (contentHeight * (1 - revealProgress))`. This physically slides the content up and down in sync with the reveal animation while clipping any portion that goes below the screen bottom. Asymmetric curves are used: launcher open takes a spatial spring (overshoot allowed, bouncing the content upward into the transparent overshoot safety zone), while dock reveal and all hides take a clean effects curve (no overshoot).
 *   For the exact math on how the launcher achieves its bouncy expansion without double-animating, and how shrinking overshoot is mitigated, see the comprehensive breakdown in `docs/ui/motion-and-shapes.md` sections 5.1 and 5.5.

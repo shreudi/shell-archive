@@ -41,14 +41,6 @@ Rectangle {
     color: "transparent"
     clip: true
 
-    Behavior on height {
-        NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
-        }
-    }
-
     ListView {
         id: listViewRef
 

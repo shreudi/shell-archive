@@ -11,9 +11,8 @@ Item {
 
     function open() {
         isOpen = true;
-        // reset() instantly clears content so height drops to 0.
-        // This allows repopulateTimer to animate the bouncy expansion.
-        launcherContent.reset();
+        // reset(true) instantly prepares content for opening without repopulate delay.
+        launcherContent.reset(true);
         Qt.callLater(function() {
             launcherContent.forceSearchFocus();
         });
@@ -55,10 +54,9 @@ Item {
 
     function openCommand(commandName, initialText) {
         isOpen = true;
-        // reset() instantly clears content so height drops to 0.
-        // This allows repopulateTimer to animate the bouncy expansion.
-        launcherContent.reset();
-        launcherContent.openCommand(commandName, initialText || "");
+        // reset(true) instantly prepares content for opening without repopulate delay.
+        launcherContent.reset(true);
+        launcherContent.openCommand(commandName, initialText || "", true);
         Qt.callLater(function() {
             launcherContent.forceSearchFocus();
         });

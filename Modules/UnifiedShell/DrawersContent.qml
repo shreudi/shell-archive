@@ -13,27 +13,32 @@ Item {
     property var shellPanel: null
     property var screen: null
     // Hitboxes exposed for the unified panel's input mask (Region { item: ... }).
+    // Three separate zones mirror the bar's HoverHandler-in-Item pattern (bottom-anchored
+    // so top/bottom are inverted: edge strip is at the bottom, buffer is above the content).
     readonly property alias launcherHitbox: outsideClickCatcher
-    readonly property alias dockHitbox: bottomHoverZone
+    readonly property alias dockEdgeHitbox: bottomEdgeArea
+    readonly property alias dockContentHitbox: islandContainer
+    readonly property alias dockBufferHitbox: topBufferArea
+    readonly property alias dockWidget: dockInstance
     // Drives the unified panel's WlrKeyboardFocus binding.
     property bool needsKeyboardFocus: launcherActive || _pendingOpen
     // Pixels to reserve at the bottom of the screen so windows don't slide under the dock.
     // Matches the old Drawers.qml exclusiveZone formula exactly.
-    readonly property int dockReservationZone: launcherActive ? -1 : (dockWidget.exclusiveZoneHeight > 0 ? dockWidget.exclusiveZoneHeight : -1)
+    readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight : -1)
     // --- State ---
     readonly property int _frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
+    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property bool _pendingOpen: false
-    property bool _pendingClose: false
     property bool _closingLauncher: false
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
-    readonly property bool showDock: !launcherActive && dockWidget.isActive
+    readonly property bool showDock: !launcherActive && dockInstance.isActive
     readonly property bool reveal: launcherActive || showDock
     readonly property real bulge: Theming.radiusLg
-    readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockWidget.desiredWidth
+    readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockInstance.desiredWidth
     readonly property int targetHeight: {
         if (launcherActive) {
             return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
-        } else if (dockWidget.isActive) {
+        } else if (dockInstance.isActive) {
             return Theming.dockHeight;
         } else {
             if (_closingLauncher && revealProgress > 0)
@@ -44,31 +49,20 @@ Item {
     }
     property real revealProgress: 0
     // Exposed for unified ScreenFrame background rendering (animated island dimensions)
-    readonly property real islandWidth: islandContainer.width
-    readonly property real islandHeight: islandContainer.height
-    // Asymmetric open/close: open uses spatial spring (overshoot), close uses effects (no overshoot).
-    property var _revealCurve: Theming.motionCurveDefaultEffects
-    property int _revealDuration: Theming.motionDurationDefaultSpatial
-    property var _sizeCurve: Theming.motionCurveDefaultEffects
-    readonly property bool _animatingOpenClose: revealAnimation && revealAnimation.running
-    readonly property real _revealTranslateY: {
-        var maxHeight = Math.max(islandContainer.height, targetHeight) + 20;
-        var baseSlide = (1 - Math.min(1, revealProgress)) * maxHeight;
-        var overshoot = Math.max(0, revealProgress - 1) * Theming.panelOvershootOffset;
-        return baseSlide - overshoot;
-    }
+    readonly property real islandWidth: root.targetWidth
+    readonly property real islandHeight: root.targetHeight
+    // Instant reveal target (0 or 1) for parallel animation in ScreenFrameContent (avoids cross-FBO lag).
+    readonly property real targetRevealProgress: reveal ? 1 : 0
+    // Hover zones active when dock can be revealed by hover (enabled and not pinned).
+    readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && !MatusConfig.dockPinned
+    // Combined hover state from all three zones — drives Dock.hovered.
+    readonly property bool _dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered
 
     onRevealProgressChanged: {
         if (revealProgress === 0)
             _closingLauncher = false;
     }
     onLauncherActiveChanged: {
-        if (reveal) {
-            var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
-            _sizeCurve = (launcherActive && dockIsWider) ? Theming.motionCurveFastEffects : Theming.motionCurveFastSpatial;
-        } else {
-            _sizeCurve = Theming.motionCurveFastEffects;
-        }
         if (launcherActive) {
             _pendingOpen = true;
             _closingLauncher = false;
@@ -76,22 +70,10 @@ Item {
                 root._pendingOpen = false;
             });
         } else {
-            _pendingClose = true;
-            _closingLauncher = !dockWidget.isActive;
-            Qt.callLater(function () {
-                root._pendingClose = false;
-            });
+            _closingLauncher = !dockInstance.isActive;
         }
     }
     onRevealChanged: {
-        _revealCurve = reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
-        _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
-        if (reveal) {
-            var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
-            _sizeCurve = (launcherActive && dockIsWider) ? Theming.motionCurveFastEffects : Theming.motionCurveFastSpatial;
-        } else {
-            _sizeCurve = Theming.motionCurveFastEffects;
-        }
         revealProgress = reveal ? 1 : 0;
     }
     Component.onCompleted: {
@@ -124,41 +106,61 @@ Item {
         }
     }
 
-    // Dock hover + click capture zone — drives dock reveal on mouse enter
-    // and serves as the positioning anchor for the island container.
-    MouseArea {
-        id: bottomHoverZone
+    // === Dock hover zones (HoverHandler-in-Item pattern, mirrored from BarContent) ===
 
-        acceptedButtons: Qt.NoButton
+    // Bottom edge strip — reveal trigger when dock is hidden, and frame-ring hover
+    // keeper when revealed. Analogous to bar's topHoverArea. Height shrinks to just
+    // the frame inset when revealed so it covers only the area below islandContainer
+    // (frame ring zone) — no overlap with dock buttons above it.
+    Item {
+        id: bottomEdgeArea
+
+        visible: root.dockHoverZoneActive
+        z: 9999
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: root.targetWidth
+        height: root.reveal ? root._frameInset : (root._frameInset + 6)
+
+        HoverHandler {
+            id: bottomEdgeZone
+        }
+    }
+
+    // Clipped content viewport — hosts dock + launcher, clips to revealProgress.
+    // Content HoverHandler keeps dock revealed while the user interacts with it.
+    Item {
+        id: islandContainer
+
+        width: root.targetWidth
+        height: islandContent.height + root._overshootBuffer
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root._frameInset
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root.targetWidth
-        height: root.reveal ? (root.targetHeight + 20) : (MatusConfig.dockEnabled ? 6 : 0)
-        hoverEnabled: true
+        clip: true
+        focus: true
 
-        // Clipped content viewport — hosts dock + launcher, slides with transform.
+        HoverHandler {
+            id: contentHoverZone
+        }
+
         Item {
-            id: islandContainer
+            id: islandContent
 
-            width: root.targetWidth
+            x: 0
+            y: root._overshootBuffer + (islandContent.height * (1 - root.revealProgress))
+            width: parent.width
             height: root.targetHeight
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
             clip: true
-            focus: true
-            transform: Translate {
-                y: root._revealTranslateY
-            }
 
             // Dock content — fades out when launcher is active.
             Dock {
-                id: dockWidget
+                id: dockInstance
 
                 anchors.fill: parent
                 panelScreen: root.screen
-                hovered: bottomHoverZone.containsMouse
-                opacity: (root.launcherActive || !dockWidget.isActive) ? 0 : 1
+                hovered: root._dockHovered
+                opacity: (root.launcherActive || !dockInstance.isActive) ? 0 : 1
                 visible: opacity > 0.01
 
                 Behavior on opacity {
@@ -225,23 +227,42 @@ Item {
                 }
             }
 
-            Behavior on width {
-                NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root._sizeCurve
-                }
-            }
-
             Behavior on height {
-                enabled: root._pendingClose
-
                 NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
+                    duration: Theming.motionDurationFastSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root._sizeCurve
+                    // Use default effects (no overshoot) during open reveal,
+                    // and default spatial (overshoot) during close and results filtering.
+                    easing.bezierCurve: (root.reveal && root.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
                 }
             }
+        }
+
+        Behavior on width {
+            NumberAnimation {
+                duration: Theming.motionDurationFastSpatial
+                easing.type: Easing.BezierSpline
+                // Downgrade to effects curve when shrinking (dock -> launcher) to prevent inward overshoot (ONLY WHEN Dock width > Launcher)
+                // Keep spatial overshoot when expanding back (launcher -> dock).
+                easing.bezierCurve: (root.launcherActive && dockInstance.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveFastSpatial
+            }
+        }
+    }
+
+    // Top buffer zone — prevents accidental close when mouse drifts above dock content.
+    // Analogous to bar's bottomHoverArea; only active when dock is revealed and hover-revealable.
+    Item {
+        id: topBufferArea
+
+        visible: root.dockHoverZoneActive && root.reveal
+        z: 9999
+        anchors.bottom: islandContainer.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: root.targetWidth
+        height: Theming.dockHeight
+
+        HoverHandler {
+            id: topBufferZone
         }
     }
 
@@ -317,9 +338,9 @@ Item {
         NumberAnimation {
             id: revealAnimation
 
-            duration: root._revealDuration
+            duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._revealCurve
+            easing.bezierCurve: root.launcherActive ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
         }
     }
 }

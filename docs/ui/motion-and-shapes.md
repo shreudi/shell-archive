@@ -152,82 +152,31 @@ Control points for the left curves are defined as:
 
 ## 5. Drawers Panel Animation
 
-The Drawers content (`Modules/UnifiedShell/DrawersContent.qml`) is a bottom-anchored dynamic island that hosts the Dock and Launcher widgets on the unified `matushell:shell` surface. The panel slides up from the screen edge; its background shape (native `ClippingRectangle` + `RoundCorner`, rendered by `Modules/UnifiedShell/ScreenFrameContent.qml`) morphs in lockstep with the content. This section covers the animation architecture discovered and refined during the dock/launcher refactor.
+The Drawers content (`Modules/UnifiedShell/DrawersContent.qml`) is a bottom-anchored dynamic island that hosts the Dock and Launcher widgets on the unified `matushell:shell` surface. The panel reveals and hides using a bottom-anchored "sliding curtain" clipping viewport. This section covers the animation architecture discovered and refined during the dock/launcher refactor.
 
 ### 5.1 Asymmetric Open/Close Curves
-> **RULE:** Bottom drawer panels use Default spatial (mild overshoot) for the reveal translate and Fast spatial (stronger overshoot) for the size change.
-*   **Problem:** Fast spatial (`y1=1.67`) on the reveal translate causes the panel to slide aggressively past its rest position, lifting the bottom edge off the screen floor — a visible gap. Effects curves (no overshoot) feel dead and look mismatched with the springy size change.
-*   **Pattern:** Default spatial (`y1=1.21`) gives a subtle bounce on the translate without the extreme gap. Fast spatial on the size gives the full spring feel on width growth. The heavy bounce of the launcher actually comes from the content's height animation (see 5.5). These curves together create a layered spring effect: gentle position bounce, snappy size/content bounce.
-*   **Shrinking Overshoot Exception:** When `targetWidth` shrinks drastically (e.g., from a massive 800px wide dock down to a 520px launcher), the `FastSpatial` spring causes the width to bounce inward past 520px. To prevent this jarring visual, `_sizeCurve` dynamically downgrades to `FastEffects` (no overshoot) when transitioning to a narrower state:
-```qml
-onRevealChanged: {
-    _revealCurve = reveal ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
-    _revealDuration = reveal ? Theming.motionDurationDefaultSpatial : Theming.motionDurationFastEffects;
-    
-    // Downgrade to Effects curve if the dock is wider than the launcher to prevent inward width overshoot
-    if (reveal) {
-        var dockIsWider = dockWidget.desiredWidth > Theming.dockPanelWidth;
-        _sizeCurve = (launcherActive && dockIsWider) ? Theming.motionCurveFastEffects : Theming.motionCurveFastSpatial;
-    } else {
-        _sizeCurve = Theming.motionCurveFastEffects;
-    }
-    
-    revealProgress = reveal ? 1.0 : 0.0;
-}
-```
-*   **Close duration:** Close uses `motionDurationFastEffects` (150ms) for a quick dismiss regardless of curve.
-
-### 5.2 Overshoot Decoupled from Panel Height
-> **RULE:** The slide-up overshoot must be a fixed pixel offset, not proportional to panel height.
-*   **Problem:** The naive formula `(1.0 - revealProgress) * (height + 20)` multiplies the spring's overshoot peak (~1.2) by the full translate distance. The launcher (~420px tall) overshot ~88px past rest, while the dock (~52px) overshot only ~11px — an 8x disparity that made standalone launcher mode look like it was flying off screen.
-*   **Pattern:** Split into a proportional base slide (needed to fully hide/show) and a fixed overshoot offset (consistent bounce regardless of panel size):
-```qml
-readonly property real _revealTranslateY: {
-    var maxHeight = Math.max(islandContainer.height, targetHeight) + 20
-    var baseSlide = (1.0 - Math.min(1.0, revealProgress)) * maxHeight
-    var overshoot = Math.max(0, revealProgress - 1.0) * Theming.panelOvershootOffset
-    return baseSlide - overshoot
-}
-```
-When `revealProgress < 1.0`: `baseSlide` dominates (panel sliding up from below). When `revealProgress > 1.0` (spring overshoot): `baseSlide` is 0, `overshoot` is a fixed ~8-11px. Both dock and launcher bounce the same amount.
+> **RULE:** Bottom drawer panels use clipping-based height reveal with a "sliding curtain" Y-position offset. The reveal progress uses the Default effects curve (no overshoot) for the dock, but the Launcher open retains the Default spatial curve (mild overshoot) to keep its signature bouncy feel.
+*   **Pattern:** Dock reveal and all hides use `motionCurveDefaultEffects` to smoothly clip-reveal content. The launcher open uses `motionCurveDefaultSpatial` (`y1=1.21`) so its clip viewport stretches slightly past `1.0`, creating a springy entrance. During overshoot (progress > 1.0), the content bounces upward into a transparent overshoot safety buffer zone at the top of the viewport instead of clipping. The width morph uses the springy `motionCurveFastSpatial` to allow overshoot when sizing launcher↔dock, while the height close morph uses `motionCurveDefaultSpatial`.
+*   **Animation settings:** All reveal and size animations share `motionDurationFastSpatial` for consistency.
 
 ### 5.3 Single-Animation Height Chain
-> **RULE:** The island container must NOT have a height `Behavior` during open or content-driven changes. Only the innermost content components animate.
-*   **Problem:** Both the container (`islandContainer.height`) and the content (`resultsRect.height`) had `Behavior on height`. When the user typed during the open animation, the content height animated (500ms) → `LauncherContent.implicitHeight` followed gradually → `Drawers.targetHeight` followed → the container `Behavior` re-animated each intermediate value (another 500ms). This **double animation** caused the canvas (which repaints on `islandHeightChanged`) to lag ~500ms behind the content.
-*   **This is section 3.1 applied to a multi-hop binding chain:** `resultsRect.height` → `LauncherContent.implicitHeight` → `Launcher.implicitHeight` → `Drawers.targetHeight` → `islandContainer.height` → canvas `requestPaint()`.
-*   **Failed approaches:** Removing the container `Behavior` entirely fixed the lag but caused an ugly instant snap on close (launcher→dock height jump of ~370px). Height retention timers (keeping launcher height during fade-out) looked unnatural.
-*   **Pattern:** Gate the container height `Behavior` on `_pendingClose` **only** (see section 5.4). During open and content changes, the container uses a plain binding — height propagates instantly through the chain. Only the content-level Behaviors (`resultsRect`, `commandSuggestionsRect`, command view list rects) animate.
+> **RULE:** The outer clip container must NOT have a height `Behavior`. The inner content (`islandContent`) slides physically by keeping a constant Y-position offset relative to the viewport's top edge.
+*   **Problem:** If the outer container has a Behavior on height, typing inside the launcher or morphing sizes would cause double animation and lag. Additionally, reading animated values across FBO boundaries introduces a 1-frame binding lag, causing content to temporarily spill out of the background card during overshoot.
+*   **Pattern:** Expose the instant target dimensions (`targetWidth` and `targetHeight`) as `islandWidth` and `islandHeight`, and the instant reveal target as `targetRevealProgress`, to ScreenFrameContent. To prevent 1-frame binding lag, both `DrawersContent.qml` and `ScreenFrameContent.qml` run parallel, identical Behaviors (sharing the same duration and curves) driven by these target values. The outer clip container `islandContainer` uses a plain computed binding `islandContent.height + Theming.panelOvershootBuffer` (no Behavior), and the inner `islandContent` is positioned at `y: Theming.panelOvershootBuffer + (islandContent.height * (1 - revealProgress))`, causing it to physically slide up and down in sync with the viewport top. Only the inner `islandContent` height Behavior is active.
 
-### 5.4 Close-Only Container Height Animation
-> **RULE:** The container height `Behavior` may be enabled for the close transition only, gated on a one-tick flag.
-*   **Problem:** On close (launcher → dock), `targetHeight` jumps from ~420px to ~52px. Without animation, the panel snaps instantly while content is crossfading — visually jarring.
-*   **Pattern:** Gate on `_pendingClose`, which is true for exactly one event loop tick (cleared by `Qt.callLater`). The `Behavior` catches the height change and starts the animation. After the tick, the `Behavior` is disabled, but the running animation continues to completion (Qt docs: "Disabling a Behavior does not affect a running animation"):
-```qml
-Behavior on height {
-    // Only animate the launcher→dock height shrink on close.
-    // During open/content changes, height follows targetHeight via plain binding
-    // (no double animation — see motion-and-shapes.md section 5.3).
-    enabled: root._pendingClose
+### 5.4 Always-Enabled Height Animation
+> **RULE:** The inner content height `Behavior` is always enabled to smoothly animate all transitions (open/close, morphs, and search filtering).
+*   **Problem:** On state changes (dock ↔ launcher), `targetHeight` jumps instantly (e.g. from 52px to ~400px during open). Without animation, the panel snaps instantly while content is crossfading — visually jarring.
+*   **Pattern:** Keep the height Behavior on `islandContent` always active. During open (`_pendingOpen` is true), the curve is set to `motionCurveDefaultEffects` (no overshoot) for a clean expansion. During close and search filtering, the curve dynamically switches to `motionCurveDefaultSpatial` (with overshoot) to allow springy bounce-back.
 
-    NumberAnimation {
-        duration: Theming.motionDurationDefaultSpatial
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: root._sizeCurve
-    }
-}
-```
-
-### 5.5 Implicit Spring Expansion on Open
-> **RULE:** The bouncy expansion effect of the launcher is achieved by a delayed instant-height change intersecting with the ongoing translation curve, NOT by a dedicated `Behavior on height`.
-*   **Pattern:** When the launcher opens, the drawer panel begins sliding up using `DefaultSpatial` (a mild spring to avoid a bottom-edge gap). Simultaneously, `Launcher.open()` calls `reset()`, instantly clearing content so `targetHeight` drops to 0. A fraction of a second later, `repopulateTimer` triggers, populating the entries. This instantly jumps `targetHeight` to its full value (~400px).
-*   **Result:** Because the outer translation (`_revealTranslateY`) calculates its distance based on `Math.max(islandContainer.height, targetHeight)`, this sudden mid-animation height jump is instantly scaled by the remainder of the `DefaultSpatial` `revealProgress` curve. The math produces a violent upward spring effect automatically, combining the gentle initial slide with a snappy content expansion without double-animating.
-
-### 5.6 `repopulateTimer` Drives the Expansion
-*   The `repopulateTimer` in `LauncherContent.qml` is not just a loading delay—it is the explicit trigger for the open expansion. By allowing the content to rest at 0 height for ~50ms before populating, it guarantees the instant height jump occurs *during* the steepest part of the slide-up reveal, creating the signature bouncy feel.
+### 5.5 Synchronous Initial Open Population
+> **RULE:** The open height transition from dock to launcher is animated smoothly by the always-enabled height `Behavior`, bypassing the repopulate delay.
+*   **Pattern:** When the launcher opens, the content is populated immediately (`isOpening = true` passed to resets, view search entries updated synchronously). This sets the `targetHeight` to the full launcher size from the very first frame.
+*   **Result:** The `Behavior on height` animates a single, continuous, smooth expansion from dock height (52px) to full launcher height (~400px) with effects easing, avoiding any layout discontinuities or double height jumps.
 
 ### 5.7 Standalone Close Height Retention
-*   **Problem:** On standalone launcher close, the active state goes from launcher to hidden (both launcher and dock inactive). The target height instantly jumps from launcher height (~400px) to `Theming.dockHeight` (52px). Because the slide-down distance `_revealTranslateY` depends on `maxHeight = Math.max(container.height, targetHeight)`, this instant height change reduces the translation distance mid-animation. As a result, the panel stops translating and fails to slide fully off-screen, or jumps/stutters.
-*   **Pattern:** Track whether the launcher is specifically closing using a private `_closingLauncher` flag set in `onLauncherActiveChanged` when transitioning to an inactive dock (`_closingLauncher = !dockWidget.isActive`). In the `targetHeight` binding, if `_closingLauncher` is true and the slide-down is in progress (`revealProgress > 0`), return the launcher's open height. This ensures a stable slide-down translation. Once fully off-screen (`revealProgress === 0.0`), reset the flag to allow the default dock height behavior.
+*   **Problem:** On standalone launcher close, the active state goes from launcher to hidden (both launcher and dock inactive). The target height instantly jumps from launcher height (~400px) to `Theming.dockHeight` (52px). If targetHeight drops instantly while `revealProgress` is mid-animation, the Y offset `islandContent.height * (1 - revealProgress)` drops discontinuously, causing a visual jump/glitch.
+*   **Pattern:** Track whether the launcher is specifically closing using `_closingLauncher` set in `onLauncherActiveChanged` when transitioning to an inactive dock. If `_closingLauncher` is true and close is in progress (`revealProgress > 0`), the `targetHeight` binding continues to return the launcher's open height. This ensures a smooth, continuous clip to 0. Once fully closed (`revealProgress === 0`), reset the flag to restore default dock height behavior.
 
 ---
 

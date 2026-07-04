@@ -11,7 +11,6 @@ Item {
     id: root
 
     property string filterText: ""
-    property bool isPopulating: false
     property var launcherContent: null
     property int maxVisibleItems: 8
 
@@ -99,12 +98,12 @@ Item {
     implicitHeight: {
         var h = 0;
         if (_isCommandMode) {
-            if (!isPopulating && filteredCommands.length > 0)
+            if (filteredCommands.length > 0)
                 h = commandList.height;
         } else {
-            if (!isPopulating && foundEntries.length > 0)
+            if (foundEntries.length > 0)
                 h = entriesList.height;
-            else if (!isPopulating && filterText.length > 0)
+            else if (filterText.length > 0)
                 h = noResultsText.height;
         }
         return h;
@@ -130,7 +129,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
-        model: (root.isPopulating || root._isCommandMode) ? [] : root.foundEntries
+        model: root._isCommandMode ? [] : root.foundEntries
         delegate: Item {
             id: entryDelegate
 
@@ -223,7 +222,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         height: Theming.rowHeightTall
-        visible: !root.isPopulating && !root._isCommandMode && root.foundEntries.length === 0 && root.filterText.length > 0
+        visible: !root._isCommandMode && root.foundEntries.length === 0 && root.filterText.length > 0
         text: "No applications found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
@@ -240,7 +239,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
-        model: (root.isPopulating || !root._isCommandMode) ? [] : root.filteredCommands
+        model: root._isCommandMode ? root.filteredCommands : []
         delegate: Item {
             id: cmdDelegate
 
