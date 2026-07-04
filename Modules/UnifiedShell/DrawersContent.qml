@@ -27,8 +27,8 @@ Item {
     readonly property int dockReservationZone: launcherActive ? -1 : (dockWidget.exclusiveZoneHeight > 0 ? dockWidget.exclusiveZoneHeight : -1)
     // --- State ---
     readonly property int _frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
+    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property bool _pendingOpen: false
-    property bool _pendingClose: false
     property bool _closingLauncher: false
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
     readonly property bool showDock: !launcherActive && dockWidget.isActive
@@ -70,11 +70,7 @@ Item {
                 root._pendingOpen = false;
             });
         } else {
-            _pendingClose = true;
             _closingLauncher = !dockWidget.isActive;
-            Qt.callLater(function () {
-                root._pendingClose = false;
-            });
         }
     }
     onRevealChanged: {
@@ -137,7 +133,7 @@ Item {
         id: islandContainer
 
         width: root.targetWidth
-        height: islandContent.height + Theming.panelOvershootBuffer
+        height: islandContent.height + root._overshootBuffer
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root._frameInset
         anchors.horizontalCenter: parent.horizontalCenter
@@ -152,7 +148,7 @@ Item {
             id: islandContent
 
             x: 0
-            y: Theming.panelOvershootBuffer + (islandContent.height * (1 - root.revealProgress))
+            y: root._overshootBuffer + (islandContent.height * (1 - root.revealProgress))
             width: parent.width
             height: root.targetHeight
             clip: true

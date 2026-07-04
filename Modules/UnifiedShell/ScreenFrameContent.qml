@@ -78,6 +78,7 @@ Item {
     readonly property real dockBulge: drawersWindow ? drawersWindow.bulge : Theming.radiusLg
     readonly property real dockRadius: Theming.radiusLg
     readonly property real dockIslandHeight: Math.max(dockRadius + dockBulge, dockHeight)
+    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
 
     Behavior on dockWidth {
         NumberAnimation {
@@ -295,7 +296,7 @@ Item {
             id: islandVisuals
 
             width: root.dockWidth + (root.dockBulge * 2)
-            height: root.dockIslandHeight + Theming.panelOvershootBuffer
+            height: root.dockIslandHeight + root._overshootBuffer
             anchors.bottom: parent.bottom
             // Overlap the frame ring by 1px so the dock's opaque flat bottom covers
             // the frame's texture-softened inner edge (the ring is painted through a
@@ -310,7 +311,7 @@ Item {
                 id: islandShapes
 
                 x: 0
-                y: Theming.panelOvershootBuffer + (root.dockIslandHeight * (1 - root.dockRevealProgress))
+                y: root._overshootBuffer + (root.dockIslandHeight * (1 - root.dockRevealProgress))
                 width: parent.width
                 height: root.dockIslandHeight
 
