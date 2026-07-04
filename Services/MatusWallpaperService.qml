@@ -16,7 +16,7 @@ Item {
     readonly property string effectiveDirectory: {
         var dir = MatusConfig.wallpaperDirectory;
         if (dir && dir.length > 0)
-            return dir;
+            return dir.indexOf("file://") === 0 ? dir : "file://" + dir;
         var pics = StandardPaths.standardLocations(StandardPaths.PicturesLocation);
         return (pics && pics.length > 0 ? pics[0] : "") + "/Wallpapers";
     }
@@ -33,7 +33,7 @@ Item {
         MatusConfig.wallpaperPath = "file://" + clean;
         MatusLogger.log("Wp", "Running matugen image \"" + clean + "\"");
         matugenProc._imagePath = clean;
-        matugenProc.running = true;
+        matugenDebounce.schedule();
     }
 
     // True if path matches the current wallpaper (case-insensitive, protocol-agnostic).
@@ -60,6 +60,13 @@ Item {
         if (typeof p === "string")
             return p;
         return p && p.toString ? p.toString() : "";
+    }
+
+    // Coalesce rapid wallpaper switches into a single matugen run.
+    MatusDebounce {
+        id: matugenDebounce
+
+        onTriggered: matugenProc.running = true
     }
 
     // matugen recolor process. Captures stderr so failures (corrupt image, missing

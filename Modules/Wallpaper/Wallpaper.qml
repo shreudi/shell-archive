@@ -47,6 +47,8 @@ Variants {
             left: true
             right: true
         }
+        Component.onCompleted: wallpaper1.source = currentPath
+
         onCurrentPathChanged: {
             if (currentPath === "" || currentPath === undefined)
                 return;
@@ -102,7 +104,6 @@ Variants {
                 id: wallpaper1
 
                 anchors.fill: parent
-                source: bgRoot.currentPath
                 fillMode: Image.PreserveAspectCrop
                 visible: true
                 z: 1
@@ -124,8 +125,9 @@ Variants {
             }
         }
 
-        // ponytail: nandoroid literal timings (500ms opacity OutCubic, 700ms spatial
-        // OutExpo). Tokenize to Theming.plainDuration*/plainEasing* if consistency required.
+        // Hardcoded transition timings (500ms opacity OutCubic, 700ms spatial
+        // OutExpo). Intentionally not tokenized: these are unique to the
+        // wallpaper-crossfade values and only appear in this file.
         SequentialAnimation {
             id: transAnim1
 
