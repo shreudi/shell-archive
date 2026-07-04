@@ -1,5 +1,5 @@
 # Status Bar & Panels Architecture
-`Keywords: bar, hugging mode, flat mode, waterdrop mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray`
+`Keywords: bar, hugging mode, flat mode, waterdrop mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray, auto-hide, smart auto-hide, hover zone, reveal, activePopups`
 
 The Status Bar is Matushell's root shell window (`PanelWindow`, `WlrLayershell.namespace: "matushell:bar"`). It governs screen layouts, dynamic widget positioning, and dictates the layout positioning and animations of secondary sub-panels.
 
@@ -156,16 +156,66 @@ Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded har
 
 ## 7. Bar Auto-Hide & Hover Zone Architecture
 
-When `barAutoHide` is enabled (or fullscreen forces it), the bar slides up off-screen via `contentLayout.y: _revealTranslateY`. Two non-overlapping hover zones control reveal:
+### 7.1 Three auto-hide modes
 
-*   **`topHoverArea`** (z:9999, `hoverZoneActive` gated) — thin strip at the screen top edge (`height = contentArea.topMargin`). Catches the cursor entering from the top bezel to trigger `reveal = true`. Deliberately sized to **not overlap** with `contentArea` — see [gotchas.md §10](../constraints/gotchas.md).
+`MatusConfig.barAutoHide` is a string with three values. The effective hide decision is:
+
+```qml
+effectiveAutoHide: _fullscreen || barAutoHide === "always" || (barAutoHide === "smart" && _hasWindows)
+```
+
+| Mode | Behavior | Reservation zone |
+|------|----------|------------------|
+| `"off"` | Bar always visible. | Full height (windows stop below it). |
+| `"always"` | Bar slides up; reveal on hover. | `-1` (overlay — windows slide under). |
+| `"smart"` | Same as `"always"`, but the bar stays visible when no window/toplevel is on the active workspace (or a special workspace). | `-1` (overlay) **even while the bar is showing**. |
+
+**Note on smart-mode reservation:** `barReservationZone` gates on `barAutoHide !== "off"`, not on `effectiveAutoHide`. This means in smart mode the bar is *always* an overlay (windows slide under it) whether or not it is currently retracted. The bar retracts to give full screen height when windows are present, but never claims exclusive space — that is reserved for `"off"` only. Fullscreen always forces retract regardless of the user setting.
+
+### 7.2 Smart-mode window detection (mirrors Dock.qml)
+
+`_hasWindows` is true when the active workspace (or a visible special workspace) has any toplevel. Detection mirrors the dock pattern exactly:
+
+```qml
+readonly property bool _hasWindows: {
+    if (_specialWorkspace)
+        return _specialWorkspace.toplevels.values.length > 0;
+    return (_monitor && _monitor.activeWorkspace)
+        ? _monitor.activeWorkspace.toplevels.values.length > 0 : false;
+}
+```
+
+Because Hyprland fires `activespecial` / `activespecialv2` in bursts when special workspaces toggle, a `Connections { target: Hyprland; onRawEvent }` (enabled only in smart mode) debounces `Hyprland.refreshMonitors()` + `refreshWorkspaces()` at 150ms via `MatusDebounce`. Multi-monitor safe: uses `_monitor.activeWorkspace`, never the global focused workspace.
+
+### 7.3 Hover zones (three, non-overlapping)
+
+When `effectiveAutoHide` is active the bar slides via `contentLayout.y: _revealTranslateY`. Three `HoverHandler`-equipped zones control reveal:
+
+*   **`topHoverArea`** (z:9999, visible when `hoverZoneActive`) — thin strip at the screen top edge. Height matches `contentArea`'s `topMargin` exactly so it catches the cursor entering from the bezel **without overlapping** the widget area below it — see [gotchas.md §10](../constraints/gotchas.md).
 *   **`contentHoverZone`** (`HoverHandler` on `contentLayout`) — covers the widget area. Maintains `reveal = true` while the cursor is over the bar content. Lives on `contentLayout` (not `contentSlide`) so it follows the content during the slide animation, keeping hover aligned with the visible widgets.
+*   **`bottomHoverArea`** (z:9999, visible when `hoverZoneActive && reveal`) — buffer below the bar content, `height = Theming.barHeight * 2`. Prevents the bar from snapping closed when the cursor drifts slightly past the content edge during interaction. Only armed once the bar is already revealed.
 
-The zones are **adjacent**: `topHoverArea` covers y=0 to `topMargin`, `contentArea` covers y=`topMargin` onward. The cursor transitions seamlessly from edge trigger to content hold with no gap and no overlap.
+`topHoverArea` and `contentArea` are **adjacent** (y=0 → topMargin, then topMargin onward); the cursor transitions from edge trigger to content hold with no gap and no overlap. `bottomHoverArea` only exists once revealed, so it cannot shadow the edge trigger.
 
-**Reveal formula:** `reveal = !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered)) || MatusOverlays.activePopups > 0`
+**Reveal formula:**
 
-**Input mask gating:** `topHoverArea` is in the Wayland mask only when `hoverZoneActive`; `contentArea` is in the mask when `!effectiveAutoHide || reveal`. Both use explicit ternary gating (not visibility) because Region tracks item geometry regardless of visibility (see [§6.1](#61-unified-shell-surface-modulesunifiedshell)).
+```qml
+reveal: !effectiveAutoHide
+     || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered))
+     || MatusOverlays.activePopups > 0
+```
+
+### 7.4 Input mask gating
+
+The unified shell's `mask: Region` is a union of hitboxes. Region tracks item geometry regardless of `visible`, so each hitbox uses explicit ternary gating (see [§6.1](#61-unified-shell-surface-modulesunifiedshell)):
+
+| Region hitbox | Gating condition |
+|---------------|------------------|
+| `hoverHitbox` (top edge) | `hoverZoneActive && MatusOverlays.activePopups === 0` |
+| `contentHitbox` (widgets) | `!effectiveAutoHide \|\| reveal` |
+| `bottomHoverHitbox` (buffer) | `hoverZoneActive && reveal && MatusOverlays.activePopups === 0` |
+
+The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Control Center) is open, clicks pass through to it instead of being absorbed by the bar hover zones. `contentHitbox` is ungated by popups so bar widgets stay clickable while a popup is open.
 
 ---
 
@@ -192,4 +242,4 @@ The zones are **adjacent**: `topHoverArea` covers y=0 to `topMargin`, `contentAr
 | `dockIconStyle`       | `int`  | `0`     | — | Dock icon style (0=Normal, 1=Tint, 2=Monochrome) |
 | `connectedOverlay`   | `bool` | `false` | — | Connected overlay mode (panels merge with bar edge) |
 | `blurEnabled`         | `bool` | `true`  | — | Hyprland blur on matushell layer surfaces |
-| `barAutoHide`         | `bool` | `false` | — | Auto-hide bar (slide up off-screen, reveal on top-edge hover) |
+| `barAutoHide`         | `string` | `"off"` | — | Bar auto-hide mode (`"off"` = always visible, `"always"` = slide up and reveal on hover, `"smart"` = hide only when a window/special workspace is present) |
