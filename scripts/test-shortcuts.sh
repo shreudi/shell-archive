@@ -71,6 +71,13 @@ dispatch "powerMenu"
 sleep 0.5
 
 echo ""
+echo "--- Wallpaper picker toggle ---"
+dispatch "wallpaperPicker"
+sleep 1.5
+dispatch "wallpaperPicker"
+sleep 0.5
+
+echo ""
 echo "--- Color picker (interactive: click a pixel, or press Esc to cancel) ---"
 dispatch "colorPicker"
 sleep 3

@@ -434,6 +434,13 @@ Item {
         onPressed: MatusOverlays.pickColor()
     }
 
+    GlobalShortcut {
+        appid: "matushell"
+        name: "wallpaperPicker"
+        description: "Toggle wallpaper picker"
+        onPressed: MatusOverlays.toggleWallpaperPicker()
+    }
+
     Behavior on revealProgress {
         NumberAnimation {
             duration: Theming.motionDurationFastSpatial
