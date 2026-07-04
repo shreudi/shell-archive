@@ -61,6 +61,22 @@ MatusCenteredOverlay {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
+            Timer {
+                id: focusTimer
+
+                interval: 50
+                onTriggered: grid.forceActiveFocus()
+            }
+
+            Connections {
+                function onIsOpenChanged() {
+                    if (root.isOpen)
+                        focusTimer.start();
+                }
+
+                target: root
+            }
+
             GridView {
                 id: grid
 
@@ -68,6 +84,12 @@ MatusCenteredOverlay {
                 clip: true
                 cellWidth: Math.floor(width / 3)
                 cellHeight: Math.floor(cellWidth * 0.6)
+                currentIndex: 0
+
+                Keys.onReturnPressed: if (grid.currentItem)
+                    MatusWallpaperService.applyWallpaper(grid.currentItem.fileUrl)
+                Keys.onEnterPressed: if (grid.currentItem)
+                    MatusWallpaperService.applyWallpaper(grid.currentItem.fileUrl)
 
                 model: FolderListModel {
                     folder: MatusWallpaperService.effectiveDirectory
@@ -79,17 +101,18 @@ MatusCenteredOverlay {
 
                 delegate: Item {
                     required property url fileUrl
+                    required property int index
 
                     width: GridView.view.cellWidth - Theming.spacing
                     height: GridView.view.cellHeight - Theming.spacing
 
-                    Rectangle {
-                        id: thumb
+                        Rectangle {
+                            id: thumb
 
-                        anchors.fill: parent
-                        radius: Theming.radiusMd
-                        clip: true
-                        color: Theming.surfaceContainerHigh
+                            anchors.fill: parent
+                            radius: Theming.radiusMd
+                            clip: true
+                            color: Theming.surfaceContainerHigh
 
                         // ponytail: Rectangle.clip ignores rounded corners — mask
                         // the image to the rounded shape via MultiEffect (perf §2).
@@ -124,6 +147,18 @@ MatusCenteredOverlay {
                             }
                         }
 
+                        // Selection ring — declared after the image layer so it
+                        // renders on top; thumb's own border is hidden by the image.
+                        Rectangle {
+                            id: selectionRing
+
+                            anchors.fill: parent
+                            radius: thumb.radius
+                            color: "transparent"
+                            border.width: (thumbMouse.containsMouse || grid.currentIndex === index) ? 2 : 0
+                            border.color: Theming.primary
+                        }
+
                         Rectangle {
                             anchors.top: parent.top
                             anchors.right: parent.right
@@ -144,8 +179,12 @@ MatusCenteredOverlay {
                         }
 
                         MouseArea {
+                            id: thumbMouse
+
                             anchors.fill: parent
+                            hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
+                            onEntered: grid.currentIndex = index
                             onClicked: MatusWallpaperService.applyWallpaper(fileUrl)
                         }
                     }
