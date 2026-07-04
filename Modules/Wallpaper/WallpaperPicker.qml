@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Qt.labs.folderlistmodel
 import qs.Core
@@ -11,7 +12,7 @@ import qs.Components.Visual
 MatusCenteredOverlay {
     id: root
 
-    windowNamespace: "matushell:wallpaper"
+    windowNamespace: "matushell:wallpaperpicker"
     modalWidth: 720
     modalHeight: 520
 
@@ -32,15 +33,28 @@ MatusCenteredOverlay {
             font.variableAxes: Theming.fontAxesDemiBold
         }
 
-        Text {
+        RowLayout {
             Layout.fillWidth: true
+            spacing: Theming.spacingSm
 
-            text: MatusWallpaperService.effectiveDirectory
-            color: Theming.surfaceVariantOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmaller
-            font.variableAxes: Theming.fontAxesRegular
-            elide: Text.ElideMiddle
+            Text {
+                text: "Folder:"
+                color: Theming.primary
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmall
+                font.variableAxes: Theming.fontAxesMedium
+            }
+
+            Text {
+                Layout.fillWidth: true
+
+                text: MatusWallpaperService.effectiveDirectory
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmall
+                font.variableAxes: Theming.fontAxesRegular
+                elide: Text.ElideMiddle
+            }
         }
 
         Item {
@@ -73,17 +87,41 @@ MatusCenteredOverlay {
                         id: thumb
 
                         anchors.fill: parent
-                        radius: Theming.radius
+                        radius: Theming.radiusMd
                         clip: true
                         color: Theming.surfaceContainerHigh
 
-                        Image {
+                        // ponytail: Rectangle.clip ignores rounded corners — mask
+                        // the image to the rounded shape via MultiEffect (perf §2).
+                        Rectangle {
+                            id: thumbMask
+
                             anchors.fill: parent
-                            source: fileUrl
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            sourceSize.width: 256
-                            sourceSize.height: 256
+                            radius: thumb.radius
+                            visible: false
+                            layer.enabled: true
+                        }
+
+                        Item {
+                            id: thumbImageLayer
+
+                            anchors.fill: parent
+                            layer.enabled: true
+                            layer.effect: MultiEffect {
+                                maskEnabled: true
+                                maskSource: thumbMask
+                                maskThresholdMin: 0.5
+                                maskSpreadAtMin: 1.0
+                            }
+
+                            Image {
+                                anchors.fill: parent
+                                source: fileUrl
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                sourceSize.width: 256
+                                sourceSize.height: 256
+                            }
                         }
 
                         Rectangle {
