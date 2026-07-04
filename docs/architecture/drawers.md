@@ -29,14 +29,19 @@ Because `DrawersContent` lives on the full-screen `matushell:shell` panel (which
 mask: Region {
     Region { item: (barContentLoader.item && ...) ? barContentLoader.item.hoverHitbox : null }
     Region { item: (...) ? barContentLoader.item.contentHitbox : null }
+    // Dock: three zones mirror the bar's HoverHandler-in-Item pattern (bottom-anchored, so top/bottom inverted)
     Region { item: (drawersContentLoader.item && drawersContentLoader.item.launcherActive) ? drawersContentLoader.item.launcherHitbox : null }
-    Region { item: drawersContentLoader.item ? drawersContentLoader.item.dockHitbox : null }
+    Region { item: (drawersContentLoader.item && drawersContentLoader.item.dockHoverZoneActive) ? drawersContentLoader.item.dockEdgeHitbox : null }
+    Region { item: (drawersContentLoader.item && drawersContentLoader.item.reveal) ? drawersContentLoader.item.dockContentHitbox : null }
+    Region { item: (drawersContentLoader.item && drawersContentLoader.item.dockHoverZoneActive && drawersContentLoader.item.reveal) ? drawersContentLoader.item.dockBufferHitbox : null }
 }
 ```
 
-`DrawersContent` exposes two hitboxes for this union:
-*   **`dockHitbox`** (alias `bottomHoverZone`): always active at the screen edge — a thin strip that drives dock reveal on hover and positions the island container.
-*   **`launcherHitbox`** (alias `outsideClickCatcher`): the full-screen catcher, active **only** when the launcher is open. It catches outside-clicks to close the launcher and doubles as the full-screen mask region.
+`DrawersContent` exposes four hitboxes for this union:
+*   **`dockEdgeHitbox`** (alias `bottomEdgeArea`): thin bottom-edge strip, the reveal trigger. Active only when hover-revealable (`dockHoverZoneActive`). When the dock reveals, its height shrinks to `_frameInset` so it covers only the frame ring zone below `islandContainer` (no overlap with dock buttons above it) — it does not collapse, keeping the frame-ring hover state alive.
+*   **`dockContentHitbox`** (alias `islandContainer`): the clipped viewport hosting dock + launcher content. Active whenever the dock or launcher is revealed.
+*   **`dockBufferHitbox`** (alias `topBufferArea`): anti-close buffer above the dock content — prevents accidental close when the mouse drifts upward. Active only when hover-revealable and revealed.
+*   **`launcherHitbox`** (alias `outsideClickCatcher`): the full-screen catcher, active **only** when the launcher is open.
 
 *   **Why each zone is gated, not just `visible`:** `Region` tracks item geometry regardless of the item's `visible` state, so each region must return `null` (zero geometry) when inactive — otherwise a full-screen catcher would eat all desktop clicks even while the launcher is closed.
 
