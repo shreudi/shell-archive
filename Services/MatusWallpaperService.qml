@@ -106,11 +106,15 @@ Item {
     // --- Startup matugen ---
     // Runs once after the wallpaper is fully resolved at boot (user path, or the
     // bundled default on first boot) so colors always match the displayed image.
+    function _defaultPath() {
+        return Qt.resolvedUrl("../assets/wallpaper/matushell.png").toString().replace(/^file:\/\//, "");
+    }
+
     function _resolvedPath() {
         var p = _cleanPath(currentPath);
         if (p)
             return p;
-        return Qt.resolvedUrl("../assets/wallpaper/matushell.png").toString().replace(/^file:\/\//, "");
+        return _defaultPath();
     }
 
     function _maybeStartupMatugen() {
@@ -179,10 +183,18 @@ Item {
         onRunningChanged: if (running)
             _processedPath = _imagePath
         onExited: function (exitCode) {
-            if (exitCode === 0)
+            if (exitCode === 0) {
                 MatusLogger.log("Wp", "matugen recolor done: " + _processedPath);
-            else
+            } else {
+                var dp = _defaultPath();
+                if (_processedPath !== dp) {
+                    MatusLogger.warn("Wp", "matugen failed for \"" + _processedPath + "\", falling back to default");
+                    _imagePath = dp;
+                    running = true;
+                    return;
+                }
                 MatusLogger.error("Wp", "matugen failed (exit " + exitCode + "): " + _stderrText);
+            }
             // Re-run if a newer path was queued while we were running.
             if (_imagePath !== _processedPath)
                 running = true;

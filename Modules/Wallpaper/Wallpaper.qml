@@ -124,6 +124,11 @@ Variants {
                 opacity: 1
                 scale: 1.0
                 transformOrigin: Item.Center
+                onStatusChanged: if (status === Image.Error) {
+                    var dp = Qt.resolvedUrl("../../assets/wallpaper/matushell.png");
+                    if (source !== dp)
+                        source = dp;
+                }
             }
 
             Image {
@@ -136,6 +141,11 @@ Variants {
                 opacity: 0
                 scale: 1.0
                 transformOrigin: Item.Center
+                onStatusChanged: if (status === Image.Error) {
+                    var dp = Qt.resolvedUrl("../../assets/wallpaper/matushell.png");
+                    if (source !== dp)
+                        source = dp;
+                }
             }
         }
 
