@@ -13,8 +13,12 @@ Item {
     property var shellPanel: null
     property var screen: null
     // Hitboxes exposed for the unified panel's input mask (Region { item: ... }).
+    // Three separate zones mirror the bar's HoverHandler-in-Item pattern (bottom-anchored
+    // so top/bottom are inverted: edge strip is at the bottom, buffer is above the content).
     readonly property alias launcherHitbox: outsideClickCatcher
-    readonly property alias dockHitbox: bottomHoverZone
+    readonly property alias dockEdgeHitbox: bottomEdgeArea
+    readonly property alias dockContentHitbox: islandContainer
+    readonly property alias dockBufferHitbox: topBufferArea
     readonly property alias dockWidget: dockWidget
     // Drives the unified panel's WlrKeyboardFocus binding.
     property bool needsKeyboardFocus: launcherActive || _pendingOpen
@@ -49,6 +53,10 @@ Item {
     readonly property real islandHeight: root.targetHeight
     // Instant reveal target (0 or 1) for parallel animation in ScreenFrameContent (avoids cross-FBO lag).
     readonly property real targetRevealProgress: reveal ? 1 : 0
+    // Hover zones active when dock can be revealed by hover (enabled and not pinned).
+    readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && !MatusConfig.dockPinned
+    // Combined hover state from all three zones — drives Dock.hovered.
+    readonly property bool _dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered
 
     onRevealProgressChanged: {
         if (revealProgress === 0)
@@ -102,133 +110,163 @@ Item {
         }
     }
 
-    // Dock hover + click capture zone — drives dock reveal on mouse enter
-    // and serves as the positioning anchor for the island container.
-    MouseArea {
-        id: bottomHoverZone
+    // === Dock hover zones (HoverHandler-in-Item pattern, mirrored from BarContent) ===
 
-        acceptedButtons: Qt.NoButton
+    // Bottom edge strip — reveal trigger when dock is hidden, and frame-ring hover
+    // keeper when revealed. Analogous to bar's topHoverArea. Height shrinks to just
+    // the frame inset when revealed so it covers only the area below islandContainer
+    // (frame ring zone) — no overlap with dock buttons above it.
+    Item {
+        id: bottomEdgeArea
+
+        visible: root.dockHoverZoneActive
+        z: 9999
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: root.targetWidth
+        height: root.reveal ? root._frameInset : (root._frameInset + 6)
+
+        HoverHandler {
+            id: bottomEdgeZone
+        }
+    }
+
+    // Clipped content viewport — hosts dock + launcher, clips to revealProgress.
+    // Content HoverHandler keeps dock revealed while the user interacts with it.
+    Item {
+        id: islandContainer
+
+        width: root.targetWidth
+        height: islandContent.height + Theming.panelOvershootBuffer
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root._frameInset
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root.targetWidth
-        height: root.reveal ? (root.targetHeight + Theming.panelOvershootBuffer + 20) : (MatusConfig.dockEnabled ? 6 : 0)
-        hoverEnabled: true
+        clip: true
+        focus: true
 
-        // Clipped content viewport — hosts dock + launcher, clips to revealProgress.
+        HoverHandler {
+            id: contentHoverZone
+        }
+
         Item {
-            id: islandContainer
+            id: islandContent
 
-            width: root.targetWidth
-            height: islandContent.height + Theming.panelOvershootBuffer
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
+            x: 0
+            y: Theming.panelOvershootBuffer + (islandContent.height * (1 - root.revealProgress))
+            width: parent.width
+            height: root.targetHeight
             clip: true
-            focus: true
 
-            Item {
-                id: islandContent
+            // Dock content — fades out when launcher is active.
+            Dock {
+                id: dockWidget
 
-                x: 0
-                y: Theming.panelOvershootBuffer + (islandContent.height * (1 - root.revealProgress))
-                width: parent.width
-                height: root.targetHeight
-                clip: true
+                anchors.fill: parent
+                panelScreen: root.screen
+                hovered: root._dockHovered
+                opacity: (root.launcherActive || !dockWidget.isActive) ? 0 : 1
+                visible: opacity > 0.01
 
-                // Dock content — fades out when launcher is active.
-                Dock {
-                    id: dockWidget
-
-                    anchors.fill: parent
-                    panelScreen: root.screen
-                    hovered: bottomHoverZone.containsMouse
-                    opacity: (root.launcherActive || !dockWidget.isActive) ? 0 : 1
-                    visible: opacity > 0.01
-
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
-                        }
-                    }
-                }
-
-                // Lazy-loaded launcher — activated on demand, fades in on open.
-                Loader {
-                    id: launcherLoader
-
-                    property string _pendingCommand: ""
-
-                    function toggle() {
-                        if (!active) {
-                            _pendingCommand = "launcher";
-                            active = true;
-                        } else if (item) {
-                            item.toggle();
-                        }
-                    }
-
-                    active: false
-                    anchors.fill: parent
-                    opacity: root.launcherActive ? 1 : 0
-                    visible: opacity > 0.01
-                    focus: true
-                    onLoaded: {
-                        if (_pendingCommand !== "")
-                            _launcherInitTimer.start();
-                    }
-                    sourceComponent: Launcher {}
-
-                    Timer {
-                        id: _launcherInitTimer
-
-                        interval: 16
-                        onTriggered: {
-                            if (launcherLoader.item) {
-                                var cmd = launcherLoader._pendingCommand;
-                                launcherLoader._pendingCommand = "";
-                                if (cmd === "launcher")
-                                    launcherLoader.item.toggle();
-                                else if (cmd === "clipboard")
-                                    launcherLoader.item.toggleClipboard();
-                                else if (cmd === "calculator")
-                                    launcherLoader.item.toggleCalculator();
-                                else if (cmd === "emoji")
-                                    launcherLoader.item.toggleEmoji();
-                            }
-                        }
-                    }
-
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
-                        }
-                    }
-                }
-
-                Behavior on height {
+                Behavior on opacity {
                     NumberAnimation {
-                        duration: Theming.motionDurationFastSpatial
+                        duration: Theming.motionDurationFastEffects
                         easing.type: Easing.BezierSpline
-                        // Use default effects (no overshoot) during open reveal,
-                        // and default spatial (overshoot) during close and results filtering.
-                        easing.bezierCurve: (root.reveal && root.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+                        easing.bezierCurve: Theming.motionCurveFastEffects
                     }
                 }
             }
 
-            Behavior on width {
+            // Lazy-loaded launcher — activated on demand, fades in on open.
+            Loader {
+                id: launcherLoader
+
+                property string _pendingCommand: ""
+
+                function toggle() {
+                    if (!active) {
+                        _pendingCommand = "launcher";
+                        active = true;
+                    } else if (item) {
+                        item.toggle();
+                    }
+                }
+
+                active: false
+                anchors.fill: parent
+                opacity: root.launcherActive ? 1 : 0
+                visible: opacity > 0.01
+                focus: true
+                onLoaded: {
+                    if (_pendingCommand !== "")
+                        _launcherInitTimer.start();
+                }
+                sourceComponent: Launcher {}
+
+                Timer {
+                    id: _launcherInitTimer
+
+                    interval: 16
+                    onTriggered: {
+                        if (launcherLoader.item) {
+                            var cmd = launcherLoader._pendingCommand;
+                            launcherLoader._pendingCommand = "";
+                            if (cmd === "launcher")
+                                launcherLoader.item.toggle();
+                            else if (cmd === "clipboard")
+                                launcherLoader.item.toggleClipboard();
+                            else if (cmd === "calculator")
+                                launcherLoader.item.toggleCalculator();
+                            else if (cmd === "emoji")
+                                launcherLoader.item.toggleEmoji();
+                        }
+                    }
+                }
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theming.motionDurationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
+                    }
+                }
+            }
+
+            Behavior on height {
                 NumberAnimation {
                     duration: Theming.motionDurationFastSpatial
                     easing.type: Easing.BezierSpline
-                    // Downgrade to effects curve when shrinking (dock -> launcher) to prevent inward overshoot (ONLY WHEN Dock width > Launcher)
-                    // Keep spatial overshoot when expanding back (launcher -> dock).
-                    easing.bezierCurve: (root.launcherActive && dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveFastSpatial
+                    // Use default effects (no overshoot) during open reveal,
+                    // and default spatial (overshoot) during close and results filtering.
+                    easing.bezierCurve: (root.reveal && root.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
                 }
             }
+        }
+
+        Behavior on width {
+            NumberAnimation {
+                duration: Theming.motionDurationFastSpatial
+                easing.type: Easing.BezierSpline
+                // Downgrade to effects curve when shrinking (dock -> launcher) to prevent inward overshoot (ONLY WHEN Dock width > Launcher)
+                // Keep spatial overshoot when expanding back (launcher -> dock).
+                easing.bezierCurve: (root.launcherActive && dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveFastSpatial
+            }
+        }
+    }
+
+    // Top buffer zone — prevents accidental close when mouse drifts above dock content.
+    // Analogous to bar's bottomHoverArea; only active when dock is revealed and hover-revealable.
+    Item {
+        id: topBufferArea
+
+        visible: root.dockHoverZoneActive && root.reveal
+        z: 9999
+        anchors.bottom: islandContainer.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: root.targetWidth
+        height: Theming.dockHeight
+
+        HoverHandler {
+            id: topBufferZone
         }
     }
 
