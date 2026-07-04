@@ -50,7 +50,7 @@ Item {
     property real barContentHeight: _contentHeight
     readonly property real barBottomY: (_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad
     // Pixels to reserve at the top of the screen so windows don't slide under the bar.
-    readonly property int barReservationZone: effectiveAutoHide ? -1 : ((_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad + _bottomPad)
+    readonly property int barReservationZone: MatusConfig.barAutoHide !== "off" ? -1 : ((_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad + _bottomPad)
     // Fullscreen forces auto-hide behavior regardless of user setting —
     // bar must retract so fullscreen windows use the full screen.
     readonly property HyprlandMonitor _monitor: screen ? Hyprland.monitorFor(screen) : null
