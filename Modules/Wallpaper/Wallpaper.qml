@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
+import qs.Services
 
 // Per-screen wallpaper renderer on the bottommost Wayland layer.
 // Dual Image cross-fade with random transition modes (port of nandoroid Background.qml).
@@ -11,6 +12,11 @@ import qs.Core
 // MatusWallpaperService.applyWallpaper (matugen → Theming.qml FileView watcher).
 Variants {
     id: root
+
+    // Anchor: force the wallpaper service singleton to instantiate at boot so its
+    // startup matugen + current-wallpaper symlink hooks fire (singleton loads on
+    // first reference — see AGENTS.md "Service startup"). Unused binding by design.
+    property string _wpServiceAnchor: MatusWallpaperService.currentPath
 
     model: Quickshell.screens
 

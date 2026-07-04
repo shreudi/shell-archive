@@ -139,11 +139,18 @@ MatusCenteredOverlay {
 
                             Image {
                                 anchors.fill: parent
-                                source: fileUrl
+                                // Try the disk thumbnail cache first; on miss
+                                // (Image.Error) fall back to the original and warm
+                                // the cache for next time. See MatusWallpaperService.
+                                source: MatusWallpaperService.thumbUrl(fileUrl)
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
-                                sourceSize.width: 256
-                                sourceSize.height: 256
+                                sourceSize.width: 400
+                                sourceSize.height: 400
+                                onStatusChanged: if (status === Image.Error) {
+                                    source = fileUrl;
+                                    MatusWallpaperService.ensureThumb(fileUrl);
+                                }
                             }
                         }
 
