@@ -19,26 +19,26 @@ Item {
     readonly property alias dockEdgeHitbox: bottomEdgeArea
     readonly property alias dockContentHitbox: islandContainer
     readonly property alias dockBufferHitbox: topBufferArea
-    readonly property alias dockWidget: dockWidget
+    readonly property alias dockWidget: dockInstance
     // Drives the unified panel's WlrKeyboardFocus binding.
     property bool needsKeyboardFocus: launcherActive || _pendingOpen
     // Pixels to reserve at the bottom of the screen so windows don't slide under the dock.
     // Matches the old Drawers.qml exclusiveZone formula exactly.
-    readonly property int dockReservationZone: launcherActive ? -1 : (dockWidget.exclusiveZoneHeight > 0 ? dockWidget.exclusiveZoneHeight : -1)
+    readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight : -1)
     // --- State ---
     readonly property int _frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property bool _pendingOpen: false
     property bool _closingLauncher: false
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
-    readonly property bool showDock: !launcherActive && dockWidget.isActive
+    readonly property bool showDock: !launcherActive && dockInstance.isActive
     readonly property bool reveal: launcherActive || showDock
     readonly property real bulge: Theming.radiusLg
-    readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockWidget.desiredWidth
+    readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockInstance.desiredWidth
     readonly property int targetHeight: {
         if (launcherActive) {
             return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
-        } else if (dockWidget.isActive) {
+        } else if (dockInstance.isActive) {
             return Theming.dockHeight;
         } else {
             if (_closingLauncher && revealProgress > 0)
@@ -70,7 +70,7 @@ Item {
                 root._pendingOpen = false;
             });
         } else {
-            _closingLauncher = !dockWidget.isActive;
+            _closingLauncher = !dockInstance.isActive;
         }
     }
     onRevealChanged: {
@@ -155,12 +155,12 @@ Item {
 
             // Dock content — fades out when launcher is active.
             Dock {
-                id: dockWidget
+                id: dockInstance
 
                 anchors.fill: parent
                 panelScreen: root.screen
                 hovered: root._dockHovered
-                opacity: (root.launcherActive || !dockWidget.isActive) ? 0 : 1
+                opacity: (root.launcherActive || !dockInstance.isActive) ? 0 : 1
                 visible: opacity > 0.01
 
                 Behavior on opacity {
@@ -244,7 +244,7 @@ Item {
                 easing.type: Easing.BezierSpline
                 // Downgrade to effects curve when shrinking (dock -> launcher) to prevent inward overshoot (ONLY WHEN Dock width > Launcher)
                 // Keep spatial overshoot when expanding back (launcher -> dock).
-                easing.bezierCurve: (root.launcherActive && dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveFastSpatial
+                easing.bezierCurve: (root.launcherActive && dockInstance.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveFastSpatial
             }
         }
     }

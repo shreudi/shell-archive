@@ -87,7 +87,6 @@ Item {
         MatusLogger.log("Launcher", "Activated command: " + cmd.name);
     }
 
-    // ponytail: openCommand needs isOpening flag to propagate to view switch
     function openCommand(commandName, initialText, isOpening) {
         var cmd = null;
         for (let i = 0; i < commands.length; i++) {
