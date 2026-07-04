@@ -220,7 +220,9 @@ Item {
                 NumberAnimation {
                     duration: Theming.motionDurationFastSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastSpatial
+                    // Downgrade to effects curve when shrinking (dock -> launcher) to prevent inward overshoot (ONLY WHEN Dock width > Launcher)
+                    // Keep spatial overshoot when expanding back (launcher -> dock).
+                    easing.bezierCurve: (root.launcherActive && dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveFastSpatial
                 }
             }
         }
