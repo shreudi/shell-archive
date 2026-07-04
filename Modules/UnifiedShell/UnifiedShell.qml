@@ -52,6 +52,10 @@ Item {
                 }
 
                 Region {
+                    item: (barContentLoader.item && barContentLoader.item.hoverZoneActive && barContentLoader.item.reveal) ? barContentLoader.item.bottomHoverHitbox : null
+                }
+
+                Region {
                     item: (drawersContentLoader.item && drawersContentLoader.item.launcherActive) ? drawersContentLoader.item.launcherHitbox : null
                 }
 

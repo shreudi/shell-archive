@@ -27,6 +27,7 @@ Item {
     property var screen: null
     // Hitboxes exposed for the unified panel's input mask (Region { item: ... }).
     readonly property alias hoverHitbox: topHoverArea
+    readonly property alias bottomHoverHitbox: bottomHoverArea
     readonly property alias contentHitbox: contentArea
     // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
     property var osd: null
@@ -57,7 +58,7 @@ Item {
     readonly property bool effectiveAutoHide: MatusConfig.barAutoHide || _fullscreen
     readonly property bool hoverZoneActive: effectiveAutoHide && !_fullscreen
     property real revealProgress: 1
-    readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered)) || MatusOverlays.activePopups > 0
+    readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0
     readonly property real _revealTranslateY: (1 - Math.min(1, revealProgress)) * -(root._contentHeight + root._bulge + root._topPad + 10)
 
     // Returns the left margin for a panel anchored to a bar section, in unified-panel
@@ -130,6 +131,24 @@ Item {
 
         HoverHandler {
             id: topHoverZone
+        }
+    }
+
+    // Buffer below the bar content — only active when the bar is already
+    // revealed. Prevents accidental close when the mouse drifts slightly
+    // past the content edge. Independent of the hidden-bar top hover zone.
+    Item {
+        id: bottomHoverArea
+
+        visible: root.hoverZoneActive && root.reveal
+        z: 9999
+        anchors.top: contentArea.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: Theming.barHeight * 2 // make it twice the bar height so no accidental close
+
+        HoverHandler {
+            id: bottomHoverZone
         }
     }
 
