@@ -18,8 +18,16 @@ Variants {
         id: bgRoot
 
         required property var modelData
-        // Resolve the bundled default when no path is configured yet.
-        property string currentPath: MatusConfig.wallpaperPath.length > 0 ? MatusConfig.wallpaperPath : Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
+        // Empty until config loads (black backdrop shows); the bundled default is
+        // only resolved once config has loaded AND no path is configured — avoids
+        // a default→saved wallpaper flash at boot.
+        property string currentPath: {
+            if (!MatusConfig.configLoaded)
+                return "";
+            if (MatusConfig.wallpaperPath.length > 0)
+                return MatusConfig.wallpaperPath;
+            return Qt.resolvedUrl("../../assets/wallpaper/matushell.png");
+        }
         property string currentTransitionMode: "fade"
         readonly property var transitionModes: ["fade", "zoomIn", "zoomOut", "slideUp", "slideDown", "slideLeft", "slideRight"]
 
