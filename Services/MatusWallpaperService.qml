@@ -71,7 +71,7 @@ Item {
         property string _stderrText
 
         running: false
-        command: ["matugen", "image", _imagePath]
+        command: ["matugen", "image", _imagePath, "--source-color-index", "0"]
 
         stderr: StdioCollector {
             onStreamFinished: matugenProc._stderrText = this.text.trim()
