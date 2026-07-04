@@ -47,6 +47,8 @@ Item {
     // Exposed for unified ScreenFrame background rendering (animated island dimensions)
     readonly property real islandWidth: root.targetWidth
     readonly property real islandHeight: root.targetHeight
+    // Instant reveal target (0 or 1) for parallel animation in ScreenFrameContent (avoids cross-FBO lag).
+    readonly property real targetRevealProgress: reveal ? 1 : 0
 
     onRevealProgressChanged: {
         if (revealProgress === 0)

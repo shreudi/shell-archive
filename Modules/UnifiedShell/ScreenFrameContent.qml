@@ -19,7 +19,7 @@ Item {
     readonly property bool barHovered: barWindow && barWindow.reveal
     readonly property bool dockHovered: drawersWindow && drawersWindow.reveal
     readonly property real barRevealProgress: barWindow ? barWindow.revealProgress : 1
-    readonly property real dockRevealProgress: drawersWindow ? drawersWindow.revealProgress : 0
+    property real dockRevealProgress: drawersWindow ? drawersWindow.targetRevealProgress : 0
     readonly property bool frameRingVisible: MatusConfig.barMode === "connected" && !fullscreen
     // Base ring visibility progress: 0 when frame hidden, 1 normal, animated on fullscreen hover.
     readonly property real _hoverProgress: {
@@ -92,6 +92,16 @@ Item {
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: (drawersWindow && drawersWindow.reveal && drawersWindow.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+        }
+    }
+
+    // Parallel to DrawersContent's Behavior on revealProgress — prevents 1-frame
+    // cross-FBO lag on the background card's Y slide (islandShapes.y).
+    Behavior on dockRevealProgress {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: (drawersWindow && drawersWindow.launcherActive) ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
         }
     }
 
