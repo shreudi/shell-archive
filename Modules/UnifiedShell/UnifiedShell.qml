@@ -8,7 +8,6 @@ import qs.Core
 Item {
     id: unifiedShell
 
-    property var osd: null
     // The bar is a single instance (mirrors the old standalone Bar PanelWindow which
     // defaulted to the primary screen). Lockscreen.qml also relies on screens[0].
     property var barScreen: Quickshell.screens[0]
@@ -109,10 +108,7 @@ Item {
                 z: 2
                 opacity: shellPanel.revealOpacity
                 // unifiedShell) don't resolve — only the injected modelData does.
-                onLoaded: {
-                    item.shellPanel = shellPanel;
-                    item.osd = unifiedShell.osd;
-                }
+                onLoaded: item.shellPanel = shellPanel
 
                 sourceComponent: BarContent {
                     anchors.fill: parent
