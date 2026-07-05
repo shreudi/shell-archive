@@ -32,7 +32,11 @@ hl.bind("SUPER + V", hl.dsp.global("matushell:clipboard"))
 hl.bind("SUPER + Period", hl.dsp.global("matushell:emoji"))
 -- Super_L release: hl.dsp.global does not fire on Super_L due to a Hyprland
 -- quirk. Route via hyprctl dispatch using the new Lua expression syntax instead.
-hl.bind("SUPER + Super_L", hl.dsp.exec_cmd("hyprctl dispatch \"hl.dsp.global('matushell:launcher')\""), { release = true })
+hl.bind(
+	"SUPER + Super_L",
+	hl.dsp.exec_cmd("hyprctl dispatch \"hl.dsp.global('matushell:launcher')\""),
+	{ release = true }
+)
 
 -- Power menu / media player / color picker / lock
 hl.bind("CTRL + ALT + Delete", hl.dsp.global("matushell:powerMenu"))

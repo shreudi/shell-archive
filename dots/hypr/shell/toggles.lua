@@ -10,6 +10,8 @@ hl.bind("SUPER + ALT + P", function()
 		hl.exec_cmd("qs -c Matushell kill")
 	elseif current == "caelestia" then
 		hl.exec_cmd("qs -c caelestia kill")
+		hl.exec_cmd("killall polkit-gnome-authentication-agent-1")
+		hl.exec_cmd("killall polkit-kde-authentication-agent-1")
 	end
 	fn.write_state(hypr .. "/state/current-shell", next)
 	if next == "matus" then
@@ -30,6 +32,8 @@ hl.bind("SUPER + ALT + O", function()
 			hl.exec_cmd("qs -c Matushell kill")
 		elseif current == "caelestia" then
 			hl.exec_cmd("qs -c caelestia kill")
+			hl.exec_cmd("killall polkit-gnome-authentication-agent-1")
+			hl.exec_cmd("killall polkit-kde-authentication-agent-1")
 		end
 		fn.write_state(hypr .. "/state/current-shell", "off")
 	end

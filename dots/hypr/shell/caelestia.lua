@@ -4,6 +4,10 @@
 local vars = require("variables")
 local fn = require("hyprland.functions")
 
+-- start polkits
+hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
+hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
+
 -- Workspace-group-aware dispatcher closure for use as a bind action.
 -- range "" targets the workspace within the current group; "group" targets the
 -- group row. action is "focus" or "move".
@@ -22,48 +26,6 @@ local function wsaction(action, range, i)
 				return hl.dispatch(hl.dsp.focus({ workspace = z }))
 			end
 		end
-	end
-end
-
--- If window.title matches pattern, run every dispatch in actions, then resize
--- by screen percentage and keep aspect ratio. exact=true => plain text match.
-local function resizer(window, pattern, x_percent, y_percent, actions, exact)
-	if (window and window.title) and string.find(window.title, pattern, 1, exact) then
-		local disp = (type(actions) == "table") and actions or { actions }
-		for _, x in ipairs(disp) do
-			hl.dispatch(x)
-		end
-
-		hl.dispatch(hl.dsp.window.resize(fn.resize_by_screen(x_percent, y_percent)))
-		hl.dispatch(hl.dsp.window.set_prop({ prop = "keep_aspect_ratio", value = "true" }))
-	end
-end
-
--- Bottom-right PiP layout dispatches for a window (1/4 monitor height).
-local function move_actions(win)
-	local screen = hl.get_active_monitor()
-
-	if screen and screen.width and screen.height and win and win.size then
-		local monitor_height = screen.height / screen.scale
-		local monitor_width = screen.width / screen.scale
-
-		local scale_factor = (monitor_height / 4) / win.size.y
-
-		local target_width = win.size.x * scale_factor
-		local target_height = win.size.y * scale_factor
-
-		local x_resize = math.floor(math.max(200, target_width))
-		local y_resize = math.floor(math.max(150, target_height))
-
-		local offset = math.min(monitor_width, monitor_height) * 0.03
-
-		local move_x = math.floor(screen.x + monitor_width - x_resize - offset)
-		local move_y = math.floor(screen.y + monitor_height - y_resize - offset)
-
-		return {
-			hl.dsp.window.resize({ x = x_resize, y = y_resize, window = win }),
-			hl.dsp.window.move({ x = move_x, y = move_y, relative = false, window = win }),
-		}
 	end
 end
 

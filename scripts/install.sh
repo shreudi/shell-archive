@@ -34,20 +34,20 @@ show_usage() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -d|--deps)
-      DEPS_ONLY=true
-      shift
-      ;;
-    -h|--help)
-      show_usage
-      exit 0
-      ;;
-    *)
-      err "Unknown argument: $1"
-      echo ""
-      show_usage
-      exit 1
-      ;;
+  -d | --deps)
+    DEPS_ONLY=true
+    shift
+    ;;
+  -h | --help)
+    show_usage
+    exit 0
+    ;;
+  *)
+    err "Unknown argument: $1"
+    echo ""
+    show_usage
+    exit 1
+    ;;
   esac
 done
 
@@ -185,7 +185,7 @@ setup_papirus_sudoers() {
   info "Setting up passwordless sudo for papirus-folders..."
 
   local current_user="${SUDO_USER:-$USER}"
-  echo "$current_user ALL=(ALL) NOPASSWD: $papirus_bin" | sudo tee "$sudoers_file" > /dev/null
+  echo "$current_user ALL=(ALL) NOPASSWD: $papirus_bin" | sudo tee "$sudoers_file" >/dev/null
   sudo chmod 0440 "$sudoers_file"
 
   if sudo visudo -cf "$sudoers_file" &>/dev/null; then
@@ -213,7 +213,10 @@ fetch_emojis() {
 
   if [ -f "$fetch_script" ]; then
     info "Fetching emoji data..."
-    python "$fetch_script" || { warn "Failed to fetch emojis (network error?)"; return 0; }
+    python "$fetch_script" || {
+      warn "Failed to fetch emojis (network error?)"
+      return 0
+    }
     ok "Emojis fetched"
   else
     warn "fetch-emojis.py not found, skipping"
