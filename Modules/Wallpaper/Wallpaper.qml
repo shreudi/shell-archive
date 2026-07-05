@@ -54,7 +54,11 @@ Variants {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "matushell:wallpaper"
-        color: "transparent"
+        // ponytail: pure black window behind the image so the first frame is a
+        // true black screen (matches Caelestia Background.qml) instead of a
+        // flash of the previous frame or compositor default. The baseColor
+        // Rectangle below handles in-card fallback during normal crossfades.
+        color: "black"
         anchors {
             top: true
             bottom: true

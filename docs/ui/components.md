@@ -175,7 +175,7 @@ Shared anchored panel overlay that centralizes section-aware positioning, oversh
 *   **Signals:** `closeRequested()`, `closeFinished()`.
 *   **Connected mode:** When `connectedMode` is active the panel's top edge glues to `barWindow.barBottomY`; instead of scaling/translating, it animates its height (the "sliding curtain") while the content slides inside a clipped viewport. Floating bars force concave blobs on both sides (double blobs) since the connection point is inset past the bar's rounded corners. The full animation geometry is documented in [motion-and-shapes.md section 6](motion-and-shapes.md).
 *   **Overshoot handling:** When `MatusConfig.animOvershootEnabled`, the window width is inflated by `_overshootBuffer * 2` and the content rect is offset by `_overshootBuffer` to absorb bounce without clipping. The buffer is sourced from `Theming.panelOvershootBuffer`.
-*   **Pre-registration:** `Component.onCompleted` briefly shows both windows then hides them via `Qt.callLater` to pre-register the Wayland surfaces with the compositor at startup. See [bar-panels.md section 4](../architecture/bar-panels.md).
+*   **Pre-registration:** Pre-registers both windows with the compositor at boot so the first user toggle is lag-free. Deferred until `MatusOverlays.shellReady` via `_preRegister()` (guarded by `_preRegDone`), with a `Connections` fallback for overlays constructed before readiness — see [startup-and-boot.md section 7](../architecture/startup-and-boot.md).
 
 ### 5.2 `MatusCenteredOverlay`
 Shared screen-centered modal overlay. Unlike `MatusAnchoredOverlay` (which anchors to a bar section edge), this centers a single card on screen with a full-screen scrim. Used by `MatusConfirmPopup`.
@@ -294,5 +294,6 @@ Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVa
 ## 8. Related: `MatusOverlays` (Core Singleton)
 
 Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouples bar toggle widgets from their target panels. Instead of injecting panel references into widgets, widgets emit signals via `MatusOverlays` and the shell root wires them to the appropriate panel's `toggle()`.
+*   **Properties:** `barContent` (`var`), `drawersContent` (`var`) — registry slots filled by each module's `Component.onCompleted`; `activePopups` (`int`) — open-panel counter driving bar auto-reveal. `shellReady` (`readonly bool`) — composite readiness gate (`configLoaded && barContent && drawersContent`) that visible shell surfaces gate their reveal on. See [startup-and-boot.md](../architecture/startup-and-boot.md).
 *   **Signals:** `toggleControlCenter()`, `toggleSettings()`, `togglePowerMenu()`, `toggleNotifications()`, `toggleMediaPlayer()`, `togglePowerProfile()`, `toggleLauncher()`, `pickColor()`, `showTextOsd(string icon, string text)`.
 *   **Pattern:** Bar widgets call `MatusOverlays.toggleControlCenter()` in `onClicked`. The shell root has a `Connections { target: MatusOverlays }` that routes each signal to the corresponding panel instance. This avoids tight coupling between widget Loaders and panel singletons.

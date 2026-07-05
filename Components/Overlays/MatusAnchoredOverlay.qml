@@ -59,23 +59,25 @@ Item {
     // When true, activePopups has been incremented early to trigger bar reveal,
     // but the panel animation is held until the bar finishes revealing.
     property bool _pendingBarReveal: false
+    // ponytail: pre-register guard — see _preRegister()
+    property bool _preRegDone: false
 
     signal closeRequested
     signal closeFinished
 
     function open() {
         if (!barWindow || isOpen || _pendingBarReveal)
-            return ;
+            return;
 
         // Mid-close reversal: panel is still animating closed, just reverse it
         if (contentWindow.visible) {
             Qt.callLater(_performOpen);
-            return ;
+            return;
         }
         MatusOverlays.activePopups++;
         if (barWindow.effectiveAutoHide && barWindow.revealProgress < 1) {
             _pendingBarReveal = true;
-            return ;
+            return;
         }
         // Defer window mapping to the next event-loop tick so the click event
         // (and its ripple animation) finishes processing before the scene graph
@@ -88,7 +90,7 @@ Item {
     function _performOpen() {
         const screen = barWindow.screen;
         if (!screen)
-            return ;
+            return;
 
         _anchorSection = barWindow.getSectionForWidget(toggleWidgetId);
         contentWindow.screen = screen;
@@ -110,7 +112,7 @@ Item {
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
-        Qt.callLater(function() {
+        Qt.callLater(function () {
             if (contentSlot.children.length > 0)
                 contentSlot.children[0].forceActiveFocus();
             else
@@ -122,7 +124,7 @@ Item {
         if (_pendingBarReveal) {
             _pendingBarReveal = false;
             MatusOverlays.activePopups--;
-            return ;
+            return;
         }
         isOpen = false;
     }
@@ -130,19 +132,29 @@ Item {
     function toggle() {
         if (_pendingBarReveal) {
             close();
-            return ;
+            return;
         }
         isOpen ? close() : open();
     }
 
-    Component.onCompleted: {
+    // ponytail: pre-register surfaces with the compositor at boot (forces
+    // Wayland allocation so first toggle is lag-free), but defer it until
+    // shellReady so the brief show/hide doesn't happen during the boot flash
+    // window. _preRegDone guards against double-firing.
+    function _preRegister() {
+        if (_preRegDone)
+            return;
+        _preRegDone = true;
         bgWindow.visible = true;
         contentWindow.visible = true;
-        Qt.callLater(function() {
+        Qt.callLater(function () {
             bgWindow.visible = false;
             contentWindow.visible = false;
         });
     }
+
+    Component.onCompleted: if (MatusOverlays.shellReady)
+        _preRegister()
     onIsOpenChanged: {
         // Connected mode uses a spatial spring on open (for a bouncy stretch) and a linear effects curve on close
         _contentDuration = isOpen ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects;
@@ -161,6 +173,15 @@ Item {
 
         target: root.barWindow
         ignoreUnknownSignals: true
+    }
+
+    Connections {
+        function onShellReadyChanged() {
+            if (MatusOverlays.shellReady)
+                root._preRegister();
+        }
+
+        target: MatusOverlays
     }
 
     // --- Standard Floating Animation ---
@@ -227,7 +248,7 @@ Item {
             width: root.popupWidth + root._effectiveOvershoot + 40
             height: root.popupHeight + 40
             focus: true
-            Keys.onPressed: function(event) {
+            Keys.onPressed: function (event) {
                 if (event.key === Qt.Key_Escape) {
                     root.closeRequested();
                     event.accepted = true;

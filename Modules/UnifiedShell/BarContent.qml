@@ -30,8 +30,6 @@ Item {
     readonly property alias hoverHitbox: topHoverArea
     readonly property alias bottomHoverHitbox: bottomHoverArea
     readonly property alias contentHitbox: contentArea
-    // OSD reference (passed from shell.qml) for bar widgets that need transient feedback
-    property var osd: null
     // --- Geometry and mode properties ---
     readonly property real _bulge: 0
     readonly property real _topPad: MatusConfig.barMode === "float" ? MatusConfig.barFlatTopMargin : 0

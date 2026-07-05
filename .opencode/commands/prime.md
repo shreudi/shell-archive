@@ -12,13 +12,14 @@ Run the commands under the `Execute` section to gather information about the pro
 
 ## Read
 - AGENTS.md
-- docs/README.md
 - docs/ui/design-tokens.md
 - docs/ui/components.md
 - docs/architecture/system-services.md
 - docs/constraints/gotchas.md
 - docs/constraints/performance.md
+- docs/architecture/startup-and-boot.md
 
 ## Report
 
 - Provide a summary of your understanding of the project
+Note that this is only to get you to understand the current project, there are more docs in docs/ make sure to read them later (not in this report) when user ask about a specific question and implementation as they might be relevant.

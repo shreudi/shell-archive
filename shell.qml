@@ -18,8 +18,6 @@ ShellRoot {
 
     UnifiedShell {
         id: unifiedShell
-
-        osd: osdModule
     }
 
     ReservationWindows {}

@@ -7,6 +7,12 @@ QtObject {
     property var barContent: null
     property var drawersContent: null
 
+    // ponytail: composite readiness gate. Visible shell surfaces wait on this
+    // before revealing, eliminating the default-config -> saved-config snap at
+    // boot. Colors are valid from frame 1 (baked Theming defaults), so only
+    // config + both content modules need to be ready.
+    readonly property bool shellReady: MatusConfig.configLoaded && barContent !== null && drawersContent !== null
+
     signal toggleControlCenter
     signal toggleSettings
     signal togglePowerMenu

@@ -8,7 +8,6 @@ import qs.Core
 Item {
     id: unifiedShell
 
-    property var osd: null
     // The bar is a single instance (mirrors the old standalone Bar PanelWindow which
     // defaulted to the primary screen). Lockscreen.qml also relies on screens[0].
     property var barScreen: Quickshell.screens[0]
@@ -20,6 +19,11 @@ Item {
             id: shellPanel
 
             required property var modelData
+            // ponytail: gate content reveal on shellReady. Window stays mapped
+            // (no first-toggle lag) but content is opacity-0 until config and
+            // both content modules are ready, then fades in once. Eliminates the
+            // default-config -> saved-config geometry snap at boot.
+            property real revealOpacity: MatusOverlays.shellReady ? 1.0 : 0.0
 
             screen: modelData
             visible: true
@@ -76,10 +80,19 @@ Item {
                 }
             }
 
+            Behavior on revealOpacity {
+                NumberAnimation {
+                    duration: Theming.plainDurationMedium1
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.plainEasingEmphasizedDecel
+                }
+            }
+
             // Frame ring + bar/dock backgrounds
             ScreenFrameContent {
                 anchors.fill: parent
                 z: 1
+                opacity: shellPanel.revealOpacity
                 targetScreen: shellPanel.modelData
                 barWindow: MatusOverlays.barContent
                 drawersWindow: drawersContentLoader.item
@@ -93,11 +106,9 @@ Item {
                 active: shellPanel.modelData === unifiedShell.barScreen
                 anchors.fill: parent
                 z: 2
+                opacity: shellPanel.revealOpacity
                 // unifiedShell) don't resolve — only the injected modelData does.
-                onLoaded: {
-                    item.shellPanel = shellPanel;
-                    item.osd = unifiedShell.osd;
-                }
+                onLoaded: item.shellPanel = shellPanel
 
                 sourceComponent: BarContent {
                     anchors.fill: parent
@@ -114,6 +125,7 @@ Item {
                 active: shellPanel.modelData === unifiedShell.barScreen
                 anchors.fill: parent
                 z: 3
+                opacity: shellPanel.revealOpacity
                 onLoaded: {
                     item.shellPanel = shellPanel;
                 }

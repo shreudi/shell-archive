@@ -42,7 +42,7 @@ Item {
             // Top reservation — frame ring + bar (primary only).
             PanelWindow {
                 screen: screenScope.screen
-                visible: true
+                visible: MatusOverlays.shellReady
                 color: "transparent"
                 WlrLayershell.namespace: "matushell:reservation"
                 WlrLayershell.layer: WlrLayer.Top
@@ -63,7 +63,7 @@ Item {
             // Bottom reservation — frame ring + dock (primary only).
             PanelWindow {
                 screen: screenScope.screen
-                visible: true
+                visible: MatusOverlays.shellReady
                 color: "transparent"
                 WlrLayershell.namespace: "matushell:reservation"
                 WlrLayershell.layer: WlrLayer.Top
@@ -84,7 +84,7 @@ Item {
             // Left reservation — frame ring only.
             PanelWindow {
                 screen: screenScope.screen
-                visible: true
+                visible: MatusOverlays.shellReady
                 color: "transparent"
                 WlrLayershell.namespace: "matushell:reservation"
                 WlrLayershell.layer: WlrLayer.Top
@@ -102,7 +102,7 @@ Item {
             // Right reservation — frame ring only.
             PanelWindow {
                 screen: screenScope.screen
-                visible: true
+                visible: MatusOverlays.shellReady
                 color: "transparent"
                 WlrLayershell.namespace: "matushell:reservation"
                 WlrLayershell.layer: WlrLayer.Top

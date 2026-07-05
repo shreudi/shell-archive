@@ -17,6 +17,9 @@ This directory contains the developer documentation and design constraints for M
 *   **[imports-and-vfs.md](architecture/imports-and-vfs.md)**
     *   *Keywords:* imports, VFS, scanner, qmldir, qmlls, module not installed, scanner anchor, dynamic loading, Loader, Repeater, VSCode, linting, qmlformat.
     *   *Focus:* How Quickshell's import-driven scanner resolves `qs.*` modules from directory paths, synthesizes qmldirs, and the anchor-import rule for dynamically-loaded modules.
+*   **[startup-and-boot.md](architecture/startup-and-boot.md)**
+    *   *Keywords:* boot, startup, shellReady, configLoaded, reveal, fade-in, race condition, baked defaults, pre-registration, black frame.
+    *   *Focus:* The `shellReady` readiness gate, baked color defaults, and the two visibility-gating patterns (opacity vs visible) that produce a single graceful fade-in instead of a default-config snap.
 
 ### 2. User Interface (UI)
 *   **[design-tokens.md](ui/design-tokens.md)**
