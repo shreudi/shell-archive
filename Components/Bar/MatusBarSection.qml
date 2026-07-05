@@ -19,6 +19,7 @@ Row {
             required property string modelData
 
             active: section.barWindow ? section.barWindow.isWidgetVisible(modelData) : true
+            visible: active
             y: (section.height - height) / 2
             source: section.barWindow ? section.barWindow.getWidgetUrl(modelData) : ""
         }
