@@ -1,5 +1,12 @@
 local vars = require("variables")
 
+-- PATH extensions for user-installed binaries (manually built matugen)
+local home = os.getenv("HOME")
+if home then
+	local path = os.getenv("PATH") or ""
+	hl.env("PATH", home .. "/.cargo/bin:" .. home .. "/.local/bin:" .. path)
+end
+
 -- Cursor
 hl.env("HYPRCURSOR_THEME", vars.cursorTheme)
 hl.env("XCURSOR_THEME", vars.cursorTheme)
