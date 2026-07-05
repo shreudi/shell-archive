@@ -445,7 +445,8 @@ Item {
     Timer {
         id: colorReloadTimer
 
-        interval: 500
+        // speed up color read after matugen writes the file, but don't read half-written JSON
+        interval: 100
         repeat: false
         onTriggered: colorFile.reload()
     }
