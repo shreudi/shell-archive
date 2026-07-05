@@ -116,6 +116,7 @@ Column {
         onTextSubmitted: function (text) {
             MatusConfig.wallpaperGenerator = text;
             MatusLogger.log("Set", "Custom color generator: " + text);
+            Theming.recolorRequested();
         }
         onResetClicked: {
             MatusConfig.wallpaperGenerator = "";

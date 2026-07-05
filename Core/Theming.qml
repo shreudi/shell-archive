@@ -387,10 +387,15 @@ Item {
     readonly property real panelOvershootOffset: 44 * _overshootMul
     readonly property int panelOvershootBuffer: Math.round(33 * _overshootMul)
 
-    // Emitted by setThemeMode/toggleTheme when the user requests a matugen recolor.
-    // MatusWallpaperService connects to re-run matugen with the new mode. Auto-detect
-    // (updateAutoTheme) does NOT emit this — it only reflects external matugen runs.
+    // Emitted to request a matugen recolor. MatusWallpaperService connects to re-run
+    // matugen. Emitted by setThemeMode (theme toggle) AND by generator toggle / command
+    // submit. Auto-detect (updateAutoTheme) does NOT emit this.
     signal recolorRequested
+
+    // Emitted only by setThemeMode on a user dark/light mode change. OSD connects to
+    // show instant feedback. Generator toggle / command submit do NOT emit this, so
+    // they recolor without popping a misleading "Dark/Light Theme" OSD.
+    signal themeModeChanged
 
     // --- Helper Functions ---
 
@@ -408,14 +413,17 @@ Item {
             MatusConfig.colorScheme = detected;
     }
 
-    // User-requested mode change: persist + trigger a matugen recolor. currentTheme
-    // updates via updateAutoTheme() when matugen completes (current is source of truth).
+    // User-requested mode change: persist + flip currentTheme immediately + trigger a
+    // matugen recolor. updateAutoTheme() confirms (or corrects) currentTheme when
+    // matugen completes — current stays the source of truth.
     function setThemeMode(mode) {
         if (MatusConfig.colorScheme === mode)
             return;
         MatusConfig.colorScheme = mode;
+        currentTheme = mode; // instant flip so colors + OSD reflect the request immediately
         MatusLogger.log("Theme", "Recoloring to " + mode);
         recolorRequested();
+        themeModeChanged();
     }
 
     function toggleTheme() {
