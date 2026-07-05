@@ -86,6 +86,12 @@ Item {
     property alias wallpaperPath: adapter.wallpaperPath
     property alias wallpaperDirectory: adapter.wallpaperDirectory
     property alias wallpaperTransition: adapter.wallpaperTransition
+    // Custom color generator command. Empty uses matugen (default). Supports $wallpaper,
+    // $mode, and $output (optional) placeholders. The custom tool must write to the
+    // same ~/.cache/matugen/quickshell.json path with the expected schema.
+    property alias wallpaperGenerator: adapter.wallpaperGenerator
+    // Toggle to use the custom color generator command instead of matugen.
+    property alias useCustomGenerator: adapter.useCustomGenerator
     // Preferred matugen mode ("dark"|"light"). Drives the -m flag for shell-initiated
     // matugen runs; synced from config.current by Theming.updateAutoTheme() when
     // matugen runs outside the shell (current stays the source of truth).
@@ -152,6 +158,8 @@ Item {
         readonly property string wallpaperDirectory: ""
         readonly property string wallpaperTransition: "random"
         readonly property string colorScheme: "dark"
+        readonly property string wallpaperGenerator: ""
+        readonly property bool useCustomGenerator: false
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -311,6 +319,8 @@ Item {
             property string wallpaperDirectory: root.defaults.wallpaperDirectory
             property string wallpaperTransition: root.defaults.wallpaperTransition
             property string colorScheme: root.defaults.colorScheme
+            property string wallpaperGenerator: root.defaults.wallpaperGenerator
+            property bool useCustomGenerator: root.defaults.useCustomGenerator
         }
     }
 }

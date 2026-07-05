@@ -65,10 +65,28 @@ Column {
         }
     }
 
+    // Toggle to use a custom generator command instead of matugen.
+    MatusSettingsRow {
+        iconName: "settings"
+        title: "Use custom generator"
+        subtitle: "Use a custom command instead of matugen"
+        active: MatusConfig.useCustomGenerator
+
+        MatusToggleSwitch {
+            checked: MatusConfig.useCustomGenerator
+            onToggled: {
+                MatusConfig.useCustomGenerator = !MatusConfig.useCustomGenerator;
+                MatusLogger.log("Set", "Use custom generator: " + MatusConfig.useCustomGenerator);
+                Theming.recolorRequested();
+            }
+        }
+    }
+
     // Preferred matugen color scheme mode. Drives the -m flag for shell-initiated
     // recolors and persists across reboots. matugen's `current` output stays the
     // source of truth — see Theming.updateAutoTheme() for external-run syncing.
     MatusSettingsRow {
+        visible: !MatusConfig.useCustomGenerator
         iconName: "palette"
         title: "Theme mode"
         active: true
@@ -81,6 +99,27 @@ Column {
             onSelected: function (index) {
                 Theming.setThemeMode(index === 1 ? "light" : "dark");
             }
+        }
+    }
+
+    // Custom color generator command settings. Runs instead of matugen to produce quickshell.json.
+    // Supports $wallpaper, $mode, and $output placeholders.
+    MatusTextInputRow {
+        visible: MatusConfig.useCustomGenerator
+        title: "Color generator"
+        subtitle: "Placeholders: $wallpaper, $mode, $output"
+        iconName: "terminal"
+        active: MatusConfig.wallpaperGenerator.length > 0
+        inputText: MatusConfig.wallpaperGenerator
+        inputWidth: 240
+        isModified: MatusConfig.wallpaperGenerator.length > 0
+        onTextSubmitted: function (text) {
+            MatusConfig.wallpaperGenerator = text;
+            MatusLogger.log("Set", "Custom color generator: " + text);
+        }
+        onResetClicked: {
+            MatusConfig.wallpaperGenerator = "";
+            MatusLogger.log("Set", "Color generator reverted to default (matugen)");
         }
     }
 }
