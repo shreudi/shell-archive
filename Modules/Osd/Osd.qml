@@ -112,12 +112,15 @@ Item {
     }
 
     Connections {
-        function onCurrentThemeChanged() {
+        function onRecolorRequested() {
             if (root._suppressOsd)
                 return;
 
-            var icon = Theming.currentTheme === "dark" ? "dark_mode" : "light_mode";
-            var label = Theming.currentTheme === "dark" ? "Dark Theme" : "Light Theme";
+            // Read colorScheme (set immediately by setThemeMode) rather than
+            // currentTheme, which only flips after matugen finishes — the OSD
+            // should reflect the requested mode instantly.
+            var icon = MatusConfig.colorScheme === "dark" ? "dark_mode" : "light_mode";
+            var label = MatusConfig.colorScheme === "dark" ? "Dark Theme" : "Light Theme";
             root.showTextOsd(icon, label);
         }
 

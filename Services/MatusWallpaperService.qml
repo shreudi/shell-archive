@@ -136,6 +136,14 @@ Item {
             matugenProc.running = true;
     }
 
+    // Re-run matugen on the current wallpaper in the new colorScheme mode.
+    // Triggered by theme toggle / settings mode change via Theming.recolorRequested.
+    function recolor() {
+        var p = _resolvedPath();
+        MatusLogger.log("Wp", "Recoloring mode " + MatusConfig.colorScheme + ": " + p);
+        _runMatugen(p);
+    }
+
     // Strip file:// prefix, preserve case (for matugen + storage on case-sensitive FS).
     function _cleanPath(p) {
         var s = _asString(p);
@@ -171,6 +179,15 @@ Item {
         target: MatusConfig
     }
 
+    // Theme toggle / settings mode change → recolor current wallpaper in the new mode.
+    Connections {
+        function onRecolorRequested() {
+            recolor();
+        }
+
+        target: Theming
+    }
+
     // matugen recolor process. Captures stderr so failures (corrupt image, missing
     // file, config errors) surface in the log instead of dying silently.
     Process {
@@ -178,10 +195,11 @@ Item {
 
         property string _imagePath
         property string _processedPath
+        property string _processedMode
         property string _stderrText
 
         running: false
-        command: ["matugen", "image", _imagePath, "--source-color-index", "0"]
+        command: ["matugen", "image", _imagePath, "--source-color-index", "0", "-m", MatusConfig.colorScheme]
 
         stdout: SplitParser {
             onRead: line => {
@@ -193,8 +211,10 @@ Item {
         stderr: StdioCollector {
             onStreamFinished: matugenProc._stderrText = this.text.trim()
         }
-        onRunningChanged: if (running)
-            _processedPath = _imagePath
+        onRunningChanged: if (running) {
+            _processedPath = _imagePath;
+            _processedMode = MatusConfig.colorScheme;
+        }
         onExited: function (exitCode) {
             if (exitCode === 0) {
                 MatusLogger.log("Wp", "matugen recolor done: " + _processedPath);
@@ -208,8 +228,8 @@ Item {
                 }
                 MatusLogger.error("Wp", "matugen failed (exit " + exitCode + "): " + _stderrText);
             }
-            // Re-run if a newer path was queued while we were running.
-            if (_imagePath !== _processedPath)
+            // Re-run if a newer path or mode change was queued while we were running.
+            if (_imagePath !== _processedPath || MatusConfig.colorScheme !== _processedMode)
                 running = true;
         }
     }

@@ -64,4 +64,23 @@ Column {
             }
         }
     }
+
+    // Preferred matugen color scheme mode. Drives the -m flag for shell-initiated
+    // recolors and persists across reboots. matugen's `current` output stays the
+    // source of truth — see Theming.updateAutoTheme() for external-run syncing.
+    MatusSettingsRow {
+        iconName: "palette"
+        title: "Theme mode"
+        active: true
+        subtitle: MatusConfig.colorScheme === "light" ? "Light" : "Dark"
+
+        MatusConnectedButton {
+            mode: MatusConnectedButton.Mode.TextOnly
+            model: ["Dark", "Light"]
+            currentIndex: MatusConfig.colorScheme === "light" ? 1 : 0
+            onSelected: function (index) {
+                Theming.setThemeMode(index === 1 ? "light" : "dark");
+            }
+        }
+    }
 }

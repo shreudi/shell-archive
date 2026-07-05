@@ -11,7 +11,6 @@ Item {
     // --- Theme Management ---
 
     property string currentTheme: "dark"
-    property bool manualTheme: false
 
     // ponytail: baked dark M3 palette (from matushell.json) as pre-matugen fallback
     // so the first frame is already styled, not unstyled. Overwritten by _parseColors()
@@ -388,18 +387,39 @@ Item {
     readonly property real panelOvershootOffset: 44 * _overshootMul
     readonly property int panelOvershootBuffer: Math.round(33 * _overshootMul)
 
+    // Emitted by setThemeMode/toggleTheme when the user requests a matugen recolor.
+    // MatusWallpaperService connects to re-run matugen with the new mode. Auto-detect
+    // (updateAutoTheme) does NOT emit this — it only reflects external matugen runs.
+    signal recolorRequested
+
     // --- Helper Functions ---
 
+    // Re-derive the displayed theme from matugen's `current` output (the source of
+    // truth). Runs on colorFile load + onCurrentColorChanged, so it catches both
+    // shell-initiated runs and external `matugen -m <mode>` runs. When the detected
+    // mode differs, sync currentTheme and persist it to colorScheme.
     function updateAutoTheme() {
-        if (manualTheme)
+        var detected = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark";
+        if (currentTheme !== detected) {
+            currentTheme = detected;
+            MatusLogger.log("Theme", "Synced to " + detected + " (from matugen output)");
+        }
+        if (MatusConfig.colorScheme !== detected)
+            MatusConfig.colorScheme = detected;
+    }
+
+    // User-requested mode change: persist + trigger a matugen recolor. currentTheme
+    // updates via updateAutoTheme() when matugen completes (current is source of truth).
+    function setThemeMode(mode) {
+        if (MatusConfig.colorScheme === mode)
             return;
-        currentTheme = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark";
+        MatusConfig.colorScheme = mode;
+        MatusLogger.log("Theme", "Recoloring to " + mode);
+        recolorRequested();
     }
 
     function toggleTheme() {
-        manualTheme = true;
-        currentTheme = currentTheme === "dark" ? "light" : "dark";
-        MatusLogger.log("Theme", "Switched to " + currentTheme);
+        setThemeMode(MatusConfig.colorScheme === "dark" ? "light" : "dark");
     }
 
     function withAlpha(baseColor, alpha) {
@@ -420,10 +440,7 @@ Item {
         _parseColors();
         updateAutoTheme();
     }
-    onCurrentColorChanged: {
-        manualTheme = false;
-        updateAutoTheme();
-    }
+    onCurrentColorChanged: updateAutoTheme()
 
     Timer {
         id: colorReloadTimer

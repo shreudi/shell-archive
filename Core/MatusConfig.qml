@@ -86,6 +86,10 @@ Item {
     property alias wallpaperPath: adapter.wallpaperPath
     property alias wallpaperDirectory: adapter.wallpaperDirectory
     property alias wallpaperTransition: adapter.wallpaperTransition
+    // Preferred matugen mode ("dark"|"light"). Drives the -m flag for shell-initiated
+    // matugen runs; synced from config.current by Theming.updateAutoTheme() when
+    // matugen runs outside the shell (current stays the source of truth).
+    property alias colorScheme: adapter.colorScheme
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -147,6 +151,7 @@ Item {
         readonly property string wallpaperPath: ""
         readonly property string wallpaperDirectory: ""
         readonly property string wallpaperTransition: "random"
+        readonly property string colorScheme: "dark"
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -305,6 +310,7 @@ Item {
             property string wallpaperPath: root.defaults.wallpaperPath
             property string wallpaperDirectory: root.defaults.wallpaperDirectory
             property string wallpaperTransition: root.defaults.wallpaperTransition
+            property string colorScheme: root.defaults.colorScheme
         }
     }
 }
