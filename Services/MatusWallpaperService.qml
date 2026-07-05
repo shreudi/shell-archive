@@ -52,8 +52,7 @@ Item {
         _startupMatugenDone = true; // an apply counts as the startup matugen
         updateCurrentLink(clean);
         MatusLogger.log("Wp", "Running matugen image \"" + clean + "\"");
-        matugenProc._imagePath = clean;
-        matugenDebounce.schedule();
+        _runMatugen(clean);
     }
 
     // True if path matches the current wallpaper (case-insensitive, protocol-agnostic).
@@ -126,8 +125,15 @@ Item {
         var p = _resolvedPath();
         MatusLogger.log("Wp", "startup: linking + matugen for \"" + p + "\"");
         updateCurrentLink(p);
-        matugenProc._imagePath = p;
-        matugenDebounce.schedule();
+        _runMatugen(p);
+    }
+
+    // ponytail: matugen is an idempotent CLI; the Process serializes overlapping
+    // calls via onExited (last-wins). No debounce — it only adds fixed latency.
+    function _runMatugen(clean) {
+        matugenProc._imagePath = clean;
+        if (!matugenProc.running)
+            matugenProc.running = true;
     }
 
     // Strip file:// prefix, preserve case (for matugen + storage on case-sensitive FS).
@@ -165,13 +171,6 @@ Item {
         target: MatusConfig
     }
 
-    // Coalesce rapid wallpaper switches into a single matugen run.
-    MatusDebounce {
-        id: matugenDebounce
-
-        onTriggered: matugenProc.running = true
-    }
-
     // matugen recolor process. Captures stderr so failures (corrupt image, missing
     // file, config errors) surface in the log instead of dying silently.
     Process {
@@ -183,6 +182,13 @@ Item {
 
         running: false
         command: ["matugen", "image", _imagePath, "--source-color-index", "0"]
+
+        stdout: SplitParser {
+            onRead: line => {
+                if (MatusLogger.debug)
+                    MatusLogger.log("Wp", "matugen: " + line.trim());
+            }
+        }
 
         stderr: StdioCollector {
             onStreamFinished: matugenProc._stderrText = this.text.trim()
