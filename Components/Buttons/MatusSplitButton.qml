@@ -249,174 +249,186 @@ Item {
     }
 
     // --- Flyout menu ---
-    // Reparents to the window's contentItem so it escapes inner clip (e.g. the
-    // Settings Flickable). Same pattern as Quickshell's own Tooltip.qml and
-    // caelestia's Menu.qml. ponytail: no TransformWatcher — position re-evaluates
-    // via property bindings on rightHalf geometry; stationary surfaces (Settings
-    // modal) don't drift. If the panel scrolls while open, close+reopen.
-    Item {
-        id: menuLayer
+    // Gated by a Loader so the parent binding (rightHalf.QsWindow.contentItem)
+    // never fires during PanelWindow creation — that reparenting mid-tree-walk
+    // caused a recursive refWindow segfault. The menu only exists while expanded,
+    // by which point the window is fully completed and stable.
+    // Reparents to contentItem to escape inner clip (e.g. Settings Flickable).
+    Loader {
+        active: root.expanded
+        visible: active
 
-        parent: rightHalf.QsWindow.contentItem
-        anchors.fill: parent
-        visible: root.expanded
-        enabled: root.expanded
-        z: 9999
+        sourceComponent: Component {
+            Item {
+                id: menuLayer
 
-        // Full-screen dismiss handler
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-            onClicked: root.expanded = false
-        }
+                parent: rightHalf.QsWindow.contentItem
+                anchors.fill: parent
+                z: 9999
 
-        // Menu card
-        Item {
-            id: menuCard
-
-            readonly property real _effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(root.implicitWidth, 200)
-
-            // ponytail: reference geometry props so bindings re-evaluate when the
-            // button moves (layout shifts, window resize). mapToItem itself is not
-            // reactive. Scroll-while-open is an accepted v1 limitation.
-            x: {
-                var ci = rightHalf.QsWindow.contentItem;
-                if (!ci)
-                    return 0;
-
-                var _touch = rightHalf.x + rightHalf.y + rightHalf.width + rightHalf.height + root.expanded;
-                var pos = rightHalf.mapToItem(ci, rightHalf.width, 0);
-                return Math.max(Theming.spacingSm, Math.min(pos.x - width, ci.width - width - Theming.spacingSm));
-            }
-            y: {
-                var ci = rightHalf.QsWindow.contentItem;
-                if (!ci)
-                    return 0;
-
-                var _touch = rightHalf.x + rightHalf.y + rightHalf.height + root.expanded;
-                var pos = rightHalf.mapToItem(ci, 0, root.menuOnTop ? 0 : rightHalf.height);
-                return root.menuOnTop ? pos.y - height - Theming.spacingSm : pos.y + Theming.spacingSm;
-            }
-            width: menuCard._effectiveWidth
-            height: menuContent.implicitHeight + Theming.spacingSm * 2
-            opacity: root.expanded ? 1 : 0
-            transformOrigin: root.menuOnTop ? Item.Bottom : Item.Top
-            transform: Scale {
-                origin.y: root.menuOnTop ? menuCard.height : 0
-                xScale: root.expanded ? 1 : 1
-                yScale: root.expanded ? 1 : 0.1
-
-                Behavior on yScale {
-                    NumberAnimation {
-                        duration: Theming.motionDurationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastSpatial
-                    }
+                // Full-screen dismiss handler
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                    onClicked: root.expanded = false
                 }
-            }
 
-            Rectangle {
-                anchors.fill: parent
-                radius: Theming.radiusLg
-                color: Theming.surfaceContainer
-                // ponytail: no elevation/shadow for v1 — add RectangularShadow if the
-                // card reads as visually flat against the panel background.
-            }
+                // Menu card
+                Item {
+                    id: menuCard
 
-            Column {
-                id: menuContent
+                    readonly property real _effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(root.implicitWidth, 200)
 
-                anchors.fill: parent
-                anchors.margins: Theming.spacingSm
-                spacing: 0
+                    // ponytail: reference geometry props so bindings re-evaluate when the
+                    // button moves (layout shifts, window resize). mapToItem itself is not
+                    // reactive. Scroll-while-open is an accepted v1 limitation.
+                    x: {
+                        var ci = rightHalf.QsWindow.contentItem;
+                        if (!ci)
+                            return 0;
 
-                Repeater {
-                    model: root.model
+                        var _touch = rightHalf.x + rightHalf.y + rightHalf.width + rightHalf.height;
+                        var pos = rightHalf.mapToItem(ci, rightHalf.width, 0);
+                        return Math.max(Theming.spacingSm, Math.min(pos.x - width, ci.width - width - Theming.spacingSm));
+                    }
+                    y: {
+                        var ci = rightHalf.QsWindow.contentItem;
+                        if (!ci)
+                            return 0;
 
-                    delegate: Rectangle {
-                        id: menuItem
+                        var _touch = rightHalf.x + rightHalf.y + rightHalf.height;
+                        var pos = rightHalf.mapToItem(ci, 0, root.menuOnTop ? 0 : rightHalf.height);
+                        return root.menuOnTop ? pos.y - height - Theming.spacingSm : pos.y + Theming.spacingSm;
+                    }
+                    width: menuCard._effectiveWidth
+                    height: menuContent.implicitHeight + Theming.spacingSm * 2
+                    // Start hidden, animate open on creation (bindings evaluate to final
+                    // value at creation time, so we drive the transition imperatively).
+                    opacity: 0
+                    transformOrigin: root.menuOnTop ? Item.Bottom : Item.Top
+                    transform: Scale {
+                        id: menuScale
 
-                        required property var modelData
-                        required property int index
+                        origin.y: root.menuOnTop ? menuCard.height : 0
+                        yScale: 0.1
 
-                        readonly property bool isSelected: index === root.currentIndex
-                        readonly property bool isFirst: index === 0
-                        readonly property bool isLast: index === root.model.length - 1
-                        readonly property string _text: typeof modelData === "string" ? modelData : (modelData.text || "")
-                        readonly property string _icon: typeof modelData === "object" && modelData.icon ? modelData.icon : ""
-
-                        width: menuContent.width
-                        height: root.buttonHeight
-                        radius: isSelected ? Theming.radius : Theming.radiusSm
-                        topLeftRadius: isFirst ? Theming.radiusMd : radius
-                        topRightRadius: isFirst ? Theming.radiusMd : radius
-                        bottomLeftRadius: isLast ? Theming.radiusMd : radius
-                        bottomRightRadius: isLast ? Theming.radiusMd : radius
-                        color: isSelected ? Theming.secondaryContainer : itemMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
-
-                        Row {
-                            anchors.centerIn: parent
-                            spacing: Theming.spacingSm
-
-                            MatusIcon {
-                                text: menuItem.isSelected ? "check" : ""
-                                color: Theming.secondaryContainerOn
-                                font.pixelSize: root.iconSize
-                                visible: menuItem.isSelected
-                            }
-
-                            MatusIcon {
-                                text: menuItem._icon
-                                color: menuItem.isSelected ? Theming.secondaryContainerOn : Theming.surfaceVariantOn
-                                font.pixelSize: root.iconSize
-                                visible: text !== ""
-                            }
-
-                            Text {
-                                text: menuItem._text
-                                color: menuItem.isSelected ? Theming.secondaryContainerOn : Theming.surfaceOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: root.fontSize
-                                font.variableAxes: Theming.fontAxesMedium
-                            }
-                        }
-
-                        MouseArea {
-                            id: itemMouse
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                root.selected(menuItem.index);
-                                root.expanded = false;
-                            }
-                        }
-
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: Theming.motionDurationFastEffects
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.motionCurveFastEffects
-                            }
-                        }
-
-                        Behavior on radius {
+                        Behavior on yScale {
                             NumberAnimation {
-                                duration: Theming.plainDurationShort3
+                                duration: Theming.motionDurationFastSpatial
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.plainEasingStandardDecel
+                                easing.bezierCurve: Theming.motionCurveFastSpatial
                             }
                         }
                     }
-                }
-            }
+                    Component.onCompleted: {
+                        menuCard.opacity = 1;
+                        menuScale.yScale = 1;
+                    }
 
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Theming.motionDurationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: Theming.radiusLg
+                        color: Theming.surfaceContainer
+                        // ponytail: no elevation/shadow for v1 — add RectangularShadow if the
+                        // card reads as visually flat against the panel background.
+                    }
+
+                    Column {
+                        id: menuContent
+
+                        anchors.fill: parent
+                        anchors.margins: Theming.spacingSm
+                        spacing: 0
+
+                        Repeater {
+                            model: root.model
+
+                            delegate: Rectangle {
+                                id: menuItem
+
+                                required property var modelData
+                                required property int index
+
+                                readonly property bool isSelected: index === root.currentIndex
+                                readonly property bool isFirst: index === 0
+                                readonly property bool isLast: index === root.model.length - 1
+                                readonly property string _text: typeof modelData === "string" ? modelData : (modelData.text || "")
+                                readonly property string _icon: typeof modelData === "object" && modelData.icon ? modelData.icon : ""
+
+                                width: menuContent.width
+                                height: root.buttonHeight
+                                radius: isSelected ? Theming.radius : Theming.radiusSm
+                                topLeftRadius: isFirst ? Theming.radiusMd : radius
+                                topRightRadius: isFirst ? Theming.radiusMd : radius
+                                bottomLeftRadius: isLast ? Theming.radiusMd : radius
+                                bottomRightRadius: isLast ? Theming.radiusMd : radius
+                                color: isSelected ? Theming.tertiaryContainer : itemMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
+
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: Theming.spacingSm
+
+                                    MatusIcon {
+                                        text: menuItem.isSelected ? "check" : ""
+                                        color: Theming.tertiaryContainerOn
+                                        font.pixelSize: root.iconSize
+                                        visible: menuItem.isSelected
+                                    }
+
+                                    MatusIcon {
+                                        text: menuItem._icon
+                                        color: menuItem.isSelected ? Theming.tertiaryContainerOn : Theming.surfaceVariantOn
+                                        font.pixelSize: root.iconSize
+                                        visible: text !== ""
+                                    }
+
+                                    Text {
+                                        text: menuItem._text
+                                        color: menuItem.isSelected ? Theming.tertiaryContainerOn : Theming.surfaceOn
+                                        font.family: Theming.fontFamily
+                                        font.pixelSize: root.fontSize
+                                        font.variableAxes: Theming.fontAxesMedium
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: itemMouse
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        root.selected(menuItem.index);
+                                        root.expanded = false;
+                                    }
+                                }
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: Theming.motionDurationFastEffects
+                                        easing.type: Easing.BezierSpline
+                                        easing.bezierCurve: Theming.motionCurveFastEffects
+                                    }
+                                }
+
+                                Behavior on radius {
+                                    NumberAnimation {
+                                        duration: Theming.plainDurationShort3
+                                        easing.type: Easing.BezierSpline
+                                        easing.bezierCurve: Theming.plainEasingStandardDecel
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Theming.motionDurationFastEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastEffects
+                        }
+                    }
                 }
             }
         }
