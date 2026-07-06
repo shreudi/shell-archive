@@ -45,6 +45,7 @@ PanelWindow {
             _contentSpatialProgress = 0;
         }
     }
+
     visible: true
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
@@ -66,6 +67,21 @@ PanelWindow {
         bottom: true
         left: true
         right: true
+    }
+
+    Component.onDestruction: {
+        // ponytail: clean up activePopups if the app is killed while menu is open
+        if (_popupCounted) {
+            MatusOverlays.activePopups--;
+        }
+    }
+
+    Behavior on _contentSpatialProgress {
+        NumberAnimation {
+            duration: rootWindow._contentDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: rootWindow._contentCurve
+        }
     }
 
     Binding {
@@ -220,6 +236,8 @@ PanelWindow {
                 id: menuContent
 
                 y: rootWindow._connected ? -menuBackground.implicitHeight * (1 - rootWindow._contentSpatialProgress) : 0
+                opacity: rootWindow._connected ? panelAnim.panelOpacity : 1
+                disableHeightAnimation: rootWindow._connected && panelAnim._animating
                 menuHandle: rootWindow.trayItemData ? rootWindow.trayItemData.menu : null
                 trayTitle: rootWindow.trayItemData ? rootWindow.trayItemData.title : ""
                 trayIcon: rootWindow.trayItemData ? rootWindow.trayItemData.icon : ""
@@ -227,14 +245,6 @@ PanelWindow {
                     rootWindow.closeRequested();
                 }
             }
-        }
-    }
-
-    Behavior on _contentSpatialProgress {
-        NumberAnimation {
-            duration: rootWindow._contentDuration
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: rootWindow._contentCurve
         }
     }
 }
