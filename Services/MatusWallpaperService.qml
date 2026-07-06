@@ -152,7 +152,7 @@ Item {
         var custom = MatusConfig.useCustomGenerator;
         var gen = MatusConfig.wallpaperGenerator;
         if (!custom || gen.length === 0)
-            return ["matugen", "image", matugenProc._imagePath, "--source-color-index", "0", "-m", MatusConfig.colorScheme];
+            return ["matugen", "image", matugenProc._imagePath, "--source-color-index", "0", "-m", MatusConfig.colorScheme, "-t", MatusConfig.matugenType];
         var cmd = gen.replace(/\$wallpaper/g, _shq(matugenProc._imagePath)).replace(/\$mode/g, MatusConfig.colorScheme).replace(/\$output/g, _shq(_quickshellColorsPath));
         return ["sh", "-c", cmd];
     }

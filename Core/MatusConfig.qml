@@ -96,6 +96,9 @@ Item {
     // matugen runs; synced from config.current by Theming.updateAutoTheme() when
     // matugen runs outside the shell (current stays the source of truth).
     property alias colorScheme: adapter.colorScheme
+    // Preferred matugen scheme type. Drives the -t flag (scheme-tonal-spot,
+    // scheme-monochrome, scheme-neutral, etc.). Defaults to matugen's own default.
+    property alias matugenType: adapter.matugenType
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -158,6 +161,7 @@ Item {
         readonly property string wallpaperDirectory: ""
         readonly property string wallpaperTransition: "random"
         readonly property string colorScheme: "dark"
+        readonly property string matugenType: "scheme-tonal-spot"
         readonly property string wallpaperGenerator: ""
         readonly property bool useCustomGenerator: false
     }
@@ -319,6 +323,7 @@ Item {
             property string wallpaperDirectory: root.defaults.wallpaperDirectory
             property string wallpaperTransition: root.defaults.wallpaperTransition
             property string colorScheme: root.defaults.colorScheme
+            property string matugenType: root.defaults.matugenType
             property string wallpaperGenerator: root.defaults.wallpaperGenerator
             property bool useCustomGenerator: root.defaults.useCustomGenerator
         }

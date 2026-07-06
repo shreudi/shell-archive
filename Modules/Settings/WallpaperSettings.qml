@@ -4,6 +4,28 @@ import qs.Components.Buttons
 import qs.Components.Rows
 
 Column {
+    function _typeLabel(value) {
+        var map = {
+            "scheme-tonal-spot": "Tonal spot",
+            "scheme-content": "Content",
+            "scheme-expressive": "Expressive",
+            "scheme-fidelity": "Fidelity",
+            "scheme-fruit-salad": "Fruit salad",
+            "scheme-monochrome": "Monochrome",
+            "scheme-neutral": "Neutral",
+            "scheme-rainbow": "Rainbow",
+            "scheme-vibrant": "Vibrant",
+            "scheme-smart": "Smart"
+        };
+        return map[value] || value;
+    }
+
+    function _typeIndex(value) {
+        var order = ["scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant", "scheme-smart"];
+        var idx = order.indexOf(value);
+        return idx >= 0 ? idx : 0;
+    }
+
     width: parent.width
     spacing: Theming.spacing
 
@@ -98,6 +120,70 @@ Column {
             currentIndex: MatusConfig.colorScheme === "light" ? 1 : 0
             onSelected: function (index) {
                 Theming.setThemeMode(index === 1 ? "light" : "dark");
+            }
+        }
+    }
+
+    // Preferred matugen scheme type. Drives the -t flag for shell-initiated
+    // recolors and persists across reboots. Defaults to matugen's own default
+    // (scheme-tonal-spot). Uses MatusSplitButton since 10 variants would overflow
+    // a MatusConnectedButton.
+    MatusSettingsRow {
+        visible: !MatusConfig.useCustomGenerator
+        iconName: "invert_colors"
+        title: "Scheme type"
+        active: MatusConfig.matugenType !== "scheme-tonal-spot"
+        subtitle: _typeLabel(MatusConfig.matugenType)
+
+        MatusSplitButton {
+            mode: MatusSplitButton.Mode.TextOnly
+            model: [
+                {
+                    text: "Tonal spot",
+                    value: "scheme-tonal-spot"
+                },
+                {
+                    text: "Content",
+                    value: "scheme-content"
+                },
+                {
+                    text: "Expressive",
+                    value: "scheme-expressive"
+                },
+                {
+                    text: "Fidelity",
+                    value: "scheme-fidelity"
+                },
+                {
+                    text: "Fruit salad",
+                    value: "scheme-fruit-salad"
+                },
+                {
+                    text: "Monochrome",
+                    value: "scheme-monochrome"
+                },
+                {
+                    text: "Neutral",
+                    value: "scheme-neutral"
+                },
+                {
+                    text: "Rainbow",
+                    value: "scheme-rainbow"
+                },
+                {
+                    text: "Vibrant",
+                    value: "scheme-vibrant"
+                },
+                {
+                    text: "Smart",
+                    value: "scheme-smart"
+                }
+            ]
+            currentIndex: _typeIndex(MatusConfig.matugenType)
+            onSelected: function (index) {
+                MatusConfig.matugenType = model[index].value;
+                MatusLogger.log("Set", "Matugen scheme type: " + model[index].value);
+                Theming.recolorRequested();
             }
         }
     }
