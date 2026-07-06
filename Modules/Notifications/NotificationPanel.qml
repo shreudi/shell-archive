@@ -155,9 +155,9 @@ Item {
                         NumberAnimation {
                             property: "opacity"
                             to: 0
-                            duration: Theming.motionDurationFastEffects
+                            duration: Theming.plainDurationMedium1
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
+                            easing.bezierCurve: Theming.plainEasingStandardAccel
                         }
 
                         NumberAnimation {
@@ -165,7 +165,7 @@ Item {
                             to: 0
                             duration: Theming.plainDurationShort4
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
+                            easing.bezierCurve: Theming.plainEasingStandardAccel
                         }
                     }
 

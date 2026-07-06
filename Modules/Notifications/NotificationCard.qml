@@ -23,7 +23,6 @@ Item {
 
     height: contentLayout.implicitHeight + Theming.spacing * 2
     clip: true
-    x: _swipeX
     onExpandedChanged: {
         _expanding = expanded;
     }
@@ -35,7 +34,9 @@ Item {
     Rectangle {
         id: contentCard
 
-        anchors.fill: parent
+        x: root._swipeX
+        width: root.width
+        height: root.height
         radius: Theming.radius
         color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
         border.width: root.isCritical ? 1 : 0
@@ -122,7 +123,7 @@ Item {
                         anchors.fill: parent
                         anchors.margins: -Theming.spacingSm
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: root.dismissClicked()
+                        onClicked: exitAnim.start()
                     }
                 }
             }
@@ -202,8 +203,7 @@ Item {
         onActiveChanged: {
             if (!active) {
                 if (Math.abs(root._swipeX) > root.swipeThreshold) {
-                    _swipeDismissAnim.to = root._swipeX > 0 ? root.width * 1.5 : -root.width * 1.5;
-                    _swipeDismissAnim.start();
+                    exitAnim.start();
                 } else {
                     _snapBackAnim.start();
                 }
@@ -225,36 +225,30 @@ Item {
         easing.bezierCurve: Theming.motionCurveFastSpatial
     }
 
-    SequentialAnimation {
-        id: _swipeDismissAnim
+    ParallelAnimation {
+        id: exitAnim
 
-        property real to: root.width * 1.5
+        onStopped: root.dismissClicked()
 
-        ParallelAnimation {
-            NumberAnimation {
-                target: root
-                property: "_swipeX"
-                to: _swipeDismissAnim.to
-                duration: Theming.plainDurationShort4
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
-            }
-
-            NumberAnimation {
-                target: root
-                property: "opacity"
-                to: 0
-                duration: Theming.plainDurationShort4
-            }
+        NumberAnimation {
+            target: root
+            property: "_swipeX"
+            to: root._swipeX < 0 ? -root.width * 1.5 : root.width * 1.5
+            duration: Theming.plainDurationMedium1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.plainEasingStandardAccel
         }
 
-        ScriptAction {
-            script: root.dismissClicked()
+        NumberAnimation {
+            target: contentCard
+            property: "opacity"
+            to: 0
+            duration: Theming.plainDurationMedium1
         }
     }
 
     Binding {
-        target: root
+        target: contentCard
         property: "opacity"
         when: swipeHandler.active
         value: 1 - Math.min(1, Math.abs(root._swipeX) / root.width)
