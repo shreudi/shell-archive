@@ -32,6 +32,7 @@ Item {
     readonly property string thumbDir: cacheDir + "/wallthumbs"
     readonly property string _thumbSize: "400"
     readonly property string _thumbScript: Qt.resolvedUrl("../scripts/wallthumb.sh").toString().replace(/^file:\/\//, "")
+    readonly property string _quickshellColorsPath: _cacheBase + "/matugen/quickshell.json"
 
     // --- Startup matugen guard ---
     // True once matugen has run (startup or apply) so a mid-boot applyWallpaper
@@ -50,10 +51,10 @@ Item {
         }
         MatusConfig.wallpaperPath = "file://" + clean;
         _startupMatugenDone = true; // an apply counts as the startup matugen
+        Theming._overrideMode = ""; // clear session override so persisted preference applies
         updateCurrentLink(clean);
-        MatusLogger.log("Wp", "Running matugen image \"" + clean + "\"");
-        matugenProc._imagePath = clean;
-        matugenDebounce.schedule();
+        MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
+        _runMatugen(clean);
     }
 
     // True if path matches the current wallpaper (case-insensitive, protocol-agnostic).
@@ -124,10 +125,37 @@ Item {
             return;
         _startupMatugenDone = true;
         var p = _resolvedPath();
-        MatusLogger.log("Wp", "startup: linking + matugen for \"" + p + "\"");
+        MatusLogger.log("Wp", "startup: linking + coloring for \"" + p + "\"");
         updateCurrentLink(p);
-        matugenProc._imagePath = p;
-        matugenDebounce.schedule();
+        _runMatugen(p);
+    }
+
+    // ponytail: matugen is an idempotent CLI; the Process serializes overlapping
+    // calls via onExited (last-wins). No debounce — it only adds fixed latency.
+    function _runMatugen(clean) {
+        matugenProc._imagePath = clean;
+        if (!matugenProc.running)
+            matugenProc.running = true;
+    }
+
+    // Re-run matugen on the current wallpaper in the new colorScheme mode.
+    // Triggered by theme toggle / settings mode change via Theming.recolorRequested.
+    function recolor() {
+        var p = _resolvedPath();
+        MatusLogger.log("Wp", "Recoloring mode " + Theming.effectiveMode + ": " + p);
+        _runMatugen(p);
+    }
+
+    // Build the command dynamically. If useCustomGenerator is false or wallpaperGenerator
+    // is empty, use matugen default; else substitute $wallpaper, $mode, and $output
+    // placeholders into the user's template and run via sh -c.
+    function _buildGeneratorCommand() {
+        var custom = MatusConfig.useCustomGenerator;
+        var gen = MatusConfig.wallpaperGenerator;
+        if (!custom || gen.length === 0)
+            return ["matugen", "image", matugenProc._imagePath, "--source-color-index", "0", "-m", Theming.effectiveMode, "-t", MatusConfig.matugenType];
+        var cmd = gen.replace(/\$wallpaper/g, _shq(matugenProc._imagePath)).replace(/\$mode/g, Theming.effectiveMode).replace(/\$output/g, _shq(_quickshellColorsPath));
+        return ["sh", "-c", cmd];
     }
 
     // Strip file:// prefix, preserve case (for matugen + storage on case-sensitive FS).
@@ -165,11 +193,13 @@ Item {
         target: MatusConfig
     }
 
-    // Coalesce rapid wallpaper switches into a single matugen run.
-    MatusDebounce {
-        id: matugenDebounce
+    // Theme toggle / settings mode change → recolor current wallpaper in the new mode.
+    Connections {
+        function onRecolorRequested() {
+            recolor();
+        }
 
-        onTriggered: matugenProc.running = true
+        target: Theming
     }
 
     // matugen recolor process. Captures stderr so failures (corrupt image, missing
@@ -179,31 +209,41 @@ Item {
 
         property string _imagePath
         property string _processedPath
+        property string _processedMode
         property string _stderrText
 
         running: false
-        command: ["matugen", "image", _imagePath, "--source-color-index", "0"]
+        command: root._buildGeneratorCommand()
+
+        stdout: SplitParser {
+            onRead: line => {
+                if (MatusLogger.debug)
+                    MatusLogger.log("Wp", (MatusConfig.useCustomGenerator && MatusConfig.wallpaperGenerator.length > 0 ? "custom: " : "matugen: ") + line.trim());
+            }
+        }
 
         stderr: StdioCollector {
             onStreamFinished: matugenProc._stderrText = this.text.trim()
         }
-        onRunningChanged: if (running)
-            _processedPath = _imagePath
+        onRunningChanged: if (running) {
+            _processedPath = _imagePath;
+            _processedMode = Theming.effectiveMode;
+        }
         onExited: function (exitCode) {
             if (exitCode === 0) {
-                MatusLogger.log("Wp", "matugen recolor done: " + _processedPath);
+                MatusLogger.log("Wp", "recolor done: " + _processedPath);
             } else {
                 var dp = _defaultPath();
                 if (_processedPath !== dp) {
-                    MatusLogger.warn("Wp", "matugen failed for \"" + _processedPath + "\", falling back to default");
+                    MatusLogger.warn("Wp", "recolor failed for \"" + _processedPath + "\", falling back to default");
                     _imagePath = dp;
                     running = true;
                     return;
                 }
-                MatusLogger.error("Wp", "matugen failed (exit " + exitCode + "): " + _stderrText);
+                MatusLogger.error("Wp", "recolor failed (exit " + exitCode + "): " + _stderrText);
             }
-            // Re-run if a newer path was queued while we were running.
-            if (_imagePath !== _processedPath)
+            // Re-run if a newer path or mode change was queued while we were running.
+            if (_imagePath !== _processedPath || Theming.effectiveMode !== _processedMode)
                 running = true;
         }
     }

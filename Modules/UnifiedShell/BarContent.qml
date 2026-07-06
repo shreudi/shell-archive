@@ -126,6 +126,8 @@ Item {
         switch (widgetId) {
         case "powerProfileToggle":
             return MatusBatteryService.isPresent || MatusPowerProfileService.available;
+        case "themeToggle":
+            return !MatusConfig.useCustomGenerator;
         default:
             return true;
         }
@@ -397,11 +399,16 @@ Item {
         onPressed: MatusOverlays.toggleControlCenter()
     }
 
-    GlobalShortcut {
-        appid: "matushell"
-        name: "themeToggle"
-        description: "Toggle light/dark theme"
-        onPressed: Theming.toggleTheme()
+    // ponytail: GlobalShortcut lacks an 'enabled' property. Wrap in a Loader to
+    // dynamically register/unregister it based on whether we use the custom generator.
+    Loader {
+        active: !MatusConfig.useCustomGenerator
+        sourceComponent: GlobalShortcut {
+            appid: "matushell"
+            name: "themeToggle"
+            description: "Toggle light/dark theme"
+            onPressed: Theming.toggleTheme()
+        }
     }
 
     GlobalShortcut {

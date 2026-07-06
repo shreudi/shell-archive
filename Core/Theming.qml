@@ -11,7 +11,15 @@ Item {
     // --- Theme Management ---
 
     property string currentTheme: "dark"
-    property bool manualTheme: false
+
+    // Session-only override set by ThemeToggle (bar widget). When non-empty,
+    // matugen uses this instead of the persisted colorScheme. Cleared by
+    // applyWallpaper() (next wallpaper reverts to persisted preference) and by
+    // setThemeMode() (Settings selection takes precedence).
+    property string _overrideMode: ""
+
+    // The mode matugen actually runs with: override if active, else persisted colorScheme.
+    readonly property string effectiveMode: _overrideMode.length > 0 ? _overrideMode : MatusConfig.colorScheme
 
     // ponytail: baked dark M3 palette (from matushell.json) as pre-matugen fallback
     // so the first frame is already styled, not unstyled. Overwritten by _parseColors()
@@ -388,18 +396,59 @@ Item {
     readonly property real panelOvershootOffset: 44 * _overshootMul
     readonly property int panelOvershootBuffer: Math.round(33 * _overshootMul)
 
+    // Emitted to request a matugen recolor. MatusWallpaperService connects to re-run
+    // matugen. Emitted by setThemeMode (theme toggle) AND by generator toggle / command
+    // submit. Auto-detect (updateAutoTheme) does NOT emit this.
+    signal recolorRequested
+
+    // Emitted only by setThemeMode on a user dark/light mode change. OSD connects to
+    // show instant feedback. Generator toggle / command submit do NOT emit this, so
+    // they recolor without popping a misleading "Dark/Light Theme" OSD.
+    signal themeModeChanged
+
     // --- Helper Functions ---
 
+    // Re-derive the displayed theme from matugen's `current` output (the source of
+    // truth). Runs on colorFile load + onCurrentColorChanged, so it catches both
+    // shell-initiated runs and external `matugen -m <mode>` runs. When the detected
+    // mode differs, sync currentTheme. colorScheme is also synced — except when set
+    // to "smart", which is a user preference that must survive auto-detection.
     function updateAutoTheme() {
-        if (manualTheme)
-            return;
-        currentTheme = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark";
+        var detected = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark";
+        if (currentTheme !== detected) {
+            currentTheme = detected;
+            MatusLogger.log("Theme", "Synced to " + detected + " (from matugen output)");
+        }
+        if (MatusConfig.colorScheme !== "smart" && MatusConfig.colorScheme !== detected)
+            MatusConfig.colorScheme = detected;
     }
 
+    // User-requested mode change: persist + flip currentTheme immediately + trigger a
+    // matugen recolor. "smart" skips the instant flip (currentTheme is set later by
+    // updateAutoTheme when matugen completes) and the OSD signal (which says Dark/Light).
+    function setThemeMode(mode) {
+        if (MatusConfig.colorScheme === mode && _overrideMode.length === 0)
+            return;
+        _overrideMode = "";
+        MatusConfig.colorScheme = mode;
+        if (mode !== "smart")
+            currentTheme = mode;
+        MatusLogger.log("Theme", "Recoloring to " + mode);
+        recolorRequested();
+        if (mode !== "smart")
+            themeModeChanged();
+    }
+
+    // ThemeToggle (bar): session-only override — does NOT persist to colorScheme.
+    // If the user set "smart" in Settings, that preference survives; the override
+    // is cleared on the next applyWallpaper() call.
     function toggleTheme() {
-        manualTheme = true;
-        currentTheme = currentTheme === "dark" ? "light" : "dark";
-        MatusLogger.log("Theme", "Switched to " + currentTheme);
+        var mode = currentTheme === "dark" ? "light" : "dark";
+        _overrideMode = mode;
+        currentTheme = mode;
+        MatusLogger.log("Theme", "Session override: " + mode);
+        recolorRequested();
+        themeModeChanged();
     }
 
     function withAlpha(baseColor, alpha) {
@@ -420,15 +469,13 @@ Item {
         _parseColors();
         updateAutoTheme();
     }
-    onCurrentColorChanged: {
-        manualTheme = false;
-        updateAutoTheme();
-    }
+    onCurrentColorChanged: updateAutoTheme()
 
     Timer {
         id: colorReloadTimer
 
-        interval: 500
+        // speed up color read after matugen writes the file, but don't read half-written JSON
+        interval: 100
         repeat: false
         onTriggered: colorFile.reload()
     }

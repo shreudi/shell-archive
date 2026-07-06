@@ -112,7 +112,7 @@ Item {
     }
 
     Connections {
-        function onCurrentThemeChanged() {
+        function onThemeModeChanged() {
             if (root._suppressOsd)
                 return;
 

@@ -86,6 +86,20 @@ Item {
     property alias wallpaperPath: adapter.wallpaperPath
     property alias wallpaperDirectory: adapter.wallpaperDirectory
     property alias wallpaperTransition: adapter.wallpaperTransition
+    // Custom color generator command. Empty uses matugen (default). Supports $wallpaper,
+    // $mode, and $output (optional) placeholders. The custom tool must write to the
+    // same ~/.cache/matugen/quickshell.json path with the expected schema.
+    property alias wallpaperGenerator: adapter.wallpaperGenerator
+    // Toggle to use the custom color generator command instead of matugen.
+    property alias useCustomGenerator: adapter.useCustomGenerator
+    // Preferred matugen mode ("dark"|"light"|"smart"). Drives the -m flag for shell-
+    // initiated matugen runs. "smart" lets matugen auto-detect light/dark from the
+    // wallpaper. updateAutoTheme() syncs dark/light from config.current but preserves
+    // "smart" so the preference survives across recolors.
+    property alias colorScheme: adapter.colorScheme
+    // Preferred matugen scheme type. Drives the -t flag (scheme-tonal-spot,
+    // scheme-monochrome, scheme-neutral, etc.). Defaults to matugen's own default.
+    property alias matugenType: adapter.matugenType
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -147,6 +161,10 @@ Item {
         readonly property string wallpaperPath: ""
         readonly property string wallpaperDirectory: ""
         readonly property string wallpaperTransition: "random"
+        readonly property string colorScheme: "dark"
+        readonly property string matugenType: "scheme-tonal-spot"
+        readonly property string wallpaperGenerator: ""
+        readonly property bool useCustomGenerator: false
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -305,6 +323,10 @@ Item {
             property string wallpaperPath: root.defaults.wallpaperPath
             property string wallpaperDirectory: root.defaults.wallpaperDirectory
             property string wallpaperTransition: root.defaults.wallpaperTransition
+            property string colorScheme: root.defaults.colorScheme
+            property string matugenType: root.defaults.matugenType
+            property string wallpaperGenerator: root.defaults.wallpaperGenerator
+            property bool useCustomGenerator: root.defaults.useCustomGenerator
         }
     }
 }
