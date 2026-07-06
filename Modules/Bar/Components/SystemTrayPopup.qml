@@ -236,6 +236,8 @@ PanelWindow {
                 id: menuContent
 
                 y: rootWindow._connected ? -menuBackground.implicitHeight * (1 - rootWindow._contentSpatialProgress) : 0
+                opacity: rootWindow._connected ? panelAnim.panelOpacity : 1
+                disableHeightAnimation: rootWindow._connected && panelAnim._animating
                 menuHandle: rootWindow.trayItemData ? rootWindow.trayItemData.menu : null
                 trayTitle: rootWindow.trayItemData ? rootWindow.trayItemData.title : ""
                 trayIcon: rootWindow.trayItemData ? rootWindow.trayItemData.icon : ""

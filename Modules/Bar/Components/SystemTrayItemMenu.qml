@@ -14,6 +14,7 @@ StackView {
     property var menuHandle: null
     property string trayTitle: ""
     property string trayIcon: ""
+    property bool disableHeightAnimation: false
 
     signal triggered
 
@@ -99,6 +100,8 @@ StackView {
     }
 
     Behavior on implicitHeight {
+        enabled: !root.disableHeightAnimation
+
         NumberAnimation {
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
