@@ -312,7 +312,6 @@ Item {
                     // Start hidden, animate open on creation (bindings evaluate to final
                     // value at creation time, so we drive the transition imperatively).
                     opacity: 0
-                    transformOrigin: root.menuOnTop ? Item.Bottom : Item.Top
                     transform: Scale {
                         id: menuScale
 
