@@ -28,18 +28,18 @@ StackView {
             property: "x"
             from: root.width
             to: 0
-            duration: Theming.motionDurationFastSpatial
+            duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
         }
 
         PropertyAnimation {
             property: "opacity"
             from: 0
             to: 1
-            duration: Theming.motionDurationFastEffects
+            duration: Theming.motionDurationDefaultEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: Theming.motionCurveDefaultEffects
         }
     }
 
@@ -47,17 +47,17 @@ StackView {
         PropertyAnimation {
             property: "x"
             to: -root.width
-            duration: Theming.motionDurationFastSpatial
+            duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
         }
 
         PropertyAnimation {
             property: "opacity"
             to: 0
-            duration: Theming.motionDurationFastEffects
+            duration: Theming.motionDurationDefaultEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: Theming.motionCurveDefaultEffects
         }
     }
 
@@ -66,18 +66,18 @@ StackView {
             property: "x"
             from: -root.width
             to: 0
-            duration: Theming.motionDurationFastSpatial
+            duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
         }
 
         PropertyAnimation {
             property: "opacity"
             from: 0
             to: 1
-            duration: Theming.motionDurationFastEffects
+            duration: Theming.motionDurationDefaultEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: Theming.motionCurveDefaultEffects
         }
     }
 
@@ -85,17 +85,17 @@ StackView {
         PropertyAnimation {
             property: "x"
             to: root.width
-            duration: Theming.motionDurationFastSpatial
+            duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
         }
 
         PropertyAnimation {
             property: "opacity"
             to: 0
-            duration: Theming.motionDurationFastEffects
+            duration: Theming.motionDurationDefaultEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: Theming.motionCurveDefaultEffects
         }
     }
 
