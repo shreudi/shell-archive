@@ -98,11 +98,9 @@ def harmonize(from_hct, to_hct, tone_boost, chroma_scale=1.0, strength=0.8):
 
 def harmonize_palette(base, primary_hex, is_dark, source_hex=None, strength=0.8):
     primary_hct = Hct.from_int(hex_to_argb(primary_hex))
-    if source_hex:
-        source_hct = Hct.from_int(hex_to_argb(source_hex))
-        chroma_scale = min(primary_hct.chroma / max(source_hct.chroma, 1), 1.0)
-    else:
-        chroma_scale = 1.0
+    # Scale chroma of terminal colors based on the primary color's absolute chroma,
+    # mapping a primary chroma of 32.0 or higher to full terminal color saturation.
+    chroma_scale = min(primary_hct.chroma / 32.0, 1.0)
     colors = {}
     for name, hex_val in base.items():
         idx = int(name.replace("term", ""))
