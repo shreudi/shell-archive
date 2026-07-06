@@ -266,6 +266,16 @@ Item {
                 anchors.fill: parent
                 z: 9999
 
+                // Tracks geometry changes along the item chain (rightHalf → Flickable
+                // contentItem → window contentItem) so the menu follows the button
+                // during scroll, layout reflow, and window resize.
+                TransformWatcher {
+                    id: watcher
+
+                    a: rightHalf.QsWindow.contentItem
+                    b: rightHalf
+                }
+
                 // Full-screen dismiss handler
                 MouseArea {
                     anchors.fill: parent
@@ -279,24 +289,21 @@ Item {
 
                     readonly property real _effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(root.implicitWidth, 200)
 
-                    // ponytail: reference geometry props so bindings re-evaluate when the
-                    // button moves (layout shifts, window resize). mapToItem itself is not
-                    // reactive. Scroll-while-open is an accepted v1 limitation.
                     x: {
+                        watcher.transform;
                         var ci = rightHalf.QsWindow.contentItem;
                         if (!ci)
                             return 0;
 
-                        var _touch = rightHalf.x + rightHalf.y + rightHalf.width + rightHalf.height;
                         var pos = rightHalf.mapToItem(ci, rightHalf.width, 0);
                         return Math.max(Theming.spacingSm, Math.min(pos.x - width, ci.width - width - Theming.spacingSm));
                     }
                     y: {
+                        watcher.transform;
                         var ci = rightHalf.QsWindow.contentItem;
                         if (!ci)
                             return 0;
 
-                        var _touch = rightHalf.x + rightHalf.y + rightHalf.height;
                         var pos = rightHalf.mapToItem(ci, 0, root.menuOnTop ? 0 : rightHalf.height);
                         return root.menuOnTop ? pos.y - height - Theming.spacingSm : pos.y + Theming.spacingSm;
                     }
