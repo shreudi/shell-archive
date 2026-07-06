@@ -22,6 +22,40 @@ button,
     transition: color 200ms cubic-bezier(0, 0.55, 0.45, 1), background-color 200ms cubic-bezier(0, 0.55, 0.45, 1) !important;
 }
 
+/* Now-playing bar extra controls: proper text color instead of Spotify's subdued grey */
+.main-nowPlayingBar-extraControls .main-genericButton-button {
+    color: var(--spice-text) !important;
+}
+
+/* Active state (e.g. lyrics button when panel is open) uses primary accent */
+.main-nowPlayingBar-extraControls .main-genericButton-button[data-active="true"] {
+    color: var(--spice-highlight) !important;
+}
+
+/* Style text elements with proper Material theme colors */
+:root,
+.encore-dark-theme,
+.encore-light-theme,
+.encore-dark-theme .encore-base-set,
+.encore-light-theme .encore-base-set {
+    --text-base: var(--spice-text) !important;
+    --text-subdued: var(--spice-subtext) !important;
+    --essential-base: var(--spice-text) !important;
+    --essential-subdued: var(--spice-subtext) !important;
+}
+
+/* Base text elements default to theme text color */
+.encore-text-body-small,
+.encore-text-body-medium,
+.encore-text-body-large {
+    color: var(--spice-text);
+}
+
+/* Target subdued text classes specifically to use the subtext color */
+.encore-internal-color-text-subdued {
+    color: var(--spice-subtext) !important;
+}
+
 /* Search bar and dropdown */
 .main-topBar-searchBar,
 #recent-searches-dropdown > div {
