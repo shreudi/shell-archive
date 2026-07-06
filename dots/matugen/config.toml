@@ -13,23 +13,11 @@ caching = true
 [templates.hyprland-scheme]
 input_path = '~/.config/matugen/templates/hyprland-scheme.lua'
 output_path = '~/.config/hypr/scheme/current.lua'
-#index = 1 # make it run last
-
-# # Matushell
-# [templates.matushell]
-# input_path = "~/.config/matugen/templates/matushell.json"
-# output_path = "~/.config/quickshell/Matushell/matushell.json"
 
 # quickshell
 [templates.quickshell]
 input_path = "~/.config/matugen/templates/matushell.json"
 output_path = "~/.cache/matugen/quickshell.json"
-
-# # Universal Terminal 2
-# [templates.term-colors]
-# input_path = "~/.config/matugen/templates/term-colors.json"
-# output_path = "~/.cache/matugen/term-colors.json"
-# post_hook = "~/.config/matugen/scripts/harmonize-term-colors.sh ~/.cache/matugen/term-colors.json --strength 0.95"
 
 # Universal Terminal
 [templates.term-colors]
@@ -42,11 +30,6 @@ post_hook = "python ~/.config/matugen/scripts/generate-term-colors.py ~/.cache/m
 input_path = '~/.config/matugen/templates/term-colors.json'
 output_path = '~/.cache/matugen/neopywal-colors.json'
 post_hook = 'python ~/.config/matugen/scripts/generate-neopywal-colors.py ~/.cache/matugen/neopywal-colors.json'
-
-# # Kitty Harmonized
-# [templates.kitty-dark]
-# input_path = '~/.config/matugen/templates/kitty-dark.conf'
-# output_path = '~/.config/kitty/new.conf'
 
 # VS Code Matugen Theme extension
 [templates.vscode-raw]
