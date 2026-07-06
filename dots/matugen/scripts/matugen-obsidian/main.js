@@ -41,7 +41,7 @@ var ExternalStyleWatcher = class extends import_obsidian.Plugin {
     this.styleId = "dynamic-external-style";
     // ── CONFIGURATION ──────────────────────────────────────────
     // SET YOUR CUSTOM PATH HERE (supports ~)
-    this.customPath = expandHome("~/.local/state/caelestia/theme/obsidian.css");
+    this.customPath = expandHome("~/.cache/matugen/obsidian.css");
     // ───────────────────────────────────────────────────────────
 
     // 1. Initial Load

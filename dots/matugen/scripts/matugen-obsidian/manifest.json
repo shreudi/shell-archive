@@ -1,9 +1,9 @@
 {
-    "id": "caelestia",
-    "name": "Caelestia",
+    "id": "matugen",
+    "name": "Matugen Obsidian",
     "version": "1.0.0",
     "minAppVersion": "0.15.0",
     "description": "Live CSS reloader",
-    "author": "Me",
+    "author": "haikalllp",
     "isDesktopOnly": false
 }

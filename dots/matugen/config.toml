@@ -80,7 +80,7 @@ output_path = '~/.cache/matugen/colors'
 # Obsidian
 [templates.obsidian]
 input_path = '~/.config/matugen/templates/obsidian.css'
-output_path = '~/Documents/Obsidian/The-Vault/.obsidian/snippets/matugen.css'
+output_path = '~/.cache/matugen/obsidian.css'
 
 [templates.cava]
 input_path = '~/.config/matugen/templates/cava'
