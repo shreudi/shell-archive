@@ -120,11 +120,11 @@ def harmonize_from_matugen(colors_path, strength=0.8):
     with open(colors_path) as f:
         mc = json.load(f)
 
-    is_dark = luminance(mc.get("background", "#000000")) < 128
+    is_dark = luminance(mc.get("background", "#1a1110")) < 128
     mode = "dark" if is_dark else "light"
     base = DEFAULT_PALETTE[mode]
 
-    primary = mc.get("primary") or mc.get("source_color", "#888888")
+    primary = mc.get("primary") or mc.get("source_color", "#ffb3ad")
     source = mc.get("source_color")
 
     term = harmonize_palette(base, primary, is_dark, source, strength)
