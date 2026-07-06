@@ -30,7 +30,7 @@ Column {
     spacing: Theming.spacing
 
     Text {
-        text: "Wallpaper"
+        text: "Wallpaper & Theming"
         color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
@@ -87,23 +87,6 @@ Column {
         }
     }
 
-    // Toggle to use a custom generator command instead of matugen.
-    MatusSettingsRow {
-        iconName: "settings"
-        title: "Use custom generator"
-        subtitle: "Use a custom command instead of matugen"
-        active: MatusConfig.useCustomGenerator
-
-        MatusToggleSwitch {
-            checked: MatusConfig.useCustomGenerator
-            onToggled: {
-                MatusConfig.useCustomGenerator = !MatusConfig.useCustomGenerator;
-                MatusLogger.log("Set", "Use custom generator: " + MatusConfig.useCustomGenerator);
-                Theming.recolorRequested();
-            }
-        }
-    }
-
     // Preferred matugen color scheme mode. Drives the -m flag (dark|light|smart)
     // for shell-initiated recolors and persists across reboots. "smart" lets
     // matugen auto-detect from the wallpaper. matugen's `current` output stays the
@@ -112,7 +95,7 @@ Column {
         visible: !MatusConfig.useCustomGenerator
         iconName: "palette"
         title: "Theme mode"
-        active: MatusConfig.colorScheme !== "dark"
+        active: true
         subtitle: MatusConfig.colorScheme === "smart" ? "Smart · " + (Theming.currentTheme === "dark" ? "Dark" : "Light") : MatusConfig.colorScheme === "light" ? "Light" : "Dark"
 
         MatusSplitButton {
@@ -146,7 +129,7 @@ Column {
         visible: !MatusConfig.useCustomGenerator
         iconName: "invert_colors"
         title: "Scheme type"
-        active: MatusConfig.matugenType !== "scheme-tonal-spot"
+        active: true
         subtitle: _typeLabel(MatusConfig.matugenType)
 
         MatusSplitButton {
@@ -197,6 +180,23 @@ Column {
             onSelected: function (index) {
                 MatusConfig.matugenType = model[index].value;
                 MatusLogger.log("Set", "Matugen scheme type: " + model[index].value);
+                Theming.recolorRequested();
+            }
+        }
+    }
+
+    // Toggle to use a custom generator command instead of matugen.
+    MatusSettingsRow {
+        iconName: "settings"
+        title: "Use custom generator"
+        subtitle: "Use a custom command instead of matugen"
+        active: MatusConfig.useCustomGenerator
+
+        MatusToggleSwitch {
+            checked: MatusConfig.useCustomGenerator
+            onToggled: {
+                MatusConfig.useCustomGenerator = !MatusConfig.useCustomGenerator;
+                MatusLogger.log("Set", "Use custom generator: " + MatusConfig.useCustomGenerator);
                 Theming.recolorRequested();
             }
         }
