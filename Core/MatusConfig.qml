@@ -92,9 +92,10 @@ Item {
     property alias wallpaperGenerator: adapter.wallpaperGenerator
     // Toggle to use the custom color generator command instead of matugen.
     property alias useCustomGenerator: adapter.useCustomGenerator
-    // Preferred matugen mode ("dark"|"light"). Drives the -m flag for shell-initiated
-    // matugen runs; synced from config.current by Theming.updateAutoTheme() when
-    // matugen runs outside the shell (current stays the source of truth).
+    // Preferred matugen mode ("dark"|"light"|"smart"). Drives the -m flag for shell-
+    // initiated matugen runs. "smart" lets matugen auto-detect light/dark from the
+    // wallpaper. updateAutoTheme() syncs dark/light from config.current but preserves
+    // "smart" so the preference survives across recolors.
     property alias colorScheme: adapter.colorScheme
     // Preferred matugen scheme type. Drives the -t flag (scheme-tonal-spot,
     // scheme-monochrome, scheme-neutral, etc.). Defaults to matugen's own default.

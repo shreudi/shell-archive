@@ -51,6 +51,7 @@ Item {
         }
         MatusConfig.wallpaperPath = "file://" + clean;
         _startupMatugenDone = true; // an apply counts as the startup matugen
+        Theming._overrideMode = ""; // clear session override so persisted preference applies
         updateCurrentLink(clean);
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
         _runMatugen(clean);
@@ -141,7 +142,7 @@ Item {
     // Triggered by theme toggle / settings mode change via Theming.recolorRequested.
     function recolor() {
         var p = _resolvedPath();
-        MatusLogger.log("Wp", "Recoloring mode " + MatusConfig.colorScheme + ": " + p);
+        MatusLogger.log("Wp", "Recoloring mode " + Theming.effectiveMode + ": " + p);
         _runMatugen(p);
     }
 
@@ -152,8 +153,8 @@ Item {
         var custom = MatusConfig.useCustomGenerator;
         var gen = MatusConfig.wallpaperGenerator;
         if (!custom || gen.length === 0)
-            return ["matugen", "image", matugenProc._imagePath, "--source-color-index", "0", "-m", MatusConfig.colorScheme, "-t", MatusConfig.matugenType];
-        var cmd = gen.replace(/\$wallpaper/g, _shq(matugenProc._imagePath)).replace(/\$mode/g, MatusConfig.colorScheme).replace(/\$output/g, _shq(_quickshellColorsPath));
+            return ["matugen", "image", matugenProc._imagePath, "--source-color-index", "0", "-m", Theming.effectiveMode, "-t", MatusConfig.matugenType];
+        var cmd = gen.replace(/\$wallpaper/g, _shq(matugenProc._imagePath)).replace(/\$mode/g, Theming.effectiveMode).replace(/\$output/g, _shq(_quickshellColorsPath));
         return ["sh", "-c", cmd];
     }
 
@@ -226,7 +227,7 @@ Item {
         }
         onRunningChanged: if (running) {
             _processedPath = _imagePath;
-            _processedMode = MatusConfig.colorScheme;
+            _processedMode = Theming.effectiveMode;
         }
         onExited: function (exitCode) {
             if (exitCode === 0) {
@@ -242,7 +243,7 @@ Item {
                 MatusLogger.error("Wp", "recolor failed (exit " + exitCode + "): " + _stderrText);
             }
             // Re-run if a newer path or mode change was queued while we were running.
-            if (_imagePath !== _processedPath || MatusConfig.colorScheme !== _processedMode)
+            if (_imagePath !== _processedPath || Theming.effectiveMode !== _processedMode)
                 running = true;
         }
     }

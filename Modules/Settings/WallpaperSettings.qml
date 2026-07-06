@@ -104,22 +104,36 @@ Column {
         }
     }
 
-    // Preferred matugen color scheme mode. Drives the -m flag for shell-initiated
-    // recolors and persists across reboots. matugen's `current` output stays the
+    // Preferred matugen color scheme mode. Drives the -m flag (dark|light|smart)
+    // for shell-initiated recolors and persists across reboots. "smart" lets
+    // matugen auto-detect from the wallpaper. matugen's `current` output stays the
     // source of truth — see Theming.updateAutoTheme() for external-run syncing.
     MatusSettingsRow {
         visible: !MatusConfig.useCustomGenerator
         iconName: "palette"
         title: "Theme mode"
-        active: true
-        subtitle: MatusConfig.colorScheme === "light" ? "Light" : "Dark"
+        active: MatusConfig.colorScheme !== "dark"
+        subtitle: MatusConfig.colorScheme === "smart" ? "Smart · " + (Theming.currentTheme === "dark" ? "Dark" : "Light") : MatusConfig.colorScheme === "light" ? "Light" : "Dark"
 
-        MatusConnectedButton {
-            mode: MatusConnectedButton.Mode.TextOnly
-            model: ["Dark", "Light"]
-            currentIndex: MatusConfig.colorScheme === "light" ? 1 : 0
+        MatusSplitButton {
+            mode: MatusSplitButton.Mode.TextOnly
+            model: [
+                {
+                    text: "Dark",
+                    value: "dark"
+                },
+                {
+                    text: "Light",
+                    value: "light"
+                },
+                {
+                    text: "Smart",
+                    value: "smart"
+                }
+            ]
+            currentIndex: ["dark", "light", "smart"].indexOf(MatusConfig.colorScheme)
             onSelected: function (index) {
-                Theming.setThemeMode(index === 1 ? "light" : "dark");
+                Theming.setThemeMode(model[index].value);
             }
         }
     }

@@ -12,6 +12,15 @@ Item {
 
     property string currentTheme: "dark"
 
+    // Session-only override set by ThemeToggle (bar widget). When non-empty,
+    // matugen uses this instead of the persisted colorScheme. Cleared by
+    // applyWallpaper() (next wallpaper reverts to persisted preference) and by
+    // setThemeMode() (Settings selection takes precedence).
+    property string _overrideMode: ""
+
+    // The mode matugen actually runs with: override if active, else persisted colorScheme.
+    readonly property string effectiveMode: _overrideMode.length > 0 ? _overrideMode : MatusConfig.colorScheme
+
     // ponytail: baked dark M3 palette (from matushell.json) as pre-matugen fallback
     // so the first frame is already styled, not unstyled. Overwritten by _parseColors()
     // when colorFile loads; the dark->dark delta is imperceptible. Mirrors Caelestia's
@@ -402,32 +411,44 @@ Item {
     // Re-derive the displayed theme from matugen's `current` output (the source of
     // truth). Runs on colorFile load + onCurrentColorChanged, so it catches both
     // shell-initiated runs and external `matugen -m <mode>` runs. When the detected
-    // mode differs, sync currentTheme and persist it to colorScheme.
+    // mode differs, sync currentTheme. colorScheme is also synced — except when set
+    // to "smart", which is a user preference that must survive auto-detection.
     function updateAutoTheme() {
         var detected = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark";
         if (currentTheme !== detected) {
             currentTheme = detected;
             MatusLogger.log("Theme", "Synced to " + detected + " (from matugen output)");
         }
-        if (MatusConfig.colorScheme !== detected)
+        if (MatusConfig.colorScheme !== "smart" && MatusConfig.colorScheme !== detected)
             MatusConfig.colorScheme = detected;
     }
 
     // User-requested mode change: persist + flip currentTheme immediately + trigger a
-    // matugen recolor. updateAutoTheme() confirms (or corrects) currentTheme when
-    // matugen completes — current stays the source of truth.
+    // matugen recolor. "smart" skips the instant flip (currentTheme is set later by
+    // updateAutoTheme when matugen completes) and the OSD signal (which says Dark/Light).
     function setThemeMode(mode) {
-        if (MatusConfig.colorScheme === mode)
+        if (MatusConfig.colorScheme === mode && _overrideMode.length === 0)
             return;
+        _overrideMode = "";
         MatusConfig.colorScheme = mode;
-        currentTheme = mode; // instant flip so colors + OSD reflect the request immediately
+        if (mode !== "smart")
+            currentTheme = mode;
         MatusLogger.log("Theme", "Recoloring to " + mode);
         recolorRequested();
-        themeModeChanged();
+        if (mode !== "smart")
+            themeModeChanged();
     }
 
+    // ThemeToggle (bar): session-only override — does NOT persist to colorScheme.
+    // If the user set "smart" in Settings, that preference survives; the override
+    // is cleared on the next applyWallpaper() call.
     function toggleTheme() {
-        setThemeMode(MatusConfig.colorScheme === "dark" ? "light" : "dark");
+        var mode = currentTheme === "dark" ? "light" : "dark";
+        _overrideMode = mode;
+        currentTheme = mode;
+        MatusLogger.log("Theme", "Session override: " + mode);
+        recolorRequested();
+        themeModeChanged();
     }
 
     function withAlpha(baseColor, alpha) {
