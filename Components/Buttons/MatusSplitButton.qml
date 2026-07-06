@@ -369,7 +369,7 @@ Item {
                                 topRightRadius: isFirst ? Theming.radiusMd : radius
                                 bottomLeftRadius: isLast ? Theming.radiusMd : radius
                                 bottomRightRadius: isLast ? Theming.radiusMd : radius
-                                color: isSelected ? Theming.tertiaryContainer : itemMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
+                                color: isSelected ? Theming.secondaryContainer : itemMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
                                 Row {
                                     anchors.centerIn: parent
@@ -377,21 +377,21 @@ Item {
 
                                     MatusIcon {
                                         text: menuItem.isSelected ? "check" : ""
-                                        color: Theming.tertiaryContainerOn
+                                        color: Theming.secondaryContainerOn
                                         font.pixelSize: root.iconSize
                                         visible: menuItem.isSelected
                                     }
 
                                     MatusIcon {
                                         text: menuItem._icon
-                                        color: menuItem.isSelected ? Theming.tertiaryContainerOn : Theming.surfaceVariantOn
+                                        color: menuItem.isSelected ? Theming.secondaryContainerOn : Theming.surfaceVariantOn
                                         font.pixelSize: root.iconSize
                                         visible: text !== ""
                                     }
 
                                     Text {
                                         text: menuItem._text
-                                        color: menuItem.isSelected ? Theming.tertiaryContainerOn : Theming.surfaceOn
+                                        color: menuItem.isSelected ? Theming.secondaryContainerOn : Theming.surfaceOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: root.fontSize
                                         font.variableAxes: Theming.fontAxesMedium
