@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -290,7 +292,7 @@ Item {
                     readonly property real _effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(root.implicitWidth, 200)
 
                     x: {
-                        watcher.transform;
+                        const _transform = watcher.transform; // force binding re-eval on transform change
                         var ci = rightHalf.QsWindow.contentItem;
                         if (!ci)
                             return 0;
@@ -299,7 +301,7 @@ Item {
                         return Math.max(Theming.spacingSm, Math.min(pos.x - width, ci.width - width - Theming.spacingSm));
                     }
                     y: {
-                        watcher.transform;
+                        const _transform = watcher.transform; // force binding re-eval on transform change
                         var ci = rightHalf.QsWindow.contentItem;
                         if (!ci)
                             return 0;

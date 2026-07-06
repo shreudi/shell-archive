@@ -4,6 +4,8 @@ import qs.Components.Buttons
 import qs.Components.Rows
 
 Column {
+    id: root
+
     function _typeLabel(value) {
         var map = {
             "scheme-tonal-spot": "Tonal spot",
@@ -130,7 +132,7 @@ Column {
         iconName: "invert_colors"
         title: "Scheme type"
         active: true
-        subtitle: _typeLabel(MatusConfig.matugenType)
+        subtitle: root._typeLabel(MatusConfig.matugenType)
 
         MatusSplitButton {
             mode: MatusSplitButton.Mode.TextOnly
@@ -176,7 +178,7 @@ Column {
                     value: "scheme-smart"
                 }
             ]
-            currentIndex: _typeIndex(MatusConfig.matugenType)
+            currentIndex: root._typeIndex(MatusConfig.matugenType)
             onSelected: function (index) {
                 MatusConfig.matugenType = model[index].value;
                 MatusLogger.log("Set", "Matugen scheme type: " + model[index].value);
