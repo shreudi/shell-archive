@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
+import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Visual
 
@@ -235,7 +236,15 @@ Item {
         WlrLayershell.namespace: root.windowNamespace
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: {
+            if (!contentWindow.visible)
+                return WlrKeyboardFocus.None;
+
+            if (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.toplevels.values.length === 0)
+                return WlrKeyboardFocus.None;
+
+            return WlrKeyboardFocus.OnDemand;
+        }
         implicitWidth: root.popupWidth + root._effectiveOvershoot + 40 // +40px to safely contain shadow bounds
         implicitHeight: root.popupHeight + 40
         anchors.left: root._anchorSection === "left" || root._anchorSection === "middle"

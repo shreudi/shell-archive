@@ -3,6 +3,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
+import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
 import qs.Components.Visual
@@ -50,7 +51,15 @@ PanelWindow {
     exclusiveZone: 0
     WlrLayershell.namespace: "matushell:traymenu"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: {
+        if (!rootWindow.popupOpen)
+            return WlrKeyboardFocus.None;
+
+        if (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.toplevels.values.length === 0)
+            return WlrKeyboardFocus.None;
+
+        return WlrKeyboardFocus.OnDemand;
+    }
 
     anchors {
         top: true
