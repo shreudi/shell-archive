@@ -63,28 +63,68 @@ Column {
     MatusSettingsRow {
         iconName: "animation"
         title: "Transition"
-        active: MatusConfig.wallpaperTransition !== "random"
+        active: true
         subtitle: {
             switch (MatusConfig.wallpaperTransition) {
             case "fade":
-                return "Cross-fade only";
-            case "zoom":
-                return "Random zoom in/out";
-            case "slide":
-                return "Random slide direction";
+                return "Cross-fade";
+            case "zoomIn":
+                return "Zoom in";
+            case "zoomOut":
+                return "Zoom out";
+            case "slideUp":
+                return "Slide up";
+            case "slideDown":
+                return "Slide down";
+            case "slideLeft":
+                return "Slide left";
+            case "slideRight":
+                return "Slide right";
             default:
                 return "Random mix of all effects";
             }
         }
 
-        MatusConnectedButton {
-            mode: MatusConnectedButton.Mode.TextOnly
-            model: ["Random", "Fade", "Zoom", "Slide"]
-            currentIndex: ["random", "fade", "zoom", "slide"].indexOf(MatusConfig.wallpaperTransition)
+        MatusSplitButton {
+            mode: MatusSplitButton.Mode.TextOnly
+            model: [
+                {
+                    text: "Random",
+                    value: "random"
+                },
+                {
+                    text: "Fade",
+                    value: "fade"
+                },
+                {
+                    text: "Zoom in",
+                    value: "zoomIn"
+                },
+                {
+                    text: "Zoom out",
+                    value: "zoomOut"
+                },
+                {
+                    text: "Slide up",
+                    value: "slideUp"
+                },
+                {
+                    text: "Slide down",
+                    value: "slideDown"
+                },
+                {
+                    text: "Slide left",
+                    value: "slideLeft"
+                },
+                {
+                    text: "Slide right",
+                    value: "slideRight"
+                }
+            ]
+            currentIndex: ["random", "fade", "zoomIn", "zoomOut", "slideUp", "slideDown", "slideLeft", "slideRight"].indexOf(MatusConfig.wallpaperTransition)
             onSelected: function (index) {
-                var modes = ["random", "fade", "zoom", "slide"];
-                MatusConfig.wallpaperTransition = modes[index];
-                MatusLogger.log("Set", "Wallpaper transition: " + modes[index]);
+                MatusConfig.wallpaperTransition = model[index].value;
+                MatusLogger.log("Set", "Wallpaper transition: " + model[index].value);
             }
         }
     }

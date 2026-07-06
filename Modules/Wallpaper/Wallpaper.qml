@@ -47,6 +47,8 @@ Variants {
                 var slides = ["slideUp", "slideDown", "slideLeft", "slideRight"];
                 return slides[Math.floor(Math.random() * slides.length)];
             }
+            if (transitionModes.includes(pref))
+                return pref;
             return transitionModes[Math.floor(Math.random() * transitionModes.length)];
         }
 
