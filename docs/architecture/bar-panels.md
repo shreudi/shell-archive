@@ -48,7 +48,7 @@ Widgets that require specific hardware are conditionally bypassed using `isWidge
 *   `powerProfileToggle` → Bypassed if `!MatusBatteryService.isPresent && !MatusPowerProfileService.available`.
 
 ### 2.3 Widget Decoupling via `MatusOverlays`
-Bar widgets do not hold direct references to panels or services. Instead, toggle widgets call signals on the `MatusOverlays` singleton (e.g. `MatusOverlays.toggleControlCenter()`), and the bar root routes each signal to the corresponding panel instance via `Connections`. See [components.md §8](../ui/components.md) for the full signal list.
+Bar widgets do not hold direct references to panels or services. Instead, toggle widgets call signals on the `MatusOverlays` singleton (e.g. `MatusOverlays.toggleControlCenter()`), and the `UnifiedShellOverlays` component routes each signal to the corresponding panel instance via `Connections`. See [components.md §8](../ui/components.md) for the full signal list.
 
 ---
 
@@ -123,12 +123,14 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 1. **Frame ring** (`ScreenFrameContent`, z:1) — `MultiEffect` with `maskInverted: true` cuts a rounded-rect hole in a `surfaceContainer` fill, leaving the border ring. Thickness animates to 0 on fullscreen and ramps back on bar/dock hover.
 2. **Bar backgrounds** (`ScreenFrameContent`, z:1) — all 3 bar modes (flat/waterdrop/hugging) with shadows. Positioned via `MatusOverlays.barContent` property references (`_contentHeight`, `_revealTranslateY`, etc.).
 3. **Dock background** (`ScreenFrameContent`, z:1) — dynamic island shape synced from `drawersContentLoader.item` (`islandWidth`, `islandHeight`).
-4. **Bar content** (`BarContent`, z:2) — widgets, hover areas, sub-panel launchers, shortcuts. Single instance, gated to primary screen via `Loader { active: modelData === barScreen }`.
-5. **Drawers content** (`DrawersContent`, z:3) — dock + launcher + shortcuts. Single instance, gated to primary screen. Stacked above bar so launcher click-catcher intercepts clicks with z-priority.
+4. **Bar content** (`BarContent`, z:2) — widgets, hover areas, sub-panel launchers. Single instance, gated to primary screen via `Loader { active: modelData === barScreen }`.
+5. **Drawers content** (`DrawersContent`, z:3) — dock + launcher. Single instance, gated to primary screen. Stacked above bar so launcher click-catcher intercepts clicks with z-priority.
+6. **Overlay panels** (`UnifiedShellOverlays`, z:4) — lazy loaders for Control Center, Settings, Notifications, Power Menu, Media Player, Wallpaper Picker. Single instance, gated to primary screen.
+7. **Shortcuts** (`UnifiedShellShortcuts`, non-visual) — all 13 system-wide global shortcuts. Single instance, gated to primary screen.
 
 **Why unified:** Each `PanelWindow` is a separate Wayland surface. Hyprland blurs surfaces independently. When bar and dock backgrounds lived on separate surfaces, blur created visible seams at boundaries. One surface = one blur sample = seamless result.
 
-**Input mask:** The panel's `mask: Region` is a union of interactive hitboxes (`BarContent.hoverHitbox`, `.contentHitbox`, `DrawersContent.launcherHitbox`, `.dockEdgeHitbox`, `.dockContentHitbox`, `.dockBufferHitbox`). Everything else passes through to windows below.
+**Input mask:** The panel's input mask is encapsulated in `UnifiedShellMask.qml`. It is a union of interactive hitboxes (`BarContent.hoverHitbox`, `.contentHitbox`, `DrawersContent.launcherHitbox`, `.dockEdgeHitbox`, `.dockContentHitbox`, `.dockBufferHitbox`). Everything else passes through to windows below.
 
 **Keyboard focus:** `WlrLayershell.keyboardFocus` binds to `DrawersContent.needsKeyboardFocus` — goes `Exclusive` when the launcher needs text input, `None` otherwise.
 

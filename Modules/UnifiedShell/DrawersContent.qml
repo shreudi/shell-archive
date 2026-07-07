@@ -10,22 +10,20 @@ import qs.Modules.Drawers.Widgets.Launcher
 Item {
     id: root
 
+    // --- Properties ---
     property var shellPanel: null
     property var screen: null
-    // Hitboxes exposed for the unified panel's input mask (Region { item: ... }).
-    // Three separate zones mirror the bar's HoverHandler-in-Item pattern (bottom-anchored
-    // so top/bottom are inverted: edge strip is at the bottom, buffer is above the content).
+
     readonly property alias launcherHitbox: outsideClickCatcher
     readonly property alias dockEdgeHitbox: bottomEdgeArea
     readonly property alias dockContentHitbox: islandContainer
     readonly property alias dockBufferHitbox: topBufferArea
     readonly property alias dockWidget: dockInstance
-    // Drives the unified panel's WlrKeyboardFocus binding.
+
     property bool needsKeyboardFocus: launcherActive || _pendingOpen
-    // Pixels to reserve at the bottom of the screen so windows don't slide under the dock.
-    // Matches the old Drawers.qml exclusiveZone formula exactly.
+
     readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight : -1)
-    // --- State ---
+
     readonly property int _frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     property bool _pendingOpen: false
@@ -48,20 +46,58 @@ Item {
         }
     }
     property real revealProgress: 0
-    // Exposed for unified ScreenFrame background rendering (animated island dimensions)
     readonly property real islandWidth: root.targetWidth
     readonly property real islandHeight: root.targetHeight
-    // Instant reveal target (0 or 1) for parallel animation in ScreenFrameContent (avoids cross-FBO lag).
     readonly property real targetRevealProgress: reveal ? 1 : 0
-    // Hover zones active when dock can be revealed by hover (enabled and not pinned).
     readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && !MatusConfig.dockPinned
-    // Combined hover state from all three zones — drives Dock.hovered.
     readonly property bool _dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered
 
+    // --- Functions ---
+    function toggleLauncher() {
+        if (!launcherLoader.active) {
+            root._pendingOpen = true;
+            launcherLoader.toggle();
+        } else if (launcherLoader.item) {
+            launcherLoader.item.toggle();
+        }
+    }
+
+    function toggleClipboard() {
+        if (!launcherLoader.active) {
+            root._pendingOpen = true;
+            launcherLoader._pendingCommand = "clipboard";
+            launcherLoader.active = true;
+        } else if (launcherLoader.item) {
+            launcherLoader.item.toggleClipboard();
+        }
+    }
+
+    function toggleCalculator() {
+        if (!launcherLoader.active) {
+            root._pendingOpen = true;
+            launcherLoader._pendingCommand = "calculator";
+            launcherLoader.active = true;
+        } else if (launcherLoader.item) {
+            launcherLoader.item.toggleCalculator();
+        }
+    }
+
+    function toggleEmoji() {
+        if (!launcherLoader.active) {
+            root._pendingOpen = true;
+            launcherLoader._pendingCommand = "emoji";
+            launcherLoader.active = true;
+        } else if (launcherLoader.item) {
+            launcherLoader.item.toggleEmoji();
+        }
+    }
+
+    // --- Event Handlers & Connections ---
     onRevealProgressChanged: {
         if (revealProgress === 0)
             _closingLauncher = false;
     }
+
     onLauncherActiveChanged: {
         if (launcherActive) {
             _pendingOpen = true;
@@ -73,16 +109,20 @@ Item {
             _closingLauncher = !dockInstance.isActive;
         }
     }
+
     onRevealChanged: {
         revealProgress = reveal ? 1 : 0;
     }
+
     Component.onCompleted: {
         MatusOverlays.drawersContent = root;
         _preloadTimer.start();
     }
+
     anchors.fill: parent
     z: 3
 
+    // --- Child Components ---
     Timer {
         id: _preloadTimer
 
@@ -93,8 +133,6 @@ Item {
         }
     }
 
-    // Outside-click catcher — closes the launcher when clicking empty space.
-    // Also serves as the full-screen mask hitbox when launcher is active.
     MouseArea {
         id: outsideClickCatcher
 
@@ -106,12 +144,6 @@ Item {
         }
     }
 
-    // === Dock hover zones (HoverHandler-in-Item pattern, mirrored from BarContent) ===
-
-    // Bottom edge strip — reveal trigger when dock is hidden, and frame-ring hover
-    // keeper when revealed. Analogous to bar's topHoverArea. Height shrinks to just
-    // the frame inset when revealed so it covers only the area below islandContainer
-    // (frame ring zone) — no overlap with dock buttons above it.
     Item {
         id: bottomEdgeArea
 
@@ -127,8 +159,6 @@ Item {
         }
     }
 
-    // Clipped content viewport — hosts dock + launcher, clips to revealProgress.
-    // Content HoverHandler keeps dock revealed while the user interacts with it.
     Item {
         id: islandContainer
 
@@ -153,7 +183,6 @@ Item {
             height: root.targetHeight
             clip: true
 
-            // Dock content — fades out when launcher is active.
             Dock {
                 id: dockInstance
 
@@ -172,7 +201,6 @@ Item {
                 }
             }
 
-            // Lazy-loaded launcher — activated on demand, fades in on open.
             Loader {
                 id: launcherLoader
 
@@ -231,8 +259,6 @@ Item {
                 NumberAnimation {
                     duration: Theming.motionDurationDefaultSpatial
                     easing.type: Easing.BezierSpline
-                    // Use default effects (no overshoot) during open reveal,
-                    // and default spatial (overshoot) during close and results filtering.
                     easing.bezierCurve: (root.reveal && root.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
                 }
             }
@@ -242,15 +268,11 @@ Item {
             NumberAnimation {
                 duration: Theming.motionDurationDefaultSpatial
                 easing.type: Easing.BezierSpline
-                // Downgrade to effects curve when shrinking (dock -> launcher) to prevent inward overshoot (ONLY WHEN Dock width > Launcher)
-                // Keep spatial overshoot when expanding back (launcher -> dock).
                 easing.bezierCurve: (root.launcherActive && dockInstance.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
             }
         }
     }
 
-    // Top buffer zone — prevents accidental close when mouse drifts above dock content.
-    // Analogous to bar's bottomHoverArea; only active when dock is revealed and hover-revealable.
     Item {
         id: topBufferArea
 
@@ -266,69 +288,9 @@ Item {
         }
     }
 
-    // --- Global shortcuts ---
-    GlobalShortcut {
-        appid: "matushell"
-        name: "launcher"
-        description: "Toggle app launcher"
-        onPressed: {
-            if (!launcherLoader.active) {
-                root._pendingOpen = true;
-                launcherLoader.toggle();
-            } else if (launcherLoader.item) {
-                launcherLoader.item.toggle();
-            }
-        }
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
-        name: "clipboard"
-        description: "Toggle clipboard manager"
-        onPressed: {
-            if (!launcherLoader.active) {
-                root._pendingOpen = true;
-                launcherLoader._pendingCommand = "clipboard";
-                launcherLoader.active = true;
-            } else if (launcherLoader.item) {
-                launcherLoader.item.toggleClipboard();
-            }
-        }
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
-        name: "calculator"
-        description: "Toggle calculator"
-        onPressed: {
-            if (!launcherLoader.active) {
-                root._pendingOpen = true;
-                launcherLoader._pendingCommand = "calculator";
-                launcherLoader.active = true;
-            } else if (launcherLoader.item) {
-                launcherLoader.item.toggleCalculator();
-            }
-        }
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
-        name: "emoji"
-        description: "Toggle emoji picker"
-        onPressed: {
-            if (!launcherLoader.active) {
-                root._pendingOpen = true;
-                launcherLoader._pendingCommand = "emoji";
-                launcherLoader.active = true;
-            } else if (launcherLoader.item) {
-                launcherLoader.item.toggleEmoji();
-            }
-        }
-    }
-
     Connections {
         function onToggleLauncher() {
-            launcherLoader.toggle();
+            root.toggleLauncher();
         }
 
         target: MatusOverlays
@@ -338,7 +300,6 @@ Item {
         NumberAnimation {
             id: revealAnimation
 
-            // faster mimic bar reveal
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.launcherActive ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects

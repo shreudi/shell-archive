@@ -43,41 +43,10 @@ Item {
             }
 
             // Input mask: capture only the interactive hitboxes from bar + drawers;
-            // everything else passes through to windows below. Region uses item
-            // geometry regardless of visibility, so each zone is gated on its
-            // active state to avoid a full-screen catcher eating all clicks.
-            mask: Region {
-                Region {
-                    item: (barContentLoader.item && barContentLoader.item.hoverZoneActive && MatusOverlays.activePopups === 0) ? barContentLoader.item.hoverHitbox : null
-                }
-
-                Region {
-                    item: (barContentLoader.item && (!barContentLoader.item.effectiveAutoHide || barContentLoader.item.reveal)) ? barContentLoader.item.contentHitbox : null
-                }
-
-                Region {
-                    item: (barContentLoader.item && barContentLoader.item.hoverZoneActive && barContentLoader.item.reveal && MatusOverlays.activePopups === 0) ? barContentLoader.item.bottomHoverHitbox : null
-                }
-
-                Region {
-                    item: (drawersContentLoader.item && drawersContentLoader.item.launcherActive) ? drawersContentLoader.item.launcherHitbox : null
-                }
-
-                // Dock edge strip — always active when hover-revealable; shrinks to _frameInset
-                // height when revealed (covers frame ring zone below islandContainer only).
-                Region {
-                    item: (drawersContentLoader.item && drawersContentLoader.item.dockHoverZoneActive) ? drawersContentLoader.item.dockEdgeHitbox : null
-                }
-
-                // Dock content — active when the dock or launcher is revealed.
-                Region {
-                    item: (drawersContentLoader.item && drawersContentLoader.item.reveal) ? drawersContentLoader.item.dockContentHitbox : null
-                }
-
-                // Dock top buffer — anti-close zone above content; only when hover-revealable and revealed.
-                Region {
-                    item: (drawersContentLoader.item && drawersContentLoader.item.dockHoverZoneActive && drawersContentLoader.item.reveal) ? drawersContentLoader.item.dockBufferHitbox : null
-                }
+            // everything else passes through to windows below.
+            mask: UnifiedShellMask {
+                barContent: barContentLoader.item
+                drawersContent: drawersContentLoader.item
             }
 
             Behavior on revealOpacity {
@@ -94,7 +63,7 @@ Item {
                 z: 1
                 opacity: shellPanel.revealOpacity
                 targetScreen: shellPanel.modelData
-                barWindow: MatusOverlays.barContent
+                barWindow: barContentLoader.item
                 drawersWindow: drawersContentLoader.item
             }
 
@@ -134,6 +103,30 @@ Item {
                     anchors.fill: parent
                     screen: shellPanel.modelData
                 }
+            }
+
+            // Centralized overlays (CC, notifications, settings, etc.)
+            Loader {
+                id: overlaysLoader
+
+                active: shellPanel.modelData === unifiedShell.barScreen
+                anchors.fill: parent
+                z: 4
+                opacity: shellPanel.revealOpacity
+
+                sourceComponent: UnifiedShellOverlays {
+                    shellPanel: shellPanel
+                    barWindow: barContentLoader.item
+                }
+            }
+
+            // Centralized global shortcuts
+            Loader {
+                id: shortcutsLoader
+
+                active: shellPanel.modelData === unifiedShell.barScreen
+
+                sourceComponent: UnifiedShellShortcuts {}
             }
         }
     }
