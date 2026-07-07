@@ -91,7 +91,7 @@ Item {
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: (drawersWindow && drawersWindow.launcherActive && drawersWindow.dockWidget && drawersWindow.dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: (root.drawersWindow && root.drawersWindow.launcherActive && root.drawersWindow.dockWidget && root.drawersWindow.dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         }
     }
 
@@ -99,7 +99,7 @@ Item {
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: (drawersWindow && drawersWindow.reveal && drawersWindow.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: (root.drawersWindow && root.drawersWindow.reveal && root.drawersWindow.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         }
     }
 
@@ -110,7 +110,7 @@ Item {
         NumberAnimation {
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: (drawersWindow && drawersWindow.launcherActive) ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
+            easing.bezierCurve: (root.drawersWindow && root.drawersWindow.launcherActive) ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
         }
     }
 

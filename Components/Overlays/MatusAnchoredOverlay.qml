@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -253,7 +252,7 @@ Item {
 
                 x: root._contentX + 20
                 y: root._isConnected ? 0 : panelAnim.panelOffsetY + 20
-                width: root._isConnected ? root.popupWidth + (_doubleBlobs ? root._bulge * 2 : root._bulge) : root.popupWidth
+                width: root._isConnected ? root.popupWidth + (root._doubleBlobs ? root._bulge * 2 : root._bulge) : root.popupWidth
                 height: root._isConnected ? Math.max(0, root.contentHeight * root._contentSpatialProgress) : root.contentHeight
                 opacity: root._isConnected ? 1 : panelAnim.panelOpacity
                 scale: root._isConnected ? 1 : panelAnim.panelScale

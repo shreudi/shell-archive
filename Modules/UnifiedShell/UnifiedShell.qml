@@ -16,7 +16,7 @@ Item {
         model: Quickshell.screens
 
         PanelWindow {
-            id: shellPanel
+            id: shellWindow
 
             required property var modelData
             // ponytail: gate content reveal on shellReady. Window stays mapped
@@ -61,8 +61,8 @@ Item {
             ScreenFrameContent {
                 anchors.fill: parent
                 z: 1
-                opacity: shellPanel.revealOpacity
-                targetScreen: shellPanel.modelData
+                opacity: shellWindow.revealOpacity
+                targetScreen: shellWindow.modelData
                 barWindow: barContentLoader.item
                 drawersWindow: drawersContentLoader.item
             }
@@ -72,18 +72,18 @@ Item {
             Loader {
                 id: barContentLoader
 
-                active: shellPanel.modelData === unifiedShell.barScreen
+                active: shellWindow.modelData === unifiedShell.barScreen
                 anchors.fill: parent
                 z: 2
-                opacity: shellPanel.revealOpacity
+                opacity: shellWindow.revealOpacity
                 // unifiedShell) don't resolve — only the injected modelData does.
-                onLoaded: item.shellPanel = shellPanel
+                onLoaded: item.shellPanel = shellWindow
 
                 sourceComponent: BarContent {
                     anchors.fill: parent
-                    screen: shellPanel.modelData
+                    screen: shellWindow.modelData
                 }
-                // sourceComponent is an isolated context where outer ids (shellPanel,
+                // sourceComponent is an isolated context where outer ids (shellWindow,
             }
 
             // Drawers content (dock + launcher + shortcuts) — single instance on
@@ -91,17 +91,17 @@ Item {
             Loader {
                 id: drawersContentLoader
 
-                active: shellPanel.modelData === unifiedShell.barScreen
+                active: shellWindow.modelData === unifiedShell.barScreen
                 anchors.fill: parent
                 z: 3
-                opacity: shellPanel.revealOpacity
+                opacity: shellWindow.revealOpacity
                 onLoaded: {
-                    item.shellPanel = shellPanel;
+                    item.shellPanel = shellWindow;
                 }
 
                 sourceComponent: DrawersContent {
                     anchors.fill: parent
-                    screen: shellPanel.modelData
+                    screen: shellWindow.modelData
                 }
             }
 
@@ -109,13 +109,13 @@ Item {
             Loader {
                 id: overlaysLoader
 
-                active: shellPanel.modelData === unifiedShell.barScreen
+                active: shellWindow.modelData === unifiedShell.barScreen
                 anchors.fill: parent
                 z: 4
-                opacity: shellPanel.revealOpacity
+                opacity: shellWindow.revealOpacity
 
                 sourceComponent: UnifiedShellOverlays {
-                    shellPanel: shellPanel
+                    shellPanel: shellWindow
                     barWindow: barContentLoader.item
                 }
             }
@@ -124,7 +124,7 @@ Item {
             Loader {
                 id: shortcutsLoader
 
-                active: shellPanel.modelData === unifiedShell.barScreen
+                active: shellWindow.modelData === unifiedShell.barScreen
 
                 sourceComponent: UnifiedShellShortcuts {}
             }

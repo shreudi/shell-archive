@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell.Hyprland
 import qs.Core
 import qs.Modules.Drawers.Widgets.Dock
 import qs.Modules.Drawers.Widgets.Launcher
@@ -235,7 +234,7 @@ Item {
                     interval: 16
                     onTriggered: {
                         if (launcherLoader.item) {
-                            var cmd = launcherLoader._pendingCommand;
+                            const cmd = launcherLoader._pendingCommand;
                             launcherLoader._pendingCommand = "";
                             if (cmd === "launcher")
                                 launcherLoader.item.toggle();
