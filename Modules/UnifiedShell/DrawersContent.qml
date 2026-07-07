@@ -241,7 +241,7 @@ Item {
                             else if (cmd === "clipboard")
                                 launcherLoader.item.toggleClipboard();
                             else if (cmd === "calculator")
-                                launcherLoader.item.toggleClipboard();
+                                launcherLoader.item.toggleCalculator();
                             else if (cmd === "emoji")
                                 launcherLoader.item.toggleEmoji();
                         }

@@ -76,14 +76,14 @@ Item {
                 anchors.fill: parent
                 z: 2
                 opacity: shellWindow.revealOpacity
-                // unifiedShell) don't resolve — only the injected modelData does.
                 onLoaded: item.shellPanel = shellWindow
 
+                // sourceComponent is an isolated context where outer ids (shellWindow,
+                // unifiedShell) don't resolve — only the injected modelData does.
                 sourceComponent: BarContent {
                     anchors.fill: parent
                     screen: shellWindow.modelData
                 }
-                // sourceComponent is an isolated context where outer ids (shellWindow,
             }
 
             // Drawers content (dock + launcher + shortcuts) — single instance on
