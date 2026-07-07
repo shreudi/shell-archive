@@ -7,13 +7,13 @@ import qs.Core
 Item {
     id: root
 
-    // API Properties
+    // --- Public API ---
     property var barWindow: null
     property bool isOpen: false
     property int modalWidth: 400
     property int modalHeight: 400
     property string windowNamespace: ""
-    // Fast Spatial is the default; Settings overrides to Default Spatial for its larger panel
+    // Fast Spatial is the default; Settings overrides to Default Spatial for its larger panel.
     property int spatialDuration: Theming.motionDurationFastSpatial
     property var spatialCurve: Theming.motionCurveDefaultSpatial
     default property alias contentData: contentSlot.data
@@ -21,20 +21,19 @@ Item {
     signal closeRequested
     signal closeFinished
 
+    // --- Functions ---
     function open() {
         if (!barWindow || isOpen)
-            return ;
+            return;
 
         isOpen = true;
-        // Defer window mapping to the next event-loop tick so the click event
-        // (and its ripple animation) finishes processing before the scene graph
-        // initializes the new surface. Synchronous mapping under
-        // QSG_RENDER_LOOP=threaded blocks the GUI thread during FBO/shader
-        // allocation, freezing the ripple and triggering duplicate press events.
-        Qt.callLater(function() {
+        // Defer window mapping to next tick so the click ripple animation finishes before
+        // the scene graph initializes the surface (synchronous mapping freezes the ripple
+        // and can trigger duplicate press events under threaded render loop).
+        Qt.callLater(function () {
             const screen = barWindow.screen;
             if (!screen)
-                return ;
+                return;
 
             panelWindow.screen = screen;
             panelWindow.visible = true;
@@ -45,16 +44,15 @@ Item {
         });
     }
 
-    // Close the panel
     function close() {
         isOpen = false;
     }
 
-    // Toggle open/close
     function toggle() {
         isOpen ? close() : open();
     }
 
+    // --- Child Objects ---
     MatusPanelAnimation {
         id: panelAnim
 
@@ -72,6 +70,9 @@ Item {
 
         visible: false
         color: "transparent"
+        // ExclusionMode.Ignore (-1 in protocol) detaches from compositor usable-area math so
+        // anchors.centerIn places the modal in the true physical monitor center, not offset
+        // by the bar's exclusive zone. See docs/constraints/gotchas.md §9.
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: root.windowNamespace
         WlrLayershell.layer: WlrLayer.Overlay
@@ -84,7 +85,7 @@ Item {
             right: true
         }
 
-        // Scrim overlay
+        // Scrim — click outside the card to close.
         MouseArea {
             anchors.fill: parent
             onClicked: root.closeRequested()
@@ -101,23 +102,23 @@ Item {
             opacity: panelAnim.panelOpacity
             scale: panelAnim.panelScale
             transformOrigin: Item.Center
-            Keys.onPressed: function(event) {
+            Keys.onPressed: function (event) {
                 if (event.key === Qt.Key_Escape) {
                     root.closeRequested();
                     event.accepted = true;
                 }
             }
 
-            // Consume clicks inside the card and blur focused inputs
+            // Consume clicks inside the card and return focus to the wrapper (blurs text inputs).
             MouseArea {
                 anchors.fill: parent
-                onClicked: function(event) {
+                onClicked: function (event) {
                     animatedWrapper.forceActiveFocus();
                     event.accepted = true;
                 }
             }
 
-            // Background separated from content so MultiEffect shadow does not distort text/icons
+            // Background separated from content so the MultiEffect shadow doesn't distort text/icons.
             // ponytail: follows ScreenFrameContent.qml parent shadow flattening pattern
             Rectangle {
                 id: bgRect
@@ -139,7 +140,7 @@ Item {
                 }
             }
 
-            // Content rendered above bgRect so it is unaffected by the shadow effect
+            // Content rendered above bgRect so it is unaffected by the shadow effect.
             Item {
                 id: contentSlot
 

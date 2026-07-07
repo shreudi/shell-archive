@@ -9,29 +9,28 @@ import qs.Modules.Bar.Components
 Item {
     id: root
 
-    property bool expanded: false
-    readonly property bool containsMouse: hoverHandler.hovered
-    readonly property real _s: Theming.paddingMultiplier
-    readonly property int _padH: Math.round(Theming.spacingMd * _s)
-    readonly property int _padV: Math.round(Theming.spacingSm * _s)
-    readonly property int _itemSpacing: Math.round(Theming.spacingSm * _s)
+    // --- Layout State ---
+    readonly property real s: Theming.paddingMultiplier
+    readonly property int padH: Math.round(Theming.spacingMd * s)
+    readonly property int padV: Math.round(Theming.spacingSm * s)
+    readonly property int itemSpacing: Math.round(Theming.spacingSm * s)
     readonly property real targetWidth: {
         if (SystemTray.items.values.length === 0)
             return 0;
 
-        var basePadding = _padH * 2;
-        var itemsWidth = SystemTray.items.values.length * (Theming.barPillHeight + _itemSpacing) - _itemSpacing;
+        var basePadding = padH * 2;
+        var itemsWidth = SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing;
         if (!MatusConfig.barTrayCompact)
             return itemsWidth + basePadding;
 
         var arrowWidth = Theming.barPillHeight;
-        return expanded ? (arrowWidth + _itemSpacing + itemsWidth + basePadding) : Theming.barPillHeight;
+        return expanded ? (arrowWidth + itemSpacing + itemsWidth + basePadding) : Theming.barPillHeight;
     }
     property real currentLeftMargin: {
         if (!MatusConfig.barTrayCompact)
-            return _padH;
+            return padH;
 
-        return expanded ? _padH : 0;
+        return expanded ? padH : 0;
     }
     property real arrowContainerWidth: {
         if (!MatusConfig.barTrayCompact)
@@ -40,6 +39,11 @@ Item {
         return Theming.barPillHeight;
     }
 
+    // --- Public State ---
+    property bool expanded: false
+    readonly property bool containsMouse: hoverHandler.hovered
+
+    // --- Functions ---
     function isAnyMenuOpen() {
         for (var i = 0; i < itemsRepeater.count; i++) {
             var widget = itemsRepeater.itemAt(i);
@@ -114,7 +118,7 @@ Item {
         anchors.leftMargin: root.currentLeftMargin
         anchors.verticalCenter: parent.verticalCenter
         height: parent.height
-        spacing: root._itemSpacing
+        spacing: root.itemSpacing
 
         Item {
             id: expandArrowContainer
@@ -195,11 +199,11 @@ Item {
         Row {
             id: itemsRow
 
-            spacing: root._itemSpacing
+            spacing: root.itemSpacing
             height: parent.height
             clip: true
             width: {
-                var totalW = SystemTray.items.values.length * (Theming.barPillHeight + root._itemSpacing) - root._itemSpacing;
+                var totalW = SystemTray.items.values.length * (Theming.barPillHeight + root.itemSpacing) - root.itemSpacing;
                 if (!MatusConfig.barTrayCompact)
                     return totalW;
 

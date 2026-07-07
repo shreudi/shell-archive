@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
@@ -32,7 +34,7 @@ Item {
         return Math.ceil(scaledMin);
     }
     readonly property int popupMaxMargin: 80
-    readonly property int _verticalBuffer: Theming.panelPadding * 2 + overlay._overshootBuffer
+    readonly property int _verticalBuffer: Theming.panelPadding * 2 + overlay.overshootBuffer
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
@@ -166,10 +168,10 @@ Item {
                             var d = "M 0 " + h;
                             d += " L 0 " + (yMid + amp * Math.sin(ph));
                             var segments = 16;
-                            for (var i = 1; i <= segments; i++) {
-                                var x = (i / segments) * w;
-                                var angle = (x / wavelength) * 2 * Math.PI + ph;
-                                var y = yMid + amp * Math.sin(angle);
+                            for (let i = 1; i <= segments; i++) {
+                                let x = (i / segments) * w;
+                                let angle = (x / wavelength) * 2 * Math.PI + ph;
+                                let y = yMid + amp * Math.sin(angle);
                                 d += " L " + x + " " + y;
                             }
                             d += " L " + w + " " + h;

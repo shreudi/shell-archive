@@ -8,13 +8,15 @@ import qs.Core
 Item {
     id: root
 
+    // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
     readonly property real fs: Theming.fontMultiplier
     readonly property int pillPadH: Math.round(MatusConfig.wsPillPad * s)
     readonly property int pillPadV: Math.round(MatusConfig.wsPillPad * 0.5 * s)
 
+    // --- Workspace Data ---
     // ponytail: map rebuilt on values change, O(N) total instead of O(M*N) per-dot scan
-    property var _wsMap: {
+    property var wsMap: {
         var map = {};
         var all = Hyprland.workspaces.values;
         for (let i = 0; i < all.length; i++)
@@ -22,7 +24,7 @@ Item {
         return map;
     }
 
-    property int _maxWorkspaceId: {
+    property int maxWorkspaceId: {
         var maxId = 0;
         var all = Hyprland.workspaces.values;
         for (let i = 0; i < all.length; i++)
@@ -47,7 +49,7 @@ Item {
         spacing: Math.round(6 * root.s)
 
         Repeater {
-            model: Math.max(MatusConfig.wsMinCount, root._maxWorkspaceId)
+            model: Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId)
 
             Rectangle {
                 id: wsDot
@@ -55,7 +57,7 @@ Item {
                 required property int index
                 property int wsId: index + 1
 
-                property var ws: root._wsMap[wsDot.wsId] || null
+                property var ws: root.wsMap[wsDot.wsId] || null
 
                 property bool isRelevant: ws ? (ws.id > -1 && (ws.active || (ws.toplevels && ws.toplevels.values && ws.toplevels.values.length > 0))) : false
                 property bool isActive: ws ? ws.active : false
@@ -69,6 +71,7 @@ Item {
                 color: wsDot.isActive ? (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary) : wsDot.isOccupied ? Theming.withAlpha(MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
 
                 Behavior on Layout.preferredWidth {
+                    // Suppress animation while bar is not yet fully revealed to avoid stuttering on startup.
                     enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
                     NumberAnimation {
