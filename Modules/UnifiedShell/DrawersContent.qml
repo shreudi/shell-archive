@@ -10,7 +10,7 @@ import qs.Modules.Drawers.Widgets.Launcher
 Item {
     id: root
 
-    // --- Properties ---
+    // --- Public API & Aliases ---
     property var shellPanel: null
     property var screen: null
 
@@ -20,14 +20,13 @@ Item {
     readonly property alias dockBufferHitbox: topBufferArea
     readonly property alias dockWidget: dockInstance
 
+    // --- Keyboard & Space Reservation ---
     property bool needsKeyboardFocus: launcherActive || _pendingOpen
-
     readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight : -1)
 
+    // --- Layout & Reveal State ---
     readonly property int _frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
-    property bool _pendingOpen: false
-    property bool _closingLauncher: false
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
     readonly property bool showDock: !launcherActive && dockInstance.isActive
     readonly property bool reveal: launcherActive || showDock
@@ -50,6 +49,10 @@ Item {
     readonly property real islandHeight: root.targetHeight
     readonly property real targetRevealProgress: reveal ? 1 : 0
     readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && !MatusConfig.dockPinned
+
+    // --- Local Private State ---
+    property bool _pendingOpen: false
+    property bool _closingLauncher: false
     readonly property bool _dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered
 
     // --- Functions ---
@@ -239,7 +242,7 @@ Item {
                             else if (cmd === "clipboard")
                                 launcherLoader.item.toggleClipboard();
                             else if (cmd === "calculator")
-                                launcherLoader.item.toggleCalculator();
+                                launcherLoader.item.toggleClipboard();
                             else if (cmd === "emoji")
                                 launcherLoader.item.toggleEmoji();
                         }

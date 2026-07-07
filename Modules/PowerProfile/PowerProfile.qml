@@ -32,7 +32,7 @@ Item {
         return Math.ceil(scaledMin);
     }
     readonly property int popupMaxMargin: 80
-    readonly property int _verticalBuffer: Theming.panelPadding * 2 + overlay._overshootBuffer
+    readonly property int _verticalBuffer: Theming.panelPadding * 2 + overlay.overshootBuffer
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;

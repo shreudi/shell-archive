@@ -22,7 +22,7 @@ Item {
         return Math.max(300, barWindow.screen.height - 80);
     }
     property real _sessionMaxHeight: 500
-    readonly property real _contentHeight: Math.max(0, _sessionMaxHeight - overlay._overshootBuffer)
+    readonly property real _contentHeight: Math.max(0, _sessionMaxHeight - overlay.overshootBuffer)
     property var _notifModel: []
 
     function _syncModel() {
@@ -41,7 +41,7 @@ Item {
 
         MatusLogger.log("Notif", "Opening notification panel");
         _syncModel();
-        _sessionMaxHeight = Math.min(_maxHeight, 600 + overlay._overshootBuffer);
+        _sessionMaxHeight = Math.min(_maxHeight, 600 + overlay.overshootBuffer);
         overlay.open();
     }
 

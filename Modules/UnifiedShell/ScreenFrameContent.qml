@@ -10,16 +10,15 @@ import qs.Components.Visual
 Item {
     id: root
 
+    // --- Target Screen & Monitor ---
     property var targetScreen: null
+    property HyprlandMonitor monitor: targetScreen ? Hyprland.monitorFor(targetScreen) : null
+    readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
+
+    // --- Frame Ring State ---
     property var barWindow: null
     property var drawersWindow: null
     readonly property int _baseThickness: MatusConfig.screenFrameThickness
-    property HyprlandMonitor monitor: targetScreen ? Hyprland.monitorFor(targetScreen) : null
-    readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
-    readonly property bool barHovered: barWindow && barWindow.reveal
-    readonly property bool dockHovered: drawersWindow && drawersWindow.reveal
-    readonly property real barRevealProgress: barWindow ? barWindow.revealProgress : 1
-    property real dockRevealProgress: drawersWindow ? drawersWindow.targetRevealProgress : 0
     readonly property bool frameRingVisible: MatusConfig.barMode === "connected" && !fullscreen
     // Base ring visibility progress: 0 when frame hidden, 1 normal, animated on fullscreen hover.
     readonly property real _hoverProgress: {
@@ -27,8 +26,8 @@ Item {
             return 0;
 
         if (fullscreen) {
-            if (barHovered || dockHovered)
-                return Math.max(barRevealProgress, dockRevealProgress);
+            if (barHovered || drawerHovered)
+                return Math.max(barRevealProgress, drawerRevealProgress);
 
             return 0;
         }
@@ -49,13 +48,17 @@ Item {
     readonly property real bottomThickness: root._baseThickness * root._hoverProgress
     readonly property real innerRadius: {
         if (fullscreen) {
-            if (!barHovered && !dockHovered)
+            if (!barHovered && !drawerHovered)
                 return 0;
 
-            return MatusConfig.screenCornerRadius * Math.max(barRevealProgress, dockRevealProgress);
+            return MatusConfig.screenCornerRadius * Math.max(barRevealProgress, drawerRevealProgress);
         }
         return MatusConfig.screenCornerRadius;
     }
+
+    // --- Status Bar Geometry Mappings ---
+    readonly property bool barHovered: barWindow && barWindow.reveal
+    readonly property real barRevealProgress: barWindow ? barWindow.revealProgress : 1
     readonly property bool hasBar: {
         if (!barWindow)
             return false;
@@ -66,21 +69,25 @@ Item {
         return barWindow.screen === targetScreen;
     }
     readonly property int barInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
-    readonly property real barContentHeight: barWindow ? barWindow._contentHeight : 0
-    readonly property real barTopPad: barWindow ? barWindow._topPad : 0
-    readonly property real barTranslateY: barWindow ? barWindow._revealTranslateY : 0
-    readonly property bool isFlat: barWindow && barWindow._isFlat
-    readonly property bool isWaterdrop: barWindow && barWindow._isWaterdrop
-    readonly property bool isHugging: barWindow && barWindow._isHugging
-    readonly property color barColor: root.frameRingVisible ? Theming.surfaceContainer : (barWindow ? barWindow._barColor : Theming.surface)
-    property real dockWidth: drawersWindow ? drawersWindow.islandWidth : 0
-    property real dockHeight: drawersWindow ? drawersWindow.islandHeight : 0
-    readonly property real dockBulge: drawersWindow ? drawersWindow.bulge : Theming.radiusLg
-    readonly property real dockRadius: Theming.radiusLg
-    readonly property real dockIslandHeight: Math.max(dockRadius + dockBulge, dockHeight)
-    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property real barContentHeight: barWindow ? barWindow.contentHeight : 0
+    readonly property real barTopPad: barWindow ? barWindow.topPad : 0
+    readonly property real barTranslateY: barWindow ? barWindow.revealTranslateY : 0
+    readonly property bool isFlat: barWindow && barWindow.isFlat
+    readonly property bool isWaterdrop: barWindow && barWindow.isWaterdrop
+    readonly property bool isHugging: barWindow && barWindow.isHugging
+    readonly property color barColor: root.frameRingVisible ? Theming.surfaceContainer : (barWindow ? barWindow.barColor : Theming.surface)
 
-    Behavior on dockWidth {
+    // --- Drawer Background Geometry Mappings ---
+    readonly property bool drawerHovered: drawersWindow && drawersWindow.reveal
+    property real drawerWidth: drawersWindow ? drawersWindow.islandWidth : 0
+    property real drawerHeight: drawersWindow ? drawersWindow.islandHeight : 0
+    readonly property real drawerBulge: drawersWindow ? drawersWindow.bulge : Theming.radiusLg
+    readonly property real drawerRadius: Theming.radiusLg
+    readonly property real drawerIslandHeight: Math.max(drawerRadius + drawerBulge, drawerHeight)
+    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    property real drawerRevealProgress: drawersWindow ? drawersWindow.targetRevealProgress : 0
+
+    Behavior on drawerWidth {
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
@@ -88,7 +95,7 @@ Item {
         }
     }
 
-    Behavior on dockHeight {
+    Behavior on drawerHeight {
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
@@ -98,7 +105,7 @@ Item {
 
     // Parallel to DrawersContent's Behavior on revealProgress — prevents 1-frame
     // cross-FBO lag on the background card's Y slide (islandShapes.y).
-    Behavior on dockRevealProgress {
+    Behavior on drawerRevealProgress {
         // mimic bar reveal animation progress
         NumberAnimation {
             duration: Theming.motionDurationFastSpatial
@@ -292,12 +299,12 @@ Item {
             }
         }
 
-        // === 3. Dock Background ===
+        // === 3. Drawer Background ===
         Item {
             id: islandVisuals
 
-            width: root.dockWidth + (root.dockBulge * 2)
-            height: root.dockIslandHeight + root._overshootBuffer
+            width: root.drawerWidth + (root.drawerBulge * 2)
+            height: root.drawerIslandHeight + root._overshootBuffer
             anchors.bottom: parent.bottom
             // Overlap the frame ring by 1px so the dock's opaque flat bottom covers
             // the frame's texture-softened inner edge (the ring is painted through a
@@ -312,28 +319,28 @@ Item {
                 id: islandShapes
 
                 x: 0
-                y: root._overshootBuffer + (root.dockIslandHeight * (1 - root.dockRevealProgress))
+                y: root._overshootBuffer + (root.drawerIslandHeight * (1 - root.drawerRevealProgress))
                 width: parent.width
-                height: root.dockIslandHeight
+                height: root.drawerIslandHeight
 
                 ClippingRectangle {
                     id: islandMainBody
 
-                    width: root.dockWidth
+                    width: root.drawerWidth
                     height: parent.height
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
                     antialiasing: true
                     color: Theming.surfaceContainer
-                    topLeftRadius: root.dockRadius
-                    topRightRadius: root.dockRadius
+                    topLeftRadius: root.drawerRadius
+                    topRightRadius: root.drawerRadius
                     bottomLeftRadius: 0
                     bottomRightRadius: 0
                 }
 
                 RoundCorner {
                     corner: RoundCorner.CornerEnum.BottomRight
-                    implicitSize: root.dockBulge
+                    implicitSize: root.drawerBulge
                     color: Theming.surfaceContainer
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 0
@@ -343,7 +350,7 @@ Item {
 
                 RoundCorner {
                     corner: RoundCorner.CornerEnum.BottomLeft
-                    implicitSize: root.dockBulge
+                    implicitSize: root.drawerBulge
                     color: Theming.surfaceContainer
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 0

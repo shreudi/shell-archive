@@ -23,7 +23,7 @@ Item {
     // both detail heights above steady state simultaneously. Without this the
     // bottom of the panel clips mid-crossfade. See docs/ui/motion-and-shapes.md section 3.5.
     readonly property real _detailCrossfadeBuffer: Theming.panelPadding * 2
-    readonly property real _sessionMaxHeight: Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + Theming.panelPadding * 2 + _detailCrossfadeBuffer + overlay._overshootBuffer)
+    readonly property real _sessionMaxHeight: Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + Theming.panelPadding * 2 + _detailCrossfadeBuffer + overlay.overshootBuffer)
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;

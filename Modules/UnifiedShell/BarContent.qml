@@ -15,7 +15,7 @@ import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents Med
 Item {
     id: root
 
-    // --- Properties ---
+    // --- Public API & Aliases ---
     property var shellPanel: null
     property var screen: null
 
@@ -23,23 +23,25 @@ Item {
     readonly property alias bottomHoverHitbox: bottomHoverArea
     readonly property alias contentHitbox: contentArea
 
-    readonly property real _bulge: 0
-    readonly property real _topPad: MatusConfig.barMode === "float" ? MatusConfig.barFlatTopMargin : 0
-    readonly property real _bottomPad: MatusConfig.barMode === "float" ? MatusConfig.barFlatBottomMargin : 0
-    readonly property int _frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
-    readonly property real _contentHeight: Theming.barHeight + Theming.barPadding
-    readonly property real _insetWidth: root.width - 2 * _frameInset
-    readonly property bool _isFlat: MatusConfig.barMode === "float"
-    readonly property bool _isWaterdrop: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "waterdrop"
-    readonly property bool _isFloatingLayout: _isFlat || _isWaterdrop
-    readonly property bool _isHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
-    readonly property bool _mergedWithFrame: (_isHugging || _isWaterdrop) && _frameInset > 0
-    readonly property color _barColor: Theming.surface
-    readonly property real _barShapeWidth: root._insetWidth * (MatusConfig.barWidth / 100)
-    property real barContentHeight: _contentHeight
-    readonly property real barBottomY: (_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad
-    readonly property int barReservationZone: MatusConfig.barAutoHide !== "off" ? -1 : ((_mergedWithFrame ? 0 : _frameInset) + _contentHeight + _topPad + _bottomPad)
+    // --- Layout & Mode Settings ---
+    readonly property real bulge: 0
+    readonly property real topPad: MatusConfig.barMode === "float" ? MatusConfig.barFlatTopMargin : 0
+    readonly property real bottomPad: MatusConfig.barMode === "float" ? MatusConfig.barFlatBottomMargin : 0
+    readonly property int frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
+    readonly property real contentHeight: Theming.barHeight + Theming.barPadding
+    readonly property real insetWidth: root.width - 2 * frameInset
+    readonly property bool isFlat: MatusConfig.barMode === "float"
+    readonly property bool isWaterdrop: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "waterdrop"
+    readonly property bool isFloatingLayout: isFlat || isWaterdrop
+    readonly property bool isHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
+    readonly property bool mergedWithFrame: (isHugging || isWaterdrop) && frameInset > 0
+    readonly property color barColor: Theming.surface
+    readonly property real barShapeWidth: root.insetWidth * (MatusConfig.barWidth / 100)
+    property real barContentHeight: contentHeight
+    readonly property real barBottomY: (mergedWithFrame ? 0 : frameInset) + contentHeight + topPad
+    readonly property int barReservationZone: MatusConfig.barAutoHide !== "off" ? -1 : ((mergedWithFrame ? 0 : frameInset) + contentHeight + topPad + bottomPad)
 
+    // --- Private Workspace & Monitor State ---
     readonly property HyprlandMonitor _monitor: screen ? Hyprland.monitorFor(screen) : null
     readonly property bool _fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, _monitor ? _monitor.name : "")
     readonly property bool effectiveAutoHide: _fullscreen || MatusConfig.barAutoHide === "always" || (MatusConfig.barAutoHide === "smart" && _hasWindows)
@@ -67,15 +69,17 @@ Item {
 
         return (_monitor && _monitor.activeWorkspace) ? _monitor.activeWorkspace.toplevels.values.length > 0 : false;
     }
+
+    // --- Reveal & Motion State ---
     readonly property bool hoverZoneActive: effectiveAutoHide && !_fullscreen
     property real revealProgress: 1
     readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0
-    readonly property real _revealTranslateY: (1 - Math.min(1, revealProgress)) * -(root._contentHeight + root._bulge + root._topPad + 10)
+    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * -(root.contentHeight + root.bulge + root.topPad + 10)
 
     // --- Functions ---
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-        var barW = _isFloatingLayout ? (_insetWidth * MatusConfig.barWidth / 100) : _insetWidth;
-        var barLeft = _isFloatingLayout ? ((root.width - barW) / 2) : _frameInset;
+        var barW = isFloatingLayout ? (insetWidth * MatusConfig.barWidth / 100) : insetWidth;
+        var barLeft = isFloatingLayout ? ((root.width - barW) / 2) : frameInset;
         var contentLeft = barLeft + Theming.barPadding;
         var contentRight = barLeft + barW - Theming.barPadding;
         var contentCenter = barLeft + barW / 2;
@@ -137,7 +141,7 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: (root._mergedWithFrame ? 0 : root._frameInset) + root._topPad + Math.floor(Theming.barPadding / 2)
+        height: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)
 
         HoverHandler {
             id: topHoverZone
@@ -164,9 +168,9 @@ Item {
 
         visible: !root.effectiveAutoHide || root.reveal || root.revealProgress > 0
         anchors.top: parent.top
-        anchors.topMargin: (root._mergedWithFrame ? 0 : root._frameInset) + root._topPad + Math.floor(Theming.barPadding / 2)
+        anchors.topMargin: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root._isFloatingLayout ? (root._insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root._insetWidth - 2 * Theming.barPadding)
+        width: root.isFloatingLayout ? (root.insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.insetWidth - 2 * Theming.barPadding)
         height: Theming.barHeight
 
         Item {
@@ -183,7 +187,7 @@ Item {
 
                 width: parent.width
                 height: contentArea.height
-                y: root._revealTranslateY
+                y: root.revealTranslateY
 
                 HoverHandler {
                     id: contentHoverZone
