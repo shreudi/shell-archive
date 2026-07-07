@@ -282,6 +282,8 @@ PACMAN_PACKAGES=(
   fastfetch
   wl-clipboard
   cliphist
+  thunar
+  adw-gtk-theme
 )
 
 AUR_PACKAGES=(
@@ -290,6 +292,8 @@ AUR_PACKAGES=(
   ttf-google-sans
   ttf-material-symbols-variable
   papirus-folders
+  qtengine
+  darkly
 )
 
 echo -e "${BOLD}--- pacman packages ---${NC}"
