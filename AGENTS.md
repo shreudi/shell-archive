@@ -106,6 +106,9 @@ Matushell/
 │   ├── Osd/                  # On-screen display overlays
 │   │   ├── MatusOsdProgress      # Progress bar OSD overlay
 │   │   └── MatusOsdText          # Text-only OSD overlay
+│   ├── Shapes/              # M3 Expressive shape library
+│   │   ├── MaterialShape         # Wrapper exposing 35 shape presets (no Matus prefix; matches upstream/ii-vynx)
+│   │   └── vendor/               # Vendored end-4/rounded-polygon-qmljs (Apache 2.0, verbatim; refresh via scripts/update-material-shapes.sh; excluded from check.sh + convention linter)
 │   └── Visual/               # Decorators & indicators
 │       ├── MatusCircularProgress # M3-style circular progress indicator
 │       ├── MatusDivider          # Thin visual divider line

@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -291,7 +291,40 @@ Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVa
 
 ---
 
-## 8. Related: `MatusOverlays` (Core Singleton)
+## 8. Shapes (`Components/Shapes/`)
+
+### 8.1 `MaterialShape`
+Wrapper exposing all 35 M3 Expressive shape presets from the vendored `rounded-polygon-qmljs` library. **No `Matus` prefix** — deliberate, since the wrapper is literally a Material shape and the name matches upstream/ii-vynx convention. Extends upstream's `ShapeCanvas` (a `Canvas`-based renderer that draws cubic Béziers via `bezierCurveTo`).
+*   **Renderer note:** Canvas-based (CPU rasterization). Fine for static widgets (badges, toggles, icons, settings rows). For frequently-animating shapes, prefer the GPU `QtQuick.Shapes` pattern used by `RoundCorner`/`MatusCircularProgress`.
+*   **Morph animation:** `ShapeCanvas` automatically animates between shapes over 350ms (M3 Expressive fast spatial curve) when `shape`/`shapeString` changes. Driven by the upstream `shapes/morph.js` `Morph` class.
+*   **Properties:**
+    *   `shape` (`var`): One of the 35 `MaterialShape.Shape.<Name>` enum values.
+    *   `shapeString` (`string`): Set shape by name (e.g. `"Pill"`, `"Ghostish"`). Mapped via internal `shapeMap`; falls back to `Circle` for unknown strings.
+    *   `implicitSize` (`real`): Sets both `implicitWidth` and `implicitHeight`.
+    *   *Inherited from `ShapeCanvas`*: `color`, `borderWidth`, `borderColor`, `xOffset`, `yOffset`, `debug`, `polygonIsNormalized` (hardcoded `true`).
+*   **Usage:**
+    ```qml
+    import qs.Components.Shapes
+
+    MaterialShape {
+        shapeString: "Clover4Leaf"
+        color: Theming.primaryContainer
+        implicitSize: 48
+    }
+    ```
+*   **35 available shapes** (enum value / shapeString): `Circle`, `Square`, `Slanted`, `Arch`, `Fan`, `Arrow`, `SemiCircle`, `Oval`, `Pill`, `Triangle`, `Diamond`, `ClamShell`, `Pentagon`, `Gem`, `Sunny`, `VerySunny`, `Cookie4Sided`, `Cookie6Sided`, `Cookie7Sided`, `Cookie9Sided`, `Cookie12Sided`, `Ghostish`, `Clover4Leaf`, `Clover8Leaf`, `Burst`, `SoftBurst`, `Boom`, `SoftBoom`, `Flower`, `Puffy`, `PuffyDiamond`, `PixelCircle`, `PixelTriangle`, `Bun`, `Heart`.
+
+### 8.2 Vendored library (`Components/Shapes/vendor/`)
+The `vendor/` subfolder contains the upstream [`end-4/rounded-polygon-qmljs`](https://github.com/end-4/rounded-polygon-qmljs) library (Apache 2.0), tracked verbatim — no local modifications.
+*   **Pinned commit + refresh:** `vendor/UPSTREAM_SHA` records the current commit SHA. Refresh via `./scripts/update-material-shapes.sh [ref]` (default ref: `main`).
+*   **Do not edit files under `vendor/`.** Contribute fixes upstream and re-run the update script.
+*   **Lint exclusion:** Both `scripts/check.sh` and `scripts/qml-lint-conventions.py` skip any `*/vendor/*` path, so upstream code style (4-space indent, no Matushell conventions) doesn't trigger violations. This is the precedent for any future vendored library.
+*   **Scanner:** `MaterialShape.qml`'s own `import qs.Components.Shapes.vendor` self-anchors the directory — the scanner recurses into `vendor/` and synthesizes its qmldir as soon as any consumer does `import qs.Components.Shapes`. No separate anchor import needed.
+*   **Direct access (rare):** `import "vendor/material-shapes.js" as MaterialShapes` exposes the full upstream API (`MaterialShapes.getCircle()`, `MaterialShapes.customPolygon(...)`, `MaterialShapes.PointNRound`, etc.) for advanced use cases like the variable-sided cookie pattern. See upstream `README.md` for the algorithm API.
+
+---
+
+## 9. Related: `MatusOverlays` (Core Singleton)
 
 Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouples bar toggle widgets from their target panels. Instead of injecting panel references into widgets, widgets emit signals via `MatusOverlays` and the shell root wires them to the appropriate panel's `toggle()`.
 *   **Properties:** `barContent` (`var`), `drawersContent` (`var`) — registry slots filled by each module's `Component.onCompleted`; `activePopups` (`int`) — open-panel counter driving bar auto-reveal. `shellReady` (`readonly bool`) — composite readiness gate (`configLoaded && barContent && drawersContent`) that visible shell surfaces gate their reveal on. See [startup-and-boot.md](../architecture/startup-and-boot.md).
