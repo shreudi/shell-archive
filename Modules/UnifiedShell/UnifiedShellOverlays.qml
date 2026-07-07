@@ -27,7 +27,7 @@ Item {
     }
 
     // notifications are not lazy loaded because they are needed to function like (toasts, etc.)
-    NotificationPopups {
+    Notifications {
         id: notifications
 
         barWindow: root.barWindow
