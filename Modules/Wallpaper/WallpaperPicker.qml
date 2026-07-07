@@ -114,6 +114,13 @@ MatusCenteredOverlay {
                             clip: true
                             color: Theming.surfaceContainerHigh
 
+                            MaterialLoadingIndicator {
+                                anchors.centerIn: parent
+                                implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
+                                loading: thumbImage.status === Image.Loading
+                                visible: loading
+                            }
+
                         // ponytail: Rectangle.clip ignores rounded corners — mask
                         // the image to the rounded shape via MultiEffect (perf §2).
                         Rectangle {
@@ -138,6 +145,8 @@ MatusCenteredOverlay {
                             }
 
                             Image {
+                                id: thumbImage
+
                                 anchors.fill: parent
                                 // Try the disk thumbnail cache first; on miss
                                 // (Image.Error) fall back to the original and warm

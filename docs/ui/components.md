@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -286,7 +286,16 @@ Rotating "sync" icon for loading/scanning states. Inherits from `Text`, so `colo
     *   `running` (`bool`, Default: `true`): Starts/stops the rotation animation.
     *   `speed` (`int`, Default: `1500`): Full rotation duration in ms.
 
-### 7.5 `MatusDivider`
+### 7.5 `MaterialLoadingIndicator`
+Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 Expressive shapes (`SoftBurst → Cookie9Sided → Pill → Sunny → Cookie4Sided → Oval`) every 650ms. Pentagon is excluded — its centroid is off-center (AABB-centered ≠ centroid-centered), causing wobble during rotation (Caelestia drops it for the same reason in icon contexts). The shape morph uses `ShapeCanvas`'s built-in auto-morph (350ms M3 Expressive fast spatial curve). A continuous linear base rotation (0→360 over 4666ms) plus a per-leap underdamped spring (stiffness=180, ζ=0.6) drive the twist (`pos * 60°`) and scale pulse (`1 + vel * 0.14 / v_max`) concurrently (Caelestia approach). Uses `MaterialShape` internally. **No `Matus` prefix** — deliberate exception matching the upstream component name (same convention as `MaterialShape` itself). Heavier than `MatusSpinner`; prefer the spinner for compact/list-row contexts and this one for larger placeholder areas (thumbnail grids, media art loading, full-panel loading states).
+*   **Properties:**
+    *   `loading` (`bool`, Default: `true`): Gates all animations. Set to `false` to stop spin/leap.
+    *   `implicitSize` (`real`, Default: `48`): Sets both `implicitWidth` and `implicitHeight`. Inner shape auto-scales to 0.7× this value, pulsing up to ±14% during each leap.
+    *   `containerColor` (`color`, Default: `Theming.primaryContainer`): Background circle fill.
+    *   `shapeColor` (`color`, Default: `Theming.primaryContainerOn`): Inner morphing shape fill.
+*   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `WallpaperPicker.qml` for the reference wiring).
+
+### 7.6 `MatusDivider`
 Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVariant`. Override `width` or `visible` for special cases. Used between sections in the Control Center and Settings panel.
 
 ---
@@ -294,7 +303,7 @@ Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVa
 ## 8. Shapes (`Components/Shapes/`)
 
 ### 8.1 `MaterialShape`
-Wrapper exposing all 35 M3 Expressive shape presets from the vendored `rounded-polygon-qmljs` library. **No `Matus` prefix** — deliberate, since the wrapper is literally a Material shape and the name matches upstream/ii-vynx convention. Extends upstream's `ShapeCanvas` (a `Canvas`-based renderer that draws cubic Béziers via `bezierCurveTo`).
+Wrapper exposing all 35 M3 Expressive shape presets from the vendored `rounded-polygon-qmljs` library. **No `Matus` prefix** — deliberate, since the wrapper is literally a Material shape. Extends upstream's `ShapeCanvas` (a `Canvas`-based renderer that draws cubic Béziers via `bezierCurveTo`).
 *   **Renderer note:** Canvas-based (CPU rasterization). Fine for static widgets (badges, toggles, icons, settings rows). For frequently-animating shapes, prefer the GPU `QtQuick.Shapes` pattern used by `RoundCorner`/`MatusCircularProgress`.
 *   **Morph animation:** `ShapeCanvas` automatically animates between shapes over 350ms (M3 Expressive fast spatial curve) when `shape`/`shapeString` changes. Driven by the upstream `shapes/morph.js` `Morph` class.
 *   **Properties:**

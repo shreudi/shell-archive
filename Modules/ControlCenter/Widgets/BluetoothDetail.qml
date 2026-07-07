@@ -113,7 +113,7 @@ Rectangle {
                             width: pairedSection.width
                             height: 52
                             radius: Theming.radius
-                            color: isConn ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface)
+                            color: isConn ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency))
 
                             Rectangle {
                                 anchors.fill: parent
@@ -170,12 +170,10 @@ Rectangle {
                                     }
                                 }
 
-                                MatusSpinner {
+                                MaterialLoadingIndicator {
                                     visible: deviceRow.isBusy
-                                    color: deviceRow.isConn ? Theming.primaryContainerOn : Theming.primary
-                                    font.pixelSize: Theming.iconSizeSm
-                                    speed: 1000
-                                    running: deviceRow.isBusy
+                                    loading: deviceRow.isBusy
+                                    implicitSize: 26
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
@@ -277,12 +275,13 @@ Rectangle {
                             id: availRow
 
                             required property var modelData
+                            readonly property bool isBusy: MatusServices.MatusBluetoothService.connectingDeviceAddress === modelData.address
 
                             // Taller row for rich content (icons, status, actions)
                             width: availableSection.width
                             height: 52
                             radius: Theming.radius
-                            color: availMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surface
+                            color: availMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
                             RowLayout {
                                 anchors.fill: parent
@@ -318,7 +317,15 @@ Rectangle {
                                     }
                                 }
 
+                                MaterialLoadingIndicator {
+                                    visible: availRow.isBusy
+                                    loading: availRow.isBusy
+                                    implicitSize: 26
+                                    Layout.alignment: Qt.AlignVCenter
+                                }
+
                                 MatusIcon {
+                                    visible: !availRow.isBusy
                                     text: "add_circle_outline"
                                     color: Theming.primary
                                     font.pixelSize: Theming.iconSizeSm
@@ -340,25 +347,29 @@ Rectangle {
                 }
 
                 Item {
+                    id: btScanningItem
+
                     visible: MatusServices.MatusBluetoothService.discovering && availableRepeater.count === 0 && pairedRepeater.count === 0
                     width: parent.width
-                    height: 60
+                    height: visible ? devicesFlickable.height : 0
 
-                    Row {
+                    Column {
                         anchors.centerIn: parent
-                        spacing: Theming.spacingSm
+                        spacing: Theming.spacingMd
 
-                        MatusSpinner {
-                            opacity: 0.5
-                            running: parent.visible
+                        MaterialLoadingIndicator {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            implicitSize: 64
+                            loading: btScanningItem.visible
+                            visible: loading
                         }
 
                         Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
                             text: "Scanning..."
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeNormal
-                            anchors.verticalCenter: parent.verticalCenter
                         }
                     }
                 }
