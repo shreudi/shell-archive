@@ -82,15 +82,15 @@ Item {
 
     Behavior on dockWidth {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: (drawersWindow && drawersWindow.launcherActive && drawersWindow.dockWidget && drawersWindow.dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveFastSpatial
+            easing.bezierCurve: (drawersWindow && drawersWindow.launcherActive && drawersWindow.dockWidget && drawersWindow.dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         }
     }
 
     Behavior on dockHeight {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: (drawersWindow && drawersWindow.reveal && drawersWindow.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         }
@@ -99,6 +99,7 @@ Item {
     // Parallel to DrawersContent's Behavior on revealProgress — prevents 1-frame
     // cross-FBO lag on the background card's Y slide (islandShapes.y).
     Behavior on dockRevealProgress {
+        // mimic bar reveal animation progress
         NumberAnimation {
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline

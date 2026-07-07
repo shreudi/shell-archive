@@ -229,7 +229,7 @@ Item {
 
             Behavior on height {
                 NumberAnimation {
-                    duration: Theming.motionDurationFastSpatial
+                    duration: Theming.motionDurationDefaultSpatial
                     easing.type: Easing.BezierSpline
                     // Use default effects (no overshoot) during open reveal,
                     // and default spatial (overshoot) during close and results filtering.
@@ -240,11 +240,11 @@ Item {
 
         Behavior on width {
             NumberAnimation {
-                duration: Theming.motionDurationFastSpatial
+                duration: Theming.motionDurationDefaultSpatial
                 easing.type: Easing.BezierSpline
                 // Downgrade to effects curve when shrinking (dock -> launcher) to prevent inward overshoot (ONLY WHEN Dock width > Launcher)
                 // Keep spatial overshoot when expanding back (launcher -> dock).
-                easing.bezierCurve: (root.launcherActive && dockInstance.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveFastSpatial
+                easing.bezierCurve: (root.launcherActive && dockInstance.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
             }
         }
     }
@@ -338,6 +338,7 @@ Item {
         NumberAnimation {
             id: revealAnimation
 
+            // faster mimic bar reveal
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.launcherActive ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
