@@ -9,13 +9,12 @@ import qs.Components.Bar
 import qs.Modules.Bar.Components as BarComp // scanner anchor: loaded dynamically via MatusBarSection (IGNORE UNUSED IMPORTS)
 import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing (IGNORE UNUSED IMPORTS)
 
-// Bar content migrated from a standalone PanelWindow into the unified shell
-// surface. Renders on "matushell:shell" for seamless blur with the frame ring.
+// Bar content rendered on matushell:shell for seamless blur with the frame ring.
 // Single instance: gated to the primary screen by the Loader in UnifiedShell.
 Item {
     id: root
 
-    // --- Public API & Aliases ---
+    // --- Public API ---
     property var shellPanel: null
     property var screen: null
 
@@ -23,8 +22,7 @@ Item {
     readonly property alias bottomHoverHitbox: bottomHoverArea
     readonly property alias contentHitbox: contentArea
 
-    // --- Layout & Mode Settings ---
-    readonly property real bulge: 0
+    // --- Layout & Geometry ---
     readonly property real topPad: MatusConfig.barMode === "float" ? MatusConfig.barFlatTopMargin : 0
     readonly property real bottomPad: MatusConfig.barMode === "float" ? MatusConfig.barFlatBottomMargin : 0
     readonly property int frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
@@ -36,45 +34,46 @@ Item {
     readonly property bool isHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
     readonly property bool mergedWithFrame: (isHugging || isWaterdrop) && frameInset > 0
     readonly property color barColor: Theming.surface
-    readonly property real barShapeWidth: root.insetWidth * (MatusConfig.barWidth / 100)
-    property real barContentHeight: contentHeight
+    // barBottomY: Y coordinate of the bar's bottom edge; used by overlays to anchor below the bar.
     readonly property real barBottomY: (mergedWithFrame ? 0 : frameInset) + contentHeight + topPad
     readonly property int barReservationZone: MatusConfig.barAutoHide !== "off" ? -1 : ((mergedWithFrame ? 0 : frameInset) + contentHeight + topPad + bottomPad)
 
-    // --- Private Workspace & Monitor State ---
-    readonly property HyprlandMonitor _monitor: screen ? Hyprland.monitorFor(screen) : null
-    readonly property bool _fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, _monitor ? _monitor.name : "")
-    readonly property bool effectiveAutoHide: _fullscreen || MatusConfig.barAutoHide === "always" || (MatusConfig.barAutoHide === "smart" && _hasWindows)
+    // --- Screen & Monitor State ---
+    readonly property HyprlandMonitor monitor: screen ? Hyprland.monitorFor(screen) : null
+    readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
+    readonly property bool effectiveAutoHide: fullscreen || MatusConfig.barAutoHide === "always" || (MatusConfig.barAutoHide === "smart" && hasWindows)
 
-    readonly property string _visibleSpecialWsName: {
-        if (!_monitor || !_monitor.lastIpcObject)
+    readonly property string visibleSpecialWsName: {
+        if (!monitor || !monitor.lastIpcObject)
             return "";
 
-        let sp = _monitor.lastIpcObject.specialWorkspace;
+        let sp = monitor.lastIpcObject.specialWorkspace;
         return (sp && sp.name) ? sp.name : "";
     }
-    readonly property var _specialWorkspace: {
-        if (_visibleSpecialWsName === "")
+    readonly property var specialWorkspace: {
+        if (visibleSpecialWsName === "")
             return null;
 
         let ws = Hyprland.workspaces.values;
         for (let i = 0; i < ws.length; i++)
-            if (ws[i].name === _visibleSpecialWsName)
+            if (ws[i].name === visibleSpecialWsName)
                 return ws[i];
         return null;
     }
-    readonly property bool _hasWindows: {
-        if (_specialWorkspace)
-            return _specialWorkspace.toplevels.values.length > 0;
+    readonly property bool hasWindows: {
+        if (specialWorkspace)
+            return specialWorkspace.toplevels.values.length > 0;
 
-        return (_monitor && _monitor.activeWorkspace) ? _monitor.activeWorkspace.toplevels.values.length > 0 : false;
+        return (monitor && monitor.activeWorkspace) ? monitor.activeWorkspace.toplevels.values.length > 0 : false;
     }
 
     // --- Reveal & Motion State ---
-    readonly property bool hoverZoneActive: effectiveAutoHide && !_fullscreen
+    readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
     property real revealProgress: 1
     readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0
-    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * -(root.contentHeight + root.bulge + root.topPad + 10)
+    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * -(root.contentHeight + root.topPad + 10)
+    // barContentHeight: animated alias for height-tracking connections in ScreenFrameContent
+    property real barContentHeight: contentHeight
 
     // --- Functions ---
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
@@ -120,7 +119,9 @@ Item {
         }
     }
 
-    // --- Event Handlers & Connections ---
+    anchors.fill: parent
+    z: 2
+
     onRevealChanged: {
         revealProgress = reveal ? 1 : 0;
     }
@@ -129,10 +130,9 @@ Item {
         MatusOverlays.barContent = root;
     }
 
-    anchors.fill: parent
-    z: 2
-
-    // --- Child Components ---
+    // --- Child Objects ---
+    // Top edge hover zone — triggers bar reveal when auto-hide is active.
+    // Sized to stop exactly where contentArea starts (no overlap with widgets below).
     Item {
         id: topHoverArea
 
@@ -148,6 +148,7 @@ Item {
         }
     }
 
+    // Bottom buffer zone — prevents bar from collapsing if cursor drifts below bar buttons.
     Item {
         id: bottomHoverArea
 
@@ -227,7 +228,7 @@ Item {
     Connections {
         function onRawEvent(event) {
             if (event.name === "activespecial" || event.name === "activespecialv2")
-                _specialWsDebounce.schedule();
+                specialWsDebounce.schedule();
         }
 
         target: Hyprland
@@ -235,7 +236,7 @@ Item {
     }
 
     MatusDebounce {
-        id: _specialWsDebounce
+        id: specialWsDebounce
 
         interval: 150
         onTriggered: {

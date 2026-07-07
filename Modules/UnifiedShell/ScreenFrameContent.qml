@@ -10,18 +10,20 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Target Screen & Monitor ---
+    // --- Public API ---
     property var targetScreen: null
+    property var barWindow: null
+    property var drawersWindow: null
+
+    // --- Screen & Monitor State ---
     property HyprlandMonitor monitor: targetScreen ? Hyprland.monitorFor(targetScreen) : null
     readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
 
-    // --- Frame Ring State ---
-    property var barWindow: null
-    property var drawersWindow: null
-    readonly property int _baseThickness: MatusConfig.screenFrameThickness
+    // --- Frame Ring Geometry ---
+    readonly property int baseThickness: MatusConfig.screenFrameThickness
     readonly property bool frameRingVisible: MatusConfig.barMode === "connected" && !fullscreen
-    // Base ring visibility progress: 0 when frame hidden, 1 normal, animated on fullscreen hover.
-    readonly property real _hoverProgress: {
+    // In fullscreen: fade in only when bar or drawer is hovered; otherwise full opacity.
+    readonly property real hoverProgress: {
         if (!frameRingVisible)
             return 0;
 
@@ -33,19 +35,16 @@ Item {
         }
         return 1;
     }
-    // Per-side frame thickness. Left/right/bottom are uniform (base × hover progress).
-    // Top: when the connected bar is contained, it REPLACES the top frame strip (the bar
-    // IS the top of the frame) — peninsula height tracks the bar, blending back to the
-    // base ring as the bar retracts. Waterdrop merges via its own flush pill (no peninsula).
+    // Top: in hugging mode the bar IS the top frame strip — blend from bar height to base ring as bar retracts.
     readonly property real topThickness: {
         if (root.isHugging && root.frameRingVisible)
-            return root.barContentHeight * root.barRevealProgress + root._baseThickness * root._hoverProgress * (1 - root.barRevealProgress);
+            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress);
 
-        return root._baseThickness * root._hoverProgress;
+        return root.baseThickness * root.hoverProgress;
     }
-    readonly property real leftThickness: root._baseThickness * root._hoverProgress
-    readonly property real rightThickness: root._baseThickness * root._hoverProgress
-    readonly property real bottomThickness: root._baseThickness * root._hoverProgress
+    readonly property real leftThickness: root.baseThickness * root.hoverProgress
+    readonly property real rightThickness: root.baseThickness * root.hoverProgress
+    readonly property real bottomThickness: root.baseThickness * root.hoverProgress
     readonly property real innerRadius: {
         if (fullscreen) {
             if (!barHovered && !drawerHovered)
@@ -56,7 +55,7 @@ Item {
         return MatusConfig.screenCornerRadius;
     }
 
-    // --- Status Bar Geometry Mappings ---
+    // --- Bar Geometry Mappings ---
     readonly property bool barHovered: barWindow && barWindow.reveal
     readonly property real barRevealProgress: barWindow ? barWindow.revealProgress : 1
     readonly property bool hasBar: {
@@ -75,22 +74,25 @@ Item {
     readonly property bool isFlat: barWindow && barWindow.isFlat
     readonly property bool isWaterdrop: barWindow && barWindow.isWaterdrop
     readonly property bool isHugging: barWindow && barWindow.isHugging
+    // In connected mode use surfaceContainer so the bar and frame share a unified color tier.
     readonly property color barColor: root.frameRingVisible ? Theming.surfaceContainer : (barWindow ? barWindow.barColor : Theming.surface)
 
-    // --- Drawer Background Geometry Mappings ---
+    // --- Drawer Geometry Mappings ---
     readonly property bool drawerHovered: drawersWindow && drawersWindow.reveal
-    property real drawerWidth: drawersWindow ? drawersWindow.islandWidth : 0
-    property real drawerHeight: drawersWindow ? drawersWindow.islandHeight : 0
     readonly property real drawerBulge: drawersWindow ? drawersWindow.bulge : Theming.radiusLg
     readonly property real drawerRadius: Theming.radiusLg
+    readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     readonly property real drawerIslandHeight: Math.max(drawerRadius + drawerBulge, drawerHeight)
-    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    property real drawerWidth: drawersWindow ? drawersWindow.islandWidth : 0
+    property real drawerHeight: drawersWindow ? drawersWindow.islandHeight : 0
     property real drawerRevealProgress: drawersWindow ? drawersWindow.targetRevealProgress : 0
 
+    // --- Animations ---
     Behavior on drawerWidth {
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
+            // Suppress spring when launcher is expanding into a wide panel — avoids width bounce at pill→panel threshold.
             easing.bezierCurve: (root.drawersWindow && root.drawersWindow.launcherActive && root.drawersWindow.dockWidget && root.drawersWindow.dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         }
     }
@@ -99,14 +101,13 @@ Item {
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
+            // Suppress spring during initial reveal slide (revealProgress < 1) to avoid height/Y fight.
             easing.bezierCurve: (root.drawersWindow && root.drawersWindow.reveal && root.drawersWindow.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         }
     }
 
-    // Parallel to DrawersContent's Behavior on revealProgress — prevents 1-frame
-    // cross-FBO lag on the background card's Y slide (islandShapes.y).
+    // Parallel to DrawersContent's revealProgress Behavior — prevents 1-frame cross-FBO lag on islandShapes.y.
     Behavior on drawerRevealProgress {
-        // mimic bar reveal animation progress
         NumberAnimation {
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
@@ -114,6 +115,7 @@ Item {
         }
     }
 
+    // --- Child Objects ---
     Item {
         id: shellBackground
 
@@ -167,12 +169,10 @@ Item {
                 visible: width > 0 && height > 0
             }
 
-            // Waterdrop notch: cut the full pill height from the frame ring so frameFill
-            // has zero pixels behind the entire pill area. Uses conditional dimensions
-            // (NOT visible) so the item is always in the render tree — geometry changes
-            // propagate through the visible:false parent's layer and trigger texture updates.
-            // A visible:false binding would not propagate, causing the mask to be stale on
-            // startup (before barWindow loads) and only fix after a manual property change.
+            // Waterdrop notch: punches out the full pill height from the frame ring so no frame pixels
+            // bleed behind the pill. Uses conditional size (NOT visible) so the item stays in the
+            // render tree — geometry changes propagate through the visible:false parent's layer.
+            // A visible:false binding would leave the mask stale on startup until a manual property change.
             Rectangle {
                 readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
                 readonly property bool active: root.hasBar && root.isWaterdrop && root.frameRingVisible
@@ -187,7 +187,7 @@ Item {
         }
 
         // === 2. Bar Background ===
-        // Flat mode: centered floating capsule (always floating, never peninsular)
+        // Flat mode: centered floating capsule.
         Item {
             id: flatBarBg
 
@@ -209,8 +209,7 @@ Item {
             }
         }
 
-        // Waterdrop mode: centered pill that merges INTO the frame ring.
-        // The pill starts at y=0 flush with the screen edge, passing through the frame ring.
+        // Waterdrop mode: centered pill merging into the frame ring flush at y=0.
         Item {
             id: waterdropBarBgContainer
 
@@ -223,7 +222,7 @@ Item {
                 readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100) + 2
 
                 width: pillWidth + 2 * Theming.radiusLg
-                // ponytail: add Theming.radiusLg padding to prevent bottom rounded corners from being clipped by FBO boundaries when fully revealed
+                // add Theming.radiusLg padding so bottom rounded corners aren't clipped by FBO boundaries when fully revealed
                 height: (root.barContentHeight + Theming.radiusLg) * root.barRevealProgress
                 x: (parent.width - width) / 2
                 y: 0
@@ -238,8 +237,7 @@ Item {
                     height: root.barContentHeight
                     y: 0
 
-                    // Flat top (flush with screen edge / hidden behind the frame ring),
-                    // rounded bottom corners form the waterdrop drop below the frame.
+                    // Flat top (flush with screen edge / hidden behind frame ring), rounded bottom forms the drop.
                     ClippingRectangle {
                         id: waterdropMainBody
 
@@ -254,7 +252,7 @@ Item {
                         bottomRightRadius: root.barContentHeight / 2
                     }
 
-                    // Left-side concave "blob" bridging the pill to the bar
+                    // Left concave blob bridging pill to frame ring
                     RoundCorner {
                         x: 0
                         y: root.topThickness - 1
@@ -263,7 +261,7 @@ Item {
                         color: root.barColor
                     }
 
-                    // Right-side concave "blob" bridging the pill to the bar
+                    // Right concave blob bridging pill to frame ring
                     RoundCorner {
                         x: parent.width - Theming.radiusLg
                         y: root.topThickness - 1
@@ -275,9 +273,8 @@ Item {
             }
         }
 
-        // Connected mode: the bar IS the top of the frame ring.
-        // When the frame is active the peninsula mask already fills the bar area —
-        // this bg is only needed when there's no frame (or containBar is off).
+        // Hugging (connected) mode: bar IS the top strip of the frame ring.
+        // This bg is only needed when there is no frame ring active.
         Item {
             id: huggingBarBg
 
@@ -289,6 +286,7 @@ Item {
             anchors.rightMargin: root.barInset
             anchors.topMargin: root.barInset
             height: root.barContentHeight
+
             transform: Translate {
                 y: root.barTranslateY
             }
@@ -304,13 +302,9 @@ Item {
             id: islandVisuals
 
             width: root.drawerWidth + (root.drawerBulge * 2)
-            height: root.drawerIslandHeight + root._overshootBuffer
+            height: root.drawerIslandHeight + root.overshootBuffer
             anchors.bottom: parent.bottom
-            // Overlap the frame ring by 1px so the dock's opaque flat bottom covers
-            // the frame's texture-softened inner edge (the ring is painted through a
-            // MultiEffect mask, so its edge is ~1px AA; an exact touch leaves a hairline
-            // gap). Safe now that the dock renders direct + opaque when framed (layer
-            // off above) — opaque-over-frame is single coverage, no double-stack line.
+            // Overlap frame ring by 1px so the dock's opaque flat bottom covers the ring's AA-softened inner edge.
             anchors.bottomMargin: root.barInset - 1
             anchors.horizontalCenter: parent.horizontalCenter
             clip: true
@@ -319,7 +313,7 @@ Item {
                 id: islandShapes
 
                 x: 0
-                y: root._overshootBuffer + (root.drawerIslandHeight * (1 - root.drawerRevealProgress))
+                y: root.overshootBuffer + (root.drawerIslandHeight * (1 - root.drawerRevealProgress))
                 width: parent.width
                 height: root.drawerIslandHeight
 

@@ -11,23 +11,21 @@ import qs.Components.Visual
 MatusBarPillWidget {
     id: root
 
-    readonly property string _profileIcon: {
+    // --- Layout State ---
+    readonly property string profileIcon: {
         if (!MatusPowerProfileService.available)
             return "";
 
         var p = MatusPowerProfileService.activeProfile;
-        // power saver icon
         if (p === "power-saver")
             return "energy_savings_leaf";
 
-        // performance icon
         if (p === "performance")
             return "rocket_launch";
 
-        // balance icon
         return "cable";
     }
-    readonly property string _batteryIcon: {
+    readonly property string batteryIcon: {
         if (!MatusBatteryService.isPresent)
             return "electrical_services";
 
@@ -52,7 +50,7 @@ MatusBarPillWidget {
 
         return "battery_4_bar";
     }
-    readonly property color _batteryIconColor: {
+    readonly property color batteryIconColor: {
         if (!MatusBatteryService.isPresent)
             return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint);
 
@@ -64,12 +62,12 @@ MatusBarPillWidget {
 
         return MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary;
     }
-    readonly property color _profileIconColor: MatusPowerProfileService.available ? (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+    readonly property color profileIconColor: MatusPowerProfileService.available ? (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
     visible: MatusBatteryService.isPresent || MatusPowerProfileService.available
     onClicked: MatusOverlays.togglePowerProfile()
 
-    // Custom battery pill with text overlay (no mask cut-out)
+    // Custom battery pill with percentage text overlay.
     Item {
         id: batteryPill
 
@@ -78,7 +76,7 @@ MatusBarPillWidget {
         height: Math.round(16 * Theming.paddingMultiplier)
         visible: MatusBatteryService.isPresent
 
-        // Battery body shape mask — clips track + fill to rounded body only
+        // Mask shape — clips fill track to rounded body only.
         Item {
             id: batteryBodyMask
 
@@ -94,7 +92,6 @@ MatusBarPillWidget {
             }
         }
 
-        // Battery body (track + fill) masked to rounded shape
         Item {
             id: roundedBattery
 
@@ -119,7 +116,7 @@ MatusBarPillWidget {
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 width: Math.round(32 * Theming.paddingMultiplier) * (MatusBatteryService.percentage / 100)
-                color: root._batteryIconColor
+                color: root.batteryIconColor
 
                 Behavior on color {
                     ColorAnimation {
@@ -131,7 +128,7 @@ MatusBarPillWidget {
             }
         }
 
-        // Battery tip (nipple) — standalone, not part of fill
+        // Battery tip (nipple) — standalone, not part of the fill.
         Rectangle {
             anchors.left: parent.left
             anchors.leftMargin: Math.round(33 * Theming.paddingMultiplier)
@@ -142,7 +139,6 @@ MatusBarPillWidget {
             radius: 1
         }
 
-        // Percentage only — properly centered, no Row
         Text {
             visible: !MatusBatteryService.isCharging
             anchors.verticalCenter: parent.verticalCenter
@@ -159,7 +155,7 @@ MatusBarPillWidget {
             color: Theming.primaryOn
         }
 
-        // Bolt + percentage when charging
+        // Bolt icon + percentage when charging.
         Row {
             visible: MatusBatteryService.isCharging
             anchors.centerIn: parent
@@ -184,10 +180,10 @@ MatusBarPillWidget {
         }
     }
 
-    // Vertical divider between battery and profile sections
+    // Vertical divider between battery and profile sections.
     Item {
         Layout.alignment: Qt.AlignVCenter
-        visible: MatusBatteryService.isPresent && root._profileIcon !== ""
+        visible: MatusBatteryService.isPresent && root.profileIcon !== ""
         Layout.preferredWidth: Math.round(Theming.spacing * Theming.paddingMultiplier)
         Layout.preferredHeight: Theming.fontSizeNormal * 1.4
 
@@ -202,10 +198,10 @@ MatusBarPillWidget {
 
     MatusIcon {
         Layout.alignment: Qt.AlignVCenter
-        visible: root._profileIcon !== ""
+        visible: root.profileIcon !== ""
         font.pixelSize: Theming.fontSizeNormal
-        text: root._profileIcon
-        color: root._profileIconColor
+        text: root.profileIcon
+        color: root.profileIconColor
 
         Behavior on color {
             ColorAnimation {

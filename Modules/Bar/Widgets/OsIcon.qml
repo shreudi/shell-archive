@@ -10,16 +10,18 @@ import qs.Components.Visual
 MatusBarWidget {
     id: root
 
+    // --- Layout State ---
     readonly property int iconSize: Theming.iconSizeLg
     property string iconSource: ""
-    property bool _iconResolved: false
+    property bool iconResolved: false
 
-    readonly property string _resolvedIconPath: {
-        var p = MatusConfig.osIconPath
-        return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p
+    readonly property string resolvedIconPath: {
+        var p = MatusConfig.osIconPath;
+        return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p;
     }
 
-    function _parseOsRelease() {
+    // --- Functions ---
+    function parseOsRelease() {
         var text = osRelease.text();
         var logoMatch = text.match(/^LOGO="?(.+?)"?$/m);
         var idMatch = text.match(/^ID="?(.+?)"?$/m);
@@ -38,13 +40,13 @@ MatusBarWidget {
 
         if (resolved !== "") {
             root.iconSource = resolved;
-            root._iconResolved = true;
+            root.iconResolved = true;
         } else {
             MatusLogger.log("OSicon", "No system icon for distro: " + distroId);
         }
     }
 
-    Component.onCompleted: root._parseOsRelease()
+    Component.onCompleted: root.parseOsRelease()
     onClicked: MatusOverlays.toggleLauncher()
 
     FileView {
@@ -58,7 +60,7 @@ MatusBarWidget {
         width: root.iconSize
         height: root.iconSize
 
-        // Auto mode: tinted system icon via MultiEffect alpha mask
+        // Auto mode: tinted system icon via MultiEffect alpha mask.
         Item {
             id: tintedIcon
 
@@ -66,9 +68,9 @@ MatusBarWidget {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            anchors.topMargin: -0.3 // move it abit up
+            anchors.topMargin: -0.3
 
-            visible: MatusConfig.osIconMode === "auto" && root._iconResolved
+            visible: MatusConfig.osIconMode === "auto" && root.iconResolved
 
             IconImage {
                 id: logoMask
@@ -79,7 +81,6 @@ MatusBarWidget {
                 layer.enabled: true
             }
 
-            // tint it
             Rectangle {
                 anchors.fill: parent
                 color: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
@@ -93,7 +94,7 @@ MatusBarWidget {
             }
         }
 
-        // Custom mode: full-color image as-is
+        // Custom mode: full-color image as-is.
         Image {
             id: customImage
 
@@ -101,15 +102,15 @@ MatusBarWidget {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            anchors.topMargin: -0.3 // move it abit up
+            anchors.topMargin: -0.3
 
             visible: MatusConfig.osIconMode === "custom" && MatusConfig.osIconPath !== ""
-            source: root._resolvedIconPath
+            source: root.resolvedIconPath
             fillMode: Image.PreserveAspectFit
             sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
         }
 
-        // Fallback: Material Symbol glyph (auto + no icon, or custom + no path)
+        // Fallback: Material Symbol glyph when auto has no icon or custom has no path.
         MatusIcon {
             anchors.fill: parent
             visible: !tintedIcon.visible && !customImage.visible
