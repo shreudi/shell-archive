@@ -601,7 +601,7 @@ def check_file(filepath: Path) -> list[Violation]:
 
 def main():
     fix_mode = "--fix" in sys.argv
-    qml_files = sorted(p for p in REPO_ROOT.rglob("*.qml") if "build" not in p.parts)
+    qml_files = sorted(p for p in REPO_ROOT.rglob("*.qml") if "build" not in p.parts and "vendor" not in p.parts)
 
     if fix_mode:
         fixed = sum(1 for f in qml_files if fix_file(f))
