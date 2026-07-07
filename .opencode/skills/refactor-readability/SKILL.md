@@ -1,7 +1,7 @@
-# Skill: refactor-readability
-
-## Purpose
-Simplify QML codebase structure, eliminate verbosity, clean up spaghetti nesting, and enforce clean coding conventions to improve readability and maintainability.
+---
+name: refactor-readability
+description: Simplify QML codebase structure, eliminate verbosity, clean up spaghetti nesting, and enforce clean coding conventions to improve readability and maintainability.
+---
 
 ## Rules & Conventions
 
