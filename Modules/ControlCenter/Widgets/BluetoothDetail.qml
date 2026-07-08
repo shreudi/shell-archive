@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services as MatusServices
@@ -39,8 +40,13 @@ Rectangle {
     // these hooks map directly to open/close.
     Component.onCompleted: {
         MatusLogger.log("BtDetail", "Bluetooth detail opened, starting discovery");
-        if (MatusServices.MatusBluetoothService.btEnabled)
+        if (MatusServices.MatusBluetoothService.btEnabled) {
             MatusServices.MatusBluetoothService.startDiscovery();
+        } else {
+            offCookie._leapRotation = offCookie._leapStartAngle;
+            offCookie._springSettled = false;
+            offSpringClock.restart();
+        }
     }
 
     Component.onDestruction: {
@@ -49,11 +55,16 @@ Rectangle {
     }
 
     // BT toggled off while detail open: stop discovery immediately so we
-    // don't keep scanning for a disabled radio.
+    // don't keep scanning for a disabled radio, and trigger the spring-leap
+    // entrance on the cookie.
     Connections {
         function onBtEnabledChanged() {
-            if (!MatusServices.MatusBluetoothService.btEnabled)
+            if (!MatusServices.MatusBluetoothService.btEnabled) {
                 MatusServices.MatusBluetoothService.stopDiscovery();
+                offCookie._leapRotation = offCookie._leapStartAngle;
+                offCookie._springSettled = false;
+                offSpringClock.restart();
+            }
         }
 
         target: MatusServices.MatusBluetoothService
@@ -415,15 +426,64 @@ Rectangle {
                     // rather than filling the wide Item. The lift offsets for
                     // the toggle row above so the blob hits visual center.
                     MaterialShape {
+                        id: offCookie
+
+                        readonly property real _stiffness: 180
+                        readonly property real _dampingRatio: 0.99
+                        readonly property real _visibilityThreshold: 0.005
+                        readonly property real _leapStartAngle: -35
+                        readonly property real _springWn: Math.sqrt(_stiffness)
+                        readonly property real _springWd: _springWn * Math.sqrt(1 - _dampingRatio * _dampingRatio)
+                        readonly property real _springZa: _dampingRatio * _springWn
+                        readonly property real _springR: _springZa / _springWd
+                        readonly property real _springDuration: Math.log(_visibilityThreshold * Math.sqrt(1 - _dampingRatio * _dampingRatio)) / (-_springZa)
+
+                        property real _leapRotation: 0
+                        property bool _springSettled: true
+
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.verticalCenterOffset: -Theming.spacingLg
                         shape: MaterialShape.Shape.Cookie9Sided
                         color: Theming.primaryContainer
                         implicitSize: 150 * Theming.paddingMultiplier
+                        transformOrigin: Item.Center
+                        opacity: MatusServices.MatusBluetoothService.btEnabled ? 0 : 1
+                        rotation: _leapRotation
+
+                        // One-shot spring settle — mirrors MaterialLoadingIndicator's
+                        // morph leap physics (stiffness 180, dampingRatio 0.99). The
+                        // cookie appears pre-rotated and springs to rest with a slight
+                        // overshoot, matching the shape-morph spin feel.
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Theming.plainDurationMedium3
+                            }
+                        }
+
+                        ElapsedTimer {
+                            id: offSpringClock
+                        }
+
+                        FrameAnimation {
+                            running: !offCookie._springSettled
+                            onTriggered: {
+                                const t = offSpringClock.elapsed();
+                                if (t >= offCookie._springDuration) {
+                                    offCookie._leapRotation = 0;
+                                    offCookie._springSettled = true;
+                                    return;
+                                }
+                                const decay = Math.exp(-offCookie._springZa * t);
+                                const pos = 1 - decay * (Math.cos(offCookie._springWd * t) + offCookie._springR * Math.sin(offCookie._springWd * t));
+                                offCookie._leapRotation = offCookie._leapStartAngle * (1 - pos);
+                            }
+                        }
 
                         Column {
                             anchors.centerIn: parent
+                            transformOrigin: Item.Center
+                            rotation: -parent.rotation
                             spacing: Theming.spacing
 
                             MatusIcon {

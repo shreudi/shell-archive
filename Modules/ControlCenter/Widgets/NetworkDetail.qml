@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services as MatusServices
@@ -54,8 +55,15 @@ Rectangle {
     // onCompleted fires per-open.
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail opened, triggering scan");
-        if (!root.showEthernet && MatusServices.MatusNetworkService.wifiEnabled)
-            MatusServices.MatusNetworkService.scanWifi();
+        if (!root.showEthernet) {
+            if (MatusServices.MatusNetworkService.wifiEnabled) {
+                MatusServices.MatusNetworkService.scanWifi();
+            } else {
+                offCookie._leapRotation = offCookie._leapStartAngle;
+                offCookie._springSettled = false;
+                offSpringClock.restart();
+            }
+        }
     }
 
     // Stop scanning when the detail closes (scannerEnabled is now the source of
@@ -145,15 +153,64 @@ Rectangle {
                     // rather than filling the wide Item. The lift offsets for
                     // the toggle row above so the blob hits visual center.
                     MaterialShape {
+                        id: offCookie
+
+                        readonly property real _stiffness: 180
+                        readonly property real _dampingRatio: 0.99
+                        readonly property real _visibilityThreshold: 0.005
+                        readonly property real _leapStartAngle: -35
+                        readonly property real _springWn: Math.sqrt(_stiffness)
+                        readonly property real _springWd: _springWn * Math.sqrt(1 - _dampingRatio * _dampingRatio)
+                        readonly property real _springZa: _dampingRatio * _springWn
+                        readonly property real _springR: _springZa / _springWd
+                        readonly property real _springDuration: Math.log(_visibilityThreshold * Math.sqrt(1 - _dampingRatio * _dampingRatio)) / (-_springZa)
+
+                        property real _leapRotation: 0
+                        property bool _springSettled: true
+
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.verticalCenterOffset: -Theming.spacingMd
                         shape: MaterialShape.Shape.Cookie9Sided
                         color: Theming.primaryContainer
                         implicitSize: 150 * Theming.paddingMultiplier
+                        transformOrigin: Item.Center
+                        opacity: MatusServices.MatusNetworkService.wifiEnabled ? 0 : 1
+                        rotation: _leapRotation
+
+                        // One-shot spring settle — mirrors MaterialLoadingIndicator's
+                        // morph leap physics (stiffness 180, dampingRatio 0.99). The
+                        // cookie appears pre-rotated and springs to rest with a slight
+                        // overshoot, matching the shape-morph spin feel.
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Theming.plainDurationMedium3
+                            }
+                        }
+
+                        ElapsedTimer {
+                            id: offSpringClock
+                        }
+
+                        FrameAnimation {
+                            running: !offCookie._springSettled
+                            onTriggered: {
+                                const t = offSpringClock.elapsed();
+                                if (t >= offCookie._springDuration) {
+                                    offCookie._leapRotation = 0;
+                                    offCookie._springSettled = true;
+                                    return;
+                                }
+                                const decay = Math.exp(-offCookie._springZa * t);
+                                const pos = 1 - decay * (Math.cos(offCookie._springWd * t) + offCookie._springR * Math.sin(offCookie._springWd * t));
+                                offCookie._leapRotation = offCookie._leapStartAngle * (1 - pos);
+                            }
+                        }
 
                         Column {
                             anchors.centerIn: parent
+                            transformOrigin: Item.Center
+                            rotation: -parent.rotation
                             spacing: Theming.spacingMd
 
                             MatusIcon {
@@ -550,10 +607,16 @@ Rectangle {
             root.showPasswordPopup(ssid, network ? network.bssid : "");
         }
 
-        // Wifi toggled off while detail open: stop scanning (no-op if already stopped).
+        // Wifi toggled off while detail open: stop scanning (no-op if already stopped)
+        // and trigger the spring-leap entrance on the cookie.
         function onWifiEnabledChanged() {
-            if (!MatusServices.MatusNetworkService.wifiEnabled && MatusServices.MatusNetworkService.isScanning)
-                MatusServices.MatusNetworkService.stopScan();
+            if (!MatusServices.MatusNetworkService.wifiEnabled) {
+                if (MatusServices.MatusNetworkService.isScanning)
+                    MatusServices.MatusNetworkService.stopScan();
+                offCookie._leapRotation = offCookie._leapStartAngle;
+                offCookie._springSettled = false;
+                offSpringClock.restart();
+            }
         }
 
         target: MatusServices.MatusNetworkService
