@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Shapes
 import qs.Components.Visual
 
 Rectangle {
@@ -7,7 +8,8 @@ Rectangle {
 
     enum Variant {
         Default,
-        Filled
+        Filled,
+        Material
     }
 
     property string iconName: ""
@@ -31,17 +33,35 @@ Rectangle {
     implicitWidth: width
     implicitHeight: height
     radius: width / 2
-    color: variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.flat && !root.active ? "transparent" : Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency))
+    color: variant === MatusIconButton.Variant.Material ? "transparent" : (variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.flat && !root.active ? "transparent" : Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency)))
 
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
         color: Theming.withAlpha(root._overlayColor, root._stateOpacity)
-        visible: root._stateOpacity > 0
+        visible: root._stateOpacity > 0 && root.variant !== MatusIconButton.Variant.Material
 
         Behavior on color {
             ColorAnimation {
                 duration: Theming.plainDurationShort3
+            }
+        }
+    }
+
+    // Material variant: a MaterialShape renders the background, morphing from
+    // Circle (idle) to Cookie9Sided (hover) via ShapeCanvas's built-in 350ms
+    // M3 morph. The morph fires automatically when `shape` changes. Idle must
+    // use a visible surface color — if it were transparent the geometry morph
+    // would be invisible (you'd only see a color fade, not a shape change).
+    MaterialShape {
+        anchors.fill: parent
+        visible: root.variant === MatusIconButton.Variant.Material
+        shape: ma.containsMouse ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Circle
+        color: ma.containsMouse ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Theming.plainDurationShort4
             }
         }
     }
@@ -61,12 +81,18 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : root.iconColor
+        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (variant === MatusIconButton.Variant.Material && ma.containsMouse ? Theming.primaryContainerOn : root.iconColor)
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         transformOrigin: Item.Center
         z: 1
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Theming.plainDurationShort3
+            }
+        }
 
         RotationAnimator on rotation {
             running: root.spinning
