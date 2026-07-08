@@ -616,6 +616,8 @@ Rectangle {
                 offCookie._leapRotation = offCookie._leapStartAngle;
                 offCookie._springSettled = false;
                 offSpringClock.restart();
+            } else if (!root.showEthernet) {
+                MatusServices.MatusNetworkService.scanWifi();
             }
         }
 

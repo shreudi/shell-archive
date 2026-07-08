@@ -54,6 +54,19 @@ Rectangle {
             MatusServices.MatusBluetoothService.stopDiscovery();
     }
 
+    // BT adapter needs time to initialize after power-on before discovery
+    // can start; calling immediately yields "Resource Not Ready".
+    Timer {
+        id: discoveryDelay
+
+        interval: 1000
+        repeat: false
+        onTriggered: {
+            if (MatusServices.MatusBluetoothService.btEnabled)
+                MatusServices.MatusBluetoothService.startDiscovery();
+        }
+    }
+
     // BT toggled off while detail open: stop discovery immediately so we
     // don't keep scanning for a disabled radio, and trigger the spring-leap
     // entrance on the cookie.
@@ -64,6 +77,10 @@ Rectangle {
                 offCookie._leapRotation = offCookie._leapStartAngle;
                 offCookie._springSettled = false;
                 offSpringClock.restart();
+            } else {
+                // Adapter needs a moment to become ready after power-on;
+                // calling startDiscovery() immediately yields "Resource Not Ready".
+                discoveryDelay.restart();
             }
         }
 
