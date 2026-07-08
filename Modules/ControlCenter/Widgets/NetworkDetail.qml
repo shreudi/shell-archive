@@ -162,25 +162,29 @@ Rectangle {
                 }
 
                 Item {
+                    id: scanningItem
+
                     visible: MatusServices.MatusNetworkService.wifiEnabled && MatusServices.MatusNetworkService.isScanning && MatusServices.MatusNetworkService.wifiNetworks.length === 0
                     width: parent.width
-                    height: 60
+                    height: visible ? networksFlickable.height : 0
 
-                    Row {
+                    Column {
                         anchors.centerIn: parent
-                        spacing: Theming.spacingSm
+                        spacing: Theming.spacingMd
 
-                        MatusSpinner {
-                            opacity: 0.5
-                            running: parent.visible
+                        MaterialLoadingIndicator {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            implicitSize: 64
+                            loading: scanningItem.visible
+                            visible: loading
                         }
 
                         Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
                             text: "Scanning..."
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            anchors.verticalCenter: parent.verticalCenter
+                            font.pixelSize: Theming.fontSizeNormal
                         }
                     }
                 }
@@ -298,12 +302,10 @@ Rectangle {
                                 Layout.alignment: Qt.AlignVCenter
                                 spacing: Theming.spacingSm
 
-                                MatusSpinner {
+                                MaterialLoadingIndicator {
                                     visible: networkRow.isConnectingNetwork
-                                    color: Theming.primary
-                                    font.pixelSize: Theming.iconSizeSm
-                                    speed: 1000
-                                    running: networkRow.isConnectingNetwork
+                                    loading: networkRow.isConnectingNetwork
+                                    implicitSize: 26
                                     Layout.alignment: Qt.AlignVCenter
                                 }
 
@@ -316,7 +318,7 @@ Rectangle {
                                 }
 
                                 MatusIcon {
-                                    visible: !networkRow.isConnected && networkRow.isSaved
+                                    visible: !networkRow.isConnected && networkRow.isSaved && !networkRow.isConnectingNetwork
                                     text: "bookmark"
                                     color: Theming.primary
                                     font.pixelSize: Theming.iconSizeSm
@@ -324,7 +326,7 @@ Rectangle {
                                 }
 
                                 MatusIcon {
-                                    visible: networkRow.modelData.secured && !networkRow.isConnected
+                                    visible: networkRow.modelData.secured && !networkRow.isConnected && !networkRow.isConnectingNetwork
                                     text: "lock"
                                     color: Theming.surfaceVariantOn
                                     font.pixelSize: Theming.iconSizeSm

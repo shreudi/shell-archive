@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
 
@@ -14,57 +15,35 @@ Rectangle {
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.margins: Theming.spacingMd
-    height: connectingRow.height + Theming.spacingSm
+    height: connectingRow.implicitHeight + Theming.spacingMd
     radius: Theming.radius
     color: Theming.surfaceContainerHighest
     opacity: visible ? 1 : 0
     z: 1
 
-    Row {
+    RowLayout {
         id: connectingRow
 
         anchors.centerIn: parent
-        spacing: Theming.spacingSm
+        spacing: Theming.spacing
 
         MatusIcon {
             id: statusIcon
 
-            text: {
-                if (root.isError)
-                    return "error";
-
-                if (!root.active)
-                    return "check_circle";
-
-                return "sync";
-            }
+            visible: !root.active
+            text: root.isError ? "error" : "check_circle"
             color: root.isError ? Theming.error : Theming.primary
-            font.pixelSize: Theming.iconSizeSm
-            anchors.verticalCenter: parent.verticalCenter
-
-            RotationAnimator {
-                id: statusAnimator
-
-                target: statusIcon
-                running: root.active
-                loops: Animation.Infinite
-                from: 0
-                to: 360
-                duration: 1000
-                onRunningChanged: {
-                    if (!running)
-                        statusIcon.rotation = 0;
-
-                }
-            }
+            font.pixelSize: Theming.iconSize
+            Layout.alignment: Qt.AlignVCenter
         }
 
         Text {
             text: root.statusText
             color: root.isError ? Theming.error : Theming.primary
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmallie
-            anchors.verticalCenter: parent.verticalCenter
+            font.pixelSize: Theming.fontSizeSmall
+            Layout.alignment: Qt.AlignVCenter
+            Layout.topMargin: 2
         }
     }
 

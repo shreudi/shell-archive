@@ -55,7 +55,6 @@ Column {
                 onItemChanged: {
                     if (item)
                         item.barWindow = root.barWindow;
-
                 }
             }
         }
@@ -96,7 +95,6 @@ Column {
                 onItemChanged: {
                     if (item)
                         item.barWindow = root.barWindow;
-
                 }
             }
         }

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Services
+import qs.Components.Visual
 
 ListView {
     id: root
@@ -21,23 +22,23 @@ ListView {
 
     Component.onCompleted: {
         if (model && model.count > 0 && currentIndex > 0)
-            Qt.callLater(function() {
-                positionViewAtIndex(currentIndex, ListView.Center)
-            })
+            Qt.callLater(function () {
+                positionViewAtIndex(currentIndex, ListView.Center);
+            });
     }
 
     on_IsPlayingChanged: {
         if (_isPlaying && model && model.count > 0)
-            Qt.callLater(function() {
-                positionViewAtIndex(currentIndex, ListView.Center)
-            })
+            Qt.callLater(function () {
+                positionViewAtIndex(currentIndex, ListView.Center);
+            });
     }
 
     onModelChanged: {
         if (model && model.count > 0)
-            Qt.callLater(function() {
-                positionViewAtIndex(currentIndex, ListView.Center)
-            })
+            Qt.callLater(function () {
+                positionViewAtIndex(currentIndex, ListView.Center);
+            });
     }
 
     delegate: Item {
@@ -86,13 +87,20 @@ ListView {
         }
     }
 
+    MaterialLoadingIndicator {
+        anchors.centerIn: parent
+        implicitSize: 120
+        loading: MatusLyricsService.loading
+        visible: loading && root.model && root.model.count === 0
+    }
+
     Text {
         anchors.centerIn: parent
-        text: "Sorry, couldn't load lyrics"
+        text: "No lyrics found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
         horizontalAlignment: Text.AlignHCenter
-        visible: root.model && root.model.count === 0
+        visible: !MatusLyricsService.loading && root.model && root.model.count === 0
     }
 }

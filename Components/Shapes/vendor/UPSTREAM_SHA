@@ -1,0 +1,11 @@
+end-4/rounded-polygon-qmljs
+https://github.com/end-4/rounded-polygon-qmljs
+
+Pinned commit: e31ec4cb4ebf6a46b267f5c42eabf6874916fa16 (main)
+Vendored: 2026-07-07
+
+These files are tracked verbatim (no local modifications) so they can be
+refreshed by `scripts/update-material-shapes.sh`. Do not edit by hand;
+contribute fixes upstream and re-run the update script.
+
+Licensed under Apache License 2.0 (see LICENSE).
