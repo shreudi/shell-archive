@@ -6,6 +6,7 @@ import Quickshell.Widgets
 import qs.Core
 import qs.Services as MatusServices
 import qs.Components.Overlays
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.ControlCenter.Components
 
@@ -409,34 +410,38 @@ Rectangle {
                     width: parent.width
                     height: visible ? devicesFlickable.height : 0
 
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacing
+                    // Cookie9Sided must be square — ShapeCanvas scales by
+                    // min(w,h) when polygonIsNormalized, so we size to content
+                    // rather than filling the wide Item. The lift offsets for
+                    // the toggle row above so the blob hits visual center.
+                    MaterialShape {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: -Theming.spacingLg
+                        shape: MaterialShape.Shape.Cookie9Sided
+                        color: Theming.primaryContainer
+                        implicitSize: 150 * Theming.paddingMultiplier
 
-                        MatusIcon {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "bluetooth_disabled"
-                            color: Theming.surfaceVariantOn
-                            font.pixelSize: Theming.iconSizeXXl
-                            opacity: Theming.opacityHint
-                        }
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: Theming.spacing
 
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Bluetooth is off"
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
-                            opacity: Theming.opacityNearFull
-                        }
+                            MatusIcon {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: "bluetooth_disabled"
+                                color: Theming.primaryContainerOn
+                                font.pixelSize: Theming.iconSizeXXl
+                                opacity: Theming.opacityNearFull
+                            }
 
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Turn Bluetooth on to scan"
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            opacity: Theming.opacitySecondary
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: "Bluetooth is off"
+                                color: Theming.primaryContainerOn
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeNormal
+                                opacity: Theming.opacityNearFull
+                            }
                         }
                     }
                 }
