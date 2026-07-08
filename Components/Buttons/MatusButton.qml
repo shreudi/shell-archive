@@ -6,30 +6,118 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
+    enum Size {
+        XS,
+        S,
+        M,
+        L,
+        XL
+    }
+
     property string iconName: ""
     property string text: ""
     property bool active: false
     property bool showIcon: true
     property bool showText: true
     property int textAlignment: Text.AlignLeft
-    property real iconSize: Theming.iconSizeSm
-    property real buttonHeight: Theming.rowHeightSlim + Theming.spacingSm
+    property int size: MatusButton.Size.M
     property var customColor: null
     property var customTextColor: null
+
+    readonly property real _heightXs: Math.round(32 * Theming.paddingMultiplier)
+    readonly property real _heightS: Math.round(36 * Theming.paddingMultiplier)
+    readonly property real _heightM: Math.round(40 * Theming.paddingMultiplier)
+    readonly property real _heightL: Math.round(48 * Theming.paddingMultiplier)
+    readonly property real _heightXl: Math.round(56 * Theming.paddingMultiplier)
+    readonly property real _sizeHeight: {
+        switch (root.size) {
+        case MatusButton.Size.XS:
+            return root._heightXs;
+        case MatusButton.Size.S:
+            return root._heightS;
+        case MatusButton.Size.L:
+            return root._heightL;
+        case MatusButton.Size.XL:
+            return root._heightXl;
+        default:
+            return root._heightM;
+        }
+    }
+    readonly property real _sizeIconSize: {
+        switch (root.size) {
+        case MatusButton.Size.L:
+            return Theming.iconSize;
+        case MatusButton.Size.XL:
+            return Theming.iconSizeMd;
+        default:
+            return Theming.iconSizeSm;
+        }
+    }
+    readonly property real _sizeFontSize: {
+        switch (root.size) {
+        case MatusButton.Size.XS:
+            return Theming.fontSizeSmallie;
+        case MatusButton.Size.L:
+            return Theming.fontSizeNormal;
+        case MatusButton.Size.XL:
+            return Theming.fontSizeLarge;
+        default:
+            return Theming.fontSizeSmall;
+        }
+    }
+    readonly property real _pressedRadius: {
+        switch (root.size) {
+        case MatusButton.Size.XS:
+        case MatusButton.Size.S:
+            return Math.round(4 * Theming.radiusMultiplier);
+        case MatusButton.Size.L:
+        case MatusButton.Size.XL:
+            return Math.round(8 * Theming.radiusMultiplier);
+        default:
+            return Math.round(6 * Theming.radiusMultiplier);
+        }
+    }
+    readonly property real _squareRadius: {
+        switch (root.size) {
+        case MatusButton.Size.XS:
+        case MatusButton.Size.S:
+            return Math.round(8 * Theming.radiusMultiplier);
+        case MatusButton.Size.L:
+        case MatusButton.Size.XL:
+            return Math.round(12 * Theming.radiusMultiplier);
+        default:
+            return Math.round(10 * Theming.radiusMultiplier);
+        }
+    }
+
+    property real buttonHeight: root._sizeHeight
+    property real iconSize: root._sizeIconSize
     readonly property real contentWidth: contentRow.implicitWidth + Theming.spacingLg * 2
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
+    readonly property real _targetRadius: {
+        if (ma.containsPress)
+            return root._pressedRadius;
+
+        if (root.active)
+            return root._squareRadius;
+
+        return root.height / 2;
+    }
 
     signal clicked
 
     implicitHeight: root.buttonHeight
     implicitWidth: root.contentWidth
-    radius: Theming.radius
+    topLeftRadius: root._targetRadius
+    topRightRadius: root._targetRadius
+    bottomLeftRadius: root._targetRadius
+    bottomRightRadius: root._targetRadius
     color: root.customColor !== null ? root.customColor : (root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency))
     opacity: root.enabled ? 1 : Theming.opacityDisabled
 
     Rectangle {
         anchors.fill: parent
-        radius: parent.radius
+        radius: root.topLeftRadius
         color: {
             var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.primary);
             return Theming.withAlpha(baseColor, root._stateOpacity);
@@ -46,7 +134,7 @@ Rectangle {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: root.radius
+        cornerRadius: root.topLeftRadius
     }
 
     RowLayout {
@@ -80,7 +168,7 @@ Rectangle {
             text: root.text
             color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceOn)
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
+            font.pixelSize: root._sizeFontSize
             font.variableAxes: Theming.fontAxesDemiBold
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -100,6 +188,30 @@ Rectangle {
             ripple.triggerRipple(mouse.x, mouse.y);
         }
         onClicked: root.clicked()
+    }
+
+    Behavior on topLeftRadius {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
+    Behavior on bottomLeftRadius {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
+    Behavior on bottomRightRadius {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
     }
 
     Behavior on implicitWidth {
