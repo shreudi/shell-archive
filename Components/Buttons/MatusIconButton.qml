@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Core
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -9,7 +10,7 @@ Rectangle {
     enum Variant {
         Default,
         Filled,
-        Material
+        Cookie
     }
 
     property string iconName: ""
@@ -33,13 +34,13 @@ Rectangle {
     implicitWidth: width
     implicitHeight: height
     radius: width / 2
-    color: variant === MatusIconButton.Variant.Material ? "transparent" : (variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.flat && !root.active ? "transparent" : Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency)))
+    color: variant === MatusIconButton.Variant.Cookie ? "transparent" : (variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.flat && !root.active ? "transparent" : Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency)))
 
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
         color: Theming.withAlpha(root._overlayColor, root._stateOpacity)
-        visible: root._stateOpacity > 0 && root.variant !== MatusIconButton.Variant.Material
+        visible: root._stateOpacity > 0 && root.variant !== MatusIconButton.Variant.Cookie
 
         Behavior on color {
             ColorAnimation {
@@ -48,20 +49,56 @@ Rectangle {
         }
     }
 
-    // Material variant: a MaterialShape renders the background, morphing from
+    // Cookie variant: a MaterialShape renders the background, morphing from
     // Circle (idle) to Cookie9Sided (hover) via ShapeCanvas's built-in 350ms
-    // M3 morph. The morph fires automatically when `shape` changes. Idle must
-    // use a visible surface color — if it were transparent the geometry morph
-    // would be invisible (you'd only see a color fade, not a shape change).
+    // M3 morph. On hover the shape also spring-rotates CW (same physics as
+    // the off-state cookie in NetworkDetail/BluetoothDetail). Idle must use
+    // a visible surface color — if transparent the geometry morph is invisible.
     MaterialShape {
+        id: materialBg
+
+        readonly property real _stiffness: 180
+        readonly property real _dampingRatio: 0.99
+        readonly property real _visibilityThreshold: 0.005
+        readonly property real _leapStartAngle: -35
+        readonly property real _springWn: Math.sqrt(_stiffness)
+        readonly property real _springWd: _springWn * Math.sqrt(1 - _dampingRatio * _dampingRatio)
+        readonly property real _springZa: _dampingRatio * _springWn
+        readonly property real _springR: _springZa / _springWd
+        readonly property real _springDuration: Math.log(_visibilityThreshold * Math.sqrt(1 - _dampingRatio * _dampingRatio)) / (-_springZa)
+
+        property real _leapRotation: 0
+        property bool _springSettled: true
+
         anchors.fill: parent
-        visible: root.variant === MatusIconButton.Variant.Material
+        visible: root.variant === MatusIconButton.Variant.Cookie
         shape: ma.containsMouse ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Circle
         color: ma.containsMouse ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        transformOrigin: Item.Center
+        rotation: _leapRotation
 
         Behavior on color {
             ColorAnimation {
                 duration: Theming.plainDurationShort4
+            }
+        }
+
+        ElapsedTimer {
+            id: materialSpringClock
+        }
+
+        FrameAnimation {
+            running: !materialBg._springSettled && materialBg.visible
+            onTriggered: {
+                const t = materialSpringClock.elapsed();
+                if (t >= materialBg._springDuration) {
+                    materialBg._leapRotation = 0;
+                    materialBg._springSettled = true;
+                    return;
+                }
+                const decay = Math.exp(-materialBg._springZa * t);
+                const pos = 1 - decay * (Math.cos(materialBg._springWd * t) + materialBg._springR * Math.sin(materialBg._springWd * t));
+                materialBg._leapRotation = materialBg._leapStartAngle * (1 - pos);
             }
         }
     }
@@ -81,7 +118,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (variant === MatusIconButton.Variant.Material && ma.containsMouse ? Theming.primaryContainerOn : root.iconColor)
+        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (variant === MatusIconButton.Variant.Cookie && ma.containsMouse ? Theming.primaryContainerOn : root.iconColor)
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -113,6 +150,13 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        onEntered: {
+            if (root.variant === MatusIconButton.Variant.Cookie) {
+                materialBg._leapRotation = materialBg._leapStartAngle;
+                materialBg._springSettled = false;
+                materialSpringClock.restart();
+            }
+        }
         onPressed: function (mouse) {
             ripple.triggerRipple(mouse.x, mouse.y);
         }

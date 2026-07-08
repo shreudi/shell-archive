@@ -165,7 +165,7 @@ Rectangle {
                 iconName: "lock"
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
-                variant: MatusIconButton.Variant.Material
+                variant: MatusIconButton.Variant.Cookie
                 onClicked: root.lockRequested()
             }
 
@@ -173,7 +173,7 @@ Rectangle {
                 iconName: "power_settings_new"
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
-                variant: MatusIconButton.Variant.Material
+                variant: MatusIconButton.Variant.Cookie
                 onClicked: {
                     root.closeRequested();
                     Hyprland.dispatch("hl.dsp.global('matushell:powerMenu')");
