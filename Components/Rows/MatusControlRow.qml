@@ -12,7 +12,7 @@ Rectangle {
     property bool active: false
     property bool expandable: false
     property bool expanded: false
-    property real contentHeight: 300
+    property real innerContentHeight: 300
     property alias innerContent: contentLoader.sourceComponent
     property bool _expanding: false
 
@@ -107,7 +107,7 @@ Rectangle {
             id: contentWrapper
 
             width: parent.width
-            height: root.expandable && root.expanded ? root.contentHeight : 0
+            height: root.expandable && root.expanded ? root.innerContentHeight : 0
             // Keep visible until the collapse animation finishes (> 0.5).
             visible: (root.expandable && root.expanded) || height > 0.5
             clip: true
@@ -124,7 +124,7 @@ Rectangle {
                 id: contentLoader
 
                 width: parent.width
-                height: root.contentHeight
+                height: root.innerContentHeight
                 // Keep content alive until the collapse animation finishes.
                 active: (root.expandable && root.expanded) || contentWrapper.height > 0.5
             }

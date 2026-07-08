@@ -36,10 +36,12 @@ Item {
         switch (section) {
         case "network":
         case "bluetooth":
-            return Math.min(240, available);
+            // Header (50*pad) + 3 device rows (50*pad) + margins/row-gaps, default scale
+            return Math.min(228, available);
         case "audioOutput":
         case "audioInput":
-            return Math.min(220, available);
+            // Header (rowHeight) + 2 device rows (rowHeight) + margins/row-gaps, default scale
+            return Math.min(168, available);
         default:
             return Math.min(250, available);
         }

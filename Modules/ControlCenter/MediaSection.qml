@@ -31,16 +31,15 @@ Column {
         iconClickable: true
         expandable: true
         expanded: root.expandedSection === "audioOutput"
-        contentHeight: root.detailHeightForSection ? root.detailHeightForSection("audioOutput") : 250
-        onSliderValueChanged: function(v) {
+        innerContentHeight: root.detailHeightForSection ? root.detailHeightForSection("audioOutput") : 250
+        onSliderValueChanged: function (v) {
             MatusServices.MatusAudioService.suppressOsd();
             MatusServices.MatusAudioService.setOutputVolume(v);
         }
         onIconClicked: MatusServices.MatusAudioService.toggleOutputMute()
         onExpandClicked: root.expandRequested("audioOutput")
 
-        innerContent: CCWidgets.AudioOutputDetail {
-        }
+        innerContent: CCWidgets.AudioOutputDetail {}
     }
 
     MatusSliderRow {
@@ -56,16 +55,15 @@ Column {
         iconClickable: true
         expandable: true
         expanded: root.expandedSection === "audioInput"
-        contentHeight: root.detailHeightForSection ? root.detailHeightForSection("audioInput") : 250
-        onSliderValueChanged: function(v) {
+        innerContentHeight: root.detailHeightForSection ? root.detailHeightForSection("audioInput") : 250
+        onSliderValueChanged: function (v) {
             MatusServices.MatusAudioService.suppressOsd();
             MatusServices.MatusAudioService.setInputVolume(v);
         }
         onIconClicked: MatusServices.MatusAudioService.toggleInputMute()
         onExpandClicked: root.expandRequested("audioInput")
 
-        innerContent: CCWidgets.AudioInputDetail {
-        }
+        innerContent: CCWidgets.AudioInputDetail {}
     }
 
     // Brightness has no expandable detail — keeps its own background
@@ -79,7 +77,7 @@ Column {
         sliderEnabled: MatusServices.MatusDisplayService.available === true
         active: MatusServices.MatusDisplayService.available === true && MatusServices.MatusDisplayService.brightness > 0
         unit: "%"
-        onSliderValueChanged: function(v) {
+        onSliderValueChanged: function (v) {
             MatusServices.MatusDisplayService.suppressOsd();
             MatusServices.MatusDisplayService.setBrightness(v);
         }

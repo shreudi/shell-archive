@@ -33,7 +33,7 @@ Rectangle {
     property int sliderVariant: MatusSlider.Variant.XS
     property int rowHeightOverride: 0
     property bool updateOnRelease: false
-    property real contentHeight: 250
+    property real innerContentHeight: 250
     property alias innerContent: contentLoader.sourceComponent
     // Expose the internal slider directly for advanced/direct layout logic
     property alias slider: slider
@@ -190,7 +190,7 @@ Rectangle {
             id: contentWrapper
 
             width: parent.width
-            height: root.expandable && root.expanded ? root.contentHeight : 0
+            height: root.expandable && root.expanded ? root.innerContentHeight : 0
             visible: (root.expandable && root.expanded) || height > 0.5
             clip: true
 
@@ -206,7 +206,7 @@ Rectangle {
                 id: contentLoader
 
                 width: parent.width
-                height: root.contentHeight
+                height: root.innerContentHeight
                 active: (root.expandable && root.expanded) || contentWrapper.height > 0.5
             }
         }

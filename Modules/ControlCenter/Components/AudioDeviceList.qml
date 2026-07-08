@@ -32,7 +32,10 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theming.spacingMd
+        anchors.topMargin: Theming.spacingSm
+        anchors.bottomMargin: Theming.spacingMd
+        anchors.leftMargin: Theming.spacingMd
+        anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingSm
 
         ClippingRectangle {

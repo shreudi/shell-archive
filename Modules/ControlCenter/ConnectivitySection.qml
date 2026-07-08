@@ -27,7 +27,7 @@ Column {
         active: MatusServices.MatusNetworkService.wifiEnabled === true
         expandable: true
         expanded: root.expandedSection === "network"
-        contentHeight: root.detailHeightForSection ? root.detailHeightForSection("network") : 300
+        innerContentHeight: root.detailHeightForSection ? root.detailHeightForSection("network") : 300
         onToggleClicked: MatusServices.MatusNetworkService.toggleWifi()
         onExpandClicked: root.expandRequested("network")
         onIconClicked: MatusServices.MatusNetworkService.toggleWifi()
@@ -45,7 +45,7 @@ Column {
         active: MatusServices.MatusBluetoothService.btEnabled === true
         expandable: true
         expanded: root.expandedSection === "bluetooth"
-        contentHeight: root.detailHeightForSection ? root.detailHeightForSection("bluetooth") : 300
+        innerContentHeight: root.detailHeightForSection ? root.detailHeightForSection("bluetooth") : 300
         onToggleClicked: MatusServices.MatusBluetoothService.toggle()
         onExpandClicked: root.expandRequested("bluetooth")
         onIconClicked: MatusServices.MatusBluetoothService.toggle()
