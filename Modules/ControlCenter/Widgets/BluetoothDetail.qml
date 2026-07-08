@@ -32,6 +32,32 @@ Rectangle {
     color: "transparent"
     clip: true
 
+    // Discovery is continuous + battery-relevant: start when the detail
+    // opens and stop when it closes. The detail's Loader (MatusControlRow)
+    // keeps the item alive only while expanded (+ collapse animation), so
+    // these hooks map directly to open/close.
+    Component.onCompleted: {
+        MatusLogger.log("BtDetail", "Bluetooth detail opened, starting discovery");
+        if (MatusServices.MatusBluetoothService.btEnabled)
+            MatusServices.MatusBluetoothService.startDiscovery();
+    }
+
+    Component.onDestruction: {
+        if (MatusServices.MatusBluetoothService.discovering)
+            MatusServices.MatusBluetoothService.stopDiscovery();
+    }
+
+    // BT toggled off while detail open: stop discovery immediately so we
+    // don't keep scanning for a disabled radio.
+    Connections {
+        function onBtEnabledChanged() {
+            if (!MatusServices.MatusBluetoothService.btEnabled)
+                MatusServices.MatusBluetoothService.stopDiscovery();
+        }
+
+        target: MatusServices.MatusBluetoothService
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.topMargin: Theming.spacingSm

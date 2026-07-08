@@ -16,7 +16,6 @@ Rectangle {
     property bool _passwordPopupNeeded: false
     property string _pendingPasswordSsid: ""
     property string _pendingPasswordBssid: ""
-    property int _lastScanTime: 0
 
     // Ethernet takes priority over Wi-Fi: when an ethernet link is up the
     // detail shows the ethernet status, otherwise the Wi-Fi network list.
@@ -49,13 +48,20 @@ Rectangle {
     // provides the single rounded background that stretches as we expand.
     color: "transparent"
     clip: true
+    // Scan when the detail opens; the detail's Loader (MatusControlRow)
+    // keeps the item alive only while expanded (+ collapse animation), so
+    // onCompleted fires per-open.
     Component.onCompleted: {
-        MatusLogger.log("NetDetail", "Network detail widget initialized");
-        if (!root.showEthernet) {
-            var now = Date.now();
-            if (now - _lastScanTime > 10000)
-                MatusServices.MatusNetworkService.scanWifi();
-        }
+        MatusLogger.log("NetDetail", "Network detail opened, triggering scan");
+        if (!root.showEthernet && MatusServices.MatusNetworkService.wifiEnabled)
+            MatusServices.MatusNetworkService.scanWifi();
+    }
+
+    // Drop the scanning indicator when closed; the nmcli rescan Process is
+    // fire-and-forget and self-completes, nothing to truly abort.
+    Component.onDestruction: {
+        if (MatusServices.MatusNetworkService.isScanning)
+            MatusServices.MatusNetworkService.isScanning = false;
     }
 
     ColumnLayout {
@@ -537,6 +543,13 @@ Rectangle {
                 return n.ssid === ssid;
             });
             root.showPasswordPopup(ssid, network ? network.bssid : "");
+        }
+
+        // Wifi toggled off while detail open: drop the spinner so we don't
+        // show a scan for a disabled radio.
+        function onWifiEnabledChanged() {
+            if (!MatusServices.MatusNetworkService.wifiEnabled && MatusServices.MatusNetworkService.isScanning)
+                MatusServices.MatusNetworkService.isScanning = false;
         }
 
         target: MatusServices.MatusNetworkService
