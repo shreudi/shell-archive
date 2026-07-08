@@ -57,11 +57,11 @@ Rectangle {
             MatusServices.MatusNetworkService.scanWifi();
     }
 
-    // Drop the scanning indicator when closed; the nmcli rescan Process is
-    // fire-and-forget and self-completes, nothing to truly abort.
+    // Stop scanning when the detail closes (scannerEnabled is now the source of
+    // truth; stopScan() sets it false on the device).
     Component.onDestruction: {
         if (MatusServices.MatusNetworkService.isScanning)
-            MatusServices.MatusNetworkService.isScanning = false;
+            MatusServices.MatusNetworkService.stopScan();
     }
 
     ColumnLayout {
@@ -182,7 +182,7 @@ Rectangle {
                         required property int index
                         readonly property bool isLast: index === networkRepeater.count - 1
                         readonly property bool isConnected: modelData.ssid === MatusServices.MatusNetworkService.currentWifiSSID
-                        readonly property bool isSaved: modelData.saved || (modelData.ssid in MatusServices.MatusNetworkService.ssidToConnectionName)
+                        readonly property bool isSaved: modelData.saved
                         readonly property bool isConnectingNetwork: MatusServices.MatusNetworkService.isConnecting && modelData.ssid === MatusServices.MatusNetworkService.connectingSSID
 
                         visible: MatusServices.MatusNetworkService.wifiEnabled
@@ -545,11 +545,10 @@ Rectangle {
             root.showPasswordPopup(ssid, network ? network.bssid : "");
         }
 
-        // Wifi toggled off while detail open: drop the spinner so we don't
-        // show a scan for a disabled radio.
+        // Wifi toggled off while detail open: stop scanning (no-op if already stopped).
         function onWifiEnabledChanged() {
             if (!MatusServices.MatusNetworkService.wifiEnabled && MatusServices.MatusNetworkService.isScanning)
-                MatusServices.MatusNetworkService.isScanning = false;
+                MatusServices.MatusNetworkService.stopScan();
         }
 
         target: MatusServices.MatusNetworkService
