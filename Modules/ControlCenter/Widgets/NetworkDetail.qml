@@ -74,7 +74,7 @@ Rectangle {
 
         ClippingRectangle {
             Layout.fillWidth: true
-            visible: !root.showEthernet
+            visible: !root.showEthernet && MatusServices.MatusNetworkService.wifiEnabled
             implicitHeight: 50 * Theming.paddingMultiplier
             color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
             topLeftRadius: height / 2
