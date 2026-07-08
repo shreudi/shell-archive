@@ -100,9 +100,15 @@ Material 3 Android-style slider component.
     *   `iconClicked()`: Emitted when the track icon is clicked.
 
 ### 3.2 `MatusSliderRow`
-Row container bundling a title, subtitle, track icon, value label, and reset button around a `MatusSlider`.
+Row container bundling a title, subtitle, track icon, value label, and reset button around a `MatusSlider`. Owns its background and, when `expandable`, an embedded detail viewport (no outer `Rectangle`/`Column`/`MatusDetailHost` bubble needed).
+*   **Expandable detail (self-contained):** When `expandable: true`, the row stretches its single rounded card to reveal a clipped, height-animated detail area driven by `innerContent`. Root `height` tracks the inner `Column.implicitHeight`, so the card grows seamlessly — the "outer bubble" ceremony (transparent row + wrapper `Rectangle` + `MatusDetailHost`) is no longer required.
+    *   `contentHeight` (`real`, Default: `250`): Height of the expandable detail area. Consumer controls this (typically the parent's `detailHeightForSection` result).
+    *   `innerContent` (alias → detail `Loader.sourceComponent`): Inline detail content, e.g. `innerContent: CCWidgets.AudioOutputDetail { }`. Self-contained detail files (own `id: root`, singletons, `required property` delegates) load safely via `sourceComponent`.
+    *   `expandable` / `expanded` (`bool`): Gate the chevron + detail viewport.
+    *   `expandClicked()` signal: Consumer wires this to its single-active-section state.
+    *   Animation: expand uses `motionCurveFastSpatial` (overshoot), collapse uses `motionCurveFastEffects` (settles to zero).
 *   **Layout Heights:**
-    *   `Compact` mode: Heights follow slider variant (XXS=40px, XS=44px, S=52px, M=56px).
+    *   `Compact` mode: Header heights follow slider variant (XXS=40px, XS=44px, S=52px, M=56px).
     *   `Title` mode: Hardcoded to `Theming.rowHeightSliderTall` (60px).
     *   `TitleSubtitle` mode: Hardcoded to `Theming.rowHeightSliderXtall` (82px).
 *   **Properties:** Inherits all core `MatusSlider` parameters, adding `title`, `subtitle`, `unit` (e.g., `"%"`), and `defaultValue` (shows reset button when customized).
@@ -139,7 +145,9 @@ Shared `RowLayout` primitive providing an icon circle (with active/inactive styl
 Icon + title/subtitle row with a right-side content slot. Used in the Settings panel.
 
 ### 4.3 `MatusControlRow`
-Toggle + expandable detail row. Used in the Control Center for audio/network/bluetooth sections.
+Toggle + expandable detail row. Used in the Control Center for network/bluetooth sections. Owns its background and, when `expandable`, an embedded detail viewport — no outer `Rectangle`/`Column`/`MatusDetailHost` bubble needed (the card stretches seamlessly via the inner `Column.implicitHeight`).
+*   **Expandable detail (self-contained):** Mirrors `MatusSliderRow` (§3.2): `contentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → detail `Loader.sourceComponent`) holds the detail content (e.g. `innerContent: CCWidgets.NetworkDetail { barWindow: root.barWindow }`). `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state. Expand/collapse uses the spatial/effects curve split.
+*   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
 
 ### 4.4 `MatusTextInputRow`
 Settings row extending `MatusSettingsRow` with a styled text input box and optional reset button. The input has border-on-focus styling and supports validation.
@@ -195,7 +203,7 @@ Wayland `PanelWindow` overlay wrapper providing modal dialogs.
 *   **Signals:** `confirmed()`, `cancelled()`.
 
 ### 5.4 `MatusDetailHost`
-Viewport-revealing animator for detail modules (e.g., Wifi details, Bluetooth list).
+Viewport-revealing animator for detail modules. **Note:** For Control Center rows, `MatusControlRow`/`MatusSliderRow` now embed their own expandable detail viewport (`contentHeight` + `innerContent`), so this component and the Pattern A bubble ceremony are no longer needed there (see §3.2 / §4.3). `MatusDetailHost` remains available for other standalone detail hosts.
 *   **Viewport Pattern:** Animates its own height to match `detailHeight` while keeping the loaded child size stable. Prevents squishing children.
 *   **Timing Pattern:** Uses **spatial** curve for expand (overshoots) and **effects** curve for collapse (reaches zero smoothly without clamping dead zones).
 *   **Quickshell Caveat:** Always load content using `source: "file.qml"` rather than `sourceComponent: Component`. Component scopes break bindings inside delegate repeaters in Quickshell.
