@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Widgets
 import qs.Core
 import qs.Services as MatusServices
-import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Visual
 import qs.Modules.ControlCenter.Components
@@ -17,7 +17,10 @@ Rectangle {
     property string _pendingPasswordSsid: ""
     property string _pendingPasswordBssid: ""
     property int _lastScanTime: 0
-    property int _currentTab: 0
+
+    // Ethernet takes priority over Wi-Fi: when an ethernet link is up the
+    // detail shows the ethernet status, otherwise the Wi-Fi network list.
+    readonly property bool showEthernet: MatusServices.MatusNetworkService.ethernetConnected
 
     function showPasswordPopup(targetSsid, targetBssid) {
         _pendingPasswordSsid = targetSsid;
@@ -48,12 +51,11 @@ Rectangle {
     clip: true
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail widget initialized");
-        if (MatusServices.MatusNetworkService.networkStatus === "ethernet")
-            _currentTab = 1;
-
-        var now = Date.now();
-        if (now - _lastScanTime > 10000)
-            MatusServices.MatusNetworkService.scanWifi();
+        if (!root.showEthernet) {
+            var now = Date.now();
+            if (now - _lastScanTime > 10000)
+                MatusServices.MatusNetworkService.scanWifi();
+        }
     }
 
     ColumnLayout {
@@ -61,49 +63,46 @@ Rectangle {
         anchors.margins: Theming.spacingMd
         spacing: Theming.spacingSm
 
-        RowLayout {
+        ClippingRectangle {
             Layout.fillWidth: true
-            Layout.minimumHeight: 20
+            visible: !root.showEthernet
+            implicitHeight: 50 * Theming.paddingMultiplier
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+            topLeftRadius: height / 2
+            topRightRadius: height / 2
+            bottomLeftRadius: Theming.radiusSm
+            bottomRightRadius: Theming.radiusSm
 
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextAndIcon
-                buttonHeight: Theming.barHeight // I like height 36, barHeight is exactly 36 with scaling
-                iconSize: Theming.iconSizeSm
-                model: [
-                    {
-                        "text": "Wi-Fi",
-                        "icon": "wifi"
-                    },
-                    {
-                        "text": "Ethernet",
-                        "icon": "settings_ethernet"
-                    }
-                ]
-                currentIndex: root._currentTab
-                onSelected: function (index) {
-                    root._currentTab = index;
-                    MatusLogger.log("NetDetail", "Switched to tab: " + (index === 0 ? "Wi-Fi" : "Ethernet"));
-                }
+            Text {
+                id: wifiHeaderLabel
+
+                anchors.left: parent.left
+                anchors.leftMargin: Theming.spacingLg
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Wi-Fi Networks"
+                color: Theming.surfaceOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeNormal
+                font.variableAxes: Theming.fontAxesDemiBold
             }
 
-            Item {
-                Layout.fillWidth: true
+            MatusLinearProgress {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                running: MatusServices.MatusNetworkService.isScanning
             }
 
-            MatusResetButton {
-                id: refreshBtn
+            MouseArea {
+                id: scanHeaderMA
 
-                Layout.alignment: Qt.AlignVCenter
-                isModified: true
-                showCursor: true
-                iconName: "sync"
-                spinning: root._currentTab === 0 && MatusServices.MatusNetworkService.isScanning
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                enabled: !MatusServices.MatusNetworkService.isScanning
                 onClicked: {
-                    MatusLogger.log("NetDetail", "Manual refresh triggered");
-                    if (root._currentTab === 0)
-                        MatusServices.MatusNetworkService.scanWifi();
-                    else
-                        MatusServices.MatusNetworkService.refresh();
+                    MatusLogger.log("NetDetail", "Rescan via header tap");
+                    MatusServices.MatusNetworkService.scanWifi();
                 }
             }
         }
@@ -111,19 +110,20 @@ Rectangle {
         Flickable {
             id: networksFlickable
 
-            visible: root._currentTab === 0
+            visible: !root.showEthernet
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: width
             contentHeight: networksColumn.implicitHeight
             clip: true
             interactive: contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
 
             Column {
                 id: networksColumn
 
                 width: parent.width
-                spacing: Theming.spacing
+                spacing: Theming.spacingSm
 
                 Item {
                     visible: !MatusServices.MatusNetworkService.wifiEnabled
@@ -161,56 +161,32 @@ Rectangle {
                     }
                 }
 
-                Item {
-                    id: scanningItem
-
-                    visible: MatusServices.MatusNetworkService.wifiEnabled && MatusServices.MatusNetworkService.isScanning && MatusServices.MatusNetworkService.wifiNetworks.length === 0
-                    width: parent.width
-                    height: visible ? networksFlickable.height : 0
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingMd
-
-                        MaterialLoadingIndicator {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            implicitSize: 64
-                            loading: scanningItem.visible
-                            visible: loading
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Scanning..."
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
-                        }
-                    }
-                }
-
                 Repeater {
                     id: networkRepeater
 
                     model: MatusServices.MatusNetworkService.wifiNetworks
 
-                    delegate: Rectangle {
+                    delegate: ClippingRectangle {
                         id: networkRow
 
                         required property var modelData
+                        required property int index
+                        readonly property bool isLast: index === networkRepeater.count - 1
                         readonly property bool isConnected: modelData.ssid === MatusServices.MatusNetworkService.currentWifiSSID
                         readonly property bool isSaved: modelData.saved || (modelData.ssid in MatusServices.MatusNetworkService.ssidToConnectionName)
                         readonly property bool isConnectingNetwork: MatusServices.MatusNetworkService.isConnecting && modelData.ssid === MatusServices.MatusNetworkService.connectingSSID
 
                         visible: MatusServices.MatusNetworkService.wifiEnabled
                         width: networksColumn.width
-                        height: 52
-                        radius: Theming.radius
+                        height: 50 * Theming.paddingMultiplier
+                        radius: networkRow.isConnected ? height / 2 : Theming.radiusSm
+                        bottomLeftRadius: networkRow.isLast ? height / 2 : radius
+                        bottomRightRadius: networkRow.isLast ? height / 2 : radius
                         color: isConnected ? Theming.primaryContainer : (networkMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha((Theming.surfaceContainer), MatusConfig.layerTransparency))
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: parent.radius
+                            radius: networkRow.radius
                             visible: networkRow.isConnected && networkMouseArea.containsMouse
                             color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHover)
                         }
@@ -239,7 +215,7 @@ Rectangle {
 
                             ColumnLayout {
                                 Layout.fillWidth: true
-                                spacing: 2
+                                spacing: 0
 
                                 Text {
                                     text: networkRow.modelData.ssid || "Hidden Network"
@@ -425,7 +401,7 @@ Rectangle {
 
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Tap refresh to scan again"
+                            text: "Tap \"Wi-Fi Networks\" to scan again"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSmall
@@ -437,7 +413,7 @@ Rectangle {
         }
 
         Item {
-            visible: root._currentTab === 1
+            visible: root.showEthernet
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true

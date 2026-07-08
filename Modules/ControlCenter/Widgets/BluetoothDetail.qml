@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Widgets
 import qs.Core
 import qs.Services as MatusServices
-import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Visual
 import qs.Modules.ControlCenter.Components
@@ -37,31 +37,43 @@ Rectangle {
         anchors.margins: Theming.spacingMd
         spacing: Theming.spacingSm
 
-        RowLayout {
+        ClippingRectangle {
             Layout.fillWidth: true
-            Layout.minimumHeight: 20
+            visible: MatusServices.MatusBluetoothService.btEnabled
+            implicitHeight: 50 * Theming.paddingMultiplier
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+            topLeftRadius: height / 2
+            topRightRadius: height / 2
+            bottomLeftRadius: Theming.radiusSm
+            bottomRightRadius: Theming.radiusSm
 
             Text {
+                id: btHeaderLabel
+
+                anchors.left: parent.left
+                anchors.leftMargin: Theming.spacingLg
+                anchors.verticalCenter: parent.verticalCenter
                 text: "Bluetooth Devices"
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
                 font.variableAxes: Theming.fontAxesDemiBold
-                Layout.fillWidth: true
             }
 
-            MatusResetButton {
-                id: scanButton
+            MatusLinearProgress {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                running: MatusServices.MatusBluetoothService.discovering
+            }
 
-                Layout.alignment: Qt.AlignVCenter
-                isModified: true
-                showCursor: true
-                iconName: "sync"
-                spinning: MatusServices.MatusBluetoothService.discovering
-                onClicked: {
-                    if (MatusServices.MatusBluetoothService.btEnabled)
-                        MatusServices.MatusBluetoothService.toggleDiscovery();
-                }
+            MouseArea {
+                id: btHeaderMA
+
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: MatusServices.MatusBluetoothService.toggleDiscovery()
             }
         }
 
@@ -74,6 +86,7 @@ Rectangle {
             contentHeight: devicesColumn.implicitHeight
             clip: true
             interactive: contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
 
             Column {
                 id: devicesColumn
@@ -84,40 +97,35 @@ Rectangle {
                 Column {
                     id: pairedSection
 
-                    visible: pairedRepeater.count > 0
+                    visible: MatusServices.MatusBluetoothService.btEnabled && pairedRepeater.count > 0
                     width: parent.width
-                    spacing: Theming.spacing
-
-                    Text {
-                        text: "Paired Devices"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        visible: pairedRepeater.count > 0
-                    }
+                    spacing: Theming.spacingSm
 
                     Repeater {
                         id: pairedRepeater
 
                         model: MatusServices.MatusBluetoothService.pairedDevices
 
-                        delegate: Rectangle {
+                        delegate: ClippingRectangle {
                             id: deviceRow
 
                             required property var modelData
+                            required property int index
+                            readonly property bool isLast: index === pairedRepeater.count - 1 && availableRepeater.count === 0
                             readonly property bool isConn: MatusServices.MatusBluetoothService.isDeviceConnected(modelData.address)
                             readonly property bool isBusy: MatusServices.MatusBluetoothService.connectingDeviceAddress === modelData.address
 
                             // Taller row for rich content (icons, status, actions)
                             width: pairedSection.width
-                            height: 52
-                            radius: Theming.radius
+                            height: 50 * Theming.paddingMultiplier
+                            radius: deviceRow.isConn ? height / 2 : Theming.radiusSm
+                            bottomLeftRadius: deviceRow.isLast ? height / 2 : radius
+                            bottomRightRadius: deviceRow.isLast ? height / 2 : radius
                             color: isConn ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency))
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: parent.radius
+                                radius: deviceRow.radius
                                 visible: deviceRow.isConn && deviceMouseArea.containsMouse
                                 color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHover)
                             }
@@ -247,40 +255,32 @@ Rectangle {
                     }
                 }
 
-                MatusDivider {
-                    visible: pairedSection.visible && availableSection.visible
-                }
-
                 Column {
                     id: availableSection
 
                     visible: MatusServices.MatusBluetoothService.discovering && availableRepeater.count > 0
                     width: parent.width
-                    spacing: Theming.spacing
-
-                    Text {
-                        text: "Available Devices"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
-                    }
+                    spacing: Theming.spacingSm
 
                     Repeater {
                         id: availableRepeater
 
                         model: MatusServices.MatusBluetoothService.availableDevices
 
-                        delegate: Rectangle {
+                        delegate: ClippingRectangle {
                             id: availRow
 
                             required property var modelData
+                            required property int index
+                            readonly property bool isLast: index === availableRepeater.count - 1
                             readonly property bool isBusy: MatusServices.MatusBluetoothService.connectingDeviceAddress === modelData.address
 
                             // Taller row for rich content (icons, status, actions)
                             width: availableSection.width
-                            height: 52
-                            radius: Theming.radius
+                            height: 50 * Theming.paddingMultiplier
+                            radius: Theming.radiusSm
+                            bottomLeftRadius: availRow.isLast ? height / 2 : radius
+                            bottomRightRadius: availRow.isLast ? height / 2 : radius
                             color: availMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
                             RowLayout {
@@ -347,34 +347,6 @@ Rectangle {
                 }
 
                 Item {
-                    id: btScanningItem
-
-                    visible: MatusServices.MatusBluetoothService.discovering && availableRepeater.count === 0 && pairedRepeater.count === 0
-                    width: parent.width
-                    height: visible ? devicesFlickable.height : 0
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingMd
-
-                        MaterialLoadingIndicator {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            implicitSize: 64
-                            loading: btScanningItem.visible
-                            visible: loading
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Scanning..."
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
-                        }
-                    }
-                }
-
-                Item {
                     visible: MatusServices.MatusBluetoothService.btEnabled && !MatusServices.MatusBluetoothService.discovering && pairedRepeater.count === 0 && availableRepeater.count === 0
                     width: parent.width
                     height: visible ? devicesFlickable.height : 0
@@ -382,14 +354,6 @@ Rectangle {
                     Column {
                         anchors.centerIn: parent
                         spacing: Theming.spacingMd
-
-                        MatusIcon {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "bluetooth"
-                            color: Theming.surfaceVariantOn
-                            font.pixelSize: Theming.iconSizeXXl
-                            opacity: Theming.opacityHint
-                        }
 
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -402,7 +366,7 @@ Rectangle {
 
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Tap Scan to find nearby devices"
+                            text: "Tap \"Bluetooth Devices\" to scan"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSmall
@@ -418,7 +382,7 @@ Rectangle {
 
                     Column {
                         anchors.centerIn: parent
-                        spacing: Theming.spacingMd
+                        spacing: Theming.spacing
 
                         MatusIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
