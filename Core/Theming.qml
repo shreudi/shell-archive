@@ -142,19 +142,30 @@ Item {
 
     readonly property color currentColor: config.current
 
+    // Scales RGB channels uniformly to darken/saturate container colors in light theme
+    // preventing them from washing out on transparent/blurred panels.
+    function _adaptiveContainer(c) {
+        if (currentTheme === "dark")
+            return c;
+
+        let colorObj = Qt.color(c);
+
+        return Qt.rgba(colorObj.r * 0.92, colorObj.g * 0.92, colorObj.b * 0.92, colorObj.a);
+    }
+
     readonly property color primary: colors.primary
     readonly property color primaryOn: colors.on_primary
-    readonly property color primaryContainer: colors.primary_container
+    readonly property color primaryContainer: _adaptiveContainer(colors.primary_container)
     readonly property color primaryContainerOn: colors.on_primary_container
 
     readonly property color secondary: colors.secondary
     readonly property color secondaryOn: colors.on_secondary
-    readonly property color secondaryContainer: colors.secondary_container
+    readonly property color secondaryContainer: _adaptiveContainer(colors.secondary_container)
     readonly property color secondaryContainerOn: colors.on_secondary_container
 
     readonly property color tertiary: colors.tertiary
     readonly property color tertiaryOn: colors.on_tertiary
-    readonly property color tertiaryContainer: colors.tertiary_container
+    readonly property color tertiaryContainer: _adaptiveContainer(colors.tertiary_container)
     readonly property color tertiaryContainerOn: colors.on_tertiary_container
 
     readonly property color surface: colors.surface
