@@ -60,6 +60,7 @@ autosens = 1
 
 [input]
 method = pipewire
+source = ${MatusConfig.visualizerSource === "auto" ? "auto" : MatusConfig.visualizerSource + ".monitor"}
 
 [output]
 method = raw

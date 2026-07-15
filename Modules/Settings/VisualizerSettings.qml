@@ -1,10 +1,44 @@
 import QtQuick
+import Quickshell.Services.Pipewire
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
 
 Column {
+    id: root
+
+    // Build device model from PipeWire sinks. "auto" follows the default sink;
+    // selecting a specific device captures that sink's monitor (useful to bypass
+    // EasyEffects — select the EE sink to see pre-effects audio).
+    readonly property var _deviceModel: {
+        var auto = [
+            {
+                text: "Auto (default)",
+                value: "auto"
+            }
+        ];
+        var nodes = Pipewire.nodes.values.filter(function (n) {
+            return n.audio !== null && n.isSink === true && !n.isStream;
+        });
+        for (var i = 0; i < nodes.length; i++) {
+            auto.push({
+                text: nodes[i].description || nodes[i].name,
+                value: nodes[i].name
+            });
+        }
+        return auto;
+    }
+
+    function _sourceIndex() {
+        var src = MatusConfig.visualizerSource;
+        for (var i = 0; i < _deviceModel.length; i++) {
+            if (_deviceModel[i].value === src)
+                return i;
+        }
+        return 0;
+    }
+
     width: parent.width
     spacing: Theming.spacing
 
@@ -47,6 +81,24 @@ Column {
         }
     }
 
+    MatusSettingsRow {
+        visible: MatusConfig.visualizerEnabled
+        active: true
+        iconName: "speaker"
+        title: "Input device"
+        subtitle: "Audio source for the visualizer"
+
+        MatusSplitButton {
+            mode: MatusSplitButton.Mode.TextOnly
+            model: root._deviceModel
+            currentIndex: root._sourceIndex()
+            onSelected: function (index) {
+                MatusConfig.visualizerSource = model[index].value;
+                MatusLogger.log("Set", "Visualizer source: " + model[index].value);
+            }
+        }
+    }
+
     MatusSliderRow {
         id: visualizerBarsSlider
 
@@ -61,14 +113,14 @@ Column {
         minValue: 20
         maxValue: 120
         defaultValue: MatusConfig.defaults.visualizerBars
-        onSliderValueChanged: function(newValue) {
+        onSliderValueChanged: function (newValue) {
             MatusConfig.visualizerBars = newValue;
             MatusLogger.log("Set", "Visualizer bars: " + newValue);
         }
 
         onResetClicked: {
             MatusConfig.visualizerBars = MatusConfig.defaults.visualizerBars;
-            visualizerBarsSlider.value = Qt.binding(function() {
+            visualizerBarsSlider.value = Qt.binding(function () {
                 return MatusConfig.visualizerBars;
             });
             MatusLogger.log("Set", "Visualizer bars reset to " + MatusConfig.defaults.visualizerBars);

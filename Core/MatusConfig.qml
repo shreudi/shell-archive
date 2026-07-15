@@ -92,18 +92,17 @@ Item {
     property alias wallpaperGenerator: adapter.wallpaperGenerator
     // Toggle to use the custom color generator command instead of matugen.
     property alias useCustomGenerator: adapter.useCustomGenerator
+    property alias colorScheme: adapter.colorScheme
+    property alias matugenType: adapter.matugenType
 
     property alias visualizerEnabled: adapter.visualizerEnabled
     property alias visualizerBars: adapter.visualizerBars
     property alias visualizerAutoHideDock: adapter.visualizerAutoHideDock
+    property alias visualizerSource: adapter.visualizerSource
     // Preferred matugen mode ("dark"|"light"|"smart"). Drives the -m flag for shell-
     // initiated matugen runs. "smart" lets matugen auto-detect light/dark from the
     // wallpaper. updateAutoTheme() syncs dark/light from config.current but preserves
     // "smart" so the preference survives across recolors.
-    property alias colorScheme: adapter.colorScheme
-    // Preferred matugen scheme type. Drives the -t flag (scheme-tonal-spot,
-    // scheme-monochrome, scheme-neutral, etc.). Defaults to matugen's own default.
-    property alias matugenType: adapter.matugenType
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -172,6 +171,7 @@ Item {
         readonly property bool visualizerEnabled: true
         readonly property int visualizerBars: 60
         readonly property bool visualizerAutoHideDock: true
+        readonly property string visualizerSource: "auto"
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -339,6 +339,7 @@ Item {
             property bool visualizerEnabled: root.defaults.visualizerEnabled
             property int visualizerBars: root.defaults.visualizerBars
             property bool visualizerAutoHideDock: root.defaults.visualizerAutoHideDock
+            property string visualizerSource: root.defaults.visualizerSource
         }
     }
 }
