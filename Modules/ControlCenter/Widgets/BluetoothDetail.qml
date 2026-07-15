@@ -430,6 +430,32 @@ Rectangle {
                     }
                 }
 
+                // Bottom cap when only the connected paired device is present —
+                // the connected row's full-pill radius otherwise floats without
+                // a rounded bottom closure.
+                ClippingRectangle {
+                    visible: MatusServices.MatusBluetoothService.btEnabled
+                        && pairedRepeater.count === 1
+                        && availableRepeater.count === 0
+                        && MatusServices.MatusBluetoothService.connected
+                    width: devicesColumn.width
+                    height: visible ? 50 * Theming.paddingMultiplier : 0
+                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+                    topLeftRadius: Theming.radiusSm
+                    topRightRadius: Theming.radiusSm
+                    bottomLeftRadius: height / 2
+                    bottomRightRadius: height / 2
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "No other devices found"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmaller
+                        opacity: Theming.opacityHint
+                    }
+                }
+
                 // Empty state when BT enabled but no devices found
                 Item {
                     visible: MatusServices.MatusBluetoothService.btEnabled && !MatusServices.MatusBluetoothService.discovering && pairedRepeater.count === 0 && availableRepeater.count === 0

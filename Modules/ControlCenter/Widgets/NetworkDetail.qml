@@ -398,6 +398,31 @@ Rectangle {
                     }
                 }
 
+                // Bottom cap when only the connected network is present — the
+                // connected row's full-pill radius otherwise floats without a
+                // rounded bottom closure.
+                ClippingRectangle {
+                    visible: MatusServices.MatusNetworkService.wifiEnabled
+                        && networkRepeater.count === 1
+                        && MatusServices.MatusNetworkService.wifiConnected
+                    width: networksColumn.width
+                    height: visible ? 50 * Theming.paddingMultiplier : 0
+                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+                    topLeftRadius: Theming.radiusSm
+                    topRightRadius: Theming.radiusSm
+                    bottomLeftRadius: height / 2
+                    bottomRightRadius: height / 2
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "No other networks found"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmaller
+                        opacity: Theming.opacityHint
+                    }
+                }
+
                 // Empty state when Wi-Fi is enabled but no networks found
                 Item {
                     visible: MatusServices.MatusNetworkService.wifiEnabled && !MatusServices.MatusNetworkService.isScanning && MatusServices.MatusNetworkService.wifiNetworks.count === 0

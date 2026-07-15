@@ -160,6 +160,28 @@ Rectangle {
             }
         }
 
+        // Bottom cap when only the default device is present — the default's
+        // full-pill radius otherwise floats without a rounded bottom closure.
+        ClippingRectangle {
+            Layout.fillWidth: true
+            visible: deviceFlickable.count === 1 && root.defaultNode !== null
+            implicitHeight: Theming.rowHeight
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+            topLeftRadius: Theming.radiusSm
+            topRightRadius: Theming.radiusSm
+            bottomLeftRadius: height / 2
+            bottomRightRadius: height / 2
+
+            Text {
+                anchors.centerIn: parent
+                text: "No other devices found"
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmaller
+                opacity: Theming.opacityHint
+            }
+        }
+
         // Empty state indicator
         Column {
             visible: deviceFlickable.count === 0
