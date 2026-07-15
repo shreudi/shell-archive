@@ -284,6 +284,7 @@ PACMAN_PACKAGES=(
   cliphist
   thunar
   adw-gtk-theme
+  cava
 )
 
 AUR_PACKAGES=(
