@@ -43,13 +43,15 @@ Rectangle {
     property real _leapScale: 1
     property bool _springSettled: true
 
+    readonly property bool _effectiveVisible: root.visible && (root.Window.window ? root.Window.window.visible : false)
+
     implicitWidth: implicitSize
     implicitHeight: implicitSize
     radius: Math.min(width, height) / 2
     color: containerColor
 
     RotationAnimation on _continuousRotation {
-        running: root.loading
+        running: root.loading && root._effectiveVisible
         duration: 4666
         easing.type: Easing.Linear
         loops: Animation.Infinite
@@ -63,7 +65,7 @@ Rectangle {
 
     Timer {
         interval: root._morphInterval
-        running: root.loading
+        running: root.loading && root._effectiveVisible
         repeat: true
         triggeredOnStart: true
         onTriggered: {
@@ -77,7 +79,7 @@ Rectangle {
     }
 
     FrameAnimation {
-        running: root.loading && !root._springSettled
+        running: root.loading && root._effectiveVisible && !root._springSettled
         onTriggered: {
             const t = _springClock.elapsed();
             if (t >= root._springDuration) {
