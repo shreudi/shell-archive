@@ -33,6 +33,7 @@ Item {
     onPanelOpenChanged: if (!panelOpen)
         expanded = false
 
+    // Card background — slides on swipe, fades on exit
     Rectangle {
         id: contentCard
 
@@ -42,6 +43,7 @@ Item {
         radius: Theming.radius
         color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
+        // Header + expandable detail stacked with zero spacing (seamless card stretch)
         Column {
             id: layoutColumn
 
@@ -59,6 +61,7 @@ Item {
                     onClicked: root.expanded = !root.expanded
                 }
 
+                // Header content: icon, title/subtitle, expand chevron, dismiss
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: Theming.spacingMd
@@ -71,6 +74,7 @@ Item {
                         isCritical: root.isCritical
                     }
 
+                    // Summary title + app name subtitle
                     Column {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
@@ -140,6 +144,7 @@ Item {
                     }
                 }
 
+                // Detail content: body text, action buttons, bottom spacer
                 Column {
                     id: detailLayout
 

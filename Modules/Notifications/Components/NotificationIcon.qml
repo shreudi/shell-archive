@@ -21,6 +21,7 @@ MaterialShape {
     shape: root.hasImage || root.hasAppIcon ? MaterialShape.Shape.Square : MaterialShape.Shape.Cookie9Sided
     color: root.isCritical ? Theming.withAlpha(Theming.error, 0.15) : Theming.withAlpha(Theming.primary, 0.12)
 
+    // Notification image (highest priority)
     Image {
         anchors.fill: parent
         anchors.margins: 3
@@ -30,6 +31,7 @@ MaterialShape {
         asynchronous: true
     }
 
+    // App icon fallback (when no notification image)
     Image {
         anchors.fill: parent
         anchors.margins: 5
@@ -39,6 +41,7 @@ MaterialShape {
         asynchronous: true
     }
 
+    // Initial-letter fallback (when neither image nor app icon available)
     Text {
         anchors.centerIn: parent
         horizontalAlignment: Text.AlignHCenter
@@ -51,6 +54,7 @@ MaterialShape {
         font.variableAxes: Theming.fontAxesMedium
     }
 
+    // App icon badge overlay (bottom-right, shown when both image and app icon exist)
     Rectangle {
         visible: root.hasImage && root.resolvedAppIcon !== ""
         width: root.width * 0.5

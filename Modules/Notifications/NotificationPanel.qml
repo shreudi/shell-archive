@@ -81,6 +81,7 @@ Item {
         bgNamespace: "matushell:notifpanel:bg"
         onCloseRequested: root.close()
 
+        // Panel content: title, scrollable list, and empty state
         ColumnLayout {
             id: panelLayout
 
@@ -95,6 +96,7 @@ Item {
                 }
             }
 
+            // Panel title
             Text {
                 text: "Notifications"
                 color: Theming.surfaceOn
@@ -104,6 +106,7 @@ Item {
                 Layout.fillWidth: true
             }
 
+            // Notification list + floating Clear All button
             Item {
                 id: listContainer
 
@@ -111,6 +114,7 @@ Item {
                 Layout.fillHeight: true
                 visible: MatusNotificationService.notificationCount > 0
 
+                // Scrollable notification card list
                 ListView {
                     id: notifListView
 
@@ -204,6 +208,7 @@ Item {
                     }
                 }
 
+                // Floating Clear All action button
                 Row {
                     id: fabOverlay
 
@@ -222,6 +227,7 @@ Item {
                 }
             }
 
+            // Empty state with animated cookie icon and caption
             Item {
                 id: emptyState
 

@@ -16,6 +16,7 @@ Row {
     visible: notifData && notifData.actions && notifData.actions.length > 0
     spacing: Theming.spacingSm
 
+    // Pill-shaped action buttons, one per notification action
     Repeater {
         model: root.notifData && root.notifData.actions ? root.notifData.actions.length : 0
 

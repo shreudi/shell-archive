@@ -71,12 +71,14 @@ Item {
         entryTimer.start();
     }
 
+    // Sliding content wrapper — offset by swipe buffers for entry/exit animation travel
     Item {
         id: contentItem
 
         width: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
         height: contentCard.height
 
+        // Card background with transparency, layer-enabled during gestures/anims
         Rectangle {
             id: contentCard
 
@@ -84,9 +86,7 @@ Item {
             width: root.cardWidth
             height: root.targetHeight
             radius: Theming.radiusLg
-            color: root.isCritical
-                ? Theming.withAlpha(Theming.errorContainer, MatusConfig.baseTransparency)
-                : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.baseTransparency)
+            color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.baseTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.baseTransparency)
             layer.enabled: swipeHandler.active || root.exiting || root.snapping || entryAnim.running
             layer.smooth: true
 
@@ -94,6 +94,7 @@ Item {
                 id: cardHoverHandler
             }
 
+            // Card content: header row, body text, and action buttons
             ColumnLayout {
                 id: layout
 
@@ -103,6 +104,7 @@ Item {
                 anchors.margins: Theming.panelPadding
                 spacing: Theming.spacingSm
 
+                // Header: app icon + app name/timestamp + dismiss
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theming.spacingMd
@@ -113,10 +115,12 @@ Item {
                         isCritical: root.isCritical
                     }
 
+                    // App name column: meta row + summary title
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 0
 
+                        // Meta row: app name • "now" • dismiss button
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: Theming.spacingSm
@@ -169,6 +173,7 @@ Item {
                     }
                 }
 
+                // Body text with markdown auto-detection and link handling
                 Text {
                     id: bodyText
 
@@ -189,6 +194,7 @@ Item {
                     }
                 }
 
+                // Inline notification action buttons
                 NotificationActions {
                     Layout.fillWidth: true
                     Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
@@ -197,6 +203,7 @@ Item {
                 }
             }
 
+            // Timeout progress bar — shrinks as remaining time decreases
             Rectangle {
                 id: progressTrack
 

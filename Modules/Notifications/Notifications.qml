@@ -56,6 +56,7 @@ PanelWindow {
         right: rightMargin()
     }
 
+    // Scrollable popup stack — non-interactive (each popup handles its own gestures)
     ListView {
         id: popupListView
 
