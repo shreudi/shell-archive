@@ -100,6 +100,33 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 
 Colors are generated dynamically from the desktop wallpaper using `matugen` and mapped in `Theming.qml` to M3 color roles (e.g., `primary`, `surfaceContainer`, `outlineVariant`).
 
+All raw JSON color keys from `matushell.json` are exposed as `Theming.*` properties — no color should be accessed via `Theming.colors.*` directly. The full token list:
+
+**Primary group:**
+*   `primary`, `primaryOn`, `primaryContainer`, `primaryContainerOn`
+*   `primaryFixed`, `primaryFixedDim`, `onPrimaryFixed`, `onPrimaryFixedVariant`
+
+**Secondary group:**
+*   `secondary`, `secondaryOn`, `secondaryContainer`, `secondaryContainerOn`
+*   `secondaryFixed`, `secondaryFixedDim`, `onSecondaryFixed`, `onSecondaryFixedVariant`
+
+**Tertiary group:**
+*   `tertiary`, `tertiaryOn`, `tertiaryContainer`, `tertiaryContainerOn`
+*   `tertiaryFixed`, `tertiaryFixedDim`, `onTertiaryFixed`, `onTertiaryFixedVariant`
+
+**Surface group:**
+*   `surface`, `surfaceOn`, `surfaceVariant`, `surfaceVariantOn`
+*   `surfaceContainerLowest`, `surfaceContainerLow`, `surfaceContainer`, `surfaceContainerHigh`, `surfaceContainerHighest`
+*   `surfaceBright`, `surfaceDim`, `surfaceTint`
+
+**Inverse scheme:**
+*   `inversePrimary`, `inverseSurface`, `inverseOnSurface`
+
+**Other:**
+*   `outline`, `outlineVariant`
+*   `error`, `errorOn`, `errorContainer`, `errorContainerOn`
+*   `scrim`, `shadow`, `sourceColor`, `background`, `backgroundOn`
+
 ### 4.1 Fixed Opacities
 *   `opacityHover` (0.08): Mouse hover tint.
 *   `opacityPress` (0.12): Click interaction tint.
