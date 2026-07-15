@@ -122,9 +122,15 @@ Item {
     property string connectionStatus: ""
 
     // Internal connect-flow state.
-    property var _pendingNetwork: null
+    // _pendingNetwork is re-resolved from the live model so we always track the
+    // current WifiNetwork instance. Object identity captured at connect time can
+    // go stale when the ObjectModel replaces instances during scan churn.
     property string _pendingSSID: ""
-    property bool _pendingWithPsk: false
+    readonly property var _pendingNetwork: {
+        if (!_pendingSSID || !_wifiDev)
+            return null;
+        return _wifiDev.networks?.values?.find(n => n.name === _pendingSSID) ?? null;
+    }
 
     // ── Signals ───────────────────────────────────────────────────────────────
 
@@ -182,15 +188,12 @@ Item {
         connectingSSID = ssid;
         connectionError = "";
         connectionStatus = "connecting";
-        _pendingNetwork = network;
         _pendingSSID = ssid;
         connectionTimeoutTimer.restart();
 
         if (password) {
-            _pendingWithPsk = true;
             network.connectWithPsk(password);
         } else {
-            _pendingWithPsk = false;
             network.connect();
         }
     }
@@ -201,6 +204,12 @@ Item {
             return;
         }
         MatusLogger.log("Net", "Disconnecting WiFi");
+        if (isConnecting) {
+            isConnecting = false;
+            connectingSSID = "";
+            _pendingSSID = "";
+            connectionTimeoutTimer.stop();
+        }
         _wifiDev.disconnect();
         connectionStatus = "";
         connectionChanged();
@@ -213,6 +222,13 @@ Item {
             return;
         }
         MatusLogger.log("Net", "Forgetting network: " + ssid);
+        if (isConnecting && connectingSSID === ssid) {
+            isConnecting = false;
+            connectingSSID = "";
+            _pendingSSID = "";
+            connectionStatus = "";
+            connectionTimeoutTimer.stop();
+        }
         network.forget();
     }
 
@@ -267,9 +283,7 @@ Item {
             root.connectionError = ConnectionFailReason.toString(reason);
             root.isConnecting = false;
             root.connectingSSID = "";
-            root._pendingNetwork = null;
             root._pendingSSID = "";
-            root._pendingWithPsk = false;
         }
 
         function onConnectedChanged() {
@@ -282,9 +296,7 @@ Item {
             root.connectingSSID = "";
             root.connectionResult("connected");
             root.connectionChanged();
-            root._pendingNetwork = null;
             root._pendingSSID = "";
-            root._pendingWithPsk = false;
         }
 
         enabled: root._pendingNetwork !== null
@@ -319,9 +331,7 @@ Item {
             root.isConnecting = false;
             root.connectingSSID = "";
             root.connectionResult("timeout");
-            root._pendingNetwork = null;
             root._pendingSSID = "";
-            root._pendingWithPsk = false;
         }
     }
 
