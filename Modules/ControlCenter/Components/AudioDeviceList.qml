@@ -62,153 +62,165 @@ Rectangle {
         }
 
         // Device scrollable list
-        ListView {
+        Flickable {
             id: deviceFlickable
 
             Layout.fillWidth: true
             Layout.fillHeight: true
-            model: {
-                if (!Pipewire.ready)
-                    return [];
-
-                var devices = root.filterNodes(Pipewire.nodes.values);
-                var def = root.defaultNode;
-                if (def) {
-                    var idx = devices.findIndex(n => {
-                        return n === def;
-                    });
-                    if (idx > 0) {
-                        devices.splice(idx, 1);
-                        devices.unshift(def);
-                    }
-                }
-                return devices;
-            }
-            spacing: Theming.spacingSm
+            contentWidth: width
+            contentHeight: devicesColumn.implicitHeight
             clip: true
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
 
-            delegate: ClippingRectangle {
-                id: deviceDelegate
+            Column {
+                id: devicesColumn
 
-                required property var modelData
-                required property int index
-                readonly property bool isLast: index === deviceFlickable.count - 1
-                readonly property bool isDefault: root.defaultNode && root.defaultNode === modelData
+                width: parent.width
+                spacing: Theming.spacingSm
 
-                width: deviceFlickable.width
-                height: Theming.rowHeight
-                radius: deviceDelegate.isDefault ? height / 2 : Theming.radiusSm
-                bottomLeftRadius: deviceDelegate.isLast ? height / 2 : radius
-                bottomRightRadius: deviceDelegate.isLast ? height / 2 : radius
-                color: isDefault ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha((Theming.surfaceContainer), MatusConfig.layerTransparency))
+                Repeater {
+                    id: deviceRepeater
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: deviceDelegate.radius
-                    visible: deviceDelegate.isDefault && deviceMouseArea.containsMouse
-                    color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHover)
-                }
+                    model: {
+                        if (!Pipewire.ready)
+                            return [];
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Theming.spacingMd
-                    anchors.rightMargin: Theming.spacingMd
-                    spacing: Theming.spacingSm
-
-                    MatusIcon {
-                        text: root.deviceIcon
-                        color: deviceDelegate.isDefault ? Theming.primaryContainerOn : Theming.surfaceOn
-                        font.pixelSize: Theming.iconSize
-                        Layout.alignment: Qt.AlignVCenter
+                        var devices = root.filterNodes(Pipewire.nodes.values);
+                        var def = root.defaultNode;
+                        if (def) {
+                            var idx = devices.findIndex(n => {
+                                return n === def;
+                            });
+                            if (idx > 0) {
+                                devices.splice(idx, 1);
+                                devices.unshift(def);
+                            }
+                        }
+                        return devices;
                     }
 
-                    Text {
-                        text: deviceDelegate.modelData.description || deviceDelegate.modelData.name || "Unknown Device"
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: deviceDelegate.isDefault ? Theming.fontAxesMedium : Theming.fontAxesRegular
-                        Layout.fillWidth: true
-                        elide: Text.ElideRight
-                    }
+                    delegate: ClippingRectangle {
+                        id: deviceDelegate
 
-                    MatusIcon {
-                        visible: deviceDelegate.isDefault
-                        text: "check_circle"
-                        color: Theming.primaryContainerOn
-                        font.pixelSize: Theming.iconSizeSm
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-                }
+                        required property var modelData
+                        required property int index
+                        readonly property bool isLast: index === deviceRepeater.count - 1
+                        readonly property bool isDefault: root.defaultNode && root.defaultNode === modelData
 
-                MouseArea {
-                    id: deviceMouseArea
+                        width: devicesColumn.width
+                        height: Theming.rowHeight
+                        radius: deviceDelegate.isDefault ? height / 2 : Theming.radiusSm
+                        bottomLeftRadius: deviceDelegate.isLast ? height / 2 : radius
+                        bottomRightRadius: deviceDelegate.isLast ? height / 2 : radius
+                        color: isDefault ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha((Theming.surfaceContainer), MatusConfig.layerTransparency))
 
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: !deviceDelegate.isDefault ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    enabled: !deviceDelegate.isDefault
-                    onClicked: {
-                        if (!deviceDelegate.isDefault) {
-                            MatusLogger.log(root.logTag, "Selecting device: " + (deviceDelegate.modelData.description || deviceDelegate.modelData.name));
-                            root.setDefault(deviceDelegate.modelData);
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: deviceDelegate.radius
+                            visible: deviceDelegate.isDefault && deviceMouseArea.containsMouse
+                            color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHover)
+                        }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: Theming.spacingMd
+                            anchors.rightMargin: Theming.spacingMd
+                            spacing: Theming.spacingSm
+
+                            MatusIcon {
+                                text: root.deviceIcon
+                                color: deviceDelegate.isDefault ? Theming.primaryContainerOn : Theming.surfaceOn
+                                font.pixelSize: Theming.iconSize
+                                Layout.alignment: Qt.AlignVCenter
+                            }
+
+                            Text {
+                                text: deviceDelegate.modelData.description || deviceDelegate.modelData.name || "Unknown Device"
+                                color: Theming.surfaceOn
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeNormal
+                                font.variableAxes: deviceDelegate.isDefault ? Theming.fontAxesMedium : Theming.fontAxesRegular
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                            }
+
+                            MatusIcon {
+                                visible: deviceDelegate.isDefault
+                                text: "check_circle"
+                                color: Theming.primaryContainerOn
+                                font.pixelSize: Theming.iconSizeSm
+                                Layout.alignment: Qt.AlignVCenter
+                            }
+                        }
+
+                        MouseArea {
+                            id: deviceMouseArea
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: !deviceDelegate.isDefault ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            enabled: !deviceDelegate.isDefault
+                            onClicked: {
+                                if (!deviceDelegate.isDefault) {
+                                    MatusLogger.log(root.logTag, "Selecting device: " + (deviceDelegate.modelData.description || deviceDelegate.modelData.name));
+                                    root.setDefault(deviceDelegate.modelData);
+                                }
+                            }
                         }
                     }
                 }
-            }
-        }
 
-        // Bottom cap when only the default device is present — the default's
-        // full-pill radius otherwise floats without a rounded bottom closure.
-        ClippingRectangle {
-            Layout.fillWidth: true
-            visible: deviceFlickable.count === 1 && root.defaultNode !== null
-            implicitHeight: Theming.rowHeight
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
-            topLeftRadius: Theming.radiusSm
-            topRightRadius: Theming.radiusSm
-            bottomLeftRadius: height / 2
-            bottomRightRadius: height / 2
+                // Bottom cap when only the default device is present — the default's
+                // full-pill radius otherwise floats without a rounded bottom closure.
+                ClippingRectangle {
+                    visible: deviceRepeater.count === 1 && root.defaultNode !== null
+                    width: devicesColumn.width
+                    height: visible ? Theming.rowHeight : 0
+                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+                    topLeftRadius: Theming.radiusSm
+                    topRightRadius: Theming.radiusSm
+                    bottomLeftRadius: height / 2
+                    bottomRightRadius: height / 2
 
-            Text {
-                anchors.centerIn: parent
-                text: "No other devices found"
-                color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmaller
-                opacity: Theming.opacityHint
-            }
-        }
+                    Text {
+                        anchors.centerIn: parent
+                        text: "No other devices found"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmaller
+                        opacity: Theming.opacityHint
+                    }
+                }
 
-        // Empty state indicator
-        Column {
-            visible: deviceFlickable.count === 0
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: Theming.spacingMd
+                // Empty state indicator
+                Item {
+                    visible: deviceRepeater.count === 0
+                    width: devicesColumn.width
+                    height: visible ? deviceFlickable.height : 0
 
-            Item {
-                width: parent.width
-                height: Theming.spacingMd * 2
-            }
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: Theming.spacingMd
 
-            MatusIcon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: root.emptyIcon
-                color: Theming.surfaceVariantOn
-                font.pixelSize: Theming.iconSizeXXl
-                opacity: Theming.opacityHint
-            }
+                        MatusIcon {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: root.emptyIcon
+                            color: Theming.surfaceVariantOn
+                            font.pixelSize: Theming.iconSizeXXl
+                            opacity: Theming.opacityHint
+                        }
 
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: root.emptyText
-                color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                opacity: Theming.opacityNearFull
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: root.emptyText
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeNormal
+                            opacity: Theming.opacityNearFull
+                        }
+                    }
+                }
             }
         }
     }
