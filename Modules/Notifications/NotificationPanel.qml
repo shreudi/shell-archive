@@ -228,7 +228,7 @@ Item {
                     }
                 }
 
-                MatusStateCookie {
+                MaterialStateCookie {
                     id: emptyCookie
 
                     iconName: "notifications_off"
