@@ -61,45 +61,50 @@ Variants {
         Canvas {
             id: canvas
 
+            // Visual amplitude cap — wave occupies at most 60% of the band height.
+            readonly property real _amplitudeScale: 0.8
+
             // Draws a filled smooth wave silhouette from frequency bar data.
             // Uses quadraticCurveTo through bar midpoints for organic smoothing.
-            // isShadow=true: translucent offset pass; isShadow=false: solid pass.
+            // isShadow=true: translucent offset pass; isShadow=false: gradient pass.
             function drawMountainWave(ctx, data, isShadow) {
                 if (data.length < 2)
                     return;
 
                 ctx.beginPath();
 
+                var drawHeight = height * _amplitudeScale;
+                var baseY = height;
+
                 if (isShadow) {
-                    ctx.globalAlpha = 0.3;
+                    ctx.globalAlpha = 0.15;
                     ctx.save();
-                    // Shift the shadow slightly upward and scale it a touch larger
-                    // so it peeks behind the solid wave on both sides.
-                    ctx.translate(0, -10);
-                    ctx.scale(1.02, 1.05);
+                    ctx.translate(0, -6);
+                    ctx.scale(1.01, 1.02);
                 } else {
                     ctx.globalAlpha = 1.0;
+                    // Vertical gradient: primary at top → inversePrimary at bottom,
+                    // both at 0.7 alpha. Matches Caelestia's tamed palette.
+                    var grad = ctx.createLinearGradient(0, 0, 0, baseY);
+                    grad.addColorStop(0, Theming.withAlpha(Theming.inversePrimary, 0.7));
+                    grad.addColorStop(1, Theming.withAlpha(Theming.primary, 0.7));
+                    ctx.fillStyle = grad;
                 }
 
-                // Single solid color from the active M3 palette.
-                ctx.fillStyle = Theming.primary;
-                ctx.moveTo(0, height);
-                ctx.lineTo(0, height - data[0] * height);
+                ctx.moveTo(0, baseY);
+                ctx.lineTo(0, baseY - data[0] * drawHeight);
 
                 var barWidth = width / (data.length - 1);
                 for (var i = 0; i < data.length - 1; i++) {
                     var xCurr = i * barWidth;
-                    var yCurr = height - data[i] * height;
+                    var yCurr = baseY - data[i] * drawHeight;
                     var xNext = (i + 1) * barWidth;
-                    var yNext = height - data[i + 1] * height;
-                    // Control point at current bar, target at midpoint between
-                    // current and next — produces a smooth curve without overshoot.
+                    var yNext = baseY - data[i + 1] * drawHeight;
                     ctx.quadraticCurveTo(xCurr, yCurr, (xCurr + xNext) / 2, (yCurr + yNext) / 2);
                 }
 
-                // Final segment to the last bar, then close down to the bottom edge.
-                ctx.lineTo((data.length - 1) * barWidth, height - data[data.length - 1] * height);
-                ctx.lineTo(width, height);
+                ctx.lineTo((data.length - 1) * barWidth, baseY - data[data.length - 1] * drawHeight);
+                ctx.lineTo(width, baseY);
                 ctx.closePath();
                 ctx.fill();
 
@@ -111,10 +116,7 @@ Variants {
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.clearRect(0, 0, width, height);
-                // Shadow pass — semi-transparent, slightly offset and scaled up,
-                // adds visual depth behind the main wave.
                 drawMountainWave(ctx, MatusCavaService.cavaData, true);
-                // Solid pass — the primary wave in Theming.primary.
                 drawMountainWave(ctx, MatusCavaService.cavaData, false);
             }
 

@@ -20,8 +20,8 @@ Singleton {
     property var cavaData: []
 
     // Lerp factor for additional client-side smoothing on top of cava's
-    // built-in monstercat + gravity smoothing.
-    readonly property real smoothFactor: 0.3
+    // built-in monstercat + gravity smoothing. Lower = gentler glide.
+    readonly property real smoothFactor: 0.15
 
     property int _refCount: 0
 
@@ -55,7 +55,7 @@ Singleton {
 cava -p /dev/stdin <<'CAVAEOF'
 [general]
 bars = ${MatusConfig.visualizerBars}
-framerate = 50
+framerate = 60
 autosens = 1
 
 [input]
@@ -71,8 +71,8 @@ bar_delimiter = 59
 [smoothing]
 monstercat = 1.5
 waves = 0
-gravity = 100
-noise_reduction = 0.20
+gravity = 110
+noise_reduction = 0.30
 CAVAEOF
         `]
 
