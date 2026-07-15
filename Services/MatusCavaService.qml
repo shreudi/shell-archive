@@ -53,6 +53,7 @@ Singleton {
 
     function _startCava() {
         root._failCount = 0;
+        configRestartTimer.stop();
         cavaProc.running = true;
     }
 
