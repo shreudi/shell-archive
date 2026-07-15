@@ -22,8 +22,8 @@ Rectangle {
     property bool spinning: false
     property bool clickable: true
     property alias hovered: ma.containsMouse
-    readonly property bool _showCookie: ma.containsMouse || root.active
-    readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
+    readonly property bool _showCookie: (root.clickable && ma.containsMouse) || root.active
+    readonly property real _stateOpacity: (root.clickable && ma.containsPress) ? Theming.opacityPress : ((root.clickable && ma.containsMouse) ? Theming.opacityHover : 0)
     readonly property color _bgColor: variant === MatusIconButton.Variant.Filled || root.active ? Theming.primary : (root.flat ? "transparent" : Theming.surfaceContainerHighest)
     readonly property color _overlayColor: variant === MatusIconButton.Variant.Filled || root.active ? Theming.primaryOn : Theming.primary
     property color iconColor: root.active ? Theming.primaryOn : Theming.primary
