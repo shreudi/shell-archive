@@ -7,7 +7,6 @@ Rectangle {
     id: root
 
     property bool isError: false
-    property bool active: false
     property string statusText: ""
 
     visible: statusText !== ""
@@ -30,7 +29,6 @@ Rectangle {
         MatusIcon {
             id: statusIcon
 
-            visible: !root.active
             text: root.isError ? "error" : "check_circle"
             color: root.isError ? Theming.error : Theming.primary
             font.pixelSize: Theming.iconSize

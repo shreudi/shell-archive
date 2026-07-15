@@ -630,7 +630,6 @@ Rectangle {
             const s = MatusServices.MatusNetworkService.connectionStatus;
             return s === "invalid_password" || s === "timeout" || s === "failed";
         }
-        active: MatusServices.MatusNetworkService.isConnecting
         statusText: {
             const status = MatusServices.MatusNetworkService.connectionStatus;
             if (status === "invalid_password")
@@ -647,12 +646,6 @@ Rectangle {
 
             if (status === "connected")
                 return "Connected";
-
-            if (MatusServices.MatusNetworkService.connectingSSID !== "")
-                return "Connecting to " + MatusServices.MatusNetworkService.connectingSSID + "...";
-
-            if (MatusServices.MatusNetworkService.isConnecting)
-                return "Connecting...";
 
             return "";
         }

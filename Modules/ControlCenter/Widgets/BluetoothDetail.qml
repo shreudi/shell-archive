@@ -550,33 +550,14 @@ Rectangle {
             const s = MatusServices.MatusBluetoothService.connectionStatus;
             return s === "failed";
         }
-        active: {
-            const s = MatusServices.MatusBluetoothService.connectionStatus;
-            return s === "connecting" || s === "pairing" || s === "trusting" || s === "disconnecting";
-        }
         statusText: {
             const status = MatusServices.MatusBluetoothService.connectionStatus;
             const device = MatusServices.MatusBluetoothService.connectingDevice;
             if (!MatusServices.MatusBluetoothService.btEnabled || status === "")
                 return "";
 
-            if (status === "pairing")
-                return "Pairing with " + device + "...";
-
-            if (status === "trusting")
-                return "Trusting " + device + "...";
-
-            if (status === "connecting")
-                return "Connecting to " + device + "...";
-
-            if (status === "disconnecting")
-                return "Disconnecting...";
-
             if (status === "connected")
                 return "Connected to " + device;
-
-            if (status === "disconnected")
-                return "Disconnected";
 
             if (status === "failed")
                 return "Connection failed";
