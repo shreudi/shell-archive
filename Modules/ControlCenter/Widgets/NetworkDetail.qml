@@ -162,7 +162,7 @@ Rectangle {
                     width: parent.width
                     height: visible ? networksFlickable.height : 0
 
-                    OffStateCookie {
+                    MatusStateCookie {
                         id: offCookie
 
                         opacity: MatusServices.MatusNetworkService.wifiEnabled ? 0 : 1

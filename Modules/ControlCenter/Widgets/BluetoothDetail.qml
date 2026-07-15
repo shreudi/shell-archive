@@ -466,7 +466,7 @@ Rectangle {
                     width: parent.width
                     height: visible ? devicesFlickable.height : 0
 
-                    OffStateCookie {
+                    MatusStateCookie {
                         id: offCookie
 
                         opacity: MatusServices.MatusBluetoothService.btEnabled ? 0 : 1
