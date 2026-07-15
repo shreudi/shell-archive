@@ -15,7 +15,6 @@ Item {
     property real _dragX: 0
     property bool _snapping: false
     readonly property bool hovered: cardHoverHandler.hovered
-    readonly property bool isCritical: notifData ? notifData.isCritical : false
     readonly property bool _showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
     readonly property bool _hasTimeout: root.notifData && root.notifData.effectiveTimeout > 0
     readonly property int cardWidth: 380
