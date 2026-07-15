@@ -31,7 +31,7 @@ PanelWindow {
     }
 
     WlrLayershell.namespace: "matushell:notifpopup"
-    WlrLayershell.layer: Wrlayer.Overlay
+    WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.exclusiveZone: -1
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     color: "transparent"
@@ -70,7 +70,7 @@ PanelWindow {
             values: MatusNotificationService.popups
         }
 
-        delegate: NotificationPopup {
+        delegate: NotificationPopupCard {
             onDismissRequested: {
                 if (notifData)
                     MatusNotificationService.dismissPopup(notifData);

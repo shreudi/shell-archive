@@ -129,7 +129,7 @@ Item {
                         values: root.notifModel
                     }
 
-                    delegate: NotificationCard {
+                    delegate: NotificationPanelCard {
                         width: ListView.view.width
                         panelOpen: root.isOpen
                         onDismissClicked: {
