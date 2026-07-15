@@ -14,10 +14,14 @@ Item {
     property bool hovered: false
 
     // --- State exposed to host ---
-    readonly property bool isActive: MatusConfig.dockEnabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && (MatusConfig.dockPinned || root.hovered || !hasWindows)
+    // When the visualizer is active and auto-hide-dock is on, treat the dock as
+    // unpinned — hover-reveal only, no space reservation — so the mountain wave
+    // is visible at the bottom of the screen.
+    readonly property bool _visHideDock: MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock
+    readonly property bool isActive: MatusConfig.dockEnabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && ((MatusConfig.dockPinned && !_visHideDock) || root.hovered || (!hasWindows && !_visHideDock))
     readonly property int desiredWidth: Math.max(Theming.dockMinWidth, dockRow.implicitWidth + Theming.spacingLg * 2)
     readonly property int desiredHeight: Theming.dockHeight
-    readonly property int exclusiveZoneHeight: (MatusConfig.dockEnabled && MatusConfig.dockPinned && !fullscreenActive) ? Theming.dockHeight : 0
+    readonly property int exclusiveZoneHeight: (MatusConfig.dockEnabled && MatusConfig.dockPinned && !_visHideDock && !fullscreenActive) ? Theming.dockHeight : 0
 
     // --- Workspace state ---
     readonly property var currentMonitor: Hyprland.monitorFor(root.panelScreen)

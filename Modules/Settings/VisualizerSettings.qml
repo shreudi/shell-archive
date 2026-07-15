@@ -31,6 +31,22 @@ Column {
         }
     }
 
+    MatusSettingsRow {
+        visible: MatusConfig.visualizerEnabled
+        iconName: "layers_clear"
+        title: "Auto-hide dock"
+        subtitle: "Hide the dock while the visualizer is active"
+        active: MatusConfig.visualizerAutoHideDock
+
+        MatusToggleSwitch {
+            checked: MatusConfig.visualizerAutoHideDock
+            onToggled: {
+                MatusConfig.visualizerAutoHideDock = !MatusConfig.visualizerAutoHideDock;
+                MatusLogger.log("Set", "Visualizer auto-hide dock: " + MatusConfig.visualizerAutoHideDock);
+            }
+        }
+    }
+
     MatusSliderRow {
         id: visualizerBarsSlider
 
