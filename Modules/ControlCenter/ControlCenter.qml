@@ -121,8 +121,6 @@ Item {
                 }
             }
 
-            MatusDivider {}
-
             ConnectivitySection {
                 width: parent.width
                 detailHeightForSection: root._detailHeightForSection
@@ -133,8 +131,6 @@ Item {
                 }
             }
 
-            MatusDivider {}
-
             MediaSection {
                 width: parent.width
                 detailHeightForSection: root._detailHeightForSection
@@ -143,8 +139,6 @@ Item {
                     root._toggleExpand(section);
                 }
             }
-
-            MatusDivider {}
 
             QuickActions {
                 width: parent.width

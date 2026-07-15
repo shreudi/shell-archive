@@ -23,7 +23,7 @@ Rectangle {
 
     function updateUptime() {
         if (root.bootTimeMs <= 0)
-            return ;
+            return;
 
         const now = new Date().getTime();
         const diffMs = now - root.bootTimeMs;
@@ -122,7 +122,6 @@ Rectangle {
                 onStatusChanged: {
                     if (status === Image.Error && source === "file://" + root.userHome + "/.face")
                         source = "file://" + root.userHome + "/.face.icon";
-
                 }
 
                 layer.effect: MultiEffect {
