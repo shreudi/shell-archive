@@ -12,27 +12,34 @@ import qs.Components.Visual
 Item {
     id: root
 
+    // Anchored overlay panel listing notification history with incremental model sync and empty state
+
+    // --- Public API ---
     property var barWindow: null
     property alias isOpen: overlay.isOpen
     readonly property int panelWidth: 380
-    readonly property int _maxHeight: {
+
+    // --- Panel Sizing ---
+    readonly property int maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
 
         return Math.max(300, barWindow.screen.height - 80);
     }
-    property real _sessionMaxHeight: 500
-    readonly property real _contentHeight: Math.max(0, _sessionMaxHeight - overlay.overshootBuffer)
-    property var _notifModel: []
+    property real sessionMaxHeight: 500
+    readonly property real contentHeight: Math.max(0, sessionMaxHeight - overlay.overshootBuffer)
 
-    function _syncModel() {
+    // --- Model State ---
+    property var notifModel: []
+
+    function syncModel() {
         var active = [];
         var src = MatusNotificationService.notifications;
         for (let i = 0; i < src.length; i++) {
             if (!src[i].closed)
                 active.push(src[i]);
         }
-        root._notifModel = active;
+        root.notifModel = active;
     }
 
     function open() {
@@ -40,8 +47,8 @@ Item {
             return;
 
         MatusLogger.log("Notif", "Opening notification panel");
-        _syncModel();
-        _sessionMaxHeight = Math.min(_maxHeight, 600 + overlay.overshootBuffer);
+        syncModel();
+        sessionMaxHeight = Math.min(maxHeight, 600 + overlay.overshootBuffer);
         overlay.open();
     }
 
@@ -68,8 +75,8 @@ Item {
         barWindow: root.barWindow
         toggleWidgetId: "notificationToggle"
         popupWidth: root.panelWidth
-        popupHeight: root._sessionMaxHeight
-        contentHeight: root._contentHeight
+        popupHeight: root.sessionMaxHeight
+        contentHeight: root.contentHeight
         windowNamespace: "matushell:notifpanel"
         bgNamespace: "matushell:notifpanel:bg"
         onCloseRequested: root.close()
@@ -115,7 +122,7 @@ Item {
                     clip: true
                     model: ScriptModel {
                         objectProp: "notifId"
-                        values: root._notifModel
+                        values: root.notifModel
                     }
 
                     delegate: NotificationCard {
@@ -181,15 +188,15 @@ Item {
                     Connections {
                         function onNotificationAdded(notifData) {
                             if (!notifData.closed)
-                                root._notifModel = [notifData].concat(root._notifModel);
+                                root.notifModel = [notifData].concat(root.notifModel);
                         }
 
                         function onNotificationRemoved(notifData) {
-                            var idx = root._notifModel.indexOf(notifData);
+                            var idx = root.notifModel.indexOf(notifData);
                             if (idx >= 0) {
-                                const newList = root._notifModel.slice();
+                                const newList = root.notifModel.slice();
                                 newList.splice(idx, 1);
-                                root._notifModel = newList;
+                                root.notifModel = newList;
                             }
                         }
 

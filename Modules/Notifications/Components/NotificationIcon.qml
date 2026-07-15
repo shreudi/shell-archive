@@ -3,11 +3,15 @@ import Quickshell
 import qs.Core
 import qs.Components.Shapes
 
+// Notification icon with image → app-icon → initial-letter fallback chain and optional app badge
 MaterialShape {
     id: root
 
+    // --- Public API ---
     property var notifData: null
     property bool isCritical: false
+
+    // --- Icon Resolution ---
     readonly property string iconSource: notifData ? notifData.image : ""
     readonly property string resolvedAppIcon: (notifData && notifData.appIcon) ? Quickshell.iconPath(notifData.appIcon, true) : ""
     readonly property bool hasImage: iconSource !== ""

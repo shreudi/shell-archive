@@ -7,16 +7,21 @@ import qs.Modules.Notifications.Components
 Item {
     id: root
 
+    // Expandable notification list card with swipe-to-dismiss and detail reveal
+
+    // --- Public API ---
     required property var modelData
     readonly property var notifData: modelData || null
     readonly property bool isCritical: notifData ? notifData.isCritical : false
     readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
     property bool expanded: false
     property bool panelOpen: true
-    readonly property real _detailContentHeight: detailLayout.implicitHeight
-    property real _swipeX: 0
     readonly property real swipeThreshold: width * 0.3
-    property bool _expanding: false
+
+    // --- Expand & Swipe State ---
+    readonly property real detailContentHeight: detailLayout.implicitHeight
+    property bool expanding: false
+    property real swipeX: 0
 
     signal dismissClicked
     signal actionInvoked
@@ -24,14 +29,14 @@ Item {
 
     height: layoutColumn.implicitHeight
     clip: true
-    onExpandedChanged: _expanding = expanded
+    onExpandedChanged: expanding = expanded
     onPanelOpenChanged: if (!panelOpen)
         expanded = false
 
     Rectangle {
         id: contentCard
 
-        x: root._swipeX
+        x: root.swipeX
         width: root.width
         height: layoutColumn.implicitHeight
         radius: Theming.radius
@@ -123,15 +128,15 @@ Item {
                 id: detailWrapper
 
                 width: parent.width
-                height: root.expanded ? root._detailContentHeight : 0
+                height: root.expanded ? root.detailContentHeight : 0
                 visible: root.expanded || height > 0.5
                 clip: true
 
                 Behavior on height {
                     NumberAnimation {
-                        duration: root._expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
+                        duration: root.expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+                        easing.bezierCurve: root.expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
                     }
                 }
 
@@ -181,6 +186,7 @@ Item {
         }
     }
 
+    // --- Gesture Handling ---
     DragHandler {
         id: swipeHandler
 
@@ -189,20 +195,21 @@ Item {
         yAxis.enabled: false
         onActiveChanged: {
             if (!active) {
-                if (Math.abs(root._swipeX) > root.swipeThreshold)
+                if (Math.abs(root.swipeX) > root.swipeThreshold)
                     exitAnim.start();
                 else
-                    _snapBackAnim.start();
+                    snapBackAnim.start();
             }
         }
-        onTranslationChanged: root._swipeX = translation.x
+        onTranslationChanged: root.swipeX = translation.x
     }
 
+    // --- Animations ---
     NumberAnimation {
-        id: _snapBackAnim
+        id: snapBackAnim
 
         target: root
-        property: "_swipeX"
+        property: "swipeX"
         to: 0
         duration: Theming.motionDurationFastSpatial
         easing.type: Easing.BezierSpline
@@ -216,8 +223,8 @@ Item {
 
         NumberAnimation {
             target: root
-            property: "_swipeX"
-            to: root._swipeX < 0 ? -root.width * 1.5 : root.width * 1.5
+            property: "swipeX"
+            to: root.swipeX < 0 ? -root.width * 1.5 : root.width * 1.5
             duration: Theming.plainDurationMedium1
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.plainEasingStandardAccel
@@ -235,6 +242,6 @@ Item {
         target: contentCard
         property: "opacity"
         when: swipeHandler.active
-        value: 1 - Math.min(1, Math.abs(root._swipeX) / root.width)
+        value: 1 - Math.min(1, Math.abs(root.swipeX) / root.width)
     }
 }
