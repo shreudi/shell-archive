@@ -19,7 +19,7 @@ Variants {
 
     model: Quickshell.screens
 
-    // ---
+    // --- Per-Screen Variant ---
 
     Loader {
         id: loader
@@ -33,9 +33,8 @@ Variants {
         sourceComponent: PanelWindow {
             id: vis
 
-            // In connected mode the opaque frame ring covers the outer screen edge.
-            // The wave draws within the inner area so nothing leaks behind the ring.
-            readonly property real _frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
+            // Inset so the wave doesn't leak behind the connected-mode frame ring.
+            readonly property real frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
 
             screen: loader.modelData
             // Bottom layer: above WlrLayer.Background (wallpaper), below everything else.
@@ -52,8 +51,7 @@ Variants {
                 right: true
                 bottom: true
             }
-            // XOR mask against a same-size transparent rect yields an empty input
-            // region → entire window surface is click-through.
+            // XOR mask vs transparent rect → empty input region, fully click-through.
             mask: Region {
                 item: maskRect
                 intersection: Intersection.Xor
@@ -62,7 +60,7 @@ Variants {
             Component.onCompleted: MatusCavaService.retain()
             Component.onDestruction: MatusCavaService.release()
 
-            // ---
+            // --- Visual Elements ---
 
             Rectangle {
                 id: maskRect
@@ -75,21 +73,17 @@ Variants {
                 id: canvas
 
                 // Visual amplitude cap — wave occupies at most 80% of the visible height.
-                readonly property real _amplitudeScale: 0.8
+                readonly property real amplitudeScale: 0.8
 
-                // Draws a filled smooth wave silhouette from frequency bar data.
-                // Uses quadraticCurveTo through bar midpoints for organic smoothing.
-                // isShadow=true: translucent offset pass; isShadow=false: gradient pass.
-                // In connected mode, drawing is inset by frameThickness on all sides
-                // so the wave sits within the frame ring's inner area.
+                // Draws a filled smooth wave: quadraticCurveTo through bar midpoints. isShadow = translucent offset pass.
                 function drawMountainWave(ctx, data, isShadow) {
                     if (data.length < 2)
                         return;
 
-                    var inset = vis._frameInset;
+                    var inset = vis.frameInset;
                     var drawWidth = width - 2 * inset;
                     var visibleHeight = height - inset;
-                    var drawHeight = visibleHeight * _amplitudeScale;
+                    var drawHeight = visibleHeight * amplitudeScale;
                     var baseY = visibleHeight;
 
                     ctx.beginPath();
@@ -103,7 +97,7 @@ Variants {
                         ctx.globalAlpha = 1.0;
                         // Vertical gradient: inversePrimary at top → primary at bottom,
                         // both at 0.7 alpha. Matches Caelestia's tamed palette.
-                        var grad = ctx.createLinearGradient(0, baseY - drawHeight, 0, baseY);
+                        const grad = ctx.createLinearGradient(0, baseY - drawHeight, 0, baseY);
                         grad.addColorStop(0, Theming.withAlpha(Theming.inversePrimary, 0.7));
                         grad.addColorStop(1, Theming.withAlpha(Theming.primary, 0.7));
                         ctx.fillStyle = grad;
@@ -113,11 +107,11 @@ Variants {
                     ctx.lineTo(inset, baseY - data[0] * drawHeight);
 
                     var barWidth = drawWidth / (data.length - 1);
-                    for (var i = 0; i < data.length - 1; i++) {
-                        var xCurr = inset + i * barWidth;
-                        var yCurr = baseY - data[i] * drawHeight;
-                        var xNext = inset + (i + 1) * barWidth;
-                        var yNext = baseY - data[i + 1] * drawHeight;
+                    for (let i = 0; i < data.length - 1; i++) {
+                        const xCurr = inset + i * barWidth;
+                        const yCurr = baseY - data[i] * drawHeight;
+                        const xNext = inset + (i + 1) * barWidth;
+                        const yNext = baseY - data[i + 1] * drawHeight;
                         ctx.quadraticCurveTo(xCurr, yCurr, (xCurr + xNext) / 2, (yCurr + yNext) / 2);
                     }
 

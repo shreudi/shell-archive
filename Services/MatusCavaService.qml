@@ -156,7 +156,7 @@ CAVAEOF
             MatusLogger.log("Cav", "cava started (bars=" + MatusConfig.visualizerBars + ")");
         }
 
-        onExited: function (exitCode, exitStatus) {
+        onExited: function (exitCode) {
             MatusLogger.warn("Cav", "cava exited (code=" + exitCode + ")");
         }
 
@@ -172,7 +172,7 @@ CAVAEOF
                     root.cavaData = [];
                     return;
                 }
-                var delay = Math.min(root._failCount * 1000, 5000);
+                const delay = Math.min(root._failCount * 1000, 5000);
                 crashBackoff.interval = delay;
                 crashBackoff.restart();
                 MatusLogger.warn("Cav", "cava restart in " + delay + "ms (attempt " + root._failCount + ")");
