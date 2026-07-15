@@ -23,6 +23,7 @@ Rectangle {
     property string pendingPasswordBssid: ""
     property bool progressVisible: false
     property bool manualScan: false
+    property bool _scanStarted: false
 
     // Ethernet link status check
     readonly property bool showEthernet: MatusServices.MatusNetworkService.ethernetConnected
@@ -47,6 +48,7 @@ Rectangle {
         MatusLogger.log("NetDetail", "Network detail opened, triggering scan");
         if (!root.showEthernet) {
             if (MatusServices.MatusNetworkService.wifiEnabled) {
+                root._scanStarted = true;
                 MatusServices.MatusNetworkService.scanWifi();
             } else {
                 offCookie.triggerLeap();
@@ -404,7 +406,7 @@ Rectangle {
                 ClippingRectangle {
                     visible: MatusServices.MatusNetworkService.wifiEnabled
                         && (
-                            (!MatusServices.MatusNetworkService.isScanning && networkRepeater.count === 0)
+                            (!MatusServices.MatusNetworkService.isScanning && root._scanStarted && networkRepeater.count === 0)
                             || (networkRepeater.count === 1 && MatusServices.MatusNetworkService.wifiConnected)
                         )
                     width: networksColumn.width
