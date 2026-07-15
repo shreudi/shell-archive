@@ -597,7 +597,7 @@ Rectangle {
         }
         statusText: {
             const status = MatusServices.MatusBluetoothService.connectionStatus;
-            const device = MatusServices.MatusBluetoothService.connectingDevice;
+            const device = MatusServices.MatusBluetoothService.lastConnectingDevice;
             if (!MatusServices.MatusBluetoothService.btEnabled || status === "")
                 return "";
 
