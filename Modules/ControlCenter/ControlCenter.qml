@@ -9,45 +9,47 @@ import qs.Modules.ControlCenter.Widgets as CCWidgets // scanner anchor: detail p
 Item {
     id: root
 
+    // --- Public API ---
     property var barWindow: null
     property var settingsToggleFn: null
     property alias isOpen: overlay.isOpen
+
+    // --- Layout & Geometry ---
     readonly property int popupWidth: 380
     readonly property int popupMaxMargin: 80
-    property string expandedSection: ""
-    property string _pendingAction: ""
-    property real _collapsedContentHeight: 400
-    // Headroom for detail-host expand overshoot during rapid network<->bluetooth
-    // crossfade. Expand uses motionCurveFastSpatial (spring, ~1.67 overshoot
-    // control point) while collapse uses a plain curve, so rapid reversal spikes
-    // both detail heights above steady state simultaneously. Without this the
-    // bottom of the panel clips mid-crossfade. See docs/ui/motion-and-shapes.md section 3.5.
-    readonly property real _detailCrossfadeBuffer: Theming.panelPadding * 2
-    readonly property real _sessionMaxHeight: Math.min(_maxHeight, _collapsedContentHeight + _detailHeightForSection("network") + Theming.panelPadding * 2 + _detailCrossfadeBuffer + overlay.overshootBuffer)
-    readonly property real _maxHeight: {
+    property real collapsedContentHeight: 400
+    // Headroom for detail-host expand overshoot during rapid crossfade.
+    // See docs/ui/motion-and-shapes.md section 3.5.
+    readonly property real detailCrossfadeBuffer: Theming.panelPadding * 2
+    readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + getDetailHeightForSection("network") + Theming.panelPadding * 2 + detailCrossfadeBuffer + overlay.overshootBuffer)
+    readonly property real maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
 
         return Math.max(300, barWindow.screen.height - popupMaxMargin);
     }
 
-    function _detailHeightForSection(section) {
-        var available = Math.max(100, _maxHeight - _collapsedContentHeight);
+    // --- Local State ---
+    property string expandedSection: ""
+    property string pendingAction: ""
+
+    // Calculate maximum available height for section dropdown details
+    function getDetailHeightForSection(section) {
+        var available = Math.max(100, maxHeight - collapsedContentHeight);
         switch (section) {
         case "network":
         case "bluetooth":
-            // Header (50*pad) + 3 device rows (50*pad) + margins/row-gaps, default scale
             return Math.min(228, available);
         case "audioOutput":
         case "audioInput":
-            // Header (rowHeight) + 2 device rows (rowHeight) + margins/row-gaps, default scale
             return Math.min(168, available);
         default:
             return Math.min(250, available);
         }
     }
 
-    function _toggleExpand(section) {
+    // Expand/collapse a detail section in the panel
+    function toggleExpand(section) {
         if (expandedSection === section) {
             expandedSection = "";
             MatusLogger.log("CC", section + " detail collapsed");
@@ -57,35 +59,39 @@ Item {
         }
     }
 
+    // Open control center panel
     function open() {
         MatusLogger.log("CC", "Opening control center");
         overlay.open();
     }
 
+    // Close control center panel
     function close() {
         MatusLogger.log("CC", "Closing control center");
         overlay.close();
         expandedSection = "";
     }
 
+    // Toggle control center panel visibility
     function toggle() {
         overlay.toggle();
     }
 
+    // Panel overlay with anchored positioning
     MatusAnchoredOverlay {
         id: overlay
 
         barWindow: root.barWindow
         toggleWidgetId: "controlCenterToggle"
         popupWidth: root.popupWidth
-        popupHeight: root._sessionMaxHeight
+        popupHeight: root.sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:cc"
         onCloseRequested: root.close()
         onCloseFinished: {
-            if (root._pendingAction !== "") {
-                const action = root._pendingAction;
-                root._pendingAction = "";
+            if (root.pendingAction !== "") {
+                const action = root.pendingAction;
+                root.pendingAction = "";
                 Qt.callLater(function () {
                     if (action === "lock")
                         Hyprland.dispatch("hl.dsp.global('matushell:lock')");
@@ -93,6 +99,7 @@ Item {
             }
         }
 
+        // Main content column
         Column {
             id: contentInner
 
@@ -112,34 +119,38 @@ Item {
                 }
             }
 
+            // User profile and session actions
             UserSection {
                 width: parent.width
                 onCloseRequested: root.close()
                 onLockRequested: {
-                    root._pendingAction = "lock";
+                    root.pendingAction = "lock";
                     root.close();
                 }
             }
 
+            // Connectivity status toggles and dropdowns
             ConnectivitySection {
                 width: parent.width
-                detailHeightForSection: root._detailHeightForSection
+                detailHeightForSection: root.getDetailHeightForSection
                 expandedSection: root.expandedSection
                 barWindow: root.barWindow
                 onExpandRequested: function (section) {
-                    root._toggleExpand(section);
+                    root.toggleExpand(section);
                 }
             }
 
+            // Audio and screen brightness controls
             MediaSection {
                 width: parent.width
-                detailHeightForSection: root._detailHeightForSection
+                detailHeightForSection: root.getDetailHeightForSection
                 expandedSection: root.expandedSection
                 onExpandRequested: function (section) {
-                    root._toggleExpand(section);
+                    root.toggleExpand(section);
                 }
             }
 
+            // Quick settings shortcut triggers
             QuickActions {
                 width: parent.width
                 settingsToggleFn: root.settingsToggleFn
@@ -148,7 +159,7 @@ Item {
         }
     }
 
-    // Reactively update the collapsed height when layout changes
+    // Track collapsed height for panel sizing
     Connections {
         function onImplicitHeightChanged() {
             if (root.expandedSection === "")
@@ -165,7 +176,7 @@ Item {
         repeat: false
         onTriggered: {
             if (root.expandedSection === "" && contentInner)
-                root._collapsedContentHeight = contentInner.implicitHeight;
+                root.collapsedContentHeight = contentInner.implicitHeight;
         }
     }
 }

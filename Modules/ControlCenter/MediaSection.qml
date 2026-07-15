@@ -8,9 +8,11 @@ import qs.Modules.ControlCenter.Widgets as CCWidgets
 Rectangle {
     id: root
 
+    // --- Public API ---
     property var detailHeightForSection: null
     property string expandedSection: ""
 
+    // --- Signals ---
     signal expandRequested(string section)
 
     width: parent.width
@@ -19,13 +21,14 @@ Rectangle {
     radius: Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
-    // makes the rows look connected with divider
+    // Main layout container
     Column {
         id: layoutCol
 
         width: parent.width
         spacing: 0
 
+        // Output volume slider with device detail
         MatusSliderRow {
             width: parent.width
             color: "transparent"
@@ -51,11 +54,13 @@ Rectangle {
             innerContent: CCWidgets.AudioOutputDetail {}
         }
 
+        // Section divider
         MatusDivider {
             width: parent.width - Theming.spacingLg * 2
             anchors.horizontalCenter: parent.horizontalCenter
         }
 
+        // Input volume slider with device detail
         MatusSliderRow {
             width: parent.width
             color: "transparent"
@@ -81,12 +86,13 @@ Rectangle {
             innerContent: CCWidgets.AudioInputDetail {}
         }
 
+        // Section divider
         MatusDivider {
             width: parent.width - Theming.spacingLg * 2
             anchors.horizontalCenter: parent.horizontalCenter
         }
 
-        // Brightness has no expandable detail — keeps its own background
+        // Brightness slider (no expandable detail)
         MatusSliderRow {
             width: parent.width
             color: "transparent"

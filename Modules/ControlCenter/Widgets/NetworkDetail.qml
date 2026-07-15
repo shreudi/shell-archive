@@ -14,69 +14,52 @@ import qs.Modules.ControlCenter.Components
 Rectangle {
     id: root
 
+    // --- Public API ---
     property var barWindow: null
-    property bool _passwordPopupNeeded: false
-    property string _pendingPasswordSsid: ""
-    property string _pendingPasswordBssid: ""
-    property bool _progressVisible: false
-    property bool _manualScan: false
 
-    // Ethernet takes priority over Wi-Fi: when an ethernet link is up the
-    // detail shows the ethernet status, otherwise the Wi-Fi network list.
+    // --- Local State ---
+    property bool passwordPopupNeeded: false
+    property string pendingPasswordSsid: ""
+    property string pendingPasswordBssid: ""
+    property bool progressVisible: false
+    property bool manualScan: false
+
+    // Ethernet link status check
     readonly property bool showEthernet: MatusServices.MatusNetworkService.ethernetConnected
 
     function showPasswordPopup(targetSsid, targetBssid) {
-        _pendingPasswordSsid = targetSsid;
-        _pendingPasswordBssid = targetBssid;
+        pendingPasswordSsid = targetSsid;
+        pendingPasswordBssid = targetBssid;
         if (!wifiPasswordPopupLoader.active) {
-            _passwordPopupNeeded = true;
+            passwordPopupNeeded = true;
             wifiPasswordPopupLoader.active = true;
             return;
         }
         wifiPasswordPopupLoader.item.show();
     }
 
-    function showConfirmPopup(title, subtitle, description, btnLabel) {
-        if (!confirmPopupLoader.active) {
-            confirmPopupLoader.active = true;
-            Qt.callLater(() => {
-                confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
-            });
-        } else {
-            confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
-        }
-    }
-
     anchors.fill: parent
-    // No background — the outer bubble Rectangle in ConnectivitySection
-    // provides the single rounded background that stretches as we expand.
     color: "transparent"
     clip: true
-    // Scan when the detail opens; the detail's Loader (MatusControlRow)
-    // keeps the item alive only while expanded (+ collapse animation), so
-    // onCompleted fires per-open.
+
+    // Scan lifecycle: start scan on open, stop on close
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail opened, triggering scan");
         if (!root.showEthernet) {
             if (MatusServices.MatusNetworkService.wifiEnabled) {
                 MatusServices.MatusNetworkService.scanWifi();
             } else {
-                offCookie._leapRotation = offCookie._leapStartAngle;
-                offCookie._springSettled = false;
-                offSpringClock.restart();
+                offCookie.triggerLeap();
             }
         }
     }
 
-    // Stop scanning when the detail closes (scannerEnabled is now the source of
-    // truth; stopScan() sets it false on the device).
     Component.onDestruction: {
         if (MatusServices.MatusNetworkService.isScanning)
             MatusServices.MatusNetworkService.stopScan();
     }
 
-    // Visual-only: delay the progress bar on scan start, cap it at 7s max so
-    // the detail doesn't look like it's perpetually scanning.
+    // Progress bar delayed reveal on scan
     Timer {
         id: progressShowDelay
 
@@ -84,20 +67,22 @@ Rectangle {
         repeat: false
         onTriggered: {
             if (MatusServices.MatusNetworkService.isScanning) {
-                root._progressVisible = true;
+                root.progressVisible = true;
                 progressHideTimer.restart();
             }
         }
     }
 
+    // Scan timeout cap (prevents infinite scan visual)
     Timer {
         id: progressHideTimer
 
         interval: 7000
         repeat: false
-        onTriggered: root._progressVisible = false
+        onTriggered: root.progressVisible = false
     }
 
+    // Main layout container
     ColumnLayout {
         anchors.fill: parent
         anchors.topMargin: Theming.spacingSm
@@ -106,6 +91,7 @@ Rectangle {
         anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingSm
 
+        // Scan header with tap-to-rescan
         ClippingRectangle {
             Layout.fillWidth: true
             visible: !root.showEthernet && MatusServices.MatusNetworkService.wifiEnabled
@@ -133,7 +119,7 @@ Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                running: root._progressVisible
+                running: root.progressVisible
             }
 
             MouseArea {
@@ -145,12 +131,13 @@ Rectangle {
                 enabled: !MatusServices.MatusNetworkService.isScanning
                 onClicked: {
                     MatusLogger.log("NetDetail", "Rescan via header tap");
-                    root._manualScan = true;
+                    root.manualScan = true;
                     MatusServices.MatusNetworkService.scanWifi();
                 }
             }
         }
 
+        // Scrollable network list
         Flickable {
             id: networksFlickable
 
@@ -169,95 +156,29 @@ Rectangle {
                 width: parent.width
                 spacing: Theming.spacingSm
 
+                // Wi-Fi off placeholder with cookie animation
                 Item {
                     visible: !MatusServices.MatusNetworkService.wifiEnabled
                     width: parent.width
                     height: visible ? networksFlickable.height : 0
 
-                    // Cookie9Sided must be square — ShapeCanvas scales by
-                    // min(w,h) when polygonIsNormalized, so we size to content
-                    // rather than filling the wide Item. The lift offsets for
-                    // the toggle row above so the blob hits visual center.
-                    MaterialShape {
+                    OffStateCookie {
                         id: offCookie
 
-                        readonly property real _stiffness: 180
-                        readonly property real _dampingRatio: 0.99
-                        readonly property real _visibilityThreshold: 0.005
-                        readonly property real _leapStartAngle: -35
-                        readonly property real _springWn: Math.sqrt(_stiffness)
-                        readonly property real _springWd: _springWn * Math.sqrt(1 - _dampingRatio * _dampingRatio)
-                        readonly property real _springZa: _dampingRatio * _springWn
-                        readonly property real _springR: _springZa / _springWd
-                        readonly property real _springDuration: Math.log(_visibilityThreshold * Math.sqrt(1 - _dampingRatio * _dampingRatio)) / (-_springZa)
-
-                        property real _leapRotation: 0
-                        property bool _springSettled: true
-
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: -Theming.spacingMd
-                        shape: MaterialShape.Shape.Cookie9Sided
-                        color: Theming.primaryContainer
-                        implicitSize: 150 * Theming.paddingMultiplier
-                        transformOrigin: Item.Center
                         opacity: MatusServices.MatusNetworkService.wifiEnabled ? 0 : 1
-                        rotation: _leapRotation
+                        iconName: "signal_wifi_off"
+                        labelText: "Wi-Fi is off"
+                        verticalCenterOffset: -Theming.spacingMd
 
-                        // One-shot spring settle — mirrors MaterialLoadingIndicator's
-                        // morph leap physics (stiffness 180, dampingRatio 0.99). The
-                        // cookie appears pre-rotated and springs to rest with a slight
-                        // overshoot, matching the shape-morph spin feel.
                         Behavior on opacity {
                             NumberAnimation {
                                 duration: Theming.plainDurationMedium3
                             }
                         }
-
-                        ElapsedTimer {
-                            id: offSpringClock
-                        }
-
-                        FrameAnimation {
-                            running: !offCookie._springSettled
-                            onTriggered: {
-                                const t = offSpringClock.elapsed();
-                                if (t >= offCookie._springDuration) {
-                                    offCookie._leapRotation = 0;
-                                    offCookie._springSettled = true;
-                                    return;
-                                }
-                                const decay = Math.exp(-offCookie._springZa * t);
-                                const pos = 1 - decay * (Math.cos(offCookie._springWd * t) + offCookie._springR * Math.sin(offCookie._springWd * t));
-                                offCookie._leapRotation = offCookie._leapStartAngle * (1 - pos);
-                            }
-                        }
-
-                        Column {
-                            anchors.centerIn: parent
-                            transformOrigin: Item.Center
-                            rotation: -parent.rotation
-                            spacing: Theming.spacingMd
-
-                            MatusIcon {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "signal_wifi_off"
-                                color: Theming.primaryContainerOn
-                                font.pixelSize: Theming.iconSizeXXl
-                                opacity: Theming.opacityNearFull
-                            }
-
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "Wi-Fi is off"
-                                color: Theming.primaryContainerOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeNormal
-                            }
-                        }
                     }
                 }
 
+                // Networks list repeater
                 Repeater {
                     id: networkRepeater
 
@@ -448,7 +369,7 @@ Rectangle {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: function (mouse) {
                                             mouse.accepted = true;
-                                            root.showConfirmPopup("Forget Network?", networkRow.ssid, "This device will not connect to this network automatically.", "Forget");
+                                            confirmPopup.show("Forget Network?", networkRow.ssid, "This device will not connect to this network automatically.", "Forget");
                                         }
                                     }
                                 }
@@ -475,6 +396,7 @@ Rectangle {
                     }
                 }
 
+                // Empty state when Wi-Fi is enabled but no networks found
                 Item {
                     visible: MatusServices.MatusNetworkService.wifiEnabled && !MatusServices.MatusNetworkService.isScanning && MatusServices.MatusNetworkService.wifiNetworks.count === 0
                     width: parent.width
@@ -513,6 +435,7 @@ Rectangle {
             }
         }
 
+        // Ethernet status placeholder view
         Item {
             visible: root.showEthernet
             Layout.fillWidth: true
@@ -572,14 +495,15 @@ Rectangle {
         }
     }
 
+    // Lazy wifi password popup loader
     Loader {
         id: wifiPasswordPopupLoader
 
         active: false
         onLoaded: {
             if (item) {
-                if (root._passwordPopupNeeded) {
-                    root._passwordPopupNeeded = false;
+                if (root.passwordPopupNeeded) {
+                    root.passwordPopupNeeded = false;
                     item.show();
                 }
             }
@@ -591,12 +515,12 @@ Rectangle {
             confirmColor: Theming.primary
             confirmTextColor: Theming.primaryOn
             title: "Wi-Fi Password"
-            subtitle: root._pendingPasswordSsid
+            subtitle: root.pendingPasswordSsid
             inputLabel: "Password"
             confirmLabel: "Connect"
             confirmEnabled: inputText.length > 0
             onConfirmed: {
-                MatusServices.MatusNetworkService.connectToWifi(root._pendingPasswordSsid, inputText, root._pendingPasswordBssid);
+                MatusServices.MatusNetworkService.connectToWifi(root.pendingPasswordSsid, inputText, root.pendingPasswordBssid);
             }
             onCancelled: {
                 MatusServices.MatusNetworkService.connectionStatus = "";
@@ -604,22 +528,20 @@ Rectangle {
         }
     }
 
-    Loader {
-        id: confirmPopupLoader
+    // Confirm popup for forgetting network
+    LazyConfirmPopup {
+        id: confirmPopup
 
-        active: false
-
-        sourceComponent: MatusConfirmPopup {
-            barWindow: root.barWindow
-            confirmColor: Theming.error
-            confirmTextColor: Theming.errorOn
-            onConfirmed: {
-                MatusLogger.log("NetDetail", "Confirmed forget network");
-                MatusServices.MatusNetworkService.forgetWifiNetwork(subtitle);
-            }
+        barWindow: root.barWindow
+        confirmColor: Theming.error
+        confirmTextColor: Theming.errorOn
+        onConfirmed: {
+            MatusLogger.log("NetDetail", "Confirmed forget network");
+            MatusServices.MatusNetworkService.forgetWifiNetwork(subtitle);
         }
     }
 
+    // React to network state and connection signals
     Connections {
         function onNetworksUpdated() {
             MatusLogger.log("NetDetail", "Networks updated, count: " + MatusServices.MatusNetworkService.wifiNetworks.count);
@@ -634,15 +556,11 @@ Rectangle {
             root.showPasswordPopup(ssid, "");
         }
 
-        // Wifi toggled off while detail open: stop scanning (no-op if already stopped)
-        // and trigger the spring-leap entrance on the cookie.
         function onWifiEnabledChanged() {
             if (!MatusServices.MatusNetworkService.wifiEnabled) {
                 if (MatusServices.MatusNetworkService.isScanning)
                     MatusServices.MatusNetworkService.stopScan();
-                offCookie._leapRotation = offCookie._leapStartAngle;
-                offCookie._springSettled = false;
-                offSpringClock.restart();
+                offCookie.triggerLeap();
             } else if (!root.showEthernet) {
                 MatusServices.MatusNetworkService.scanWifi();
             }
@@ -650,16 +568,16 @@ Rectangle {
 
         function onIsScanningChanged() {
             if (MatusServices.MatusNetworkService.isScanning) {
-                if (root._manualScan) {
-                    root._manualScan = false;
-                    root._progressVisible = true;
+                if (root.manualScan) {
+                    root.manualScan = false;
+                    root.progressVisible = true;
                     progressHideTimer.restart();
                 } else {
                     progressShowDelay.restart();
                 }
             } else {
-                root._progressVisible = false;
-                root._manualScan = false;
+                root.progressVisible = false;
+                root.manualScan = false;
                 progressShowDelay.stop();
                 progressHideTimer.stop();
             }
@@ -668,6 +586,7 @@ Rectangle {
         target: MatusServices.MatusNetworkService
     }
 
+    // Connection status bar overlay
     ConnectionStateBar {
         isError: {
             const s = MatusServices.MatusNetworkService.connectionStatus;

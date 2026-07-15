@@ -6,6 +6,7 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
+    // --- Public API ---
     property bool isError: false
     property string statusText: ""
 
@@ -14,14 +15,15 @@ Rectangle {
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.margins: Theming.spacingMd
-    height: connectingRow.implicitHeight + Theming.spacingMd
+    height: statusRow.implicitHeight + Theming.spacingMd
     radius: Theming.radius
     color: Theming.surfaceContainerHighest
     opacity: visible ? 1 : 0
     z: 1
 
+    // Status message layout
     RowLayout {
-        id: connectingRow
+        id: statusRow
 
         anchors.centerIn: parent
         spacing: Theming.spacing

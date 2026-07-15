@@ -14,40 +14,25 @@ import qs.Modules.ControlCenter.Components
 Rectangle {
     id: root
 
+    // --- Public API ---
     property var barWindow: null
-    property var _pendingForgetModelData: null
-    property bool _progressVisible: false
-    property bool _manualScan: false
 
-    function showConfirmPopup(title, subtitle, description, btnLabel) {
-        if (!confirmPopupLoader.active) {
-            confirmPopupLoader.active = true;
-            Qt.callLater(() => {
-                confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
-            });
-        } else {
-            confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
-        }
-    }
+    // --- Local State ---
+    property var pendingForgetModelData: null
+    property bool progressVisible: false
+    property bool manualScan: false
 
     anchors.fill: parent
-    // No background — the outer bubble Rectangle in ConnectivitySection
-    // provides the single rounded background that stretches as we expand.
     color: "transparent"
     clip: true
 
-    // Discovery is continuous + battery-relevant: start when the detail
-    // opens and stop when it closes. The detail's Loader (MatusControlRow)
-    // keeps the item alive only while expanded (+ collapse animation), so
-    // these hooks map directly to open/close.
+    // Discovery lifecycle: start on open, stop on close
     Component.onCompleted: {
         MatusLogger.log("BtDetail", "Bluetooth detail opened, starting discovery");
         if (MatusServices.MatusBluetoothService.btEnabled) {
             MatusServices.MatusBluetoothService.startDiscovery();
         } else {
-            offCookie._leapRotation = offCookie._leapStartAngle;
-            offCookie._springSettled = false;
-            offSpringClock.restart();
+            offCookie.triggerLeap();
         }
     }
 
@@ -56,8 +41,7 @@ Rectangle {
             MatusServices.MatusBluetoothService.stopDiscovery();
     }
 
-    // BT adapter needs time to initialize after power-on before discovery
-    // can start; calling immediately yields "Resource Not Ready".
+    // Delayed discovery start after adapter power-on (prevents Resource Not Ready error)
     Timer {
         id: discoveryDelay
 
@@ -69,8 +53,7 @@ Rectangle {
         }
     }
 
-    // Visual-only: delay the progress bar on discovery start, cap it at 7s max
-    // so the detail doesn't look like it's perpetually scanning.
+    // Progress bar delayed reveal on scan
     Timer {
         id: progressShowDelay
 
@@ -78,49 +61,44 @@ Rectangle {
         repeat: false
         onTriggered: {
             if (MatusServices.MatusBluetoothService.discovering) {
-                root._progressVisible = true;
+                root.progressVisible = true;
                 progressHideTimer.restart();
             }
         }
     }
 
+    // Scan timeout cap (prevents infinite scan visual)
     Timer {
         id: progressHideTimer
 
         interval: 7000
         repeat: false
-        onTriggered: root._progressVisible = false
+        onTriggered: root.progressVisible = false
     }
 
-    // BT toggled off while detail open: stop discovery immediately so we
-    // don't keep scanning for a disabled radio, and trigger the spring-leap
-    // entrance on the cookie.
+    // React to BT adapter and scanning state changes
     Connections {
         function onBtEnabledChanged() {
             if (!MatusServices.MatusBluetoothService.btEnabled) {
                 MatusServices.MatusBluetoothService.stopDiscovery();
-                offCookie._leapRotation = offCookie._leapStartAngle;
-                offCookie._springSettled = false;
-                offSpringClock.restart();
+                offCookie.triggerLeap();
             } else {
-                // Adapter needs a moment to become ready after power-on;
-                // calling startDiscovery() immediately yields "Resource Not Ready".
                 discoveryDelay.restart();
             }
         }
 
         function onDiscoveringChanged() {
             if (MatusServices.MatusBluetoothService.discovering) {
-                if (root._manualScan) {
-                    root._manualScan = false;
-                    root._progressVisible = true;
+                if (root.manualScan) {
+                    root.manualScan = false;
+                    root.progressVisible = true;
                     progressHideTimer.restart();
                 } else {
                     progressShowDelay.restart();
                 }
             } else {
-                root._progressVisible = false;
-                root._manualScan = false;
+                root.progressVisible = false;
+                root.manualScan = false;
                 progressShowDelay.stop();
                 progressHideTimer.stop();
             }
@@ -129,6 +107,7 @@ Rectangle {
         target: MatusServices.MatusBluetoothService
     }
 
+    // Main layout container
     ColumnLayout {
         anchors.fill: parent
         anchors.topMargin: Theming.spacingSm
@@ -137,6 +116,7 @@ Rectangle {
         anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingSm
 
+        // Scan header with tap-to-rescan
         ClippingRectangle {
             Layout.fillWidth: true
             visible: MatusServices.MatusBluetoothService.btEnabled
@@ -164,7 +144,7 @@ Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                running: root._progressVisible
+                running: root.progressVisible
             }
 
             MouseArea {
@@ -174,12 +154,13 @@ Rectangle {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    root._manualScan = true;
+                    root.manualScan = true;
                     MatusServices.MatusBluetoothService.toggleDiscovery();
                 }
             }
         }
 
+        // Scrollable device list
         Flickable {
             id: devicesFlickable
 
@@ -197,6 +178,7 @@ Rectangle {
                 width: parent.width
                 spacing: Theming.spacingSm
 
+                // Paired devices section
                 Column {
                     id: pairedSection
 
@@ -218,7 +200,6 @@ Rectangle {
                             readonly property bool isConn: MatusServices.MatusBluetoothService.isDeviceConnected(modelData.address)
                             readonly property bool isBusy: MatusServices.MatusBluetoothService.connectingDeviceAddress === modelData.address
 
-                            // Taller row for rich content (icons, status, actions)
                             width: pairedSection.width
                             height: 50 * Theming.paddingMultiplier
                             radius: deviceRow.isConn ? height / 2 : Theming.radiusSm
@@ -335,8 +316,8 @@ Rectangle {
                                         onClicked: function (mouse) {
                                             mouse.accepted = true;
                                             const deviceName = deviceRow.modelData.name || deviceRow.modelData.deviceName || "Unknown Device";
-                                            root.showConfirmPopup("Forget Device?", deviceName, "You will need to pair again to use this device.", "Forget");
-                                            root._pendingForgetModelData = deviceRow.modelData;
+                                            confirmPopup.show("Forget Device?", deviceName, "You will need to pair again to use this device.", "Forget");
+                                            root.pendingForgetModelData = deviceRow.modelData;
                                         }
                                     }
                                 }
@@ -358,6 +339,7 @@ Rectangle {
                     }
                 }
 
+                // Available (discovered) devices section
                 Column {
                     id: availableSection
 
@@ -378,7 +360,6 @@ Rectangle {
                             readonly property bool isLast: index === availableRepeater.count - 1
                             readonly property bool isBusy: MatusServices.MatusBluetoothService.connectingDeviceAddress === modelData.address
 
-                            // Taller row for rich content (icons, status, actions)
                             width: availableSection.width
                             height: 50 * Theming.paddingMultiplier
                             radius: Theming.radiusSm
@@ -449,6 +430,7 @@ Rectangle {
                     }
                 }
 
+                // Empty state when BT enabled but no devices found
                 Item {
                     visible: MatusServices.MatusBluetoothService.btEnabled && !MatusServices.MatusBluetoothService.discovering && pairedRepeater.count === 0 && availableRepeater.count === 0
                     width: parent.width
@@ -478,91 +460,23 @@ Rectangle {
                     }
                 }
 
+                // BT-off placeholder with cookie animation
                 Item {
                     visible: !MatusServices.MatusBluetoothService.btEnabled
                     width: parent.width
                     height: visible ? devicesFlickable.height : 0
 
-                    // Cookie9Sided must be square — ShapeCanvas scales by
-                    // min(w,h) when polygonIsNormalized, so we size to content
-                    // rather than filling the wide Item. The lift offsets for
-                    // the toggle row above so the blob hits visual center.
-                    MaterialShape {
+                    OffStateCookie {
                         id: offCookie
 
-                        readonly property real _stiffness: 180
-                        readonly property real _dampingRatio: 0.99
-                        readonly property real _visibilityThreshold: 0.005
-                        readonly property real _leapStartAngle: -35
-                        readonly property real _springWn: Math.sqrt(_stiffness)
-                        readonly property real _springWd: _springWn * Math.sqrt(1 - _dampingRatio * _dampingRatio)
-                        readonly property real _springZa: _dampingRatio * _springWn
-                        readonly property real _springR: _springZa / _springWd
-                        readonly property real _springDuration: Math.log(_visibilityThreshold * Math.sqrt(1 - _dampingRatio * _dampingRatio)) / (-_springZa)
-
-                        property real _leapRotation: 0
-                        property bool _springSettled: true
-
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: -Theming.spacingLg
-                        shape: MaterialShape.Shape.Cookie9Sided
-                        color: Theming.primaryContainer
-                        implicitSize: 150 * Theming.paddingMultiplier
-                        transformOrigin: Item.Center
                         opacity: MatusServices.MatusBluetoothService.btEnabled ? 0 : 1
-                        rotation: _leapRotation
+                        iconName: "bluetooth_disabled"
+                        labelText: "Bluetooth is off"
+                        verticalCenterOffset: -Theming.spacingLg
 
-                        // One-shot spring settle — mirrors MaterialLoadingIndicator's
-                        // morph leap physics (stiffness 180, dampingRatio 0.99). The
-                        // cookie appears pre-rotated and springs to rest with a slight
-                        // overshoot, matching the shape-morph spin feel.
                         Behavior on opacity {
                             NumberAnimation {
                                 duration: Theming.plainDurationMedium3
-                            }
-                        }
-
-                        ElapsedTimer {
-                            id: offSpringClock
-                        }
-
-                        FrameAnimation {
-                            running: !offCookie._springSettled
-                            onTriggered: {
-                                const t = offSpringClock.elapsed();
-                                if (t >= offCookie._springDuration) {
-                                    offCookie._leapRotation = 0;
-                                    offCookie._springSettled = true;
-                                    return;
-                                }
-                                const decay = Math.exp(-offCookie._springZa * t);
-                                const pos = 1 - decay * (Math.cos(offCookie._springWd * t) + offCookie._springR * Math.sin(offCookie._springWd * t));
-                                offCookie._leapRotation = offCookie._leapStartAngle * (1 - pos);
-                            }
-                        }
-
-                        Column {
-                            anchors.centerIn: parent
-                            transformOrigin: Item.Center
-                            rotation: -parent.rotation
-                            spacing: Theming.spacing
-
-                            MatusIcon {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "bluetooth_disabled"
-                                color: Theming.primaryContainerOn
-                                font.pixelSize: Theming.iconSizeXXl
-                                opacity: Theming.opacityNearFull
-                            }
-
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "Bluetooth is off"
-                                color: Theming.primaryContainerOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeNormal
-                                opacity: Theming.opacityNearFull
                             }
                         }
                     }
@@ -571,25 +485,23 @@ Rectangle {
         }
     }
 
-    Loader {
-        id: confirmPopupLoader
+    // Confirm popup for unpairing
+    LazyConfirmPopup {
+        id: confirmPopup
 
-        active: false
-
-        sourceComponent: MatusConfirmPopup {
-            barWindow: root.barWindow
-            confirmColor: Theming.error
-            confirmTextColor: Theming.errorOn
-            onConfirmed: {
-                if (root._pendingForgetModelData) {
-                    MatusLogger.log("BtDetail", "Forget: " + root._pendingForgetModelData.name);
-                    MatusServices.MatusBluetoothService.unpairDevice(root._pendingForgetModelData);
-                    root._pendingForgetModelData = null;
-                }
+        barWindow: root.barWindow
+        confirmColor: Theming.error
+        confirmTextColor: Theming.errorOn
+        onConfirmed: {
+            if (root.pendingForgetModelData) {
+                MatusLogger.log("BtDetail", "Forget: " + root.pendingForgetModelData.name);
+                MatusServices.MatusBluetoothService.unpairDevice(root.pendingForgetModelData);
+                root.pendingForgetModelData = null;
             }
         }
     }
 
+    // Connection status bar
     ConnectionStateBar {
         isError: {
             const s = MatusServices.MatusBluetoothService.connectionStatus;

@@ -10,6 +10,7 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
+    // --- Public API ---
     property string logTag: "Aud"
     property string title: "Devices"
     property string deviceIcon: "volume_up"
@@ -22,14 +23,14 @@ Rectangle {
     property var setDefault: function (node) {}
 
     anchors.fill: parent
-    // No background — the outer bubble Rectangle in MediaSection
-    // provides the single rounded background that stretches as we expand.
     color: "transparent"
     clip: true
+
     Component.onCompleted: {
         MatusLogger.log(root.logTag, "Audio device list initialized (" + root.title + ")");
     }
 
+    // Main layout container
     ColumnLayout {
         anchors.fill: parent
         anchors.topMargin: Theming.spacingSm
@@ -38,6 +39,7 @@ Rectangle {
         anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingSm
 
+        // Header section
         ClippingRectangle {
             Layout.fillWidth: true
             implicitHeight: Theming.rowHeight
@@ -59,6 +61,7 @@ Rectangle {
             }
         }
 
+        // Device scrollable list
         ListView {
             id: deviceFlickable
 
@@ -157,6 +160,7 @@ Rectangle {
             }
         }
 
+        // Empty state indicator
         Column {
             visible: deviceFlickable.count === 0
             Layout.fillWidth: true

@@ -13,14 +13,19 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
+    // --- Public API ---
     property string username: Quickshell.env("USER")
     property string userHome: "/home/" + username
+
+    // --- Local State ---
     property string uptimeString: "up 0 minutes"
     property real bootTimeMs: 0
 
+    // --- Signals ---
     signal closeRequested
     signal lockRequested
 
+    // Calculate and format system uptime from boot time
     function updateUptime() {
         if (root.bootTimeMs <= 0)
             return;
@@ -44,6 +49,7 @@ Rectangle {
     radius: Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
+    // Read initial system uptime on startup
     Process {
         id: uptimeReader
 
@@ -66,6 +72,7 @@ Rectangle {
         }
     }
 
+    // Timer to update uptime every minute
     SystemClock {
         id: sysClock
 
@@ -73,13 +80,14 @@ Rectangle {
         onDateChanged: root.updateUptime()
     }
 
+    // Main layout container
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: Theming.spacingMd
         anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingMd
 
-        // Profile Picture
+        // Profile Picture with circular mask
         Item {
             id: avatarContainer
 
@@ -156,7 +164,7 @@ Rectangle {
             }
         }
 
-        // Action Buttons
+        // Session action buttons (Lock/Power)
         RowLayout {
             spacing: Theming.spacingSm
 

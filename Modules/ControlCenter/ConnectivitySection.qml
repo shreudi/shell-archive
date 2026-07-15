@@ -8,6 +8,7 @@ import qs.Modules.ControlCenter.Widgets as CCWidgets
 Rectangle {
     id: root
 
+    // --- Public API ---
     property var detailHeightForSection: null
     property string expandedSection: ""
     property var barWindow: null
@@ -20,13 +21,14 @@ Rectangle {
     radius: Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
-    // makes the rows look connected with divider
+    // Main layout container
     Column {
         id: layoutCol
 
         width: parent.width
         spacing: 0
 
+        // Network control row with expandable detail
         MatusControlRow {
             width: parent.width
             color: "transparent"
@@ -46,11 +48,13 @@ Rectangle {
             }
         }
 
+        // Section divider
         MatusDivider {
             width: parent.width - Theming.spacingLg * 2
             anchors.horizontalCenter: parent.horizontalCenter
         }
 
+        // Bluetooth control row with expandable detail
         MatusControlRow {
             width: parent.width
             color: "transparent"
