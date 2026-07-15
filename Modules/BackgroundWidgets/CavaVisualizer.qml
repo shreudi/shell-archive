@@ -31,7 +31,9 @@ Variants {
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         // Height is a fixed visual band. Not a UI element, so no token scaling.
-        implicitHeight: 200
+        // In connected mode extend by screenFrameThickness so the wave fills
+        // behind the frame ring all the way to the physical screen edge.
+        implicitHeight: 200 + (MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0)
         anchors {
             left: true
             right: true
