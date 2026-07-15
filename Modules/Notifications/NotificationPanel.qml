@@ -231,8 +231,9 @@ Item {
                 MaterialStateCookie {
                     id: emptyCookie
 
+                    shapePreset: MaterialStateCookie.ShapePreset.Sunny
+                    contentMode: MaterialStateCookie.ContentMode.IconOnly
                     iconName: "notifications_off"
-                    labelText: "No notifications"
                     verticalCenterOffset: -Theming.spacingLg
                 }
             }
