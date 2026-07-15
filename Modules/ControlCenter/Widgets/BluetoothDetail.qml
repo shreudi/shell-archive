@@ -470,10 +470,10 @@ Rectangle {
                         id: offCookie
 
                         opacity: MatusServices.MatusBluetoothService.btEnabled ? 0 : 1
-                        shapePreset: MaterialStateCookie.ShapePreset.Cookie9Sided
+                        shapePreset: MaterialStateCookie.ShapePreset.Cookie7Sided
                         contentMode: MaterialStateCookie.ContentMode.IconAndText
                         iconName: "bluetooth_disabled"
-                        labelText: "Bluetooth is off"
+                        labelText: "Bluetooth Off"
                         verticalCenterOffset: -Theming.spacingLg
 
                         Behavior on opacity {
