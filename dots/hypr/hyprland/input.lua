@@ -3,7 +3,7 @@ local vars = require("variables")
 hl.config({
 	input = {
 		kb_layout = "us,jp",
-		numlock_by_default = true,
+		numlock_by_default = false,
 		repeat_delay = 250,
 		repeat_rate = 35,
 
