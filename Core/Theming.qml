@@ -146,28 +146,47 @@ Item {
     readonly property color primaryOn: colors.on_primary
     readonly property color primaryContainer: _adaptiveContainer(colors.primary_container)
     readonly property color primaryContainerOn: colors.on_primary_container
+    readonly property color primaryFixed: colors.primary_fixed
+    readonly property color primaryFixedDim: colors.primary_fixed_dim
+    readonly property color onPrimaryFixed: colors.on_primary_fixed
+    readonly property color onPrimaryFixedVariant: colors.on_primary_fixed_variant
 
     readonly property color secondary: colors.secondary
     readonly property color secondaryOn: colors.on_secondary
     readonly property color secondaryContainer: _adaptiveContainer(colors.secondary_container)
     readonly property color secondaryContainerOn: colors.on_secondary_container
+    readonly property color secondaryFixed: colors.secondary_fixed
+    readonly property color secondaryFixedDim: colors.secondary_fixed_dim
+    readonly property color onSecondaryFixed: colors.on_secondary_fixed
+    readonly property color onSecondaryFixedVariant: colors.on_secondary_fixed_variant
 
     readonly property color tertiary: colors.tertiary
     readonly property color tertiaryOn: colors.on_tertiary
     readonly property color tertiaryContainer: _adaptiveContainer(colors.tertiary_container)
     readonly property color tertiaryContainerOn: colors.on_tertiary_container
+    readonly property color tertiaryFixed: colors.tertiary_fixed
+    readonly property color tertiaryFixedDim: colors.tertiary_fixed_dim
+    readonly property color onTertiaryFixed: colors.on_tertiary_fixed
+    readonly property color onTertiaryFixedVariant: colors.on_tertiary_fixed_variant
 
     readonly property color surface: colors.surface
     readonly property color surfaceOn: colors.on_surface
     readonly property color surfaceVariant: colors.surface_variant
     readonly property color surfaceVariantOn: colors.on_surface_variant
 
+    readonly property color surfaceContainerLowest: colors.surface_container_lowest
+    readonly property color surfaceContainerLow: colors.surface_container_low
     readonly property color surfaceContainer: colors.surface_container
     readonly property color surfaceContainerHigh: colors.surface_container_high
     readonly property color surfaceContainerHighest: colors.surface_container_highest
 
     readonly property color surfaceBright: colors.surface_bright
     readonly property color surfaceDim: colors.surface_dim
+    readonly property color surfaceTint: colors.surface_tint
+
+    readonly property color inversePrimary: colors.inverse_primary
+    readonly property color inverseSurface: colors.inverse_surface
+    readonly property color inverseOnSurface: colors.inverse_on_surface
 
     readonly property color outline: colors.outline
     readonly property color outlineVariant: colors.outline_variant
@@ -179,6 +198,8 @@ Item {
 
     readonly property color scrim: colors.scrim
     readonly property color shadow: colors.shadow
+
+    readonly property color sourceColor: colors.source_color
 
     // --- Shell Shadow Tokens ---
     readonly property color shellShadowColor: shadow

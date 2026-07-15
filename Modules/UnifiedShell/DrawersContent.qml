@@ -47,7 +47,7 @@ Item {
     readonly property real islandWidth: root.targetWidth
     readonly property real islandHeight: root.targetHeight
     readonly property real targetRevealProgress: reveal ? 1 : 0
-    readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && !MatusConfig.dockPinned
+    readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && (!MatusConfig.dockPinned || (MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock))
 
     // --- Local Private State ---
     property bool _pendingOpen: false

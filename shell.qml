@@ -6,6 +6,7 @@
 
 import Quickshell
 import qs.Core
+import qs.Modules.BackgroundWidgets
 import qs.Modules.Lockscreen
 import qs.Modules.Osd
 import qs.Modules.Polkit
@@ -15,6 +16,8 @@ import qs.Modules.Wallpaper
 
 ShellRoot {
     Wallpaper {}
+
+    BackgroundWidgets {}
 
     UnifiedShell {
         id: unifiedShell

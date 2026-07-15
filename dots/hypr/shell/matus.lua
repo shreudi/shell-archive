@@ -18,6 +18,8 @@ hl.layer_rule({ match = { namespace = "^matushell:screencorners$" }, blur = fals
 hl.layer_rule({ match = { namespace = "^matushell:reservation$" }, blur = false })
 -- Wallpaper background renders at WlrLayer.Background — no blur needed
 hl.layer_rule({ match = { namespace = "^matushell:wallpaper$" }, blur = false })
+-- BackgroundWidgets render at WlrLayer.Bottom — no blur needed
+hl.layer_rule({ match = { namespace = "^matushell:visualizer$" }, blur = false })
 
 -----------------------------
 ---- Matushell global binds ----

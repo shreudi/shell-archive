@@ -93,6 +93,10 @@ Item {
                     width: parent.width
                 }
 
+                VisualizerSettings {
+                    width: parent.width
+                }
+
                 WallpaperSettings {
                     width: parent.width
                 }

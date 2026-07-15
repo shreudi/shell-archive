@@ -289,7 +289,11 @@ Item {
                 Item {
                     id: menuCard
 
-                    readonly property real _effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(root.implicitWidth, 200)
+                    readonly property real _effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(root.implicitWidth, _measuredContentWidth, 200)
+
+                    // Hidden text measurer — finds the widest menu item text so
+                    // the menu card is always wide enough to fit all items.
+                    readonly property real _measuredContentWidth: widestText.implicitWidth + root.iconSize * 2 + Theming.spacingSm * 5
 
                     x: {
                         const _transform = watcher.transform; // force binding re-eval on transform change
@@ -333,6 +337,24 @@ Item {
                         menuScale.yScale = 1;
                     }
 
+                    Text {
+                        id: widestText
+
+                        visible: false
+                        font.family: Theming.fontFamily
+                        font.pixelSize: root.fontSize
+                        font.variableAxes: Theming.fontAxesMedium
+                        text: {
+                            var widest = "";
+                            for (var i = 0; i < root.model.length; i++) {
+                                var t = typeof root.model[i] === "string" ? root.model[i] : (root.model[i].text || "");
+                                if (t.length > widest.length)
+                                    widest = t;
+                            }
+                            return widest;
+                        }
+                    }
+
                     Rectangle {
                         anchors.fill: parent
                         radius: Theming.radiusLg
@@ -372,7 +394,7 @@ Item {
                                 bottomRightRadius: isLast ? Theming.radiusMd : radius
                                 color: isSelected ? Theming.secondaryContainer : itemMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
-                                Row {
+                                RowLayout {
                                     anchors.centerIn: parent
                                     spacing: Theming.spacingSm
 
@@ -396,6 +418,8 @@ Item {
                                         font.family: Theming.fontFamily
                                         font.pixelSize: root.fontSize
                                         font.variableAxes: Theming.fontAxesMedium
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
                                     }
                                 }
 
