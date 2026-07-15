@@ -69,44 +69,32 @@ Item {
 
     // ── WiFi networks list ────────────────────────────────────────────────────
 
-    // Sorted view-model array: connected network first, then by signal strength.
-    // Rebuilds when the ObjectModel changes (small dataset — acceptable).
-    readonly property var wifiNetworks: {
-        const dev = _wifiDev;
+    readonly property alias wifiNetworks: wifiListModel
+
+    // Debounced trigger to sync target networks model
+    readonly property int _networksTrigger: {
+        const dev = root._wifiDev;
         if (!dev)
-            return [];
+            return 0;
         const list = dev.networks?.values ?? [];
-        const result = [];
-        const seen = new Set();
-        for (const net of list) {
-            if (!net?.name || seen.has(net.name))
-                continue;
-            seen.add(net.name);
-            result.push({
-                "ssid": net.name,
-                "signal": Math.round(net.signalStrength * 100),
-                "secured": net.security !== WifiSecurityType.Open,
-                // ponytail: bssid not exposed by the native API; kept as "" for compat
-                "bssid": "",
-                "connected": net.connected,
-                "saved": net.known
-            });
+        let sum = 0;
+        for (const n of list) {
+            sum += Math.round(n.signalStrength * 100) + (n.connected ? 1 : 0) + (n.known ? 1 : 0);
         }
-        result.sort((a, b) => {
-            if (a.connected !== b.connected)
-                return a.connected ? -1 : 1;
-            return b.signal - a.signal;
-        });
-        return result;
+        return sum;
     }
 
     // ssidToConnectionName: derived from known networks for consumer compat.
     // With the native API "known" is the saved state, so name maps to itself.
     readonly property var ssidToConnectionName: {
         const map = {};
-        for (const n of wifiNetworks) {
-            if (n.saved)
-                map[n.ssid] = n.ssid;
+        const dev = _wifiDev;
+        if (!dev)
+            return map;
+        const list = dev.networks?.values ?? [];
+        for (const n of list) {
+            if (n.known && n.name)
+                map[n.name] = n.name;
         }
         return map;
     }
@@ -140,6 +128,73 @@ Item {
     signal connectionResult(string status)
 
     // ── WiFi operations ───────────────────────────────────────────────────────
+
+    function syncWifiModel() {
+        const dev = root._wifiDev;
+        if (!dev) {
+            wifiListModel.clear();
+            root.networksUpdated();
+            return;
+        }
+        const list = dev.networks?.values ?? [];
+        const target = [];
+        const seen = new Set();
+        for (const net of list) {
+            if (!net?.name || seen.has(net.name))
+                continue;
+            seen.add(net.name);
+            target.push({
+                "ssid": net.name,
+                "signal": Math.round(net.signalStrength * 100),
+                "secured": net.security !== WifiSecurityType.Open,
+                "connected": net.connected,
+                "saved": net.known
+            });
+        }
+        target.sort((a, b) => {
+            if (a.connected !== b.connected)
+                return a.connected ? -1 : 1;
+            return b.signal - a.signal;
+        });
+
+        // Sync target array to wifiListModel incrementally
+        for (let i = 0; i < target.length; i++) {
+            const item = target[i];
+            if (i < wifiListModel.count) {
+                const current = wifiListModel.get(i);
+                if (current.ssid === item.ssid) {
+                    if (current.signal !== item.signal) wifiListModel.setProperty(i, "signal", item.signal);
+                    if (current.secured !== item.secured) wifiListModel.setProperty(i, "secured", item.secured);
+                    if (current.connected !== item.connected) wifiListModel.setProperty(i, "connected", item.connected);
+                    if (current.saved !== item.saved) wifiListModel.setProperty(i, "saved", item.saved);
+                } else {
+                    let foundIdx = -1;
+                    for (let j = i + 1; j < wifiListModel.count; j++) {
+                        if (wifiListModel.get(j).ssid === item.ssid) {
+                            foundIdx = j;
+                            break;
+                        }
+                    }
+                    if (foundIdx !== -1) {
+                        wifiListModel.move(foundIdx, i, 1);
+                        const moved = wifiListModel.get(i);
+                        if (moved.signal !== item.signal) wifiListModel.setProperty(i, "signal", item.signal);
+                        if (moved.secured !== item.secured) wifiListModel.setProperty(i, "secured", item.secured);
+                        if (moved.connected !== item.connected) wifiListModel.setProperty(i, "connected", item.connected);
+                        if (moved.saved !== item.saved) wifiListModel.setProperty(i, "saved", item.saved);
+                    } else {
+                        wifiListModel.insert(i, item);
+                    }
+                }
+            } else {
+                wifiListModel.append(item);
+            }
+        }
+        while (wifiListModel.count > target.length) {
+            wifiListModel.remove(wifiListModel.count - 1);
+        }
+        root.networksUpdated();
+    }
 
     function scanWifi() {
         if (!_wifiDev || !wifiEnabled)
@@ -234,8 +289,11 @@ Item {
 
     // ── Reactive side-effects ─────────────────────────────────────────────────
 
-    // Forward model changes to the signal for consumers that listen to it.
-    onWifiNetworksChanged: networksUpdated()
+    on_NetworksTriggerChanged: rebuildTimer.restart()
+    on_WifiDevChanged: syncWifiModel()
+    onWifiEnabledChanged: syncWifiModel()
+
+    Component.onCompleted: syncWifiModel()
 
     onEthernetConnectedChanged: {
         if (ethernetConnected) {
@@ -304,6 +362,18 @@ Item {
     }
 
     // ── Timers ────────────────────────────────────────────────────────────────
+
+    ListModel {
+        id: wifiListModel
+    }
+
+    Timer {
+        id: rebuildTimer
+
+        interval: 150
+        repeat: false
+        onTriggered: syncWifiModel()
+    }
 
     Timer {
         id: statusClearTimer

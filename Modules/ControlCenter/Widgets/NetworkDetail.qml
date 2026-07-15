@@ -266,12 +266,16 @@ Rectangle {
                     delegate: ClippingRectangle {
                         id: networkRow
 
-                        required property var modelData
+                        required property string ssid
+                        required property int signal
+                        required property bool secured
+                        required property bool saved
+                        required property bool connected
                         required property int index
                         readonly property bool isLast: index === networkRepeater.count - 1
-                        readonly property bool isConnected: modelData.ssid === MatusServices.MatusNetworkService.currentWifiSSID
-                        readonly property bool isSaved: modelData.saved
-                        readonly property bool isConnectingNetwork: MatusServices.MatusNetworkService.isConnecting && modelData.ssid === MatusServices.MatusNetworkService.connectingSSID
+                        readonly property bool isConnected: networkRow.ssid === MatusServices.MatusNetworkService.currentWifiSSID
+                        readonly property bool isSaved: networkRow.saved
+                        readonly property bool isConnectingNetwork: MatusServices.MatusNetworkService.isConnecting && networkRow.ssid === MatusServices.MatusNetworkService.connectingSSID
 
                         visible: MatusServices.MatusNetworkService.wifiEnabled
                         width: networksColumn.width
@@ -296,7 +300,7 @@ Rectangle {
 
                             MatusIcon {
                                 text: {
-                                    const sig = networkRow.modelData.signal;
+                                    const sig = networkRow.signal;
                                     if (sig >= 66)
                                         return "network_wifi";
 
@@ -315,7 +319,7 @@ Rectangle {
                                 spacing: 0
 
                                 Text {
-                                    text: networkRow.modelData.ssid || "Hidden Network"
+                                    text: networkRow.ssid || "Hidden Network"
                                     color: Theming.surfaceOn
                                     font.family: Theming.fontFamily
                                     font.pixelSize: Theming.fontSizeNormal
@@ -332,7 +336,7 @@ Rectangle {
                                             if (networkRow.isConnectingNetwork)
                                                 return "Connecting...";
 
-                                            return networkRow.isConnected ? "Connected" : (networkRow.modelData.secured ? "Secured" : "Open");
+                                            return networkRow.isConnected ? "Connected" : (networkRow.secured ? "Secured" : "Open");
                                         }
                                         color: networkRow.isConnected || networkRow.isConnectingNetwork ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
@@ -363,7 +367,7 @@ Rectangle {
                                     }
 
                                     Text {
-                                        text: networkRow.modelData.signal + "%"
+                                        text: networkRow.signal + "%"
                                         color: Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSmall
@@ -399,7 +403,7 @@ Rectangle {
                                 }
 
                                 MatusIcon {
-                                    visible: networkRow.modelData.secured && !networkRow.isConnected && !networkRow.isConnectingNetwork
+                                    visible: networkRow.secured && !networkRow.isConnected && !networkRow.isConnectingNetwork
                                     text: "lock"
                                     color: Theming.surfaceVariantOn
                                     font.pixelSize: Theming.iconSizeSm
@@ -422,7 +426,7 @@ Rectangle {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: function (mouse) {
                                             mouse.accepted = true;
-                                            MatusLogger.log("NetDetail", "Disconnect: " + networkRow.modelData.ssid);
+                                            MatusLogger.log("NetDetail", "Disconnect: " + networkRow.ssid);
                                             MatusServices.MatusNetworkService.disconnectWifi();
                                         }
                                     }
@@ -444,7 +448,7 @@ Rectangle {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: function (mouse) {
                                             mouse.accepted = true;
-                                            root.showConfirmPopup("Forget Network?", networkRow.modelData.ssid, "This device will not connect to this network automatically.", "Forget");
+                                            root.showConfirmPopup("Forget Network?", networkRow.ssid, "This device will not connect to this network automatically.", "Forget");
                                         }
                                     }
                                 }
@@ -461,18 +465,18 @@ Rectangle {
                             enabled: !networkRow.isConnected && !MatusServices.MatusNetworkService.isConnecting
                             onClicked: function (mouse) {
                                 mouse.accepted = true;
-                                MatusLogger.log("NetDetail", "Click to connect: " + networkRow.modelData.ssid);
-                                if (networkRow.modelData.secured && !networkRow.isSaved)
-                                    root.showPasswordPopup(networkRow.modelData.ssid, networkRow.modelData.bssid);
+                                MatusLogger.log("NetDetail", "Click to connect: " + networkRow.ssid);
+                                if (networkRow.secured && !networkRow.isSaved)
+                                    root.showPasswordPopup(networkRow.ssid, "");
                                 else
-                                    MatusServices.MatusNetworkService.connectToWifi(networkRow.modelData.ssid);
+                                    MatusServices.MatusNetworkService.connectToWifi(networkRow.ssid);
                             }
                         }
                     }
                 }
 
                 Item {
-                    visible: MatusServices.MatusNetworkService.wifiEnabled && !MatusServices.MatusNetworkService.isScanning && MatusServices.MatusNetworkService.wifiNetworks.length === 0
+                    visible: MatusServices.MatusNetworkService.wifiEnabled && !MatusServices.MatusNetworkService.isScanning && MatusServices.MatusNetworkService.wifiNetworks.count === 0
                     width: parent.width
                     height: visible ? networksFlickable.height : 0
 
@@ -618,7 +622,7 @@ Rectangle {
 
     Connections {
         function onNetworksUpdated() {
-            MatusLogger.log("NetDetail", "Networks updated, count: " + MatusServices.MatusNetworkService.wifiNetworks.length);
+            MatusLogger.log("NetDetail", "Networks updated, count: " + MatusServices.MatusNetworkService.wifiNetworks.count);
         }
 
         function onConnectionChanged() {
@@ -627,10 +631,7 @@ Rectangle {
 
         function onPasswordRequired(ssid) {
             MatusLogger.log("NetDetail", "Password required for: " + ssid);
-            const network = MatusServices.MatusNetworkService.wifiNetworks.find(n => {
-                return n.ssid === ssid;
-            });
-            root.showPasswordPopup(ssid, network ? network.bssid : "");
+            root.showPasswordPopup(ssid, "");
         }
 
         // Wifi toggled off while detail open: stop scanning (no-op if already stopped)
