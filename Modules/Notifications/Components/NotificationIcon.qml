@@ -37,6 +37,8 @@ MaterialShape {
 
     Text {
         anchors.centerIn: parent
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
         visible: !root.hasImage && !root.hasAppIcon
         text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
         color: root.isCritical ? Theming.error : Theming.primary
