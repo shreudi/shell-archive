@@ -234,7 +234,32 @@ Item {
                     shapePreset: MaterialStateCookie.ShapePreset.Sunny
                     contentMode: MaterialStateCookie.ContentMode.IconOnly
                     iconName: "notifications_off"
-                    verticalCenterOffset: -Theming.spacingLg
+                    verticalCenterOffset: -(Theming.spacingLg + Theming.spacingMd)
+                }
+
+                Column {
+                    anchors.top: emptyCookie.bottom
+                    anchors.topMargin: Theming.spacingLg
+                    anchors.horizontalCenter: emptyCookie.horizontalCenter
+                    spacing: Theming.spacingSm
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "No Notifications"
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeLarge
+                        font.variableAxes: Theming.fontAxesDemiBold
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "You're all caught up"
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmall
+                        opacity: Theming.opacityHint
+                    }
                 }
             }
         }
