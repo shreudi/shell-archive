@@ -9,6 +9,8 @@ Item {
 
     required property var modelData
     readonly property var notifData: modelData || null
+    readonly property bool isCritical: notifData ? notifData.isCritical : false
+    readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
     property bool exiting: false
     property real _dragX: 0
     property bool _snapping: false
@@ -74,22 +76,14 @@ Item {
             width: root.cardWidth
             height: root._targetHeight
             radius: Theming.radiusLg
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.baseTransparency)
-            border.width: root.isCritical ? 1 : 0
-            border.color: Theming.error
+            color: root.isCritical
+                ? Theming.withAlpha(Theming.errorContainer, MatusConfig.baseTransparency)
+                : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.baseTransparency)
             layer.enabled: swipeHandler.active || root.exiting || root._snapping || entryAnim.running
             layer.smooth: true
 
             HoverHandler {
                 id: cardHoverHandler
-            }
-
-            Rectangle {
-                visible: root.isCritical
-                anchors.fill: parent
-                radius: parent.radius
-                color: Theming.error
-                opacity: 0.06
             }
 
             ColumnLayout {
@@ -122,7 +116,7 @@ Item {
                             Text {
                                 Layout.fillWidth: true
                                 text: root.notifData ? root.notifData.displayAppName : ""
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
                                 elide: Text.ElideRight
@@ -130,14 +124,14 @@ Item {
 
                             Text {
                                 text: "\u2022"
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
                             }
 
                             Text {
                                 text: "now"
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
                             }
@@ -148,7 +142,7 @@ Item {
 
                             MatusIcon {
                                 text: "close"
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                                 font.pixelSize: Theming.iconSizeSm
 
                                 MouseArea {
@@ -162,7 +156,7 @@ Item {
                         Text {
                             Layout.fillWidth: true
                             text: root.notifData ? root.notifData.summary : ""
-                            color: Theming.surfaceOn
+                            color: root.contentColor
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeNormal
                             font.variableAxes: Theming.fontAxesDemiBold
@@ -180,13 +174,13 @@ Item {
                     width: layout.width - (Theming.iconCircleSize + Theming.spacingMd)
                     text: root.notifData ? root.notifData.body : ""
                     visible: text !== ""
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmall
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
-                    textFormat: Text.RichText
+                    textFormat: (root.notifData && /[<*_`#\[\]]/.test(root.notifData.body)) ? Text.MarkdownText : Text.RichText
                     onLinkActivated: function (link) {
                         if (link.startsWith("http://") || link.startsWith("https://"))
                             Qt.openUrlExternally(link);

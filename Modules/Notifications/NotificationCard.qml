@@ -10,6 +10,7 @@ Item {
     required property var modelData
     readonly property var notifData: modelData || null
     readonly property bool isCritical: notifData ? notifData.isCritical : false
+    readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
     property bool expanded: false
     property bool panelOpen: true
     readonly property real _detailContentHeight: detailLayout.implicitHeight
@@ -38,17 +39,9 @@ Item {
         width: root.width
         height: root.height
         radius: Theming.radius
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
-        border.width: root.isCritical ? 1 : 0
-        border.color: Theming.error
-
-        Rectangle {
-            visible: root.isCritical
-            anchors.fill: parent
-            radius: parent.radius
-            color: Theming.error
-            opacity: 0.06
-        }
+        color: root.isCritical
+            ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency)
+            : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
         Column {
             id: contentLayout
@@ -81,7 +74,7 @@ Item {
                     Text {
                         width: parent.width
                         text: root.notifData ? root.notifData.summary : ""
-                        color: Theming.surfaceOn
+                        color: root.contentColor
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeNormal
                         font.variableAxes: Theming.fontAxesDemiBold
@@ -92,7 +85,7 @@ Item {
                     Text {
                         width: parent.width
                         text: root.notifData ? root.notifData.appName : ""
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmall
                         elide: Text.ElideRight
@@ -102,9 +95,19 @@ Item {
                 }
 
                 MatusIcon {
-                    text: "expand_" + (root.expanded ? "less" : "more")
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    text: "expand_more"
+                    color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                     font.pixelSize: Theming.iconSizeSm
+                    transformOrigin: Item.Center
+                    rotation: root.expanded ? 180 : 0
+
+                    Behavior on rotation {
+                        NumberAnimation {
+                            duration: Theming.motionDurationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                        }
+                    }
 
                     MouseArea {
                         anchors.fill: parent
@@ -116,7 +119,7 @@ Item {
 
                 MatusIcon {
                     text: "close"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                     font.pixelSize: Theming.iconSizeSm
 
                     MouseArea {
@@ -149,13 +152,13 @@ Item {
                         topPadding: Theming.spacingSm
                         text: root.notifData ? root.notifData.body : ""
                         visible: text !== ""
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmall
                         wrapMode: Text.WordWrap
                         maximumLineCount: 5
                         elide: Text.ElideRight
-                        textFormat: Text.RichText
+                        textFormat: (root.notifData && /[<*_`#\[\]]/.test(root.notifData.body)) ? Text.MarkdownText : Text.RichText
                         onLinkActivated: function (link) {
                             if (link.startsWith("http://") || link.startsWith("https://"))
                                 Qt.openUrlExternally(link);

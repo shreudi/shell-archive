@@ -222,24 +222,18 @@ Item {
                 Layout.fillHeight: true
                 visible: MatusNotificationService.notificationCount === 0
 
-                Column {
-                    anchors.centerIn: parent
-                    spacing: Theming.spacingMd
-
-                    MatusIcon {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "notifications_off"
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.pixelSize: Theming.iconSizeXXl
+                onVisibleChanged: {
+                    if (visible && root.isOpen) {
+                        emptyCookie.triggerLeap();
                     }
+                }
 
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "No notifications"
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                    }
+                MatusStateCookie {
+                    id: emptyCookie
+
+                    iconName: "notifications_off"
+                    labelText: "No notifications"
+                    verticalCenterOffset: -Theming.spacingLg
                 }
             }
         }
