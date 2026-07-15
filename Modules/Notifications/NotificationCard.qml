@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Notifications.Components
 
@@ -94,40 +95,27 @@ Item {
                     }
                 }
 
-                MatusIcon {
-                    text: "expand_more"
-                    color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                    font.pixelSize: Theming.iconSizeSm
-                    transformOrigin: Item.Center
+                MatusIconButton {
+                    flat: true
+                    iconName: "expand_more"
+                    iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                     rotation: root.expanded ? 180 : 0
+                    onClicked: root.expanded = !root.expanded
 
                     Behavior on rotation {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastSpatial
+                            duration: Theming.motionDurationFastEffects
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                            easing.bezierCurve: Theming.motionCurveFastEffects
                         }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.margins: -Theming.spacingSm
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.expanded = !root.expanded
                     }
                 }
 
-                MatusIcon {
-                    text: "close"
-                    color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                    font.pixelSize: Theming.iconSizeSm
-
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.margins: -Theming.spacingSm
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: exitAnim.start()
-                    }
+                MatusIconButton {
+                    flat: true
+                    iconName: "close"
+                    iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                    onClicked: exitAnim.start()
                 }
             }
 

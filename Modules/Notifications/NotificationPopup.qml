@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Notifications.Components
 
@@ -139,16 +140,11 @@ Item {
                                 Layout.fillWidth: true
                             }
 
-                            MatusIcon {
-                                text: "close"
-                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                                font.pixelSize: Theming.iconSizeSm
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.startExit()
-                                }
+                            MatusIconButton {
+                                flat: true
+                                iconName: "close"
+                                iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                                onClicked: root.startExit()
                             }
                         }
 

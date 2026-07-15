@@ -1,8 +1,9 @@
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Components.Shapes
 
-Item {
+MaterialShape {
     id: root
 
     property var notifData: null
@@ -12,52 +13,42 @@ Item {
     readonly property bool hasImage: iconSource !== ""
     readonly property bool hasAppIcon: !hasImage && resolvedAppIcon !== ""
 
-    implicitWidth: Theming.iconCircleSize
-    implicitHeight: Theming.iconCircleSize
+    implicitSize: Theming.iconCircleSize
+    shape: root.hasImage || root.hasAppIcon ? MaterialShape.Shape.Square : MaterialShape.Shape.Cookie9Sided
+    color: root.isCritical ? Theming.withAlpha(Theming.error, 0.15) : Theming.withAlpha(Theming.primary, 0.12)
 
-    Rectangle {
-        id: mainCircle
-
+    Image {
         anchors.fill: parent
-        radius: width / 2
-        color: root.isCritical ? Theming.withAlpha(Theming.error, 0.15) : Theming.withAlpha(Theming.primary, 0.12)
-        clip: true
+        anchors.margins: 3
+        visible: root.hasImage
+        source: root.iconSource
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+    }
 
-        Image {
-            anchors.fill: parent
-            anchors.margins: 2
-            visible: root.hasImage
-            source: root.iconSource
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-        }
+    Image {
+        anchors.fill: parent
+        anchors.margins: 5
+        visible: root.hasAppIcon
+        source: root.resolvedAppIcon
+        fillMode: Image.PreserveAspectFit
+        asynchronous: true
+    }
 
-        Image {
-            anchors.fill: parent
-            anchors.margins: 4
-            visible: root.hasAppIcon
-            source: root.resolvedAppIcon
-            fillMode: Image.PreserveAspectFit
-            asynchronous: true
-        }
-
-        Text {
-            anchors.centerIn: parent
-            visible: !root.hasImage && !root.hasAppIcon
-            text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
-            color: root.isCritical ? Theming.error : Theming.primary
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmall
-            font.variableAxes: Theming.fontAxesMedium
-        }
+    Text {
+        anchors.centerIn: parent
+        visible: !root.hasImage && !root.hasAppIcon
+        text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
+        color: root.isCritical ? Theming.error : Theming.primary
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSizeSmall
+        font.variableAxes: Theming.fontAxesMedium
     }
 
     Rectangle {
-        id: appBadge
-
         visible: root.hasImage && root.resolvedAppIcon !== ""
-        width: parent.width * 0.5
-        height: parent.height * 0.5
+        width: root.width * 0.5
+        height: root.height * 0.5
         radius: width / 2
         color: Theming.surfaceContainerHigh
         border.width: 1.5
