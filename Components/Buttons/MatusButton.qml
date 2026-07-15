@@ -198,6 +198,14 @@ Rectangle {
         }
     }
 
+    Behavior on topRightRadius {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
     Behavior on bottomLeftRadius {
         NumberAnimation {
             duration: Theming.motionDurationFastSpatial
