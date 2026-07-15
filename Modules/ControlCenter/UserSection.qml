@@ -150,7 +150,7 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 text: root.uptimeString
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmall
             }
