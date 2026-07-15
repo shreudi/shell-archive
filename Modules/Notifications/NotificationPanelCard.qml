@@ -171,7 +171,7 @@ Item {
                         wrapMode: Text.WordWrap
                         maximumLineCount: 5
                         elide: Text.ElideRight
-                        textFormat: (root.notifData && /[<*_`#\[\]]/.test(root.notifData.body)) ? Text.MarkdownText : Text.RichText
+                        textFormat: (root.notifData && /(\*\*|__|~~|\[.+?\]\(.+?\)|`[^`]+`|^\s{0,3}#{1,6}\s|^\s{0,3}[-*+]\s)/m.test(root.notifData.body)) ? Text.MarkdownText : Text.RichText
                         onLinkActivated: function (link) {
                             if (link.startsWith("http://") || link.startsWith("https://"))
                                 Qt.openUrlExternally(link);
