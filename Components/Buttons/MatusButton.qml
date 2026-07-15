@@ -112,14 +112,14 @@ Rectangle {
     topRightRadius: root._targetRadius
     bottomLeftRadius: root._targetRadius
     bottomRightRadius: root._targetRadius
-    color: root.customColor !== null ? root.customColor : (root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency))
+    color: root.customColor !== null ? root.customColor : (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency))
     opacity: root.enabled ? 1 : Theming.opacityDisabled
 
     Rectangle {
         anchors.fill: parent
         radius: root.topLeftRadius
         color: {
-            var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.primary);
+            var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.primary);
             return Theming.withAlpha(baseColor, root._stateOpacity);
         }
 
@@ -158,7 +158,7 @@ Rectangle {
 
                 anchors.centerIn: parent
                 text: root.iconName
-                color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn)
+                color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceVariantOn)
                 font.pixelSize: root.iconSize
             }
         }
@@ -166,7 +166,7 @@ Rectangle {
         Text {
             visible: root.showText && root.text !== ""
             text: root.text
-            color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryContainerOn : Theming.surfaceOn)
+            color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
             font.family: Theming.fontFamily
             font.pixelSize: root._sizeFontSize
             font.variableAxes: Theming.fontAxesDemiBold

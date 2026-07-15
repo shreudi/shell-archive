@@ -15,8 +15,8 @@ RowLayout {
     property bool showIcon: iconName !== ""
     property bool showIconCircle: true
     property bool iconClickable: false
-    property color activeIconBgColor: Theming.primaryContainer
-    property color activeIconTextColor: Theming.primaryContainerOn
+    property color activeIconBgColor: Theming.primary
+    property color activeIconTextColor: Theming.primaryOn
     property color inactiveIconBgColor: Theming.surfaceContainerHighest
     property color inactiveIconTextColor: Theming.surfaceVariantOn
     // Slots

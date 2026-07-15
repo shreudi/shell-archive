@@ -308,7 +308,8 @@ Rectangle {
 
                                             return networkRow.isConnected ? "Connected" : (networkRow.modelData.secured ? "Secured" : "Open");
                                         }
-                                        color: networkRow.isConnectingNetwork ? Theming.primary : Theming.surfaceVariantOn
+                                        color: networkRow.isConnected || networkRow.isConnectingNetwork ? Theming.primaryContainerOn : Theming.surfaceVariantOn
+                                        //color: networkRow.isConnectingNetwork ? Theming.primary : Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSmall
                                     }

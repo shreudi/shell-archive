@@ -24,9 +24,9 @@ Rectangle {
     property alias hovered: ma.containsMouse
     readonly property bool _showCookie: ma.containsMouse || root.active
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
-    readonly property color _bgColor: variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.active ? Theming.primaryContainer : (root.flat ? "transparent" : Theming.surfaceContainerHighest))
-    readonly property color _overlayColor: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (root.active ? Theming.primaryContainerOn : Theming.primary)
-    property color iconColor: root.active ? Theming.primaryContainerOn : Theming.primary
+    readonly property color _bgColor: variant === MatusIconButton.Variant.Filled || root.active ? Theming.primary : (root.flat ? "transparent" : Theming.surfaceContainerHighest)
+    readonly property color _overlayColor: variant === MatusIconButton.Variant.Filled || root.active ? Theming.primaryOn : Theming.primary
+    property color iconColor: root.active ? Theming.primaryOn : Theming.primary
     property alias iconRotation: iconText.rotation
 
     signal clicked
@@ -83,7 +83,7 @@ Rectangle {
         anchors.fill: parent
         visible: root.variant === MatusIconButton.Variant.Cookie
         shape: root._showCookie ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Circle
-        color: root._showCookie ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        color: root.active ? Theming.primary : (root._showCookie ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency))
         transformOrigin: Item.Center
         rotation: _leapRotation
 
@@ -118,7 +118,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.radius
-        rippleColor: root.variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (root.active ? Theming.primaryContainerOn : Theming.primary)
+        rippleColor: root.variant === MatusIconButton.Variant.Filled || root.active ? Theming.primaryOn : Theming.primary
         z: 1
     }
 
@@ -128,7 +128,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (variant === MatusIconButton.Variant.Cookie && root._showCookie ? Theming.primaryContainerOn : root.iconColor)
+        color: variant === MatusIconButton.Variant.Filled || root.active ? Theming.primaryOn : (variant === MatusIconButton.Variant.Cookie && root._showCookie ? Theming.primaryContainerOn : root.iconColor)
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
