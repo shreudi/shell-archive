@@ -15,7 +15,7 @@ Rectangle {
     property bool loading: true
     property real implicitSize: 48
     property color containerColor: Theming.primaryContainer
-    property color shapeColor: Theming.primaryContainerOn
+    property color shapeColor: Theming.primary
 
     readonly property var _shapes: [MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Pill, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Oval]
 
