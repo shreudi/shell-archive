@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
-import qs.Components.Visual
 import qs.Modules.Notifications.Components
 
 Item {
@@ -23,113 +22,124 @@ Item {
     signal actionInvoked
     signal linkClicked
 
-    height: contentLayout.implicitHeight + Theming.spacing * 2
+    height: layoutColumn.implicitHeight
     clip: true
-    onExpandedChanged: {
-        _expanding = expanded;
-    }
-    onPanelOpenChanged: {
-        if (!panelOpen)
-            expanded = false;
-    }
+    onExpandedChanged: _expanding = expanded
+    onPanelOpenChanged: if (!panelOpen)
+        expanded = false
 
     Rectangle {
         id: contentCard
 
         x: root._swipeX
         width: root.width
-        height: root.height
+        height: layoutColumn.implicitHeight
         radius: Theming.radius
-        color: root.isCritical
-            ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency)
-            : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+        color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
         Column {
-            id: contentLayout
+            id: layoutColumn
 
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.leftMargin: Theming.spacingMd
-            anchors.rightMargin: Theming.spacingMd
-            anchors.topMargin: Theming.spacing
+            width: parent.width
             spacing: 0
 
-            RowLayout {
-                id: headerRow
-
+            // --- Header (fixed height, identical in both states) ---
+            Item {
                 width: parent.width
-                spacing: Theming.spacingMd
+                height: Theming.rowHeightTall
 
-                NotificationIcon {
-                    Layout.alignment: Qt.AlignVCenter
-                    notifData: root.notifData
-                    isCritical: root.isCritical
-                }
-
-                Column {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    spacing: root.expanded ? 1 : 2
-
-                    Text {
-                        width: parent.width
-                        text: root.notifData ? root.notifData.summary : ""
-                        color: root.contentColor
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        elide: Text.ElideRight
-                        maximumLineCount: 1
-                    }
-
-                    Text {
-                        width: parent.width
-                        text: root.notifData ? root.notifData.appName : ""
-                        color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        elide: Text.ElideRight
-                        maximumLineCount: 1
-                        visible: true
-                    }
-                }
-
-                MatusIconButton {
-                    flat: true
-                    iconName: "expand_more"
-                    iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                    rotation: root.expanded ? 180 : 0
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: root.expanded = !root.expanded
+                }
 
-                    Behavior on rotation {
-                        NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.rightMargin: Theming.spacingMd
+                    spacing: Theming.spacingMd
+
+                    NotificationIcon {
+                        Layout.alignment: Qt.AlignVCenter
+                        notifData: root.notifData
+                        isCritical: root.isCritical
+                    }
+
+                    Column {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: Theming.spacingSm
+
+                        Text {
+                            width: parent.width
+                            text: root.notifData ? root.notifData.summary : ""
+                            color: root.contentColor
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeNormal
+                            font.variableAxes: Theming.fontAxesDemiBold
+                            elide: Text.ElideRight
+                            maximumLineCount: 1
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: root.notifData ? root.notifData.appName : ""
+                            color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmall
+                            elide: Text.ElideRight
+                            maximumLineCount: 1
                         }
                     }
-                }
 
-                MatusIconButton {
-                    flat: true
-                    iconName: "close"
-                    iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                    onClicked: exitAnim.start()
+                    MatusIconButton {
+                        flat: true
+                        iconName: "expand_more"
+                        iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                        rotation: root.expanded ? 180 : 0
+                        onClicked: root.expanded = !root.expanded
+
+                        Behavior on rotation {
+                            NumberAnimation {
+                                duration: Theming.motionDurationFastEffects
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Theming.motionCurveFastEffects
+                            }
+                        }
+                    }
+
+                    MatusIconButton {
+                        flat: true
+                        iconName: "close"
+                        iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                        onClicked: exitAnim.start()
+                    }
                 }
             }
 
+            // --- Expandable detail wrapper ---
             Item {
-                id: detailContainer
+                id: detailWrapper
 
                 width: parent.width
                 height: root.expanded ? root._detailContentHeight : 0
+                visible: root.expanded || height > 0.5
                 clip: true
+
+                Behavior on height {
+                    NumberAnimation {
+                        duration: root._expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+                    }
+                }
 
                 Column {
                     id: detailLayout
 
-                    width: parent.width
+                    x: Theming.spacingMd
+                    width: parent.width - Theming.spacingMd * 2
                     spacing: Theming.spacing
 
                     Text {
@@ -161,26 +171,12 @@ Item {
                         visible: root.notifData && root.notifData.actions && root.notifData.actions.length > 0
                         notifData: root.notifData
                     }
-                }
 
-                Behavior on height {
-                    NumberAnimation {
-                        duration: root._expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+                    Item {
+                        width: parent.width
+                        height: Theming.spacing
                     }
                 }
-            }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            z: -1
-            acceptedButtons: Qt.LeftButton
-            propagateComposedEvents: true
-            onClicked: function (mouse) {
-                root.expanded = !root.expanded;
-                mouse.accepted = false;
             }
         }
     }
@@ -193,16 +189,13 @@ Item {
         yAxis.enabled: false
         onActiveChanged: {
             if (!active) {
-                if (Math.abs(root._swipeX) > root.swipeThreshold) {
+                if (Math.abs(root._swipeX) > root.swipeThreshold)
                     exitAnim.start();
-                } else {
+                else
                     _snapBackAnim.start();
-                }
             }
         }
-        onTranslationChanged: {
-            root._swipeX = translation.x;
-        }
+        onTranslationChanged: root._swipeX = translation.x
     }
 
     NumberAnimation {
