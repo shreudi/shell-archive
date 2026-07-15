@@ -5,6 +5,11 @@ local vars = require("variables")
 ----------------------
 
 hl.window_rule({ match = { fullscreen = true }, opacity = "1.0 override" })
+-- hl.window_rule({
+-- 	match = { class = "thunar" },
+-- 	opacity = "1.0 override",
+-- 	no_blur = true,
+-- })
 
 -- opacity mode: single (opacitySingleMode == 1). Split mode (0) adds nothing.
 if vars.opacitySingleMode == 1 then

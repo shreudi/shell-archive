@@ -145,7 +145,8 @@ Rectangle {
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: !deviceDelegate.isDefault ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    enabled: !deviceDelegate.isDefault
                     onClicked: {
                         if (!deviceDelegate.isDefault) {
                             MatusLogger.log(root.logTag, "Selecting device: " + (deviceDelegate.modelData.description || deviceDelegate.modelData.name));

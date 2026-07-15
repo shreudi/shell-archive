@@ -20,7 +20,9 @@ Rectangle {
     property int buttonSize: Theming.iconCircleSize
     property int iconSize: Theming.iconSizeSm
     property bool spinning: false
+    property bool clickable: true
     property alias hovered: ma.containsMouse
+    readonly property bool _showCookie: ma.containsMouse || root.active
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
     readonly property color _bgColor: variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.active ? Theming.primaryContainer : (root.flat ? "transparent" : Theming.surfaceContainerHighest))
     readonly property color _overlayColor: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (root.active ? Theming.primaryContainerOn : Theming.primary)
@@ -28,6 +30,14 @@ Rectangle {
     property alias iconRotation: iconText.rotation
 
     signal clicked
+
+    on_ShowCookieChanged: {
+        if (root.variant === MatusIconButton.Variant.Cookie && root._showCookie) {
+            materialBg._leapRotation = materialBg._leapStartAngle;
+            materialBg._springSettled = false;
+            materialSpringClock.restart();
+        }
+    }
 
     width: buttonSize
     height: buttonSize
@@ -72,8 +82,8 @@ Rectangle {
 
         anchors.fill: parent
         visible: root.variant === MatusIconButton.Variant.Cookie
-        shape: ma.containsMouse ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Circle
-        color: ma.containsMouse ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        shape: root._showCookie ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Circle
+        color: root._showCookie ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
         transformOrigin: Item.Center
         rotation: _leapRotation
 
@@ -118,7 +128,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (variant === MatusIconButton.Variant.Cookie && ma.containsMouse ? Theming.primaryContainerOn : root.iconColor)
+        color: variant === MatusIconButton.Variant.Filled ? Theming.primaryOn : (variant === MatusIconButton.Variant.Cookie && root._showCookie ? Theming.primaryContainerOn : root.iconColor)
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -149,17 +159,16 @@ Rectangle {
 
         anchors.fill: parent
         hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onEntered: {
-            if (root.variant === MatusIconButton.Variant.Cookie) {
-                materialBg._leapRotation = materialBg._leapStartAngle;
-                materialBg._springSettled = false;
-                materialSpringClock.restart();
-            }
-        }
+        cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: function (mouse) {
-            ripple.triggerRipple(mouse.x, mouse.y);
+            if (root.clickable)
+                ripple.triggerRipple(mouse.x, mouse.y);
+            else
+                mouse.accepted = false;
         }
-        onClicked: root.clicked()
+        onClicked: {
+            if (root.clickable)
+                root.clicked();
+        }
     }
 }

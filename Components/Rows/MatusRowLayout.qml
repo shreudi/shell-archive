@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Buttons
 import qs.Components.Visual
 
 RowLayout {
@@ -29,29 +30,20 @@ RowLayout {
     anchors.rightMargin: Theming.spacingLg
     spacing: Theming.spacingMd
 
-    Rectangle {
+    MatusIconButton {
         id: iconCircle
 
         visible: root.showIcon && root.showIconCircle
         Layout.alignment: Qt.AlignVCenter
         Layout.preferredWidth: Theming.iconCircleSize
         Layout.preferredHeight: Theming.iconCircleSize
-        radius: Theming.iconCircleSize / 2
-        color: root.active ? root.activeIconBgColor : root.inactiveIconBgColor
 
-        MatusIcon {
-            anchors.centerIn: parent
-            text: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
-            color: root.active ? root.activeIconTextColor : root.inactiveIconTextColor
-            font.pixelSize: Theming.iconSizeSm
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            enabled: root.iconClickable
-            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onClicked: root.iconClicked()
-        }
+        variant: MatusIconButton.Variant.Cookie
+        iconName: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
+        active: root.active
+        iconColor: root.active ? root.activeIconTextColor : root.inactiveIconTextColor
+        clickable: root.iconClickable
+        onClicked: root.iconClicked()
     }
 
     MatusIcon {
