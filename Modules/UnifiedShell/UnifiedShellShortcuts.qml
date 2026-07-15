@@ -47,6 +47,13 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
+        name: "toggleVisualizer"
+        description: "Toggle background visualizer"
+        onPressed: MatusConfig.visualizerEnabled = !MatusConfig.visualizerEnabled
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
         name: "powerMenu"
         description: "Toggle power menu"
         onPressed: MatusOverlays.togglePowerMenu()
