@@ -61,6 +61,22 @@ Item {
         isOpen ? close() : open();
     }
 
+    // add some delay only for during open
+    onIsOpenChanged: {
+        if (isOpen && MatusNotificationService.notificationCount === 0)
+            emptyLeapTimer.start();
+    }
+
+    Timer {
+        id: emptyLeapTimer
+
+        interval: 100
+        onTriggered: {
+            if (root.isOpen && MatusNotificationService.notificationCount === 0)
+                emptyCookie.triggerLeap();
+        }
+    }
+
     Connections {
         function onCloseListRequested() {
             root.close();
@@ -235,10 +251,10 @@ Item {
                 Layout.fillHeight: true
                 visible: MatusNotificationService.notificationCount === 0
 
+                // when clearing so so visible changed immediately plays the anim
                 onVisibleChanged: {
-                    if (visible && root.isOpen) {
+                    if (visible && root.isOpen)
                         emptyCookie.triggerLeap();
-                    }
                 }
 
                 MaterialStateCookie {
