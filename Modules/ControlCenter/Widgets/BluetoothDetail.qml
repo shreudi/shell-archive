@@ -16,6 +16,8 @@ Rectangle {
 
     property var barWindow: null
     property var _pendingForgetModelData: null
+    property bool _progressVisible: false
+    property bool _manualScan: false
 
     function showConfirmPopup(title, subtitle, description, btnLabel) {
         if (!confirmPopupLoader.active) {
@@ -67,6 +69,29 @@ Rectangle {
         }
     }
 
+    // Visual-only: delay the progress bar on discovery start, cap it at 7s max
+    // so the detail doesn't look like it's perpetually scanning.
+    Timer {
+        id: progressShowDelay
+
+        interval: 700
+        repeat: false
+        onTriggered: {
+            if (MatusServices.MatusBluetoothService.discovering) {
+                root._progressVisible = true;
+                progressHideTimer.restart();
+            }
+        }
+    }
+
+    Timer {
+        id: progressHideTimer
+
+        interval: 7000
+        repeat: false
+        onTriggered: root._progressVisible = false
+    }
+
     // BT toggled off while detail open: stop discovery immediately so we
     // don't keep scanning for a disabled radio, and trigger the spring-leap
     // entrance on the cookie.
@@ -81,6 +106,23 @@ Rectangle {
                 // Adapter needs a moment to become ready after power-on;
                 // calling startDiscovery() immediately yields "Resource Not Ready".
                 discoveryDelay.restart();
+            }
+        }
+
+        function onDiscoveringChanged() {
+            if (MatusServices.MatusBluetoothService.discovering) {
+                if (root._manualScan) {
+                    root._manualScan = false;
+                    root._progressVisible = true;
+                    progressHideTimer.restart();
+                } else {
+                    progressShowDelay.restart();
+                }
+            } else {
+                root._progressVisible = false;
+                root._manualScan = false;
+                progressShowDelay.stop();
+                progressHideTimer.stop();
             }
         }
 
@@ -122,7 +164,7 @@ Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                running: MatusServices.MatusBluetoothService.discovering
+                running: root._progressVisible
             }
 
             MouseArea {
@@ -131,7 +173,10 @@ Rectangle {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: MatusServices.MatusBluetoothService.toggleDiscovery()
+                onClicked: {
+                    root._manualScan = true;
+                    MatusServices.MatusBluetoothService.toggleDiscovery();
+                }
             }
         }
 

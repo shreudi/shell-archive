@@ -18,6 +18,8 @@ Rectangle {
     property bool _passwordPopupNeeded: false
     property string _pendingPasswordSsid: ""
     property string _pendingPasswordBssid: ""
+    property bool _progressVisible: false
+    property bool _manualScan: false
 
     // Ethernet takes priority over Wi-Fi: when an ethernet link is up the
     // detail shows the ethernet status, otherwise the Wi-Fi network list.
@@ -73,6 +75,29 @@ Rectangle {
             MatusServices.MatusNetworkService.stopScan();
     }
 
+    // Visual-only: delay the progress bar on scan start, cap it at 7s max so
+    // the detail doesn't look like it's perpetually scanning.
+    Timer {
+        id: progressShowDelay
+
+        interval: 700
+        repeat: false
+        onTriggered: {
+            if (MatusServices.MatusNetworkService.isScanning) {
+                root._progressVisible = true;
+                progressHideTimer.restart();
+            }
+        }
+    }
+
+    Timer {
+        id: progressHideTimer
+
+        interval: 7000
+        repeat: false
+        onTriggered: root._progressVisible = false
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.topMargin: Theming.spacingSm
@@ -108,7 +133,7 @@ Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                running: MatusServices.MatusNetworkService.isScanning
+                running: root._progressVisible
             }
 
             MouseArea {
@@ -120,6 +145,7 @@ Rectangle {
                 enabled: !MatusServices.MatusNetworkService.isScanning
                 onClicked: {
                     MatusLogger.log("NetDetail", "Rescan via header tap");
+                    root._manualScan = true;
                     MatusServices.MatusNetworkService.scanWifi();
                 }
             }
@@ -619,6 +645,23 @@ Rectangle {
                 offSpringClock.restart();
             } else if (!root.showEthernet) {
                 MatusServices.MatusNetworkService.scanWifi();
+            }
+        }
+
+        function onIsScanningChanged() {
+            if (MatusServices.MatusNetworkService.isScanning) {
+                if (root._manualScan) {
+                    root._manualScan = false;
+                    root._progressVisible = true;
+                    progressHideTimer.restart();
+                } else {
+                    progressShowDelay.restart();
+                }
+            } else {
+                root._progressVisible = false;
+                root._manualScan = false;
+                progressShowDelay.stop();
+                progressHideTimer.stop();
             }
         }
 
