@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Widgets
 import Quickshell.Services.Pipewire
 import qs.Core
 import qs.Components.Visual
@@ -9,6 +10,7 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
+    // --- Public API ---
     property string logTag: "Aud"
     property string title: "Devices"
     property string deviceIcon: "volume_up"
@@ -21,39 +23,50 @@ Rectangle {
     property var setDefault: function (node) {}
 
     anchors.fill: parent
-    // No background — the outer bubble Rectangle in MediaSection
-    // provides the single rounded background that stretches as we expand.
     color: "transparent"
     clip: true
+
     Component.onCompleted: {
         MatusLogger.log(root.logTag, "Audio device list initialized (" + root.title + ")");
     }
 
+    // Main layout container
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theming.spacingMd
+        anchors.topMargin: Theming.spacingSm
+        anchors.bottomMargin: Theming.spacingMd
+        anchors.leftMargin: Theming.spacingMd
+        anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingSm
 
-        RowLayout {
+        // Header section
+        ClippingRectangle {
             Layout.fillWidth: true
-            Layout.minimumHeight: 20
+            implicitHeight: Theming.rowHeight
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+            topLeftRadius: height / 2
+            topRightRadius: height / 2
+            bottomLeftRadius: Theming.radiusSm
+            bottomRightRadius: Theming.radiusSm
 
             Text {
+                anchors.left: parent.left
+                anchors.leftMargin: Theming.spacingLg
+                anchors.verticalCenter: parent.verticalCenter
                 text: root.title
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
                 font.variableAxes: Theming.fontAxesDemiBold
-                Layout.fillWidth: true
             }
         }
 
+        // Device scrollable list
         ListView {
             id: deviceFlickable
 
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.topMargin: Theming.spacingSm
             model: {
                 if (!Pipewire.ready)
                     return [];
@@ -74,21 +87,26 @@ Rectangle {
             spacing: Theming.spacingSm
             clip: true
             interactive: contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
 
-            delegate: Rectangle {
+            delegate: ClippingRectangle {
                 id: deviceDelegate
 
                 required property var modelData
+                required property int index
+                readonly property bool isLast: index === deviceFlickable.count - 1
                 readonly property bool isDefault: root.defaultNode && root.defaultNode === modelData
 
                 width: deviceFlickable.width
                 height: Theming.rowHeight
-                radius: Theming.radius
+                radius: deviceDelegate.isDefault ? height / 2 : Theming.radiusSm
+                bottomLeftRadius: deviceDelegate.isLast ? height / 2 : radius
+                bottomRightRadius: deviceDelegate.isLast ? height / 2 : radius
                 color: isDefault ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha((Theming.surfaceContainer), MatusConfig.layerTransparency))
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: parent.radius
+                    radius: deviceDelegate.radius
                     visible: deviceDelegate.isDefault && deviceMouseArea.containsMouse
                     color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHover)
                 }
@@ -130,7 +148,8 @@ Rectangle {
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: !deviceDelegate.isDefault ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    enabled: !deviceDelegate.isDefault
                     onClicked: {
                         if (!deviceDelegate.isDefault) {
                             MatusLogger.log(root.logTag, "Selecting device: " + (deviceDelegate.modelData.description || deviceDelegate.modelData.name));
@@ -141,6 +160,7 @@ Rectangle {
             }
         }
 
+        // Empty state indicator
         Column {
             visible: deviceFlickable.count === 0
             Layout.fillWidth: true

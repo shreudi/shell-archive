@@ -155,33 +155,33 @@ Item {
 
                 Behavior on topLeftRadius {
                     NumberAnimation {
-                        duration: Theming.plainDurationShort3
+                        duration: Theming.motionDurationFastSpatial
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.plainEasingStandardDecel
+                        easing.bezierCurve: Theming.motionCurveFastSpatial
                     }
                 }
 
                 Behavior on topRightRadius {
                     NumberAnimation {
-                        duration: Theming.plainDurationShort3
+                        duration: Theming.motionDurationFastSpatial
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.plainEasingStandardDecel
+                        easing.bezierCurve: Theming.motionCurveFastSpatial
                     }
                 }
 
                 Behavior on bottomLeftRadius {
                     NumberAnimation {
-                        duration: Theming.plainDurationShort3
+                        duration: Theming.motionDurationFastSpatial
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.plainEasingStandardDecel
+                        easing.bezierCurve: Theming.motionCurveFastSpatial
                     }
                 }
 
                 Behavior on bottomRightRadius {
                     NumberAnimation {
-                        duration: Theming.plainDurationShort3
+                        duration: Theming.motionDurationFastSpatial
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.plainEasingStandardDecel
+                        easing.bezierCurve: Theming.motionCurveFastSpatial
                     }
                 }
             }

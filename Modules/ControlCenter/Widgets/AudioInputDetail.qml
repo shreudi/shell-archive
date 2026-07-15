@@ -3,6 +3,7 @@ import Quickshell.Services.Pipewire
 import qs.Services as MatusServices
 import qs.Modules.ControlCenter.Components
 
+// Wraps AudioDeviceList to display input (microphone) devices
 AudioDeviceList {
     logTag: "AudIn"
     title: "Input Devices"

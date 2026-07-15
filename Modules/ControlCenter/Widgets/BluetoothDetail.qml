@@ -2,69 +2,165 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Widgets
 import qs.Core
 import qs.Services as MatusServices
-import qs.Components.Buttons
 import qs.Components.Overlays
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.ControlCenter.Components
 
 Rectangle {
     id: root
 
+    // --- Public API ---
     property var barWindow: null
-    property var _pendingForgetModelData: null
 
-    function showConfirmPopup(title, subtitle, description, btnLabel) {
-        if (!confirmPopupLoader.active) {
-            confirmPopupLoader.active = true;
-            Qt.callLater(() => {
-                confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
-            });
-        } else {
-            confirmPopupLoader.item.show(title, subtitle, description, btnLabel);
-        }
-    }
+    // --- Local State ---
+    property var pendingForgetModelData: null
+    property bool progressVisible: false
+    property bool manualScan: false
 
     anchors.fill: parent
-    // No background — the outer bubble Rectangle in ConnectivitySection
-    // provides the single rounded background that stretches as we expand.
     color: "transparent"
     clip: true
 
+    // Discovery lifecycle: start on open, stop on close
+    Component.onCompleted: {
+        MatusLogger.log("BtDetail", "Bluetooth detail opened, starting discovery");
+        if (MatusServices.MatusBluetoothService.btEnabled) {
+            MatusServices.MatusBluetoothService.startDiscovery();
+        } else {
+            offCookie.triggerLeap();
+        }
+    }
+
+    Component.onDestruction: {
+        if (MatusServices.MatusBluetoothService.discovering)
+            MatusServices.MatusBluetoothService.stopDiscovery();
+    }
+
+    // Delayed discovery start after adapter power-on (prevents Resource Not Ready error)
+    Timer {
+        id: discoveryDelay
+
+        interval: 1000
+        repeat: false
+        onTriggered: {
+            if (MatusServices.MatusBluetoothService.btEnabled)
+                MatusServices.MatusBluetoothService.startDiscovery();
+        }
+    }
+
+    // Progress bar delayed reveal on scan
+    Timer {
+        id: progressShowDelay
+
+        interval: 700
+        repeat: false
+        onTriggered: {
+            if (MatusServices.MatusBluetoothService.discovering) {
+                root.progressVisible = true;
+                progressHideTimer.restart();
+            }
+        }
+    }
+
+    // Scan timeout cap (prevents infinite scan visual)
+    Timer {
+        id: progressHideTimer
+
+        interval: 7000
+        repeat: false
+        onTriggered: root.progressVisible = false
+    }
+
+    // React to BT adapter and scanning state changes
+    Connections {
+        function onBtEnabledChanged() {
+            if (!MatusServices.MatusBluetoothService.btEnabled) {
+                MatusServices.MatusBluetoothService.stopDiscovery();
+                offCookie.triggerLeap();
+            } else {
+                discoveryDelay.restart();
+            }
+        }
+
+        function onDiscoveringChanged() {
+            if (MatusServices.MatusBluetoothService.discovering) {
+                if (root.manualScan) {
+                    root.manualScan = false;
+                    root.progressVisible = true;
+                    progressHideTimer.restart();
+                } else {
+                    progressShowDelay.restart();
+                }
+            } else {
+                root.progressVisible = false;
+                root.manualScan = false;
+                progressShowDelay.stop();
+                progressHideTimer.stop();
+            }
+        }
+
+        target: MatusServices.MatusBluetoothService
+    }
+
+    // Main layout container
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theming.spacingMd
+        anchors.topMargin: Theming.spacingSm
+        anchors.bottomMargin: Theming.spacingMd
+        anchors.leftMargin: Theming.spacingMd
+        anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingSm
 
-        RowLayout {
+        // Scan header with tap-to-rescan
+        ClippingRectangle {
             Layout.fillWidth: true
-            Layout.minimumHeight: 20
+            visible: MatusServices.MatusBluetoothService.btEnabled
+            implicitHeight: 50 * Theming.paddingMultiplier
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+            topLeftRadius: height / 2
+            topRightRadius: height / 2
+            bottomLeftRadius: Theming.radiusSm
+            bottomRightRadius: Theming.radiusSm
 
             Text {
+                id: btHeaderLabel
+
+                anchors.left: parent.left
+                anchors.leftMargin: Theming.spacingLg
+                anchors.verticalCenter: parent.verticalCenter
                 text: "Bluetooth Devices"
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
                 font.variableAxes: Theming.fontAxesDemiBold
-                Layout.fillWidth: true
             }
 
-            MatusResetButton {
-                id: scanButton
+            MatusLinearProgress {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                running: root.progressVisible
+            }
 
-                Layout.alignment: Qt.AlignVCenter
-                isModified: true
-                showCursor: true
-                iconName: "sync"
-                spinning: MatusServices.MatusBluetoothService.discovering
+            MouseArea {
+                id: btHeaderMA
+
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    if (MatusServices.MatusBluetoothService.btEnabled)
-                        MatusServices.MatusBluetoothService.toggleDiscovery();
+                    root.manualScan = true;
+                    MatusServices.MatusBluetoothService.toggleDiscovery();
                 }
             }
         }
 
+        // Scrollable device list
         Flickable {
             id: devicesFlickable
 
@@ -74,6 +170,7 @@ Rectangle {
             contentHeight: devicesColumn.implicitHeight
             clip: true
             interactive: contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
 
             Column {
                 id: devicesColumn
@@ -81,43 +178,38 @@ Rectangle {
                 width: parent.width
                 spacing: Theming.spacingSm
 
+                // Paired devices section
                 Column {
                     id: pairedSection
 
-                    visible: pairedRepeater.count > 0
+                    visible: MatusServices.MatusBluetoothService.btEnabled && pairedRepeater.count > 0
                     width: parent.width
-                    spacing: Theming.spacing
-
-                    Text {
-                        text: "Paired Devices"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        visible: pairedRepeater.count > 0
-                    }
+                    spacing: Theming.spacingSm
 
                     Repeater {
                         id: pairedRepeater
 
                         model: MatusServices.MatusBluetoothService.pairedDevices
 
-                        delegate: Rectangle {
+                        delegate: ClippingRectangle {
                             id: deviceRow
 
                             required property var modelData
+                            required property int index
+                            readonly property bool isLast: index === pairedRepeater.count - 1 && availableRepeater.count === 0
                             readonly property bool isConn: MatusServices.MatusBluetoothService.isDeviceConnected(modelData.address)
                             readonly property bool isBusy: MatusServices.MatusBluetoothService.connectingDeviceAddress === modelData.address
 
-                            // Taller row for rich content (icons, status, actions)
                             width: pairedSection.width
-                            height: 52
-                            radius: Theming.radius
+                            height: 50 * Theming.paddingMultiplier
+                            radius: deviceRow.isConn ? height / 2 : Theming.radiusSm
+                            bottomLeftRadius: deviceRow.isLast ? height / 2 : radius
+                            bottomRightRadius: deviceRow.isLast ? height / 2 : radius
                             color: isConn ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency))
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: parent.radius
+                                radius: deviceRow.radius
                                 visible: deviceRow.isConn && deviceMouseArea.containsMouse
                                 color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHover)
                             }
@@ -224,8 +316,8 @@ Rectangle {
                                         onClicked: function (mouse) {
                                             mouse.accepted = true;
                                             const deviceName = deviceRow.modelData.name || deviceRow.modelData.deviceName || "Unknown Device";
-                                            root.showConfirmPopup("Forget Device?", deviceName, "You will need to pair again to use this device.", "Forget");
-                                            root._pendingForgetModelData = deviceRow.modelData;
+                                            confirmPopup.show("Forget Device?", deviceName, "You will need to pair again to use this device.", "Forget");
+                                            root.pendingForgetModelData = deviceRow.modelData;
                                         }
                                     }
                                 }
@@ -247,40 +339,32 @@ Rectangle {
                     }
                 }
 
-                MatusDivider {
-                    visible: pairedSection.visible && availableSection.visible
-                }
-
+                // Available (discovered) devices section
                 Column {
                     id: availableSection
 
                     visible: MatusServices.MatusBluetoothService.discovering && availableRepeater.count > 0
                     width: parent.width
-                    spacing: Theming.spacing
-
-                    Text {
-                        text: "Available Devices"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
-                    }
+                    spacing: Theming.spacingSm
 
                     Repeater {
                         id: availableRepeater
 
                         model: MatusServices.MatusBluetoothService.availableDevices
 
-                        delegate: Rectangle {
+                        delegate: ClippingRectangle {
                             id: availRow
 
                             required property var modelData
+                            required property int index
+                            readonly property bool isLast: index === availableRepeater.count - 1
                             readonly property bool isBusy: MatusServices.MatusBluetoothService.connectingDeviceAddress === modelData.address
 
-                            // Taller row for rich content (icons, status, actions)
                             width: availableSection.width
-                            height: 52
-                            radius: Theming.radius
+                            height: 50 * Theming.paddingMultiplier
+                            radius: Theming.radiusSm
+                            bottomLeftRadius: availRow.isLast ? height / 2 : radius
+                            bottomRightRadius: availRow.isLast ? height / 2 : radius
                             color: availMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
                             RowLayout {
@@ -346,34 +430,7 @@ Rectangle {
                     }
                 }
 
-                Item {
-                    id: btScanningItem
-
-                    visible: MatusServices.MatusBluetoothService.discovering && availableRepeater.count === 0 && pairedRepeater.count === 0
-                    width: parent.width
-                    height: visible ? devicesFlickable.height : 0
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingMd
-
-                        MaterialLoadingIndicator {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            implicitSize: 64
-                            loading: btScanningItem.visible
-                            visible: loading
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Scanning..."
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
-                        }
-                    }
-                }
-
+                // Empty state when BT enabled but no devices found
                 Item {
                     visible: MatusServices.MatusBluetoothService.btEnabled && !MatusServices.MatusBluetoothService.discovering && pairedRepeater.count === 0 && availableRepeater.count === 0
                     width: parent.width
@@ -382,14 +439,6 @@ Rectangle {
                     Column {
                         anchors.centerIn: parent
                         spacing: Theming.spacingMd
-
-                        MatusIcon {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "bluetooth"
-                            color: Theming.surfaceVariantOn
-                            font.pixelSize: Theming.iconSizeXXl
-                            opacity: Theming.opacityHint
-                        }
 
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -402,7 +451,7 @@ Rectangle {
 
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Tap Scan to find nearby devices"
+                            text: "Tap \"Bluetooth Devices\" to scan"
                             color: Theming.surfaceVariantOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSmall
@@ -411,39 +460,24 @@ Rectangle {
                     }
                 }
 
+                // BT-off placeholder with cookie animation
                 Item {
                     visible: !MatusServices.MatusBluetoothService.btEnabled
                     width: parent.width
                     height: visible ? devicesFlickable.height : 0
 
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingMd
+                    OffStateCookie {
+                        id: offCookie
 
-                        MatusIcon {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "bluetooth_disabled"
-                            color: Theming.surfaceVariantOn
-                            font.pixelSize: Theming.iconSizeXXl
-                            opacity: Theming.opacityHint
-                        }
+                        opacity: MatusServices.MatusBluetoothService.btEnabled ? 0 : 1
+                        iconName: "bluetooth_disabled"
+                        labelText: "Bluetooth is off"
+                        verticalCenterOffset: -Theming.spacingLg
 
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Bluetooth is off"
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
-                            opacity: Theming.opacityNearFull
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Turn Bluetooth on to scan"
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            opacity: Theming.opacitySecondary
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Theming.plainDurationMedium3
+                            }
                         }
                     }
                 }
@@ -451,57 +485,36 @@ Rectangle {
         }
     }
 
-    Loader {
-        id: confirmPopupLoader
+    // Confirm popup for unpairing
+    LazyConfirmPopup {
+        id: confirmPopup
 
-        active: false
-
-        sourceComponent: MatusConfirmPopup {
-            barWindow: root.barWindow
-            confirmColor: Theming.error
-            confirmTextColor: Theming.errorOn
-            onConfirmed: {
-                if (root._pendingForgetModelData) {
-                    MatusLogger.log("BtDetail", "Forget: " + root._pendingForgetModelData.name);
-                    MatusServices.MatusBluetoothService.unpairDevice(root._pendingForgetModelData);
-                    root._pendingForgetModelData = null;
-                }
+        barWindow: root.barWindow
+        confirmColor: Theming.error
+        confirmTextColor: Theming.errorOn
+        onConfirmed: {
+            if (root.pendingForgetModelData) {
+                MatusLogger.log("BtDetail", "Forget: " + root.pendingForgetModelData.name);
+                MatusServices.MatusBluetoothService.unpairDevice(root.pendingForgetModelData);
+                root.pendingForgetModelData = null;
             }
         }
     }
 
+    // Connection status bar
     ConnectionStateBar {
         isError: {
             const s = MatusServices.MatusBluetoothService.connectionStatus;
             return s === "failed";
         }
-        active: {
-            const s = MatusServices.MatusBluetoothService.connectionStatus;
-            return s === "connecting" || s === "pairing" || s === "trusting" || s === "disconnecting";
-        }
         statusText: {
             const status = MatusServices.MatusBluetoothService.connectionStatus;
-            const device = MatusServices.MatusBluetoothService.connectingDevice;
+            const device = MatusServices.MatusBluetoothService.lastConnectingDevice;
             if (!MatusServices.MatusBluetoothService.btEnabled || status === "")
                 return "";
 
-            if (status === "pairing")
-                return "Pairing with " + device + "...";
-
-            if (status === "trusting")
-                return "Trusting " + device + "...";
-
-            if (status === "connecting")
-                return "Connecting to " + device + "...";
-
-            if (status === "disconnecting")
-                return "Disconnecting...";
-
             if (status === "connected")
                 return "Connected to " + device;
-
-            if (status === "disconnected")
-                return "Disconnected";
 
             if (status === "failed")
                 return "Connection failed";

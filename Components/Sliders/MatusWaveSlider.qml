@@ -24,7 +24,10 @@ Item {
 
     property bool _dragging: false
     property real _dragValue: 0
-    readonly property real _effectiveValue: _dragging ? (_dragValue - from) / Math.max(1e-6, to - from) : (value - from) / Math.max(1e-6, to - from)
+    readonly property real _rawVisualValue: (value - from) / Math.max(1e-6, to - from)
+    readonly property bool _windowVisible: root.Window.window ? root.Window.window.visible : false
+    property real _animPosition: _windowVisible ? _rawVisualValue : 0.0
+    readonly property real _effectiveValue: _dragging ? (_dragValue - from) / Math.max(1e-6, to - from) : _animPosition
     readonly property real k: (2 * Math.PI) / Math.max(1e-6, wavelength)
 
     readonly property real waveOffsetX: {
@@ -95,6 +98,16 @@ Item {
         NumberAnimation {
             duration: Theming.plainDurationMedium1
             easing.type: Easing.OutCubic
+        }
+    }
+
+    Behavior on _animPosition {
+        enabled: !root._dragging
+
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
         }
     }
 

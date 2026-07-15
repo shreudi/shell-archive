@@ -144,17 +144,17 @@ Item {
 
     readonly property color primary: colors.primary
     readonly property color primaryOn: colors.on_primary
-    readonly property color primaryContainer: colors.primary_container
+    readonly property color primaryContainer: _adaptiveContainer(colors.primary_container)
     readonly property color primaryContainerOn: colors.on_primary_container
 
     readonly property color secondary: colors.secondary
     readonly property color secondaryOn: colors.on_secondary
-    readonly property color secondaryContainer: colors.secondary_container
+    readonly property color secondaryContainer: _adaptiveContainer(colors.secondary_container)
     readonly property color secondaryContainerOn: colors.on_secondary_container
 
     readonly property color tertiary: colors.tertiary
     readonly property color tertiaryOn: colors.on_tertiary
-    readonly property color tertiaryContainer: colors.tertiary_container
+    readonly property color tertiaryContainer: _adaptiveContainer(colors.tertiary_container)
     readonly property color tertiaryContainerOn: colors.on_tertiary_container
 
     readonly property color surface: colors.surface
@@ -453,6 +453,28 @@ Item {
 
     function withAlpha(baseColor, alpha) {
         return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha);
+    }
+
+    // Scales RGB channels uniformly to darken/saturate container colors in light theme
+    // preventing them from washing out on transparent/blurred panels.
+    function _adaptiveContainer(c) {
+        if (currentTheme === "dark")
+            return c;
+
+        let colorObj = Qt.color(c);
+
+        // Extract HSL coordinates
+        let h = colorObj.hslHue;
+        let s = colorObj.hslSaturation;
+        let l = colorObj.hslLightness;
+
+        // Boost saturation (e.g., increase by 25%)
+        let newSaturation = Math.min(1.0, s * 1.25);
+
+        // Slightly lower the lightness to give the saturation room to breathe
+        let newLightness = l * 0.95;
+
+        return Qt.hsla(h, newSaturation, newLightness, colorObj.a);
     }
 
     function _parseColors() {

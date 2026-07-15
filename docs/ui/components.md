@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -100,9 +100,15 @@ Material 3 Android-style slider component.
     *   `iconClicked()`: Emitted when the track icon is clicked.
 
 ### 3.2 `MatusSliderRow`
-Row container bundling a title, subtitle, track icon, value label, and reset button around a `MatusSlider`.
+Row container bundling a title, subtitle, track icon, value label, and reset button around a `MatusSlider`. Owns its background and, when `expandable`, an embedded detail viewport (no outer `Rectangle`/`Column`/`MatusDetailHost` bubble needed).
+*   **Expandable detail (self-contained):** When `expandable: true`, the row stretches its single rounded card to reveal a clipped, height-animated detail area driven by `innerContent`. Root `height` tracks the inner `Column.implicitHeight`, so the card grows seamlessly — the "outer bubble" ceremony (transparent row + wrapper `Rectangle` + `MatusDetailHost`) is no longer required.
+    *   `innerContentHeight` (`real`, Default: `250`): Height of the expandable detail area. Consumer controls this (typically the parent's `detailHeightForSection` result).
+    *   `innerContent` (alias → detail `Loader.sourceComponent`): Inline detail content, e.g. `innerContent: CCWidgets.AudioOutputDetail { }`. Self-contained detail files (own `id: root`, singletons, `required property` delegates) load safely via `sourceComponent`.
+    *   `expandable` / `expanded` (`bool`): Gate the chevron + detail viewport.
+    *   `expandClicked()` signal: Consumer wires this to its single-active-section state.
+    *   Animation: expand uses `motionCurveFastSpatial` (overshoot), collapse uses `motionCurveFastEffects` (settles to zero).
 *   **Layout Heights:**
-    *   `Compact` mode: Heights follow slider variant (XXS=40px, XS=44px, S=52px, M=56px).
+    *   `Compact` mode: Header heights follow slider variant (XXS=40px, XS=44px, S=52px, M=56px).
     *   `Title` mode: Hardcoded to `Theming.rowHeightSliderTall` (60px).
     *   `TitleSubtitle` mode: Hardcoded to `Theming.rowHeightSliderXtall` (82px).
 *   **Properties:** Inherits all core `MatusSlider` parameters, adding `title`, `subtitle`, `unit` (e.g., `"%"`), and `defaultValue` (shows reset button when customized).
@@ -139,7 +145,9 @@ Shared `RowLayout` primitive providing an icon circle (with active/inactive styl
 Icon + title/subtitle row with a right-side content slot. Used in the Settings panel.
 
 ### 4.3 `MatusControlRow`
-Toggle + expandable detail row. Used in the Control Center for audio/network/bluetooth sections.
+Toggle + expandable detail row. Used in the Control Center for network/bluetooth sections. Owns its background and, when `expandable`, an embedded detail viewport — no outer `Rectangle`/`Column`/`MatusDetailHost` bubble needed (the card stretches seamlessly via the inner `Column.implicitHeight`).
+*   **Expandable detail (self-contained):** Mirrors `MatusSliderRow` (§3.2): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → detail `Loader.sourceComponent`) holds the detail content (e.g. `innerContent: CCWidgets.NetworkDetail { barWindow: root.barWindow }`). `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state. Expand/collapse uses the spatial/effects curve split.
+*   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
 
 ### 4.4 `MatusTextInputRow`
 Settings row extending `MatusSettingsRow` with a styled text input box and optional reset button. The input has border-on-focus styling and supports validation.
@@ -195,7 +203,7 @@ Wayland `PanelWindow` overlay wrapper providing modal dialogs.
 *   **Signals:** `confirmed()`, `cancelled()`.
 
 ### 5.4 `MatusDetailHost`
-Viewport-revealing animator for detail modules (e.g., Wifi details, Bluetooth list).
+Viewport-revealing animator for detail modules. **Note:** For Control Center rows, `MatusControlRow`/`MatusSliderRow` now embed their own expandable detail viewport (`innerContentHeight` + `innerContent`), so this component and the Pattern A bubble ceremony are no longer needed there (see §3.2 / §4.3). `MatusDetailHost` remains available for other standalone detail hosts.
 *   **Viewport Pattern:** Animates its own height to match `detailHeight` while keeping the loaded child size stable. Prevents squishing children.
 *   **Timing Pattern:** Uses **spatial** curve for expand (overshoots) and **effects** curve for collapse (reaches zero smoothly without clamping dead zones).
 *   **Quickshell Caveat:** Always load content using `source: "file.qml"` rather than `sourceComponent: Component`. Component scopes break bindings inside delegate repeaters in Quickshell.
@@ -280,13 +288,22 @@ Shader-driven circular ink ripple overlay.
 Determinate or indeterminate circular progress indicator.
 *   **Features:** Uses anti-aliased SVG arc parsing. Indeterminate mode uses infinite spinning loop. Center slot customizable via `contentItem` alias.
 
-### 7.4 `MatusSpinner`
+### 7.4 `MatusLinearProgress`
+Linear **indeterminate** progress bar — the Material Android "disjoint" linear indicator (matching MDC-Android's `LinearIndeterminateDisjointAnimatorDelegate`, the same look Caelestia's nexus Wi-Fi page uses). Two `primary` segments sweep left→right with staggered timing over an 1800ms cycle on a `secondaryContainer` track. Used for the Control Center Wi-Fi scanning state.
+*   **Properties:**
+    *   `running` (`bool`, Default: `false`): Gates the master 0→1 progress animation and fades the content out when `false`. Height is a constant `barHeight` slot (the surrounding layout never shifts when scanning starts/stops).
+    *   `trackColor` (`color`, Default: `Theming.secondaryContainer`): Full-width rounded background track.
+    *   `indicatorColor` (`color`, Default: `Theming.primary`): The two sweeping segments.
+    *   `barHeight` (`real`, Default: `Theming.spacingSm` = 4px): Track/segment height.
+*   **Implementation:** A single `NumberAnimation` drives `_progress` 0→1 (1800ms, linear, looping). Each of the four segment edges (seg1 left/right, seg2 left/right) is computed per-frame from `_progress` via a JS cubic-bezier solver (WebKit `UnitBezier` Newton-Raphson) using the exact MDC constants — durations `[533, 567, 850, 750]`, delays `[1267, 1000, 333, 0]`, curves `[(0.2,0,0.8,1), (0.4,0,1,1), (0.0,0,0.65,1), (0.1,0,0.45,1)]`. This is a pure-QML port (no native plugin). Set `Layout.fillWidth: true` at the use site.
+
+### 7.5 `MatusSpinner`
 Rotating "sync" icon for loading/scanning states. Inherits from `Text`, so `color`, `font.pixelSize`, `opacity`, and `Layout.*` properties can be overridden directly.
 *   **Properties:**
     *   `running` (`bool`, Default: `true`): Starts/stops the rotation animation.
     *   `speed` (`int`, Default: `1500`): Full rotation duration in ms.
 
-### 7.5 `MaterialLoadingIndicator`
+### 7.6 `MaterialLoadingIndicator`
 Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 Expressive shapes (`SoftBurst → Cookie9Sided → Pill → Sunny → Cookie4Sided → Oval`) every 650ms. Pentagon is excluded — its centroid is off-center (AABB-centered ≠ centroid-centered), causing wobble during rotation (Caelestia drops it for the same reason in icon contexts). The shape morph uses `ShapeCanvas`'s built-in auto-morph (350ms M3 Expressive fast spatial curve). A continuous linear base rotation (0→360 over 4666ms) plus a per-leap underdamped spring (stiffness=180, ζ=0.6) drive the twist (`pos * 60°`) and scale pulse (`1 + vel * 0.14 / v_max`) concurrently (Caelestia approach). Uses `MaterialShape` internally. **No `Matus` prefix** — deliberate exception matching the upstream component name (same convention as `MaterialShape` itself). Heavier than `MatusSpinner`; prefer the spinner for compact/list-row contexts and this one for larger placeholder areas (thumbnail grids, media art loading, full-panel loading states).
 *   **Properties:**
     *   `loading` (`bool`, Default: `true`): Gates all animations. Set to `false` to stop spin/leap.
@@ -295,7 +312,7 @@ Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 
     *   `shapeColor` (`color`, Default: `Theming.primaryContainerOn`): Inner morphing shape fill.
 *   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `WallpaperPicker.qml` for the reference wiring).
 
-### 7.6 `MatusDivider`
+### 7.7 `MatusDivider`
 Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVariant`. Override `width` or `visible` for special cases. Used between sections in the Control Center and Settings panel.
 
 ---

@@ -67,6 +67,7 @@ Item {
     property string connectingDeviceAddress: ""
     property bool isPairing: false
     property string connectionStatus: ""
+    property string lastConnectingDevice: ""
 
     signal stateRefreshed
 
@@ -324,8 +325,12 @@ Item {
     }
 
     onConnectionStatusChanged: {
-        if (connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed")
+        if (connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed") {
             statusClearTimer.restart();
+        }
+        if (connectionStatus === "connecting" || connectionStatus === "pairing" || connectionStatus === "trusting") {
+            lastConnectingDevice = connectingDevice;
+        }
     }
 
     // Component initialization
@@ -484,15 +489,19 @@ Item {
                 }
 
                 if (addr) {
+                    const newConnected = Object.assign({}, root.connectedAddresses);
                     if (isConnected)
-                        root.connectedAddresses[addr] = true;
+                        newConnected[addr] = true;
                     else
-                        delete root.connectedAddresses[addr];
+                        delete newConnected[addr];
+                    root.connectedAddresses = newConnected;
 
+                    const newPaired = Object.assign({}, root.pairedAddresses);
                     if (isPaired)
-                        root.pairedAddresses[addr] = true;
+                        newPaired[addr] = true;
                     else
-                        delete root.pairedAddresses[addr];
+                        delete newPaired[addr];
+                    root.pairedAddresses = newPaired;
 
                     root.stateRefreshed();
                 }
@@ -564,8 +573,10 @@ Item {
         interval: 3000
         repeat: false
         onTriggered: {
-            if (root.connectionStatus === "connected" || root.connectionStatus === "disconnected" || root.connectionStatus === "failed")
+            if (root.connectionStatus === "connected" || root.connectionStatus === "disconnected" || root.connectionStatus === "failed") {
                 root.connectionStatus = "";
+                root.lastConnectingDevice = "";
+            }
         }
     }
 
