@@ -430,14 +430,15 @@ Rectangle {
                     }
                 }
 
-                // Bottom cap when only the connected paired device is present —
-                // the connected row's full-pill radius otherwise floats without
-                // a rounded bottom closure.
+                // Bottom cap: closes the rounded container when the connected
+                // device's full-pill radius would float without a bottom closure,
+                // and serves as the "no results" placeholder when no devices found.
                 ClippingRectangle {
                     visible: MatusServices.MatusBluetoothService.btEnabled
-                        && pairedRepeater.count === 1
-                        && availableRepeater.count === 0
-                        && MatusServices.MatusBluetoothService.connected
+                        && (
+                            (!MatusServices.MatusBluetoothService.discovering && pairedRepeater.count === 0 && availableRepeater.count === 0)
+                            || (pairedRepeater.count === 1 && availableRepeater.count === 0 && MatusServices.MatusBluetoothService.connected)
+                        )
                     width: devicesColumn.width
                     height: visible ? 50 * Theming.paddingMultiplier : 0
                     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
@@ -448,41 +449,11 @@ Rectangle {
 
                     Text {
                         anchors.centerIn: parent
-                        text: "No other devices found"
+                        text: pairedRepeater.count === 0 ? "No devices found" : "No other devices found"
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmaller
                         opacity: Theming.opacityHint
-                    }
-                }
-
-                // Empty state when BT enabled but no devices found
-                Item {
-                    visible: MatusServices.MatusBluetoothService.btEnabled && !MatusServices.MatusBluetoothService.discovering && pairedRepeater.count === 0 && availableRepeater.count === 0
-                    width: parent.width
-                    height: visible ? devicesFlickable.height : 0
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingMd
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "No devices found"
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
-                            opacity: Theming.opacityNearFull
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Tap \"Bluetooth Devices\" to scan"
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            opacity: Theming.opacitySecondary
-                        }
                     }
                 }
 

@@ -398,13 +398,15 @@ Rectangle {
                     }
                 }
 
-                // Bottom cap when only the connected network is present — the
-                // connected row's full-pill radius otherwise floats without a
-                // rounded bottom closure.
+                // Bottom cap: closes the rounded container when the connected
+                // network's full-pill radius would float without a bottom closure,
+                // and serves as the "no results" placeholder when no networks found.
                 ClippingRectangle {
                     visible: MatusServices.MatusNetworkService.wifiEnabled
-                        && networkRepeater.count === 1
-                        && MatusServices.MatusNetworkService.wifiConnected
+                        && (
+                            (!MatusServices.MatusNetworkService.isScanning && networkRepeater.count === 0)
+                            || (networkRepeater.count === 1 && MatusServices.MatusNetworkService.wifiConnected)
+                        )
                     width: networksColumn.width
                     height: visible ? 50 * Theming.paddingMultiplier : 0
                     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
@@ -415,48 +417,11 @@ Rectangle {
 
                     Text {
                         anchors.centerIn: parent
-                        text: "No other networks found"
+                        text: networkRepeater.count === 0 ? "No networks found" : "No other networks found"
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmaller
                         opacity: Theming.opacityHint
-                    }
-                }
-
-                // Empty state when Wi-Fi is enabled but no networks found
-                Item {
-                    visible: MatusServices.MatusNetworkService.wifiEnabled && !MatusServices.MatusNetworkService.isScanning && MatusServices.MatusNetworkService.wifiNetworks.count === 0
-                    width: parent.width
-                    height: visible ? networksFlickable.height : 0
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingMd
-
-                        MatusIcon {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "signal_wifi_0_bar"
-                            color: Theming.surfaceVariantOn
-                            font.pixelSize: Theming.iconSizeXXl
-                            opacity: Theming.opacityHint
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "No networks found"
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Tap \"Wi-Fi Networks\" to scan again"
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            opacity: Theming.opacitySecondary
-                        }
                     }
                 }
             }
