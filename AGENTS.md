@@ -253,3 +253,4 @@ All visual properties must use tokens from `Core/Theming.qml`. Never hardcode vi
 - **Scale multipliers**: `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier` (all 0–10, default 5)
 - **Colors**: from `matugen`, not scaled. Use `Theming.withAlpha(color, opacity)` for transparency
 - **Animation**: `motionCurve*`/`motionDuration*` for scheme-aware motion, `plainDuration*`/`plainEasing*` for non-spring
+- **Specific values (exception to pure-token rule)**: When a dimension is highly context-specific (e.g., a row base of `50 * Theming.paddingMultiplier`, a detail viewport height like `228 * Theming.paddingMultiplier`), use a hardcoded base number multiplied by the relevant `Theming.*Multiplier` — do NOT decompose it into a sum of individual tokens. This keeps specific layout math readable, traceable, and easy to adjust. The multiplier must always be applied so the value still scales with the user's config.
