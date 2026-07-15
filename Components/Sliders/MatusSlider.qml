@@ -89,7 +89,11 @@ T.Slider {
         }
     }
 
-    property real _animPosition: root.visualPosition
+    readonly property bool _windowVisible: root.Window.window ? root.Window.window.visible : false
+
+    property real _animPosition: _windowVisible ? root.visualPosition : 0.0
+
+    readonly property real _remainingOpacity: Math.min(_emptyLength, 12) / 12
 
     readonly property real _thickness: pressed ? 2 : Math.max(Theming.radiusTrack, 3)
 
@@ -198,6 +202,24 @@ T.Slider {
             topRightRadius: root._shape
             bottomRightRadius: root.horizontal ? root._shape : 2
         }
+
+        Rectangle {
+            id: endDot
+
+            visible: root.enabled && root.active
+            width: Math.round(4 * Theming.paddingMultiplier * root._remainingOpacity)
+            height: width
+            radius: width / 2
+            color: root._activeColor
+            opacity: root._remainingOpacity
+
+            anchors.verticalCenter: root.horizontal ? parent.verticalCenter : undefined
+            anchors.horizontalCenter: root.horizontal ? undefined : parent.horizontalCenter
+            anchors.right: root.horizontal ? parent.right : undefined
+            anchors.top: root.horizontal ? undefined : parent.top
+            anchors.rightMargin: root.horizontal ? Math.round(4 * Theming.paddingMultiplier * root._remainingOpacity) : 0
+            anchors.topMargin: root.horizontal ? 0 : Math.round(4 * Theming.paddingMultiplier * root._remainingOpacity)
+        }
     }
 
     handle: Rectangle {
@@ -227,9 +249,9 @@ T.Slider {
         enabled: !pressed
 
         NumberAnimation {
-            duration: Theming.plainDurationMedium1
+            duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.plainEasingStandardDecel
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
         }
     }
 

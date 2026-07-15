@@ -109,6 +109,26 @@ Rectangle {
                 }
                 rightChildren: [
                     Text {
+                        id: maxValMeasure
+
+                        visible: false
+                        text: Math.round(root.maxValue) + root.unit
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeNormal
+                        font.variableAxes: Theming.fontAxesDemiBold
+                    },
+                    Text {
+                        id: minValMeasure
+
+                        visible: false
+                        text: Math.round(root.minValue) + root.unit
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeNormal
+                        font.variableAxes: Theming.fontAxesDemiBold
+                    },
+                    Text {
+                        id: valueText
+
                         Layout.alignment: Qt.AlignVCenter
                         text: Math.round(slider.value) + root.unit
                         color: Theming.surfaceVariantOn
@@ -116,12 +136,21 @@ Rectangle {
                         font.pixelSize: Theming.fontSizeNormal
                         font.variableAxes: Theming.fontAxesDemiBold
                         horizontalAlignment: Text.AlignRight
-                        Layout.minimumWidth: Theming.spacingMd * 3
+                        Layout.preferredWidth: Math.max(Math.round(44 * Theming.fontMultiplier), maxValMeasure.implicitWidth, minValMeasure.implicitWidth)
+                        Layout.fillWidth: false
                     },
                     MatusResetButton {
+                        id: resetBtn
+
                         Layout.alignment: Qt.AlignVCenter
                         isModified: root.defaultValue !== undefined && root.value !== root.defaultValue
                         onClicked: root.resetClicked()
+
+                        // Override to prevent layout jump:
+                        // Keep visible as long as reset exists for this row, but fade it/disable it.
+                        visible: root.defaultValue !== undefined
+                        opacity: isModified ? (hovered ? 1 : Theming.opacityHint) : 0
+                        enabled: isModified
                     },
                     MatusIcon {
                         visible: root.expandable
