@@ -10,7 +10,7 @@ Row {
 
     // --- Computed Colors ---
     readonly property bool isCritical: root.notifData && root.notifData.isCritical
-    readonly property color btnColor: isCritical ? Theming.withAlpha(Theming.errorContainerOn, 0.15) : Theming.secondaryContainer
+    readonly property color btnColor: isCritical ? Theming.withAlpha(Theming.errorContainer, 0.15) : Theming.secondaryContainer
     readonly property color labelColor: isCritical ? Theming.errorContainerOn : Theming.secondaryContainerOn
 
     visible: notifData && notifData.actions && notifData.actions.length > 0
