@@ -1,30 +1,40 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Notifications.Components
 
 Item {
     id: root
 
+    // Slide-in popup toast card with swipe-to-dismiss, hover-to-pause timer, and timeout progress bar
+
+    // --- Public API ---
     required property var modelData
     readonly property var notifData: modelData || null
-    property bool exiting: false
-    property real _dragX: 0
-    property bool _snapping: false
-    readonly property bool hovered: cardHoverHandler.hovered
     readonly property bool isCritical: notifData ? notifData.isCritical : false
-    readonly property bool _showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
-    readonly property bool _hasTimeout: root.notifData && root.notifData.effectiveTimeout > 0
+    readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
+    readonly property bool hovered: cardHoverHandler.hovered
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
-    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
-    readonly property int _leftSwipeBuffer: Math.max(_overshootBuffer * 4, cardWidth)
-    readonly property int _rightSwipeBuffer: _overshootBuffer
-    // Height is stable during exit (exit anim only touches x/opacity, and _hasTimeout
-    // depends on effectiveTimeout, not remainingTime), so a plain binding avoids the
-    // self-referencing binding loop of `height: cond ? height : ...`.
-    readonly property real _targetHeight: layout.implicitHeight + Theming.panelPadding * 2 + (root._hasTimeout ? Theming.spacingLg : 0)
+
+    // --- Visual Config ---
+    // Height is stable during exit (exit anim only touches x/opacity; hasTimeout depends on
+    // effectiveTimeout, not remainingTime), so a plain binding avoids a self-referencing loop.
+    readonly property bool showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
+    readonly property bool hasTimeout: root.notifData && root.notifData.effectiveTimeout > 0
+    readonly property real targetHeight: layout.implicitHeight + Theming.panelPadding * 2 + (root.hasTimeout ? Theming.spacingLg : 0)
+
+    // --- Swipe Geometry ---
+    readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property int leftSwipeBuffer: Math.max(overshootBuffer * 4, cardWidth)
+    readonly property int rightSwipeBuffer: overshootBuffer
+
+    // --- State ---
+    property bool exiting: false
+    property real dragX: 0
+    property bool snapping: false
 
     signal exitFinished
     signal dismissRequested
@@ -46,7 +56,7 @@ Item {
         exitFinished();
     }
 
-    implicitWidth: cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
+    implicitWidth: cardWidth + leftSwipeBuffer + rightSwipeBuffer
     implicitHeight: contentCard.height
     onHoveredChanged: {
         if (root.notifData) {
@@ -57,41 +67,34 @@ Item {
         }
     }
     Component.onCompleted: {
-        contentItem.x = cardWidth + _leftSwipeBuffer + _rightSwipeBuffer;
+        contentItem.x = cardWidth + leftSwipeBuffer + rightSwipeBuffer;
         entryTimer.start();
     }
 
+    // Sliding content wrapper — offset by swipe buffers for entry/exit animation travel
     Item {
         id: contentItem
 
-        width: root.cardWidth + root._leftSwipeBuffer + root._rightSwipeBuffer
+        width: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
         height: contentCard.height
 
+        // Card background with transparency, layer-enabled during gestures/anims
         Rectangle {
             id: contentCard
 
-            x: root._leftSwipeBuffer
+            x: root.leftSwipeBuffer
             width: root.cardWidth
-            height: root._targetHeight
+            height: root.targetHeight
             radius: Theming.radiusLg
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.baseTransparency)
-            border.width: root.isCritical ? 1 : 0
-            border.color: Theming.error
-            layer.enabled: swipeHandler.active || root.exiting || root._snapping || entryAnim.running
+            color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.baseTransparency) : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.baseTransparency)
+            layer.enabled: swipeHandler.active || root.exiting || root.snapping || entryAnim.running
             layer.smooth: true
 
             HoverHandler {
                 id: cardHoverHandler
             }
 
-            Rectangle {
-                visible: root.isCritical
-                anchors.fill: parent
-                radius: parent.radius
-                color: Theming.error
-                opacity: 0.06
-            }
-
+            // Card content: header row, body text, and action buttons
             ColumnLayout {
                 id: layout
 
@@ -101,6 +104,7 @@ Item {
                 anchors.margins: Theming.panelPadding
                 spacing: Theming.spacingSm
 
+                // Header: app icon + app name/timestamp + dismiss
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theming.spacingMd
@@ -111,10 +115,12 @@ Item {
                         isCritical: root.isCritical
                     }
 
+                    // App name column: meta row + summary title
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 0
 
+                        // Meta row: app name • "now" • dismiss button
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: Theming.spacingSm
@@ -122,7 +128,7 @@ Item {
                             Text {
                                 Layout.fillWidth: true
                                 text: root.notifData ? root.notifData.displayAppName : ""
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
                                 elide: Text.ElideRight
@@ -130,14 +136,14 @@ Item {
 
                             Text {
                                 text: "\u2022"
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
                             }
 
                             Text {
                                 text: "now"
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
                             }
@@ -146,23 +152,18 @@ Item {
                                 Layout.fillWidth: true
                             }
 
-                            MatusIcon {
-                                text: "close"
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                font.pixelSize: Theming.iconSizeSm
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.startExit()
-                                }
+                            MatusIconButton {
+                                flat: true
+                                iconName: "close"
+                                iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                                onClicked: root.startExit()
                             }
                         }
 
                         Text {
                             Layout.fillWidth: true
                             text: root.notifData ? root.notifData.summary : ""
-                            color: Theming.surfaceOn
+                            color: root.contentColor
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeNormal
                             font.variableAxes: Theming.fontAxesDemiBold
@@ -172,27 +173,28 @@ Item {
                     }
                 }
 
+                // Body text with markdown auto-detection and link handling
                 Text {
                     id: bodyText
 
                     Layout.fillWidth: true
                     Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
-                    width: layout.width - (Theming.iconCircleSize + Theming.spacingMd)
                     text: root.notifData ? root.notifData.body : ""
                     visible: text !== ""
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmall
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
-                    textFormat: Text.RichText
+                    textFormat: (root.notifData && /(\*\*|__|~~|\[.+?\]\(.+?\)|`[^`]+`|^\s{0,3}#{1,6}\s|^\s{0,3}[-*+]\s)/m.test(root.notifData.body)) ? Text.MarkdownText : Text.RichText
                     onLinkActivated: function (link) {
                         if (link.startsWith("http://") || link.startsWith("https://"))
                             Qt.openUrlExternally(link);
                     }
                 }
 
+                // Inline notification action buttons
                 NotificationActions {
                     Layout.fillWidth: true
                     Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
@@ -201,6 +203,7 @@ Item {
                 }
             }
 
+            // Timeout progress bar — shrinks as remaining time decreases
             Rectangle {
                 id: progressTrack
 
@@ -213,7 +216,7 @@ Item {
                 anchors.rightMargin: Theming.panelPadding
                 anchors.bottomMargin: Theming.spacingMd
                 color: Theming.withAlpha(root.isCritical ? Theming.error : Theming.primary, Theming.opacityHover)
-                visible: root._showProgressBar
+                visible: root.showProgressBar
 
                 Rectangle {
                     id: progressFill
@@ -235,6 +238,7 @@ Item {
         }
     }
 
+    // --- Gesture Handling ---
     DragHandler {
         id: swipeHandler
 
@@ -243,17 +247,17 @@ Item {
         yAxis.enabled: false
         onActiveChanged: {
             if (!active && !root.exiting) {
-                if (Math.abs(root._dragX) > root.swipeThreshold) {
+                if (Math.abs(root.dragX) > root.swipeThreshold) {
                     root.startExit();
                 } else {
-                    root._snapping = true;
+                    root.snapping = true;
                     snapBackAnim.start();
                 }
             }
         }
         onTranslationChanged: {
-            if (!root.exiting && !root._snapping) {
-                root._dragX = translation.x;
+            if (!root.exiting && !root.snapping) {
+                root.dragX = translation.x;
                 contentItem.x = translation.x;
             }
         }
@@ -262,8 +266,8 @@ Item {
     Binding {
         target: contentItem
         property: "opacity"
-        value: 1 - Math.min(1, Math.max(0, -root._dragX) / root.cardWidth)
-        when: !root._snapping
+        value: 1 - Math.min(1, Math.max(0, -root.dragX) / root.cardWidth)
+        when: !root.snapping
     }
 
     Connections {
@@ -279,6 +283,7 @@ Item {
         enabled: !!root.notifData
     }
 
+    // --- Animations ---
     Timer {
         id: entryTimer
 
@@ -291,7 +296,7 @@ Item {
 
         target: contentItem
         property: "x"
-        from: root.cardWidth + root._leftSwipeBuffer + root._rightSwipeBuffer
+        from: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
         to: 0
         duration: Theming.motionDurationFastSpatial
         easing.type: Easing.BezierSpline
@@ -302,8 +307,8 @@ Item {
         id: snapBackAnim
 
         onStopped: {
-            root._dragX = 0;
-            root._snapping = false;
+            root.dragX = 0;
+            root.snapping = false;
         }
 
         NumberAnimation {
@@ -337,7 +342,7 @@ Item {
         NumberAnimation {
             target: contentItem
             property: "x"
-            to: root.cardWidth * 2 + root._leftSwipeBuffer + root._rightSwipeBuffer
+            to: root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer
             duration: Theming.plainDurationMedium1
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.plainEasingStandardAccel

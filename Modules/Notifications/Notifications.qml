@@ -7,11 +7,28 @@ import qs.Services
 PanelWindow {
     id: root
 
+    // Right-anchored popup toast container with swipe-buffer geometry and input-masked ListView
+
+    // --- Public API ---
     required property var barWindow
     readonly property int popupWidth: 380
-    readonly property int _overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
-    readonly property int _leftSwipeBuffer: Math.max(_overshootBuffer * 4, popupWidth)
-    readonly property int _rightSwipeBuffer: _overshootBuffer
+
+    // --- Swipe Geometry ---
+    readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property int leftSwipeBuffer: Math.max(overshootBuffer * 4, popupWidth)
+    readonly property int rightSwipeBuffer: overshootBuffer
+
+    // Flat bar centers content at barWidth% of inset; connected bars offset to frame edge
+    function rightMargin() {
+        if (!barWindow)
+            return 0;
+
+        if (barWindow.isFlat) {
+            const contentW = barWindow.insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding;
+            return (barWindow.width - contentW) / 2 - rightSwipeBuffer;
+        }
+        return barWindow.frameInset + Theming.barPadding - rightSwipeBuffer;
+    }
 
     WlrLayershell.namespace: "matushell:notifpopup"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -20,10 +37,10 @@ PanelWindow {
     color: "transparent"
     visible: MatusNotificationService.popups.length > 0
     screen: barWindow ? barWindow.screen : null
-    implicitWidth: popupWidth + _leftSwipeBuffer + _rightSwipeBuffer
+    implicitWidth: popupWidth + leftSwipeBuffer + rightSwipeBuffer
     implicitHeight: screen ? screen.height - WlrLayershell.margins.top : 800
     mask: Region {
-        x: root._leftSwipeBuffer
+        x: root.leftSwipeBuffer
         y: 0
         width: root.popupWidth
         height: popupListView.contentHeight
@@ -36,21 +53,10 @@ PanelWindow {
 
     WlrLayershell.margins {
         top: barWindow ? (barWindow.barBottomY + Theming.barPadding) : 0
-        right: {
-            if (!barWindow)
-                return 0;
-
-            // Flat bar: content is centered at barWidth% of the inset width, so the
-            // right margin is the distance from the screen edge to the right content edge.
-            // Waterdrop intentionally falls through to the full-width (connected) formula.
-            if (barWindow.isFlat) {
-                const contentW = barWindow.insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding;
-                return (barWindow.width - contentW) / 2 - _rightSwipeBuffer;
-            }
-            return barWindow.frameInset + Theming.barPadding - _rightSwipeBuffer;
-        }
+        right: rightMargin()
     }
 
+    // Scrollable popup stack — non-interactive (each popup handles its own gestures)
     ListView {
         id: popupListView
 
@@ -64,7 +70,7 @@ PanelWindow {
             values: MatusNotificationService.popups
         }
 
-        delegate: NotificationPopup {
+        delegate: NotificationPopupCard {
             onDismissRequested: {
                 if (notifData)
                     MatusNotificationService.dismissPopup(notifData);

@@ -1,0 +1,257 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.Core
+import qs.Components.Buttons
+import qs.Modules.Notifications.Components
+
+Item {
+    id: root
+
+    // Expandable notification list card with swipe-to-dismiss and detail reveal
+
+    // --- Public API ---
+    required property var modelData
+    readonly property var notifData: modelData || null
+    readonly property bool isCritical: notifData ? notifData.isCritical : false
+    readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
+    property bool expanded: false
+    property bool panelOpen: true
+    readonly property real swipeThreshold: width * 0.3
+
+    // --- Expand & Swipe State ---
+    readonly property real detailContentHeight: detailLayout.implicitHeight
+    property bool expanding: false
+    property real swipeX: 0
+
+    signal dismissClicked
+    signal actionInvoked
+    signal linkClicked
+
+    height: layoutColumn.implicitHeight
+    clip: true
+    onExpandedChanged: expanding = expanded
+    onPanelOpenChanged: if (!panelOpen)
+        expanded = false
+
+    // Card background — slides on swipe, fades on exit
+    Rectangle {
+        id: contentCard
+
+        x: root.swipeX
+        width: root.width
+        height: layoutColumn.implicitHeight
+        radius: Theming.radius
+        color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+
+        // Header + expandable detail stacked with zero spacing (seamless card stretch)
+        Column {
+            id: layoutColumn
+
+            width: parent.width
+            spacing: 0
+
+            // --- Header (fixed height, identical in both states) ---
+            Item {
+                width: parent.width
+                height: Theming.rowHeightTall
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.expanded = !root.expanded
+                }
+
+                // Header content: icon, title/subtitle, expand chevron, dismiss
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.rightMargin: Theming.spacingMd
+                    spacing: Theming.spacingMd
+
+                    NotificationIcon {
+                        Layout.alignment: Qt.AlignVCenter
+                        notifData: root.notifData
+                        isCritical: root.isCritical
+                    }
+
+                    // Summary title + app name subtitle
+                    Column {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: Theming.spacingSm
+
+                        Text {
+                            width: parent.width
+                            text: root.notifData ? root.notifData.summary : ""
+                            color: root.contentColor
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeNormal
+                            font.variableAxes: Theming.fontAxesDemiBold
+                            elide: Text.ElideRight
+                            maximumLineCount: 1
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: root.notifData ? root.notifData.appName : ""
+                            color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmall
+                            elide: Text.ElideRight
+                            maximumLineCount: 1
+                        }
+                    }
+
+                    Row {
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: Theming.spacingSm
+
+                        MatusIconButton {
+                            flat: true
+                            iconName: "expand_more"
+                            iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                            rotation: root.expanded ? 180 : 0
+                            onClicked: root.expanded = !root.expanded
+
+                            Behavior on rotation {
+                                NumberAnimation {
+                                    duration: Theming.motionDurationFastEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theming.motionCurveFastEffects
+                                }
+                            }
+                        }
+
+                        MatusIconButton {
+                            flat: true
+                            iconName: "close"
+                            iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                            onClicked: exitAnim.start()
+                        }
+                    }
+                }
+            }
+
+            // --- Expandable detail wrapper ---
+            Item {
+                id: detailWrapper
+
+                width: parent.width
+                height: root.expanded ? root.detailContentHeight : 0
+                visible: root.expanded || height > 0.5
+                clip: true
+
+                Behavior on height {
+                    NumberAnimation {
+                        duration: root.expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: root.expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+                    }
+                }
+
+                // Detail content: body text, action buttons, bottom spacer
+                Column {
+                    id: detailLayout
+
+                    x: Theming.spacingMd
+                    width: parent.width - Theming.spacingMd * 2
+                    spacing: Theming.spacing
+
+                    Text {
+                        id: bodyText
+
+                        x: Theming.iconCircleSize + Theming.spacingMd
+                        width: parent.width - x
+                        topPadding: Theming.spacingSm
+                        text: root.notifData ? root.notifData.body : ""
+                        visible: text !== ""
+                        color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmall
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 5
+                        elide: Text.ElideRight
+                        textFormat: (root.notifData && /(\*\*|__|~~|\[.+?\]\(.+?\)|`[^`]+`|^\s{0,3}#{1,6}\s|^\s{0,3}[-*+]\s)/m.test(root.notifData.body)) ? Text.MarkdownText : Text.RichText
+                        onLinkActivated: function (link) {
+                            if (link.startsWith("http://") || link.startsWith("https://"))
+                                Qt.openUrlExternally(link);
+
+                            root.linkClicked();
+                        }
+                    }
+
+                    NotificationActions {
+                        x: Theming.iconCircleSize + Theming.spacingMd
+                        width: parent.width - x
+                        visible: root.notifData && root.notifData.actions && root.notifData.actions.length > 0
+                        notifData: root.notifData
+                    }
+
+                    Item {
+                        width: parent.width
+                        height: Theming.spacing
+                    }
+                }
+            }
+        }
+    }
+
+    // --- Gesture Handling ---
+    DragHandler {
+        id: swipeHandler
+
+        target: null
+        xAxis.enabled: true
+        yAxis.enabled: false
+        onActiveChanged: {
+            if (!active) {
+                if (Math.abs(root.swipeX) > root.swipeThreshold)
+                    exitAnim.start();
+                else
+                    snapBackAnim.start();
+            }
+        }
+        onTranslationChanged: root.swipeX = translation.x
+    }
+
+    // --- Animations ---
+    NumberAnimation {
+        id: snapBackAnim
+
+        target: root
+        property: "swipeX"
+        to: 0
+        duration: Theming.motionDurationFastSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theming.motionCurveFastSpatial
+    }
+
+    ParallelAnimation {
+        id: exitAnim
+
+        onStopped: root.dismissClicked()
+
+        NumberAnimation {
+            target: root
+            property: "swipeX"
+            to: root.swipeX < 0 ? -root.width * 1.5 : root.width * 1.5
+            duration: Theming.plainDurationMedium1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.plainEasingStandardAccel
+        }
+
+        NumberAnimation {
+            target: contentCard
+            property: "opacity"
+            to: 0
+            duration: Theming.plainDurationMedium1
+        }
+    }
+
+    Binding {
+        target: contentCard
+        property: "opacity"
+        when: swipeHandler.active
+        value: 1 - Math.min(1, Math.abs(root.swipeX) / root.width)
+    }
+}

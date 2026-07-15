@@ -12,27 +12,34 @@ import qs.Components.Visual
 Item {
     id: root
 
+    // Anchored overlay panel listing notification history with incremental model sync and empty state
+
+    // --- Public API ---
     property var barWindow: null
     property alias isOpen: overlay.isOpen
     readonly property int panelWidth: 380
-    readonly property int _maxHeight: {
+
+    // --- Panel Sizing ---
+    readonly property int maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
 
         return Math.max(300, barWindow.screen.height - 80);
     }
-    property real _sessionMaxHeight: 500
-    readonly property real _contentHeight: Math.max(0, _sessionMaxHeight - overlay.overshootBuffer)
-    property var _notifModel: []
+    property real sessionMaxHeight: 500
+    readonly property real contentHeight: Math.max(0, sessionMaxHeight - overlay.overshootBuffer)
 
-    function _syncModel() {
+    // --- Model State ---
+    property var notifModel: []
+
+    function syncModel() {
         var active = [];
         var src = MatusNotificationService.notifications;
         for (let i = 0; i < src.length; i++) {
             if (!src[i].closed)
                 active.push(src[i]);
         }
-        root._notifModel = active;
+        root.notifModel = active;
     }
 
     function open() {
@@ -40,8 +47,8 @@ Item {
             return;
 
         MatusLogger.log("Notif", "Opening notification panel");
-        _syncModel();
-        _sessionMaxHeight = Math.min(_maxHeight, 600 + overlay.overshootBuffer);
+        syncModel();
+        sessionMaxHeight = Math.min(maxHeight, 600 + overlay.overshootBuffer);
         overlay.open();
     }
 
@@ -52,6 +59,22 @@ Item {
 
     function toggle() {
         isOpen ? close() : open();
+    }
+
+    // add some delay only for during open
+    onIsOpenChanged: {
+        if (isOpen && MatusNotificationService.notificationCount === 0)
+            emptyLeapTimer.start();
+    }
+
+    Timer {
+        id: emptyLeapTimer
+
+        interval: 100
+        onTriggered: {
+            if (root.isOpen && MatusNotificationService.notificationCount === 0)
+                emptyCookie.triggerLeap();
+        }
     }
 
     Connections {
@@ -68,12 +91,13 @@ Item {
         barWindow: root.barWindow
         toggleWidgetId: "notificationToggle"
         popupWidth: root.panelWidth
-        popupHeight: root._sessionMaxHeight
-        contentHeight: root._contentHeight
+        popupHeight: root.sessionMaxHeight
+        contentHeight: root.contentHeight
         windowNamespace: "matushell:notifpanel"
         bgNamespace: "matushell:notifpanel:bg"
         onCloseRequested: root.close()
 
+        // Panel content: title, scrollable list, and empty state
         ColumnLayout {
             id: panelLayout
 
@@ -88,6 +112,7 @@ Item {
                 }
             }
 
+            // Panel title
             Text {
                 text: "Notifications"
                 color: Theming.surfaceOn
@@ -97,6 +122,7 @@ Item {
                 Layout.fillWidth: true
             }
 
+            // Notification list + floating Clear All button
             Item {
                 id: listContainer
 
@@ -104,6 +130,7 @@ Item {
                 Layout.fillHeight: true
                 visible: MatusNotificationService.notificationCount > 0
 
+                // Scrollable notification card list
                 ListView {
                     id: notifListView
 
@@ -115,10 +142,10 @@ Item {
                     clip: true
                     model: ScriptModel {
                         objectProp: "notifId"
-                        values: root._notifModel
+                        values: root.notifModel
                     }
 
-                    delegate: NotificationCard {
+                    delegate: NotificationPanelCard {
                         width: ListView.view.width
                         panelOpen: root.isOpen
                         onDismissClicked: {
@@ -181,15 +208,15 @@ Item {
                     Connections {
                         function onNotificationAdded(notifData) {
                             if (!notifData.closed)
-                                root._notifModel = [notifData].concat(root._notifModel);
+                                root.notifModel = [notifData].concat(root.notifModel);
                         }
 
                         function onNotificationRemoved(notifData) {
-                            var idx = root._notifModel.indexOf(notifData);
+                            var idx = root.notifModel.indexOf(notifData);
                             if (idx >= 0) {
-                                const newList = root._notifModel.slice();
+                                const newList = root.notifModel.slice();
                                 newList.splice(idx, 1);
-                                root._notifModel = newList;
+                                root.notifModel = newList;
                             }
                         }
 
@@ -197,6 +224,7 @@ Item {
                     }
                 }
 
+                // Floating Clear All action button
                 Row {
                     id: fabOverlay
 
@@ -215,6 +243,7 @@ Item {
                 }
             }
 
+            // Empty state with animated cookie icon and caption
             Item {
                 id: emptyState
 
@@ -222,23 +251,43 @@ Item {
                 Layout.fillHeight: true
                 visible: MatusNotificationService.notificationCount === 0
 
-                Column {
-                    anchors.centerIn: parent
-                    spacing: Theming.spacingMd
+                // when clearing so so visible changed immediately plays the anim
+                onVisibleChanged: {
+                    if (visible && root.isOpen)
+                        emptyCookie.triggerLeap();
+                }
 
-                    MatusIcon {
+                MaterialStateCookie {
+                    id: emptyCookie
+
+                    shapePreset: MaterialStateCookie.ShapePreset.Sunny
+                    contentMode: MaterialStateCookie.ContentMode.IconOnly
+                    iconName: "notifications_off"
+                    verticalCenterOffset: -(Theming.spacingLg + Theming.spacingMd)
+                }
+
+                Column {
+                    anchors.top: emptyCookie.bottom
+                    anchors.topMargin: Theming.spacingLg
+                    anchors.horizontalCenter: emptyCookie.horizontalCenter
+                    spacing: Theming.spacingSm
+
+                    Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "notifications_off"
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.pixelSize: Theming.iconSizeXXl
+                        text: "No Notifications"
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeLarge
+                        font.variableAxes: Theming.fontAxesDemiBold
                     }
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "No notifications"
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        text: "You're all caught up"
+                        color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
+                        font.pixelSize: Theming.fontSizeSmall
+                        opacity: Theming.opacityHint
                     }
                 }
             }
