@@ -102,27 +102,32 @@ Item {
                         }
                     }
 
-                    MatusIconButton {
-                        flat: true
-                        iconName: "expand_more"
-                        iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                        rotation: root.expanded ? 180 : 0
-                        onClicked: root.expanded = !root.expanded
+                    Row {
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: Theming.spacingSm
 
-                        Behavior on rotation {
-                            NumberAnimation {
-                                duration: Theming.motionDurationFastEffects
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.motionCurveFastEffects
+                        MatusIconButton {
+                            flat: true
+                            iconName: "expand_more"
+                            iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                            rotation: root.expanded ? 180 : 0
+                            onClicked: root.expanded = !root.expanded
+
+                            Behavior on rotation {
+                                NumberAnimation {
+                                    duration: Theming.motionDurationFastEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theming.motionCurveFastEffects
+                                }
                             }
                         }
-                    }
 
-                    MatusIconButton {
-                        flat: true
-                        iconName: "close"
-                        iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                        onClicked: exitAnim.start()
+                        MatusIconButton {
+                            flat: true
+                            iconName: "close"
+                            iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                            onClicked: exitAnim.start()
+                        }
                     }
                 }
             }
