@@ -33,18 +33,25 @@ Item {
     property string expandedSection: ""
     property string pendingAction: ""
 
-    // Calculate maximum available height for section dropdown details
+    // Calculate maximum available height for section dropdown details.
+    // Uses hardcoded base values * paddingMultiplier so detail heights scale
+    // proportionally with the user's paddingScale (matching the row heights
+    // used inside each detail widget).
     function getDetailHeightForSection(section) {
         var available = Math.max(100, maxHeight - collapsedContentHeight);
+
         switch (section) {
         case "network":
         case "bluetooth":
-            return Math.min(228, available);
+            // 3 rows (50px) + header (50px) + margins/spacing (28px)
+            return Math.min(228 * Theming.paddingMultiplier, available);
         case "audioOutput":
         case "audioInput":
-            return Math.min(168, available);
+            // 2 rows (48px) + header (48px) + margins/spacing (24px)
+            return Math.min(168 * Theming.paddingMultiplier, available);
         default:
-            return Math.min(250, available);
+            // 3 rows (48px) + header (48px) + margins/spacing (28px)
+            return Math.min(220 * Theming.paddingMultiplier, available);
         }
     }
 
