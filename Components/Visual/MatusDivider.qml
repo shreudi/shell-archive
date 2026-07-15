@@ -6,5 +6,5 @@ import qs.Core
 Rectangle {
     width: parent.width
     height: 1
-    color: Theming.outlineVariant
+    color: Theming.withAlpha(Theming.outlineVariant, Theming.opacityHint)
 }
