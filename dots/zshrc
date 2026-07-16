@@ -94,7 +94,7 @@ welcome_banner() {
     if [[ $(tput cols) -ge 110 ]]; then
         local padding="    "
         echo -ne "\e[36m"
-        sed "s/^/$padding/" ~/.config/fastfetch/ascii/arch-text.txt
+        sed "s/^/$padding/" ~/.config/fastfetch/ascii/welcome.txt
         echo -e "\e[0m"
     fi
 }
