@@ -446,6 +446,11 @@ if prompt_yesno "Install Matushell dotfiles?" true; then
     fi
     install_config "${DOT_SRCS[$name]}" "${DOT_DESTS[$name]}" "$mode"
     echo ""
+    if [ "$name" = "matugen" ]; then
+      echo -e "${BOLD}--- papirus-folders sudoers (matugen post-hook) ---${NC}"
+      setup_papirus_sudoers
+      echo ""
+    fi
   done
 
   fc-cache -f
@@ -453,10 +458,6 @@ if prompt_yesno "Install Matushell dotfiles?" true; then
 else
   info "Skipping dotfile installation"
 fi
-echo ""
-
-echo -e "${BOLD}--- papirus-folders sudoers ---${NC}"
-setup_papirus_sudoers
 echo ""
 
 echo -e "${BOLD}--- Shaders ---${NC}"
