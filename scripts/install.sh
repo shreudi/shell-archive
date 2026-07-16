@@ -357,6 +357,14 @@ PACMAN_PACKAGES=(
   cpupower
   trash-cli
   gnome-keyring
+  zsh
+  fzf
+  eza
+  zoxide
+  lazygit
+  yazi
+  zsh-autosuggestions
+  zsh-syntax-highlighting
 )
 
 AUR_PACKAGES=(
@@ -368,6 +376,7 @@ AUR_PACKAGES=(
   qtengine
   darkly-bin
   bibata-cursor-theme-bin
+  oh-my-zsh-git
 )
 
 echo -e "${BOLD}--- pacman packages ---${NC}"
@@ -457,6 +466,20 @@ if prompt_yesno "Install Matushell dotfiles?" true; then
       echo ""
     fi
   done
+
+  # ZSH config is a single file — copy only (users typically tweak their zshrc)
+  zshrc_src="$PROJECT_ROOT/dots/zshrc"
+  zshrc_dest="$HOME/.zshrc"
+  if [ -e "$zshrc_dest" ] && [ ! -L "$zshrc_dest" ]; then
+    ensure_backup_dir
+    mv "$zshrc_dest" "$BACKUP_DIR/.zshrc"
+    warn "Moved existing .zshrc to $BACKUP_DIR/.zshrc"
+  elif [ -L "$zshrc_dest" ]; then
+    rm "$zshrc_dest"
+  fi
+  cp "$zshrc_src" "$zshrc_dest"
+  ok ".zshrc copied -> $zshrc_dest"
+  echo ""
 
   # Thunar + XFCE4 deployed together (Thunar prefs span both dirs)
   choice=$(prompt_choice "  thunar+xfce4 — (s)ymlink or (c)opy?" "s" "s c")
