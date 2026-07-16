@@ -10,6 +10,10 @@ plugins=(
     sudo
     archlinux
 )
+
+######### Theming and Auto completion ##########
+ZSH_THEME="robbyrussell"
+
 source $ZSH/oh-my-zsh.sh
 
 # Load plugins from system path (pacman: /usr/share/zsh/plugins/)
@@ -17,10 +21,6 @@ source $ZSH/oh-my-zsh.sh
     source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 [[ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && \
     source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-
-
-######### Theming ##########
-ZSH_THEME="robbyrussell"
 
 # Terminal color sequences
 _shell_state=$(cat ~/.config/hypr/state/current-shell 2>/dev/null)
