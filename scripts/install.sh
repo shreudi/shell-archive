@@ -432,14 +432,16 @@ if prompt_yesno "Install Matushell dotfiles?" true; then
     ["hypr"]="$PROJECT_ROOT/dots/hypr"
     ["matugen"]="$PROJECT_ROOT/dots/matugen"
     ["fontconfig"]="$PROJECT_ROOT/dots/fontconfig"
+    ["kitty"]="$PROJECT_ROOT/dots/kitty"
   )
   declare -A DOT_DESTS=(
     ["hypr"]="$HOME/.config/hypr"
     ["matugen"]="$HOME/.config/matugen"
     ["fontconfig"]="$HOME/.config/fontconfig"
+    ["kitty"]="$HOME/.config/kitty"
   )
 
-  for name in hypr matugen fontconfig; do
+  for name in hypr matugen fontconfig kitty; do
     choice=$(prompt_choice "  $name — (s)ymlink or (c)opy?" "s" "s c")
     echo ""
     if [ "$choice" = "c" ]; then
