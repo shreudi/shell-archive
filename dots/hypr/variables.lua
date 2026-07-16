@@ -25,7 +25,7 @@ return {
 
 	-- Blur
 	blurEnabled = true,
-	blurSpecialWs = true,
+	blurSpecialWs = false,
 	blurPopups = true,
 	blurInputMethods = true,
 	blurSize = 10,
