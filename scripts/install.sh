@@ -27,7 +27,7 @@ DEPS_ONLY=false
 show_usage() {
   echo "Usage: $0 [OPTIONS]"
   echo ""
-  echo "  (no args)   Full install: deps + symlinks + sudoers + shaders + emojis"
+  echo "  (no args)   Full install: deps + dotfiles (copy/symlink) + sudoers + shaders + emojis"
   echo "  -d, --deps  Dependencies only"
   echo "  -h, --help  Show this help message"
 }
@@ -131,9 +131,50 @@ ensure_backup_dir() {
   mkdir -p "$BACKUP_DIR"
 }
 
-symlink_config() {
+prompt_yesno() {
+  local prompt_text="$1"
+  local default_yes="${2:-true}"
+  local hint
+  if [ "$default_yes" = true ]; then
+    hint="[Y/n]"
+  else
+    hint="[y/N]"
+  fi
+  local response
+  read -rp "$prompt_text $hint " response
+  if [ -z "$response" ]; then
+    [ "$default_yes" = true ] && return 0 || return 1
+  fi
+  case "$(echo "$response" | tr '[:upper:]' '[:lower:]')" in
+  y | yes) return 0 ;;
+  *) return 1 ;;
+  esac
+}
+
+prompt_choice() {
+  local prompt_text="$1"
+  local default_letter="$2"
+  shift 2
+  local valid_letters="$*"
+  local response
+  while true; do
+    read -rp "$prompt_text [$default_letter] " response
+    response="${response:-$default_letter}"
+    response="$(echo "$response" | tr '[:upper:]' '[:lower:]')"
+    for letter in $valid_letters; do
+      if [ "$response" = "$letter" ]; then
+        echo "$response"
+        return
+      fi
+    done
+    warn "Invalid choice. Enter one of: $valid_letters"
+  done
+}
+
+install_config() {
   local src="$1"
   local dest="$2"
+  local mode="$3"
   local name
   name=$(basename "$dest")
 
@@ -145,23 +186,51 @@ symlink_config() {
   local src_canon
   src_canon=$(cd "$src" && pwd)
 
-  if [ -e "$dest" ] || [ -L "$dest" ]; then
-    local dest_canon
-    dest_canon=$(readlink -f "$dest" 2>/dev/null || echo "")
-
-    if [ "$dest_canon" = "$src_canon" ]; then
-      ok "$name already symlinked correctly"
-      return 0
+  if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
+    mkdir -p "$(dirname "$dest")"
+    if [ "$mode" = "copy" ]; then
+      cp -r "$src_canon" "$dest"
+      ok "$name copied -> $dest"
+    else
+      ln -s "$src_canon" "$dest"
+      ok "$name symlinked -> $src_canon"
     fi
+    return 0
+  fi
 
+  local dest_canon
+  dest_canon=$(readlink -f "$dest" 2>/dev/null || echo "")
+  local is_symlink=false
+  [ -L "$dest" ] && is_symlink=true
+
+  if [ "$is_symlink" = true ] && [ "$dest_canon" = "$src_canon" ]; then
+    if [ "$mode" = "copy" ]; then
+      rm "$dest"
+      cp -r "$src_canon" "$dest"
+      ok "$name migrated symlink -> copy"
+    else
+      ok "$name already symlinked correctly"
+    fi
+    return 0
+  fi
+
+  if [ "$is_symlink" = true ]; then
+    warn "Removing $name symlink (was -> $dest_canon)"
+    rm "$dest"
+  else
     ensure_backup_dir
     mv "$dest" "$BACKUP_DIR/$name"
     warn "Moved existing $name to $BACKUP_DIR/$name"
   fi
 
   mkdir -p "$(dirname "$dest")"
-  ln -s "$src_canon" "$dest"
-  ok "$name symlinked -> $src_canon"
+  if [ "$mode" = "copy" ]; then
+    cp -r "$src_canon" "$dest"
+    ok "$name copied -> $dest"
+  else
+    ln -s "$src_canon" "$dest"
+    ok "$name symlinked -> $src_canon"
+  fi
 }
 
 setup_papirus_sudoers() {
@@ -285,16 +354,20 @@ PACMAN_PACKAGES=(
   thunar
   adw-gtk-theme
   cava
+  cpupower
+  trash-cli
+  gnome-keyring
 )
 
 AUR_PACKAGES=(
-  python-materialyoucolor3
+  python-materialyoucolor
   hyprshade
   ttf-google-sans
   ttf-material-symbols-variable
   papirus-folders
   qtengine
-  darkly
+  darkly-bin
+  bibata-cursor-theme-bin
 )
 
 echo -e "${BOLD}--- pacman packages ---${NC}"
@@ -350,16 +423,44 @@ fi
 # --- FULL INSTALL PHASE ---
 
 echo ""
-echo -e "${BOLD}--- papirus-folders sudoers ---${NC}"
-setup_papirus_sudoers
+echo -e "${BOLD}--- Dotfiles ---${NC}"
 echo ""
+if prompt_yesno "Install Matushell dotfiles?" true; then
+  echo ""
 
-echo -e "${BOLD}--- Config symlinks ---${NC}"
-symlink_config "$PROJECT_ROOT/dots/hypr" "$HOME/.config/hypr"
-symlink_config "$PROJECT_ROOT/dots/matugen" "$HOME/.config/matugen"
-symlink_config "$PROJECT_ROOT/dots/fontconfig" "$HOME/.config/fontconfig"
-fc-cache -f
-ok "Font cache refreshed"
+  declare -A DOT_SRCS=(
+    ["hypr"]="$PROJECT_ROOT/dots/hypr"
+    ["matugen"]="$PROJECT_ROOT/dots/matugen"
+    ["fontconfig"]="$PROJECT_ROOT/dots/fontconfig"
+  )
+  declare -A DOT_DESTS=(
+    ["hypr"]="$HOME/.config/hypr"
+    ["matugen"]="$HOME/.config/matugen"
+    ["fontconfig"]="$HOME/.config/fontconfig"
+  )
+
+  for name in hypr matugen fontconfig; do
+    choice=$(prompt_choice "  $name — (s)ymlink or (c)opy?" "s" "s c")
+    echo ""
+    if [ "$choice" = "c" ]; then
+      mode="copy"
+    else
+      mode="symlink"
+    fi
+    install_config "${DOT_SRCS[$name]}" "${DOT_DESTS[$name]}" "$mode"
+    echo ""
+    if [ "$name" = "matugen" ]; then
+      echo -e "${BOLD}--- papirus-folders sudoers (matugen post-hook) ---${NC}"
+      setup_papirus_sudoers
+      echo ""
+    fi
+  done
+
+  fc-cache -f
+  ok "Font cache refreshed"
+else
+  info "Skipping dotfile installation"
+fi
 echo ""
 
 echo -e "${BOLD}--- Shaders ---${NC}"
@@ -377,7 +478,18 @@ echo "  asdbctl — Apple Studio Display brightness control"
 echo "    Install from AUR or source: https://github.com/juliuszint/asdbctl"
 echo ""
 
-echo -e "${BOLD}============================================${NC}"
+printf "%b" "$BOLD"
+cat <<'BANNER'
+    __  ______  ________  _______ __  __________    __ 
+   /  |/  /   |/_  __/ / / / ___// / / / ____/ /   / / 
+  / /|_/ / /| | / / / / / /\__ \/ /_/ / __/ / /   / /  
+ / /  / / ___ |/ / / /_/ /___/ / __  / /___/ /___/ /___
+/_/  /_/_/  |_/_/  \____//____/_/ /_/_____/_____/_____/
+BANNER
+echo ""
+echo "================================================="
+printf "%b\n" "$NC"
+
 ok "Full install complete!"
 if [ -n "$BACKUP_DIR" ]; then
   warn "Existing configs backed up to: $BACKUP_DIR"
