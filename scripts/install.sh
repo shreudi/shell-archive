@@ -475,6 +475,14 @@ echo "  asdbctl — Apple Studio Display brightness control"
 echo "    Install from AUR or source: https://github.com/juliuszint/asdbctl"
 echo ""
 
+printf "%b" "$BOLD"
+cat <<'BANNER'
+   __  ______  ________  _______ __  __________    __
+  /  |/  /   |/_  __/ / / / ___// / / / ____/ /   / /
+ / /|_/ / /| | / / / /_/ /___/ / __  / /___/ /___/ /___
+/_/  /_/_/  |_/_/  \____//____/_/ /_/_____/_____/_____/
+BANNER
+printf "%b\n" "$NC"
 echo -e "${BOLD}============================================${NC}"
 ok "Full install complete!"
 if [ -n "$BACKUP_DIR" ]; then
