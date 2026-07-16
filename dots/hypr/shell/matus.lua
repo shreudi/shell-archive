@@ -6,20 +6,10 @@ local vars = require("variables")
 -----------------------------
 ---- Layer rules (matushell:*) ----
 -----------------------------
--- Disable Hyprland layer animations so QML animations are the sole driver.
+-- Disable Hyprland layer animations Matushell use their own QML anims.
 hl.layer_rule({ match = { namespace = "^matushell:.*" }, no_anim = true })
--- Unified shell surface: blur + ignore_alpha (all shell backgrounds live here).
--- Overridden dynamically by MatusConfig._updateHyprlandIgnoreAlpha when the user
--- changes blur/transparency settings.
+-- Disable Hyprland blur Matushell controls their own blur.
 hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }, blur = false, ignore_alpha = 0.0 })
--- Non-visual overlays: no blur needed.
-hl.layer_rule({ match = { namespace = "^matushell:screencorners$" }, blur = false })
--- Reservation windows are invisible space-holders — no blur needed
-hl.layer_rule({ match = { namespace = "^matushell:reservation$" }, blur = false })
--- Wallpaper background renders at WlrLayer.Background — no blur needed
-hl.layer_rule({ match = { namespace = "^matushell:wallpaper$" }, blur = false })
--- BackgroundWidgets render at WlrLayer.Bottom — no blur needed
-hl.layer_rule({ match = { namespace = "^matushell:visualizer$" }, blur = false })
 
 -----------------------------
 ---- Matushell global binds ----
@@ -27,11 +17,16 @@ hl.layer_rule({ match = { namespace = "^matushell:visualizer$" }, blur = false }
 
 hl.bind("SUPER + I", hl.dsp.global("matushell:settings"))
 hl.bind("SUPER + N", hl.dsp.global("matushell:notifications"))
-hl.bind("SUPER + B", hl.dsp.global("matushell:controlCenter"))
-hl.bind("SUPER + T", hl.dsp.global("matushell:themeToggle"))
-hl.bind("SUPER + D", hl.dsp.global("matushell:toggleDnd"))
+hl.bind("SUPER + H", hl.dsp.global("matushell:controlCenter"))
+hl.bind("SUPER + L", hl.dsp.global("matushell:lock"))
 hl.bind("SUPER + V", hl.dsp.global("matushell:clipboard"))
 hl.bind("SUPER + Period", hl.dsp.global("matushell:emoji"))
+hl.bind("SUPER + SHIFT + C", hl.dsp.global("matushell:colorPicker"))
+hl.bind("CTRL + ALT + Delete", hl.dsp.global("matushell:powerMenu"))
+hl.bind("SUPER + ALT + D", hl.dsp.global("matushell:toggleDnd"))
+hl.bind("SUPER + ALT + M", hl.dsp.global("matushell:mediaPlayer"))
+hl.bind("SUPER + ALT + T", hl.dsp.global("matushell:themeToggle"))
+
 -- Super_L release: hl.dsp.global does not fire on Super_L due to a Hyprland
 -- quirk. Route via hyprctl dispatch using the new Lua expression syntax instead.
 hl.bind(
@@ -39,17 +34,6 @@ hl.bind(
 	hl.dsp.exec_cmd("hyprctl dispatch \"hl.dsp.global('matushell:launcher')\""),
 	{ release = true }
 )
-
--- Power menu / media player / color picker / lock
-hl.bind("CTRL + ALT + Delete", hl.dsp.global("matushell:powerMenu"))
-hl.bind("SUPER + SHIFT + M", hl.dsp.global("matushell:mediaPlayer"))
-hl.bind("SUPER + SHIFT + C", hl.dsp.global("matushell:colorPicker"))
-hl.bind("SUPER + L", hl.dsp.global("matushell:lock"))
-
--- OSD — audio: XF86Audio binds intentionally omitted. On laptops wireplumber
--- intercepts these and changes volume via Pipewire; a Hyprland bind would
--- double-step. Osd.qml watches MatusAudioService reactively instead. Users
--- without laptop media keys should use the Super binds below.
 
 -- OSD — brightness (safe on laptops, handled at kernel level — no double-fire)
 hl.bind("XF86MonBrightnessUp", hl.dsp.global("matushell:brightnessUp"), { locked = true, repeating = true })
