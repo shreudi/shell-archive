@@ -288,13 +288,14 @@ PACMAN_PACKAGES=(
 )
 
 AUR_PACKAGES=(
-  python-materialyoucolor3
+  python-materialyoucolor
   hyprshade
   ttf-google-sans
   ttf-material-symbols-variable
   papirus-folders
   qtengine
-  darkly
+  darkly-bin
+  bibata-cursor-theme-bin
 )
 
 echo -e "${BOLD}--- pacman packages ---${NC}"
