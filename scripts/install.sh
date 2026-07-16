@@ -354,6 +354,9 @@ PACMAN_PACKAGES=(
   thunar
   adw-gtk-theme
   cava
+  cpupower
+  trash-cli
+  gnome-keyring
 )
 
 AUR_PACKAGES=(
