@@ -28,6 +28,7 @@ SEQUENCES_PATH = os.path.join(CACHE_DIR, "sequences.txt")
 def write_kitty(term, mc):
     os.makedirs(os.path.dirname(KITTY_PATH), exist_ok=True)
     with open(KITTY_PATH, "w") as f:
+        f.write("# --- Terminal colors ---\n")
         f.write(f"background {term['term0']}\n")
         f.write(f"foreground {term['term7']}\n")
         f.write(f"cursor {term['term7']}\n")
@@ -42,7 +43,7 @@ def write_kitty(term, mc):
             f.write(f"color{i} {term[f'term{i}']}\n")
 
         # --- Dynamic Tab Bar Colors ---
-        f.write("\n# --- Tab bar settings synced with Matugen ---\n")
+        f.write("\n# --- Tab bar colors ---\n")
         # Active tab: Surface text on Primary background
         f.write(f"active_tab_foreground {mc.get('surface', term['term0'])}\n")
         f.write(f"active_tab_background {mc.get('primary', term['term1'])}\n")

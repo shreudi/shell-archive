@@ -357,6 +357,14 @@ PACMAN_PACKAGES=(
   cpupower
   trash-cli
   gnome-keyring
+  zsh
+  fzf
+  eza
+  zoxide
+  lazygit
+  yazi
+  zsh-autosuggestions
+  zsh-syntax-highlighting
 )
 
 AUR_PACKAGES=(
@@ -368,6 +376,7 @@ AUR_PACKAGES=(
   qtengine
   darkly-bin
   bibata-cursor-theme-bin
+  oh-my-zsh-git
 )
 
 echo -e "${BOLD}--- pacman packages ---${NC}"
@@ -425,42 +434,86 @@ fi
 echo ""
 echo -e "${BOLD}--- Dotfiles ---${NC}"
 echo ""
-if prompt_yesno "Install Matushell dotfiles?" true; then
-  echo ""
 
-  declare -A DOT_SRCS=(
-    ["hypr"]="$PROJECT_ROOT/dots/hypr"
-    ["matugen"]="$PROJECT_ROOT/dots/matugen"
-    ["fontconfig"]="$PROJECT_ROOT/dots/fontconfig"
-  )
-  declare -A DOT_DESTS=(
-    ["hypr"]="$HOME/.config/hypr"
-    ["matugen"]="$HOME/.config/matugen"
-    ["fontconfig"]="$HOME/.config/fontconfig"
-  )
+# Per-config install helper: Y/n gate then copy/symlink choice (default: copy)
+deploy_dotfile() {
+  local name="$1"
+  local src="$2"
+  local dest="$3"
 
-  for name in hypr matugen fontconfig; do
-    choice=$(prompt_choice "  $name — (s)ymlink or (c)opy?" "s" "s c")
+  if prompt_yesno "  Install $name?" true; then
+    local choice
+    choice=$(prompt_choice "  $name — (c)opy or (s)ymlink?" "c" "c s")
     echo ""
     if [ "$choice" = "c" ]; then
-      mode="copy"
+      install_config "$src" "$dest" "copy"
     else
-      mode="symlink"
+      install_config "$src" "$dest" "symlink"
     fi
-    install_config "${DOT_SRCS[$name]}" "${DOT_DESTS[$name]}" "$mode"
     echo ""
-    if [ "$name" = "matugen" ]; then
-      echo -e "${BOLD}--- papirus-folders sudoers (matugen post-hook) ---${NC}"
-      setup_papirus_sudoers
-      echo ""
-    fi
-  done
+    return 0
+  else
+    info "Skipping $name"
+    echo ""
+    return 1
+  fi
+}
 
-  fc-cache -f
-  ok "Font cache refreshed"
-else
-  info "Skipping dotfile installation"
+deploy_dotfile "hypr" "$PROJECT_ROOT/dots/hypr" "$HOME/.config/hypr" || true
+
+if deploy_dotfile "matugen" "$PROJECT_ROOT/dots/matugen" "$HOME/.config/matugen"; then
+  echo -e "${BOLD}--- papirus-folders sudoers (matugen post-hook) ---${NC}"
+  setup_papirus_sudoers
+  echo ""
 fi
+
+deploy_dotfile "fontconfig" "$PROJECT_ROOT/dots/fontconfig" "$HOME/.config/fontconfig" || true
+deploy_dotfile "kitty" "$PROJECT_ROOT/dots/kitty" "$HOME/.config/kitty" || true
+deploy_dotfile "yazi" "$PROJECT_ROOT/dots/yazi" "$HOME/.config/yazi" || true
+
+# Thunar + XFCE4 deployed together (Thunar prefs span both dirs)
+if prompt_yesno "  Install thunar+xfce4?" true; then
+  choice=$(prompt_choice "  thunar+xfce4 — (c)opy or (s)ymlink?" "c" "c s")
+  echo ""
+  if [ "$choice" = "c" ]; then
+    mode="copy"
+  else
+    mode="symlink"
+  fi
+  install_config "$PROJECT_ROOT/dots/Thunar" "$HOME/.config/Thunar" "$mode"
+  echo ""
+  install_config "$PROJECT_ROOT/dots/xfce4" "$HOME/.config/xfce4" "$mode"
+  echo ""
+else
+  info "Skipping thunar+xfce4"
+  echo ""
+fi
+
+# ZSH config is copy only
+if prompt_yesno "  Install zshrc?" true; then
+  echo ""
+  zshrc_src="$PROJECT_ROOT/dots/zshrc"
+  zshrc_dest="$HOME/.zshrc"
+  if [ -e "$zshrc_dest" ] && [ ! -L "$zshrc_dest" ]; then
+    ensure_backup_dir
+    mv "$zshrc_dest" "$BACKUP_DIR/.zshrc"
+    warn "Moved existing .zshrc to $BACKUP_DIR/.zshrc"
+  elif [ -L "$zshrc_dest" ]; then
+    rm "$zshrc_dest"
+  fi
+  cp "$zshrc_src" "$zshrc_dest"
+  ok ".zshrc copied -> $zshrc_dest"
+  echo ""
+else
+  info "Skipping zshrc"
+  echo ""
+fi
+
+# Fastfetch config
+deploy_dotfile "fastfetch" "$PROJECT_ROOT/dots/fastfetch" "$HOME/.config/fastfetch" || true
+
+fc-cache -f
+ok "Font cache refreshed"
 echo ""
 
 echo -e "${BOLD}--- Shaders ---${NC}"

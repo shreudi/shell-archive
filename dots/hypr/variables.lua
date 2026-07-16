@@ -25,13 +25,13 @@ return {
 
 	-- Blur
 	blurEnabled = true,
-	blurSpecialWs = true,
+	blurSpecialWs = false,
 	blurPopups = true,
 	blurInputMethods = true,
 	blurSize = 10,
 	blurPasses = 3,
 	blurXray = true,
-	blurNoise = 0.05,
+	blurNoise = 0.04,
 	blurBrightness = 1,
 	blurContrast = 0.89,
 	blurVibrancy = 0.5,

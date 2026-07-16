@@ -195,9 +195,7 @@ hl.bind(
 )
 
 --- System ---
-hl.bind(vars.superMod .. " + SHIFT + E", hl.dsp.exit())
-hl.bind(vars.superMod .. " + SHIFT + P", hl.dsp.dpms())
+hl.bind(vars.superMod .. " + ALT + Q", hl.dsp.exec_cmd(hypr .. "/scripts/killapp.sh"))
 hl.bind(vars.superMod .. " + SHIFT + G", hl.dsp.exec_cmd(hypr .. "/scripts/gamemode.sh"))
-hl.bind(vars.superMod .. " + SHIFT + Q", hl.dsp.exec_cmd(hypr .. "/scripts/killapp.sh"))
 hl.bind(vars.superMod .. " + SHIFT + K", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
 hl.bind(vars.superMod .. " + SHIFT + L", hl.dsp.exec_cmd("systemctl suspend"), { locked = true })
