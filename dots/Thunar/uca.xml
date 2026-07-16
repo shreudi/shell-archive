@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>1784192235739743-1</unique-id>
+	<command>exo-open --working-directory %f --launch TerminalEmulator</command>
+	<description>Open Terminal in current directory</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+  </action>
+<action>
+	<icon>folder-adwaita-locked</icon>
+	<name>Open as Admin</name>
+	<submenu></submenu>
+	<unique-id>1772923804409790-1</unique-id>
+	<command>thunar admin://%f</command>
+	<description>Open as Admin</description>
+	<range>*</range>
+	<patterns>*</patterns>
+	<directories/>
+	<other-files/>
+	<text-files/>
+  </action>
+</actions>

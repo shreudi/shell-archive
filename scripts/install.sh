@@ -456,6 +456,19 @@ if prompt_yesno "Install Matushell dotfiles?" true; then
     fi
   done
 
+  # Thunar + XFCE4 deployed together (Thunar prefs span both dirs)
+  choice=$(prompt_choice "  thunar+xfce4 — (s)ymlink or (c)opy?" "s" "s c")
+  echo ""
+  if [ "$choice" = "c" ]; then
+    mode="copy"
+  else
+    mode="symlink"
+  fi
+  install_config "$PROJECT_ROOT/dots/Thunar" "$HOME/.config/Thunar" "$mode"
+  echo ""
+  install_config "$PROJECT_ROOT/dots/xfce4" "$HOME/.config/xfce4" "$mode"
+  echo ""
+
   fc-cache -f
   ok "Font cache refreshed"
 else

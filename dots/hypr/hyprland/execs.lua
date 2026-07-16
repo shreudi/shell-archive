@@ -24,6 +24,9 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme '" .. vars.cursorTheme .. "'")
 	hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-size " .. vars.cursorSize)
 
+	-- Forward terminal preference to XFCE (exo-open / Thunar "Open Terminal Here")
+	hl.exec_cmd("xfconf-query -c xfce4-helpers -p /TerminalEmulator -n -t string -s '" .. vars.terminal .. "'")
+
 	-- Forward bluetooth media commands to MPRIS
 	hl.exec_cmd("mpris-proxy")
 
