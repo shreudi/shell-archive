@@ -1,12 +1,12 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Shapes
 import qs.Core
 
 // Material 3 Expressive Wave Slider (Figma Spec Geometry)
 // Features: 16px thick track, 4x44 pill handle, 6px track gaps,
 // asymmetric track radii (8px outer, 2px inner), flatten-on-pause.
+// Rendering: Canvas with bezier wave + native round lineCap on both ends.
 Item {
     id: root
 
@@ -22,7 +22,7 @@ Item {
     property real amplitudeMultiplier: 0.35
 
     // --- Colors ---
-    property color trackColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.layerTransparency + 0.1) // slightly more opaque
+    property color trackColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.layerTransparency + 0.2) // slightly more opaque
     property color fillColor: Theming.primary
     property color playheadColor: Theming.primary
     property color stopColor: Theming.primary
@@ -53,23 +53,9 @@ Item {
     // M3 FLATTEN-ON-PAUSE: Animate amplitude to 0 when playback stops
     property real currentAmp: isPlaying ? amplitude : 0
 
-    Behavior on currentAmp {
-        NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.OutCubic
-        }
-    }
-
     // Active track thinness — wave stroke + caps render thinner than the remaining
     // track while waving, matching it when paused. 0.6 = 60% of lineWidth.
     property real activeLineWidth: isPlaying ? lineWidth * 0.6 : lineWidth
-
-    Behavior on activeLineWidth {
-        NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.OutCubic
-        }
-    }
 
     // --- Derived math ---
     readonly property real _range: to - from
@@ -83,12 +69,6 @@ Item {
 
     readonly property real wavelength: Math.max(1e-6, root._effectiveWidth / Math.max(1, root.frequency))
     readonly property real _k: (2 * Math.PI) / Math.max(1e-6, wavelength)
-    readonly property real _waveOffsetX: {
-        var r = root._phase / root._k;
-        var m = root.wavelength;
-        r = r % m;
-        return r < 0 ? -(r + m) : -r;
-    }
 
     readonly property bool _windowVisible: root.Window.window ? root.Window.window.visible : false
 
@@ -98,61 +78,32 @@ Item {
         return Math.round(v * dpr) / dpr;
     }
 
-    function waveY(x) {
-        return root.height / 2 + root.currentAmp * Math.sin(root._k * x + root._phase);
-    }
-
-    function buildDynamicWave() {
-        // Start the math exactly at the center of where the round cap should be
-        var startX = root._trackOuterRadius;
-        var endX = root.width + root.wavelength;
-
-        if (endX <= startX) {
-            waveSvg.path = "";
-            return;
-        }
-
-        var halfPeriod = root.wavelength / 2;
-        var midY = root.height / 2;
-        var x0 = startX;
-
-        // Calculate Y with phase baked in
-        var y0 = midY + root.currentAmp * Math.sin(root._k * x0 + root._phase);
-        var d = "M " + x0 + " " + y0;
-
-        while (x0 < endX) {
-            var x1 = Math.min(x0 + halfPeriod, endX);
-            var dx = x1 - x0;
-
-            var yA = midY + root.currentAmp * Math.sin(root._k * x0 + root._phase);
-            var yB = midY + root.currentAmp * Math.sin(root._k * x1 + root._phase);
-
-            // Derivatives for perfect bezier curves, baking in the phase
-            var dyA = root.currentAmp * Math.cos(root._k * x0 + root._phase) * root._k;
-            var dyB = root.currentAmp * Math.cos(root._k * x1 + root._phase) * root._k;
-
-            var c1x = x0 + dx / 3;
-            var c1y = yA + (dyA * dx) / 3;
-            var c2x = x1 - dx / 3;
-            var c2y = yB - (dyB * dx) / 3;
-
-            d += " C " + c1x + " " + c1y + " " + c2x + " " + c2y + " " + x1 + " " + yB;
-            x0 = x1;
-        }
-        waveSvg.path = d;
-    }
-
     implicitHeight: Math.max(amplitude * 2 + lineWidth, _handleBaseHeight)
 
-    onWidthChanged: Qt.callLater(buildDynamicWave)
-    onHeightChanged: Qt.callLater(buildDynamicWave)
-    onCurrentAmpChanged: Qt.callLater(buildDynamicWave)
-    onWavelengthChanged: Qt.callLater(buildDynamicWave)
-    on_WaveProgressChanged: buildDynamicWave()
-    Component.onCompleted: buildDynamicWave()
+    // Repaint the wave canvas whenever any painted root property changes
+    on_WaveProgressChanged: waveCanvas.requestPaint()
+    on_FilledWidthChanged: waveCanvas.requestPaint()
+    onCurrentAmpChanged: waveCanvas.requestPaint()
+    onActiveLineWidthChanged: waveCanvas.requestPaint()
+    onFillColorChanged: waveCanvas.requestPaint()
+
+    Behavior on currentAmp {
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.OutCubic
+        }
+    }
+
+    Behavior on activeLineWidth {
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.OutCubic
+        }
+    }
 
     Behavior on _pos {
         enabled: !root._dragging
+
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
@@ -201,77 +152,68 @@ Item {
     }
 
     // --- Active Wave Track ---
+    // Canvas: bezier wave stroke with native round lineCap — no separate cap elements.
+    // endX pulled back by w/2 so the round cap tip lands exactly at _filledWidth,
+    // giving the same gap to the handle as the inactive track has on its left side.
+    Canvas {
+        id: waveCanvas
 
-    // The Clipped Wave Container
-    Item {
-        id: filledClip
+        anchors.fill: parent
+        // Render at physical pixel resolution for HiDPI crispness (matches snap() convention)
+        canvasSize: Qt.size(Math.max(1, width * root.dpr), Math.max(1, height * root.dpr))
+        z: 1
 
-        x: 0
-        // Stop the flat clip 2px early (only when fully past the left cap) to leave room for our trailing cap
-        width: root._filledWidth > root._trackOuterRadius ? root._filledWidth - root._trackInnerRadius : root._filledWidth
-        height: root.height
-        clip: true
-        visible: root._filledWidth > 0
-        anchors.verticalCenter: parent.verticalCenter
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        Component.onCompleted: requestPaint()
 
-        Shape {
-            id: waveShape
+        onPaint: {
+            const ctx = getContext("2d");
+            ctx.reset();
+            ctx.scale(root.dpr, root.dpr);
 
-            anchors.fill: parent
-            antialiasing: true
-            preferredRendererType: Shape.CurveRenderer
+            const w = snap(root.activeLineWidth);
+            const midY = root.height / 2;
+            const k = root._k;
+            const amp = root.currentAmp;
+            const ph = root._phase;
 
-            ShapePath {
-                strokeColor: root.fillColor
-                strokeWidth: snap(root.activeLineWidth)
-                capStyle: ShapePath.RoundCap // Perfect native left round cap
-                fillColor: "transparent"
+            // capX: stroke start. When fill is zero show the dot at the left edge.
+            // Once fill grows past _trackOuterRadius the left cap pins there.
+            const capX = root._filledWidth <= 0 ? 0 : Math.min(root._trackOuterRadius, root._filledWidth);
+            // Pull endX back by w/2 so the round cap tip lands at _filledWidth,
+            // matching the inactive track gap. Clamps to capX so tiny fills show as a dot.
+            const endX = Math.max(capX, root._filledWidth - w / 2);
+            const startY = midY + amp * Math.sin(k * capX + ph);
 
-                PathSvg {
-                    id: waveSvg
-                    path: ""
-                }
+            ctx.strokeStyle = root.fillColor;
+            ctx.lineWidth = w;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
 
-                Behavior on strokeColor {
-                    ColorAnimation {
-                        duration: Theming.motionDurationDefaultEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveDefaultEffects
-                    }
+            ctx.beginPath();
+            ctx.moveTo(capX, startY);
+
+            if (endX <= capX) {
+                // Zero-length stroke: lineCap=round renders a filled circle (the cap dot).
+                ctx.lineTo(capX, startY);
+            } else {
+                // Half-period cubic bezier segments — derivative-matched for perfect sine
+                // smoothness, identical quality to the original Shape/CurveRenderer path.
+                const halfPeriod = root.wavelength / 2;
+                let x0 = capX;
+                while (x0 < endX) {
+                    const x1 = Math.min(x0 + halfPeriod, endX);
+                    const dx = x1 - x0;
+                    const yA = midY + amp * Math.sin(k * x0 + ph);
+                    const yB = midY + amp * Math.sin(k * x1 + ph);
+                    const dyA = amp * Math.cos(k * x0 + ph) * k;
+                    const dyB = amp * Math.cos(k * x1 + ph) * k;
+                    ctx.bezierCurveTo(x0 + dx / 3, yA + (dyA * dx) / 3, x1 - dx / 3, yB - (dyB * dx) / 3, x1, yB);
+                    x0 = x1;
                 }
             }
-        }
-    }
-
-    // The Trailing Cap (Right side inner radius matching empty track)
-    Item {
-        id: trailingCap
-
-        // Position exactly at the end of the clipped wave container
-        x: root._filledWidth - root._trackInnerRadius
-        width: root._trackInnerRadius
-        height: root.height
-        anchors.verticalCenter: parent.verticalCenter
-        clip: true
-
-        // Only show once we've grown past the initial left start cap
-        visible: root._filledWidth > root._trackOuterRadius
-
-        Rectangle {
-            width: snap(root.activeLineWidth)
-            height: snap(root.activeLineWidth)
-            color: root.fillColor
-
-            // Lock to the right edge of our 2px slice
-            anchors.right: parent.right
-
-            // Inline the wave math to guarantee 60fps property binding as the phase animates
-            y: (root.height / 2 + root.currentAmp * Math.sin(root._k * root._filledWidth + root._phase)) - height / 2
-
-            // Apply the exact inner track radius (2px).
-            // Because the left side of this rectangle is pushed outside the clip bounds,
-            // only the right-side corners are visible, creating a perfect asymmetrical cap.
-            radius: root._trackInnerRadius
+            ctx.stroke();
         }
     }
 
