@@ -17,28 +17,28 @@
           "format": "{user-name}"
       },
       {
-          "key": "    │ {#33}󰇅 hname   {#keys}│",
+          "key": "    │ {#32}󰇅 hname   {#keys}│",
           "type": "title",
           "format": "{host-name}"
       },
       {
-          "key": "    │ {#32}󰅐 uptime  {#keys}│",
+          "key": "    │ {#33}󰅐 uptime  {#keys}│",
           "type": "uptime"
       },
       {
-          "key": "    │ {#36} kernel  {#keys}│",
+          "key": "    │ {#35} kernel  {#keys}│",
           "type": "kernel"
       },
       {
-          "key": "    │ {#34}󰇄 desktop {#keys}│",
+          "key": "    │ {#36}󰇄 desktop {#keys}│",
           "type": "de"
       },
       {
-          "key": "    │ {#35} term    {#keys}│",
+          "key": "    │ {#31} term    {#keys}│",
           "type": "terminal"
       },
       {
-          "key": "    │ {#31} shell   {#keys}│",
+          "key": "    │ {#32} shell   {#keys}│",
           "type": "shell"
       },
       {
@@ -49,7 +49,7 @@
           "showpecorecount": false
       },
       {
-          "key": "    │ {#32}󰾲 gpu     {#keys}│",
+          "key": "    │ {#36}󰾲 gpu     {#keys}│",
           "type": "gpu",
           "driverspecific": false,
           "detectionmethod": "pci",
@@ -57,12 +57,12 @@
           "hidetype": "none"
       },
       {
-          "key": "    │ {#34}󰉉 disk    {#keys}│",
+          "key": "    │ {#37}󰉉 disk    {#keys}│",
           "type": "disk",
           "folders": ""
       },
       {
-          "key": "    │ {#36} memory  {#keys}│",
+          "key": "    │ {#35} memory  {#keys}│",
           "type": "memory"
       },
       {
@@ -70,7 +70,7 @@
           "type": "custom"
       },
       {
-          "key": "    │ {#35} colors  {#keys}│",
+          "key": "    │ {#39} colors  {#keys}│",
           "type": "colors",
           "symbol": "circle"
       },
