@@ -111,7 +111,6 @@ Item {
             spacing: Theming.spacingSm
 
             MatusWaveSlider {
-                variant: MatusWaveSlider.Variant.L
                 width: parent.width
                 value: root._player ? root._player.position : 0
                 from: 0

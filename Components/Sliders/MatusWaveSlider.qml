@@ -10,27 +10,19 @@ import qs.Core
 Item {
     id: root
 
-    enum Variant {
-        XS,
-        S,
-        M,
-        L
-    }
-
     // --- Public API ---
     property real value: 0
     property real from: 0
     property real to: 100
     property bool isPlaying: false
     property bool seekEnabled: true
-    property int variant: MatusWaveSlider.Variant.M
 
     // --- Wave Math ---
-    property int frequency: 6
+    property int frequency: 7
     property real amplitudeMultiplier: 0.35
 
     // --- Colors ---
-    property color trackColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.layerTransparency + 0.2) // slightly more opaque
+    property color trackColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.layerTransparency + 0.1) // slightly more opaque
     property color fillColor: Theming.primary
     property color playheadColor: Theming.primary
     property color stopColor: Theming.primary
@@ -110,30 +102,40 @@ Item {
         return root.height / 2 + root.currentAmp * Math.sin(root._k * x + root._phase);
     }
 
-    function buildStaticWave() {
-        var start = snap(root.lineWidth / 2) - 2 * root.wavelength;
-        var end = root.width + 2 * root.wavelength;
-        if (end <= start) {
+    function buildDynamicWave() {
+        // Start the math exactly at the center of where the round cap should be
+        var startX = root._trackOuterRadius;
+        var endX = root.width + root.wavelength;
+
+        if (endX <= startX) {
             waveSvg.path = "";
             return;
         }
 
         var halfPeriod = root.wavelength / 2;
         var midY = root.height / 2;
-        var x0 = start;
-        var d = "M " + x0 + " " + (midY + root.currentAmp * Math.sin(root._k * x0));
+        var x0 = startX;
 
-        while (x0 < end) {
-            var x1 = Math.min(x0 + halfPeriod, end);
+        // Calculate Y with phase baked in
+        var y0 = midY + root.currentAmp * Math.sin(root._k * x0 + root._phase);
+        var d = "M " + x0 + " " + y0;
+
+        while (x0 < endX) {
+            var x1 = Math.min(x0 + halfPeriod, endX);
             var dx = x1 - x0;
-            var yA = midY + root.currentAmp * Math.sin(root._k * x0);
-            var yB = midY + root.currentAmp * Math.sin(root._k * x1);
-            var dyA = root.currentAmp * Math.cos(root._k * x0) * root._k;
-            var dyB = root.currentAmp * Math.cos(root._k * x1) * root._k;
+
+            var yA = midY + root.currentAmp * Math.sin(root._k * x0 + root._phase);
+            var yB = midY + root.currentAmp * Math.sin(root._k * x1 + root._phase);
+
+            // Derivatives for perfect bezier curves, baking in the phase
+            var dyA = root.currentAmp * Math.cos(root._k * x0 + root._phase) * root._k;
+            var dyB = root.currentAmp * Math.cos(root._k * x1 + root._phase) * root._k;
+
             var c1x = x0 + dx / 3;
             var c1y = yA + (dyA * dx) / 3;
             var c2x = x1 - dx / 3;
             var c2y = yB - (dyB * dx) / 3;
+
             d += " C " + c1x + " " + c1y + " " + c2x + " " + c2y + " " + x1 + " " + yB;
             x0 = x1;
         }
@@ -142,11 +144,12 @@ Item {
 
     implicitHeight: Math.max(amplitude * 2 + lineWidth, _handleBaseHeight)
 
-    onWidthChanged: Qt.callLater(buildStaticWave)
-    onHeightChanged: Qt.callLater(buildStaticWave)
-    onCurrentAmpChanged: Qt.callLater(buildStaticWave)
-    onWavelengthChanged: Qt.callLater(buildStaticWave)
-    Component.onCompleted: buildStaticWave()
+    onWidthChanged: Qt.callLater(buildDynamicWave)
+    onHeightChanged: Qt.callLater(buildDynamicWave)
+    onCurrentAmpChanged: Qt.callLater(buildDynamicWave)
+    onWavelengthChanged: Qt.callLater(buildDynamicWave)
+    on_WaveProgressChanged: buildDynamicWave()
+    Component.onCompleted: buildDynamicWave()
 
     Behavior on _pos {
         enabled: !root._dragging
@@ -197,57 +200,31 @@ Item {
         }
     }
 
-    // --- Active Wave Track (Left, bounded by X-axis but Y-axis overflows for the wave) ---
-
-    // Static Start Cap left hand side of wave (clipped to fill width and grows from into full cap)
-    Item {
-        width: root._filledWidth
-        height: root.height
-        anchors.verticalCenter: parent.verticalCenter
-        clip: true
-        visible: root._filledWidth > 0
-
-        Rectangle {
-            width: snap(root.activeLineWidth)
-            height: snap(root.activeLineWidth)
-            radius: root.activeLineWidth / 2
-            color: root.fillColor
-            x: 0
-            // Lock Y exactly to where the wave enters the clipping zone (x = 8)
-            y: root.waveY(root._trackOuterRadius) - height / 2
-        }
-    }
+    // --- Active Wave Track ---
 
     // The Clipped Wave Container
     Item {
         id: filledClip
 
-        // Start clip exactly at the center of the left cap
-        x: root._trackOuterRadius
-        width: Math.max(0, root._filledWidth - root._trackOuterRadius)
-        visible: root._filledWidth > root._trackOuterRadius
-
-        // Make the container as tall as root to allow wave amplitude to move without Y-clipping
-        anchors.verticalCenter: parent.verticalCenter
+        x: 0
+        // Stop the flat clip 2px early (only when fully past the left cap) to leave room for our trailing cap
+        width: root._filledWidth > root._trackOuterRadius ? root._filledWidth - root._trackInnerRadius : root._filledWidth
         height: root.height
         clip: true
+        visible: root._filledWidth > 0
+        anchors.verticalCenter: parent.verticalCenter
 
         Shape {
             id: waveShape
 
-            anchors.verticalCenter: parent.verticalCenter
-            height: root.height
-            width: parent.width + 4 * root.wavelength
-
-            // Shift the path left by the mask offset so the visual math stays aligned
-            x: root._waveOffsetX - root._trackOuterRadius
+            anchors.fill: parent
             antialiasing: true
             preferredRendererType: Shape.CurveRenderer
 
             ShapePath {
                 strokeColor: root.fillColor
                 strokeWidth: snap(root.activeLineWidth)
-                capStyle: ShapePath.FlatCap
+                capStyle: ShapePath.RoundCap // Perfect native left round cap
                 fillColor: "transparent"
 
                 PathSvg {
@@ -266,24 +243,36 @@ Item {
         }
     }
 
-    // Trailing Cap (semicircle right edge — mirrors start cap, tracks active thickness)
-    Rectangle {
-        width: root.activeLineWidth / 2
-        height: snap(root.activeLineWidth)
+    // The Trailing Cap (Right side inner radius matching empty track)
+    Item {
+        id: trailingCap
 
-        // Fully rounded right edge (semicircle), straight left connects to wave
-        radius: root.activeLineWidth / 2
-        topLeftRadius: 0
-        bottomLeftRadius: 0
-        topRightRadius: root.activeLineWidth / 2
-        bottomRightRadius: root.activeLineWidth / 2
+        // Position exactly at the end of the clipped wave container
+        x: root._filledWidth - root._trackInnerRadius
+        width: root._trackInnerRadius
+        height: root.height
+        anchors.verticalCenter: parent.verticalCenter
+        clip: true
 
-        color: root.fillColor
-        x: root._filledWidth - width
-        // Lock Y exactly to where the wave ends horizontally
-        y: root.waveY(root._filledWidth) - height / 2
+        // Only show once we've grown past the initial left start cap
         visible: root._filledWidth > root._trackOuterRadius
-        z: 2
+
+        Rectangle {
+            width: snap(root.activeLineWidth)
+            height: snap(root.activeLineWidth)
+            color: root.fillColor
+
+            // Lock to the right edge of our 2px slice
+            anchors.right: parent.right
+
+            // Inline the wave math to guarantee 60fps property binding as the phase animates
+            y: (root.height / 2 + root.currentAmp * Math.sin(root._k * root._filledWidth + root._phase)) - height / 2
+
+            // Apply the exact inner track radius (2px).
+            // Because the left side of this rectangle is pushed outside the clip bounds,
+            // only the right-side corners are visible, creating a perfect asymmetrical cap.
+            radius: root._trackInnerRadius
+        }
     }
 
     // --- Handle ---
