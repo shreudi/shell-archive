@@ -459,7 +459,7 @@ deploy_dotfile() {
   fi
 }
 
-deploy_dotfile "hypr" "$PROJECT_ROOT/dots/hypr" "$HOME/.config/hypr"
+deploy_dotfile "hypr" "$PROJECT_ROOT/dots/hypr" "$HOME/.config/hypr" || true
 
 if deploy_dotfile "matugen" "$PROJECT_ROOT/dots/matugen" "$HOME/.config/matugen"; then
   echo -e "${BOLD}--- papirus-folders sudoers (matugen post-hook) ---${NC}"
@@ -467,9 +467,9 @@ if deploy_dotfile "matugen" "$PROJECT_ROOT/dots/matugen" "$HOME/.config/matugen"
   echo ""
 fi
 
-deploy_dotfile "fontconfig" "$PROJECT_ROOT/dots/fontconfig" "$HOME/.config/fontconfig"
-deploy_dotfile "kitty" "$PROJECT_ROOT/dots/kitty" "$HOME/.config/kitty"
-deploy_dotfile "yazi" "$PROJECT_ROOT/dots/yazi" "$HOME/.config/yazi"
+deploy_dotfile "fontconfig" "$PROJECT_ROOT/dots/fontconfig" "$HOME/.config/fontconfig" || true
+deploy_dotfile "kitty" "$PROJECT_ROOT/dots/kitty" "$HOME/.config/kitty" || true
+deploy_dotfile "yazi" "$PROJECT_ROOT/dots/yazi" "$HOME/.config/yazi" || true
 
 # Thunar + XFCE4 deployed together (Thunar prefs span both dirs)
 if prompt_yesno "  Install thunar+xfce4?" true; then
@@ -510,7 +510,7 @@ else
 fi
 
 # Fastfetch config
-deploy_dotfile "fastfetch" "$PROJECT_ROOT/dots/fastfetch" "$HOME/.config/fastfetch"
+deploy_dotfile "fastfetch" "$PROJECT_ROOT/dots/fastfetch" "$HOME/.config/fastfetch" || true
 
 fc-cache -f
 ok "Font cache refreshed"
