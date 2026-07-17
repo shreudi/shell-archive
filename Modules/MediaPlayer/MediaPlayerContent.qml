@@ -176,7 +176,7 @@ Item {
             RowLayout {
                 id: controlsRow
 
-                anchors.centerIn: parent
+                anchors.verticalCenter: parent.verticalCenter
                 spacing: controlsContainer._spacing
 
                 // Shuffle (Square) — hidden when player doesn't support shuffle

@@ -81,6 +81,17 @@ Item {
     MaterialShape {
         id: shapeBg
 
+        // 1. Tell the Scene Graph to smooth the texture interpolation
+        antialiasing: true
+        smooth: true
+
+        // 2. Force high-quality multi-sampled rendering.
+        // This renders the shape into a pristine off-screen buffer
+        // before rotating/scaling it, completely eliminating jagged straight edges.
+        layer.enabled: true
+        layer.smooth: true
+        layer.samples: 4
+
         anchors.centerIn: parent
         implicitSize: root.buttonSize - 2 * Theming.spacing
         shape: root._effectiveShape
