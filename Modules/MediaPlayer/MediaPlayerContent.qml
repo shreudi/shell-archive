@@ -99,7 +99,6 @@ Item {
 
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignCenter
-                //Layout.topMargin: 2 // move slightly down to align with album art
                 spacing: Theming.spacingSm
 
                 Text {
@@ -173,125 +172,24 @@ Item {
             }
         }
 
-        // Media control bar: surfaceContainerHigh pill with MaterialShape buttons.
-        // Play/pause morphs Square (paused) ↔ SoftBurst (playing) with a Cookie-style
-        // spring rotation leap on toggle. Skip buttons (Circle) morph Square on press.
-        // Shuffle/Repeat (Square) morph Circle on press, and grow to a bigger size with
-        // a faster transition. All morphs use ShapeCanvas's built-in 350ms M3 morph.
+        // Combined controls, player selector, and lyrics toggle row
         Item {
-            id: controlsContainer
+            id: controlRowContainer
 
-            readonly property real _skipSize: 60 * Theming.paddingMultiplier
-            readonly property real _pillHeight: 60 * Theming.paddingMultiplier
-            readonly property real _spacing: Math.round(-10 * Theming.spacingMultiplier)
-
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: controlsRow.implicitWidth
-            height: 70 * Theming.paddingMultiplier
-
-            // Pill background: primaryContainer, vertically centered, spans control row
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                height: controlsContainer._pillHeight
-                radius: height / 2
-                color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency + 0.1)
-            }
-
-            RowLayout {
-                id: controlsRow
-
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: controlsContainer._spacing
-
-                // Shuffle (Square) — hidden when player doesn't support shuffle
-                MediaShapeButton {
-                    shape: MaterialShape.Shape.Square
-                    pressedShape: MaterialShape.Shape.Circle
-                    iconName: "shuffle"
-                    buttonSize: controlsContainer._skipSize
-                    iconSize: Theming.iconSizeMd
-                    active: root._player ? root._player.shuffle : false
-                    visible: root._player ? root._player.shuffleSupported : false
-                    pressedRevertInterval: 200
-                    morphDuration: 200
-                    Layout.alignment: Qt.AlignVCenter
-                    onClicked: {
-                        if (root._player)
-                            root._player.shuffle = !root._player.shuffle;
-                    }
-                }
-
-                // Skip previous (Circle) — morphs to Square on press
-                MediaShapeButton {
-                    shape: MaterialShape.Shape.Circle
-                    pressedShape: MaterialShape.Shape.Square
-                    iconName: "skip_previous"
-                    buttonSize: controlsContainer._skipSize
-                    iconSize: Theming.iconSizeMd
-                    Layout.alignment: Qt.AlignVCenter
-                    onClicked: MatusMprisService.previousOrRewind()
-                }
-
-                // Play / Pause — Square when paused, SoftBurst when playing.
-                // Morphs size 65 (paused) ↔ 100 (playing) with a spin/morph.
-                PlayPauseButton {
-                    isPlaying: root._player ? root._player.isPlaying : false
-                    Layout.alignment: Qt.AlignVCenter
-                    onClicked: {
-                        if (root._player)
-                            root._player.togglePlaying();
-                    }
-                }
-
-                // Skip next (Circle) — morphs to Square on press
-                MediaShapeButton {
-                    shape: MaterialShape.Shape.Circle
-                    pressedShape: MaterialShape.Shape.Square
-                    iconName: "skip_next"
-                    buttonSize: controlsContainer._skipSize
-                    iconSize: Theming.iconSizeMd
-                    Layout.alignment: Qt.AlignVCenter
-                    onClicked: {
-                        if (root._player)
-                            root._player.next();
-                    }
-                }
-
-                // Repeat (Square) — hidden when player doesn't support loop
-                MediaShapeButton {
-                    shape: MaterialShape.Shape.Square
-                    pressedShape: MaterialShape.Shape.Circle
-                    iconName: root._player && root._player.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
-                    buttonSize: controlsContainer._skipSize
-                    iconSize: Theming.iconSizeMd
-                    active: root._player ? root._player.loopState !== MprisLoopState.None : false
-                    visible: root._player ? root._player.loopSupported : false
-                    pressedRevertInterval: 200
-                    morphDuration: 200
-                    Layout.alignment: Qt.AlignVCenter
-                    onClicked: {
-                        if (root._player) {
-                            if (root._player.loopState === MprisLoopState.None)
-                                root._player.loopState = MprisLoopState.Playlist;
-                            else if (root._player.loopState === MprisLoopState.Playlist)
-                                root._player.loopState = MprisLoopState.Track;
-                            else
-                                root._player.loopState = MprisLoopState.None;
-                        }
-                    }
-                }
-            }
-        }
-
-        // Player selector row with lyrics toggle
-        RowLayout {
             width: parent.width
-            spacing: Theming.spacingSm
+            height: controlsContainer.height
 
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
+            MatusSplitButton {
+                id: playerSplitButton
+
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                customWidth: 160 * Theming.paddingMultiplier
+                mode: MatusSplitButton.Mode.TextOnly
+                menuOnTop: true
+                leftOpensMenu: false
+                buttonHeight: Theming.rowHeightSlim
+
                 model: {
                     if (MatusMprisService.availablePlayers.length === 0)
                         return ["No Player"];
@@ -312,28 +210,144 @@ Item {
                 onSelected: function (index) {
                     if (index >= 0 && index < MatusMprisService.availablePlayers.length) {
                         var clickedPlayer = MatusMprisService.availablePlayers[index];
-                        if (clickedPlayer === root._player) {
-                            clickedPlayer.raise();
-                            root.focusRequested();
-                        } else {
+                        if (clickedPlayer !== root._player) {
                             MatusMprisService.setActivePlayer(clickedPlayer);
                         }
                     }
                 }
+                onActionClicked: {
+                    if (root._player) {
+                        root._player.raise();
+                        root.focusRequested();
+                    }
+                }
             }
 
+            // Media control bar: surfaceContainerHigh pill with MaterialShape buttons.
+            // Play/pause morphs Square (paused) ↔ SoftBurst (playing) with a Cookie-style
+            // spring rotation leap on toggle. Skip buttons (Circle) morph Square on press.
+            // Shuffle/Repeat (Square) morph Circle on press, and grow to a bigger size with
+            // a faster transition. All morphs use ShapeCanvas's built-in 350ms M3 morph.
             Item {
-                Layout.fillWidth: true
-            }
+                id: controlsContainer
 
-            MatusButton {
-                iconName: "lyrics"
-                text: root._lyricsActive ? "Hide lyrics" : "Show lyrics"
-                active: root._lyricsActive
-                buttonHeight: Theming.rowHeightSlim
-                Layout.preferredWidth: contentWidth
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: MatusLyricsService.toggleVisibility()
+                readonly property real _skipSize: 60 * Theming.paddingMultiplier
+                readonly property real _pillHeight: 60 * Theming.paddingMultiplier
+                readonly property real _spacing: Math.round(-10 * Theming.spacingMultiplier)
+
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: controlsRow.implicitWidth
+                height: 70 * Theming.paddingMultiplier
+
+                // Pill background: primaryContainer, vertically centered, spans control row
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: controlsContainer._pillHeight
+                    radius: height / 2
+                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency + 0.1)
+                }
+
+                RowLayout {
+                    id: controlsRow
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: controlsContainer._spacing
+
+                    // Shuffle (Square) — hidden when player doesn't support shuffle
+                    MediaShapeButton {
+                        shape: MaterialShape.Shape.Square
+                        pressedShape: MaterialShape.Shape.Circle
+                        iconName: "shuffle"
+                        buttonSize: controlsContainer._skipSize
+                        iconSize: Theming.iconSizeMd
+                        active: root._player ? root._player.shuffle : false
+                        visible: root._player ? root._player.shuffleSupported : false
+                        pressedRevertInterval: 200
+                        morphDuration: 200
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: {
+                            if (root._player)
+                                root._player.shuffle = !root._player.shuffle;
+                        }
+                    }
+
+                    // Skip previous (Circle) — morphs to Square on press
+                    MediaShapeButton {
+                        shape: MaterialShape.Shape.Circle
+                        pressedShape: MaterialShape.Shape.Square
+                        iconName: "skip_previous"
+                        buttonSize: controlsContainer._skipSize
+                        iconSize: Theming.iconSizeMd
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: MatusMprisService.previousOrRewind()
+                    }
+
+                    // Play / Pause — Square when paused, SoftBurst when playing.
+                    // Morphs size 65 (paused) ↔ 100 (playing) with a spin/morph.
+                    PlayPauseButton {
+                        isPlaying: root._player ? root._player.isPlaying : false
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: {
+                            if (root._player)
+                                root._player.togglePlaying();
+                        }
+                    }
+
+                    // Skip next (Circle) — morphs to Square on press
+                    MediaShapeButton {
+                        shape: MaterialShape.Shape.Circle
+                        pressedShape: MaterialShape.Shape.Square
+                        iconName: "skip_next"
+                        buttonSize: controlsContainer._skipSize
+                        iconSize: Theming.iconSizeMd
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: {
+                            if (root._player)
+                                root._player.next();
+                        }
+                    }
+
+                    // Repeat (Square) — hidden when player doesn't support loop
+                    MediaShapeButton {
+                        shape: MaterialShape.Shape.Square
+                        pressedShape: MaterialShape.Shape.Circle
+                        iconName: root._player && root._player.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
+                        buttonSize: controlsContainer._skipSize
+                        iconSize: Theming.iconSizeMd
+                        active: root._player ? root._player.loopState !== MprisLoopState.None : false
+                        visible: root._player ? root._player.loopSupported : false
+                        pressedRevertInterval: 200
+                        morphDuration: 200
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: {
+                            if (root._player) {
+                                if (root._player.loopState === MprisLoopState.None)
+                                    root._player.loopState = MprisLoopState.Playlist;
+                                else if (root._player.loopState === MprisLoopState.Playlist)
+                                    root._player.loopState = MprisLoopState.Track;
+                                else
+                                    root._player.loopState = MprisLoopState.None;
+                            }
+                        }
+                    }
+
+                    // Lyrics toggle button (Square)
+                    MediaShapeButton {
+                        shape: MaterialShape.Shape.Cookie6Sided
+                        pressedShape: MaterialShape.Shape.Circle
+                        iconName: "lyrics"
+                        buttonSize: controlsContainer._skipSize
+                        iconSize: Theming.iconSizeMd
+                        active: root._lyricsActive
+                        pressedRevertInterval: 200
+                        morphDuration: 200
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: MatusLyricsService.toggleVisibility()
+                    }
+                }
             }
         }
 
@@ -362,7 +376,6 @@ Item {
 
                 // Bottom spacer: adds 1px margin at the bottom of the panel
                 // Prevents the last pixel of content from being clipped by the contentRect edge
-                // Without this, items like the connected button row can be partially cut off
                 Item {
                     width: parent.width
                     height: 1

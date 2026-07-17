@@ -33,6 +33,7 @@ Item {
     // wider content. ponytail: proper text-metric measurement would need a
     // hidden measurer Repeater; fixed/clamped width is good enough for v1.
     property real menuWidth: 0
+    property real customWidth: 0
     property real buttonHeight: Theming.rowHeightSlim
     property real fontSize: Theming.fontSizeNormal
     property real iconSize: Theming.iconSizeSm
@@ -74,11 +75,14 @@ Item {
 
     implicitHeight: buttonHeight
     implicitWidth: row.implicitWidth + row.spacing
+    width: customWidth > 0 ? customWidth : implicitWidth
 
     Row {
         id: row
 
-        anchors.centerIn: parent
+        anchors.left: root.customWidth > 0 ? parent.left : undefined
+        anchors.right: root.customWidth > 0 ? parent.right : undefined
+        anchors.centerIn: root.customWidth > 0 ? undefined : parent
         spacing: 2
 
         // --- Left half (action / active display) ---
@@ -87,7 +91,7 @@ Item {
 
             readonly property bool hovered: root.enabled && leftMouse.containsMouse && !leftMouse.containsPress
 
-            width: leftContent.implicitWidth + Theming.spacingMd * 2
+            width: root.customWidth > 0 ? (root.customWidth - rightHalf.width - row.spacing) : (leftContent.implicitWidth + Theming.spacingMd * 2)
             height: root.buttonHeight
             topLeftRadius: height / 2
             bottomLeftRadius: height / 2
@@ -106,7 +110,12 @@ Item {
             RowLayout {
                 id: leftContent
 
-                anchors.centerIn: parent
+                anchors.left: root.customWidth > 0 ? parent.left : undefined
+                anchors.right: root.customWidth > 0 ? parent.right : undefined
+                anchors.leftMargin: root.customWidth > 0 ? Theming.spacingMd : 0
+                anchors.rightMargin: root.customWidth > 0 ? Theming.spacingMd : 0
+                anchors.centerIn: root.customWidth > 0 ? undefined : parent
+                anchors.verticalCenter: parent.verticalCenter
                 spacing: Theming.spacingSm
 
                 MatusIcon {
@@ -133,6 +142,9 @@ Item {
                     font.pixelSize: root.fontSize
                     font.variableAxes: Theming.fontAxesDemiBold
                     Layout.alignment: Qt.AlignVCenter
+                    Layout.fillWidth: root.customWidth > 0
+                    elide: root.customWidth > 0 ? Text.ElideRight : Text.ElideNone
+                    horizontalAlignment: Text.AlignHCenter
 
                     Behavior on color {
                         ColorAnimation {

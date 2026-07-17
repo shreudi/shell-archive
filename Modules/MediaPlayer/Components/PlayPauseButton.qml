@@ -29,7 +29,7 @@ Item {
     readonly property var _effectiveShape: root._playTransitionShape
 
     // Play-specific transition shape state
-    property var _playTransitionShape: MaterialShape.Shape.Square
+    property var _playTransitionShape: MaterialShape.Shape.Cookie6Sided
 
     // Spring State Solver
     readonly property real _stiffness: 180
@@ -64,7 +64,7 @@ Item {
     // --- Signal Handlers ------------------------------------------------------
 
     onIsPlayingChanged: {
-        root._playTransitionShape = root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Square;
+        root._playTransitionShape = root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie6Sided;
 
         root._startSize = root.animSize;
 
@@ -80,7 +80,7 @@ Item {
     }
 
     Component.onCompleted: {
-        root._playTransitionShape = root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Square;
+        root._playTransitionShape = root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie6Sided;
         root.animSize = root.buttonSize;
         root._startSize = root.buttonSize;
         root._targetSize = root.buttonSize;
