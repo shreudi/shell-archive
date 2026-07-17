@@ -24,6 +24,7 @@ Item {
     readonly property string _configBase: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation).toString().replace(/^file:\/\//, "")
     readonly property string _cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
     readonly property string lyricsDir: _configBase + "/Matushell/lyrics"
+    readonly property string localLyricsDir: lyricsDir + "/local"
     readonly property string cacheDir: _cacheBase + "/matushell/lyrics"
     readonly property string lyricsMapFile: lyricsDir + "/lyrics_map.json"
 
@@ -188,7 +189,7 @@ Item {
     }
 
     function _tryLocal(meta, reqId) {
-        var cleanDir = root.lyricsDir.replace(/\/$/, "");
+        var cleanDir = root.localLyricsDir.replace(/\/$/, "");
         MatusLogger.log("Lrc", "Step 3: Searching local lyrics under: " + cleanDir)
         var flatPath = cleanDir + "/" + meta.artist + " - " + meta.title + ".lrc";
 
