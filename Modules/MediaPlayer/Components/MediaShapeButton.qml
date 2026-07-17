@@ -2,6 +2,7 @@
 // control bar. Uses MaterialShape as the background with ShapeCanvas's built-in
 // morph. Color follows MatusConnectedButton: _mix() blending.
 // Shape inset from hit-box by Theming.spacing per side.
+// ponytail: MediaShapeButton is simplified to skip/shuffle/repeat only.
 
 import QtQuick
 import qs.Core
@@ -18,7 +19,7 @@ Item {
     // it for pressedRevertInterval ms after release (skip and repeat/shuffle buttons).
     property var pressedShape: null
     property string iconName: ""
-    property real buttonSize: 44 * Theming.paddingMultiplier
+    property real buttonSize: 60 * Theming.paddingMultiplier
     property real iconSize: Theming.iconSizeMd
     property bool active: false
     property bool clickable: true
@@ -26,26 +27,17 @@ Item {
     property real pressedScale: 1.0
     // Revert delay after release. Skips use 400 (default), repeat/shuffle use 200.
     property int pressedRevertInterval: 400
-    // Morph duration. Skips/play use 350 (default), repeat/shuffle use 200.
+    // Morph duration. Skips use 350 (default), repeat/shuffle use 200.
     property int morphDuration: 350
     // Scale transition duration.
     property int scaleDuration: 150
-    // Enables play-specific transitions (spinning from paused to play, delay morph on pause).
-    property bool playTransition: false
 
     // _showPressed stays true for pressedRevertInterval ms after release.
     property bool _showPressed: false
     // _visualActive drives color logic: true while active OR while pressed.
     readonly property bool _visualActive: root.active || (root._showPressed && root.pressedShape !== null)
     // _effectiveShape handles the active morph shape.
-    readonly property var _effectiveShape: {
-        if (root.playTransition)
-            return root._playTransitionShape;
-        return (root._showPressed && root.pressedShape !== null) ? root.pressedShape : root.shape;
-    }
-
-    // Play-specific transition shape state.
-    property var _playTransitionShape: MaterialShape.Shape.Square
+    readonly property var _effectiveShape: (root._showPressed && root.pressedShape !== null) ? root.pressedShape : root.shape
 
     signal clicked
 
@@ -55,28 +47,6 @@ Item {
         var a = Qt.color(c1);
         var b = Qt.color(c2);
         return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
-    }
-
-    // --- Signal Handlers ------------------------------------------------------
-
-    onActiveChanged: {
-        if (root.playTransition) {
-            if (root.active) {
-                playToPauseAnim.stop();
-                pauseToPlayRotAnim.to = shapeBg.rotation + 180;
-                pauseToPlayAnim.start();
-            } else {
-                pauseToPlayAnim.stop();
-                playToPauseRotAnim.to = shapeBg.rotation + 180;
-                playToPauseAnim.start();
-            }
-        }
-    }
-
-    Component.onCompleted: {
-        if (root.playTransition) {
-            _playTransitionShape = root.active ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Square;
-        }
     }
 
     // --- Dimensions & Scale ---------------------------------------------------
@@ -91,60 +61,6 @@ Item {
     Behavior on scale {
         NumberAnimation {
             duration: root.scaleDuration
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
-        }
-    }
-
-    // --- Animations for play transition ---------------------------------------
-
-    ParallelAnimation {
-        id: playToPauseAnim
-
-        onFinished: {
-            shapeBg.rotation = shapeBg.rotation % 360;
-        }
-
-        // Morph to Square immediately
-        ScriptAction {
-            script: {
-                root._playTransitionShape = MaterialShape.Shape.Square;
-            }
-        }
-
-        // Spin SoftBurst clockwise by 180 degrees
-        NumberAnimation {
-            id: playToPauseRotAnim
-
-            target: shapeBg
-            property: "rotation"
-            duration: 250
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
-        }
-    }
-
-    ParallelAnimation {
-        id: pauseToPlayAnim
-
-        onFinished: {
-            shapeBg.rotation = shapeBg.rotation % 360;
-        }
-
-        // Morph to SoftBurst immediately
-        ScriptAction {
-            script: {
-                root._playTransitionShape = MaterialShape.Shape.SoftBurst;
-            }
-        }
-
-        // Spin and morph simultaneously
-        NumberAnimation {
-            id: pauseToPlayRotAnim
-
-            target: shapeBg
-            property: "rotation"
-            duration: 350
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastSpatial
         }

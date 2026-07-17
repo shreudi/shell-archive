@@ -156,12 +156,12 @@ Item {
             id: controlsContainer
 
             readonly property real _skipSize: 60 * Theming.paddingMultiplier
-            readonly property real _pillHeight: 65 * Theming.paddingMultiplier
-            readonly property real _spacing: -10
+            readonly property real _pillHeight: 60 * Theming.paddingMultiplier
+            readonly property real _spacing: Math.round(-10 * Theming.spacingMultiplier)
 
             anchors.horizontalCenter: parent.horizontalCenter
             width: controlsRow.implicitWidth
-            height: 80 * Theming.paddingMultiplier
+            height: 70 * Theming.paddingMultiplier
 
             // Pill background: primaryContainer, vertically centered, spans control row
             Rectangle {
@@ -209,15 +209,9 @@ Item {
                 }
 
                 // Play / Pause — Square when paused, SoftBurst when playing.
-                // Shape morphs with a Cookie-style spring rotation leap on every toggle.
-                // Size remains constant to prevent layout shifts.
-                MediaShapeButton {
-                    shape: root._player && root._player.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Square
-                    iconName: root._player && root._player.isPlaying ? "pause" : "play_arrow"
-                    buttonSize: 80 * Theming.paddingMultiplier
-                    iconSize: Theming.iconSizeLg
-                    active: root._player ? root._player.isPlaying : false
-                    playTransition: true
+                // Morphs size 65 (paused) ↔ 100 (playing) with a spin/morph.
+                PlayPauseButton {
+                    isPlaying: root._player ? root._player.isPlaying : false
                     Layout.alignment: Qt.AlignVCenter
                     onClicked: {
                         if (root._player)
