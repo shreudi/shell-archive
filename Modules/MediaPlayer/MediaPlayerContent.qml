@@ -231,7 +231,7 @@ Item {
             Item {
                 id: controlsContainer
 
-                readonly property real _skipSize: 60 * Theming.paddingMultiplier
+                readonly property real _buttonSize: 60 * Theming.paddingMultiplier
                 readonly property real _pillHeight: 60 * Theming.paddingMultiplier
                 readonly property real _spacing: Math.round(-10 * Theming.spacingMultiplier)
 
@@ -261,7 +261,7 @@ Item {
                         shape: MaterialShape.Shape.Square
                         pressedShape: MaterialShape.Shape.Circle
                         iconName: "shuffle"
-                        buttonSize: controlsContainer._skipSize
+                        buttonSize: controlsContainer._buttonSize
                         iconSize: Theming.iconSizeMd
                         active: root._player ? root._player.shuffle : false
                         visible: root._player ? root._player.shuffleSupported : false
@@ -279,7 +279,7 @@ Item {
                         shape: MaterialShape.Shape.Circle
                         pressedShape: MaterialShape.Shape.Square
                         iconName: "skip_previous"
-                        buttonSize: controlsContainer._skipSize
+                        buttonSize: controlsContainer._buttonSize
                         iconSize: Theming.iconSizeMd
                         Layout.alignment: Qt.AlignVCenter
                         onClicked: {
@@ -306,7 +306,7 @@ Item {
                         shape: MaterialShape.Shape.Circle
                         pressedShape: MaterialShape.Shape.Square
                         iconName: "skip_next"
-                        buttonSize: controlsContainer._skipSize
+                        buttonSize: controlsContainer._buttonSize
                         iconSize: Theming.iconSizeMd
                         Layout.alignment: Qt.AlignVCenter
                         onClicked: {
@@ -321,7 +321,7 @@ Item {
                         shape: MaterialShape.Shape.Square
                         pressedShape: MaterialShape.Shape.Circle
                         iconName: root._player && root._player.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
-                        buttonSize: controlsContainer._skipSize
+                        buttonSize: controlsContainer._buttonSize
                         iconSize: Theming.iconSizeMd
                         active: root._player ? root._player.loopState !== MprisLoopState.None : false
                         visible: root._player ? root._player.loopSupported : false
@@ -345,7 +345,7 @@ Item {
                         shape: MaterialShape.Shape.Cookie6Sided
                         pressedShape: MaterialShape.Shape.Circle
                         iconName: "lyrics"
-                        buttonSize: controlsContainer._skipSize
+                        buttonSize: controlsContainer._buttonSize
                         iconSize: Theming.iconSizeMd
                         active: root._lyricsActive
                         pressedRevertInterval: 200
