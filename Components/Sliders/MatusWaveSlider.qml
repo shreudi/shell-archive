@@ -48,6 +48,13 @@ Item {
     property real _waveProgress: 0
     property real dpr: root.window ? root.window.devicePixelRatio : 1
 
+    // --- Reveal animation ---
+    // On every window show, animate _pos from 0 to its current value with the
+    // bouncy M3 spatial curve. Skipped when isPlaying on show — compounding
+    // the reveal with the per-frame wave repaint is visually unstable.
+    property real _revealFactor: 0
+    property bool _revealComplete: false
+
     readonly property real amplitude: lineWidth * amplitudeMultiplier
 
     // M3 FLATTEN-ON-PAUSE: Animate amplitude to 0 when playback stops
@@ -60,7 +67,7 @@ Item {
     // --- Derived math ---
     readonly property real _range: to - from
     readonly property real _normalizedValue: (value - from) / Math.max(1e-6, _range)
-    property real _pos: _dragging ? _dragPos : Math.max(0, Math.min(1, _normalizedValue))
+    property real _pos: _dragging ? _dragPos : Math.max(0, Math.min(1, _normalizedValue * _revealFactor))
     readonly property real _phase: _waveProgress * 2 * Math.PI
 
     readonly property real _effectiveWidth: Math.max(1e-6, root.width - root._handleWidth - root._handleGap * 2)
@@ -79,6 +86,26 @@ Item {
     }
 
     implicitHeight: Math.max(amplitude * 2 + lineWidth, _handleBaseHeight)
+
+    on_WindowVisibleChanged: {
+        if (!root._windowVisible) {
+            // Hidden — reset state so the next open re-reveals.
+            if (_revealAnimation.running)
+                _revealAnimation.stop();
+            root._revealComplete = false;
+            root._revealFactor = 0;
+            return;
+        }
+        if (root.isPlaying) {
+            // Already waving — skip the reveal, jump straight to current.
+            root._revealFactor = 1;
+            root._revealComplete = true;
+        } else {
+            // Paused — play the bouncy reveal.
+            root._revealFactor = 0;
+            _revealAnimation.start();
+        }
+    }
 
     // Repaint the wave canvas whenever any painted root property changes
     on_WaveProgressChanged: waveCanvas.requestPaint()
@@ -102,13 +129,34 @@ Item {
     }
 
     Behavior on _pos {
-        enabled: !root._dragging
+        // Disabled during the reveal so _pos tracks _revealFactor instantly
+        // (the reveal NumberAnimation drives the motion). Re-enabled once the
+        // reveal settles for smooth value-tracking during playback.
+        enabled: !root._dragging && root._revealComplete
 
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveDefaultSpatial
         }
+    }
+
+    // Drives _revealFactor 0 → 1 on every window show (when paused). NumberAnimation
+    // (not a Behavior) so we get onRunningChanged to flip _revealComplete exactly
+    // when the reveal settles — re-enabling the _pos Behavior above.
+    NumberAnimation {
+        id: _revealAnimation
+
+        target: root
+        property: "_revealFactor"
+        from: 0
+        to: 1
+        duration: Theming.motionDurationDefaultSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theming.motionCurveDefaultSpatial
+
+        onRunningChanged: if (!running)
+            root._revealComplete = true
     }
 
     // --- Inactive Track (Right of handle) ---
