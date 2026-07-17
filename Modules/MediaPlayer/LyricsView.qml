@@ -12,11 +12,17 @@ ListView {
     readonly property bool _isPlaying: MatusMprisService.activePlayer ? MatusMprisService.activePlayer.isPlaying : false
     readonly property color _scrimColor: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency * 0.75)
     readonly property real delegateHeight: Math.max(20, (height - topMargin - bottomMargin - 4 * spacing) / 5)
+    // 5-line layout puts line 2's center exactly at view-center when contentY=0
+    // (topMargin + 2*(dh+spacing) + dh/2 == height/2 by the delegateHeight formula above).
+    // So we only enforce centering from index 2 onward — before that, NoHighlightRange
+    // keeps the view pinned at the top while the current-line highlight moves through
+    // lines 0 and 1. The mode switch at index 2 needs zero scroll pixels, so no jump.
+    readonly property bool _centerCurrent: MatusLyricsService.currentIndex >= 2
 
     model: MatusLyricsService.model
     preferredHighlightBegin: height / 2 - delegateHeight / 2
     preferredHighlightEnd: height / 2 + delegateHeight / 2
-    highlightRangeMode: ListView.StrictlyEnforceRange
+    highlightRangeMode: _centerCurrent ? ListView.StrictlyEnforceRange : ListView.NoHighlightRange
     highlightFollowsCurrentItem: true
     highlightMoveDuration: MatusLyricsService.isManualSeeking ? 0 : Theming.plainDurationMedium2
     spacing: Theming.spacing
@@ -26,22 +32,23 @@ ListView {
 
     Component.onCompleted: {
         if (model && model.count > 0 && currentIndex >= 0)
+            // ponytail: match the active mode so the initial position is consistent with highlightRangeMode
             Qt.callLater(function () {
-                positionViewAtIndex(currentIndex, ListView.Center);
+                positionViewAtIndex(currentIndex, _centerCurrent ? ListView.Center : ListView.Beginning);
             });
     }
 
     on_IsPlayingChanged: {
         if (_isPlaying && model && model.count > 0)
             Qt.callLater(function () {
-                positionViewAtIndex(currentIndex, ListView.Center);
+                positionViewAtIndex(currentIndex, _centerCurrent ? ListView.Center : ListView.Beginning);
             });
     }
 
     onModelChanged: {
         if (model && model.count > 0)
             Qt.callLater(function () {
-                positionViewAtIndex(currentIndex, ListView.Center);
+                positionViewAtIndex(currentIndex, _centerCurrent ? ListView.Center : ListView.Beginning);
             });
     }
 
