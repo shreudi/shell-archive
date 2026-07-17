@@ -49,6 +49,8 @@ Item {
 
     property bool _springSettled: true
 
+    readonly property bool _windowVisible: root.Window.window ? root.Window.window.visible : false
+
     // --- Signals --------------------------------------------------------------
 
     signal clicked
@@ -64,6 +66,9 @@ Item {
     // --- Signal Handlers ------------------------------------------------------
 
     onIsPlayingChanged: {
+        if (revealRotation.running)
+            revealRotation.stop();
+
         root._playTransitionShape = root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie6Sided;
 
         root._startSize = root.animSize;
@@ -84,6 +89,15 @@ Item {
         root.animSize = root.buttonSize;
         root._startSize = root.buttonSize;
         root._targetSize = root.buttonSize;
+    }
+
+    on_WindowVisibleChanged: {
+        // Open while playing — fire a 360° rotation reveal. No size/shape change.
+        if (root._windowVisible && root.isPlaying) {
+            revealRotation.from = shapeBg.rotation;
+            revealRotation.to = shapeBg.rotation + 360;
+            revealRotation.start();
+        }
     }
 
     // --- Dimensions & Layout --------------------------------------------------
@@ -121,6 +135,18 @@ Item {
             root.animSize = root._startSize + pos * (root._targetSize - root._startSize);
             shapeBg.rotation = root._startRotation + pos * (root._targetRotation - root._startRotation);
         }
+    }
+
+    // Open-while-playing rotation reveal — writes shapeBg.rotation only (no size, no morph).
+    // Stopped by onIsPlayingChanged so the spring takes over cleanly if toggled mid-spin.
+    NumberAnimation {
+        id: revealRotation
+
+        target: shapeBg
+        property: "rotation"
+        duration: Theming.motionDurationSlowSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theming.motionCurveDefaultSpatial
     }
 
     // --- Background shape -----------------------------------------------------
