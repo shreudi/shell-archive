@@ -7,8 +7,10 @@ import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Overlays
+import qs.Components.Shapes
 import qs.Components.Sliders
 import qs.Components.Visual
+import qs.Modules.MediaPlayer.Components
 
 Item {
     id: root
@@ -145,83 +147,110 @@ Item {
             }
         }
 
-        RowLayout {
+        // Media control bar: primaryContainer pill with MaterialShape buttons.
+        // Play/pause (SoftBurst, 120px) overflows the pill (60px) symmetrically by 30px
+        // top and bottom. Skip buttons (Circle, 60px) and shuffle/repeat (Square, 60px)
+        // sit flush with the pill height. Negative spacing gives slight shape overlap.
+        // Shape morph readiness: flip any button's `shape` prop and ShapeCanvas's built-in
+        // 350ms M3 morph fires automatically — no extra wiring needed.
+        Item {
+            id: controlsContainer
+
+            readonly property real _playSize: 100 * Theming.paddingMultiplier
+            readonly property real _skipSize: 60 * Theming.paddingMultiplier
+            readonly property real _pillHeight: 65 * Theming.paddingMultiplier
+            readonly property real _spacing: -10
+
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Theming.spacing
-            height: Theming.iconCircleSize * 1.50 + 10
+            width: controlsRow.implicitWidth
+            height: _playSize
 
-            MatusIconButton {
-                iconName: "shuffle"
-                active: root._player && root._player.shuffle
-                buttonSize: Theming.iconCircleSize * 0.85
-                iconSize: Theming.iconSizeSm
-                flat: true
-                visible: root._player && root._player.shuffleSupported
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: {
-                    if (root._player)
-                        root._player.shuffle = !root._player.shuffle;
-                }
+            // Pill background: primaryContainer, vertically centered, spans control row
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                height: controlsContainer._pillHeight
+                radius: height / 2
+                color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency + 0.1)
             }
 
-            MatusIconButton {
-                iconName: "skip_previous"
-                buttonSize: Theming.iconCircleSize * 1.50
-                iconSize: Theming.iconSizeSm
-                active: true
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: MatusMprisService.previousOrRewind()
-            }
+            RowLayout {
+                id: controlsRow
 
-            MatusIconButton {
-                iconName: root._player && root._player.isPlaying ? "pause" : "play_arrow"
-                variant: MatusIconButton.Variant.Filled
-                buttonSize: root._player && root._player.isPlaying ? Theming.iconCircleSize * 1.50 + 10 : Theming.iconCircleSize * 1.50
-                height: width
-                iconSize: Theming.iconSizeLg
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: {
-                    if (root._player)
-                        root._player.togglePlaying();
-                }
+                anchors.centerIn: parent
+                spacing: controlsContainer._spacing
 
-                Behavior on width {
-                    NumberAnimation {
-                        duration: Theming.motionDurationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
+                // Shuffle (Square) — hidden when player doesn't support shuffle
+                MediaShapeButton {
+                    shape: MaterialShape.Shape.Square
+                    iconName: "shuffle"
+                    buttonSize: controlsContainer._skipSize
+                    iconSize: Theming.iconSizeMd
+                    active: root._player ? root._player.shuffle : false
+                    visible: root._player ? root._player.shuffleSupported : false
+                    Layout.alignment: Qt.AlignVCenter
+                    onClicked: {
+                        if (root._player)
+                            root._player.shuffle = !root._player.shuffle;
                     }
                 }
-            }
 
-            MatusIconButton {
-                iconName: "skip_next"
-                buttonSize: Theming.iconCircleSize * 1.50
-                iconSize: Theming.iconSizeSm
-                active: true
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: {
-                    if (root._player)
-                        root._player.next();
+                // Skip previous (Circle)
+                MediaShapeButton {
+                    shape: MaterialShape.Shape.Circle
+                    iconName: "skip_previous"
+                    buttonSize: controlsContainer._skipSize
+                    iconSize: Theming.iconSizeMd
+                    Layout.alignment: Qt.AlignVCenter
+                    onClicked: MatusMprisService.previousOrRewind()
                 }
-            }
 
-            MatusIconButton {
-                iconName: root._player && root._player.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
-                active: root._player && root._player.loopState !== MprisLoopState.None
-                buttonSize: Theming.iconCircleSize * 0.85
-                iconSize: Theming.iconSizeSm
-                flat: true
-                visible: root._player && root._player.loopSupported
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: {
-                    if (root._player) {
-                        if (root._player.loopState === MprisLoopState.None)
-                            root._player.loopState = MprisLoopState.Playlist;
-                        else if (root._player.loopState === MprisLoopState.Playlist)
-                            root._player.loopState = MprisLoopState.Track;
-                        else
-                            root._player.loopState = MprisLoopState.None;
+                // Play / Pause (SoftBurst) — larger, overflows pill top/bottom
+                MediaShapeButton {
+                    shape: MaterialShape.Shape.SoftBurst
+                    iconName: root._player && root._player.isPlaying ? "pause" : "play_arrow"
+                    buttonSize: controlsContainer._playSize
+                    iconSize: Theming.iconSizeLg
+                    active: root._player ? root._player.isPlaying : false
+                    Layout.alignment: Qt.AlignVCenter
+                    onClicked: {
+                        if (root._player)
+                            root._player.togglePlaying();
+                    }
+                }
+
+                // Skip next (Circle)
+                MediaShapeButton {
+                    shape: MaterialShape.Shape.Circle
+                    iconName: "skip_next"
+                    buttonSize: controlsContainer._skipSize
+                    iconSize: Theming.iconSizeMd
+                    Layout.alignment: Qt.AlignVCenter
+                    onClicked: {
+                        if (root._player)
+                            root._player.next();
+                    }
+                }
+
+                // Repeat (Square) — hidden when player doesn't support loop
+                MediaShapeButton {
+                    shape: MaterialShape.Shape.Square
+                    iconName: root._player && root._player.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
+                    buttonSize: controlsContainer._skipSize
+                    iconSize: Theming.iconSizeMd
+                    active: root._player ? root._player.loopState !== MprisLoopState.None : false
+                    visible: root._player ? root._player.loopSupported : false
+                    Layout.alignment: Qt.AlignVCenter
+                    onClicked: {
+                        if (root._player) {
+                            if (root._player.loopState === MprisLoopState.None)
+                                root._player.loopState = MprisLoopState.Playlist;
+                            else if (root._player.loopState === MprisLoopState.Playlist)
+                                root._player.loopState = MprisLoopState.Track;
+                            else
+                                root._player.loopState = MprisLoopState.None;
+                        }
                     }
                 }
             }
