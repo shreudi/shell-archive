@@ -4,6 +4,7 @@
 // ponytail: PlayPauseButton uses an analytical spring solver for smooth morph and rotation.
 
 import QtQuick
+import QtQuick.Effects
 import qs.Core
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -97,6 +98,7 @@ Item {
 
     FrameAnimation {
         id: springAnim
+
         running: !root._springSettled
         onTriggered: {
             // FIX: Built-in elapsedTime gives guaranteed seconds and auto-resets to 0 when stopped
@@ -190,9 +192,20 @@ Item {
     MatusRipple {
         id: ripple
 
-        anchors.fill: parent
+        anchors.fill: shapeBg
+        scale: shapeBg.scale
+        rotation: shapeBg.rotation
+        transformOrigin: Item.Center
         rippleColor: root.isPlaying ? Theming.primaryOn : Theming.secondaryContainerOn
         z: 1
+
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: shapeBg
+            maskSpreadAtMin: 1
+            maskThresholdMin: 0.5
+        }
     }
 
     // --- Icon -----------------------------------------------------------------
@@ -230,7 +243,8 @@ Item {
         cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: function (mouse) {
             if (root.clickable) {
-                ripple.triggerRipple(mouse.x, mouse.y);
+                var mapped = ma.mapToItem(ripple, mouse.x, mouse.y);
+                ripple.triggerRipple(mapped.x, mapped.y);
             } else {
                 mouse.accepted = false;
             }

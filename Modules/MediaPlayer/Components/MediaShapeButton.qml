@@ -5,6 +5,7 @@
 // ponytail: MediaShapeButton is simplified to skip/shuffle/repeat only.
 
 import QtQuick
+import QtQuick.Effects
 import qs.Core
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -131,9 +132,17 @@ Item {
     MatusRipple {
         id: ripple
 
-        anchors.fill: parent
+        anchors.fill: shapeBg
         rippleColor: root._visualActive ? Theming.primaryOn : Theming.secondaryContainerOn
         z: 1
+
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: shapeBg
+            maskSpreadAtMin: 1
+            maskThresholdMin: 0.5
+        }
     }
 
     // --- Icon -----------------------------------------------------------------
@@ -167,7 +176,8 @@ Item {
         cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: function (mouse) {
             if (root.clickable) {
-                ripple.triggerRipple(mouse.x, mouse.y);
+                var mapped = ma.mapToItem(ripple, mouse.x, mouse.y);
+                ripple.triggerRipple(mapped.x, mapped.y);
                 if (root.pressedShape !== null) {
                     root._showPressed = true;
                     pressedRevertTimer.stop();
