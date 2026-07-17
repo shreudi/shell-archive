@@ -185,6 +185,7 @@ Item {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 customWidth: 160 * Theming.paddingMultiplier
+                menuWidth: 180 * Theming.paddingMultiplier
                 mode: MatusSplitButton.Mode.TextOnly
                 menuOnTop: true
                 leftOpensMenu: false
