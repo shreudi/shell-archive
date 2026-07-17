@@ -124,6 +124,10 @@ ListView {
         visible: !MatusLyricsService.loading && root.model && root.model.count === 0
     }
 
+    // Edge fade scrims — disabled: album art backdrop makes any solid-color scrim
+    // show a visible band. Revisit if the lyrics ever sit on a flat background.
+    // _scrimColor (line 13) is kept so this can be re-enabled as-is.
+    /*
     Rectangle {
         parent: root
         anchors.left: parent.left
@@ -161,4 +165,5 @@ ListView {
             }
         }
     }
+    */
 }
