@@ -63,6 +63,16 @@ Item {
         return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
     }
 
+    // 360° rotation reveal — no size change, no shape morph. Used by window-visible
+    // (gated on isPlaying) and by external callers (e.g. skip buttons in the host).
+    function playReveal() {
+        if (revealRotation.running)
+            revealRotation.stop();
+        revealRotation.from = shapeBg.rotation;
+        revealRotation.to = shapeBg.rotation + 360;
+        revealRotation.start();
+    }
+
     // --- Signal Handlers ------------------------------------------------------
 
     onIsPlayingChanged: {
@@ -93,11 +103,8 @@ Item {
 
     on_WindowVisibleChanged: {
         // Open while playing — fire a 360° rotation reveal. No size/shape change.
-        if (root._windowVisible && root.isPlaying) {
-            revealRotation.from = shapeBg.rotation;
-            revealRotation.to = shapeBg.rotation + 360;
-            revealRotation.start();
-        }
+        if (root._windowVisible && root.isPlaying)
+            root.playReveal();
     }
 
     // --- Dimensions & Layout --------------------------------------------------

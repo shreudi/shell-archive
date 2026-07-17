@@ -282,12 +282,17 @@ Item {
                         buttonSize: controlsContainer._skipSize
                         iconSize: Theming.iconSizeMd
                         Layout.alignment: Qt.AlignVCenter
-                        onClicked: MatusMprisService.previousOrRewind()
+                        onClicked: {
+                            MatusMprisService.previousOrRewind();
+                            playPauseBtn.playReveal();
+                        }
                     }
 
                     // Play / Pause — Square when paused, SoftBurst when playing.
                     // Morphs size 65 (paused) ↔ 100 (playing) with a spin/morph.
                     PlayPauseButton {
+                        id: playPauseBtn
+
                         isPlaying: root._player ? root._player.isPlaying : false
                         Layout.alignment: Qt.AlignVCenter
                         onClicked: {
@@ -307,6 +312,7 @@ Item {
                         onClicked: {
                             if (root._player)
                                 root._player.next();
+                            playPauseBtn.playReveal();
                         }
                     }
 
