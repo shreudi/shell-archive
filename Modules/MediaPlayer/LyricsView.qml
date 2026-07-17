@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import qs.Core
 import qs.Services
 import qs.Components.Visual
@@ -11,6 +10,7 @@ ListView {
 
     readonly property bool _isPlaying: MatusMprisService.activePlayer ? MatusMprisService.activePlayer.isPlaying : false
     readonly property real delegateHeight: 28 * Theming.paddingMultiplier
+    readonly property color _scrimColor: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency * 0.75)
 
     model: MatusLyricsService.model
     currentIndex: MatusLyricsService.currentIndex
@@ -20,12 +20,6 @@ ListView {
     highlightFollowsCurrentItem: true
     highlightMoveDuration: MatusLyricsService.isManualSeeking ? 0 : Theming.plainDurationMedium2
     spacing: Theming.spacingSm
-
-    layer.enabled: true
-    layer.effect: MultiEffect {
-        maskEnabled: true
-        maskSource: maskRect
-    }
 
     Component.onCompleted: {
         if (model && model.count > 0 && currentIndex > 0)
@@ -131,31 +125,39 @@ ListView {
     }
 
     Rectangle {
-        id: maskRect
-
-        // Force this mask to bind to the ListView itself, NOT the scrollable contentItem
         parent: root
-        width: root.width
-        height: root.height
-        visible: false
-        layer.enabled: true
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: 40 * Theming.paddingMultiplier
+        z: 1
+        gradient: Gradient {
+            GradientStop {
+                position: 0.0
+                color: root._scrimColor
+            }
+            GradientStop {
+                position: 1.0
+                color: "transparent"
+            }
+        }
+    }
 
+    Rectangle {
+        parent: root
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 40 * Theming.paddingMultiplier
+        z: 1
         gradient: Gradient {
             GradientStop {
                 position: 0.0
                 color: "transparent"
             }
             GradientStop {
-                position: 0.15
-                color: "black" // MultiEffect uses the alpha channel; black is fully opaque
-            }
-            GradientStop {
-                position: 0.85
-                color: "black"
-            }
-            GradientStop {
                 position: 1.0
-                color: "transparent"
+                color: root._scrimColor
             }
         }
     }
