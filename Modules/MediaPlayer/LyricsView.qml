@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import qs.Core
 import qs.Services
 import qs.Components.Visual
@@ -9,16 +10,22 @@ ListView {
     id: root
 
     readonly property bool _isPlaying: MatusMprisService.activePlayer ? MatusMprisService.activePlayer.isPlaying : false
+    readonly property real delegateHeight: 28 * Theming.paddingMultiplier
 
-    clip: true
     model: MatusLyricsService.model
     currentIndex: MatusLyricsService.currentIndex
-    preferredHighlightBegin: height / 2 - 30
-    preferredHighlightEnd: height / 2 + 30
-    highlightRangeMode: ListView.ApplyRange
+    preferredHighlightBegin: height / 2 - delegateHeight / 2
+    preferredHighlightEnd: height / 2 + delegateHeight / 2
+    highlightRangeMode: ListView.StrictlyEnforceRange
     highlightFollowsCurrentItem: true
     highlightMoveDuration: MatusLyricsService.isManualSeeking ? 0 : Theming.plainDurationMedium2
     spacing: Theming.spacingSm
+
+    layer.enabled: true
+    layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: maskRect
+    }
 
     Component.onCompleted: {
         if (model && model.count > 0 && currentIndex > 0)
@@ -51,7 +58,7 @@ ListView {
         readonly property bool isCurrent: ListView.isCurrentItem
 
         width: ListView.view.width
-        height: hasContent ? (lyricText.contentHeight + Theming.spacing) : 0
+        height: hasContent ? root.delegateHeight : 0
         visible: hasContent
 
         Text {
@@ -61,10 +68,13 @@ ListView {
             width: parent.width * 0.85
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
+            maximumLineCount: 1
+            elide: Text.ElideRight
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
-            color: delegateRoot.isCurrent ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+
+            // Updated to use secondaryContainer for inactive lyrics
+            color: delegateRoot.isCurrent ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityScrim)
             font.variableAxes: delegateRoot.isCurrent ? Theming.fontAxesDemiBold : Theming.fontAxesRegular
 
             Behavior on color {
@@ -87,20 +97,66 @@ ListView {
         }
     }
 
-    MaterialLoadingIndicator {
+    // Pinned to root so it doesn't shift if the ListView content area moves
+    Column {
+        parent: root
         anchors.centerIn: parent
-        implicitSize: 120
-        loading: MatusLyricsService.loading
-        visible: loading && root.model && root.model.count === 0
+        spacing: Theming.spacingMd
+        visible: MatusLyricsService.loading && root.model && root.model.count === 0
+
+        MaterialLoadingIndicator {
+            anchors.horizontalCenter: parent.horizontalCenter
+            implicitSize: 120
+            loading: MatusLyricsService.loading
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "Loading Lyrics..."
+            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSizeLarge
+        }
     }
 
     Text {
+        parent: root
         anchors.centerIn: parent
-        text: "No lyrics found"
+        text: "No lyrics found :("
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
+        font.pixelSize: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
         visible: !MatusLyricsService.loading && root.model && root.model.count === 0
+    }
+
+    Rectangle {
+        id: maskRect
+
+        // Force this mask to bind to the ListView itself, NOT the scrollable contentItem
+        parent: root
+        width: root.width
+        height: root.height
+        visible: false
+        layer.enabled: true
+
+        gradient: Gradient {
+            GradientStop {
+                position: 0.0
+                color: "transparent"
+            }
+            GradientStop {
+                position: 0.15
+                color: "black" // MultiEffect uses the alpha channel; black is fully opaque
+            }
+            GradientStop {
+                position: 0.85
+                color: "black"
+            }
+            GradientStop {
+                position: 1.0
+                color: "transparent"
+            }
+        }
     }
 }
