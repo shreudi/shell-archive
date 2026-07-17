@@ -147,23 +147,21 @@ Item {
             }
         }
 
-        // Media control bar: primaryContainer pill with MaterialShape buttons.
-        // Play/pause (SoftBurst, 120px) overflows the pill (60px) symmetrically by 30px
-        // top and bottom. Skip buttons (Circle, 60px) and shuffle/repeat (Square, 60px)
-        // sit flush with the pill height. Negative spacing gives slight shape overlap.
-        // Shape morph readiness: flip any button's `shape` prop and ShapeCanvas's built-in
-        // 350ms M3 morph fires automatically — no extra wiring needed.
+        // Media control bar: surfaceContainerHigh pill with MaterialShape buttons.
+        // Play/pause morphs Square (paused) ↔ SoftBurst (playing) with a Cookie-style
+        // spring rotation leap on toggle. Skip buttons (Circle) morph Square on press.
+        // Shuffle/Repeat (Square) morph Circle on press, and grow to a bigger size with
+        // a faster transition. All morphs use ShapeCanvas's built-in 350ms M3 morph.
         Item {
             id: controlsContainer
 
-            readonly property real _playSize: 100 * Theming.paddingMultiplier
             readonly property real _skipSize: 60 * Theming.paddingMultiplier
             readonly property real _pillHeight: 65 * Theming.paddingMultiplier
             readonly property real _spacing: -10
 
             anchors.horizontalCenter: parent.horizontalCenter
             width: controlsRow.implicitWidth
-            height: _playSize
+            height: 80 * Theming.paddingMultiplier
 
             // Pill background: primaryContainer, vertically centered, spans control row
             Rectangle {
@@ -184,11 +182,14 @@ Item {
                 // Shuffle (Square) — hidden when player doesn't support shuffle
                 MediaShapeButton {
                     shape: MaterialShape.Shape.Square
+                    pressedShape: MaterialShape.Shape.Circle
                     iconName: "shuffle"
                     buttonSize: controlsContainer._skipSize
                     iconSize: Theming.iconSizeMd
                     active: root._player ? root._player.shuffle : false
                     visible: root._player ? root._player.shuffleSupported : false
+                    pressedRevertInterval: 200
+                    morphDuration: 200
                     Layout.alignment: Qt.AlignVCenter
                     onClicked: {
                         if (root._player)
@@ -196,9 +197,10 @@ Item {
                     }
                 }
 
-                // Skip previous (Circle)
+                // Skip previous (Circle) — morphs to Square on press
                 MediaShapeButton {
                     shape: MaterialShape.Shape.Circle
+                    pressedShape: MaterialShape.Shape.Square
                     iconName: "skip_previous"
                     buttonSize: controlsContainer._skipSize
                     iconSize: Theming.iconSizeMd
@@ -206,13 +208,16 @@ Item {
                     onClicked: MatusMprisService.previousOrRewind()
                 }
 
-                // Play / Pause (SoftBurst) — larger, overflows pill top/bottom
+                // Play / Pause — Square when paused, SoftBurst when playing.
+                // Shape morphs with a Cookie-style spring rotation leap on every toggle.
+                // Size remains constant to prevent layout shifts.
                 MediaShapeButton {
-                    shape: MaterialShape.Shape.SoftBurst
+                    shape: root._player && root._player.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Square
                     iconName: root._player && root._player.isPlaying ? "pause" : "play_arrow"
-                    buttonSize: controlsContainer._playSize
+                    buttonSize: 80 * Theming.paddingMultiplier
                     iconSize: Theming.iconSizeLg
                     active: root._player ? root._player.isPlaying : false
+                    playTransition: true
                     Layout.alignment: Qt.AlignVCenter
                     onClicked: {
                         if (root._player)
@@ -220,9 +225,10 @@ Item {
                     }
                 }
 
-                // Skip next (Circle)
+                // Skip next (Circle) — morphs to Square on press
                 MediaShapeButton {
                     shape: MaterialShape.Shape.Circle
+                    pressedShape: MaterialShape.Shape.Square
                     iconName: "skip_next"
                     buttonSize: controlsContainer._skipSize
                     iconSize: Theming.iconSizeMd
@@ -236,11 +242,14 @@ Item {
                 // Repeat (Square) — hidden when player doesn't support loop
                 MediaShapeButton {
                     shape: MaterialShape.Shape.Square
+                    pressedShape: MaterialShape.Shape.Circle
                     iconName: root._player && root._player.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
                     buttonSize: controlsContainer._skipSize
                     iconSize: Theming.iconSizeMd
                     active: root._player ? root._player.loopState !== MprisLoopState.None : false
                     visible: root._player ? root._player.loopSupported : false
+                    pressedRevertInterval: 200
+                    morphDuration: 200
                     Layout.alignment: Qt.AlignVCenter
                     onClicked: {
                         if (root._player) {

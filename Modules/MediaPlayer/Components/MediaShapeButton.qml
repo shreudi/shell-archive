@@ -1,8 +1,7 @@
 // MediaShapeButton — shape-backed media control button for the MediaPlayer
-// control bar. Uses MaterialShape as the background (enabling shape morphing
-// later by simply flipping `shape`). Off state: secondaryContainer fill.
-// On state: primary fill. Shape is inset from the hit-box by Theming.spacing
-// on each side so it reads as contained within the parent pill.
+// control bar. Uses MaterialShape as the background with ShapeCanvas's built-in
+// morph. Color follows MatusConnectedButton: _mix() blending.
+// Shape inset from hit-box by Theming.spacing per side.
 
 import QtQuick
 import qs.Core
@@ -15,56 +14,184 @@ Item {
     // --- Properties -----------------------------------------------------------
 
     property var shape: MaterialShape.Shape.Circle
+    // When set, pressing the button morphs the shape to pressedShape and holds
+    // it for pressedRevertInterval ms after release (skip and repeat/shuffle buttons).
+    property var pressedShape: null
     property string iconName: ""
-    property real buttonSize: 60 * Theming.paddingMultiplier
+    property real buttonSize: 44 * Theming.paddingMultiplier
     property real iconSize: Theming.iconSizeMd
     property bool active: false
     property bool clickable: true
+    // Scale target when pressed. Skip buttons use 1.0 (default), repeat/shuffle use 1.15.
+    property real pressedScale: 1.0
+    // Revert delay after release. Skips use 400 (default), repeat/shuffle use 200.
+    property int pressedRevertInterval: 400
+    // Morph duration. Skips/play use 350 (default), repeat/shuffle use 200.
+    property int morphDuration: 350
+    // Scale transition duration.
+    property int scaleDuration: 150
+    // Enables play-specific transitions (spinning from paused to play, delay morph on pause).
+    property bool playTransition: false
+
+    // _showPressed stays true for pressedRevertInterval ms after release.
+    property bool _showPressed: false
+    // _visualActive drives color logic: true while active OR while pressed.
+    readonly property bool _visualActive: root.active || (root._showPressed && root.pressedShape !== null)
+    // _effectiveShape handles the active morph shape.
+    readonly property var _effectiveShape: {
+        if (root.playTransition)
+            return root._playTransitionShape;
+        return (root._showPressed && root.pressedShape !== null) ? root.pressedShape : root.shape;
+    }
+
+    // Play-specific transition shape state.
+    property var _playTransitionShape: MaterialShape.Shape.Square
 
     signal clicked
 
-    // --- Dimensions -----------------------------------------------------------
+    // --- Helpers --------------------------------------------------------------
+
+    function _mix(c1, c2, ratio) {
+        var a = Qt.color(c1);
+        var b = Qt.color(c2);
+        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
+    }
+
+    // --- Signal Handlers ------------------------------------------------------
+
+    onActiveChanged: {
+        if (root.playTransition) {
+            if (root.active) {
+                playToPauseAnim.stop();
+                pauseToPlayRotAnim.to = shapeBg.rotation + 180;
+                pauseToPlayAnim.start();
+            } else {
+                pauseToPlayAnim.stop();
+                playToPauseRotAnim.to = shapeBg.rotation + 180;
+                playToPauseAnim.start();
+            }
+        }
+    }
+
+    Component.onCompleted: {
+        if (root.playTransition) {
+            _playTransitionShape = root.active ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Square;
+        }
+    }
+
+    // --- Dimensions & Scale ---------------------------------------------------
 
     implicitWidth: buttonSize
     implicitHeight: buttonSize
     width: buttonSize
     height: buttonSize
+    transformOrigin: Item.Center
+    scale: root._showPressed ? root.pressedScale : 1.0
+
+    Behavior on scale {
+        NumberAnimation {
+            duration: root.scaleDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
+    // --- Animations for play transition ---------------------------------------
+
+    ParallelAnimation {
+        id: playToPauseAnim
+
+        onFinished: {
+            shapeBg.rotation = shapeBg.rotation % 360;
+        }
+
+        // Morph to Square immediately
+        ScriptAction {
+            script: {
+                root._playTransitionShape = MaterialShape.Shape.Square;
+            }
+        }
+
+        // Spin SoftBurst clockwise by 180 degrees
+        NumberAnimation {
+            id: playToPauseRotAnim
+
+            target: shapeBg
+            property: "rotation"
+            duration: 250
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
+    ParallelAnimation {
+        id: pauseToPlayAnim
+
+        onFinished: {
+            shapeBg.rotation = shapeBg.rotation % 360;
+        }
+
+        // Morph to SoftBurst immediately
+        ScriptAction {
+            script: {
+                root._playTransitionShape = MaterialShape.Shape.SoftBurst;
+            }
+        }
+
+        // Spin and morph simultaneously
+        NumberAnimation {
+            id: pauseToPlayRotAnim
+
+            target: shapeBg
+            property: "rotation"
+            duration: 350
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
+    // --- Timers ---------------------------------------------------------------
+
+    // Keeps _showPressed alive after mouse release.
+    Timer {
+        id: pressedRevertTimer
+
+        interval: root.pressedRevertInterval
+        onTriggered: root._showPressed = false
+    }
 
     // --- Background shape -----------------------------------------------------
-    // Inset from the hit-box by Theming.spacing on each side so the shape reads
-    // as contained within the pill rather than filling the entire touch target.
 
     MaterialShape {
         id: shapeBg
 
         anchors.centerIn: parent
         implicitSize: root.buttonSize - 2 * Theming.spacing
-        shape: root.shape
-        color: root.active ? Theming.primary : Theming.secondaryContainer
+        shape: root._effectiveShape
+        transformOrigin: Item.Center
+        color: {
+            if (root._visualActive) {
+                if (root.clickable && ma.containsPress)
+                    return root._mix(Theming.primary, Theming.primaryOn, 0.7);
+                if (root.clickable && ma.containsMouse)
+                    return root._mix(Theming.primary, Theming.primaryOn, 0.87);
+                return Theming.primary;
+            } else {
+                if (root.clickable && ma.containsPress)
+                    return root._mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.54);
+                if (root.clickable && ma.containsMouse)
+                    return root._mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.9);
+                return Theming.secondaryContainer;
+            }
+        }
+        animation: NumberAnimation {
+            duration: root.morphDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.plainDurationShort4
-            }
-        }
-    }
-
-    // --- Hover / press tint overlay -------------------------------------------
-
-    MaterialShape {
-        id: tintOverlay
-
-        readonly property real _opacity: (root.clickable && ma.containsPress) ? Theming.opacityPress : ((root.clickable && ma.containsMouse) ? Theming.opacityHover : 0)
-
-        anchors.centerIn: parent
-        implicitSize: root.buttonSize - 2 * Theming.spacing
-        shape: root.shape
-        color: root.active ? Theming.primaryOn : Theming.secondaryContainerOn
-        opacity: _opacity
-        visible: _opacity > 0
-
-        Behavior on opacity {
-            NumberAnimation {
                 duration: Theming.motionDurationFastEffects
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theming.motionCurveFastEffects
@@ -78,9 +205,7 @@ Item {
         id: ripple
 
         anchors.fill: parent
-        // ponytail: full-box ripple; minor overflow into the inset margin.
-        // Mask via MultiEffect later if tighter bounds are needed.
-        rippleColor: root.active ? Theming.primaryOn : Theming.secondaryContainerOn
+        rippleColor: root._visualActive ? Theming.primaryOn : Theming.secondaryContainerOn
         z: 1
     }
 
@@ -90,7 +215,7 @@ Item {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: root.active ? Theming.primaryOn : Theming.secondaryContainerOn
+        color: root._visualActive ? Theming.primaryOn : Theming.secondaryContainerOn
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -98,7 +223,9 @@ Item {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.plainDurationShort3
+                duration: Theming.motionDurationFastEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveFastEffects
             }
         }
     }
@@ -112,14 +239,28 @@ Item {
         hoverEnabled: true
         cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: function (mouse) {
-            if (root.clickable)
+            if (root.clickable) {
                 ripple.triggerRipple(mouse.x, mouse.y);
-            else
+                if (root.pressedShape !== null) {
+                    root._showPressed = true;
+                    pressedRevertTimer.stop();
+                }
+            } else {
                 mouse.accepted = false;
+            }
+        }
+        onReleased: {
+            if (root.pressedShape !== null)
+                pressedRevertTimer.restart();
+        }
+        onCanceled: {
+            if (root.pressedShape !== null)
+                pressedRevertTimer.restart();
         }
         onClicked: {
-            if (root.clickable)
+            if (root.clickable) {
                 root.clicked();
+            }
         }
     }
 }
