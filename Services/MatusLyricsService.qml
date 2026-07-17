@@ -1,13 +1,13 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
-import "lrcparser.js" as Lrc
 import QtQuick
 import QtCore
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import qs.Core
+import "lrcparser.js" as Lrc
 
 Item {
     id: root
@@ -17,230 +17,244 @@ Item {
     property bool loading: false
     property bool isManualSeeking: false
     property bool lyricsVisible: MatusConfig.lyricsVisible
-    property string backend: "Local"
-    property string preferredBackend: MatusConfig.lyricsBackend
-    property real currentSongId: 0
-    property string loadedLocalFile: ""
     property real offset: 0
     property int currentRequestId: 0
     property var lyricsMap: ({})
 
     readonly property string _configBase: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation).toString().replace(/^file:\/\//, "")
     readonly property string lyricsDir: _configBase + "/Matushell/lyrics"
+    readonly property string cacheDir: _configBase + "/cache/matushell/lyrics"
     readonly property string lyricsMapFile: lyricsDir + "/lyrics_map.json"
 
+    // for cache checking and writing
+    property string _currentBackend: ""      // "NetEase" | "LRCLIB" | "Local"
+    property string _currentBackendId: ""    // NetEase song ID, LRCLIB ID, or local file path
+
+    // dynamic calculation for player existence
+    readonly property bool hasPlayer: !!player
+
     readonly property alias model: lyricsModel
-    readonly property alias candidatesModel: fetchedCandidatesModel
+
+    // internal states
+    property bool _loadingCache: false
+    property int _lastSearchedIdx: 0
 
     function getMetadata() {
         if (!player || !player.metadata)
-            return null
+            return null;
 
-        var artist = player.metadata["xesam:artist"]
-        var title = player.metadata["xesam:title"]
+        var artist = player.metadata["xesam:artist"];
+        var title = player.metadata["xesam:title"];
+        var album = player.metadata["xesam:album"];
+        var length = player.metadata["mpris:length"];
+
         if (Array.isArray(artist))
-            artist = artist.join(", ")
+            artist = artist.join(", ");
+
+        var duration = 0;
+        if (length) {
+            duration = Math.round(parseFloat(length) / 1000000.0); // length is in microseconds
+        }
 
         return {
             artist: artist || "Unknown",
-            title: title || "Unknown"
-        }
+            title: title || "Unknown",
+            album: album || "",
+            duration: duration
+        };
     }
 
     function _metaKey(meta) {
-        return meta.artist + " - " + meta.title
+        return meta.artist + " - " + meta.title;
     }
 
     function savePrefs() {
-        var meta = getMetadata()
+        var meta = getMetadata();
         if (!meta)
-            return
-
-        var key = _metaKey(meta)
-        var existing = root.lyricsMap[key] || {}
+            return;
+        var key = _metaKey(meta);
         root.lyricsMap[key] = {
             offset: root.offset,
-            backend: root.backend,
-            neteaseId: existing.neteaseId || null
-        }
-        root.lyricsMap = root.lyricsMap
-        var jsonStr = JSON.stringify(root.lyricsMap).replace(/'/g, "'\\''")
-        saveLyricsMap.command = ["sh", "-c", "mkdir -p '" + root.lyricsDir + "' && echo '" + jsonStr + "' > '" + root.lyricsMapFile + "'"]
-        saveLyricsMap.running = true
+            backend: root._currentBackend,
+            id: root._currentBackendId
+        };
+        root.lyricsMap = root.lyricsMap;
+        var jsonStr = JSON.stringify(root.lyricsMap).replace(/'/g, "'\\''");
+        saveLyricsMap.command = ["sh", "-c", "mkdir -p '" + root.lyricsDir + "' && echo '" + jsonStr + "' > '" + root.lyricsMapFile + "'"];
+        saveLyricsMap.running = true;
     }
 
     function toggleVisibility() {
-        MatusConfig.lyricsVisible = !MatusConfig.lyricsVisible
+        MatusConfig.lyricsVisible = !MatusConfig.lyricsVisible;
         if (MatusConfig.lyricsVisible)
-            loadLyrics()
+            loadLyrics();
     }
 
     function loadLyrics() {
-        loadDebounce.restart()
+        loadDebounce.restart();
     }
 
     function _doLoadLyrics() {
-        var meta = getMetadata()
+        // ponytail: sequential NetEase -> LRCLIB -> Local fallback, simple & robust
+        var meta = getMetadata();
         if (!meta) {
-            lyricsModel.clear()
-            root.currentIndex = -1
-            return
+            lyricsModel.clear();
+            root.currentIndex = -1;
+            root._currentBackend = "";
+            root._currentBackendId = "";
+            root.loading = false;
+            return;
         }
 
-        loading = true
-        lyricsModel.clear()
-        currentIndex = -1
-        root.currentSongId = 0
-        root.currentRequestId++
-        var requestId = root.currentRequestId
+        loading = true;
+        lyricsModel.clear();
+        currentIndex = -1;
+        root._currentBackend = "";
+        root._currentBackendId = "";
+        root.currentRequestId++;
+        var requestId = root.currentRequestId;
 
-        var key = _metaKey(meta)
-        var saved = root.lyricsMap[key]
-        root.offset = saved ? saved.offset : 0.0
+        var key = _metaKey(meta);
+        var saved = root.lyricsMap[key];
+        root.offset = saved ? (saved.offset || 0.0) : 0.0;
 
-        if (root.preferredBackend === "NetEase") {
-            root.backend = "NetEase"
-            fetchNetEase(meta.title, meta.artist, requestId)
-            return
+        if (saved && saved.backend && saved.id) {
+            var cachePath = root.cacheDir + "/" + saved.backend + "/" + saved.id + ".lrc";
+            root._currentBackend = saved.backend;
+            root._currentBackendId = saved.id;
+            root._loadingCache = true;
+            lrcFile.path = "";
+            lrcFile.path = cachePath;
+            return;
         }
 
-        if (root.preferredBackend === "Local") {
-            root.backend = "Local"
-            _searchLocalFiles(meta.artist, meta.title, requestId)
-            return
-        }
-
-        // Auto mode: try local first, then fall back to NetEase
-        root.backend = "Local"
-        _searchLocalFiles(meta.artist, meta.title, requestId)
+        // Cache miss -> start fallback chain
+        root._fetchNetEase(meta, requestId);
     }
 
-    function _searchLocalFiles(artist, title, requestId) {
-        var cleanDir = lyricsDir.replace(/\/$/, "")
-        var flatPath = cleanDir + "/" + artist + " - " + title + ".lrc"
-        var escapedArtist = String(artist).replace(/'/g, "'\\''")
-        var escapedTitle = String(title).replace(/'/g, "'\\''")
-        findLyricsInSubdirs.command = ["sh", "-c", "find '" + cleanDir + "' -type f -iname '*" + escapedArtist + "*" + escapedTitle + "*.lrc' | head -n 1"]
-        findLyricsInSubdirs.requestId = requestId
-        findLyricsInSubdirs.running = true
-        lrcFile.path = ""
-        lrcFile.path = flatPath
+    function _writeCache(backend, id, text) {
+        if (!text || !id)
+            return;
+        var path = root.cacheDir + "/" + backend + "/" + id + ".lrc";
+        var escapedText = text.replace(/'/g, "'\\''");
+        var cmd = ["sh", "-c", "mkdir -p '" + root.cacheDir + "/" + backend + "' && echo '" + escapedText + "' > '" + path + "'"];
+        Quickshell.execDetached(cmd);
+    }
+
+    function _fetchNetEase(meta, reqId) {
+        var query = encodeURIComponent(meta.title + " " + meta.artist).replace(/'/g, "%27");
+        var url = "https://music.163.com/api/search/get?s=" + query + "&type=1&limit=5";
+        var headers = "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0\r\nReferer: https://music.163.com/";
+        searchNetEase.command = ["sh", "-c", "curl -s -H '" + headers + "' '" + url + "'"];
+        searchNetEase._reqId = reqId;
+        searchNetEase._meta = meta;
+        searchNetEase.running = true;
+    }
+
+    function _fetchNetEaseLyrics(id, reqId) {
+        var url = "https://music.163.com/api/song/lyric?id=" + id + "&lv=1&kv=1&tv=-1";
+        fetchNetEaseLyricsProc.command = ["sh", "-c", "curl -s '" + url + "'"];
+        fetchNetEaseLyricsProc._reqId = reqId;
+        fetchNetEaseLyricsProc._id = String(id);
+        fetchNetEaseLyricsProc.running = true;
+    }
+
+    function _fetchLrclib(meta, reqId) {
+        var trackName = encodeURIComponent(meta.title).replace(/'/g, "%27");
+        var artistName = encodeURIComponent(meta.artist).replace(/'/g, "%27");
+        var albumName = meta.album ? encodeURIComponent(meta.album).replace(/'/g, "%27") : "";
+        var duration = meta.duration ? meta.duration : "";
+
+        var url = "https://lrclib.net/api/get?track_name=" + trackName + "&artist_name=" + artistName;
+        if (albumName) {
+            url += "&album_name=" + albumName;
+        }
+        if (duration) {
+            url += "&duration=" + duration;
+        }
+
+        var headers = "User-Agent: caelestia-shell (https://github.com/caelestia-dots/shell)";
+        fetchLrclibProc.command = ["sh", "-c", "curl -s -H '" + headers + "' '" + url + "'"];
+        fetchLrclibProc._reqId = reqId;
+        fetchLrclibProc._meta = meta;
+        fetchLrclibProc.running = true;
+    }
+
+    function _tryLocal(meta, reqId) {
+        var cleanDir = root.lyricsDir.replace(/\/$/, "");
+        var flatPath = cleanDir + "/" + meta.artist + " - " + meta.title + ".lrc";
+
+        var escapedArtist = String(meta.artist).replace(/'/g, "'\\''");
+        var escapedTitle = String(meta.title).replace(/'/g, "'\\''");
+
+        findLocalLyrics.command = ["sh", "-c", "find '" + cleanDir + "' -type f -iname '*" + escapedArtist + "*" + escapedTitle + "*.lrc' | head -n 1"];
+        findLocalLyrics._reqId = reqId;
+        findLocalLyrics._flatPath = flatPath;
+        findLocalLyrics._found = false;
+        findLocalLyrics.running = true;
     }
 
     function updateModel(parsedArray) {
-        root.currentIndex = -1
-        lyricsModel.clear()
-        for (var i = 0; i < parsedArray.length; i++)
-            lyricsModel.append({
-                time: parsedArray[i].time,
-                lyricLine: parsedArray[i].text
-            })
-    }
-
-    function fallbackToOnline() {
-        var meta = getMetadata()
-        if (!meta)
-            return
-
-        fetchNetEase(meta.title, meta.artist, root.currentRequestId)
-    }
-
-    function _searchNetEase(title, artist, reqId, onResults) {
-        var query = encodeURIComponent(title + " " + artist).replace(/'/g, "%27")
-        var url = "https://music.163.com/api/search/get?s=" + query + "&type=1&limit=5"
-        var headers = "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0\r\nReferer: https://music.163.com/"
-        searchNetEase.command = ["sh", "-c", "curl -s -H '" + headers + "' '" + url + "'"]
-        searchNetEase._reqId = reqId
-        searchNetEase._onResults = onResults
-        searchNetEase.running = true
-    }
-
-    function fetchNetEaseCandidates(title, artist, reqId) {
-        _searchNetEase(title, artist, reqId, function(songs) {})
-    }
-
-    function fetchNetEase(title, artist, reqId) {
-        _searchNetEase(title, artist, reqId, function(songs) {
-            var bestMatch = null
-            var inputArtist = String(artist).toLowerCase()
-            for (var i = 0; i < songs.length; i++) {
-                var sArtist = String(songs[i].artists[0].name).toLowerCase()
-                if (inputArtist.includes(sArtist) || sArtist.includes(inputArtist)) {
-                    bestMatch = songs[i]
-                    break
-                }
+        root.currentIndex = -1;
+        lyricsModel.clear();
+        root._lastSearchedIdx = 0;
+        for (var i = 0; i < parsedArray.length; i++) {
+            var line = parsedArray[i].text;
+            if (line && line.trim().length > 0) {
+                lyricsModel.append({
+                    time: parsedArray[i].time,
+                    lyricLine: line
+                });
             }
-            if (!bestMatch) {
-                loading = false
-                return
-            }
-
-            var key = artist + " - " + title
-            root.lyricsMap[key] = {
-                offset: root.lyricsMap[key] ? root.lyricsMap[key].offset : 0.0,
-                backend: "NetEase",
-                neteaseId: bestMatch.id
-            }
-            root.currentSongId = bestMatch.id
-            savePrefs()
-            fetchNetEaseLyrics(bestMatch.id, reqId)
-        })
-    }
-
-    function fetchNetEaseLyrics(id, reqId) {
-        var url = "https://music.163.com/api/song/lyric?id=" + id + "&lv=1&kv=1&tv=-1"
-        fetchLyricsProc.command = ["sh", "-c", "curl -s '" + url + "'"]
-        fetchLyricsProc._reqId = reqId
-        fetchLyricsProc.running = true
-    }
-
-    function selectCandidate(songId) {
-        var meta = getMetadata()
-        if (!meta)
-            return
-
-        root.backend = "NetEase"
-        root.currentSongId = songId
-        var key = _metaKey(meta)
-        root.lyricsMap[key] = {
-            offset: root.lyricsMap[key] ? root.lyricsMap[key].offset : 0.0,
-            neteaseId: songId
         }
-        savePrefs()
-        fetchNetEaseLyrics(songId, currentRequestId)
     }
 
     function updatePosition() {
         if (isManualSeeking || loading || !player || lyricsModel.count === 0)
-            return
+            return;
 
-        var pos = player.position - root.offset
-        var newIdx = -1
-        for (var i = lyricsModel.count - 1; i >= 0; i--) {
+        // ponytail: monotonic forward search optimization
+        var pos = player.position - root.offset;
+        var newIdx = -1;
+
+        var startIdx = root._lastSearchedIdx;
+        if (startIdx >= lyricsModel.count || pos < lyricsModel.get(startIdx).time - 0.1) {
+            startIdx = 0;
+        }
+
+        for (var i = startIdx; i < lyricsModel.count; i++) {
             if (pos >= lyricsModel.get(i).time - 0.1) {
-                newIdx = i
-                break
+                newIdx = i;
+            } else {
+                break;
             }
         }
-        if (newIdx !== currentIndex)
-            root.currentIndex = newIdx
+
+        if (newIdx !== -1) {
+            root._lastSearchedIdx = newIdx;
+            if (newIdx !== currentIndex) {
+                root.currentIndex = newIdx;
+            }
+        }
     }
 
     function jumpTo(index, time) {
         root.isManualSeeking = true
         root.currentIndex = index
+        root._lastSearchedIdx = index
         if (player)
             player.position = time + root.offset + 0.01
 
         seekTimer.restart()
     }
 
-    ListModel {
-        id: lyricsModel
+    Component.onCompleted: {
+        if (player)
+            loadLyrics()
     }
 
     ListModel {
-        id: fetchedCandidatesModel
+        id: lyricsModel
     }
 
     Timer {
@@ -258,18 +272,6 @@ Item {
     }
 
     Timer {
-        id: fallbackTimer
-
-        interval: 200
-        onTriggered: {
-            if (lyricsModel.count === 0) {
-                root.backend = "NetEase"
-                fallbackToOnline()
-            }
-        }
-    }
-
-    Timer {
         id: loadDebounce
 
         interval: 50
@@ -278,8 +280,16 @@ Item {
 
     Connections {
         function onActivePlayerChanged() {
-            root.player = MatusMprisService.activePlayer
-            loadLyrics()
+            root.player = MatusMprisService.activePlayer;
+            if (!root.player) {
+                lyricsModel.clear();
+                root.currentIndex = -1;
+                root._currentBackend = "";
+                root._currentBackendId = "";
+                root.loading = false;
+            } else {
+                loadLyrics();
+            }
         }
 
         target: MatusMprisService
@@ -287,7 +297,7 @@ Item {
 
     Connections {
         function onMetadataChanged() {
-            loadLyrics()
+            loadLyrics();
         }
 
         target: root.player
@@ -301,9 +311,9 @@ Item {
         printErrors: false
         onLoaded: {
             try {
-                root.lyricsMap = JSON.parse(text())
+                root.lyricsMap = JSON.parse(text());
             } catch (e) {
-                root.lyricsMap = {}
+                root.lyricsMap = {};
             }
         }
     }
@@ -313,18 +323,69 @@ Item {
 
         printErrors: false
         onLoaded: {
-            fallbackTimer.stop()
-            var parsed = Lrc.parseLrc(text())
+            var parsed = Lrc.parseLrc(text());
             if (parsed.length > 0) {
-                root.backend = "Local"
-                root.loadedLocalFile = path
-                updateModel(parsed)
-                loading = false
-            } else if (root.preferredBackend !== "Local") {
-                root.backend = "NetEase"
-                fallbackToOnline()
+                if (root._loadingCache) {
+                    root._loadingCache = false;
+                    root.updateModel(parsed);
+                    root.loading = false;
+                } else {
+                    root.updateModel(parsed);
+                    root.savePrefs();
+                    root.loading = false;
+                }
             } else {
-                loading = false
+                if (root._loadingCache) {
+                    root._loadingCache = false;
+                    root._currentBackend = "";
+                    root._currentBackendId = "";
+                    var meta = root.getMetadata();
+                    if (meta) {
+                        root._fetchNetEase(meta, root.currentRequestId);
+                    } else {
+                        root.loading = false;
+                    }
+                } else {
+                    root.loading = false;
+                }
+            }
+        }
+        onLoadFailed: {
+            if (root._loadingCache) {
+                root._loadingCache = false;
+                root._currentBackend = "";
+                root._currentBackendId = "";
+                var meta = root.getMetadata();
+                if (meta) {
+                    root._fetchNetEase(meta, root.currentRequestId);
+                } else {
+                    root.loading = false;
+                }
+            } else {
+                root.loading = false;
+            }
+        }
+    }
+
+    FileView {
+        id: checkFlatFileExists
+
+        printErrors: false
+        onLoaded: {
+            if (root.currentRequestId === findLocalLyrics._reqId) {
+                root._currentBackend = "Local";
+                root._currentBackendId = path;
+                var parsed = Lrc.parseLrc(text());
+                if (parsed.length > 0) {
+                    root.updateModel(parsed);
+                    root.savePrefs();
+                }
+                root.loading = false;
+            }
+        }
+        onLoadFailed: {
+            if (root.currentRequestId === findLocalLyrics._reqId) {
+                root.loading = false;
             }
         }
     }
@@ -336,30 +397,30 @@ Item {
     }
 
     Process {
-        id: findLyricsInSubdirs
+        id: findLocalLyrics
 
-        property int requestId: -1
-        property bool foundFile: false
+        property int _reqId: -1
+        property string _flatPath: ""
+        property bool _found: false
 
         stdout: StdioCollector {
             onStreamFinished: {
-                var data = this.text.trim()
-                if (findLyricsInSubdirs.requestId === root.currentRequestId && data.length > 0) {
-                    findLyricsInSubdirs.foundFile = true
-                    fallbackTimer.stop()
-                    root.loadedLocalFile = data
-                    lrcFile.path = ""
-                    lrcFile.path = data
+                var path = this.text.trim();
+                if (findLocalLyrics._reqId === root.currentRequestId && path.length > 0) {
+                    findLocalLyrics._found = true;
+                    root._currentBackend = "Local";
+                    root._currentBackendId = path;
+                    lrcFile.path = "";
+                    lrcFile.path = path;
                 }
             }
         }
 
         onExited: {
-            if (requestId === root.currentRequestId && !foundFile && root.preferredBackend === "Auto") {
-                if (lyricsModel.count === 0)
-                    fallbackTimer.restart()
+            if (findLocalLyrics._reqId === root.currentRequestId && !findLocalLyrics._found) {
+                checkFlatFileExists.path = "";
+                checkFlatFileExists.path = findLocalLyrics._flatPath;
             }
-            foundFile = false
         }
     }
 
@@ -367,58 +428,117 @@ Item {
         id: searchNetEase
 
         property int _reqId: -1
-        property var _onResults: null
+        property var _meta: null
 
         stdout: StdioCollector {
             onStreamFinished: {
                 if (searchNetEase._reqId !== root.currentRequestId)
-                    return
-
+                    return;
                 try {
-                    var res = JSON.parse(this.text)
-                    var songs = res.result && res.result.songs ? res.result.songs : []
+                    var res = JSON.parse(this.text);
+                    var songs = res.result && res.result.songs ? res.result.songs : [];
+                    var bestMatch = null;
+                    var inputArtist = String(searchNetEase._meta.artist).toLowerCase();
 
-                    fetchedCandidatesModel.clear()
-                    for (var i = 0; i < songs.length; i++)
-                        fetchedCandidatesModel.append({
-                            id: songs[i].id,
-                            title: songs[i].name || "Unknown Title",
-                            artist: songs[i].artists ? songs[i].artists.map(function(a) {
-                                return a.name
-                            }).join(", ") : "Unknown Artist"
-                        })
+                    for (var i = 0; i < songs.length; i++) {
+                        var sArtist = String(songs[i].artists[0].name).toLowerCase();
+                        if (inputArtist.includes(sArtist) || sArtist.includes(inputArtist)) {
+                            bestMatch = songs[i];
+                            break;
+                        }
+                    }
 
-                    if (searchNetEase._onResults)
-                        searchNetEase._onResults(songs)
+                    if (bestMatch) {
+                        root._currentBackend = "NetEase";
+                        root._currentBackendId = String(bestMatch.id);
+                        root._fetchNetEaseLyrics(bestMatch.id, searchNetEase._reqId);
+                    } else {
+                        root._fetchLrclib(searchNetEase._meta, searchNetEase._reqId);
+                    }
                 } catch (e) {
-                    MatusLogger.warn("Lyrics", "NetEase search parse error: " + e)
-                    loading = false
+                    MatusLogger.warn("Lyrics", "NetEase search parse error: " + e);
+                    root._fetchLrclib(searchNetEase._meta, searchNetEase._reqId);
                 }
             }
         }
     }
 
     Process {
-        id: fetchLyricsProc
+        id: fetchNetEaseLyricsProc
 
         property int _reqId: -1
+        property string _id: ""
 
         stdout: StdioCollector {
             onStreamFinished: {
-                if (fetchLyricsProc._reqId !== root.currentRequestId)
-                    return
-
+                if (fetchNetEaseLyricsProc._reqId !== root.currentRequestId)
+                    return;
                 try {
-                    var res = JSON.parse(this.text)
+                    var res = JSON.parse(this.text);
                     if (res.lrc && res.lrc.lyric) {
-                        updateModel(Lrc.parseLrc(res.lrc.lyric))
-                        loading = false
+                        var lyricText = res.lrc.lyric;
+                        var parsed = Lrc.parseLrc(lyricText);
+                        if (parsed.length > 0) {
+                            root._writeCache("NetEase", fetchNetEaseLyricsProc._id, lyricText);
+                            root.updateModel(parsed);
+                            root.savePrefs();
+                            root.loading = false;
+                        } else {
+                            var meta = root.getMetadata();
+                            if (meta) {
+                                root._fetchLrclib(meta, fetchNetEaseLyricsProc._reqId);
+                            } else {
+                                root.loading = false;
+                            }
+                        }
                     } else {
-                        loading = false
+                        var meta = root.getMetadata();
+                        if (meta) {
+                            root._fetchLrclib(meta, fetchNetEaseLyricsProc._reqId);
+                        } else {
+                            root.loading = false;
+                        }
                     }
                 } catch (e) {
-                    MatusLogger.warn("Lyrics", "NetEase lyrics parse error: " + e)
-                    loading = false
+                    MatusLogger.warn("Lyrics", "NetEase lyrics parse error: " + e);
+                    var meta = root.getMetadata();
+                    if (meta) {
+                        root._fetchLrclib(meta, fetchNetEaseLyricsProc._reqId);
+                    } else {
+                        root.loading = false;
+                    }
+                }
+            }
+        }
+    }
+
+    Process {
+        id: fetchLrclibProc
+
+        property int _reqId: -1
+        property var _meta: null
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (fetchLrclibProc._reqId !== root.currentRequestId)
+                    return;
+                try {
+                    var res = JSON.parse(this.text);
+                    if (res && res.syncedLyrics) {
+                        var parsed = Lrc.parseLrc(res.syncedLyrics);
+                        if (parsed.length > 0) {
+                            root._currentBackend = "LRCLIB";
+                            root._currentBackendId = String(res.id);
+                            root._writeCache("LRCLIB", String(res.id), res.syncedLyrics);
+                            root.updateModel(parsed);
+                            root.savePrefs();
+                            root.loading = false;
+                            return;
+                        }
+                    }
+                    root._tryLocal(fetchLrclibProc._meta, fetchLrclibProc._reqId);
+                } catch (e) {
+                    root._tryLocal(fetchLrclibProc._meta, fetchLrclibProc._reqId);
                 }
             }
         }

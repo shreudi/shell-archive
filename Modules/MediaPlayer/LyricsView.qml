@@ -16,13 +16,13 @@ ListView {
     currentIndex: MatusLyricsService.currentIndex
     preferredHighlightBegin: height / 2 - delegateHeight / 2
     preferredHighlightEnd: height / 2 + delegateHeight / 2
-    highlightRangeMode: ListView.StrictlyEnforceRange
+    highlightRangeMode: ListView.ApplyBounds
     highlightFollowsCurrentItem: true
     highlightMoveDuration: MatusLyricsService.isManualSeeking ? 0 : Theming.plainDurationMedium2
     spacing: Theming.spacingSm
 
     Component.onCompleted: {
-        if (model && model.count > 0 && currentIndex > 0)
+        if (model && model.count > 0 && currentIndex >= 0)
             Qt.callLater(function () {
                 positionViewAtIndex(currentIndex, ListView.Center);
             });
@@ -67,18 +67,11 @@ ListView {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
 
-            // Updated to use secondaryContainer for inactive lyrics
             color: delegateRoot.isCurrent ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityScrim)
             font.variableAxes: delegateRoot.isCurrent ? Theming.fontAxesDemiBold : Theming.fontAxesRegular
 
             Behavior on color {
                 ColorAnimation {
-                    duration: Theming.plainDurationMedium2
-                }
-            }
-
-            Behavior on font.pixelSize {
-                NumberAnimation {
                     duration: Theming.plainDurationMedium2
                 }
             }
@@ -116,12 +109,23 @@ ListView {
     Text {
         parent: root
         anchors.centerIn: parent
+        text: "Nothing playing"
+        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSizeLarge
+        horizontalAlignment: Text.AlignHCenter
+        visible: !MatusLyricsService.hasPlayer
+    }
+
+    Text {
+        parent: root
+        anchors.centerIn: parent
         text: "No lyrics found :("
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
-        visible: !MatusLyricsService.loading && root.model && root.model.count === 0
+        visible: MatusLyricsService.hasPlayer && !MatusLyricsService.loading && root.model && root.model.count === 0
     }
 
     // Edge fade scrims — disabled: album art backdrop makes any solid-color scrim

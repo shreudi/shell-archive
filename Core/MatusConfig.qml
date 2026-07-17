@@ -73,7 +73,6 @@ Item {
     readonly property int screenFrameThickness: 10
 
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
-    property alias lyricsBackend: adapter.lyricsBackend
     property alias lyricsVisible: adapter.lyricsVisible
     property alias dockPinned: adapter.dockPinned
     property alias dockPinnedApps: adapter.dockPinnedApps
@@ -153,7 +152,6 @@ Item {
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
         readonly property string lastPlayerIdentity: ""
-        readonly property string lyricsBackend: "Auto"
         readonly property bool lyricsVisible: false
         readonly property bool dockPinned: false
         readonly property var dockPinnedApps: ["firefox", "kitty", "org.gnome.Nautilus"]
@@ -321,7 +319,6 @@ Item {
             property int screenCornerMode: root.defaults.screenCornerMode
             property int screenCornerRadius: root.defaults.screenCornerRadius
             property string lastPlayerIdentity: root.defaults.lastPlayerIdentity
-            property string lyricsBackend: root.defaults.lyricsBackend
             property bool lyricsVisible: root.defaults.lyricsVisible
             property bool dockPinned: root.defaults.dockPinned
             property var dockPinnedApps: root.defaults.dockPinnedApps
