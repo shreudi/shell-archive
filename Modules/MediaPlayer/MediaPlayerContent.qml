@@ -370,7 +370,7 @@ Item {
                     width: parent.width
                     section: "lyrics"
                     expandedSection: root._lyricsActive ? "lyrics" : ""
-                    detailHeight: 7 * 28 * Theming.paddingMultiplier + 6 * Theming.spacingSm
+                    detailHeight: 250 * Theming.paddingMultiplier
                     source: Qt.resolvedUrl("LyricsView.qml")
                 }
 

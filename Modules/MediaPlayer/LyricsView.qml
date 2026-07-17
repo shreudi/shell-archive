@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import qs.Core
 import qs.Services
 import qs.Components.Visual
@@ -9,17 +10,19 @@ ListView {
     id: root
 
     readonly property bool _isPlaying: MatusMprisService.activePlayer ? MatusMprisService.activePlayer.isPlaying : false
-    readonly property real delegateHeight: 28 * Theming.paddingMultiplier
     readonly property color _scrimColor: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency * 0.75)
+    readonly property real delegateHeight: Math.max(20, (height - topMargin - bottomMargin - 4 * spacing) / 5)
 
     model: MatusLyricsService.model
-    currentIndex: MatusLyricsService.currentIndex
     preferredHighlightBegin: height / 2 - delegateHeight / 2
     preferredHighlightEnd: height / 2 + delegateHeight / 2
-    highlightRangeMode: ListView.ApplyBounds
+    highlightRangeMode: ListView.StrictlyEnforceRange
     highlightFollowsCurrentItem: true
     highlightMoveDuration: MatusLyricsService.isManualSeeking ? 0 : Theming.plainDurationMedium2
-    spacing: Theming.spacingSm
+    spacing: Theming.spacing
+    topMargin: Theming.spacingLg
+    bottomMargin: Theming.spacingLg
+    clip: true
 
     Component.onCompleted: {
         if (model && model.count > 0 && currentIndex >= 0)
@@ -52,27 +55,50 @@ ListView {
         readonly property bool isCurrent: ListView.isCurrentItem
 
         width: ListView.view.width
-        height: hasContent ? root.delegateHeight : 0
+        height: hasContent ? Math.max(root.delegateHeight, lyricText.implicitHeight + Theming.spacing) : 0
         visible: hasContent
 
         Text {
             id: lyricText
 
+            property real _effectScale: delegateRoot.isCurrent ? 1.0 : 0.0
+
             text: delegateRoot.lyricLine ? delegateRoot.lyricLine.replace(/\u00A0/g, " ") : ""
             width: parent.width * 0.85
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
-            maximumLineCount: 1
-            elide: Text.ElideRight
+            wrapMode: Text.WordWrap
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-
+            font.pixelSize: delegateRoot.isCurrent ? Theming.fontSizeLarge : Theming.fontSizeNormal
             color: delegateRoot.isCurrent ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityScrim)
             font.variableAxes: delegateRoot.isCurrent ? Theming.fontAxesDemiBold : Theming.fontAxesRegular
+            layer.enabled: _effectScale > 0.0
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: Theming.primary
+                shadowOpacity: 0.5 * lyricText._effectScale
+                shadowBlur: 0.6 * lyricText._effectScale
+                blur: 0.4 * lyricText._effectScale
+            }
 
             Behavior on color {
                 ColorAnimation {
                     duration: Theming.plainDurationMedium2
+                    easing.type: Easing.InOutQuad
+                }
+            }
+
+            Behavior on font.pixelSize {
+                NumberAnimation {
+                    duration: Theming.plainDurationMedium2
+                    easing.type: Easing.InOutQuad
+                }
+            }
+
+            Behavior on _effectScale {
+                NumberAnimation {
+                    duration: Theming.plainDurationMedium2
+                    easing.type: Easing.InOutQuad
                 }
             }
         }
@@ -84,12 +110,19 @@ ListView {
         }
     }
 
+    Binding {
+        target: root
+        property: "currentIndex"
+        value: MatusLyricsService.currentIndex
+    }
+
     // Pinned to root so it doesn't shift if the ListView content area moves
     Column {
         parent: root
         anchors.centerIn: parent
         spacing: Theming.spacingMd
         visible: MatusLyricsService.loading && root.model && root.model.count === 0
+        bottomPadding: Theming.spacingLg // some padding so the loading indicator looks centered
 
         MaterialLoadingIndicator {
             anchors.horizontalCenter: parent.horizontalCenter
