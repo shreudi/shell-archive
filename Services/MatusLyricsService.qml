@@ -22,8 +22,9 @@ Item {
     property var lyricsMap: ({})
 
     readonly property string _configBase: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation).toString().replace(/^file:\/\//, "")
+    readonly property string _cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
     readonly property string lyricsDir: _configBase + "/Matushell/lyrics"
-    readonly property string cacheDir: _configBase + "/cache/matushell/lyrics"
+    readonly property string cacheDir: _cacheBase + "/matushell/lyrics"
     readonly property string lyricsMapFile: lyricsDir + "/lyrics_map.json"
 
     // for cache checking and writing
