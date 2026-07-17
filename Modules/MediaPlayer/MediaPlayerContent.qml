@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.Core
@@ -37,27 +38,35 @@ Item {
         id: contentColumn
 
         width: parent.width
-        spacing: Theming.spacingMd
+        spacing: Theming.spacingLg + Theming.spacingSm
 
         RowLayout {
             width: parent.width
             spacing: Theming.spacingLg
 
-            Rectangle {
+            Item {
                 id: albumArt
 
                 Layout.preferredWidth: 120 * Theming.paddingMultiplier
                 Layout.preferredHeight: 120 * Theming.paddingMultiplier
-                radius: Theming.radiusLg
-                color: Theming.surfaceContainerHigh
-                clip: true
+                Layout.alignment: Qt.AlignTop
 
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: "music_note"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.pixelSize: Theming.iconSizeXXl
-                    visible: artImg.status !== Image.Ready
+                MaterialShape {
+                    id: albumArtMask
+
+                    anchors.fill: parent
+                    shape: MaterialShape.Shape.Square
+                    color: "black"
+                    visible: false
+                    layer.enabled: true
+                }
+
+                MaterialShape {
+                    id: albumArtBg
+
+                    anchors.fill: parent
+                    shape: MaterialShape.Shape.Square
+                    color: Theming.surfaceContainerHigh
                 }
 
                 Image {
@@ -67,11 +76,30 @@ Item {
                     source: root._artUrl
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
+                    layer.enabled: status === Image.Ready
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: albumArtMask
+                        maskSpreadAtMin: 1
+                        maskThresholdMin: 0.5
+                    }
+                }
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: "music_note"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    font.pixelSize: Theming.iconSizeXXl
+                    visible: artImg.status !== Image.Ready
                 }
             }
 
             ColumnLayout {
+                id: trackInfoCol
+
                 Layout.fillWidth: true
+                Layout.alignment: Qt.AlignCenter
+                //Layout.topMargin: 2 // move slightly down to align with album art
                 spacing: Theming.spacingSm
 
                 Text {
@@ -108,12 +136,22 @@ Item {
             }
         }
 
-        Column {
+        RowLayout {
             width: parent.width
-            spacing: Theming.spacingSm
+            spacing: Theming.spacingMd
+
+            Text {
+                text: MatusMprisService.lengthStr(root._player ? root._player.position : 0)
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmall
+                Layout.topMargin: 1 // move slightly down
+                Layout.alignment: Qt.AlignVCenter
+            }
 
             MatusWaveSlider {
-                width: parent.width
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
                 value: root._player ? root._player.position : 0
                 from: 0
                 to: root._player && root._player.lengthSupported ? Math.max(0.1, root._player.length) : 0.1
@@ -125,25 +163,13 @@ Item {
                 }
             }
 
-            Row {
-                width: parent.width
-
-                Text {
-                    width: parent.width / 2
-                    text: MatusMprisService.lengthStr(root._player ? root._player.position : 0)
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                }
-
-                Text {
-                    width: parent.width / 2
-                    text: MatusMprisService.lengthStr(root._player && root._player.lengthSupported ? root._player.length : 0)
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    horizontalAlignment: Text.AlignRight
-                }
+            Text {
+                text: MatusMprisService.lengthStr(root._player && root._player.lengthSupported ? root._player.length : 0)
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmall
+                Layout.alignment: Qt.AlignVCenter
+                Layout.topMargin: 1 // move slightly down
             }
         }
 
@@ -264,13 +290,6 @@ Item {
             width: parent.width
             spacing: Theming.spacingSm
 
-            MatusIcon {
-                text: "music_note"
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.pixelSize: Theming.iconSizeSm
-                Layout.alignment: Qt.AlignVCenter
-            }
-
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: {
@@ -315,20 +334,6 @@ Item {
                 Layout.preferredWidth: contentWidth
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: MatusLyricsService.toggleVisibility()
-            }
-
-            MatusResetButton {
-                isModified: true
-                showCursor: true
-                iconName: "sync"
-                spinning: MatusLyricsService.loading
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: {
-                    if (!root._lyricsActive)
-                        MatusLyricsService.toggleVisibility();
-
-                    MatusLyricsService.loadLyrics();
-                }
             }
         }
 

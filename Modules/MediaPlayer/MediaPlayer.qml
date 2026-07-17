@@ -107,7 +107,7 @@ Item {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: Theming.panelPadding
-                spacing: Theming.spacingMd
+                spacing: Theming.spacingLg
                 focus: true
                 Keys.onPressed: function (event) {
                     if (event.key === Qt.Key_Escape) {

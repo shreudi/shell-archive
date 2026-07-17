@@ -71,6 +71,8 @@ Item {
 
     function toggleVisibility() {
         MatusConfig.lyricsVisible = !MatusConfig.lyricsVisible
+        if (MatusConfig.lyricsVisible)
+            loadLyrics()
     }
 
     function loadLyrics() {
