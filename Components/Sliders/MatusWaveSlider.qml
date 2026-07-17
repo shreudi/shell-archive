@@ -152,9 +152,10 @@ Item {
     }
 
     // --- Active Wave Track ---
-    // Canvas: bezier wave stroke with native round lineCap — no separate cap elements.
-    // endX pulled back by w/2 so the round cap tip lands exactly at _filledWidth,
-    // giving the same gap to the handle as the inactive track has on its left side.
+    // Canvas: bezier wave band (butt-capped) + manual caps. The left cap is a full
+    // disk (angle-independent round cap). The right cap is a half-rounded-rect whose
+    // radius morphs w/2 (round, playing) → inner radius (corner, paused), rotated to
+    // the wave tangent so it stays seamless during the flatten-on-pause.
     Canvas {
         id: waveCanvas
 
@@ -181,23 +182,30 @@ Item {
             // capX: stroke start. When fill is zero show the dot at the left edge.
             // Once fill grows past _trackOuterRadius the left cap pins there.
             const capX = root._filledWidth <= 0 ? 0 : Math.min(root._trackOuterRadius, root._filledWidth);
-            // Pull endX back by w/2 so the round cap tip lands at _filledWidth,
-            // matching the inactive track gap. Clamps to capX so tiny fills show as a dot.
-            const endX = Math.max(capX, root._filledWidth - w / 2);
-            const startY = midY + amp * Math.sin(k * capX + ph);
+
+            // Trailing cap morph (single interpolated shape — no overlay, no crossfade).
+            // tcR goes round (w/2) while playing → inner radius when flat. flatness tracks
+            // currentAmp so the cap radius morphs in lockstep with the flatten animation.
+            const flatness = 1 - Math.min(1, Math.max(0, amp / Math.max(1e-6, root.amplitude)));
+            const tcR = root._trackInnerRadius + (w / 2 - root._trackInnerRadius) * (1 - flatness);
+
+            // endX recedes by tcR so the cap tip always lands at _filledWidth (same handle
+            // gap as the inactive track) regardless of the current cap radius.
+            const endX = Math.max(capX, root._filledWidth - tcR);
+
+            const waveY = x => midY + amp * Math.sin(k * x + ph);
+            const slope = x => amp * Math.cos(k * x + ph) * k;
 
             ctx.strokeStyle = root.fillColor;
+            ctx.fillStyle = root.fillColor;
             ctx.lineWidth = w;
-            ctx.lineCap = "round";
+            ctx.lineCap = "butt"; // both ends owned manually so the trailing cap can morph
             ctx.lineJoin = "round";
 
+            // Band (butt-capped).
             ctx.beginPath();
-            ctx.moveTo(capX, startY);
-
-            if (endX <= capX) {
-                // Zero-length stroke: lineCap=round renders a filled circle (the cap dot).
-                ctx.lineTo(capX, startY);
-            } else {
+            ctx.moveTo(capX, waveY(capX));
+            if (endX > capX) {
                 // Half-period cubic bezier segments — derivative-matched for perfect sine
                 // smoothness, identical quality to the original Shape/CurveRenderer path.
                 const halfPeriod = root.wavelength / 2;
@@ -205,15 +213,44 @@ Item {
                 while (x0 < endX) {
                     const x1 = Math.min(x0 + halfPeriod, endX);
                     const dx = x1 - x0;
-                    const yA = midY + amp * Math.sin(k * x0 + ph);
-                    const yB = midY + amp * Math.sin(k * x1 + ph);
-                    const dyA = amp * Math.cos(k * x0 + ph) * k;
-                    const dyB = amp * Math.cos(k * x1 + ph) * k;
-                    ctx.bezierCurveTo(x0 + dx / 3, yA + (dyA * dx) / 3, x1 - dx / 3, yB - (dyB * dx) / 3, x1, yB);
+                    const dyA = slope(x0);
+                    const dyB = slope(x1);
+                    ctx.bezierCurveTo(x0 + dx / 3, waveY(x0) + dyA * dx / 3, x1 - dx / 3, waveY(x1) - dyB * dx / 3, x1, waveY(x1));
                     x0 = x1;
                 }
             }
             ctx.stroke();
+
+            // Left cap: full disk = a round cap (a circle is angle-independent, so it
+            // matches the old round lineCap at any wave slope). Doubles as the start dot
+            // when fill is empty or too small to draw a band.
+            ctx.beginPath();
+            ctx.arc(capX, waveY(capX), w / 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Right (trailing) cap: a half-rounded-rect of radius tcR, rotated to the
+            // wave tangent at endX so it stays glued to the wave during the flatten.
+            // tcR = w/2 => semicircle (identical to a round cap); tcR = innerRadius =>
+            // the paused corner mirroring the inactive track's handle-facing radius.
+            if (root._filledWidth > 0 && endX > capX) {
+                ctx.save();
+                ctx.translate(endX, waveY(endX));
+                ctx.rotate(Math.atan(slope(endX)));
+                const w2 = w / 2;
+                // Left edge overlaps into the band by `ov` so the cap's AA edge pixels
+                // land over opaque stroke (same color) — kills the butt/cap hairline.
+                const ov = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-ov, -w2);
+                ctx.lineTo(0, -w2);
+                ctx.quadraticCurveTo(tcR, -w2, tcR, -w2 + tcR);
+                ctx.lineTo(tcR, w2 - tcR);
+                ctx.quadraticCurveTo(tcR, w2, 0, w2);
+                ctx.lineTo(-ov, w2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
         }
     }
 
