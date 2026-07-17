@@ -222,11 +222,14 @@ Item {
             ctx.stroke();
 
             // Left cap: full disk = a round cap (a circle is angle-independent, so it
-            // matches the old round lineCap at any wave slope). Doubles as the start dot
-            // when fill is empty or too small to draw a band.
-            ctx.beginPath();
-            ctx.arc(capX, waveY(capX), w / 2, 0, Math.PI * 2);
-            ctx.fill();
+            // matches the old round lineCap at any wave slope). Only paint once the
+            // band itself is being stroked (endX > capX), so no stray dot appears at
+            // the left edge when the handle is pinned at zero.
+            if (root._filledWidth > 0 && endX > capX) {
+                ctx.beginPath();
+                ctx.arc(capX, waveY(capX), w / 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
 
             // Right (trailing) cap: a half-rounded-rect of radius tcR, rotated to the
             // wave tangent at endX so it stays glued to the wave during the flatten.
