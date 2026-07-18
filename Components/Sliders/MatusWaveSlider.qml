@@ -22,7 +22,7 @@ Item {
     property real amplitudeMultiplier: 0.35
 
     // --- Colors ---
-    property color trackColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.layerTransparency + 0.2) // slightly more opaque
+    property color trackColor: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency + 0.1) // slightly more opaque
     property color fillColor: Theming.primary
     property color playheadColor: Theming.primary
     property color stopColor: Theming.primary
