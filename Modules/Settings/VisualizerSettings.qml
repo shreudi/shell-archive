@@ -93,8 +93,8 @@ Column {
             model: root._deviceModel
             currentIndex: root._sourceIndex()
             onSelected: function (index) {
-                MatusConfig.visualizerSource = model[index].value;
-                MatusLogger.log("Set", "Visualizer source: " + model[index].value);
+                MatusConfig.visualizerSource = root._deviceModel[index].value;
+                MatusLogger.log("Set", "Visualizer source: " + root._deviceModel[index].value);
             }
         }
     }

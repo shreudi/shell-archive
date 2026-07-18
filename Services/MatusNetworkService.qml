@@ -104,7 +104,9 @@ Item {
 
     // ── Connection state ──────────────────────────────────────────────────────
 
-    property bool isConnecting: false
+    // Derived from _pendingSSID so external code cannot desync the connect-flow
+    // state machine. All transitions happen via _pendingSSID assignment.
+    readonly property bool isConnecting: _pendingSSID !== ""
     property string connectingSSID: ""
     property string connectionError: ""
     property string connectionStatus: ""
@@ -239,7 +241,6 @@ Item {
         }
 
         MatusLogger.log("Net", "Connecting to " + ssid + (password ? " (with password)" : ""));
-        isConnecting = true;
         connectingSSID = ssid;
         connectionError = "";
         connectionStatus = "connecting";
@@ -260,7 +261,6 @@ Item {
         }
         MatusLogger.log("Net", "Disconnecting WiFi");
         if (isConnecting) {
-            isConnecting = false;
             connectingSSID = "";
             _pendingSSID = "";
             connectionTimeoutTimer.stop();
@@ -278,7 +278,6 @@ Item {
         }
         MatusLogger.log("Net", "Forgetting network: " + ssid);
         if (isConnecting && connectingSSID === ssid) {
-            isConnecting = false;
             connectingSSID = "";
             _pendingSSID = "";
             connectionStatus = "";
@@ -339,7 +338,6 @@ Item {
                 root.connectionStatus = "failed";
             }
             root.connectionError = ConnectionFailReason.toString(reason);
-            root.isConnecting = false;
             root.connectingSSID = "";
             root._pendingSSID = "";
         }
@@ -350,7 +348,6 @@ Item {
             MatusLogger.log("Net", "Connected to " + root._pendingSSID);
             root.connectionStatus = "connected";
             root.connectionError = "";
-            root.isConnecting = false;
             root.connectingSSID = "";
             root.connectionResult("connected");
             root.connectionChanged();
@@ -398,7 +395,6 @@ Item {
                 return;
             MatusLogger.warn("Net", "Connection timeout for " + root.connectingSSID);
             root.connectionStatus = "timeout";
-            root.isConnecting = false;
             root.connectingSSID = "";
             root.connectionResult("timeout");
             root._pendingSSID = "";

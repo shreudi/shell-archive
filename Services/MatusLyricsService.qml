@@ -70,6 +70,12 @@ Item {
         return meta.artist + " - " + meta.title;
     }
 
+    // Shell-escape a single-quoted string: close quote, insert escaped quote, reopen.
+    // Required for paths that may contain ' (legal in usernames / home paths).
+    function _shellQuote(s) {
+        return "'" + String(s).replace(/'/g, "'\\''") + "'";
+    }
+
     function savePrefs() {
         var meta = getMetadata();
         if (!meta)
@@ -81,8 +87,10 @@ Item {
             id: root._currentBackendId
         };
         root.lyricsMap = root.lyricsMap;
-        var jsonStr = JSON.stringify(root.lyricsMap).replace(/'/g, "'\\''");
-        saveLyricsMap.command = ["sh", "-c", "mkdir -p '" + root.lyricsDir + "' && echo '" + jsonStr + "' > '" + root.lyricsMapFile + "'"];
+        // printf '%s' avoids dash's echo backslash-escape interpretation, which
+        // would mangle JSON literal \n / \" / \\ emitted by JSON.stringify.
+        var jsonStr = JSON.stringify(root.lyricsMap);
+        saveLyricsMap.command = ["sh", "-c", "mkdir -p " + _shellQuote(root.lyricsDir) + " && printf '%s' " + _shellQuote(jsonStr) + " > " + _shellQuote(root.lyricsMapFile)];
         saveLyricsMap.running = true;
     }
 
@@ -149,8 +157,8 @@ Item {
         if (!text || !id)
             return;
         var path = root.cacheDir + "/" + backend + "/" + id + ".lrc";
-        var escapedText = text.replace(/'/g, "'\\''");
-        var cmd = ["sh", "-c", "mkdir -p '" + root.cacheDir + "/" + backend + "' && echo '" + escapedText + "' > '" + path + "'"];
+        // printf '%s' preserves literal \n / \" / \\ in lyric text (dash's echo would mangle them).
+        var cmd = ["sh", "-c", "mkdir -p " + _shellQuote(root.cacheDir + "/" + backend) + " && printf '%s' " + _shellQuote(text) + " > " + _shellQuote(path)];
         Quickshell.execDetached(cmd);
     }
 
@@ -204,7 +212,7 @@ Item {
         var escapedArtist = String(meta.artist).replace(/'/g, "'\\''");
         var escapedTitle = String(meta.title).replace(/'/g, "'\\''");
 
-        findLocalLyrics.command = ["sh", "-c", "find '" + cleanDir + "' -type f -iname '*" + escapedArtist + "*" + escapedTitle + "*.lrc' | head -n 1"];
+        findLocalLyrics.command = ["sh", "-c", "find " + _shellQuote(cleanDir) + " -type f -iname '*" + escapedArtist + "*" + escapedTitle + "*.lrc' | head -n 1"];
         findLocalLyrics._reqId = reqId;
         findLocalLyrics._flatPath = flatPath;
         findLocalLyrics._found = false;

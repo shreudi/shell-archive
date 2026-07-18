@@ -1,5 +1,5 @@
 // PlayPauseButton — dedicated play/pause button for the MediaPlayer control bar.
-// Morphs between Square (paused, size 65) and SoftBurst (playing, size 100)
+// Morphs between Cookie6Sided (paused, size 65) and SoftBurst (playing, size 100)
 // using a single unified underdamped spring physics model.
 // ponytail: PlayPauseButton uses an analytical spring solver for smooth morph and rotation.
 

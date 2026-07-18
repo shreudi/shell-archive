@@ -17,7 +17,7 @@ import qs.Core
 // Config changes (bars, source) restart cava via a debounced timer since
 // cava reads its config at startup. Crash recovery uses exponential backoff
 // to prevent tight CPU loops when cava is missing or persistently failing.
-Singleton {
+Item {
     id: root
 
     // Normalized bar array matching MatusConfig.visualizerBars, values 0.0–1.0.

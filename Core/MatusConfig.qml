@@ -67,9 +67,6 @@ Item {
 
     property alias screenCornerMode: adapter.screenCornerMode
     property alias screenCornerRadius: adapter.screenCornerRadius
-
-    // Frame ring thickness is fixed (not user-adjustable) so the bar/dock-to-frame
-    // merge geometry is deterministic. See ScreenFrameContent.qml.
     readonly property int screenFrameThickness: 10
 
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
@@ -85,11 +82,7 @@ Item {
     property alias wallpaperPath: adapter.wallpaperPath
     property alias wallpaperDirectory: adapter.wallpaperDirectory
     property alias wallpaperTransition: adapter.wallpaperTransition
-    // Custom color generator command. Empty uses matugen (default). Supports $wallpaper,
-    // $mode, and $output (optional) placeholders. The custom tool must write to the
-    // same ~/.cache/matugen/quickshell.json path with the expected schema.
     property alias wallpaperGenerator: adapter.wallpaperGenerator
-    // Toggle to use the custom color generator command instead of matugen.
     property alias useCustomGenerator: adapter.useCustomGenerator
     property alias colorScheme: adapter.colorScheme
     property alias matugenType: adapter.matugenType
@@ -98,10 +91,6 @@ Item {
     property alias visualizerBars: adapter.visualizerBars
     property alias visualizerAutoHideDock: adapter.visualizerAutoHideDock
     property alias visualizerSource: adapter.visualizerSource
-    // Preferred matugen mode ("dark"|"light"|"smart"). Drives the -m flag for shell-
-    // initiated matugen runs. "smart" lets matugen auto-detect light/dark from the
-    // wallpaper. updateAutoTheme() syncs dark/light from config.current but preserves
-    // "smart" so the preference survives across recolors.
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -180,13 +169,12 @@ Item {
         var ignoreVal = baseTransparency.toFixed(2);
         var effectiveBlur = blurEnabled && baseTransparency > 0;
         // Target only the unified shell surface — it hosts all shell backgrounds.
-        // screencorners and reservation have static noblur rules in matus.lua.
+        // For other surfaces dont blur it.
         var luaScript = "hl.layer_rule({ name = 'matushell-blur', match = { namespace = '^matushell:.*' }, blur = " + (effectiveBlur ? "true" : "false") + " }); ";
         if (effectiveBlur) {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
         }
         luaScript += "hl.layer_rule({ name = 'matushell-screencorners', match = { namespace = '^matushell:screencorners$' }, blur = false });";
-        // Visualizer is a solid-color Canvas at WlrLayer.Bottom — never blur it.
         luaScript += "hl.layer_rule({ name = 'matushell-visualizer', match = { namespace = '^matushell:visualizer$' }, blur = false });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }

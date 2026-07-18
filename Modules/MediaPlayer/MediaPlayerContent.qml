@@ -19,16 +19,11 @@ Item {
     readonly property var _player: MatusMprisService.activePlayer
     readonly property string _artUrl: _player ? _player.trackArtUrl : ""
     readonly property bool _lyricsActive: MatusLyricsService.lyricsVisible
-    property bool _lyricsExpanding: false
 
     signal focusRequested
 
     implicitHeight: contentColumn.implicitHeight
     height: implicitHeight
-
-    on_LyricsActiveChanged: {
-        _lyricsExpanding = _lyricsActive;
-    }
 
     // Content Column: holds all media player UI elements
     // Previously: anchors.fill: parent with margins created contentColumn.height < contentColumn.implicitHeight by 2*panelPadding

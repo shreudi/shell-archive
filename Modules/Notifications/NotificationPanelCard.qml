@@ -185,6 +185,7 @@ Item {
                         width: parent.width - x
                         visible: root.notifData && root.notifData.actions && root.notifData.actions.length > 0
                         notifData: root.notifData
+                        onInvoked: root.actionInvoked()
                     }
 
                     Item {

@@ -13,6 +13,9 @@ Row {
     readonly property color btnColor: isCritical ? Theming.withAlpha(Theming.errorContainer, 0.15) : Theming.secondaryContainer
     readonly property color labelColor: isCritical ? Theming.errorContainerOn : Theming.secondaryContainerOn
 
+    // Emitted when a notification action button is clicked (after action.invoke()).
+    signal invoked
+
     visible: notifData && notifData.actions && notifData.actions.length > 0
     spacing: Theming.spacingSm
 
@@ -60,8 +63,10 @@ Row {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    if (parent.action)
+                    if (parent.action) {
                         parent.action.invoke();
+                        root.invoked();
+                    }
                 }
             }
         }

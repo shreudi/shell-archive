@@ -342,6 +342,7 @@ Item {
         NumberAnimation {
             target: contentItem
             property: "x"
+            // dismissed pop up always slide out right it looks nicer
             to: root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer
             duration: Theming.plainDurationMedium1
             easing.type: Easing.BezierSpline
