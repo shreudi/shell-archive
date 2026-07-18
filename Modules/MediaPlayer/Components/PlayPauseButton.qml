@@ -25,11 +25,10 @@ Item {
     // Constant icon size: Lg (22px)
     property real iconSize: Theming.iconSizeLg
 
-    // Morph target shape
-    readonly property var _effectiveShape: root._playTransitionShape
-
-    // Play-specific transition shape state
-    property var _playTransitionShape: MaterialShape.Shape.Cookie6Sided
+    // Morph target shape — derived from isPlaying so it can never be momentarily
+    // stale on init (avoids a spurious Cookie6Sided→SoftBurst morph on first
+    // show when the button is created with isPlaying: true).
+    readonly property var _playTransitionShape: root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie6Sided
 
     // Spring State Solver
     readonly property real _stiffness: 180
@@ -79,8 +78,6 @@ Item {
         if (revealRotation.running)
             revealRotation.stop();
 
-        root._playTransitionShape = root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie6Sided;
-
         root._startSize = root.animSize;
 
         // FIX: Calculate target directly to bypass QML's lazy binding queue delay
@@ -95,7 +92,6 @@ Item {
     }
 
     Component.onCompleted: {
-        root._playTransitionShape = root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie6Sided;
         root.animSize = root.buttonSize;
         root._startSize = root.buttonSize;
         root._targetSize = root.buttonSize;
@@ -186,7 +182,7 @@ Item {
         layer.smooth: true
         layer.samples: 4
 
-        shape: root._effectiveShape
+        shape: root._playTransitionShape
         transformOrigin: Item.Center
 
         color: {

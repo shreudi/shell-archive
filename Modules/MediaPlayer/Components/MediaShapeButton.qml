@@ -24,7 +24,6 @@ Item {
     property real iconSize: Theming.iconSizeMd
     property bool active: false
     property bool clickable: true
-    // Scale target when pressed. Skip buttons use 1.0 (default), repeat/shuffle use 1.15.
     property real pressedScale: 1.0
     // Revert delay after release. Skips use 400 (default), repeat/shuffle use 200.
     property int pressedRevertInterval: 400

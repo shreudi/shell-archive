@@ -128,6 +128,7 @@ Item {
             root._currentBackendId = saved.id;
             root._loadingCache = true;
             lrcFile.path = "";
+            lrcFile._reqId = requestId;
             lrcFile.path = cachePath;
             return;
         }
@@ -207,14 +208,16 @@ Item {
         root.currentIndex = -1;
         lyricsModel.clear();
         root._lastSearchedIdx = 0;
+        // Keep timestamped rows even when text is empty: they mark instrumental
+        // breaks and act as positional anchors for updatePosition's monotonic
+        // search. The LyricsView delegate hides empty-text rows visually via
+        // its hasContent check (height: 0, visible: false), so stripping them
+        // here is redundant and breaks timing alignment during interludes.
         for (var i = 0; i < parsedArray.length; i++) {
-            var line = parsedArray[i].text;
-            if (line && line.trim().length > 0) {
-                lyricsModel.append({
-                    time: parsedArray[i].time,
-                    lyricLine: line
-                });
-            }
+            lyricsModel.append({
+                time: parsedArray[i].time,
+                lyricLine: parsedArray[i].text || ""
+            });
         }
     }
 
@@ -330,6 +333,13 @@ Item {
     FileView {
         id: lrcFile
 
+        // Captured request id from _doLoadLyrics at the time the cache path was
+        // assigned. Used to gate fallbacks in onLoaded/onLoadFailed: if the user
+        // switched songs while the cache check was in flight, this id no longer
+        // matches currentRequestId and we must abort without touching shared
+        // state (_loadingCache, loading) — the new song's chain owns it.
+        property int _reqId: -1
+
         printErrors: false
         onLoaded: {
             var parsed = Lrc.parseLrc(text());
@@ -346,6 +356,13 @@ Item {
                 }
             } else {
                 if (root._loadingCache) {
+                    // Stale cache load — user switched songs while this check was
+                    // in flight. Abort without touching _loadingCache/loading: the
+                    // new song's own load chain owns that state now.
+                    if (lrcFile._reqId !== root.currentRequestId) {
+                        MatusLogger.log("Lrc", "Cache load returned empty but request is stale. Aborting fallback.")
+                        return;
+                    }
                     MatusLogger.log("Lrc", "Cache file was empty or corrupted. Falling back to NetEase.")
                     root._loadingCache = false;
                     root._currentBackend = "";
@@ -363,6 +380,13 @@ Item {
         }
         onLoadFailed: {
             if (root._loadingCache) {
+                // Stale cache load — user switched songs while this check was
+                // in flight. Abort without touching _loadingCache/loading: the
+                // new song's own load chain owns that state now.
+                if (lrcFile._reqId !== root.currentRequestId) {
+                    MatusLogger.log("Lrc", "Cache load failed but request is stale. Aborting fallback.")
+                    return;
+                }
                 MatusLogger.log("Lrc", "Cache load failed (file missing or unreadable). Falling back to NetEase.")
                 root._loadingCache = false;
                 root._currentBackend = "";

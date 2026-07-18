@@ -120,27 +120,21 @@ Specialized media player seek bar inspired by Caelestia's `StyledSlider`: `[fill
 *   **Core Feature:** Decouples mouse dragging from backend writes. The local `_pos` drives the visual 1:1 during drag (spring disabled); `seekRequested` fires only on release, then the spring re-enables so the handle settles if the player snaps to a different position.
 *   **Pause behavior:** Flattens on pause — `currentAmp` animates to `0` via `OutCubic` Behavior, the wave gracefully collapses to a flat line. Phase `NumberAnimation` also stops (`running` gated on `isPlaying`). Note: original Caelestia `StyledSlider` freezes the wave shape instead; the flatten approach was chosen as the current Matushell behaviour.
 *   **Properties:**
-    *   `variant` (`int`, Default: `MatusWaveSlider.Variant.M`): Size preset — `XS`, `S`, `M`, or `L`. Sets defaults for `lineWidth`, `frequency`, `heightMin`, `handleWidth` via a single `_cfg` lookup table (all magic numbers × `Theming.paddingMultiplier`). `amplitude` and `wavelength` derive from these.
-    *   `value` / `from` / `to` (`real`): Absolute seek range (kept caller-compatible; normalized internally).
-    *   `isPlaying` (`bool`): Drives the phase animation (freeze on pause).
-    *   `seekEnabled` (`bool`): Gates the drag interaction.
-    *   `amplitudeMultiplier` (`real`, Default: `0.5`): Amplitude as a fraction of `lineWidth` (Caelestia convention).
-    *   `frequency` (`int`, Default: from variant): Number of complete wave cycles across the slider width. Drives `wavelength` derivation.
-    *   `lineWidth` / `amplitude` / `wavelength` (`real`): Customize wave geometry. `amplitude = lineWidth * amplitudeMultiplier`; `wavelength = effectiveWidth / frequency`. Setting `lineWidth` overrides the variant default; `amplitude`/`wavelength` follow from it.
-    *   `trackColor` / `fillColor` / `playheadColor` (`color`): Defaults `secondaryContainer` (with `layerTransparency`), `primary`, `primary`.
-*   **Variant dimensions** (base values × `Theming.paddingMultiplier`):
-
-    | Variant | lineWidth | frequency | heightMin | handleWidth | amplitude (derived) |
-    |---------|-----------|-----------|-----------|-------------|---------------------|
-    | `XS`    | 3         | 8         | 14        | 3           | 1.5                 |
-    | `S`     | 4         | 7         | 18        | 4           | 2.0                 |
-    | `M`     | 5         | 6         | 22        | 4           | 2.5                 |
-    | `L`     | 8         | 5         | 28        | 5           | 4.0                 |
-
-    `wavelength` = `effectiveWidth / frequency` (derived, adapts to slider width). `handleHeight` = `height * 1.2` (rest) / `height * 1.5` (press). Handle gap is `4 * spacingMultiplier`. Track/end-cap height matches `lineWidth`. All base values are visible in the `_cfg` switch table at the top of the component.
+    *   `value` / `from` / `to` (`real`, Defaults: `0` / `0` / `100`): Absolute seek range (kept caller-compatible; normalized internally).
+    *   `isPlaying` (`bool`): Drives the phase animation and flatten-on-pause behavior.
+    *   `seekEnabled` (`bool`, Default: `true`): Gates the drag interaction.
+    *   `frequency` (`int`, Default: `7`): Number of complete wave cycles across the slider width. Drives `wavelength` derivation.
+    *   `amplitudeMultiplier` (`real`, Default: `0.35`): Amplitude as a fraction of `lineWidth` (Caelestia convention). `amplitude = lineWidth * amplitudeMultiplier`.
+    *   `lineWidth` (`real`, Default: `16 * Theming.paddingMultiplier`): Wave stroke + track thickness. Overridable; `amplitude`/`activeLineWidth` derive from it.
+    *   `trackColor` / `fillColor` / `playheadColor` / `stopColor` (`color`): Defaults `secondaryContainerHighest` (with `layerTransparency + 0.1`), `primary`, `primary`, `primary`.
+*   **Geometry** (fixed Figma-spec values × `Theming` multipliers — no variant system):
+    *   Track: `lineWidth` 16, `_trackHeight` 16 (× `paddingMultiplier`); radii `_trackOuterRadius` 8 / `_trackInnerRadius` 2 (× `paddingMultiplier`, asymmetric).
+    *   Handle: `_handleWidth` 4 (× `paddingMultiplier`); heights `_handleBaseHeight` 44 / `_handleHoverHeight` 48 / `_handlePressHeight` 52 (× `paddingMultiplier`).
+    *   Gap: `_handleGap` 6 (× `spacingMultiplier`).
+*   **Derived math:** `amplitude = lineWidth * amplitudeMultiplier`; `wavelength = effectiveWidth / frequency` (adapts to slider width); `currentAmp = isPlaying ? amplitude : 0` (flattens on pause); `activeLineWidth = isPlaying ? lineWidth * 0.6 : lineWidth` (wave stroke renders thinner than track while waving, matches when paused).
 *   **Signals:**
     *   `seekRequested(real position)`: Fires on drag release with the absolute position (`from + fraction * (to - from)`).
-*   **Handle:** Pill (`radiusPill`) that grows on press via `motionCurveFastSpatial`. Positioned after the filled wave + gap (stays in-bounds at edges). Width from variant; height scales with component height.
+*   **Handle:** Pill that grows on press (44→48 hover→52 px base heights, × `paddingMultiplier`). Positioned after the filled wave + gap (stays in-bounds at edges).
 
 ---
 

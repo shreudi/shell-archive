@@ -115,7 +115,7 @@ Item {
                 anchors.leftMargin: root.customWidth > 0 ? Theming.spacingMd : 0
                 anchors.rightMargin: root.customWidth > 0 ? Theming.spacingMd : 0
                 anchors.centerIn: root.customWidth > 0 ? undefined : parent
-                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenter: root.customWidth > 0 ? parent.verticalCenter : undefined
                 spacing: Theming.spacingSm
 
                 MatusIcon {
