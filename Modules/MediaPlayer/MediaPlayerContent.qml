@@ -1,14 +1,17 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Overlays
+import qs.Components.Shapes
 import qs.Components.Sliders
 import qs.Components.Visual
+import qs.Modules.MediaPlayer.Components
 
 Item {
     id: root
@@ -35,27 +38,35 @@ Item {
         id: contentColumn
 
         width: parent.width
-        spacing: Theming.spacingMd
+        spacing: Theming.spacingLg + Theming.spacingSm
 
         RowLayout {
             width: parent.width
             spacing: Theming.spacingLg
 
-            Rectangle {
+            Item {
                 id: albumArt
 
                 Layout.preferredWidth: 120 * Theming.paddingMultiplier
                 Layout.preferredHeight: 120 * Theming.paddingMultiplier
-                radius: Theming.radiusLg
-                color: Theming.surfaceContainerHigh
-                clip: true
+                Layout.alignment: Qt.AlignTop
 
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: "music_note"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.pixelSize: Theming.iconSizeXXl
-                    visible: artImg.status !== Image.Ready
+                MaterialShape {
+                    id: albumArtMask
+
+                    anchors.fill: parent
+                    shape: MaterialShape.Shape.Square
+                    color: "black"
+                    visible: false
+                    layer.enabled: true
+                }
+
+                MaterialShape {
+                    id: albumArtBg
+
+                    anchors.fill: parent
+                    shape: MaterialShape.Shape.Square
+                    color: Theming.surfaceContainerHigh
                 }
 
                 Image {
@@ -65,11 +76,29 @@ Item {
                     source: root._artUrl
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
+                    layer.enabled: status === Image.Ready
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: albumArtMask
+                        maskSpreadAtMin: 1
+                        maskThresholdMin: 0.5
+                    }
+                }
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: "music_note"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    font.pixelSize: Theming.iconSizeXXl
+                    visible: artImg.status !== Image.Ready
                 }
             }
 
             ColumnLayout {
+                id: trackInfoCol
+
                 Layout.fillWidth: true
+                Layout.alignment: Qt.AlignCenter
                 spacing: Theming.spacingSm
 
                 Text {
@@ -106,12 +135,22 @@ Item {
             }
         }
 
-        Column {
+        RowLayout {
             width: parent.width
-            spacing: Theming.spacingSm
+            spacing: Theming.spacingMd
+
+            Text {
+                text: MatusMprisService.lengthStr(root._player ? root._player.position : 0)
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmall
+                Layout.topMargin: 1 // move slightly down
+                Layout.alignment: Qt.AlignVCenter
+            }
 
             MatusWaveSlider {
-                width: parent.width
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
                 value: root._player ? root._player.position : 0
                 from: 0
                 to: root._player && root._player.lengthSupported ? Math.max(0.1, root._player.length) : 0.1
@@ -123,124 +162,35 @@ Item {
                 }
             }
 
-            Row {
-                width: parent.width
-
-                Text {
-                    width: parent.width / 2
-                    text: MatusMprisService.lengthStr(root._player ? root._player.position : 0)
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                }
-
-                Text {
-                    width: parent.width / 2
-                    text: MatusMprisService.lengthStr(root._player && root._player.lengthSupported ? root._player.length : 0)
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    horizontalAlignment: Text.AlignRight
-                }
-            }
-        }
-
-        RowLayout {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Theming.spacing
-            height: Theming.iconCircleSize * 1.50 + 10
-
-            MatusIconButton {
-                iconName: "shuffle"
-                active: root._player && root._player.shuffle
-                buttonSize: Theming.iconCircleSize * 0.85
-                iconSize: Theming.iconSizeSm
-                flat: true
-                visible: root._player && root._player.shuffleSupported
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: {
-                    if (root._player)
-                        root._player.shuffle = !root._player.shuffle;
-                }
-            }
-
-            MatusIconButton {
-                iconName: "skip_previous"
-                buttonSize: Theming.iconCircleSize * 1.50
-                iconSize: Theming.iconSizeSm
-                active: true
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: MatusMprisService.previousOrRewind()
-            }
-
-            MatusIconButton {
-                iconName: root._player && root._player.isPlaying ? "pause" : "play_arrow"
-                variant: MatusIconButton.Variant.Filled
-                buttonSize: root._player && root._player.isPlaying ? Theming.iconCircleSize * 1.50 + 10 : Theming.iconCircleSize * 1.50
-                height: width
-                iconSize: Theming.iconSizeLg
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: {
-                    if (root._player)
-                        root._player.togglePlaying();
-                }
-
-                Behavior on width {
-                    NumberAnimation {
-                        duration: Theming.motionDurationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
-                    }
-                }
-            }
-
-            MatusIconButton {
-                iconName: "skip_next"
-                buttonSize: Theming.iconCircleSize * 1.50
-                iconSize: Theming.iconSizeSm
-                active: true
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: {
-                    if (root._player)
-                        root._player.next();
-                }
-            }
-
-            MatusIconButton {
-                iconName: root._player && root._player.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
-                active: root._player && root._player.loopState !== MprisLoopState.None
-                buttonSize: Theming.iconCircleSize * 0.85
-                iconSize: Theming.iconSizeSm
-                flat: true
-                visible: root._player && root._player.loopSupported
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: {
-                    if (root._player) {
-                        if (root._player.loopState === MprisLoopState.None)
-                            root._player.loopState = MprisLoopState.Playlist;
-                        else if (root._player.loopState === MprisLoopState.Playlist)
-                            root._player.loopState = MprisLoopState.Track;
-                        else
-                            root._player.loopState = MprisLoopState.None;
-                    }
-                }
-            }
-        }
-
-        // Player selector row with lyrics toggle
-        RowLayout {
-            width: parent.width
-            spacing: Theming.spacingSm
-
-            MatusIcon {
-                text: "music_note"
+            Text {
+                text: MatusMprisService.lengthStr(root._player && root._player.lengthSupported ? root._player.length : 0)
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.pixelSize: Theming.iconSizeSm
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmall
                 Layout.alignment: Qt.AlignVCenter
+                Layout.topMargin: 1 // move slightly down
             }
+        }
 
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
+        // Combined controls, player selector, and lyrics toggle row
+        Item {
+            id: controlRowContainer
+
+            width: parent.width
+            height: controlsContainer.height
+
+            MatusSplitButton {
+                id: playerSplitButton
+
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                customWidth: 160 * Theming.paddingMultiplier
+                menuWidth: 180 * Theming.paddingMultiplier
+                mode: MatusSplitButton.Mode.TextOnly
+                menuOnTop: true
+                leftOpensMenu: false
+                buttonHeight: Theming.rowHeightSlim
+
                 model: {
                     if (MatusMprisService.availablePlayers.length === 0)
                         return ["No Player"];
@@ -261,41 +211,149 @@ Item {
                 onSelected: function (index) {
                     if (index >= 0 && index < MatusMprisService.availablePlayers.length) {
                         var clickedPlayer = MatusMprisService.availablePlayers[index];
-                        if (clickedPlayer === root._player) {
-                            clickedPlayer.raise();
-                            root.focusRequested();
-                        } else {
+                        if (clickedPlayer !== root._player) {
                             MatusMprisService.setActivePlayer(clickedPlayer);
                         }
                     }
                 }
+                onActionClicked: {
+                    if (root._player) {
+                        root._player.raise();
+                        root.focusRequested();
+                    }
+                }
             }
 
+            // Media control bar: surfaceContainerHigh pill with MaterialShape buttons.
+            // Play/pause morphs Square (paused) ↔ SoftBurst (playing) with a Cookie-style
+            // spring rotation leap on toggle. Skip buttons (Circle) morph Square on press.
+            // Shuffle/Repeat (Square) morph Circle on press, and grow to a bigger size with
+            // a faster transition. All morphs use ShapeCanvas's built-in 350ms M3 morph.
             Item {
-                Layout.fillWidth: true
-            }
+                id: controlsContainer
 
-            MatusButton {
-                iconName: "lyrics"
-                text: root._lyricsActive ? "Hide lyrics" : "Show lyrics"
-                active: root._lyricsActive
-                buttonHeight: Theming.rowHeightSlim
-                Layout.preferredWidth: contentWidth
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: MatusLyricsService.toggleVisibility()
-            }
+                readonly property real _buttonSize: 60 * Theming.paddingMultiplier
+                readonly property real _pillHeight: 60 * Theming.paddingMultiplier
+                readonly property real _spacing: Math.round(-10 * Theming.spacingMultiplier)
 
-            MatusResetButton {
-                isModified: true
-                showCursor: true
-                iconName: "sync"
-                spinning: MatusLyricsService.loading
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: {
-                    if (!root._lyricsActive)
-                        MatusLyricsService.toggleVisibility();
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: controlsRow.implicitWidth
+                height: 70 * Theming.paddingMultiplier
 
-                    MatusLyricsService.loadLyrics();
+                // Pill background: primaryContainer, vertically centered, spans control row
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: controlsContainer._pillHeight
+                    radius: height / 2
+                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency + 0.1)
+                }
+
+                RowLayout {
+                    id: controlsRow
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: controlsContainer._spacing
+
+                    // Shuffle (Square) — hidden when player doesn't support shuffle
+                    MediaShapeButton {
+                        shape: MaterialShape.Shape.Square
+                        pressedShape: MaterialShape.Shape.Circle
+                        iconName: "shuffle"
+                        buttonSize: controlsContainer._buttonSize
+                        iconSize: Theming.iconSizeMd
+                        active: root._player ? root._player.shuffle : false
+                        visible: root._player ? root._player.shuffleSupported : false
+                        pressedRevertInterval: 200
+                        morphDuration: 200
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: {
+                            if (root._player)
+                                root._player.shuffle = !root._player.shuffle;
+                        }
+                    }
+
+                    // Skip previous (Circle) — morphs to Square on press
+                    MediaShapeButton {
+                        shape: MaterialShape.Shape.Circle
+                        pressedShape: MaterialShape.Shape.Square
+                        iconName: "skip_previous"
+                        buttonSize: controlsContainer._buttonSize
+                        iconSize: Theming.iconSizeMd
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: {
+                            MatusMprisService.previousOrRewind();
+                            playPauseBtn.playReveal();
+                        }
+                    }
+
+                    // Play / Pause — Square when paused, SoftBurst when playing.
+                    // Morphs size 65 (paused) ↔ 100 (playing) with a spin/morph.
+                    PlayPauseButton {
+                        id: playPauseBtn
+
+                        isPlaying: root._player ? root._player.isPlaying : false
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: {
+                            if (root._player)
+                                root._player.togglePlaying();
+                        }
+                    }
+
+                    // Skip next (Circle) — morphs to Square on press
+                    MediaShapeButton {
+                        shape: MaterialShape.Shape.Circle
+                        pressedShape: MaterialShape.Shape.Square
+                        iconName: "skip_next"
+                        buttonSize: controlsContainer._buttonSize
+                        iconSize: Theming.iconSizeMd
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: {
+                            if (root._player)
+                                root._player.next();
+                            playPauseBtn.playReveal();
+                        }
+                    }
+
+                    // Repeat (Square) — hidden when player doesn't support loop
+                    MediaShapeButton {
+                        shape: MaterialShape.Shape.Square
+                        pressedShape: MaterialShape.Shape.Circle
+                        iconName: root._player && root._player.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
+                        buttonSize: controlsContainer._buttonSize
+                        iconSize: Theming.iconSizeMd
+                        active: root._player ? root._player.loopState !== MprisLoopState.None : false
+                        visible: root._player ? root._player.loopSupported : false
+                        pressedRevertInterval: 200
+                        morphDuration: 200
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: {
+                            if (root._player) {
+                                if (root._player.loopState === MprisLoopState.None)
+                                    root._player.loopState = MprisLoopState.Playlist;
+                                else if (root._player.loopState === MprisLoopState.Playlist)
+                                    root._player.loopState = MprisLoopState.Track;
+                                else
+                                    root._player.loopState = MprisLoopState.None;
+                            }
+                        }
+                    }
+
+                    // Lyrics toggle button (Square)
+                    MediaShapeButton {
+                        shape: MaterialShape.Shape.Cookie6Sided
+                        pressedShape: MaterialShape.Shape.Circle
+                        iconName: "lyrics"
+                        buttonSize: controlsContainer._buttonSize
+                        iconSize: Theming.iconSizeMd
+                        active: root._lyricsActive
+                        pressedRevertInterval: 200
+                        morphDuration: 200
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: MatusLyricsService.toggleVisibility()
+                    }
                 }
             }
         }
@@ -319,13 +377,12 @@ Item {
                     width: parent.width
                     section: "lyrics"
                     expandedSection: root._lyricsActive ? "lyrics" : ""
-                    detailHeight: 220 * Theming.paddingMultiplier
+                    detailHeight: 250 * Theming.paddingMultiplier
                     source: Qt.resolvedUrl("LyricsView.qml")
                 }
 
                 // Bottom spacer: adds 1px margin at the bottom of the panel
                 // Prevents the last pixel of content from being clipped by the contentRect edge
-                // Without this, items like the connected button row can be partially cut off
                 Item {
                     width: parent.width
                     height: 1

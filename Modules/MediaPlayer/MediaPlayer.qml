@@ -13,7 +13,7 @@ Item {
     property alias isOpen: overlay.isOpen
     readonly property var _player: MatusMprisService.activePlayer
     readonly property string _artUrl: _player ? _player.trackArtUrl : ""
-    readonly property int popupWidth: 550
+    readonly property int popupWidth: 580
     readonly property int popupMaxMargin: 80
     readonly property real _maxHeight: {
         if (!barWindow || !barWindow.screen)
@@ -106,8 +106,10 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: Theming.panelPadding
-                spacing: Theming.spacingMd
+                anchors.leftMargin: Theming.panelPadding + 15 * Theming.paddingMultiplier
+                anchors.rightMargin: Theming.panelPadding + 15 * Theming.paddingMultiplier
+                anchors.topMargin: Theming.panelPadding
+                spacing: Theming.spacingLg
                 focus: true
                 Keys.onPressed: function (event) {
                     if (event.key === Qt.Key_Escape) {

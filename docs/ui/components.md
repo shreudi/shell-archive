@@ -114,13 +114,27 @@ Row container bundling a title, subtitle, track icon, value label, and reset but
 *   **Properties:** Inherits all core `MatusSlider` parameters, adding `title`, `subtitle`, `unit` (e.g., `"%"`), and `defaultValue` (shows reset button when customized).
 
 ### 3.3 `MatusWaveSlider`
-Specialized media player seek bar that renders a dynamically generating sine wave.
-*   **Core Feature:** Decouples mouse dragging from backend writes. Visuals update instantly, but `seekRequested` fires only on drag release to prevent media seek loops/stutter.
+Specialized media player seek bar inspired by Caelestia's `StyledSlider`: `[filled wave | handle pill | tapered remaining track | end cap dot]`. The wave is the filled portion (left of the handle); the track is a separate tapered `Rectangle` to the right of the handle that thins to a point as it shrinks, with a fading end-cap dot at the far right.
+*   **Rendering:** Uses `Canvas` (QML 2D context, CPU-rasterized). The sine wave stroke, left outer-radius cap, and right inner-radius cap are all drawn in a **single `onPaint` pass** — no inter-element boundaries, no clip mismatches, no y-sample discrepancies between the stroke end and the cap. `requestPaint()` is called on each animated property change (`_waveProgress`, `_filledWidth`, `currentAmp`, `activeLineWidth`, `fillColor`); when paused the animation stops and zero per-frame repaints occur. `canvasSize` is set to physical pixels (`width*dpr × height*dpr`) with a `scale(dpr,dpr)` transform so HiDPI rendering matches the `snap()` convention used throughout the component. Note: the prior design intent was `Shape`+`PathSvg`+`CurveRenderer` with a build-once/slide-via-_waveOffsetX approach, but the implementation had regressed to a per-frame path rebuild (`on_WaveProgressChanged: buildDynamicWave()`), causing visible CurveRenderer re-tessellation jitter (the "wave shake"). Canvas was chosen instead because it renders both caps in one paint context (eliminating the seam between the stroke and the separate trailing-cap Rectangle), and per-frame Canvas rasterization at this region size is negligible.
+*   **Caelestia design port:** Amplitude is relative to `lineWidth` (`amplitude = lineWidth * amplitudeMultiplier`, default 0.5 — wave height equals stroke width). Wavelength is derived from `frequency` (cycles across full slider width) so the wave count stays consistent regardless of slider width. A trailing cap dot at the fill boundary simulates Caelestia's `QPainter` RoundCap leading edge.
+*   **Core Feature:** Decouples mouse dragging from backend writes. The local `_pos` drives the visual 1:1 during drag (spring disabled); `seekRequested` fires only on release, then the spring re-enables so the handle settles if the player snaps to a different position.
+*   **Pause behavior:** Flattens on pause — `currentAmp` animates to `0` via `OutCubic` Behavior, the wave gracefully collapses to a flat line. Phase `NumberAnimation` also stops (`running` gated on `isPlaying`). Note: original Caelestia `StyledSlider` freezes the wave shape instead; the flatten approach was chosen as the current Matushell behaviour.
 *   **Properties:**
-    *   `isPlaying` (`bool`): Animates wave phase.
-    *   `wavelength` / `amplitude` / `lineWidth` (`real`): Customizes wave geometry.
+    *   `value` / `from` / `to` (`real`, Defaults: `0` / `0` / `100`): Absolute seek range (kept caller-compatible; normalized internally).
+    *   `isPlaying` (`bool`): Drives the phase animation and flatten-on-pause behavior.
+    *   `seekEnabled` (`bool`, Default: `true`): Gates the drag interaction.
+    *   `frequency` (`int`, Default: `7`): Number of complete wave cycles across the slider width. Drives `wavelength` derivation.
+    *   `amplitudeMultiplier` (`real`, Default: `0.35`): Amplitude as a fraction of `lineWidth` (Caelestia convention). `amplitude = lineWidth * amplitudeMultiplier`.
+    *   `lineWidth` (`real`, Default: `16 * Theming.paddingMultiplier`): Wave stroke + track thickness. Overridable; `amplitude`/`activeLineWidth` derive from it.
+    *   `trackColor` / `fillColor` / `playheadColor` / `stopColor` (`color`): Defaults `secondaryContainerHighest` (with `layerTransparency + 0.1`), `primary`, `primary`, `primary`.
+*   **Geometry** (fixed Figma-spec values × `Theming` multipliers — no variant system):
+    *   Track: `lineWidth` 16, `_trackHeight` 16 (× `paddingMultiplier`); radii `_trackOuterRadius` 8 / `_trackInnerRadius` 2 (× `paddingMultiplier`, asymmetric).
+    *   Handle: `_handleWidth` 4 (× `paddingMultiplier`); heights `_handleBaseHeight` 44 / `_handleHoverHeight` 48 / `_handlePressHeight` 52 (× `paddingMultiplier`).
+    *   Gap: `_handleGap` 6 (× `spacingMultiplier`).
+*   **Derived math:** `amplitude = lineWidth * amplitudeMultiplier`; `wavelength = effectiveWidth / frequency` (adapts to slider width); `currentAmp = isPlaying ? amplitude : 0` (flattens on pause); `activeLineWidth = isPlaying ? lineWidth * 0.6 : lineWidth` (wave stroke renders thinner than track while waving, matches when paused).
 *   **Signals:**
-    *   `seekRequested(real position)`: Seek trigger on release.
+    *   `seekRequested(real position)`: Fires on drag release with the absolute position (`from + fraction * (to - from)`).
+*   **Handle:** Pill that grows on press (44→48 hover→52 px base heights, × `paddingMultiplier`). Positioned after the filled wave + gap (stays in-bounds at edges).
 
 ---
 
