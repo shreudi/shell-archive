@@ -93,6 +93,13 @@ Item {
     }
 
     function loadLyrics() {
+        // Don't fetch unless the lyrics view is active. Sole consumer is
+        // LyricsView.qml; when hidden, every song change would otherwise spawn
+        // up to 3 curl processes + JSON.parse for nothing (perf doc §3, §5).
+        // toggleVisibility() sets lyricsVisible=true BEFORE calling this, so the
+        // user-initiated open path still loads.
+        if (!MatusConfig.lyricsVisible)
+            return;
         loadDebounce.restart();
     }
 
@@ -271,7 +278,7 @@ Item {
 
     Timer {
         interval: 100
-        running: player ? player.isPlaying : false
+        running: (player ? player.isPlaying : false) && MatusConfig.lyricsVisible
         repeat: true
         onTriggered: updatePosition()
     }
