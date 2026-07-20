@@ -182,6 +182,20 @@ Item {
                             if (root.showInput)
                                 inputField.forceActiveFocus();
                         }
+                        Keys.onTabPressed: event => {
+                            // Tab forward to the password field
+                            if (root.showInput) {
+                                event.accepted = true;
+                                inputField.forceActiveFocus();
+                            }
+                        }
+                        Keys.onBacktabPressed: event => {
+                            // Another one to allow cycle back and forth between text input.
+                            if (root.showInput) {
+                                event.accepted = true;
+                                inputField.forceActiveFocus();
+                            }
+                        }
                     }
                 }
             }
@@ -227,6 +241,21 @@ Item {
                                 root.confirmed();
                                 if (root.closeOnConfirm)
                                     root.close();
+                            }
+                        }
+                        Keys.onTabPressed: event => {
+                            // Tab wraps back to the identity field so the user
+                            // can cycle between the two inputs.
+                            if (root.showIdentityInput) {
+                                event.accepted = true;
+                                identityField.forceActiveFocus();
+                            }
+                        }
+                        Keys.onBacktabPressed: event => {
+                            // Shift+Tab back to the identity field when present.
+                            if (root.showIdentityInput) {
+                                event.accepted = true;
+                                identityField.forceActiveFocus();
                             }
                         }
                     }
