@@ -151,8 +151,9 @@ Item {
                 "signal": Math.round(net.signalStrength * 100),
                 "secured": net.security !== WifiSecurityType.Open,
                 // Enterprise (WPA-EAP / 802.1X) networks need identity+password and
-                // are connected via nmcli (see connectToEnterpriseWifi).
-                "enterprise": net.security === WifiSecurityType.Wpa2Eap || net.security === WifiSecurityType.WpaEap || net.security === WifiSecurityType.Leap,
+                // are connected via nmcli (see connectToEnterpriseWifi). DynamicWep
+                // is also 802.1X-based and routed through the same EAP flow.
+                "enterprise": net.security === WifiSecurityType.Wpa2Eap || net.security === WifiSecurityType.WpaEap || net.security === WifiSecurityType.Leap || net.security === WifiSecurityType.DynamicWep,
                 "connected": net.connected,
                 "saved": net.known
             });
@@ -237,7 +238,7 @@ Item {
 
         const secured = network.security !== WifiSecurityType.Open;
         const known = network.known;
-        const isEnterprise = network.security === WifiSecurityType.Wpa2Eap || network.security === WifiSecurityType.WpaEap || network.security === WifiSecurityType.Leap;
+        const isEnterprise = network.security === WifiSecurityType.Wpa2Eap || network.security === WifiSecurityType.WpaEap || network.security === WifiSecurityType.Leap || network.security === WifiSecurityType.DynamicWep;
 
         // Proactive enterprise prompt: EAP networks need identity + password,
         // not just a PSK. Hand off to the dedicated enterprise connect flow.
@@ -479,6 +480,11 @@ Item {
         property string ifaceArg: ""
         property string identityArg: ""
         property string passwordArg: ""
+        // Stash stderr text from the collector; classification happens in
+        // onExited where the exit code is available. nmcli can emit GLib/DBus
+        // warnings to stderr on successful connections, so non-empty stderr
+        // alone is not a reliable failure signal.
+        property string stderrText: ""
 
         running: false
 
@@ -486,8 +492,10 @@ Item {
         // $2 = iface, $3 = identity, $4 = password. Positional args bypass
         // shell-escaping concerns entirely. `nmcli connection delete` is run
         // best-effort (|| true) so a first-time connect with no prior profile
-        // does not abort the chain.
-        command: ["bash", "-c", "nmcli connection delete \"$1\" >/dev/null 2>&1 || true; nmcli connection add type wifi ifname \"$2\" con-name \"$1\" ssid \"$1\" -- wifi-sec.key-mgmt wpa-eap 802-1x.eap peap 802-1x.phase2-auth mschapv2 802-1x.identity \"$3\" 802-1x.password \"$4\" 802-1x.system-ca-certs no && nmcli connection up \"$1\"", "matushell", ssidArg, ifaceArg, identityArg, passwordArg]
+        // does not abort the chain. The trailing `|| { ...; false; }` cleans
+        // up the profile if `connection up` fails (e.g. wrong credentials) so
+        // the next attempt can re-prompt instead of being gated by isSaved.
+        command: ["bash", "-c", "nmcli connection delete \"$1\" >/dev/null 2>&1 || true; nmcli connection add type wifi ifname \"$2\" con-name \"$1\" ssid \"$1\" -- wifi-sec.key-mgmt wpa-eap 802-1x.eap peap 802-1x.phase2-auth mschapv2 802-1x.identity \"$3\" 802-1x.password \"$4\" 802-1x.system-ca-certs no && nmcli connection up \"$1\" || { nmcli connection delete \"$1\" >/dev/null 2>&1; false; }", "matushell", ssidArg, ifaceArg, identityArg, passwordArg]
 
         stdout: StdioCollector {
             onStreamFinished: {
@@ -501,24 +509,37 @@ Item {
 
         stderr: StdioCollector {
             onStreamFinished: {
-                const err = (text || "").trim();
-                if (err.length === 0)
-                    return;
-
-                MatusLogger.warn("Net", "EAP connection stderr: " + err);
-
-                // Classify failure. Secrets/auth/eap keywords → credentials;
-                // everything else → generic failure.
-                const lower = err.toLowerCase();
-                if (lower.includes("secret") || lower.includes("auth") || lower.includes("password") || lower.includes("credential") || lower.includes("eap"))
-                    root.connectionStatus = "invalid_credentials";
-                else
-                    root.connectionStatus = "failed";
-                root.connectionError = err;
-                root.connectingSSID = "";
-                root._pendingSSID = "";
-                root.connectionTimeoutTimer.stop();
+                eapConnectProcess.stderrText = text || "";
             }
+        }
+
+        // Fired after stdout/stderr streams are drained. exitCode is the
+        // authoritative failure signal — non-zero means the chain failed (and
+        // the profile was already cleaned up by the shell `|| { ... }` branch).
+        onExited: function (exitCode) {
+            if (exitCode === 0)
+                return;
+
+            // Race guard: the reactive onConnectionFailed handler may have
+            // already resolved this attempt (e.g. NM fired WifiAuthTimeout
+            // before the process exited). Both paths clean up the profile.
+            if (root._pendingSSID === "")
+                return;
+
+            const err = (eapConnectProcess.stderrText || "").trim();
+            MatusLogger.warn("Net", "EAP connection failed (exit " + exitCode + "): " + err);
+
+            // Classify failure. Secrets/auth/eap keywords → credentials;
+            // everything else → generic failure.
+            const lower = err.toLowerCase();
+            if (lower.includes("secret") || lower.includes("auth") || lower.includes("password") || lower.includes("credential") || lower.includes("eap"))
+                root.connectionStatus = "invalid_credentials";
+            else
+                root.connectionStatus = "failed";
+            root.connectionError = err;
+            root.connectingSSID = "";
+            root._pendingSSID = "";
+            root.connectionTimeoutTimer.stop();
         }
     }
 }
