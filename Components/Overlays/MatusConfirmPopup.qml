@@ -36,6 +36,10 @@ Item {
     property bool showIdentityInput: mode === MatusConfirmPopup.Mode.Credentials
     property string identityLabel: ""
     property string identityText: ""
+    // EAP method picker (Credentials mode only) — PEAP/MSCHAPv2 (index 0) vs
+    // TTLS/PAP (index 1). See MatusNetworkService._eapMethodArgs for the mapping.
+    property bool showEapMethod: mode === MatusConfirmPopup.Mode.Credentials
+    property int eapMethodIndex: 0
     property int modalWidth: 400
     property bool closeOnConfirm: true
     property string errorText: ""
@@ -65,6 +69,8 @@ Item {
         }
         if (showIdentityInput)
             identityText = "";
+        if (showEapMethod)
+            eapMethodIndex = 0;
         overlay.open();
         if (showInput || showIdentityInput)
             forceFocusInput();
@@ -140,6 +146,32 @@ Item {
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmallie
                 wrapMode: Text.WordWrap
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                visible: root.showEapMethod
+                spacing: Theming.spacingSm
+
+                Text {
+                    Layout.fillWidth: true
+                    text: "EAP method"
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                }
+
+                MatusConnectedButton {
+                    Layout.alignment: Qt.AlignHCenter
+                    buttonHeight: Theming.rowHeightSlim
+                    mode: MatusConnectedButton.Mode.TextOnly
+                    fontSize: Theming.fontSizeSmall
+                    model: ["PEAP", "TTLS"]
+                    currentIndex: root.eapMethodIndex
+                    onSelected: function (index) {
+                        root.eapMethodIndex = index;
+                    }
+                }
             }
 
             ColumnLayout {
