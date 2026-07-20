@@ -21,6 +21,8 @@ Rectangle {
     property bool passwordPopupNeeded: false
     property string pendingPasswordSsid: ""
     property string pendingPasswordBssid: ""
+    property bool enterprisePopupNeeded: false
+    property string pendingEnterpriseSsid: ""
     property bool progressVisible: false
     property bool manualScan: false
     property bool _scanStarted: false
@@ -37,6 +39,16 @@ Rectangle {
             return;
         }
         wifiPasswordPopupLoader.item.show();
+    }
+
+    function showEnterprisePopup(targetSsid) {
+        pendingEnterpriseSsid = targetSsid;
+        if (!wifiEnterprisePopupLoader.active) {
+            enterprisePopupNeeded = true;
+            wifiEnterprisePopupLoader.active = true;
+            return;
+        }
+        wifiEnterprisePopupLoader.item.show();
     }
 
     anchors.fill: parent
@@ -194,6 +206,7 @@ Rectangle {
                         required property string ssid
                         required property int signal
                         required property bool secured
+                        required property bool enterprise
                         required property bool saved
                         required property bool connected
                         required property int index
@@ -261,7 +274,11 @@ Rectangle {
                                             if (networkRow.isConnectingNetwork)
                                                 return "Connecting...";
 
-                                            return networkRow.isConnected ? "Connected" : (networkRow.secured ? "Secured" : "Open");
+                                            if (networkRow.isConnected)
+                                                return "Connected";
+                                            if (networkRow.enterprise)
+                                                return "Enterprise";
+                                            return networkRow.secured ? "Secured" : "Open";
                                         }
                                         color: networkRow.isConnected || networkRow.isConnectingNetwork ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                                         font.family: Theming.fontFamily
@@ -391,7 +408,9 @@ Rectangle {
                             onClicked: function (mouse) {
                                 mouse.accepted = true;
                                 MatusLogger.log("NetDetail", "Click to connect: " + networkRow.ssid);
-                                if (networkRow.secured && !networkRow.isSaved)
+                                if (networkRow.enterprise && !networkRow.isSaved)
+                                    root.showEnterprisePopup(networkRow.ssid);
+                                else if (networkRow.secured && !networkRow.isSaved)
                                     root.showPasswordPopup(networkRow.ssid, "");
                                 else
                                     MatusServices.MatusNetworkService.connectToWifi(networkRow.ssid);
@@ -522,6 +541,40 @@ Rectangle {
         }
     }
 
+    // Lazy enterprise (WPA-EAP / 802.1X) credentials popup loader
+    Loader {
+        id: wifiEnterprisePopupLoader
+
+        active: false
+        onLoaded: {
+            if (item) {
+                if (root.enterprisePopupNeeded) {
+                    root.enterprisePopupNeeded = false;
+                    item.show();
+                }
+            }
+        }
+
+        sourceComponent: MatusConfirmPopup {
+            barWindow: root.barWindow
+            mode: MatusConfirmPopup.Mode.Credentials
+            confirmColor: Theming.primary
+            confirmTextColor: Theming.primaryOn
+            title: "Wi-Fi Login"
+            subtitle: root.pendingEnterpriseSsid
+            identityLabel: "Identity"
+            inputLabel: "Password"
+            confirmLabel: "Connect"
+            confirmEnabled: identityText.length > 0 && inputText.length > 0
+            onConfirmed: {
+                MatusServices.MatusNetworkService.connectToEnterpriseWifi(root.pendingEnterpriseSsid, identityText, inputText);
+            }
+            onCancelled: {
+                MatusServices.MatusNetworkService.connectionStatus = "";
+            }
+        }
+    }
+
     // Confirm popup for forgetting network
     LazyConfirmPopup {
         id: confirmPopup
@@ -548,6 +601,11 @@ Rectangle {
         function onPasswordRequired(ssid) {
             MatusLogger.log("NetDetail", "Password required for: " + ssid);
             root.showPasswordPopup(ssid, "");
+        }
+
+        function onEnterpriseCredentialsRequired(ssid) {
+            MatusLogger.log("NetDetail", "Enterprise credentials required for: " + ssid);
+            root.showEnterprisePopup(ssid);
         }
 
         function onWifiEnabledChanged() {
@@ -584,15 +642,21 @@ Rectangle {
     ConnectionStateBar {
         isError: {
             const s = MatusServices.MatusNetworkService.connectionStatus;
-            return s === "invalid_password" || s === "timeout" || s === "failed";
+            return s === "invalid_password" || s === "invalid_credentials" || s === "timeout" || s === "failed";
         }
         statusText: {
             const status = MatusServices.MatusNetworkService.connectionStatus;
             if (status === "invalid_password")
                 return "Wrong password";
 
+            if (status === "invalid_credentials")
+                return "Wrong credentials";
+
             if (status === "password_required")
                 return "Password required";
+
+            if (status === "enterprise_required")
+                return "Login required";
 
             if (status === "timeout")
                 return "Connection timed out";

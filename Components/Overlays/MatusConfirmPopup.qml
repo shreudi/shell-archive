@@ -8,7 +8,8 @@ Item {
 
     enum Mode {
         Default,
-        Password
+        Password,
+        Credentials
     }
 
     property var barWindow: null
@@ -24,12 +25,17 @@ Item {
     property color confirmTextColor: Theming.primaryOn
     property bool confirmEnabled: true
     property int mode: MatusConfirmPopup.Mode.Default
-    property bool showInput: mode === MatusConfirmPopup.Mode.Password
+    // Primary input (password in Password/Credentials modes).
+    property bool showInput: mode === MatusConfirmPopup.Mode.Password || mode === MatusConfirmPopup.Mode.Credentials
     property string inputLabel: ""
     property string inputText: ""
-    property bool inputPasswordToggle: mode === MatusConfirmPopup.Mode.Password
+    property bool inputPasswordToggle: mode === MatusConfirmPopup.Mode.Password || mode === MatusConfirmPopup.Mode.Credentials
     property bool inputPasswordVisible: false
     property int inputEchoMode: inputPasswordVisible ? TextInput.Normal : TextInput.Password
+    // Identity input (Credentials mode only) — rendered above the primary input.
+    property bool showIdentityInput: mode === MatusConfirmPopup.Mode.Credentials
+    property string identityLabel: ""
+    property string identityText: ""
     property int modalWidth: 400
     property bool closeOnConfirm: true
     property string errorText: ""
@@ -57,8 +63,10 @@ Item {
             inputText = "";
             inputPasswordVisible = false;
         }
+        if (showIdentityInput)
+            identityText = "";
         overlay.open();
-        if (showInput)
+        if (showInput || showIdentityInput)
             forceFocusInput();
     }
 
@@ -67,9 +75,13 @@ Item {
     }
 
     function forceFocusInput() {
-        if (showInput)
+        if (showInput || showIdentityInput)
             Qt.callLater(() => {
-                inputField.forceActiveFocus();
+                // Focus identity first when present; password otherwise.
+                if (showIdentityInput)
+                    identityField.forceActiveFocus();
+                else
+                    inputField.forceActiveFocus();
             });
     }
 
@@ -128,6 +140,50 @@ Item {
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmallie
                 wrapMode: Text.WordWrap
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                visible: root.showIdentityInput
+                spacing: Theming.spacingSm
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: root.identityLabel !== ""
+                    text: root.identityLabel
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: Theming.rowHeightSlim
+                    radius: Theming.radius
+                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+                    border.color: identityField.activeFocus ? Theming.primary : Theming.outlineVariant
+                    border.width: identityField.activeFocus ? 2 : 1
+
+                    TextInput {
+                        id: identityField
+
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: Theming.spacingMd
+                        anchors.rightMargin: Theming.spacingMd
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeNormal
+                        text: root.identityText
+                        onTextEdited: root.identityText = text
+                        Keys.onReturnPressed: {
+                            // Move focus to the password field instead of submitting.
+                            if (root.showInput)
+                                inputField.forceActiveFocus();
+                        }
+                    }
+                }
             }
 
             ColumnLayout {

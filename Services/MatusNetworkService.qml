@@ -127,6 +127,7 @@ Item {
     signal networksUpdated
     signal connectionChanged
     signal passwordRequired(string ssid)
+    signal enterpriseCredentialsRequired(string ssid)
     signal connectionResult(string status)
 
     // ── WiFi operations ───────────────────────────────────────────────────────
@@ -149,6 +150,9 @@ Item {
                 "ssid": net.name,
                 "signal": Math.round(net.signalStrength * 100),
                 "secured": net.security !== WifiSecurityType.Open,
+                // Enterprise (WPA-EAP / 802.1X) networks need identity+password and
+                // are connected via nmcli (see connectToEnterpriseWifi).
+                "enterprise": net.security === WifiSecurityType.Wpa2Eap || net.security === WifiSecurityType.WpaEap || net.security === WifiSecurityType.Leap,
                 "connected": net.connected,
                 "saved": net.known
             });
@@ -167,6 +171,7 @@ Item {
                 if (current.ssid === item.ssid) {
                     if (current.signal !== item.signal) wifiListModel.setProperty(i, "signal", item.signal);
                     if (current.secured !== item.secured) wifiListModel.setProperty(i, "secured", item.secured);
+                    if (current.enterprise !== item.enterprise) wifiListModel.setProperty(i, "enterprise", item.enterprise);
                     if (current.connected !== item.connected) wifiListModel.setProperty(i, "connected", item.connected);
                     if (current.saved !== item.saved) wifiListModel.setProperty(i, "saved", item.saved);
                 } else {
@@ -182,6 +187,7 @@ Item {
                         const moved = wifiListModel.get(i);
                         if (moved.signal !== item.signal) wifiListModel.setProperty(i, "signal", item.signal);
                         if (moved.secured !== item.secured) wifiListModel.setProperty(i, "secured", item.secured);
+                        if (moved.enterprise !== item.enterprise) wifiListModel.setProperty(i, "enterprise", item.enterprise);
                         if (moved.connected !== item.connected) wifiListModel.setProperty(i, "connected", item.connected);
                         if (moved.saved !== item.saved) wifiListModel.setProperty(i, "saved", item.saved);
                     } else {
@@ -231,6 +237,16 @@ Item {
 
         const secured = network.security !== WifiSecurityType.Open;
         const known = network.known;
+        const isEnterprise = network.security === WifiSecurityType.Wpa2Eap || network.security === WifiSecurityType.WpaEap || network.security === WifiSecurityType.Leap;
+
+        // Proactive enterprise prompt: EAP networks need identity + password,
+        // not just a PSK. Hand off to the dedicated enterprise connect flow.
+        if (isEnterprise && !known) {
+            MatusLogger.log("Net", "Enterprise credentials required for " + ssid);
+            connectionStatus = "enterprise_required";
+            enterpriseCredentialsRequired(ssid);
+            return;
+        }
 
         // Proactive password prompt: if secured + not saved + no password supplied → ask first.
         if (secured && !known && !password) {
@@ -252,6 +268,41 @@ Item {
         } else {
             network.connect();
         }
+    }
+
+    // Enterprise (WPA-EAP / 802.1X) connection via nmcli. Quickshell's native
+    // WifiNetwork API only exposes connect()/connectWithPsk() (both gated to
+    // PSK/SAE); there is no QML path to configure 802.1X settings on a brand-
+    // new connection profile. nmcli is a one-shot Process spawn (tier 3 of the
+    // service priority ladder) — NetworkManager then reactively updates the
+    // Quickshell Networking model, so the existing onConnectedChanged handler
+    // completes the success path. PEAP + MSCHAPv2 is the standard eduroam set.
+    function connectToEnterpriseWifi(ssid, identity, password) {
+        if (isConnecting) {
+            MatusLogger.warn("Net", "Already connecting, ignoring enterprise request");
+            return;
+        }
+        if (!wifiInterface) {
+            MatusLogger.warn("Net", "Cannot connect to enterprise WiFi - no interface");
+            connectionStatus = "failed";
+            connectionError = "No Wi-Fi interface";
+            return;
+        }
+
+        MatusLogger.log("Net", "Connecting to enterprise WiFi: " + ssid);
+        connectingSSID = ssid;
+        connectionError = "";
+        connectionStatus = "connecting";
+        _pendingSSID = ssid;
+        connectionTimeoutTimer.restart();
+
+        // Stash args for the Process; set running=true to launch. bash receives
+        // positional args so identity/password need no shell escaping.
+        eapConnectProcess.ssidArg = ssid;
+        eapConnectProcess.ifaceArg = wifiInterface;
+        eapConnectProcess.identityArg = identity;
+        eapConnectProcess.passwordArg = password;
+        eapConnectProcess.running = true;
     }
 
     function disconnectWifi() {
@@ -313,7 +364,7 @@ Item {
     onCurrentWifiSSIDChanged: connectionChanged()
 
     onConnectionStatusChanged: {
-        const done = connectionStatus === "connected" || connectionStatus === "failed" || connectionStatus === "timeout" || connectionStatus === "invalid_password";
+        const done = connectionStatus === "connected" || connectionStatus === "failed" || connectionStatus === "timeout" || connectionStatus === "invalid_password" || connectionStatus === "invalid_credentials";
         if (done)
             statusClearTimer.restart();
     }
@@ -378,7 +429,7 @@ Item {
         interval: 3000
         repeat: false
         onTriggered: {
-            const done = root.connectionStatus === "connected" || root.connectionStatus === "failed" || root.connectionStatus === "timeout" || root.connectionStatus === "invalid_password";
+            const done = root.connectionStatus === "connected" || root.connectionStatus === "failed" || root.connectionStatus === "timeout" || root.connectionStatus === "invalid_password" || root.connectionStatus === "invalid_credentials";
             if (done)
                 root.connectionStatus = "";
         }
@@ -414,6 +465,59 @@ Item {
                 const match = text.match(/inet (\d+\.\d+\.\d+\.\d+)/);
                 root.ethernetIP = match ? match[1] : "";
                 MatusLogger.log("Net", "Ethernet IP: " + root.ethernetIP);
+            }
+        }
+    }
+
+    // ── Enterprise Wi-Fi (nmcli one-shot — native API can't add EAP profiles) ─
+
+    Process {
+        id: eapConnectProcess
+
+        // Arg slots populated by connectToEnterpriseWifi before running=true.
+        property string ssidArg: ""
+        property string ifaceArg: ""
+        property string identityArg: ""
+        property string passwordArg: ""
+
+        running: false
+
+        // bash -c "script" name arg1 arg2 ... — $0 = "matushell", $1 = ssid,
+        // $2 = iface, $3 = identity, $4 = password. Positional args bypass
+        // shell-escaping concerns entirely. `nmcli connection delete` is run
+        // best-effort (|| true) so a first-time connect with no prior profile
+        // does not abort the chain.
+        command: ["bash", "-c", "nmcli connection delete \"$1\" >/dev/null 2>&1 || true; nmcli connection add type wifi ifname \"$2\" con-name \"$1\" ssid \"$1\" -- wifi-sec.key-mgmt wpa-eap 802-1x.eap peap 802-1x.phase2-auth mschapv2 802-1x.identity \"$3\" 802-1x.password \"$4\" 802-1x.system-ca-certs no && nmcli connection up \"$1\"", "matushell", ssidArg, ifaceArg, identityArg, passwordArg]
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                // nmcli prints success ("Connection '...' (...) successfully added."
+                // and "Connection successfully activated") to stdout. We rely on
+                // the reactive onConnectedChanged handler to flip connectionStatus
+                // to "connected" once NetworkManager completes activation.
+                MatusLogger.log("Net", "EAP connect stdout: " + (text || "").trim());
+            }
+        }
+
+        stderr: StdioCollector {
+            onStreamFinished: {
+                const err = (text || "").trim();
+                if (err.length === 0)
+                    return;
+
+                MatusLogger.warn("Net", "EAP connection stderr: " + err);
+
+                // Classify failure. Secrets/auth/eap keywords → credentials;
+                // everything else → generic failure.
+                const lower = err.toLowerCase();
+                if (lower.includes("secret") || lower.includes("auth") || lower.includes("password") || lower.includes("credential") || lower.includes("eap"))
+                    root.connectionStatus = "invalid_credentials";
+                else
+                    root.connectionStatus = "failed";
+                root.connectionError = err;
+                root.connectingSSID = "";
+                root._pendingSSID = "";
+                root.connectionTimeoutTimer.stop();
             }
         }
     }
