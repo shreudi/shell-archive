@@ -97,7 +97,7 @@ Item {
         bgNamespace: "matushell:notifpanel:bg"
         onCloseRequested: root.close()
 
-        // Panel content: title, scrollable list, and empty state
+        // Panel content: scrollable list, and empty state
         ColumnLayout {
             id: panelLayout
 
@@ -110,16 +110,6 @@ Item {
                     root.close();
                     event.accepted = true;
                 }
-            }
-
-            // Panel title
-            Text {
-                text: "Notifications"
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeLarger
-                font.variableAxes: Theming.fontAxesDemiBold
-                Layout.fillWidth: true
             }
 
             // Notification list + floating Clear All button
@@ -249,6 +239,7 @@ Item {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.bottomMargin: Theming.spacingSm
                 visible: MatusNotificationService.notificationCount === 0
 
                 // when clearing so so visible changed immediately plays the anim
