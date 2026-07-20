@@ -132,6 +132,23 @@ Item {
 
     // ── WiFi operations ───────────────────────────────────────────────────────
 
+    // Enterprise (WPA-EAP / 802.1X) security types share the nmcli EAP flow in
+    // connectToEnterpriseWifi — the native WifiNetwork API only handles PSK/SAE.
+    // One helper drives model tagging, proactive prompting, and failure classification.
+    function isEnterpriseSecurity(security) {
+        return security === WifiSecurityType.Wpa2Eap || security === WifiSecurityType.WpaEap || security === WifiSecurityType.Leap || security === WifiSecurityType.DynamicWep;
+    }
+
+    // Clears all in-flight connect-flow state. Called by the enterprise
+    // credentials popup's cancel path so a stale timeout can never overwrite a
+    // user-initiated cancel.
+    function cancelPendingConnect() {
+        connectingSSID = "";
+        _pendingSSID = "";
+        connectionTimeoutTimer.stop();
+        connectionStatus = "";
+    }
+
     function syncWifiModel() {
         const dev = root._wifiDev;
         if (!dev) {
@@ -153,7 +170,7 @@ Item {
                 // Enterprise (WPA-EAP / 802.1X) networks need identity+password and
                 // are connected via nmcli (see connectToEnterpriseWifi). DynamicWep
                 // is also 802.1X-based and routed through the same EAP flow.
-                "enterprise": net.security === WifiSecurityType.Wpa2Eap || net.security === WifiSecurityType.WpaEap || net.security === WifiSecurityType.Leap || net.security === WifiSecurityType.DynamicWep,
+                "enterprise": isEnterpriseSecurity(net.security),
                 "connected": net.connected,
                 "saved": net.known
             });
@@ -238,7 +255,7 @@ Item {
 
         const secured = network.security !== WifiSecurityType.Open;
         const known = network.known;
-        const isEnterprise = network.security === WifiSecurityType.Wpa2Eap || network.security === WifiSecurityType.WpaEap || network.security === WifiSecurityType.Leap || network.security === WifiSecurityType.DynamicWep;
+        const isEnterprise = isEnterpriseSecurity(network.security);
 
         // Proactive enterprise prompt: EAP networks need identity + password,
         // not just a PSK. Hand off to the dedicated enterprise connect flow.
@@ -281,6 +298,11 @@ Item {
     function connectToEnterpriseWifi(ssid, identity, password) {
         if (isConnecting) {
             MatusLogger.warn("Net", "Already connecting, ignoring enterprise request");
+            return;
+        }
+        if (!identity || !password) {
+            MatusLogger.warn("Net", "Enterprise connect needs identity + password");
+            connectionStatus = "invalid_credentials";
             return;
         }
         if (!wifiInterface) {
@@ -382,7 +404,7 @@ Item {
             // PSK networks need just a password (Password popup).
             const pendingSsid = root._pendingSSID;
             const pendingSec = root._pendingNetwork?.security;
-            const isEnterprise = pendingSec === WifiSecurityType.Wpa2Eap || pendingSec === WifiSecurityType.WpaEap || pendingSec === WifiSecurityType.Leap || pendingSec === WifiSecurityType.DynamicWep;
+            const isEnterprise = isEnterpriseSecurity(pendingSec);
             switch (reason) {
             case ConnectionFailReason.NoSecrets:
                 // Secrets still missing after our proactive check — prompt again.

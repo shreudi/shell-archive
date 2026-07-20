@@ -570,7 +570,7 @@ Rectangle {
                 MatusServices.MatusNetworkService.connectToEnterpriseWifi(root.pendingEnterpriseSsid, identityText, inputText);
             }
             onCancelled: {
-                MatusServices.MatusNetworkService.connectionStatus = "";
+                MatusServices.MatusNetworkService.cancelPendingConnect();
             }
         }
     }
