@@ -44,6 +44,7 @@ MaterialShape {
     // Initial-letter fallback (when neither image nor app icon available)
     Text {
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: Math.round(Theming.fontSizeSmall * 0.10) // move it slightly up to make it centered
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         visible: !root.hasImage && !root.hasAppIcon
