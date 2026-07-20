@@ -112,6 +112,18 @@ Item {
                 }
             }
 
+            Text {
+                id: panelTitle
+
+                Layout.fillWidth: true
+                text: "Notifications" + (MatusNotificationService.notificationCount > 0 ? " (" + MatusNotificationService.notificationCount + ")" : "")
+                color: Theming.surfaceOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeLarge
+                font.variableAxes: Theming.fontAxesDemiBold
+                visible: MatusNotificationService.notificationCount > 0
+            }
+
             // Notification list + floating Clear All button
             Item {
                 id: listContainer
