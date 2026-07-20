@@ -228,6 +228,7 @@ Item {
                         iconName: "clear_all"
                         iconSize: Theming.iconSizeLg
                         text: "Clear All"
+                        customColor: active ? Theming.primary : Theming.surfaceContainerHigh
                         onClicked: MatusNotificationService.clearAll()
                     }
                 }
