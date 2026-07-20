@@ -377,14 +377,27 @@ Item {
         // Functions must appear before bindings per Qt convention.
         function onConnectionFailed(reason) {
             MatusLogger.warn("Net", "Connection failed: " + ConnectionFailReason.toString(reason) + " for " + root._pendingSSID);
+            // Capture target SSID + security before clearing _pendingSSID below.
+            // Enterprise networks need identity + password (Credentials popup),
+            // PSK networks need just a password (Password popup).
+            const pendingSsid = root._pendingSSID;
+            const pendingSec = root._pendingNetwork?.security;
+            const isEnterprise = pendingSec === WifiSecurityType.Wpa2Eap || pendingSec === WifiSecurityType.WpaEap || pendingSec === WifiSecurityType.Leap || pendingSec === WifiSecurityType.DynamicWep;
             switch (reason) {
             case ConnectionFailReason.NoSecrets:
                 // Secrets still missing after our proactive check — prompt again.
-                root.connectionStatus = "password_required";
-                root.passwordRequired(root._pendingSSID);
+                if (isEnterprise) {
+                    root.connectionStatus = "invalid_credentials";
+                    root.enterpriseCredentialsRequired(pendingSsid);
+                } else {
+                    root.connectionStatus = "password_required";
+                    root.passwordRequired(pendingSsid);
+                }
                 break;
             case ConnectionFailReason.WifiAuthTimeout:
-                root.connectionStatus = "invalid_password";
+                // Enterprise auth timeouts are treated as credential failures
+                // ("Wrong credentials"); PSK timeouts map to "Wrong password".
+                root.connectionStatus = isEnterprise ? "invalid_credentials" : "invalid_password";
                 break;
             default:
                 root.connectionStatus = "failed";
