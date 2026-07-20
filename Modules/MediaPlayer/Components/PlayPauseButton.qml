@@ -41,12 +41,21 @@ Item {
     readonly property real _springR: _springZa / _springWd
     readonly property real _springDuration: Math.log(_visibilityThreshold * Math.sqrt(1 - _dampingRatio * _dampingRatio)) / (-_springZa)
 
+    readonly property real _slowSpinDurationSec: 10.0
+
+    // Base texture resolution (display size minus spacing). The Canvas rasterizes at
+    // _baseTextureSize * _superSample, then scale shrinks to the displayed size —
+    // supersampling keeps the SoftBurst spike tips sharp during slow continuous rotation.
+    readonly property real _baseTextureSize: (root.isPlaying ? 100 : 65) * root.paddingMultiplier - 2 * Theming.spacing
+    readonly property real _superSample: 2.0
+
     property real _startSize: 65 * root.paddingMultiplier
     property real _targetSize: 65 * root.paddingMultiplier
     property real _startRotation: 0
     property real _targetRotation: 0
 
     property bool _springSettled: true
+    property real _lastSpinTime: 0
 
     readonly property bool _windowVisible: root.Window.window ? root.Window.window.visible : false
 
@@ -140,6 +149,19 @@ Item {
         }
     }
 
+    FrameAnimation {
+        id: slowSpin
+
+        running: root.isPlaying && root._springSettled && !revealRotation.running
+        onRunningChanged: if (running)
+            root._lastSpinTime = 0
+        onTriggered: {
+            const dt = slowSpin.elapsedTime - root._lastSpinTime;
+            root._lastSpinTime = slowSpin.elapsedTime;
+            shapeBg.rotation += dt * (360.0 / root._slowSpinDurationSec);
+        }
+    }
+
     // Open-while-playing rotation reveal — writes shapeBg.rotation only (no size, no morph).
     // Stopped by onIsPlayingChanged so the spring takes over cleanly if toggled mid-spin.
     NumberAnimation {
@@ -159,13 +181,14 @@ Item {
 
         // 1. FIXED: Hardcode the canvas texture to its final target sizes.
         // This prevents the Canvas from constantly thrashing and redrawing its path loop on the CPU.
-        width: (root.isPlaying ? 100 : 65) * root.paddingMultiplier - 2 * Theming.spacing
+        // Supersample at _superSample (2x) so slow rotation stays sharp — see _baseTextureSize.
+        width: root._baseTextureSize * root._superSample
         height: width
         implicitSize: width
 
         // 2. FIXED: Map the spring size down to a scale factor.
         // Scene Graph transformations are handled directly by the GPU, ensuring perfectly smooth edges.
-        scale: (root.animSize - 2 * Theming.spacing) / width
+        scale: (root.animSize - 2 * Theming.spacing) / root._baseTextureSize / root._superSample
 
         // 3. FIXED: Keep your structural layout locked in place
         x: (root.width - width) / 2
