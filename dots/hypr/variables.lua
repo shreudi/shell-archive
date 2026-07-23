@@ -9,7 +9,7 @@ return {
 	------------------
 
 	-- Apps
-	terminal = "kitty",
+	terminal = "alacritty",
 	browser = "zen-browser",
 	editor = "code",
 	fileExplorer = "thunar",
@@ -38,7 +38,7 @@ return {
 	blurVibrancyDark = 0.5,
 
 	-- Motion Blur
-	motionBlurEnabled = true,
+	motionBlurEnabled = false,
 	motionBlurSamples = 7,
 
 	-- Shadow
