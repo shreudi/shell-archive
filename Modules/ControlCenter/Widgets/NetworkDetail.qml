@@ -31,14 +31,14 @@ Rectangle {
     readonly property bool showEthernet: MatusServices.MatusNetworkService.ethernetConnected
 
     readonly property var statusMessages: ({
-        "invalid_password": "Wrong password",
-        "invalid_credentials": "Wrong credentials",
-        "password_required": "Password required",
-        "enterprise_required": "Login required",
-        "timeout": "Connection timed out",
-        "failed": "Connection failed",
-        "connected": "Connected"
-    })
+            "invalid_password": "Wrong password",
+            "invalid_credentials": "Wrong credentials",
+            "password_required": "Password required",
+            "enterprise_required": "Login required",
+            "timeout": "Connection timed out",
+            "failed": "Connection failed",
+            "connected": "Connected"
+        })
 
     readonly property var errorStatuses: ["invalid_password", "invalid_credentials", "timeout", "failed"]
 
@@ -210,7 +210,7 @@ Rectangle {
                 Repeater {
                     id: networkRepeater
 
-                    model: MatusServices.MatusNetworkService.wifiNetworks
+                    model: MatusServices.MatusNetworkService.wifiEnabled ? MatusServices.MatusNetworkService.wifiNetworks : null
 
                     delegate: NetworkRow {
                         isLast: index === networkRepeater.count - 1
@@ -241,11 +241,7 @@ Rectangle {
                 // network's full-pill radius would float without a bottom closure,
                 // and serves as the "no results" placeholder when no networks found.
                 ClippingRectangle {
-                    visible: MatusServices.MatusNetworkService.wifiEnabled
-                        && (
-                            (!MatusServices.MatusNetworkService.isScanning && root.scanStarted && networkRepeater.count === 0)
-                            || (networkRepeater.count === 1 && MatusServices.MatusNetworkService.wifiConnected)
-                        )
+                    visible: MatusServices.MatusNetworkService.wifiEnabled && ((!MatusServices.MatusNetworkService.isScanning && root.scanStarted && networkRepeater.count === 0) || (networkRepeater.count === 1 && MatusServices.MatusNetworkService.wifiConnected))
                     width: networksColumn.width
                     height: visible ? 50 * Theming.paddingMultiplier : 0
                     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)

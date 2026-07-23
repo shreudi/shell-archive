@@ -163,7 +163,6 @@ Item {
                     id: identityField
 
                     Layout.fillWidth: true
-                    inputRadius: Theming.radius
                     onAccepted: {
                         if (root.showInput)
                             inputField.forceActiveFocus();
@@ -201,7 +200,6 @@ Item {
                     id: inputField
 
                     Layout.fillWidth: true
-                    inputRadius: Theming.radius
                     passwordToggle: root.inputPasswordToggle
                     passwordVisible: root.inputPasswordVisible
                     onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible

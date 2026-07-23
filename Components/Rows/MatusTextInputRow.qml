@@ -36,7 +36,6 @@ MatusSettingsRow {
         validator: root.inputValidator
         inputEnabled: root.inputEnabled
         text: root.inputText
-        onTextEdited: t => root.inputText = t
         onAccepted: {
             if (!root.inputValidator || acceptableInput)
                 root.textSubmitted(text.trim());

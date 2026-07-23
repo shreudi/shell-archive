@@ -36,11 +36,7 @@ ClippingRectangle {
     radius: root.isConnected ? height / 2 : Theming.radiusSm
     bottomLeftRadius: root.isLast ? height / 2 : radius
     bottomRightRadius: root.isLast ? height / 2 : radius
-    color: root.isConnected 
-        ? Theming.primaryContainer 
-        : (networkMouseArea.containsMouse 
-            ? Theming.surfaceContainerHighest 
-            : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency))
+    color: root.isConnected ? Theming.primaryContainer : (networkMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency))
 
     Rectangle {
         anchors.fill: parent
