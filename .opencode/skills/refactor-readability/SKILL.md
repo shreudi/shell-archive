@@ -13,6 +13,12 @@ description: Simplify codebase structure, eliminate verbosity, clean up spaghett
 - **Never** prefix properties with `_`, public or private.
 - Distinguish private vs public API through grouping and comments (`// --- Local State ---`), not naming conventions. The prefix adds visual noise without semantic value.
 
+### 3. Prefer simplicity over Verbosity
+- **Avoid Redundant Comments**: Do not comment obvious code. Only comment *why*.
+- **Avoid Redundant Properties**: Do not create properties that simply mirror another property or signal. Use the original property directly.
+- **Avoid Usage of prefix _**: Do not use `_` prefix are hard to read and understand, unless its genuinely a private property.
+- **Avoid OVER usage of tokens**: Using hardcoded values are way more easier to read and understand than using tokens being multiplied and added together. Use tokens only when it makes sense to do so, otherwise use hardcoded values, BUT YOU MUST ALWAYS use scaling multipliers and never hardcode them so for example buttonSize = 8 * MatusConfig.fontScale.
+
 ### 3. Property Grouping & Documentation
 - **Group by Concern**: Group properties logically with structured header comments. Examples: `// --- Public API ---`, `// --- Layout & Geometry ---`, `// --- Local State ---`. Use whichever headers fit the file; the list above is illustrative, not prescribed.
 - **Concise Comments**: Condense comments to single-line explanations of *why* a property is set, avoiding obvious descriptions of *what* it is. Preserve critical architectural warnings but structure them into crisp, readable notes.

@@ -32,15 +32,15 @@ Item {
     // ── Internal device handles ───────────────────────────────────────────────
 
     // Flat JS arrays from the reactive ObjectModel.
-    readonly property var _allDevices: Networking.devices?.values ?? []
+    readonly property var allDevices: Networking.devices?.values ?? []
 
     // First wifi / wired device (covers the typical single-device case).
-    readonly property var _wifiDev: _allDevices.find(d => d.type === DeviceType.Wifi) ?? null
-    readonly property var _wiredDev: _allDevices.find(d => d.type === DeviceType.Wired) ?? null
+    readonly property var wifiDev: allDevices.find(d => d.type === DeviceType.Wifi) ?? null
+    readonly property var wiredDev: allDevices.find(d => d.type === DeviceType.Wired) ?? null
 
     // Connected wifi network (the one network object with connected === true).
-    readonly property var _connectedNet: {
-        const dev = _wifiDev;
+    readonly property var connectedNet: {
+        const dev = wifiDev;
         if (!dev)
             return null;
         const nets = dev.networks?.values ?? [];
@@ -54,26 +54,26 @@ Item {
     // ── Ethernet properties ───────────────────────────────────────────────────
 
     property string ethernetIP: ""
-    readonly property string ethernetInterface: _wiredDev?.name ?? ""
-    readonly property bool ethernetConnected: _wiredDev?.connected ?? false
-    readonly property string ethernetName: _wiredDev?.network?.name ?? ""
+    readonly property string ethernetInterface: wiredDev?.name ?? ""
+    readonly property bool ethernetConnected: wiredDev?.connected ?? false
+    readonly property string ethernetName: wiredDev?.network?.name ?? ""
 
     // ── WiFi properties ───────────────────────────────────────────────────────
 
-    readonly property string wifiInterface: _wifiDev?.name ?? ""
-    readonly property bool wifiConnected: _wifiDev?.connected ?? false
+    readonly property string wifiInterface: wifiDev?.name ?? ""
+    readonly property bool wifiConnected: wifiDev?.connected ?? false
     readonly property bool wifiEnabled: Networking.wifiEnabled
-    readonly property bool wifiAvailable: _wifiDev !== null
-    readonly property string currentWifiSSID: _connectedNet?.name ?? ""
-    readonly property int wifiSignalStrength: Math.round((_connectedNet?.signalStrength ?? 0) * 100)
+    readonly property bool wifiAvailable: wifiDev !== null
+    readonly property string currentWifiSSID: connectedNet?.name ?? ""
+    readonly property int wifiSignalStrength: Math.round((connectedNet?.signalStrength ?? 0) * 100)
 
     // ── WiFi networks list ────────────────────────────────────────────────────
 
     readonly property alias wifiNetworks: wifiListModel
 
     // Debounced trigger to sync target networks model
-    readonly property int _networksTrigger: {
-        const dev = root._wifiDev;
+    readonly property int networksTrigger: {
+        const dev = root.wifiDev;
         if (!dev)
             return 0;
         const list = dev.networks?.values ?? [];
@@ -88,7 +88,7 @@ Item {
     // With the native API "known" is the saved state, so name maps to itself.
     readonly property var ssidToConnectionName: {
         const map = {};
-        const dev = _wifiDev;
+        const dev = wifiDev;
         if (!dev)
             return map;
         const list = dev.networks?.values ?? [];
@@ -100,26 +100,31 @@ Item {
     }
 
     // Scanning state — reactive; set scannerEnabled on the device to control.
-    readonly property bool isScanning: _wifiDev?.scannerEnabled ?? false
+    readonly property bool isScanning: wifiDev?.scannerEnabled ?? false
 
     // ── Connection state ──────────────────────────────────────────────────────
 
-    // Derived from _pendingSSID so external code cannot desync the connect-flow
-    // state machine. All transitions happen via _pendingSSID assignment.
-    readonly property bool isConnecting: _pendingSSID !== ""
+    // Derived from pendingSSID so external code cannot desync the connect-flow
+    // state machine. All transitions happen via pendingSSID assignment.
+    readonly property bool isConnecting: pendingSSID !== ""
     property string connectingSSID: ""
     property string connectionError: ""
     property string connectionStatus: ""
+    readonly property bool hasTerminalStatus: {
+        const s = connectionStatus;
+        return s === "connected" || s === "failed" || s === "timeout" 
+            || s === "invalid_password" || s === "invalid_credentials";
+    }
 
     // Internal connect-flow state.
-    // _pendingNetwork is re-resolved from the live model so we always track the
+    // pendingNetwork is re-resolved from the live model so we always track the
     // current WifiNetwork instance. Object identity captured at connect time can
     // go stale when the ObjectModel replaces instances during scan churn.
-    property string _pendingSSID: ""
-    readonly property var _pendingNetwork: {
-        if (!_pendingSSID || !_wifiDev)
+    property string pendingSSID: ""
+    readonly property var pendingNetwork: {
+        if (!pendingSSID || !wifiDev)
             return null;
-        return _wifiDev.networks?.values?.find(n => n.name === _pendingSSID) ?? null;
+        return wifiDev.networks?.values?.find(n => n.name === pendingSSID) ?? null;
     }
 
     // ── Signals ───────────────────────────────────────────────────────────────
@@ -144,13 +149,13 @@ Item {
     // user-initiated cancel.
     function cancelPendingConnect() {
         connectingSSID = "";
-        _pendingSSID = "";
+        pendingSSID = "";
         connectionTimeoutTimer.stop();
         connectionStatus = "";
     }
 
     function syncWifiModel() {
-        const dev = root._wifiDev;
+        const dev = root.wifiDev;
         if (!dev) {
             wifiListModel.clear();
             root.networksUpdated();
@@ -181,17 +186,21 @@ Item {
             return b.signal - a.signal;
         });
 
+        const updateProperties = (index, targetItem, currentItem) => {
+            if (currentItem.signal !== targetItem.signal) wifiListModel.setProperty(index, "signal", targetItem.signal);
+            if (currentItem.secured !== targetItem.secured) wifiListModel.setProperty(index, "secured", targetItem.secured);
+            if (currentItem.enterprise !== targetItem.enterprise) wifiListModel.setProperty(index, "enterprise", targetItem.enterprise);
+            if (currentItem.connected !== targetItem.connected) wifiListModel.setProperty(index, "connected", targetItem.connected);
+            if (currentItem.saved !== targetItem.saved) wifiListModel.setProperty(index, "saved", targetItem.saved);
+        };
+
         // Sync target array to wifiListModel incrementally
         for (let i = 0; i < target.length; i++) {
             const item = target[i];
             if (i < wifiListModel.count) {
                 const current = wifiListModel.get(i);
                 if (current.ssid === item.ssid) {
-                    if (current.signal !== item.signal) wifiListModel.setProperty(i, "signal", item.signal);
-                    if (current.secured !== item.secured) wifiListModel.setProperty(i, "secured", item.secured);
-                    if (current.enterprise !== item.enterprise) wifiListModel.setProperty(i, "enterprise", item.enterprise);
-                    if (current.connected !== item.connected) wifiListModel.setProperty(i, "connected", item.connected);
-                    if (current.saved !== item.saved) wifiListModel.setProperty(i, "saved", item.saved);
+                    updateProperties(i, item, current);
                 } else {
                     let foundIdx = -1;
                     for (let j = i + 1; j < wifiListModel.count; j++) {
@@ -202,12 +211,7 @@ Item {
                     }
                     if (foundIdx !== -1) {
                         wifiListModel.move(foundIdx, i, 1);
-                        const moved = wifiListModel.get(i);
-                        if (moved.signal !== item.signal) wifiListModel.setProperty(i, "signal", item.signal);
-                        if (moved.secured !== item.secured) wifiListModel.setProperty(i, "secured", item.secured);
-                        if (moved.enterprise !== item.enterprise) wifiListModel.setProperty(i, "enterprise", item.enterprise);
-                        if (moved.connected !== item.connected) wifiListModel.setProperty(i, "connected", item.connected);
-                        if (moved.saved !== item.saved) wifiListModel.setProperty(i, "saved", item.saved);
+                        updateProperties(i, item, wifiListModel.get(i));
                     } else {
                         wifiListModel.insert(i, item);
                     }
@@ -223,16 +227,16 @@ Item {
     }
 
     function scanWifi() {
-        if (!_wifiDev || !wifiEnabled)
+        if (!wifiDev || !wifiEnabled)
             return;
         MatusLogger.log("Net", "Starting WiFi scan");
-        _wifiDev.scannerEnabled = true;
+        wifiDev.scannerEnabled = true;
     }
 
     function stopScan() {
-        if (!_wifiDev)
+        if (!wifiDev)
             return;
-        _wifiDev.scannerEnabled = false;
+        wifiDev.scannerEnabled = false;
     }
 
     function toggleWifi() {
@@ -247,7 +251,7 @@ Item {
         }
 
         // Find the native WifiNetwork object by SSID.
-        const network = _wifiDev?.networks?.values?.find(n => n.name === ssid) ?? null;
+        const network = wifiDev?.networks?.values?.find(n => n.name === ssid) ?? null;
         if (!network) {
             MatusLogger.warn("Net", "SSID not found in scan results: " + ssid);
             return;
@@ -278,7 +282,7 @@ Item {
         connectingSSID = ssid;
         connectionError = "";
         connectionStatus = "connecting";
-        _pendingSSID = ssid;
+        pendingSSID = ssid;
         connectionTimeoutTimer.restart();
 
         if (password) {
@@ -318,7 +322,7 @@ Item {
         connectingSSID = ssid;
         connectionError = "";
         connectionStatus = "connecting";
-        _pendingSSID = ssid;
+        pendingSSID = ssid;
         connectionTimeoutTimer.restart();
 
         // Stash args for the Process; set running=true to launch. bash receives
@@ -331,23 +335,23 @@ Item {
     }
 
     function disconnectWifi() {
-        if (!_wifiDev) {
+        if (!wifiDev) {
             MatusLogger.warn("Net", "No WiFi device to disconnect");
             return;
         }
         MatusLogger.log("Net", "Disconnecting WiFi");
         if (isConnecting) {
             connectingSSID = "";
-            _pendingSSID = "";
+            pendingSSID = "";
             connectionTimeoutTimer.stop();
         }
-        _wifiDev.disconnect();
+        wifiDev.disconnect();
         connectionStatus = "";
         connectionChanged();
     }
 
     function forgetWifiNetwork(ssid) {
-        const network = _wifiDev?.networks?.values?.find(n => n.name === ssid) ?? null;
+        const network = wifiDev?.networks?.values?.find(n => n.name === ssid) ?? null;
         if (!network) {
             MatusLogger.warn("Net", "Cannot forget — SSID not found: " + ssid);
             return;
@@ -355,7 +359,7 @@ Item {
         MatusLogger.log("Net", "Forgetting network: " + ssid);
         if (isConnecting && connectingSSID === ssid) {
             connectingSSID = "";
-            _pendingSSID = "";
+            pendingSSID = "";
             connectionStatus = "";
             connectionTimeoutTimer.stop();
         }
@@ -364,8 +368,8 @@ Item {
 
     // ── Reactive side-effects ─────────────────────────────────────────────────
 
-    on_NetworksTriggerChanged: rebuildTimer.restart()
-    on_WifiDevChanged: syncWifiModel()
+    onNetworksTriggerChanged: rebuildTimer.restart()
+    onWifiDevChanged: syncWifiModel()
     onWifiEnabledChanged: syncWifiModel()
 
     Component.onCompleted: syncWifiModel()
@@ -389,8 +393,7 @@ Item {
     onCurrentWifiSSIDChanged: connectionChanged()
 
     onConnectionStatusChanged: {
-        const done = connectionStatus === "connected" || connectionStatus === "failed" || connectionStatus === "timeout" || connectionStatus === "invalid_password" || connectionStatus === "invalid_credentials";
-        if (done)
+        if (root.hasTerminalStatus)
             statusClearTimer.restart();
     }
 
@@ -400,12 +403,12 @@ Item {
     Connections {
         // Functions must appear before bindings per Qt convention.
         function onConnectionFailed(reason) {
-            MatusLogger.warn("Net", "Connection failed: " + ConnectionFailReason.toString(reason) + " for " + root._pendingSSID);
-            // Capture target SSID + security before clearing _pendingSSID below.
+            MatusLogger.warn("Net", "Connection failed: " + ConnectionFailReason.toString(reason) + " for " + root.pendingSSID);
+            // Capture target SSID + security before clearing pendingSSID below.
             // Enterprise networks need identity + password (Credentials popup),
             // PSK networks need just a password (Password popup).
-            const pendingSsid = root._pendingSSID;
-            const pendingSec = root._pendingNetwork?.security;
+            const pendingSsid = root.pendingSSID;
+            const pendingSec = root.pendingNetwork?.security;
             const isEnterprise = isEnterpriseSecurity(pendingSec);
             switch (reason) {
             case ConnectionFailReason.NoSecrets:
@@ -428,23 +431,23 @@ Item {
             }
             root.connectionError = ConnectionFailReason.toString(reason);
             root.connectingSSID = "";
-            root._pendingSSID = "";
+            root.pendingSSID = "";
         }
 
         function onConnectedChanged() {
-            if (!root._pendingNetwork?.connected)
+            if (!root.pendingNetwork?.connected)
                 return;
-            MatusLogger.log("Net", "Connected to " + root._pendingSSID);
+            MatusLogger.log("Net", "Connected to " + root.pendingSSID);
             root.connectionStatus = "connected";
             root.connectionError = "";
             root.connectingSSID = "";
             root.connectionResult("connected");
             root.connectionChanged();
-            root._pendingSSID = "";
+            root.pendingSSID = "";
         }
 
-        enabled: root._pendingNetwork !== null
-        target: root._pendingNetwork
+        enabled: root.pendingNetwork !== null
+        target: root.pendingNetwork
     }
 
     // ── Timers ────────────────────────────────────────────────────────────────
@@ -467,8 +470,7 @@ Item {
         interval: 3000
         repeat: false
         onTriggered: {
-            const done = root.connectionStatus === "connected" || root.connectionStatus === "failed" || root.connectionStatus === "timeout" || root.connectionStatus === "invalid_password" || root.connectionStatus === "invalid_credentials";
-            if (done)
+            if (root.hasTerminalStatus)
                 root.connectionStatus = "";
         }
     }
@@ -486,7 +488,7 @@ Item {
             root.connectionStatus = "timeout";
             root.connectingSSID = "";
             root.connectionResult("timeout");
-            root._pendingSSID = "";
+            root.pendingSSID = "";
         }
     }
 
@@ -565,7 +567,7 @@ Item {
             // Race guard: the reactive onConnectionFailed handler may have
             // already resolved this attempt (e.g. NM fired WifiAuthTimeout
             // before the process exited). Both paths clean up the profile.
-            if (root._pendingSSID === "")
+            if (root.pendingSSID === "")
                 return;
 
             const err = (eapConnectProcess.stderrText || "").trim();
@@ -580,7 +582,7 @@ Item {
                 root.connectionStatus = "failed";
             root.connectionError = err;
             root.connectingSSID = "";
-            root._pendingSSID = "";
+            root.pendingSSID = "";
             root.connectionTimeoutTimer.stop();
         }
     }

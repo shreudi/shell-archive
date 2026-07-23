@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Inputs
 
 Item {
     id: root
@@ -12,6 +13,7 @@ Item {
         Credentials
     }
 
+    // --- Public API ---
     property var barWindow: null
     property alias isOpen: overlay.isOpen
     property string title: ""
@@ -25,20 +27,21 @@ Item {
     property color confirmTextColor: Theming.primaryOn
     property bool confirmEnabled: true
     property int mode: MatusConfirmPopup.Mode.Default
-    // Primary input (password in Password/Credentials modes).
-    property bool showInput: mode === MatusConfirmPopup.Mode.Password || mode === MatusConfirmPopup.Mode.Credentials
-    property string inputLabel: ""
-    property string inputText: ""
-    property bool inputPasswordToggle: mode === MatusConfirmPopup.Mode.Password || mode === MatusConfirmPopup.Mode.Credentials
-    property bool inputPasswordVisible: false
-    property int inputEchoMode: inputPasswordVisible ? TextInput.Normal : TextInput.Password
-    // Identity input (Credentials mode only) — rendered above the primary input.
-    property bool showIdentityInput: mode === MatusConfirmPopup.Mode.Credentials
-    property string identityLabel: ""
-    property string identityText: ""
     property int modalWidth: 400
     property bool closeOnConfirm: true
     property string errorText: ""
+
+    // --- Mode-Derived States ---
+    property bool showInput: mode === MatusConfirmPopup.Mode.Password || mode === MatusConfirmPopup.Mode.Credentials
+    property string inputLabel: ""
+    property alias inputText: inputField.text
+    property bool inputPasswordToggle: mode === MatusConfirmPopup.Mode.Password || mode === MatusConfirmPopup.Mode.Credentials
+    property bool inputPasswordVisible: false
+
+    // --- Credentials Mode States ---
+    property bool showIdentityInput: mode === MatusConfirmPopup.Mode.Credentials
+    property string identityLabel: ""
+    property alias identityText: identityField.text
 
     signal confirmed
     signal cancelled
@@ -156,45 +159,25 @@ Item {
                     font.pixelSize: Theming.fontSizeSmallie
                 }
 
-                Rectangle {
+                StyledTextInput {
+                    id: identityField
+
                     Layout.fillWidth: true
-                    height: Theming.rowHeightSlim
-                    radius: Theming.radius
-                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
-                    border.color: identityField.activeFocus ? Theming.primary : Theming.outlineVariant
-                    border.width: identityField.activeFocus ? 2 : 1
-
-                    TextInput {
-                        id: identityField
-
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.leftMargin: Theming.spacingMd
-                        anchors.rightMargin: Theming.spacingMd
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        text: root.identityText
-                        onTextEdited: root.identityText = text
-                        Keys.onReturnPressed: {
-                            // Move focus to the password field instead of submitting.
-                            if (root.showInput)
-                                inputField.forceActiveFocus();
+                    inputRadius: Theming.radius
+                    onAccepted: {
+                        if (root.showInput)
+                            inputField.forceActiveFocus();
+                    }
+                    onTabPressed: event => {
+                        if (root.showInput) {
+                            event.accepted = true;
+                            inputField.forceActiveFocus();
                         }
-                        Keys.onTabPressed: event => {
-                            // Tab forward to the password field
-                            if (root.showInput) {
-                                event.accepted = true;
-                                inputField.forceActiveFocus();
-                            }
-                        }
-                        Keys.onBacktabPressed: event => {
-                            // Another one to allow cycle back and forth between text input.
-                            if (root.showInput) {
-                                event.accepted = true;
-                                inputField.forceActiveFocus();
-                            }
+                    }
+                    onBacktabPressed: event => {
+                        if (root.showInput) {
+                            event.accepted = true;
+                            inputField.forceActiveFocus();
                         }
                     }
                 }
@@ -214,65 +197,32 @@ Item {
                     font.pixelSize: Theming.fontSizeSmallie
                 }
 
-                Rectangle {
+                StyledTextInput {
+                    id: inputField
+
                     Layout.fillWidth: true
-                    height: Theming.rowHeightSlim
-                    radius: Theming.radius
-                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
-                    border.color: inputField.activeFocus ? Theming.primary : Theming.outlineVariant
-                    border.width: inputField.activeFocus ? 2 : 1
-
-                    TextInput {
-                        id: inputField
-
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.leftMargin: Theming.spacingMd
-                        anchors.rightMargin: root.inputPasswordToggle ? 44 : Theming.spacingMd
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        echoMode: root.inputEchoMode
-                        text: root.inputText
-                        onTextEdited: root.inputText = text
-                        Keys.onReturnPressed: {
-                            if (root.confirmEnabled) {
-                                root.confirmed();
-                                if (root.closeOnConfirm)
-                                    root.close();
-                            }
-                        }
-                        Keys.onTabPressed: event => {
-                            // Tab wraps back to the identity field so the user
-                            // can cycle between the two inputs.
-                            if (root.showIdentityInput) {
-                                event.accepted = true;
-                                identityField.forceActiveFocus();
-                            }
-                        }
-                        Keys.onBacktabPressed: event => {
-                            // Shift+Tab back to the identity field when present.
-                            if (root.showIdentityInput) {
-                                event.accepted = true;
-                                identityField.forceActiveFocus();
-                            }
+                    inputRadius: Theming.radius
+                    passwordToggle: root.inputPasswordToggle
+                    passwordVisible: root.inputPasswordVisible
+                    onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible
+                    onAccepted: {
+                        if (root.confirmEnabled) {
+                            root.confirmed();
+                            if (root.closeOnConfirm)
+                                root.close();
                         }
                     }
-
-                    MatusIconButton {
-                        id: toggleVisibility
-
-                        visible: root.inputPasswordToggle
-                        anchors.right: parent.right
-                        anchors.rightMargin: Theming.spacingSm
-                        anchors.verticalCenter: parent.verticalCenter
-                        buttonSize: 28
-                        iconSize: 14
-                        flat: true
-                        active: root.inputPasswordVisible
-                        iconName: root.inputPasswordVisible ? "visibility" : "visibility_off"
-                        onClicked: root.inputPasswordVisible = !root.inputPasswordVisible
+                    onTabPressed: event => {
+                        if (root.showIdentityInput) {
+                            event.accepted = true;
+                            identityField.forceActiveFocus();
+                        }
+                    }
+                    onBacktabPressed: event => {
+                        if (root.showIdentityInput) {
+                            event.accepted = true;
+                            identityField.forceActiveFocus();
+                        }
                     }
                 }
             }

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Inputs
 
 // Settings row with a styled text input box and optional reset button.
 // Follows the MatusSettingsRow pattern: icon + title/subtitle + right content.
@@ -22,52 +23,35 @@ MatusSettingsRow {
     signal textSubmitted(string text)
     signal resetClicked
 
-    Rectangle {
+    StyledTextInput {
+        id: inputField
+
         Layout.alignment: Qt.AlignVCenter
         Layout.fillWidth: false
         implicitWidth: root.inputWidth
-        height: Theming.rowHeightSlim
-        radius: Theming.radiusSm
-        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
-        border.color: Theming.primary
-        border.width: inputField.activeFocus ? 2 : 0
+        inputRadius: Theming.radiusSm
+        showUnfocusedBorder: false
+        horizontalAlignment: Text.AlignHCenter
+        fontAxes: Theming.fontAxesDemiBold
+        validator: root.inputValidator
+        inputEnabled: root.inputEnabled
+        text: root.inputText
+        onTextEdited: t => root.inputText = t
+        onAccepted: {
+            if (!root.inputValidator || acceptableInput)
+                root.textSubmitted(text.trim());
 
-        TextInput {
-            id: inputField
-
-            enabled: root.inputEnabled
-            anchors.fill: parent
-            anchors.leftMargin: Theming.spacingSm
-            anchors.rightMargin: Theming.spacingSm
-            anchors.verticalCenter: parent.verticalCenter
-            color: Theming.surfaceOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-            font.variableAxes: Theming.fontAxesDemiBold
-            verticalAlignment: Text.AlignVCenter
-            horizontalAlignment: Text.AlignHCenter
-            clip: true
-            text: root.inputText
-            onAccepted: {
-                if (!root.inputValidator || acceptableInput)
+            textInput.focus = false;
+        }
+        onFocusLost: {
+            if (root.commitOnFocusLoss) {
+                if (text.trim() !== root.inputText)
                     root.textSubmitted(text.trim());
-
-                inputField.focus = false;
+            } else if (root.inputValidator && !acceptableInput) {
+                text = Qt.binding(function () {
+                    return root.inputText;
+                });
             }
-            onActiveFocusChanged: {
-                if (activeFocus)
-                    return;
-
-                if (root.commitOnFocusLoss) {
-                    if (text.trim() !== root.inputText)
-                        root.textSubmitted(text.trim());
-                } else if (root.inputValidator && !acceptableInput) {
-                    text = Qt.binding(function () {
-                        return root.inputText;
-                    });
-                }
-            }
-            validator: root.inputValidator
         }
     }
 
