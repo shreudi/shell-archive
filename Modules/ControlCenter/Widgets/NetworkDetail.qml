@@ -194,7 +194,7 @@ Rectangle {
                         contentMode: MaterialStateCookie.ContentMode.IconAndText
                         iconName: "signal_wifi_off"
                         labelText: "Wi-Fi off"
-                        verticalCenterOffset: -Theming.spacingMd
+                        verticalCenterOffset: -Theming.spacingSm // move slightly up
 
                         Behavior on opacity {
                             NumberAnimation {

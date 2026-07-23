@@ -288,7 +288,7 @@ Rectangle {
                         contentMode: MaterialStateCookie.ContentMode.IconAndText
                         iconName: "bluetooth_disabled"
                         labelText: "Bluetooth Off"
-                        verticalCenterOffset: -Theming.spacingLg
+                        verticalCenterOffset: -Theming.spacingMd // move slightly up
 
                         Behavior on opacity {
                             NumberAnimation {
