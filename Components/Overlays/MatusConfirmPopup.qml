@@ -2,15 +2,18 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Inputs
 
 Item {
     id: root
 
     enum Mode {
         Default,
-        Password
+        Password,
+        Credentials
     }
 
+    // --- Public API ---
     property var barWindow: null
     property alias isOpen: overlay.isOpen
     property string title: ""
@@ -24,15 +27,21 @@ Item {
     property color confirmTextColor: Theming.primaryOn
     property bool confirmEnabled: true
     property int mode: MatusConfirmPopup.Mode.Default
-    property bool showInput: mode === MatusConfirmPopup.Mode.Password
-    property string inputLabel: ""
-    property string inputText: ""
-    property bool inputPasswordToggle: mode === MatusConfirmPopup.Mode.Password
-    property bool inputPasswordVisible: false
-    property int inputEchoMode: inputPasswordVisible ? TextInput.Normal : TextInput.Password
     property int modalWidth: 400
     property bool closeOnConfirm: true
     property string errorText: ""
+
+    // --- Mode-Derived States ---
+    property bool showInput: mode === MatusConfirmPopup.Mode.Password || mode === MatusConfirmPopup.Mode.Credentials
+    property string inputLabel: ""
+    property alias inputText: inputField.text
+    property bool inputPasswordToggle: mode === MatusConfirmPopup.Mode.Password || mode === MatusConfirmPopup.Mode.Credentials
+    property bool inputPasswordVisible: false
+
+    // --- Credentials Mode States ---
+    property bool showIdentityInput: mode === MatusConfirmPopup.Mode.Credentials
+    property string identityLabel: ""
+    property alias identityText: identityField.text
 
     signal confirmed
     signal cancelled
@@ -57,8 +66,10 @@ Item {
             inputText = "";
             inputPasswordVisible = false;
         }
+        if (showIdentityInput)
+            identityText = "";
         overlay.open();
-        if (showInput)
+        if (showInput || showIdentityInput)
             forceFocusInput();
     }
 
@@ -67,9 +78,13 @@ Item {
     }
 
     function forceFocusInput() {
-        if (showInput)
+        if (showInput || showIdentityInput)
             Qt.callLater(() => {
-                inputField.forceActiveFocus();
+                // Focus identity first when present; password otherwise.
+                if (showIdentityInput)
+                    identityField.forceActiveFocus();
+                else
+                    inputField.forceActiveFocus();
             });
     }
 
@@ -132,6 +147,43 @@ Item {
 
             ColumnLayout {
                 Layout.fillWidth: true
+                visible: root.showIdentityInput
+                spacing: Theming.spacingSm
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: root.identityLabel !== ""
+                    text: root.identityLabel
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                }
+
+                StyledTextInput {
+                    id: identityField
+
+                    Layout.fillWidth: true
+                    onAccepted: {
+                        if (root.showInput)
+                            inputField.forceActiveFocus();
+                    }
+                    onTabPressed: event => {
+                        if (root.showInput) {
+                            event.accepted = true;
+                            inputField.forceActiveFocus();
+                        }
+                    }
+                    onBacktabPressed: event => {
+                        if (root.showInput) {
+                            event.accepted = true;
+                            inputField.forceActiveFocus();
+                        }
+                    }
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
                 visible: root.showInput
                 spacing: Theming.spacingSm
 
@@ -144,50 +196,31 @@ Item {
                     font.pixelSize: Theming.fontSizeSmallie
                 }
 
-                Rectangle {
+                StyledTextInput {
+                    id: inputField
+
                     Layout.fillWidth: true
-                    height: Theming.rowHeightSlim
-                    radius: Theming.radius
-                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
-                    border.color: inputField.activeFocus ? Theming.primary : Theming.outlineVariant
-                    border.width: inputField.activeFocus ? 2 : 1
-
-                    TextInput {
-                        id: inputField
-
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.leftMargin: Theming.spacingMd
-                        anchors.rightMargin: root.inputPasswordToggle ? 44 : Theming.spacingMd
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        echoMode: root.inputEchoMode
-                        text: root.inputText
-                        onTextEdited: root.inputText = text
-                        Keys.onReturnPressed: {
-                            if (root.confirmEnabled) {
-                                root.confirmed();
-                                if (root.closeOnConfirm)
-                                    root.close();
-                            }
+                    passwordToggle: root.inputPasswordToggle
+                    passwordVisible: root.inputPasswordVisible
+                    onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible
+                    onAccepted: {
+                        if (root.confirmEnabled) {
+                            root.confirmed();
+                            if (root.closeOnConfirm)
+                                root.close();
                         }
                     }
-
-                    MatusIconButton {
-                        id: toggleVisibility
-
-                        visible: root.inputPasswordToggle
-                        anchors.right: parent.right
-                        anchors.rightMargin: Theming.spacingSm
-                        anchors.verticalCenter: parent.verticalCenter
-                        buttonSize: 28
-                        iconSize: 14
-                        flat: true
-                        active: root.inputPasswordVisible
-                        iconName: root.inputPasswordVisible ? "visibility" : "visibility_off"
-                        onClicked: root.inputPasswordVisible = !root.inputPasswordVisible
+                    onTabPressed: event => {
+                        if (root.showIdentityInput) {
+                            event.accepted = true;
+                            identityField.forceActiveFocus();
+                        }
+                    }
+                    onBacktabPressed: event => {
+                        if (root.showIdentityInput) {
+                            event.accepted = true;
+                            identityField.forceActiveFocus();
+                        }
                     }
                 }
             }
