@@ -20,10 +20,6 @@ Rectangle {
     property bool manualScan: false
 
     readonly property var statusMessages: ({
-            "connecting": "Connecting...",
-            "pairing": "Pairing...",
-            "trusting": "Trusting...",
-            "disconnecting": "Disconnecting...",
             "connected": "Connected",
             "disconnected": "Disconnected",
             "failed": "Connection failed"

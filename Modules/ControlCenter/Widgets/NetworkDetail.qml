@@ -33,8 +33,6 @@ Rectangle {
     readonly property var statusMessages: ({
             "invalid_password": "Wrong password",
             "invalid_credentials": "Wrong credentials",
-            "password_required": "Password required",
-            "enterprise_required": "Login required",
             "timeout": "Connection timed out",
             "failed": "Connection failed",
             "connected": "Connected"
