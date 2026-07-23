@@ -36,15 +36,6 @@ Item {
     property bool showIdentityInput: mode === MatusConfirmPopup.Mode.Credentials
     property string identityLabel: ""
     property string identityText: ""
-    // EAP method picker (Credentials mode only) — PEAP/MSCHAPv2 (index 0) vs
-    // TTLS/PAP (index 1). See MatusNetworkService._eapMethodArgs for the mapping.
-    property bool showEapMethod: mode === MatusConfirmPopup.Mode.Credentials
-    property int eapMethodIndex: 0
-    // Optional CA certificate path (Credentials mode only). Empty = no server-
-    // cert validation (works for networks without a published CA cert). When
-    // set, the cert is pinned on connect to protect against rogue-AP attacks.
-    property bool showCaCertInput: mode === MatusConfirmPopup.Mode.Credentials
-    property string caCertText: ""
     property int modalWidth: 400
     property bool closeOnConfirm: true
     property string errorText: ""
@@ -74,10 +65,6 @@ Item {
         }
         if (showIdentityInput)
             identityText = "";
-        if (showEapMethod)
-            eapMethodIndex = 0;
-        if (showCaCertInput)
-            caCertText = "";
         overlay.open();
         if (showInput || showIdentityInput)
             forceFocusInput();
@@ -153,32 +140,6 @@ Item {
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmallie
                 wrapMode: Text.WordWrap
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: root.showEapMethod
-                spacing: Theming.spacingSm
-
-                Text {
-                    Layout.fillWidth: true
-                    text: "EAP method"
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                }
-
-                MatusConnectedButton {
-                    Layout.alignment: Qt.AlignHCenter
-                    buttonHeight: Theming.rowHeightSlim
-                    mode: MatusConnectedButton.Mode.TextOnly
-                    fontSize: Theming.fontSizeSmall
-                    model: ["PEAP", "TTLS"]
-                    currentIndex: root.eapMethodIndex
-                    onSelected: function (index) {
-                        root.eapMethodIndex = index;
-                    }
-                }
             }
 
             ColumnLayout {
@@ -313,53 +274,6 @@ Item {
                         iconName: root.inputPasswordVisible ? "visibility" : "visibility_off"
                         onClicked: root.inputPasswordVisible = !root.inputPasswordVisible
                     }
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: root.showCaCertInput
-                spacing: Theming.spacingSm
-
-                Text {
-                    Layout.fillWidth: true
-                    text: "CA certificate (optional)"
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: Theming.rowHeightSlim
-                    radius: Theming.radius
-                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
-                    border.color: caCertField.activeFocus ? Theming.primary : Theming.outlineVariant
-                    border.width: caCertField.activeFocus ? 2 : 1
-
-                    TextInput {
-                        id: caCertField
-
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.leftMargin: Theming.spacingMd
-                        anchors.rightMargin: Theming.spacingMd
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        text: root.caCertText
-                        onTextEdited: root.caCertText = text
-                    }
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: "Leave empty unless your network requires it. A certificate protects your credentials on untrusted networks."
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    wrapMode: Text.WordWrap
                 }
             }
 

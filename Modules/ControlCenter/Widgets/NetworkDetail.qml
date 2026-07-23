@@ -567,8 +567,7 @@ Rectangle {
             confirmLabel: "Connect"
             confirmEnabled: identityText.length > 0 && inputText.length > 0
             onConfirmed: {
-                const method = eapMethodIndex === 1 ? "ttls" : "peap";
-                MatusServices.MatusNetworkService.connectToEnterpriseWifi(root.pendingEnterpriseSsid, identityText, inputText, method, caCertText);
+                MatusServices.MatusNetworkService.connectToEnterpriseWifi(root.pendingEnterpriseSsid, identityText, inputText);
             }
             onCancelled: {
                 MatusServices.MatusNetworkService.cancelPendingConnect();

@@ -294,22 +294,10 @@ Item {
     // new connection profile. nmcli is a one-shot Process spawn (tier 3 of the
     // service priority ladder) — NetworkManager then reactively updates the
     // Quickshell Networking model, so the existing onConnectedChanged handler
-    // completes the success path. The credentials popup offers PEAP/MSCHAPv2
-    // (the standard eduroam set) and TTLS/PAP (common EU eduroam).
-    // ponytail: TLS (needs a client-cert UX) and LEAP (Cisco legacy) are not
-    // offered — add a method + cert picker if a real network requires them.
-    function _eapMethodArgs(method) {
-        switch (method) {
-        case "ttls":
-            return ["ttls", "pap"];
-        case "peap":
-        default:
-            return ["peap", "mschapv2"];
-        }
-    }
-
-    function connectToEnterpriseWifi(ssid, identity, password, method, caCertPath) {
-        method = method || "peap";
+    // completes the success path. Only PEAP/MSCHAPv2 (the standard eduroam
+    // set) is offered; TLS (needs client-cert UX) and LEAP (Cisco legacy) are
+    // not supported.
+    function connectToEnterpriseWifi(ssid, identity, password) {
         if (isConnecting) {
             MatusLogger.warn("Net", "Already connecting, ignoring enterprise request");
             return;
@@ -326,7 +314,7 @@ Item {
             return;
         }
 
-        MatusLogger.log("Net", "Connecting to enterprise WiFi (" + method + (caCertPath ? ", ca-cert" : "") + "): " + ssid);
+        MatusLogger.log("Net", "Connecting to enterprise WiFi (PEAP/MSCHAPv2): " + ssid);
         connectingSSID = ssid;
         connectionError = "";
         connectionStatus = "connecting";
@@ -335,14 +323,10 @@ Item {
 
         // Stash args for the Process; set running=true to launch. bash receives
         // positional args so identity/password need no shell escaping.
-        const [eap, phase2] = _eapMethodArgs(method);
         eapConnectProcess.ssidArg = ssid;
         eapConnectProcess.ifaceArg = wifiInterface;
         eapConnectProcess.identityArg = identity;
         eapConnectProcess.passwordArg = password;
-        eapConnectProcess.eapArg = eap;
-        eapConnectProcess.phase2Arg = phase2;
-        eapConnectProcess.caCertArg = caCertPath || "";
         eapConnectProcess.running = true;
     }
 
@@ -533,9 +517,6 @@ Item {
         property string ifaceArg: ""
         property string identityArg: ""
         property string passwordArg: ""
-        property string eapArg: "peap"
-        property string phase2Arg: "mschapv2"
-        property string caCertArg: ""
         // Stash stderr text from the collector; classification happens in
         // onExited where the exit code is available. nmcli can emit GLib/DBus
         // warnings to stderr on successful connections, so non-empty stderr
@@ -545,23 +526,18 @@ Item {
         running: false
 
         // bash -c "script" name arg1 arg2 ... — $0 = "matushell", $1 = ssid,
-        // $2 = iface, $3 = identity, $4 = password, $5 = eap method, $6 = phase2,
-        // $7 = optional CA cert path. Positional args bypass shell-escaping
-        // concerns entirely. `nmcli connection delete` is run best-effort
-        // (|| true) so a first-time connect with no prior profile does not abort
-        // the chain. The trailing `|| { ...; false; }` cleans up the profile if
-        // `connection up` fails (e.g. wrong credentials) so the next attempt can
-        // re-prompt instead of being gated by isSaved.
-        //
-        // CA cert handling: when $7 is empty (the common case for networks that
-        // don't publish a CA cert), system-ca-certs is disabled so activation
-        // succeeds — but the EAP server cert is NOT verified, exposing the
-        // handshake to rogue-AP/evil-twin credential theft when roaming. When $7
-        // is set, the cert is pinned and system-ca-certs is enabled.
+        // $2 = iface, $3 = identity, $4 = password. Positional args bypass
+        // shell-escaping concerns entirely. `nmcli connection delete` is run
+        // best-effort (|| true) so a first-time connect with no prior profile
+        // does not abort the chain. The trailing `|| { ...; false; }` cleans up
+        // the profile if `connection up` fails (e.g. wrong credentials) so the
+        // next attempt can re-prompt instead of being gated by isSaved.
+        // EAP method is fixed to PEAP/MSCHAPv2; system-ca-certs is disabled
+        // (server cert not verified).
         // ponytail: $4 (password) rides in argv for ~1s, readable via /proc or
         // ps by same-user/root. Upgrade to a secret-agent/stdin feed if local
         // process credential exposure becomes a concern.
-        command: ["bash", "-c", "if [ -n \"$7\" ]; then cert=(\"802-1x.ca-cert\" \"$7\" \"802-1x.system-ca-certs\" \"yes\"); else cert=(\"802-1x.system-ca-certs\" \"no\"); fi; nmcli connection delete \"$1\" >/dev/null 2>&1 || true; nmcli connection add type wifi ifname \"$2\" con-name \"$1\" ssid \"$1\" -- wifi-sec.key-mgmt wpa-eap 802-1x.eap \"$5\" 802-1x.phase2-auth \"$6\" 802-1x.identity \"$3\" 802-1x.password \"$4\" \"${cert[@]}\" && nmcli connection up \"$1\" || { nmcli connection delete \"$1\" >/dev/null 2>&1; false; }", "matushell", ssidArg, ifaceArg, identityArg, passwordArg, eapArg, phase2Arg, caCertArg]
+        command: ["bash", "-c", "nmcli connection delete \"$1\" >/dev/null 2>&1 || true; nmcli connection add type wifi ifname \"$2\" con-name \"$1\" ssid \"$1\" -- wifi-sec.key-mgmt wpa-eap 802-1x.eap peap 802-1x.phase2-auth mschapv2 802-1x.identity \"$3\" 802-1x.password \"$4\" 802-1x.system-ca-certs no && nmcli connection up \"$1\" || { nmcli connection delete \"$1\" >/dev/null 2>&1; false; }", "matushell", ssidArg, ifaceArg, identityArg, passwordArg]
 
         stdout: StdioCollector {
             onStreamFinished: {
