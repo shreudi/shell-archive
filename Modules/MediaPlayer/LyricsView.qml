@@ -76,7 +76,10 @@ ListView {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             font.family: Theming.fontFamily
-            font.pixelSize: delegateRoot.isCurrent ? Theming.fontSizeLarge : Theming.fontSizeNormal
+            font.pixelSize: Theming.fontSizeLarge
+            renderType: Text.QtRendering // use qt rendering because its being scaled and animated
+            scale: delegateRoot.isCurrent ? 1.0 : 0.85
+            transformOrigin: Item.Center
             color: delegateRoot.isCurrent ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityScrim)
             font.variableAxes: delegateRoot.isCurrent ? Theming.fontAxesDemiBold : Theming.fontAxesRegular
             layer.enabled: _effectScale > 0.0
@@ -90,22 +93,25 @@ ListView {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: Theming.plainDurationMedium2
-                    easing.type: Easing.InOutQuad
+                    duration: Theming.motionDurationDefaultSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
                 }
             }
 
-            Behavior on font.pixelSize {
+            Behavior on scale {
                 NumberAnimation {
-                    duration: Theming.plainDurationMedium2
-                    easing.type: Easing.InOutQuad
+                    duration: Theming.motionDurationDefaultSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
                 }
             }
 
             Behavior on _effectScale {
                 NumberAnimation {
-                    duration: Theming.plainDurationMedium2
-                    easing.type: Easing.InOutQuad
+                    duration: Theming.motionDurationDefaultSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
                 }
             }
         }
