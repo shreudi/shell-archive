@@ -486,9 +486,9 @@ if prompt_yesno "  Install thunar+xfce4?" true; then
   install_config "$PROJECT_ROOT/dots/xfce4" "$HOME/.config/xfce4" "$mode"
   echo ""
   if command -v xdg-mime >/dev/null 2>&1; then
-    xdg-mime default thunar.desktop inode/directory 2>/dev/null \
-      && ok "Thunar set as default directory handler" \
-      || warn "Could not set Thunar as default directory handler"
+    xdg-mime default thunar.desktop inode/directory 2>/dev/null &&
+      ok "Thunar set as default directory handler" ||
+      warn "Could not set Thunar as default directory handler"
   fi
   echo ""
 else

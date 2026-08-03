@@ -4,13 +4,13 @@ set -e
 IS_DARK="$1"
 
 if [ "$IS_DARK" = "true" ]; then
-    GTK_THEME="adw-gtk3-dark"
-    COLOR_SCHEME="prefer-dark"
-    ICON_THEME="Papirus-Dark"
+  GTK_THEME="adw-gtk3-dark"
+  COLOR_SCHEME="prefer-dark"
+  ICON_THEME="Papirus-Dark"
 else
-    GTK_THEME="adw-gtk3"
-    COLOR_SCHEME="prefer-light"
-    ICON_THEME="Papirus-Light"
+  GTK_THEME="adw-gtk3"
+  COLOR_SCHEME="prefer-light"
+  ICON_THEME="Papirus-Light"
 fi
 
 # Ensure gtk-4.0 directory exists
