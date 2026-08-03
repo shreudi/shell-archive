@@ -42,7 +42,7 @@ hl.layer_rule({ match = { namespace = "^wayfreeze$" }, animation = "fade" })
 -----------------------------
 ---- Launcher ----
 -----------------------------
-hl.bind("SUPER + Super_L", hl.dsp.exec_cmd("caelestia shell drawers toggle launcher"), { release = true })
+hl.bind("SUPER + Super_L", hl.dsp.global("caelestia:launcher"), { release = true })
 
 -- bindin (mouse interrupt for launcher) has no Lua API equivalent — omitted.
 -- Original 8 bindin binds (mouse:272-277, mouse_up, mouse_down) interrupted

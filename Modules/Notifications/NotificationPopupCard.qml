@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
-import qs.Components.Visual
 import qs.Modules.Notifications.Components
 
 Item {
@@ -24,7 +23,7 @@ Item {
     // effectiveTimeout, not remainingTime), so a plain binding avoids a self-referencing loop.
     readonly property bool showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
     readonly property bool hasTimeout: root.notifData && root.notifData.effectiveTimeout > 0
-    readonly property real targetHeight: layout.implicitHeight + Theming.panelPadding * 2 + (root.hasTimeout ? Theming.spacingLg : 0)
+    readonly property real targetHeight: layout.implicitHeight + Theming.panelPaddingLg * 2 + (root.hasTimeout ? Theming.spacingLg : 0)
 
     // --- Swipe Geometry ---
     readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
@@ -101,8 +100,8 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: Theming.panelPadding
-                spacing: Theming.spacingSm
+                anchors.margins: Theming.panelPaddingLg
+                spacing: Theming.spacing
 
                 // Header: app icon + app name/timestamp + dismiss
                 RowLayout {
@@ -118,12 +117,12 @@ Item {
                     // App name column: meta row + summary title
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 0
+                        spacing: Theming.spacingSm
 
-                        // Meta row: app name • "now" • dismiss button
+                        // Meta row: app name • "now"
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: Theming.spacingSm
+                            spacing: Theming.spacing
 
                             Text {
                                 Layout.fillWidth: true
@@ -146,17 +145,6 @@ Item {
                                 color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
-                            }
-
-                            Item {
-                                Layout.fillWidth: true
-                            }
-
-                            MatusIconButton {
-                                flat: true
-                                iconName: "close"
-                                iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                                onClicked: root.startExit()
                             }
                         }
 
@@ -194,12 +182,30 @@ Item {
                     }
                 }
 
-                // Inline notification action buttons
-                NotificationActions {
+                // Inline notification action buttons + dismiss on the right
+                RowLayout {
+                    visible: notifActions.visible
                     Layout.fillWidth: true
-                    Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
-                    Layout.topMargin: Theming.spacingSm
-                    notifData: root.notifData
+                    Layout.topMargin: Theming.spacing
+                    spacing: Theming.spacing
+
+                    NotificationActions {
+                        id: notifActions
+
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        notifData: root.notifData
+                    }
+
+                    MatusButton {
+                        Layout.alignment: Qt.AlignVCenter
+                        size: MatusButton.Size.XS
+                        showText: false
+                        iconName: "close"
+                        customColor: notifActions.btnColor
+                        customTextColor: notifActions.labelColor
+                        onClicked: root.startExit()
+                    }
                 }
             }
 
@@ -212,8 +218,8 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                anchors.leftMargin: Theming.panelPadding
-                anchors.rightMargin: Theming.panelPadding
+                anchors.leftMargin: Theming.panelPaddingLg
+                anchors.rightMargin: Theming.panelPaddingLg
                 anchors.bottomMargin: Theming.spacingMd
                 color: Theming.withAlpha(root.isCritical ? Theming.error : Theming.primary, Theming.opacityHover)
                 visible: root.showProgressBar

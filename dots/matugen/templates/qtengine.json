@@ -1,22 +1,22 @@
 {
-    "theme": {
-        "colorScheme": "~/.config/qtengine/matushell.colors",
-        "iconTheme": "Papirus-<* if {{ is_dark_mode }} *>Dark<* else *>Light<* endif *>",
-        "style": "Darkly",
-        "font": {
-            "family": "Google Sans Flex",
-            "size": 12,
-            "weight": -1
-        },
-        "fontFixed": {
-            "family": "JetBrains Mono",
-            "size": 12,
-            "weight": -1
-        }
+  "theme": {
+    "colorScheme": "~/.config/qtengine/matushell.colors",
+    "iconTheme": "Papirus-<* if {{ is_dark_mode }} *>Dark<* else *>Light<* endif *>",
+    "style": "Darkly",
+    "font": {
+      "family": "Google Sans Flex",
+      "size": 12,
+      "weight": -1
     },
-    "misc": {
-        "menusHaveIcons": true,
-        "singleClickActivate": false,
-        "shortcutsForContextMenus": true
+    "fontFixed": {
+      "family": "JetBrains Mono",
+      "size": 12,
+      "weight": -1
     }
+  },
+  "misc": {
+    "menusHaveIcons": true,
+    "singleClickActivate": false,
+    "shortcutsForContextMenus": true
+  }
 }

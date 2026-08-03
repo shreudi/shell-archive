@@ -26,10 +26,10 @@ hl.config({
 		},
 
 		-- latest git required
-		-- motion_blur = {
-		-- 	enabled = vars.motionBlurEnabled,
-		-- 	samples = vars.motionBlueSamples,
-		-- },
+		motion_blur = {
+			enabled = vars.motionBlurEnabled,
+			samples = vars.motionBlueSamples,
+		},
 
 		shadow = {
 			enabled = vars.shadowEnabled,

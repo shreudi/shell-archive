@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Widgets
 import Quickshell.Services.Pipewire
 import qs.Core
 import qs.Components.Visual
@@ -14,7 +13,6 @@ Rectangle {
     property string logTag: "Aud"
     property string title: "Devices"
     property string deviceIcon: "volume_up"
-    property string emptyIcon: "volume_off"
     property string emptyText: "No devices found"
     property var defaultNode: null
     property var filterNodes: function (nodes) {
@@ -40,7 +38,7 @@ Rectangle {
         spacing: Theming.spacingSm
 
         // Header section
-        ClippingRectangle {
+        Rectangle {
             Layout.fillWidth: true
             implicitHeight: Theming.rowHeight
             color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
@@ -100,7 +98,7 @@ Rectangle {
                         return devices;
                     }
 
-                    delegate: ClippingRectangle {
+                    delegate: Rectangle {
                         id: deviceDelegate
 
                         required property var modelData
@@ -171,10 +169,11 @@ Rectangle {
                     }
                 }
 
-                // Bottom cap when only the default device is present — the default's
-                // full-pill radius otherwise floats without a rounded bottom closure.
-                ClippingRectangle {
-                    visible: deviceRepeater.count === 1 && root.defaultNode !== null
+                // Bottom cap: closes the rounded container when the default
+                // device's full-pill radius would float without a bottom closure,
+                // and serves as the "no devices" placeholder when none are found.
+                Rectangle {
+                    visible: deviceRepeater.count === 0 || (deviceRepeater.count === 1 && root.defaultNode !== null)
                     width: devicesColumn.width
                     height: visible ? Theming.rowHeight : 0
                     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
@@ -185,40 +184,11 @@ Rectangle {
 
                     Text {
                         anchors.centerIn: parent
-                        text: "No other devices found"
+                        text: deviceRepeater.count === 0 ? root.emptyText : "No other devices found"
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmaller
                         opacity: Theming.opacityHint
-                    }
-                }
-
-                // Empty state indicator
-                Item {
-                    visible: deviceRepeater.count === 0
-                    width: devicesColumn.width
-                    height: visible ? deviceFlickable.height : 0
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingMd
-
-                        MatusIcon {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: root.emptyIcon
-                            color: Theming.surfaceVariantOn
-                            font.pixelSize: Theming.iconSizeXXl
-                            opacity: Theming.opacityHint
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: root.emptyText
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
-                            opacity: Theming.opacityNearFull
-                        }
                     }
                 }
             }

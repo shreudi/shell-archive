@@ -20,7 +20,7 @@ end
 ---- Opaque apps ------
 ----------------------
 
-hl.window_rule({ match = { class = "foot|equibop|org\\.quickshell|imv|swappy" }, opaque = true })
+hl.window_rule({ match = { class = "equibop|org\\.quickshell|imv|swappy" }, opaque = true })
 hl.window_rule({
 	match = { class = "krita|gimp|inkscape|darktable|resolve|kdenlive|shotcut|blender|godot" },
 	opaque = true,
