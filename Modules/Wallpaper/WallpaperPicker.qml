@@ -116,12 +116,12 @@ MatusCenteredOverlay {
                 }
             }
 
-            // Grouped WIP block (Connected radii matching BluetoothDetail)
+            // Grouped Tabs block (Connected radii style)
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 1
+                spacing: Theming.spacingSm
 
-                // Tab 1: Work in Progress 1
+                // Tab 1: Local Wallpaper Picker
                 Rectangle {
                     id: tab1Btn
 
@@ -137,10 +137,10 @@ MatusCenteredOverlay {
                         anchors.fill: parent
                         anchors.leftMargin: Theming.spacingMd
                         anchors.rightMargin: Theming.spacingMd
-                        spacing: Theming.spacingSm
+                        spacing: Theming.spacing
 
                         MatusIcon {
-                            text: "grid_view"
+                            text: "wallpaper"
                             color: root.activeTab === 1 ? Theming.primaryContainerOn : Theming.surfaceOn
                             font.pixelSize: Theming.iconSize
                             Layout.alignment: Qt.AlignVCenter
@@ -151,7 +151,7 @@ MatusCenteredOverlay {
                             spacing: 0
 
                             Text {
-                                text: "Work in Progress1"
+                                text: "Local Wallpaper"
                                 color: root.activeTab === 1 ? Theming.primaryContainerOn : Theming.surfaceOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeNormal
@@ -161,7 +161,7 @@ MatusCenteredOverlay {
                             }
 
                             Text {
-                                text: "Choose a new wallpaper"
+                                text: "Choose a local wallpaper"
                                 color: root.activeTab === 1 ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmaller
@@ -404,7 +404,7 @@ MatusCenteredOverlay {
                                     }
                                 }
 
-                                 MatusButton {
+                                MatusButton {
                                     id: changeWpFAB
 
                                     anchors.centerIn: parent
