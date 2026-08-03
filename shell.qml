@@ -2,6 +2,7 @@
 //@ pragma DefaultEnv QSG_RENDER_LOOP=threaded
 //@ pragma NativeTextRendering
 //@ pragma DropExpensiveFonts
+//@ pragma DefaultEnv QS_NO_RELOAD_POPUP=1
 ////@ pragma IconTheme Papirus
 
 import Quickshell
