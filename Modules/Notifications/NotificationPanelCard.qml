@@ -27,7 +27,7 @@ Item {
     signal actionInvoked
     signal linkClicked
 
-    height: layoutColumn.implicitHeight
+    height: layoutColumn.implicitHeight + Theming.panelPaddingSm
     clip: true
     onExpandedChanged: expanding = expanded
     onPanelOpenChanged: if (!panelOpen)
@@ -39,7 +39,7 @@ Item {
 
         x: root.swipeX
         width: root.width
-        height: layoutColumn.implicitHeight
+        height: layoutColumn.implicitHeight + Theming.panelPaddingSm
         radius: Theming.radius
         color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
@@ -47,6 +47,7 @@ Item {
         Column {
             id: layoutColumn
 
+            y: Theming.panelPaddingSm / 2
             width: parent.width
             spacing: 0
 
@@ -64,8 +65,8 @@ Item {
                 // Header content: icon, title/subtitle, expand chevron, dismiss
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: Theming.spacingMd
-                    anchors.rightMargin: Theming.spacingMd
+                    anchors.leftMargin: Theming.panelPaddingSm
+                    anchors.rightMargin: Theming.panelPaddingSm
                     spacing: Theming.spacingMd
 
                     NotificationIcon {
@@ -121,13 +122,6 @@ Item {
                                 }
                             }
                         }
-
-                        MatusIconButton {
-                            flat: true
-                            iconName: "close"
-                            iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                            onClicked: exitAnim.start()
-                        }
                     }
                 }
             }
@@ -153,9 +147,9 @@ Item {
                 Column {
                     id: detailLayout
 
-                    x: Theming.spacingMd
-                    width: parent.width - Theming.spacingMd * 2
-                    spacing: Theming.spacing
+                    x: Theming.panelPaddingSm
+                    width: parent.width - Theming.panelPaddingSm * 2
+                    spacing: Theming.spacingMd
 
                     Text {
                         id: bodyText
@@ -180,12 +174,30 @@ Item {
                         }
                     }
 
-                    NotificationActions {
-                        x: Theming.iconCircleSize + Theming.spacingMd
-                        width: parent.width - x
+                    RowLayout {
+                        width: parent.width
+                        spacing: Theming.spacing
                         visible: root.notifData && root.notifData.actions && root.notifData.actions.length > 0
-                        notifData: root.notifData
-                        onInvoked: root.actionInvoked()
+                        height: visible ? implicitHeight : 0
+
+                        NotificationActions {
+                            id: notifActions
+
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
+                            notifData: root.notifData
+                            onInvoked: root.actionInvoked()
+                        }
+
+                        MatusButton {
+                            Layout.alignment: Qt.AlignVCenter
+                            size: MatusButton.Size.XS
+                            showText: false
+                            iconName: "close"
+                            customColor: notifActions.btnColor
+                            customTextColor: notifActions.labelColor
+                            onClicked: exitAnim.start()
+                        }
                     }
 
                     Item {

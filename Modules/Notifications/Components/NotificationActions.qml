@@ -1,16 +1,23 @@
-import QtQuick
-import qs.Core
+pragma ComponentBehavior: Bound
 
-// Pill-shaped action button row built from notification actions array
-Row {
+import QtQuick
+import QtQuick.Layouts
+import qs.Core
+import qs.Components.Buttons
+
+// Action button row built from notification actions array. Uses MatusButton
+// with color overrides so action buttons share styling with the dismiss button.
+// Buttons flex to fill the available width equally (1 button = full row,
+// 2+ = equal split with spacing between).
+RowLayout {
     id: root
 
     // --- Public API ---
     property var notifData: null
 
-    // --- Computed Colors ---
+    // --- Computed Colors (exposed so dismiss button can match) ---
     readonly property bool isCritical: root.notifData && root.notifData.isCritical
-    readonly property color btnColor: isCritical ? Theming.withAlpha(Theming.errorContainer, 0.15) : Theming.secondaryContainer
+    readonly property color btnColor: isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency + 0.2) : Theming.withAlpha(Theming.secondaryContainer, MatusConfig.layerTransparency + 0.2)
     readonly property color labelColor: isCritical ? Theming.errorContainerOn : Theming.secondaryContainerOn
 
     // Emitted when a notification action button is clicked (after action.invoke()).
@@ -19,54 +26,24 @@ Row {
     visible: notifData && notifData.actions && notifData.actions.length > 0
     spacing: Theming.spacingSm
 
-    // Pill-shaped action buttons, one per notification action
+    // Action buttons, one per notification action
     Repeater {
-        model: root.notifData && root.notifData.actions ? root.notifData.actions.length : 0
+        model: root.notifData && root.notifData.actions ? root.notifData.actions : null
 
-        Rectangle {
-            id: actionBtn
+        MatusButton {
+            required property var modelData
 
-            property var action: root.notifData.actions[index]
-            readonly property real stateOpacity: actionArea.containsPress ? Theming.opacityPress : actionArea.containsMouse ? Theming.opacityHover : 0
-
-            height: Theming.rowHeightSlim * 0.7
-            radius: Theming.radiusPill
-            color: root.btnColor
-            implicitWidth: actionLabel.implicitWidth + Theming.spacingMd * 2
-
-            Rectangle {
-                anchors.fill: parent
-                radius: parent.radius
-                color: Theming.withAlpha(root.labelColor, actionBtn.stateOpacity)
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.plainDurationShort2
-                    }
-                }
-            }
-
-            Text {
-                id: actionLabel
-
-                anchors.centerIn: parent
-                text: parent.action ? parent.action.text : ""
-                color: root.labelColor
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie
-            }
-
-            MouseArea {
-                id: actionArea
-
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    if (parent.action) {
-                        parent.action.invoke();
-                        root.invoked();
-                    }
+            Layout.fillWidth: true
+            size: MatusButton.Size.XS
+            showIcon: false
+            text: modelData ? modelData.text : ""
+            textAlignment: Text.AlignHCenter
+            customColor: root.btnColor
+            customTextColor: root.labelColor
+            onClicked: {
+                if (modelData) {
+                    modelData.invoke();
+                    root.invoked();
                 }
             }
         }
