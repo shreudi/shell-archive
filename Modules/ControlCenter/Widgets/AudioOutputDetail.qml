@@ -8,7 +8,6 @@ AudioDeviceList {
     logTag: "AudOut"
     title: "Output Devices"
     deviceIcon: "volume_up"
-    emptyIcon: "volume_off"
     emptyText: "No output devices found"
     defaultNode: Pipewire.defaultAudioSink
     filterNodes: function(nodes) {

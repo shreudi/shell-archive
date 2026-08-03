@@ -8,7 +8,6 @@ AudioDeviceList {
     logTag: "AudIn"
     title: "Input Devices"
     deviceIcon: "mic"
-    emptyIcon: "mic_off"
     emptyText: "No input devices found"
     defaultNode: Pipewire.defaultAudioSource
     filterNodes: function(nodes) {
