@@ -59,7 +59,7 @@ MatusCenteredOverlay {
             Layout.fillHeight: true
             spacing: Theming.spacingMd
 
-            // Tab 0: Wallpaper & style (Standalone Rounded Card)
+            // Tab 0: Wallpaper & Theming (Standalone Rounded Card)
             Rectangle {
                 id: tab0Btn
 
@@ -86,7 +86,7 @@ MatusCenteredOverlay {
                         spacing: 0
 
                         Text {
-                            text: "Wallpaper & style"
+                            text: "Wallpaper & Theming"
                             color: root.activeTab === 0 ? Theming.primaryContainerOn : Theming.surfaceOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeNormal
@@ -312,7 +312,7 @@ MatusCenteredOverlay {
             Layout.fillHeight: true
             currentIndex: root.activeTab
 
-            // Tab 0: Wallpaper & style Overview
+            // Tab 0: Wallpaper & Theming Overview
             Item {
                 id: tab0View
 
@@ -342,7 +342,7 @@ MatusCenteredOverlay {
                         spacing: Theming.spacingLg
 
                         Text {
-                            text: "Wallpaper & style"
+                            text: "Wallpaper & Theming"
                             color: Theming.primary
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeHuge
@@ -445,7 +445,7 @@ MatusCenteredOverlay {
                             MatusSettingsRow {
                                 iconName: "wallpaper"
                                 title: "Wallpaper manager"
-                                subtitle: "Render wallpapers and auto-generate colors"
+                                subtitle: "Manage wallpapers from Matushell"
                                 active: MatusConfig.wallpaperEnabled
 
                                 MatusToggleSwitch {
