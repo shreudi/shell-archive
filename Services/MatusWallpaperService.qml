@@ -13,11 +13,43 @@ Item {
     // Current persisted wallpaper (file:// URL, or "" when unset).
     readonly property string currentPath: MatusConfig.wallpaperPath
 
-    // Resolved scan directory: user override, else ~/Pictures/Wallpapers.
+    // Which folder is active in the picker (ephemeral, resets to 0 on restart).
+    property int selectedDirectoryIndex: 0
+
+    // Normalized list of user-added directories (strips file:// for internal use).
+    readonly property var directories: {
+        var dirs = MatusConfig.wallpaperDirectories;
+        if (!dirs || dirs.length === 0)
+            return [];
+        return dirs.map(function (d) {
+            return d.indexOf("file://") === 0 ? d.substring(7) : d;
+        });
+    }
+
+    // [{text: displayName, value: fullPath}] — drives MatusSplitButton model.
+    readonly property var directoryModel: {
+        var dirs = root.directories;
+        if (dirs.length === 0)
+            return [];
+        return dirs.map(function (d) {
+            // Display the last two path segments so deep paths stay readable.
+            var parts = d.replace(/\/+$/, "").split("/");
+            var label = parts.length >= 2 ? parts[parts.length - 2] + "/" + parts[parts.length - 1] : parts[parts.length - 1];
+            return {
+                "text": label,
+                "value": d
+            };
+        });
+    }
+
+    // Resolved scan directory: selected user entry, else ~/Pictures/Wallpapers.
     readonly property string effectiveDirectory: {
-        var dir = MatusConfig.wallpaperDirectory;
-        if (dir && dir.length > 0)
-            return dir.indexOf("file://") === 0 ? dir : "file://" + dir;
+        var dirs = root.directories;
+        if (dirs.length > 0) {
+            var idx = Math.max(0, Math.min(root.selectedDirectoryIndex, dirs.length - 1));
+            var d = dirs[idx];
+            return d.indexOf("file://") === 0 ? d : "file://" + d;
+        }
         var pics = StandardPaths.standardLocations(StandardPaths.PicturesLocation);
         return (pics && pics.length > 0 ? pics[0] : "") + "/Wallpapers";
     }
@@ -38,6 +70,39 @@ Item {
     // True once matugen has run (startup or apply) so a mid-boot applyWallpaper
     // suppresses the redundant startup run.
     property bool _startupMatugenDone: false
+
+    // Add a folder path to the list (dedupes by normalized path).
+    function addDirectory(path) {
+        var clean = _cleanPath(path);
+        if (!clean)
+            return;
+        var dirs = MatusConfig.wallpaperDirectories.slice();
+        for (var i = 0; i < dirs.length; i++) {
+            if (_cleanPath(dirs[i]) === clean)
+                return; // already in list
+        }
+        dirs.push(clean);
+        MatusConfig.wallpaperDirectories = dirs;
+        root.selectedDirectoryIndex = dirs.length - 1;
+        MatusLogger.log("Wp", "Added wallpaper dir: " + clean);
+    }
+
+    // Remove the folder at the given index; clamps selectedDirectoryIndex.
+    function removeDirectory(index) {
+        var dirs = MatusConfig.wallpaperDirectories.slice();
+        if (index < 0 || index >= dirs.length)
+            return;
+        dirs.splice(index, 1);
+        MatusConfig.wallpaperDirectories = dirs;
+        root.selectedDirectoryIndex = Math.max(0, Math.min(root.selectedDirectoryIndex, dirs.length - 1));
+        MatusLogger.log("Wp", "Removed wallpaper dir at index " + index);
+    }
+
+    // Switch the active directory shown in the picker grid.
+    function selectDirectory(index) {
+        var dirs = root.directories;
+        root.selectedDirectoryIndex = Math.max(0, Math.min(index, dirs.length - 1));
+    }
 
     // Apply a wallpaper: persist its path, refresh the current-wallpaper symlink,
     // and regenerate the matugen color scheme. matugen reads ~/.config/matugen/config.toml

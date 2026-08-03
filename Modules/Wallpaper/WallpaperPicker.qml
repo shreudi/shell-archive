@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
 import Qt.labs.folderlistmodel
+import Quickshell.Io
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
@@ -457,25 +458,6 @@ MatusCenteredOverlay {
                                 }
                             }
 
-                            MatusTextInputRow {
-                                enabled: MatusConfig.wallpaperEnabled
-                                title: "Folder path"
-                                subtitle: "Directory to scan for wallpapers"
-                                iconName: "folder"
-                                active: MatusConfig.wallpaperDirectory.length > 0
-                                inputText: MatusConfig.wallpaperDirectory
-                                inputWidth: 240
-                                isModified: MatusConfig.wallpaperDirectory.length > 0
-                                onTextSubmitted: function (text) {
-                                    MatusConfig.wallpaperDirectory = text;
-                                    MatusLogger.log("Set", "Wallpaper folder: " + text);
-                                }
-                                onResetClicked: {
-                                    MatusConfig.wallpaperDirectory = "";
-                                    MatusLogger.log("Set", "Wallpaper folder cleared (default ~/Pictures/Wallpapers)");
-                                }
-                            }
-
                             MatusSettingsRow {
                                 enabled: MatusConfig.wallpaperEnabled
                                 iconName: "animation"
@@ -716,25 +698,75 @@ MatusCenteredOverlay {
                 }
 
                 RowLayout {
-                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignRight
                     spacing: Theming.spacingSm
 
-                    Text {
-                        text: "Folder:"
-                        color: Theming.primary
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesMedium
+                    // Folder selector — shows all added folders; click to switch grid source.
+                    MatusSplitButton {
+                        id: folderSplitBtn
+
+                        mode: MatusSplitButton.Mode.TextOnly
+                        leftOpensMenu: true
+                        menuWidth: 320
+                        menuOnTop: false
+                        type: MatusSplitButton.Type.Tonal
+                        model: MatusWallpaperService.directoryModel.length > 0 ? MatusWallpaperService.directoryModel : [
+                            {
+                                "text": "Default (~/Pictures/Wallpapers)",
+                                "value": ""
+                            }
+                        ]
+                        currentIndex: MatusWallpaperService.selectedDirectoryIndex
+                        enabled: MatusWallpaperService.directoryModel.length > 0
+                        onSelected: function (index) {
+                            MatusWallpaperService.selectDirectory(index);
+                        }
                     }
 
-                    Text {
-                        Layout.fillWidth: true
-                        text: MatusWallpaperService.effectiveDirectory
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesRegular
-                        elide: Text.ElideMiddle
+                    // Add folder — opens GTK folder picker via yad.
+                    MatusButton {
+                        iconName: "create_new_folder"
+                        text: "Add"
+                        customColor: Theming.secondaryContainer
+                        customTextColor: Theming.secondaryContainerOn
+                        onClicked: {
+                            MatusLogger.log("Wp", "Opening folder picker");
+                            root.close();
+                            folderPicker.running = true;
+                        }
+                    }
+
+                    // Remove active folder.
+                    MatusButton {
+                        iconName: "folder_delete"
+                        text: "Remove"
+                        customColor: Theming.secondaryContainer
+                        customTextColor: Theming.secondaryContainerOn
+                        enabled: MatusWallpaperService.directoryModel.length > 0
+                        onClicked: MatusWallpaperService.removeDirectory(MatusWallpaperService.selectedDirectoryIndex)
+                    }
+
+                    // GTK folder picker process (yad). Runs on demand; closes the overlay
+                    // while open so the layer shell doesn't render under yad's window.
+                    // Reopens after yad exits regardless of cancel/OK.
+                    Process {
+                        id: folderPicker
+
+                        command: ["yad", "--file", "--directory", "--title=Pick wallpaper folder", "--width=850", "--height=550"]
+
+                        stdout: StdioCollector {
+                            onStreamFinished: {
+                                var path = text.trim();
+                                if (path.length > 0)
+                                    MatusWallpaperService.addDirectory(path);
+                            }
+                        }
+
+                        onExited: function (exitCode) {
+                            if (exitCode !== 0)
+                                MatusLogger.log("Wp", "Folder picker cancelled (exit " + exitCode + ")");
+                            root.open();
+                        }
                     }
                 }
 
