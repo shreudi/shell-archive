@@ -23,6 +23,8 @@ MatusSettingsRow {
     signal textSubmitted(string text)
     signal resetClicked
 
+    enabled: root.inputEnabled
+
     StyledTextInput {
         id: inputField
 
