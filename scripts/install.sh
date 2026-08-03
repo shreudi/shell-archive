@@ -353,6 +353,7 @@ PACMAN_PACKAGES=(
   cliphist
   thunar
   xdg-utils
+  xdg-desktop-portal-hyprland
   adw-gtk-theme
   cava
   cpupower

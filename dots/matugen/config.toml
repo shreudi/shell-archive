@@ -129,7 +129,7 @@ output_path = '~/.cache/matugen/zen-browser.css'
 [templates.gtk-css]
 input_path = '~/.config/matugen/templates/gtk.css'
 output_path = '~/.config/gtk-3.0/gtk.css'
-post_hook = 'bash ~/.config/matugen/scripts/apply-gtk-qt.sh {{ is_dark_mode }} &'
+post_hook = 'bash ~/.config/matugen/scripts/apply-gtk.sh {{ is_dark_mode }} &'
 
 [templates.thunar-css]
 input_path = '~/.config/matugen/templates/thunar.css'
