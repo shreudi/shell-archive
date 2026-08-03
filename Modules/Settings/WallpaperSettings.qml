@@ -39,9 +39,29 @@ Column {
         font.variableAxes: Theming.fontAxesDemiBold
     }
 
+    // Master switch for the wallpaper manager. When off, no wallpaper surfaces are
+    // rendered, no matugen is spawned by Matushell, and the bar widget / picker are
+    // hidden. Colors still flow from baked defaults or the existing matugen cache
+    // (Theming.colorFile watcher stays active for external matugen runs).
+    MatusSettingsRow {
+        iconName: "wallpaper"
+        title: "Wallpaper manager"
+        subtitle: "Render wallpapers and auto-generate colors"
+        active: MatusConfig.wallpaperEnabled
+
+        MatusToggleSwitch {
+            checked: MatusConfig.wallpaperEnabled
+            onToggled: {
+                MatusConfig.wallpaperEnabled = !MatusConfig.wallpaperEnabled;
+                MatusLogger.log("Set", "Wallpaper manager: " + MatusConfig.wallpaperEnabled);
+            }
+        }
+    }
+
     // Folder the picker scans for wallpapers. Empty falls back to ~/Pictures/Wallpapers;
     // the picker's FolderListModel reacts to this automatically.
     MatusTextInputRow {
+        visible: MatusConfig.wallpaperEnabled
         title: "Folder path"
         subtitle: "Directory to scan for wallpapers"
         iconName: "folder"
@@ -61,6 +81,7 @@ Column {
 
     // Transition style between wallpapers.
     MatusSettingsRow {
+        visible: MatusConfig.wallpaperEnabled
         iconName: "animation"
         title: "Transition"
         active: true
@@ -134,7 +155,7 @@ Column {
     // matugen auto-detect from the wallpaper. matugen's `current` output stays the
     // source of truth — see Theming.updateAutoTheme() for external-run syncing.
     MatusSettingsRow {
-        visible: !MatusConfig.useCustomGenerator
+        visible: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
         iconName: "palette"
         title: "Theme mode"
         active: true
@@ -168,7 +189,7 @@ Column {
     // (scheme-tonal-spot). Uses MatusSplitButton since 10 variants would overflow
     // a MatusConnectedButton.
     MatusSettingsRow {
-        visible: !MatusConfig.useCustomGenerator
+        visible: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
         iconName: "invert_colors"
         title: "Scheme type"
         active: true
@@ -229,6 +250,7 @@ Column {
 
     // Toggle to use a custom generator command instead of matugen.
     MatusSettingsRow {
+        visible: MatusConfig.wallpaperEnabled
         iconName: "settings"
         title: "Use custom generator"
         subtitle: "Use a custom command instead of matugen"
@@ -247,7 +269,7 @@ Column {
     // Custom color generator command settings. Runs instead of matugen to produce quickshell.json.
     // Supports $wallpaper, $mode, and $output placeholders.
     MatusTextInputRow {
-        visible: MatusConfig.useCustomGenerator
+        visible: MatusConfig.wallpaperEnabled && MatusConfig.useCustomGenerator
         title: "Color generator"
         subtitle: "Placeholders: $wallpaper, $mode, $output"
         iconName: "terminal"

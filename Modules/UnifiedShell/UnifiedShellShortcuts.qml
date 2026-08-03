@@ -73,11 +73,15 @@ Item {
         onPressed: MatusOverlays.pickColor()
     }
 
-    GlobalShortcut {
-        appid: "matushell"
-        name: "wallpaperPicker"
-        description: "Toggle wallpaper picker"
-        onPressed: MatusOverlays.toggleWallpaperPicker()
+    // wrap under a loader because if wallpaper manager is disabled this shortcut wont exist.
+    Loader {
+        active: MatusConfig.wallpaperEnabled
+        sourceComponent: GlobalShortcut {
+            appid: "matushell"
+            name: "wallpaperPicker"
+            description: "Toggle wallpaper picker"
+            onPressed: MatusOverlays.toggleWallpaperPicker()
+        }
     }
 
     GlobalShortcut {

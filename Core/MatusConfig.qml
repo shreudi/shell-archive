@@ -79,6 +79,7 @@ Item {
     property alias osIconMode: adapter.osIconMode
     property alias osIconPath: adapter.osIconPath
 
+    property alias wallpaperEnabled: adapter.wallpaperEnabled
     property alias wallpaperPath: adapter.wallpaperPath
     property alias wallpaperDirectory: adapter.wallpaperDirectory
     property alias wallpaperTransition: adapter.wallpaperTransition
@@ -148,6 +149,7 @@ Item {
         readonly property int dockIconStyle: 0
         readonly property string osIconMode: "auto"
         readonly property string osIconPath: ""
+        readonly property bool wallpaperEnabled: true
         readonly property string wallpaperPath: ""
         readonly property string wallpaperDirectory: ""
         readonly property string wallpaperTransition: "random"
@@ -314,6 +316,7 @@ Item {
             property int dockIconStyle: root.defaults.dockIconStyle
             property string osIconMode: root.defaults.osIconMode
             property string osIconPath: root.defaults.osIconPath
+            property bool wallpaperEnabled: root.defaults.wallpaperEnabled
             property string wallpaperPath: root.defaults.wallpaperPath
             property string wallpaperDirectory: root.defaults.wallpaperDirectory
             property string wallpaperTransition: root.defaults.wallpaperTransition

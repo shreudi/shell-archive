@@ -456,7 +456,8 @@ Item {
         if (mode !== "smart")
             currentTheme = mode;
         MatusLogger.log("Theme", "Recoloring to " + mode);
-        recolorRequested();
+        if (MatusConfig.wallpaperEnabled)
+            recolorRequested();
         if (mode !== "smart")
             themeModeChanged();
     }
@@ -469,7 +470,8 @@ Item {
         _overrideMode = mode;
         currentTheme = mode;
         MatusLogger.log("Theme", "Session override: " + mode);
-        recolorRequested();
+        if (MatusConfig.wallpaperEnabled)
+            recolorRequested();
         themeModeChanged();
     }
 

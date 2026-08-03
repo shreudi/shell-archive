@@ -121,7 +121,7 @@ Item {
     }
 
     function _maybeStartupMatugen() {
-        if (_startupMatugenDone || !MatusConfig.configLoaded)
+        if (_startupMatugenDone || !MatusConfig.configLoaded || !MatusConfig.wallpaperEnabled)
             return;
         _startupMatugenDone = true;
         var p = _resolvedPath();
@@ -133,6 +133,8 @@ Item {
     // ponytail: matugen is an idempotent CLI; the Process serializes overlapping
     // calls via onExited (last-wins). No debounce — it only adds fixed latency.
     function _runMatugen(clean) {
+        if (!MatusConfig.wallpaperEnabled)
+            return;
         matugenProc._imagePath = clean;
         if (!matugenProc.running)
             matugenProc.running = true;
@@ -141,6 +143,8 @@ Item {
     // Re-run matugen on the current wallpaper in the new colorScheme mode.
     // Triggered by theme toggle / settings mode change via Theming.recolorRequested.
     function recolor() {
+        if (!MatusConfig.wallpaperEnabled)
+            return;
         var p = _resolvedPath();
         MatusLogger.log("Wp", "Recoloring mode " + Theming.effectiveMode + ": " + p);
         _runMatugen(p);
