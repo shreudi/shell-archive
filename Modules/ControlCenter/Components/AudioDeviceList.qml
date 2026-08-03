@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Widgets
 import Quickshell.Services.Pipewire
 import qs.Core
 import qs.Components.Visual
@@ -39,7 +38,7 @@ Rectangle {
         spacing: Theming.spacingSm
 
         // Header section
-        ClippingRectangle {
+        Rectangle {
             Layout.fillWidth: true
             implicitHeight: Theming.rowHeight
             color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
@@ -99,7 +98,7 @@ Rectangle {
                         return devices;
                     }
 
-                    delegate: ClippingRectangle {
+                    delegate: Rectangle {
                         id: deviceDelegate
 
                         required property var modelData
@@ -173,7 +172,7 @@ Rectangle {
                 // Bottom cap: closes the rounded container when the default
                 // device's full-pill radius would float without a bottom closure,
                 // and serves as the "no devices" placeholder when none are found.
-                ClippingRectangle {
+                Rectangle {
                     visible: deviceRepeater.count === 0 || (deviceRepeater.count === 1 && root.defaultNode !== null)
                     width: devicesColumn.width
                     height: visible ? Theming.rowHeight : 0

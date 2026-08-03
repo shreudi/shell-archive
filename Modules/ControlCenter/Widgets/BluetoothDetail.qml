@@ -254,7 +254,7 @@ Rectangle {
                 // Bottom cap: closes the rounded container when the connected
                 // device's full-pill radius would float without a bottom closure,
                 // and serves as the "no results" placeholder when no devices found.
-                ClippingRectangle {
+                Rectangle {
                     visible: MatusServices.MatusBluetoothService.btEnabled && ((!MatusServices.MatusBluetoothService.discovering && pairedRepeater.count === 0 && availableRepeater.count === 0) || (pairedRepeater.count === 1 && availableRepeater.count === 0 && MatusServices.MatusBluetoothService.connected))
                     width: devicesColumn.width
                     height: visible ? 50 * Theming.paddingMultiplier : 0

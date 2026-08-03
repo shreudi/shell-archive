@@ -238,7 +238,7 @@ Rectangle {
                 // Bottom cap: closes the rounded container when the connected
                 // network's full-pill radius would float without a bottom closure,
                 // and serves as the "no results" placeholder when no networks found.
-                ClippingRectangle {
+                Rectangle {
                     visible: MatusServices.MatusNetworkService.wifiEnabled && ((!MatusServices.MatusNetworkService.isScanning && root.scanStarted && networkRepeater.count === 0) || (networkRepeater.count === 1 && MatusServices.MatusNetworkService.wifiConnected))
                     width: networksColumn.width
                     height: visible ? 50 * Theming.paddingMultiplier : 0

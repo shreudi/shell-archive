@@ -2,11 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Widgets
 import qs.Core
 import qs.Components.Visual
 
-ClippingRectangle {
+Rectangle {
     id: root
 
     // --- Model Data ---
