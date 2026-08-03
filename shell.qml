@@ -2,7 +2,7 @@
 //@ pragma DefaultEnv QSG_RENDER_LOOP=threaded
 //@ pragma NativeTextRendering
 //@ pragma DropExpensiveFonts
-//@ pragma IconTheme Papirus
+////@ pragma IconTheme Papirus
 
 import Quickshell
 import qs.Core
