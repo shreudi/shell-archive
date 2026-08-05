@@ -1,57 +1,41 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.Core
-import qs.Components.Visual
+import QtQuick.Layouts
 
-HubView {
+Rectangle {
     id: root
 
+    property int subViewIndex: 0
+
+    color: "transparent"
+    Layout.fillWidth: true
+    Layout.fillHeight: true
+
     function resetDropdowns() {
-        barSettings.resetDropdowns();
+        barSubView.resetDropdowns();
     }
 
-    title: "Panels"
+    // Sub-view router: panels main landing page ↔ bar settings ↔ dock settings
+    StackLayout {
+        id: subViewStack
 
-    BarSettings {
-        id: barSettings
+        anchors.fill: parent
+        currentIndex: root.subViewIndex
 
-        width: parent.width
-    }
+        PanelsMainView {
+            onBarSubViewRequested: root.subViewIndex = 1
+            onDockSubViewRequested: root.subViewIndex = 2
+        }
 
-    MatusDivider {}
+        BarSubView {
+            id: barSubView
 
-    TraySettings {
-        width: parent.width
-    }
+            onBackRequested: root.subViewIndex = 0
+        }
 
-    MatusDivider {}
-
-    DockSettings {
-        width: parent.width
-    }
-
-    MatusDivider {}
-
-    WorkspaceSettings {
-        width: parent.width
-    }
-
-    MatusDivider {}
-
-    NotificationSettings {
-        width: parent.width
-    }
-
-    MatusDivider {}
-
-    IdleSettings {
-        width: parent.width
-    }
-
-    MatusDivider {}
-
-    NightLightSettings {
-        width: parent.width
+        DockSubView {
+            onBackRequested: root.subViewIndex = 0
+        }
     }
 }
