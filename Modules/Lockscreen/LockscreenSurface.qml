@@ -3,11 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
-import QtCore
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Core
+import qs.Services
 import qs.Components.Visual
 import qs.Modules.Lockscreen.Components
 
@@ -22,18 +22,6 @@ WlSessionLockSurface {
 
     required property WlSessionLock lock
     required property Scope lockModule
-    readonly property var _avatarCandidates: {
-        var list = [];
-        var home = StandardPaths.writableLocation(StandardPaths.HomeLocation).toString();
-        if (home && home !== "") {
-            const path = home.startsWith("file://") ? home.substring(7) : home;
-            list.push(path + "/.face.icon");
-            list.push(path + "/.face");
-        }
-        return list;
-    }
-    property int _avatarIndex: 0
-    readonly property url _avatarSource: _avatarCandidates.length > 0 ? _avatarCandidates[_avatarIndex] : ""
     readonly property real cardWidth: Math.round(Math.min(550, root.width * 0.4))
     readonly property real cardHeight: Math.round(Math.min(830, root.height * 0.85))
     readonly property real inputWidth: Math.round(cardWidth * 0.7)
@@ -46,7 +34,6 @@ WlSessionLockSurface {
     function restoreFocus() {
         if (!keyHandler.activeFocus)
             keyHandler.forceActiveFocus();
-
     }
 
     color: "transparent"
@@ -165,23 +152,23 @@ WlSessionLockSurface {
 
         focus: true
         Component.onCompleted: forceActiveFocus()
-        Keys.onPressed: function(event) {
+        Keys.onPressed: function (event) {
             event.accepted = true;
             if (root.lockModule.isAuthenticating)
-                return ;
+                return;
 
             if (event.key === Qt.Key_Escape) {
                 root.lockModule.clearBuffer();
-                return ;
+                return;
             }
             if (event.key === Qt.Key_Backspace) {
                 toast.dismiss();
                 root.lockModule.buffer = root.lockModule.buffer.slice(0, -1);
-                return ;
+                return;
             }
             if (event.key === Qt.Key_Enter || event.key === Qt.Key_Return) {
                 root.lockModule.submitPassword();
-                return ;
+                return;
             }
             if (event.text && event.text !== "" && event.text.length === 1) {
                 toast.dismiss();
@@ -288,12 +275,7 @@ WlSessionLockSurface {
                                 asynchronous: true
                                 smooth: true
                                 mipmap: true
-                                source: root._avatarSource
-                                onStatusChanged: {
-                                    if (status === Image.Error && root._avatarIndex < root._avatarCandidates.length - 1)
-                                        root._avatarIndex += 1;
-
-                                }
+                                source: MatusProfileService.faceUrl
                             }
 
                             MatusIcon {
@@ -550,25 +532,29 @@ WlSessionLockSurface {
                         spacing: Theming.spacingLg
 
                         Repeater {
-                            model: [{
-                                "icon": "\ue8ac",
-                                "label": "poweroff",
-                                "command": ["systemctl", "poweroff"],
-                                "isError": true,
-                                "requireHold": true
-                            }, {
-                                "icon": "\uf053",
-                                "label": "reboot",
-                                "command": ["systemctl", "reboot"],
-                                "isError": true,
-                                "requireHold": true
-                            }, {
-                                "icon": "bedtime",
-                                "label": "suspend",
-                                "command": ["systemctl", "suspend"],
-                                "isError": false,
-                                "requireHold": false
-                            }]
+                            model: [
+                                {
+                                    "icon": "\ue8ac",
+                                    "label": "poweroff",
+                                    "command": ["systemctl", "poweroff"],
+                                    "isError": true,
+                                    "requireHold": true
+                                },
+                                {
+                                    "icon": "\uf053",
+                                    "label": "reboot",
+                                    "command": ["systemctl", "reboot"],
+                                    "isError": true,
+                                    "requireHold": true
+                                },
+                                {
+                                    "icon": "bedtime",
+                                    "label": "suspend",
+                                    "command": ["systemctl", "suspend"],
+                                    "isError": false,
+                                    "requireHold": false
+                                }
+                            ]
 
                             delegate: LockPowerButton {
                                 required property var modelData
@@ -576,7 +562,7 @@ WlSessionLockSurface {
                                 iconText: modelData.icon
                                 hoverColor: modelData.isError ? Theming.error : Theming.primary
                                 requireHold: modelData.requireHold
-                                onClickedAction: function() {
+                                onClickedAction: function () {
                                     MatusLogger.log("Lock", "Executing " + modelData.label);
                                     Quickshell.execDetached(modelData.command);
                                 }
@@ -635,7 +621,6 @@ WlSessionLockSurface {
         function onUnlockingChanged() {
             if (root.lockModule.unlocking)
                 unlockAnim.restart();
-
         }
 
         function onLockedChanged() {

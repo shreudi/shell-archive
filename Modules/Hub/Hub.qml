@@ -7,6 +7,7 @@ import qs.Components.Overlays
 import qs.Modules.Hub
 import qs.Modules.Hub.Tabs.Panels
 import qs.Modules.Hub.Tabs.Services
+import qs.Modules.Hub.Tabs.User
 import qs.Modules.Hub.Tabs.Wallpaper
 
 MatusCenteredOverlay {
@@ -127,8 +128,8 @@ MatusCenteredOverlay {
                 title: "Updates"
             }
 
-            WipView {
-                title: "User Account"
+            UserAccountView {
+                overlay: root
             }
         }
     }

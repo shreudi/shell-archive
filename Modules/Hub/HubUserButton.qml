@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Core
+import qs.Services
 import qs.Components.Visual
 
 // User identity tile for the Hub sidebar header.
@@ -18,7 +19,6 @@ Rectangle {
     // --- Public API ---
     property bool active: false
     property string username: Quickshell.env("USER")
-    property string userHome: "/home/" + username
 
     // --- Local State ---
     property string uptimeString: "0 minutes"
@@ -127,13 +127,9 @@ Rectangle {
 
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
-                source: "file://" + root.userHome + "/.face"
+                source: MatusProfileService.faceUrl
                 visible: status === Image.Ready
                 layer.enabled: status === Image.Ready
-                onStatusChanged: {
-                    if (status === Image.Error && source === "file://" + root.userHome + "/.face")
-                        source = "file://" + root.userHome + "/.face.icon";
-                }
 
                 layer.effect: MultiEffect {
                     maskEnabled: true
