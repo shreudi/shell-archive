@@ -2,35 +2,57 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import qs.Core
+import qs.Components.Buttons
 
 Item {
     id: root
 
     // --- Public API ---
     property string title: ""
+    property bool showBackButton: false
     default property alias contentData: contentCol.data
+
+    signal backClicked
 
     anchors.fill: parent
 
-    // 1. Page Title
-    Text {
-        id: pageTitle
+    // 1. Header Row
+    RowLayout {
+        id: headerRow
 
         anchors.top: parent.top
         anchors.left: parent.left
-        text: root.title
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeHuge
-        font.variableAxes: Theming.fontAxesDemiBold
+        anchors.right: parent.right
+        spacing: Theming.spacingSm
+
+        MatusIconButton {
+            visible: root.showBackButton
+            iconName: "arrow_back"
+            flat: true
+            Layout.alignment: Qt.AlignVCenter
+            onClicked: root.backClicked()
+        }
+
+        Text {
+            id: pageTitle
+
+            text: root.title
+            color: Theming.primary
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSizeHuge
+            font.variableAxes: Theming.fontAxesDemiBold
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
+        }
     }
 
     // 2. Scrollable Container
     Flickable {
         id: flickable
 
-        anchors.top: pageTitle.bottom
+        anchors.top: headerRow.bottom
         anchors.topMargin: Theming.spacingLg
         anchors.left: parent.left
         anchors.right: parent.right
