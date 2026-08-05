@@ -44,7 +44,7 @@ Variants {
             if (pref === "zoom")
                 return Math.random() < 0.5 ? "zoomIn" : "zoomOut";
             if (pref === "slide") {
-                var slides = ["slideUp", "slideDown", "slideLeft", "slideRight"];
+                const slides = ["slideUp", "slideDown", "slideLeft", "slideRight"];
                 return slides[Math.floor(Math.random() * slides.length)];
             }
             if (transitionModes.includes(pref))
@@ -182,7 +182,7 @@ Variants {
                 NumberAnimation {
                     target: wallpaper1
                     property: "scale"
-                    from: currentTransitionMode === "zoomIn" ? 0.9 : (currentTransitionMode === "zoomOut" ? 1.1 : 1.0)
+                    from: bgRoot.currentTransitionMode === "zoomIn" ? 0.9 : (bgRoot.currentTransitionMode === "zoomOut" ? 1.1 : 1.0)
                     to: 1.0
                     duration: 700
                     easing.type: Easing.OutExpo
@@ -190,7 +190,7 @@ Variants {
                 NumberAnimation {
                     target: wallpaper1
                     property: "y"
-                    from: currentTransitionMode === "slideUp" ? (bgRoot.height * 0.15) : (currentTransitionMode === "slideDown" ? -(bgRoot.height * 0.15) : 0)
+                    from: bgRoot.currentTransitionMode === "slideUp" ? (bgRoot.height * 0.15) : (bgRoot.currentTransitionMode === "slideDown" ? -(bgRoot.height * 0.15) : 0)
                     to: 0
                     duration: 700
                     easing.type: Easing.OutExpo
@@ -198,7 +198,7 @@ Variants {
                 NumberAnimation {
                     target: wallpaper1
                     property: "x"
-                    from: currentTransitionMode === "slideLeft" ? (bgRoot.width * 0.15) : (currentTransitionMode === "slideRight" ? -(bgRoot.width * 0.15) : 0)
+                    from: bgRoot.currentTransitionMode === "slideLeft" ? (bgRoot.width * 0.15) : (bgRoot.currentTransitionMode === "slideRight" ? -(bgRoot.width * 0.15) : 0)
                     to: 0
                     duration: 700
                     easing.type: Easing.OutExpo
@@ -239,7 +239,7 @@ Variants {
                 NumberAnimation {
                     target: wallpaper2
                     property: "scale"
-                    from: currentTransitionMode === "zoomIn" ? 0.9 : (currentTransitionMode === "zoomOut" ? 1.1 : 1.0)
+                    from: bgRoot.currentTransitionMode === "zoomIn" ? 0.9 : (bgRoot.currentTransitionMode === "zoomOut" ? 1.1 : 1.0)
                     to: 1.0
                     duration: 700
                     easing.type: Easing.OutExpo
@@ -247,7 +247,7 @@ Variants {
                 NumberAnimation {
                     target: wallpaper2
                     property: "y"
-                    from: currentTransitionMode === "slideUp" ? (bgRoot.height * 0.15) : (currentTransitionMode === "slideDown" ? -(bgRoot.height * 0.15) : 0)
+                    from: bgRoot.currentTransitionMode === "slideUp" ? (bgRoot.height * 0.15) : (bgRoot.currentTransitionMode === "slideDown" ? -(bgRoot.height * 0.15) : 0)
                     to: 0
                     duration: 700
                     easing.type: Easing.OutExpo
@@ -255,7 +255,7 @@ Variants {
                 NumberAnimation {
                     target: wallpaper2
                     property: "x"
-                    from: currentTransitionMode === "slideLeft" ? (bgRoot.width * 0.15) : (currentTransitionMode === "slideRight" ? -(bgRoot.width * 0.15) : 0)
+                    from: bgRoot.currentTransitionMode === "slideLeft" ? (bgRoot.width * 0.15) : (bgRoot.currentTransitionMode === "slideRight" ? -(bgRoot.width * 0.15) : 0)
                     to: 0
                     duration: 700
                     easing.type: Easing.OutExpo

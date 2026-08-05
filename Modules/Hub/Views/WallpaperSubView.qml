@@ -235,6 +235,8 @@ Rectangle {
                         }
 
                         delegate: Item {
+                            id: wpDelegate
+
                             required property url fileUrl
                             required property int index
 
@@ -281,14 +283,14 @@ Rectangle {
                                         id: thumbImage
 
                                         anchors.fill: parent
-                                        source: MatusWallpaperService.thumbUrl(fileUrl)
+                                        source: MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
                                         fillMode: Image.PreserveAspectCrop
                                         asynchronous: true
                                         sourceSize.width: 400
                                         sourceSize.height: 400
                                         onStatusChanged: if (status === Image.Error) {
-                                            source = fileUrl;
-                                            MatusWallpaperService.ensureThumb(fileUrl);
+                                            source = wpDelegate.fileUrl;
+                                            MatusWallpaperService.ensureThumb(wpDelegate.fileUrl);
                                         }
                                     }
                                 }
@@ -299,7 +301,7 @@ Rectangle {
                                     anchors.fill: parent
                                     radius: thumb.radius
                                     color: "transparent"
-                                    border.width: (thumbMouse.containsMouse || grid.currentIndex === index) ? 2 : 0
+                                    border.width: (thumbMouse.containsMouse || grid.currentIndex === wpDelegate.index) ? 2 : 0
                                     border.color: Theming.primary
                                 }
 
@@ -311,7 +313,7 @@ Rectangle {
                                     height: width
                                     radius: width / 2
                                     color: Theming.primaryContainer
-                                    visible: MatusWallpaperService.isCurrentWallpaper(fileUrl)
+                                    visible: MatusWallpaperService.isCurrentWallpaper(wpDelegate.fileUrl)
 
                                     MatusIcon {
                                         anchors.centerIn: parent
@@ -327,8 +329,8 @@ Rectangle {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onEntered: grid.currentIndex = index
-                                    onClicked: MatusWallpaperService.applyWallpaper(fileUrl)
+                                    onEntered: grid.currentIndex = wpDelegate.index
+                                    onClicked: MatusWallpaperService.applyWallpaper(wpDelegate.fileUrl)
                                 }
                             }
                         }
