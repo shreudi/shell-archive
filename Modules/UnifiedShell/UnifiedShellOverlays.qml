@@ -22,7 +22,7 @@ Item {
         id: controlCenter
 
         barWindow: root.barWindow
-        settingsToggleFn: () => settingsLoader.toggle()
+        settingsToggleFn: () => hubLoader.toggle()
     }
 
     // notifications are not lazy loaded because they are needed to function like (toasts, etc.)
@@ -86,7 +86,7 @@ Item {
         }
 
         function onToggleSettings() {
-            settingsLoader.toggle();
+            hubLoader.toggle();
         }
 
         function onTogglePowerMenu() {
