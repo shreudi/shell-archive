@@ -375,24 +375,89 @@ Rectangle {
 
             MatusDivider {}
 
-            RowLayout {
-                width: parent.width
-                spacing: Theming.spacingLg
+            MatusSettingsRow {
+                iconName: "palette"
+                title: "Appearance Settings"
+                subtitle: "Customize transparency, blur, animations, and scaling"
+                active: true
 
-                MatusButton {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    iconName: "palette"
-                    text: "Appearance Settings"
-                    onClicked: root.appearanceSettingsRequested()
+                MatusIcon {
+                    text: "chevron_right"
+                    color: Theming.primary
+                    font.pixelSize: Theming.iconSize
                 }
 
-                MatusButton {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    iconName: "graphic_eq"
-                    text: "Background Widget Settings"
-                    onClicked: root.backgroundWidgetsRequested()
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
+                    visible: clickAreaAppearance.containsMouse
+                }
+
+                MatusRipple {
+                    id: rippleAppearance
+
+                    anchors.fill: parent
+                    cornerRadius: parent.radius
+                    clip: true
+                }
+
+                MouseArea {
+                    id: clickAreaAppearance
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: function (mouse) {
+                        rippleAppearance.triggerRipple(mouse.x, mouse.y);
+                        Qt.callLater(function () {
+                            root.appearanceSettingsRequested();
+                        });
+                    }
+                }
+            }
+
+            MatusDivider {}
+
+            MatusSettingsRow {
+                iconName: "graphic_eq"
+                title: "Background Widget Settings"
+                subtitle: "Configure audio visualizer mountain-wave settings"
+                active: true
+
+                MatusIcon {
+                    text: "chevron_right"
+                    color: Theming.primary
+                    font.pixelSize: Theming.iconSize
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
+                    visible: clickAreaBackground.containsMouse
+                }
+
+                MatusRipple {
+                    id: rippleBackground
+
+                    anchors.fill: parent
+                    cornerRadius: parent.radius
+                    clip: true
+                }
+
+                MouseArea {
+                    id: clickAreaBackground
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: function (mouse) {
+                        rippleBackground.triggerRipple(mouse.x, mouse.y);
+                        Qt.callLater(function () {
+                            root.backgroundWidgetsRequested();
+                        });
+                    }
                 }
             }
         }
