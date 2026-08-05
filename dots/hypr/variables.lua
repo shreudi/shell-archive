@@ -20,7 +20,7 @@ return {
 	superMod = "SUPER",
 
 	-- Cursor
-	cursorTheme = "Bibata-Modern-Ice",
+	cursorTheme = "Anya",
 	cursorSize = 26,
 
 	-- Blur
