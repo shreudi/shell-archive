@@ -53,6 +53,7 @@ MatusCenteredOverlay {
         function onActiveTabChanged() {
             wallpaperView.subViewIndex = 0;
             panelsView.subViewIndex = 0;
+            servicesView.subViewIndex = 0;
         }
 
         target: sidebar
