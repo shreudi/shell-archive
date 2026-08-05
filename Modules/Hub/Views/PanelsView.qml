@@ -16,7 +16,7 @@ Rectangle {
     Layout.fillWidth: true
     Layout.fillHeight: true
 
-    // Sub-view router: panels main landing page ↔ bar settings ↔ dock settings ↔ tray/workspace settings
+    // Sub-view router: panels main landing page ↔ bar settings ↔ dock settings ↔ tray settings ↔ workspaces settings
     StackLayout {
         id: subViewStack
 
@@ -26,7 +26,8 @@ Rectangle {
         PanelsMainView {
             onBarSubViewRequested: root.subViewIndex = 1
             onDockSubViewRequested: root.subViewIndex = 2
-            onTrayWorkspaceSubViewRequested: root.subViewIndex = 3
+            onTraySubViewRequested: root.subViewIndex = 3
+            onWorkspaceSubViewRequested: root.subViewIndex = 4
         }
 
         BarSubView {
@@ -39,7 +40,11 @@ Rectangle {
             onBackRequested: root.subViewIndex = 0
         }
 
-        TrayWorkspaceSubView {
+        SystemTraySubView {
+            onBackRequested: root.subViewIndex = 0
+        }
+
+        WorkspaceSubView {
             onBackRequested: root.subViewIndex = 0
         }
     }
