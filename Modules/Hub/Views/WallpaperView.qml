@@ -14,7 +14,7 @@ Rectangle {
     Layout.fillWidth: true
     Layout.fillHeight: true
 
-    // Sub-view router: main settings ↔ select-wallpaper grid
+    // Sub-view router: main settings ↔ select-wallpaper grid ↔ appearance ↔ widgets
     StackLayout {
         id: subViewStack
 
@@ -24,10 +24,20 @@ Rectangle {
         WallpaperMainView {
             barWindow: root.barWindow
             onChangeWallpaperRequested: root.subViewIndex = 1
+            onAppearanceSettingsRequested: root.subViewIndex = 2
+            onBackgroundWidgetsRequested: root.subViewIndex = 3
         }
 
         WallpaperSubView {
             overlay: root.overlay
+            onBackRequested: root.subViewIndex = 0
+        }
+
+        AppearanceSubView {
+            onBackRequested: root.subViewIndex = 0
+        }
+
+        BackgroundWidgetSubView {
             onBackRequested: root.subViewIndex = 0
         }
     }

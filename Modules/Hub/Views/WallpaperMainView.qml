@@ -16,6 +16,8 @@ Rectangle {
     property var barWindow: null
 
     signal changeWallpaperRequested
+    signal appearanceSettingsRequested
+    signal backgroundWidgetsRequested
 
     function typeLabel(value) {
         var map = {
@@ -373,26 +375,25 @@ Rectangle {
 
             MatusDivider {}
 
-            AppearanceSettings {
+            RowLayout {
                 width: parent.width
-            }
+                spacing: Theming.spacingLg
 
-            MatusDivider {}
+                MatusButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    iconName: "palette"
+                    text: "Appearance Settings"
+                    onClicked: root.appearanceSettingsRequested()
+                }
 
-            ScalingSettings {
-                width: parent.width
-            }
-
-            MatusDivider {}
-
-            TransparencySettings {
-                width: parent.width
-            }
-
-            MatusDivider {}
-
-            AnimationSettings {
-                width: parent.width
+                MatusButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    iconName: "graphic_eq"
+                    text: "Background Widget Settings"
+                    onClicked: root.backgroundWidgetsRequested()
+                }
             }
         }
 
