@@ -9,6 +9,12 @@ import qs.Modules.Hub.Views
 MatusCenteredOverlay {
     id: root
 
+    function routeToTab(tabIndex) {
+        sidebar.activeTab = tabIndex;
+        if (!isOpen)
+            open();
+    }
+
     function toggleWallpaperPicker() {
         if (isOpen && sidebar.activeTab === 0 && wallpaperView.subViewIndex === 1) {
             close();
@@ -29,6 +35,9 @@ MatusCenteredOverlay {
     modalHeight: 660
 
     onCloseRequested: root.close()
+    onCloseFinished: {
+        panelsView.resetDropdowns();
+    }
 
     Connections {
         function onActiveTabChanged() {
@@ -72,8 +81,8 @@ MatusCenteredOverlay {
                 barWindow: root.barWindow
             }
 
-            WipView {
-                title: "Background Elements"
+            BackgroundElementsView {
+                id: backgroundElementsView
             }
 
             WipView {
@@ -96,8 +105,8 @@ MatusCenteredOverlay {
                 title: "Plugins"
             }
 
-            WipView {
-                title: "Panels"
+            PanelsView {
+                id: panelsView
             }
         }
     }
