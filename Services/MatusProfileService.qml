@@ -33,7 +33,7 @@ Item {
     function pickImage(overlay) {
         _overlayRef = overlay || null;
         MatusLogger.log("Pro", "Opening yad picker");
-        yadProc.exec(["yad", "--file", "--title=Pick profile picture", "--width=700", "--height=550", "--file-filter=Images | *.jpg *.jpeg *.png *.webp *.avif *.gif *.bmp"]);
+        yadProc.exec(["yad", "--file", "--add-preview", "--large-preview", "--title=Pick profile picture", "--width=900", "--height=600", "--button=Select:0", "--button=Cancel:1"]);
     }
 
     // --- Internal methods ---

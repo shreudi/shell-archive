@@ -149,7 +149,7 @@ HubView {
                         Process {
                             id: folderPicker
 
-                            command: ["yad", "--file", "--directory", "--title=Pick wallpaper folder", "--width=850", "--height=550"]
+                            command: ["yad", "--file", "--directory", "--title=Pick wallpaper folder", "--width=850", "--height=550", "--button=Select:0", "--button=Cancel:1"]
 
                             stdout: StdioCollector {
                                 onStreamFinished: {
