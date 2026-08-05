@@ -20,12 +20,12 @@ Rectangle {
         anchors.fill: parent
         currentIndex: root.subViewIndex
 
-        WallpaperOverview {
+        WallpaperMainView {
             barWindow: root.barWindow
             onChangeWallpaperRequested: root.subViewIndex = 1
         }
 
-        SelectWallpaperSubView {
+        WallpaperSubView {
             overlay: root.overlay
             onBackRequested: root.subViewIndex = 0
         }

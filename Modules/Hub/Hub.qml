@@ -20,7 +20,7 @@ MatusCenteredOverlay {
         }
     }
 
-    windowNamespace: "matushell:wallpaperpicker"
+    windowNamespace: "matushell:hub"
     modalWidth: 1200
     modalHeight: 660
 

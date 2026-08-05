@@ -176,7 +176,8 @@ Rectangle {
                             }
                         }
 
-                        onStarted: if (root.overlay) root.overlay.close()
+                        onStarted: if (root.overlay)
+                            root.overlay.close()
                         onExited: function (exitCode) {
                             if (exitCode !== 0)
                                 MatusLogger.log("Wp", "Folder picker cancelled (exit " + exitCode + ")");
@@ -363,7 +364,7 @@ Rectangle {
     }
 
     // Local WIP placeholder for not-yet-implemented providers (Wallhaven, etc.).
-    component WipProvider : Item {
+    component WipProvider: Item {
         id: wip
 
         property string description: ""
