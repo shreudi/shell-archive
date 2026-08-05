@@ -48,6 +48,7 @@ Item {
             contentHeight: contentColumn.implicitHeight
             clip: true
             flickableDirection: Flickable.VerticalFlick
+            maximumFlickVelocity: 3000
 
             // Blur text inputs when clicking empty areas; Flickable steals for scrolling
             MouseArea {
@@ -59,7 +60,7 @@ Item {
             Column {
                 id: contentColumn
 
-                width: flickable.width - scrollBar.implicitWidth
+                width: flickable.width - Theming.spacingMd
                 spacing: Theming.spacingLg
 
                 Column {
@@ -132,25 +133,8 @@ Item {
                 }
             }
 
-            ScrollBar.vertical: ScrollBar {
-                id: scrollBar
-
-                active: flickable.moving || flickable.contentHeight > flickable.height
-                policy: ScrollBar.AsNeeded
-                implicitWidth: Theming.spacingMd
-                visible: flickable.contentHeight > flickable.height
-
-                contentItem: Rectangle {
-                    radius: Theming.radiusHandle
-                    color: Theming.outlineVariant
-                    opacity: scrollBar.active ? Theming.opacitySecondary : 0
-
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Theming.plainDurationShort3
-                        }
-                    }
-                }
+            ScrollBar.vertical: MatusScrollBar {
+                flickable: flickable
             }
         }
     }

@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Visual
 
 Item {
     id: root
@@ -13,7 +14,7 @@ Item {
     property string title: ""
     property bool showBackButton: false
     property bool useScrollView: true
-    property alias flickable: flickable
+    property alias flickable: bodyFlickable
     property alias bodyChildren: bodyArea.data
     default property alias contentData: contentCol.data
 
@@ -63,7 +64,7 @@ Item {
         anchors.bottom: parent.bottom
 
         Flickable {
-            id: flickable
+            id: bodyFlickable
 
             anchors.fill: parent
             visible: root.useScrollView
@@ -71,40 +72,26 @@ Item {
             contentHeight: contentCol.implicitHeight
             clip: true
             flickableDirection: Flickable.VerticalFlick
+            // Cap flick inertia speed so drag-feel matches wheel-feel
+            // (wheel deceleration is set globally via QT_QUICK_FLICKABLE_WHEEL_DECELERATION in shell.qml).
+            maximumFlickVelocity: 3000
 
             // Focus-stealer to blur active text inputs when clicking empty space
             MouseArea {
                 width: contentCol.width
                 height: contentCol.implicitHeight
-                onClicked: flickable.forceActiveFocus()
+                onClicked: bodyFlickable.forceActiveFocus()
             }
 
             Column {
                 id: contentCol
 
-                width: parent.width - scrollBar.implicitWidth
+                width: parent.width - Theming.spacingMd
                 spacing: Theming.spacingLg
             }
 
-            ScrollBar.vertical: ScrollBar {
-                id: scrollBar
-
-                active: flickable.moving || flickable.contentHeight > flickable.height
-                policy: ScrollBar.AsNeeded
-                implicitWidth: Theming.spacingMd
-                visible: flickable.contentHeight > flickable.height
-
-                contentItem: Rectangle {
-                    radius: Theming.radiusHandle
-                    color: Theming.outlineVariant
-                    opacity: scrollBar.active ? Theming.opacitySecondary : 0
-
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Theming.plainDurationShort3
-                        }
-                    }
-                }
+            ScrollBar.vertical: MatusScrollBar {
+                flickable: bodyFlickable
             }
         }
     }
