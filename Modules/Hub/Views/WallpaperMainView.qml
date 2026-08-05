@@ -68,6 +68,8 @@ Rectangle {
         contentHeight: contentCol.implicitHeight
         clip: true
         flickableDirection: Flickable.VerticalFlick
+        maximumFlickVelocity: 5000
+        flickDeceleration: 1000
 
         MouseArea {
             width: contentCol.width

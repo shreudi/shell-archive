@@ -54,6 +54,8 @@ ColumnLayout {
         Layout.fillHeight: true
         contentHeight: buttonCol.implicitHeight
         clip: true
+        maximumFlickVelocity: 5000
+        flickDeceleration: 1000
 
         ColumnLayout {
             id: buttonCol
