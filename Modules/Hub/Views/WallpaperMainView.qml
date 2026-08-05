@@ -119,7 +119,7 @@ Rectangle {
 
                         Image {
                             anchors.fill: parent
-                            source: "file://" + MatusWallpaperService._resolvedPath()
+                            source: "file://" + MatusWallpaperService.resolvedPath()
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                         }
