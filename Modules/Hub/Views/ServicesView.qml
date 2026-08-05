@@ -1,31 +1,35 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.Core
-import qs.Components.Visual
+import QtQuick.Layouts
 
-HubView {
-    title: "Services"
+Rectangle {
+    id: root
 
-    NotificationSettings {
-        width: parent.width
-    }
+    property int subViewIndex: 0
 
-    MatusDivider {}
+    color: "transparent"
+    Layout.fillWidth: true
+    Layout.fillHeight: true
 
-    NightLightSettings {
-        width: parent.width
-    }
+    // Sub-view router: services main landing page ↔ night light settings ↔ idle settings
+    StackLayout {
+        id: subViewStack
 
-    MatusDivider {}
+        anchors.fill: parent
+        currentIndex: root.subViewIndex
 
-    IdleSettings {
-        width: parent.width
-    }
+        ServicesMainView {
+            onNightLightSubViewRequested: root.subViewIndex = 1
+            onIdleSubViewRequested: root.subViewIndex = 2
+        }
 
-    MatusDivider {}
+        NightLightSubView {
+            onBackRequested: root.subViewIndex = 0
+        }
 
-    WeatherSettings {
-        width: parent.width
+        IdleSubView {
+            onBackRequested: root.subViewIndex = 0
+        }
     }
 }
