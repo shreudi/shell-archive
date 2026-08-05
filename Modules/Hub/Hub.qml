@@ -13,15 +13,17 @@ MatusCenteredOverlay {
     id: root
 
     function routeToTab(tabIndex) {
+        sidebar.showUserView = false;
         sidebar.activeTab = tabIndex;
         if (!isOpen)
             open();
     }
 
     function togglePanelsSettings() {
-        if (isOpen && sidebar.activeTab === 4) {
+        if (isOpen && sidebar.activeTab === 4 && !sidebar.showUserView) {
             close();
         } else {
+            sidebar.showUserView = false;
             sidebar.activeTab = 4;
             if (!isOpen)
                 open();
@@ -29,9 +31,10 @@ MatusCenteredOverlay {
     }
 
     function toggleWallpaperPicker() {
-        if (isOpen && sidebar.activeTab === 0 && wallpaperView.subViewIndex === 1) {
+        if (isOpen && sidebar.activeTab === 0 && !sidebar.showUserView && wallpaperView.subViewIndex === 1) {
             close();
         } else {
+            sidebar.showUserView = false;
             sidebar.activeTab = 0;
             // Deferred so the onActiveTabChanged reset (if any) runs first; the
             // explicit set then wins regardless of signal timing.
@@ -87,7 +90,7 @@ MatusCenteredOverlay {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
-            currentIndex: sidebar.activeTab
+            currentIndex: sidebar.showUserView ? 8 : sidebar.activeTab
 
             WallpaperTab {
                 id: wallpaperView
@@ -122,6 +125,10 @@ MatusCenteredOverlay {
 
             WipView {
                 title: "Updates"
+            }
+
+            WipView {
+                title: "User Account"
             }
         }
     }

@@ -3,12 +3,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components.Visual
 
 Rectangle {
     id: root
 
     property int activeTab: 0
+
+    property bool showUserView: false
 
     property var tabModel: [
         {
@@ -71,38 +72,9 @@ Rectangle {
         anchors.margins: Theming.spacingMd
         spacing: Theming.spacingLg
 
-        // Search bar (visual placeholder — not wired up yet)
-        Rectangle {
-            id: searchBox
-
-            Layout.fillWidth: true
-            implicitHeight: 44 * Theming.paddingMultiplier
-            radius: height / 2
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
-            border.width: 1
-            border.color: Theming.outlineVariant
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Theming.spacingMd
-                anchors.rightMargin: Theming.spacingMd
-                spacing: Theming.spacingSm
-
-                MatusIcon {
-                    text: "search"
-                    color: Theming.surfaceVariantOn
-                    font.pixelSize: Theming.iconSize
-                }
-
-                Text {
-                    text: "Search settings"
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    opacity: Theming.opacityHint
-                    Layout.fillWidth: true
-                }
-            }
+        HubUserButton {
+            active: root.showUserView
+            onClicked: root.showUserView = true
         }
 
         // Scrollable tab button list
@@ -122,11 +94,14 @@ Rectangle {
                     model: root.tabModel
 
                     HubTabButton {
-                        active: root.activeTab === index
+                        active: !root.showUserView && root.activeTab === index
                         enabled: !modelData.wip
                         opacity: enabled ? 1.0 : Theming.opacityDisabled
 
-                        onClicked: root.activeTab = index
+                        onClicked: {
+                            root.showUserView = false;
+                            root.activeTab = index;
+                        }
                     }
                 }
             }
