@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
-import qs.Components.Overlays
 import qs.Components.Visual
 
 Rectangle {
@@ -341,41 +340,116 @@ Rectangle {
                 }
 
                 // --- Widget picker dropdown (animated detail panel) ---
-                MatusDetailHost {
-                    section: root.sectionTitle
-                    expandedSection: root.expandedSection
-                    detailHeight: root._pickerHeight
-                    source: Qt.resolvedUrl("WidgetPickerDropdown.qml")
-                    // Injects available widget data + callbacks via the model, and binds
-                    // the host height to the loaded content's implicitHeight for auto-sizing
-                    onItemChanged: {
-                        if (item) {
-                            item.availableWidgets = Qt.binding(function () {
-                                var onAdd = function onAdd(id) {
-                                    var list = root.layout.slice();
-                                    list.push(id);
-                                    root.onUpdate(list);
-                                };
-                                var onClose = function onClose() {
-                                    root.toggleDropdown();
-                                };
-                                return root.availableWidgets.map(function (w) {
-                                    return {
-                                        "id": w.id,
-                                        "name": w.name,
-                                        "icon": w.icon,
-                                        "_onAdd": onAdd,
-                                        "_onClose": onClose
-                                    };
-                                });
-                            });
-                            root._pickerHeight = Qt.binding(function () {
-                                if (!item)
-                                    return 50;
+                Item {
+                    id: pickerDropdown
 
-                                var h = item.implicitHeight;
-                                return h > 0 ? h : 50;
-                            });
+                    width: parent.width
+                    height: root._dropdownOpen ? pickerContent.implicitHeight : 0
+                    clip: true
+                    visible: height > 0.5
+
+                    Behavior on height {
+                        NumberAnimation {
+                            duration: Theming.motionDurationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: root._dropdownOpen ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+                        }
+                    }
+
+                    Rectangle {
+                        id: pickerContent
+
+                        readonly property int _innerPad: Theming.spacing
+                        readonly property int _pillHPad: Theming.spacingMd
+                        readonly property int _pillVPad: Theming.spacing
+                        readonly property int _pillSpacing: Theming.spacingSm
+
+                        width: parent.width
+                        radius: Theming.radius
+                        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency + 0.1) // should not be fully transparent, ensuring the container remains visible
+                        implicitHeight: availFlow.implicitHeight + _innerPad * 2
+
+                        // --- Available widgets (wraps to new rows) ---
+                        Flow {
+                            id: availFlow
+
+                            spacing: pickerContent._pillSpacing
+
+                            anchors {
+                                fill: parent
+                                margins: pickerContent._innerPad
+                            }
+
+                            Repeater {
+                                model: root.availableWidgets
+
+                                // --- Clickable "add this widget" chip ---
+                                delegate: Rectangle {
+                                    id: pill
+
+                                    required property var modelData
+                                    readonly property string _addIcon: modelData.icon
+                                    readonly property string _addName: modelData.name
+
+                                    implicitWidth: addRow.implicitWidth + pickerContent._pillHPad * 2
+                                    implicitHeight: addRow.implicitHeight + pickerContent._pillVPad * 2
+                                    radius: Theming.radiusPill
+                                    color: addMa.containsPress ? Theming.surfaceContainerHighest : addMa.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+
+                                    Row {
+                                        id: addRow
+
+                                        anchors.centerIn: parent
+                                        spacing: Theming.spacingSm
+
+                                        MatusIcon {
+                                            visible: pill._addIcon !== ""
+                                            text: pill._addIcon
+                                            color: Theming.primary
+                                            font.pixelSize: Theming.iconSizeSm
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
+
+                                        Text {
+                                            text: pill._addName
+                                            color: Theming.surfaceOn
+                                            font.family: Theming.fontFamily
+                                            font.pixelSize: Theming.fontSizeSmall
+                                            font.variableAxes: Theming.fontAxesMedium
+                                            elide: Text.ElideRight
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: addMa
+
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            var list = root.layout.slice();
+                                            list.push(modelData.id);
+                                            root.onUpdate(list);
+                                        }
+                                    }
+
+                                    Behavior on color {
+                                        ColorAnimation {
+                                            duration: Theming.plainDurationShort3
+                                        }
+                                    }
+                                }
+                            }
+
+                            // --- Empty state ---
+                            Text {
+                                text: "No widgets available"
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeNormal
+                                visible: root.availableWidgets.length === 0
+                            }
                         }
                     }
                 }

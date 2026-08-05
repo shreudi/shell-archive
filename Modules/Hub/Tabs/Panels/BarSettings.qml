@@ -4,11 +4,11 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
 import qs.Components.Visual
-import qs.Modules.Hub.Layout
 import qs.Modules.Hub.Shared
+import qs.Modules.Hub.Tabs.Panels.Components
 
 Column {
-    // --- Helpers used by LayoutSection cards ---
+    // --- Helpers used by BarWidgetPicker cards ---
 
     id: root
 
@@ -100,7 +100,7 @@ Column {
             "icon": "dvr"
         }
     ]
-    // Shared expanded-section state for accordion behavior across LayoutSection cards
+    // Shared expanded-section state for accordion behavior across BarWidgetPicker cards
     // (opening one collapses any others). Reset when Settings closes.
     property string expandedSection: ""
 
@@ -436,9 +436,9 @@ Column {
             text: "Widget Layout"
         }
 
-        // Each LayoutSection card manages the widgets for one bar position
+        // Each BarWidgetPicker card manages the widgets for one bar position
         // Accordion: opening one collapses any others via shared expandedSection
-        LayoutSection {
+        BarWidgetPicker {
             sectionTitle: "Left"
             layout: MatusConfig.barLeftLayout
             availableWidgets: root.availableFor()
@@ -451,7 +451,7 @@ Column {
             }
         }
 
-        LayoutSection {
+        BarWidgetPicker {
             sectionTitle: "Middle"
             layout: MatusConfig.barMiddleLayout
             availableWidgets: root.availableFor()
@@ -464,7 +464,7 @@ Column {
             }
         }
 
-        LayoutSection {
+        BarWidgetPicker {
             sectionTitle: "Right"
             layout: MatusConfig.barRightLayout
             availableWidgets: root.availableFor()
