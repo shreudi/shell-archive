@@ -14,7 +14,11 @@ MatusCenteredOverlay {
             close();
         } else {
             sidebar.activeTab = 0;
-            wallpaperView.subViewIndex = 1;
+            // Deferred so the onActiveTabChanged reset (if any) runs first; the
+            // explicit set then wins regardless of signal timing.
+            Qt.callLater(function () {
+                wallpaperView.subViewIndex = 1;
+            });
             if (!isOpen)
                 open();
         }

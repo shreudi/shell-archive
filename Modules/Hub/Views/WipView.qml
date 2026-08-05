@@ -8,7 +8,6 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
-    // --- Public API ---
     property string title: ""
 
     color: "transparent"

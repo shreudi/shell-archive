@@ -157,6 +157,12 @@ Rectangle {
                         }
                     }
 
+                    // Sits ABOVE the FAB on purpose so hover tracking spans the whole
+                    // preview (incl. the FAB — the FAB opacity binds to containsMouse).
+                    // Clicks pass through via propagateComposedEvents. Do NOT reorder:
+                    // putting the FAB on top makes containsMouse false over its bounds
+                    // (MatusButton has its own hover-enabled MouseArea) and the FAB fades
+                    // out while hovered.
                     MouseArea {
                         id: previewMA
 

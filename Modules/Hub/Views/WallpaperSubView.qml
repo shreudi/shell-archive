@@ -123,7 +123,6 @@ Rectangle {
                         id: folderSplitBtn
 
                         mode: MatusSplitButton.Mode.TextOnly
-                        leftOpensMenu: true
                         menuWidth: 320
                         menuOnTop: false
                         type: MatusSplitButton.Type.Tonal
