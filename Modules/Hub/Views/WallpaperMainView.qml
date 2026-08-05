@@ -8,6 +8,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -368,6 +369,30 @@ Rectangle {
                         MatusLogger.log("Set", "Color generator reverted to default (matugen)");
                     }
                 }
+            }
+
+            MatusDivider {}
+
+            AppearanceSettings {
+                width: parent.width
+            }
+
+            MatusDivider {}
+
+            ScalingSettings {
+                width: parent.width
+            }
+
+            MatusDivider {}
+
+            TransparencySettings {
+                width: parent.width
+            }
+
+            MatusDivider {}
+
+            AnimationSettings {
+                width: parent.width
             }
         }
 
