@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
 import Qt.labs.folderlistmodel
@@ -192,41 +193,19 @@ Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
-                    Component.onCompleted: {
-                        if (root.activeProvider === 0)
-                            focusTimer.start();
-                    }
-
-                    Timer {
-                        id: focusTimer
-
-                        interval: 50
-                        onTriggered: grid.forceActiveFocus()
-                    }
-
-                    Connections {
-                        function onActiveProviderChanged() {
-                            if (root.activeProvider === 0)
-                                focusTimer.start();
-                        }
-
-                        target: root
-                    }
-
                     // Wallpaper thumbnail grid
                     GridView {
                         id: grid
 
                         anchors.fill: parent
                         clip: true
-                        cellWidth: Math.floor(width / 3)
+                        flickableDirection: Flickable.VerticalFlick
+                        leftMargin: Theming.spacingMd
+                        rightMargin: scrollBar.implicitWidth
+                        topMargin: Theming.spacingMd
+                        bottomMargin: Theming.spacingMd
+                        cellWidth: Math.floor((width - leftMargin - rightMargin) / 3)
                         cellHeight: Math.floor(cellWidth * 0.6)
-                        currentIndex: 0
-
-                        Keys.onReturnPressed: if (grid.currentItem)
-                            MatusWallpaperService.applyWallpaper(grid.currentItem.fileUrl)
-                        Keys.onEnterPressed: if (grid.currentItem)
-                            MatusWallpaperService.applyWallpaper(grid.currentItem.fileUrl)
 
                         model: FolderListModel {
                             folder: MatusWallpaperService.effectiveDirectory
@@ -242,8 +221,8 @@ Rectangle {
                             required property url fileUrl
                             required property int index
 
-                            width: GridView.view.cellWidth - Theming.spacing
-                            height: GridView.view.cellHeight - Theming.spacing
+                            width: GridView.view.cellWidth - Theming.spacingMd
+                            height: GridView.view.cellHeight - Theming.spacingMd
 
                             Rectangle {
                                 id: thumb
@@ -252,6 +231,15 @@ Rectangle {
                                 radius: Theming.radiusMd
                                 clip: true
                                 color: Theming.surfaceContainerHigh
+                                scale: thumbMouse.containsMouse ? 1.02 : 1.0
+                                z: thumbMouse.containsMouse ? 1 : 0
+
+                                Behavior on scale {
+                                    NumberAnimation {
+                                        duration: Theming.motionDurationFastEffects
+                                        easing.bezierCurve: Theming.motionCurveFastEffects
+                                    }
+                                }
 
                                 MaterialLoadingIndicator {
                                     anchors.centerIn: parent
@@ -279,6 +267,14 @@ Rectangle {
                                         maskSource: thumbMask
                                         maskThresholdMin: 0.5
                                         maskSpreadAtMin: 1.0
+                                        brightness: thumbMouse.containsMouse ? 0.10 : 0.0
+
+                                        Behavior on brightness {
+                                            NumberAnimation {
+                                                duration: Theming.motionDurationFastEffects
+                                                easing.bezierCurve: Theming.motionCurveFastEffects
+                                            }
+                                        }
                                     }
 
                                     Image {
@@ -295,16 +291,6 @@ Rectangle {
                                             MatusWallpaperService.ensureThumb(wpDelegate.fileUrl);
                                         }
                                     }
-                                }
-
-                                Rectangle {
-                                    id: selectionRing
-
-                                    anchors.fill: parent
-                                    radius: thumb.radius
-                                    color: "transparent"
-                                    border.width: (thumbMouse.containsMouse || grid.currentIndex === wpDelegate.index) ? 2 : 0
-                                    border.color: Theming.primary
                                 }
 
                                 Rectangle {
@@ -331,8 +317,29 @@ Rectangle {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onEntered: grid.currentIndex = wpDelegate.index
                                     onClicked: MatusWallpaperService.applyWallpaper(wpDelegate.fileUrl)
+                                }
+                            }
+                        }
+
+                        // Vertical scrollbar
+                        ScrollBar.vertical: ScrollBar {
+                            id: scrollBar
+
+                            active: grid.moving || grid.contentHeight > grid.height
+                            policy: ScrollBar.AsNeeded
+                            implicitWidth: Theming.spacingMd
+                            visible: grid.contentHeight > grid.height
+
+                            contentItem: Rectangle {
+                                radius: Theming.radiusHandle
+                                color: Theming.outlineVariant
+                                opacity: scrollBar.active ? Theming.opacitySecondary : 0
+
+                                Behavior on opacity {
+                                    NumberAnimation {
+                                        duration: Theming.plainDurationShort3
+                                    }
                                 }
                             }
                         }
