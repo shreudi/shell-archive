@@ -11,11 +11,10 @@ ColumnLayout {
     property int activeTab: 0
 
     implicitWidth: 260
-    Layout.preferredWidth: 260
     Layout.fillHeight: true
     spacing: Theming.spacingLg
 
-    // Search Settings Box Mockup
+    // Search bar (visual placeholder — not wired up yet)
     Rectangle {
         id: searchBox
 
@@ -49,7 +48,7 @@ ColumnLayout {
         }
     }
 
-    // Tab buttons list
+    // Scrollable tab button list
     Flickable {
         Layout.fillWidth: true
         Layout.fillHeight: true

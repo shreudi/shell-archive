@@ -14,6 +14,7 @@ Rectangle {
     Layout.fillWidth: true
     Layout.fillHeight: true
 
+    // Sub-view router: main settings ↔ select-wallpaper grid
     StackLayout {
         id: subViewStack
 

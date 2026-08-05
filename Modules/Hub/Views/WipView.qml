@@ -8,12 +8,14 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
+    // --- Public API ---
     property string title: ""
 
     color: "transparent"
     Layout.fillWidth: true
     Layout.fillHeight: true
 
+    // Centered placeholder content
     ColumnLayout {
         anchors.centerIn: parent
         spacing: Theming.spacingMd

@@ -34,6 +34,7 @@ MatusCenteredOverlay {
         target: sidebar
     }
 
+    // Root layout: sidebar + content stack
     RowLayout {
         anchors.fill: parent
         anchors.margins: Theming.spacingLg

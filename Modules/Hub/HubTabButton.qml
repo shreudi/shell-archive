@@ -8,6 +8,7 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
+    // --- Public API ---
     property string iconName: ""
     property string title: ""
     property string subtitle: ""
@@ -26,6 +27,7 @@ Rectangle {
         }
     }
 
+    // Icon + title/subtitle row
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: Theming.spacingMd

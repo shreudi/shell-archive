@@ -22,6 +22,7 @@ Rectangle {
     Layout.fillWidth: true
     Layout.fillHeight: true
 
+    // Main column: header, provider pills, provider stack
     ColumnLayout {
         id: mainCol
 
@@ -212,6 +213,7 @@ Rectangle {
                         target: root
                     }
 
+                    // Wallpaper thumbnail grid
                     GridView {
                         id: grid
 
@@ -336,6 +338,7 @@ Rectangle {
                         }
                     }
 
+                    // Empty-state label when no images found
                     Text {
                         anchors.centerIn: parent
                         visible: grid.count === 0

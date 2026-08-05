@@ -16,8 +16,7 @@ Rectangle {
 
     signal changeWallpaperRequested
 
-    // Helper functions for scheme name labels
-    function _typeLabel(value) {
+    function typeLabel(value) {
         var map = {
             "scheme-tonal-spot": "Tonal spot",
             "scheme-content": "Content",
@@ -33,7 +32,7 @@ Rectangle {
         return map[value] || value;
     }
 
-    function _typeIndex(value) {
+    function typeIndex(value) {
         var order = ["scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant", "scheme-smart"];
         var idx = order.indexOf(value);
         return idx >= 0 ? idx : 0;
@@ -43,6 +42,7 @@ Rectangle {
     Layout.fillWidth: true
     Layout.fillHeight: true
 
+    // Scrollable settings content
     Flickable {
         id: flickable
 
@@ -64,6 +64,7 @@ Rectangle {
             width: parent.width - scrollBar.implicitWidth
             spacing: Theming.spacingLg
 
+            // Page title
             Text {
                 text: "Wallpaper & Theming"
                 color: Theming.primary
@@ -134,7 +135,6 @@ Rectangle {
                         text: "Change wallpaper"
                         iconName: "wallpaper"
                         active: true
-                        buttonHeight: 44
                         enabled: MatusConfig.wallpaperEnabled
                         opacity: (previewMA.containsMouse && enabled) ? 1.0 : 0.0
                         visible: opacity > 0.01
@@ -285,7 +285,7 @@ Rectangle {
                     iconName: "invert_colors"
                     title: "Scheme type"
                     active: true
-                    subtitle: root._typeLabel(MatusConfig.matugenType)
+                    subtitle: root.typeLabel(MatusConfig.matugenType)
 
                     MatusSplitButton {
                         mode: MatusSplitButton.Mode.TextOnly
@@ -331,7 +331,7 @@ Rectangle {
                                 value: "scheme-smart"
                             }
                         ]
-                        currentIndex: root._typeIndex(MatusConfig.matugenType)
+                        currentIndex: root.typeIndex(MatusConfig.matugenType)
                         onSelected: function (index) {
                             MatusConfig.matugenType = model[index].value;
                             MatusLogger.log("Set", "Matugen scheme type: " + model[index].value);
@@ -379,6 +379,7 @@ Rectangle {
             }
         }
 
+        // Vertical scrollbar
         ScrollBar.vertical: ScrollBar {
             id: scrollBar
 
