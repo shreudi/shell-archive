@@ -2,17 +2,14 @@ import QtQuick
 import qs.Core
 import qs.Services
 import qs.Components.Rows
+import qs.Modules.Hub.Shared
 
 Column {
     width: parent.width
     spacing: Theming.spacing
 
-    Text {
+    HubSectionHeader {
         text: "Weather"
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesDemiBold
     }
 
     MatusTextInputRow {

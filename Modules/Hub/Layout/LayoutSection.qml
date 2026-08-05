@@ -12,14 +12,13 @@ Rectangle {
     property string sectionTitle: ""
     property var layout: []
     property var availableWidgets: []
-    property var getWidgetName: function(id) {
+    property var getWidgetName: function (id) {
         return id;
     }
-    property var getWidgetIcon: function(id) {
+    property var getWidgetIcon: function (id) {
         return "";
     }
-    property var onUpdate: function(list) {
-    }
+    property var onUpdate: function (list) {}
     property string expandedSection: ""
     // --- Internal state ---
     readonly property bool _dropdownOpen: expandedSection === sectionTitle
@@ -189,7 +188,7 @@ Rectangle {
                                     }
                                     onCentroidChanged: {
                                         if (!active)
-                                            return ;
+                                            return;
 
                                         var dragX2 = dragHandler.centroid.scenePosition.x;
                                         var dragY2 = dragHandler.centroid.scenePosition.y;
@@ -351,7 +350,7 @@ Rectangle {
                     // the host height to the loaded content's implicitHeight for auto-sizing
                     onItemChanged: {
                         if (item) {
-                            item.availableWidgets = Qt.binding(function() {
+                            item.availableWidgets = Qt.binding(function () {
                                 var onAdd = function onAdd(id) {
                                     var list = root.layout.slice();
                                     list.push(id);
@@ -360,7 +359,7 @@ Rectangle {
                                 var onClose = function onClose() {
                                     root.toggleDropdown();
                                 };
-                                return root.availableWidgets.map(function(w) {
+                                return root.availableWidgets.map(function (w) {
                                     return {
                                         "id": w.id,
                                         "name": w.name,
@@ -370,7 +369,7 @@ Rectangle {
                                     };
                                 });
                             });
-                            root._pickerHeight = Qt.binding(function() {
+                            root._pickerHeight = Qt.binding(function () {
                                 if (!item)
                                     return 50;
 

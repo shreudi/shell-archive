@@ -23,7 +23,7 @@ Rectangle {
         anchors.fill: parent
         currentIndex: root.subViewIndex
 
-        PanelsMainView {
+        PanelsHome {
             onBarSubViewRequested: root.subViewIndex = 1
             onDockSubViewRequested: root.subViewIndex = 2
             onTraySubViewRequested: root.subViewIndex = 3
@@ -40,7 +40,7 @@ Rectangle {
             onBackRequested: root.subViewIndex = 0
         }
 
-        SystemTraySubView {
+        TraySubView {
             onBackRequested: root.subViewIndex = 0
         }
 

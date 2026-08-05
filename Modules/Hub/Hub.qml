@@ -4,7 +4,10 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Overlays
-import qs.Modules.Hub.Views
+import qs.Modules.Hub
+import qs.Modules.Hub.Tabs.Panels
+import qs.Modules.Hub.Tabs.Services
+import qs.Modules.Hub.Tabs.Wallpaper
 
 MatusCenteredOverlay {
     id: root
@@ -86,7 +89,7 @@ MatusCenteredOverlay {
             Layout.fillHeight: true
             currentIndex: sidebar.activeTab
 
-            WallpaperView {
+            WallpaperTab {
                 id: wallpaperView
 
                 overlay: root
@@ -105,11 +108,11 @@ MatusCenteredOverlay {
                 title: "Audio Settings"
             }
 
-            PanelsView {
+            PanelsTab {
                 id: panelsView
             }
 
-            ServicesView {
+            ServicesTab {
                 id: servicesView
             }
 

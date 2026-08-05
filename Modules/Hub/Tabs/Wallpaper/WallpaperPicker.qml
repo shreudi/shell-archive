@@ -10,8 +10,9 @@ import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Visual
+import qs.Modules.Hub
 
-Rectangle {
+HubView {
     id: root
 
     property var overlay: null
@@ -19,38 +20,19 @@ Rectangle {
 
     signal backRequested
 
-    color: "transparent"
-    Layout.fillWidth: true
-    Layout.fillHeight: true
+    title: "Select wallpaper"
+    showBackButton: true
+    useScrollView: false
 
-    // Main column: header, provider pills, provider stack
-    ColumnLayout {
-        id: mainCol
+    onBackClicked: root.backRequested()
 
-        anchors.fill: parent
-        spacing: Theming.spacingMd
+    bodyChildren: [
+        // Main column: provider pills, provider stack
+        ColumnLayout {
+            id: mainCol
 
-        // Header: Back Button + Title
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theming.spacingSm
-
-            MatusIconButton {
-                iconName: "arrow_back"
-                flat: true
-                iconColor: Theming.primary
-                onClicked: root.backRequested()
-            }
-
-            Text {
-                text: "Select wallpaper"
-                color: Theming.primary
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeHuge
-                font.variableAxes: Theming.fontAxesDemiBold
-                Layout.fillWidth: true
-            }
-        }
+            anchors.fill: parent
+            spacing: Theming.spacingMd
 
         // General section with Provider select pills
         ColumnLayout {
@@ -373,6 +355,7 @@ Rectangle {
             }
         }
     }
+    ]
 
     // Local WIP placeholder for not-yet-implemented providers (Wallhaven, etc.).
     component WipProvider: Item {

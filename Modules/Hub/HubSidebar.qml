@@ -10,6 +10,57 @@ ColumnLayout {
 
     property int activeTab: 0
 
+    property var tabModel: [
+        {
+            icon: "wallpaper",
+            title: "Wallpaper & Theming",
+            subtitle: "Wallpaper, fonts, colours",
+            wip: false
+        },
+        {
+            icon: "wifi",
+            title: "Network",
+            subtitle: "Wi-Fi, ethernet, VPN",
+            wip: true
+        },
+        {
+            icon: "devices",
+            title: "Connected devices",
+            subtitle: "Bluetooth, pairing",
+            wip: true
+        },
+        {
+            icon: "volume_up",
+            title: "Audio",
+            subtitle: "App volumes, devices",
+            wip: true
+        },
+        {
+            icon: "splitscreen",
+            title: "Panels",
+            subtitle: "Layouts, sizes, toggles",
+            wip: false
+        },
+        {
+            icon: "settings",
+            title: "Services",
+            subtitle: "System services",
+            wip: false
+        },
+        {
+            icon: "extension",
+            title: "Plugins",
+            subtitle: "Manage plugins",
+            wip: true
+        },
+        {
+            icon: "update",
+            title: "Updates",
+            subtitle: "System updates",
+            wip: true
+        }
+    ]
+
     implicitWidth: 260
     Layout.fillHeight: true
     spacing: Theming.spacingLg
@@ -61,68 +112,16 @@ ColumnLayout {
             anchors.fill: parent
             spacing: Theming.spacingLg
 
-            HubTabButton {
-                iconName: "wallpaper"
-                title: "Wallpaper & Theming"
-                subtitle: "Wallpaper, fonts, colours"
-                active: root.activeTab === 0
-                onClicked: root.activeTab = 0
-            }
+            Repeater {
+                model: root.tabModel
 
-            HubTabButton {
-                iconName: "wifi"
-                title: "Network"
-                subtitle: "Wi-Fi, ethernet, VPN"
-                active: root.activeTab === 1
-                onClicked: root.activeTab = 1
-            }
+                HubTabButton {
+                    active: root.activeTab === index
+                    enabled: !modelData.wip
+                    opacity: enabled ? 1.0 : Theming.opacityDisabled
 
-            HubTabButton {
-                iconName: "devices"
-                title: "Connected devices"
-                subtitle: "Bluetooth, pairing"
-                active: root.activeTab === 2
-                onClicked: root.activeTab = 2
-            }
-
-            HubTabButton {
-                iconName: "volume_up"
-                title: "Audio"
-                subtitle: "App volumes, devices"
-                active: root.activeTab === 3
-                onClicked: root.activeTab = 3
-            }
-
-            HubTabButton {
-                iconName: "splitscreen"
-                title: "Panels"
-                subtitle: "Layouts, sizes, toggles"
-                active: root.activeTab === 4
-                onClicked: root.activeTab = 4
-            }
-
-            HubTabButton {
-                iconName: "settings"
-                title: "Services"
-                subtitle: "System services"
-                active: root.activeTab === 5
-                onClicked: root.activeTab = 5
-            }
-
-            HubTabButton {
-                iconName: "extension"
-                title: "Plugins"
-                subtitle: "Manage plugins"
-                active: root.activeTab === 6
-                onClicked: root.activeTab = 6
-            }
-
-            HubTabButton {
-                iconName: "update"
-                title: "Updates"
-                subtitle: "System updates"
-                active: root.activeTab === 7
-                onClicked: root.activeTab = 7
+                    onClicked: root.activeTab = index
+                }
             }
         }
     }

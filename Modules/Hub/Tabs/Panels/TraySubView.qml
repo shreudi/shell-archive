@@ -2,18 +2,19 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Modules.Hub
 
 HubView {
     id: root
 
     signal backRequested
 
-    title: "Workspace Settings"
+    title: "System Tray Settings"
     showBackButton: true
 
     onBackClicked: backRequested()
 
-    WorkspaceSettings {
+    TraySettings {
         width: parent.width
     }
 }

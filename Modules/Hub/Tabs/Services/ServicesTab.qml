@@ -19,7 +19,7 @@ Rectangle {
         anchors.fill: parent
         currentIndex: root.subViewIndex
 
-        ServicesMainView {
+        ServicesHome {
             onNightLightSubViewRequested: root.subViewIndex = 1
             onIdleSubViewRequested: root.subViewIndex = 2
         }

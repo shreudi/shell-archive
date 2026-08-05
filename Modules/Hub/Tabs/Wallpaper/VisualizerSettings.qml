@@ -4,6 +4,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
+import qs.Modules.Hub.Shared
 
 Column {
     id: root
@@ -42,12 +43,8 @@ Column {
     width: parent.width
     spacing: Theming.spacing
 
-    Text {
+    HubSectionHeader {
         text: "Audio Visualizer"
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesDemiBold
     }
 
     MatusSettingsRow {

@@ -9,9 +9,12 @@ Rectangle {
     id: root
 
     // --- Public API ---
-    property string iconName: ""
-    property string title: ""
-    property string subtitle: ""
+    required property int index
+    required property var modelData
+
+    property string iconName: modelData.icon
+    property string title: modelData.title
+    property string subtitle: modelData.subtitle
     property bool active: false
 
     signal clicked

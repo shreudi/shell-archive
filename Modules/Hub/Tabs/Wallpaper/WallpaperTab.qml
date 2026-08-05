@@ -21,7 +21,7 @@ Rectangle {
         anchors.fill: parent
         currentIndex: root.subViewIndex
 
-        WallpaperMainView {
+        WallpaperHome {
             barWindow: root.barWindow
             onChangeWallpaperRequested: root.subViewIndex = 1
             onAppearanceSettingsRequested: root.subViewIndex = 2
@@ -29,7 +29,7 @@ Rectangle {
             onWallpaperSettingsRequested: root.subViewIndex = 4
         }
 
-        WallpaperSubView {
+        WallpaperPicker {
             overlay: root.overlay
             onBackRequested: root.subViewIndex = 0
         }
@@ -38,11 +38,11 @@ Rectangle {
             onBackRequested: root.subViewIndex = 0
         }
 
-        BackgroundWidgetSubView {
+        VisualizerSubView {
             onBackRequested: root.subViewIndex = 0
         }
 
-        WallpaperSettingsSubView {
+        WallpaperSettings {
             onBackRequested: root.subViewIndex = 0
         }
     }

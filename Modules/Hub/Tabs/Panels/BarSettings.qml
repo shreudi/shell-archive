@@ -4,7 +4,8 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
 import qs.Components.Visual
-import qs.Modules.Hub.Views.Components
+import qs.Modules.Hub.Layout
+import qs.Modules.Hub.Shared
 
 Column {
     // --- Helpers used by LayoutSection cards ---
@@ -347,12 +348,8 @@ Column {
         width: parent.width
         spacing: Theming.spacing
 
-        Text {
+        HubSectionHeader {
             text: "Bar Widgets"
-            color: Theming.primary
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-            font.variableAxes: Theming.fontAxesDemiBold
         }
 
         MatusSettingsRow {
@@ -435,12 +432,8 @@ Column {
         width: parent.width
         spacing: Theming.spacing
 
-        Text {
+        HubSectionHeader {
             text: "Widget Layout"
-            color: Theming.primary
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-            font.variableAxes: Theming.fontAxesDemiBold
         }
 
         // Each LayoutSection card manages the widgets for one bar position

@@ -3,17 +3,14 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
+import qs.Modules.Hub.Shared
 
 Column {
     width: parent.width
     spacing: Theming.spacing
 
-    Text {
+    HubSectionHeader {
         text: "Animations"
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesDemiBold
     }
 
     MatusSettingsRow {
