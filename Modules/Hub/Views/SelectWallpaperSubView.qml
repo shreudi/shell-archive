@@ -146,8 +146,6 @@ Rectangle {
                         customTextColor: Theming.secondaryContainerOn
                         onClicked: {
                             MatusLogger.log("Wp", "Opening folder picker");
-                            if (root.overlay)
-                                root.overlay.close();
                             folderPicker.running = true;
                         }
                     }
@@ -162,9 +160,9 @@ Rectangle {
                         onClicked: MatusWallpaperService.removeDirectory(MatusWallpaperService.selectedDirectoryIndex)
                     }
 
-                    // GTK folder picker process (yad). Runs on demand; closes the overlay
-                    // while open so the layer shell doesn't render under yad's window.
-                    // Reopens after yad exits regardless of cancel/OK.
+                    // GTK folder picker process (yad). Closes the overlay only when
+                    // yad actually starts (onStarted), so a missing yad binary won't
+                    // leave the overlay closed. Reopens after yad exits.
                     Process {
                         id: folderPicker
 
@@ -178,6 +176,7 @@ Rectangle {
                             }
                         }
 
+                        onStarted: if (root.overlay) root.overlay.close()
                         onExited: function (exitCode) {
                             if (exitCode !== 0)
                                 MatusLogger.log("Wp", "Folder picker cancelled (exit " + exitCode + ")");
@@ -347,108 +346,57 @@ Rectangle {
             }
 
             // Provider 1: Wallhaven (WIP)
-            Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: Theming.spacingMd
-
-                    MatusIcon {
-                        text: "construction"
-                        color: Theming.primary
-                        font.pixelSize: Theming.iconSizeXXl * 2
-                        Layout.alignment: Qt.AlignHCenter
-                    }
-
-                    Text {
-                        text: "Work in Progress"
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeLarge
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        Layout.alignment: Qt.AlignHCenter
-                    }
-
-                    Text {
-                        text: "Wallhaven integration is currently under development."
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        Layout.alignment: Qt.AlignHCenter
-                    }
-                }
+            WipProvider {
+                description: "Wallhaven integration is currently under development."
             }
 
             // Provider 2: Wallpaper Engine (WIP)
-            Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: Theming.spacingMd
-
-                    MatusIcon {
-                        text: "construction"
-                        color: Theming.primary
-                        font.pixelSize: Theming.iconSizeXXl * 2
-                        Layout.alignment: Qt.AlignHCenter
-                    }
-
-                    Text {
-                        text: "Work in Progress"
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeLarge
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        Layout.alignment: Qt.AlignHCenter
-                    }
-
-                    Text {
-                        text: "Wallpaper Engine integration is currently under development."
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        Layout.alignment: Qt.AlignHCenter
-                    }
-                }
+            WipProvider {
+                description: "Wallpaper Engine integration is currently under development."
             }
 
             // Provider 3: Random (WIP)
-            Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
+            WipProvider {
+                description: "Random wallpaper selection is currently under development."
+            }
+        }
+    }
 
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: Theming.spacingMd
+    // Local WIP placeholder for not-yet-implemented providers (Wallhaven, etc.).
+    component WipProvider : Item {
+        id: wip
 
-                    MatusIcon {
-                        text: "construction"
-                        color: Theming.primary
-                        font.pixelSize: Theming.iconSizeXXl * 2
-                        Layout.alignment: Qt.AlignHCenter
-                    }
+        property string description: ""
 
-                    Text {
-                        text: "Work in Progress"
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeLarge
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        Layout.alignment: Qt.AlignHCenter
-                    }
+        Layout.fillWidth: true
+        Layout.fillHeight: true
 
-                    Text {
-                        text: "Random wallpaper selection is currently under development."
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        Layout.alignment: Qt.AlignHCenter
-                    }
-                }
+        ColumnLayout {
+            anchors.centerIn: parent
+            spacing: Theming.spacingMd
+
+            MatusIcon {
+                text: "construction"
+                color: Theming.primary
+                font.pixelSize: Theming.iconSizeXXl * 2
+                Layout.alignment: Qt.AlignHCenter
+            }
+
+            Text {
+                text: "Work in Progress"
+                color: Theming.surfaceOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeLarge
+                font.variableAxes: Theming.fontAxesDemiBold
+                Layout.alignment: Qt.AlignHCenter
+            }
+
+            Text {
+                text: wip.description
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmall
+                Layout.alignment: Qt.AlignHCenter
             }
         }
     }

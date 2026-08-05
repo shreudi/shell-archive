@@ -71,6 +71,13 @@ dispatch "powerMenu"
 sleep 0.5
 
 echo ""
+echo "--- Hub toggle ---"
+dispatch "hub"
+sleep 1.5
+dispatch "hub"
+sleep 0.5
+
+echo ""
 echo "--- Wallpaper picker toggle ---"
 dispatch "wallpaperPicker"
 sleep 1.5

@@ -110,21 +110,9 @@ Item {
         }
 
         function onToggleWallpaperPicker() {
-            if (!hubLoader.active) {
-                hubLoader.active = true;
-                wpPendingTimer.start();
-            } else if (hubLoader.item) {
-                hubLoader.item.toggleWallpaperPicker();
-            }
+            hubLoader.toggleAs("toggleWallpaperPicker");
         }
 
         target: MatusOverlays
-    }
-
-    Timer {
-        id: wpPendingTimer
-
-        interval: 100
-        onTriggered: if (hubLoader.item) hubLoader.item.toggleWallpaperPicker()
     }
 }

@@ -10,30 +10,13 @@ MatusCenteredOverlay {
     id: root
 
     function toggleWallpaperPicker() {
-        if (!isOpen) {
-            sidebar.activeTab = 0;
-            const wallpaperView = viewStack.children[0];
-            if (wallpaperView && wallpaperView.subViewIndex !== undefined) {
-                wallpaperView.subViewIndex = 1;
-            }
-            open();
+        if (isOpen && sidebar.activeTab === 0 && wallpaperView.subViewIndex === 1) {
+            close();
         } else {
-            if (sidebar.activeTab === 0) {
-                const wallpaperView = viewStack.children[0];
-                if (wallpaperView && wallpaperView.subViewIndex === 1) {
-                    close();
-                } else {
-                    if (wallpaperView && wallpaperView.subViewIndex !== undefined) {
-                        wallpaperView.subViewIndex = 1;
-                    }
-                }
-            } else {
-                sidebar.activeTab = 0;
-                const wallpaperView = viewStack.children[0];
-                if (wallpaperView && wallpaperView.subViewIndex !== undefined) {
-                    wallpaperView.subViewIndex = 1;
-                }
-            }
+            sidebar.activeTab = 0;
+            wallpaperView.subViewIndex = 1;
+            if (!isOpen)
+                open();
         }
     }
 
