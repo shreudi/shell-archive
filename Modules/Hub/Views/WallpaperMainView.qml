@@ -42,11 +42,28 @@ Rectangle {
     Layout.fillWidth: true
     Layout.fillHeight: true
 
+    // Page title (alwayus on top)
+    Text {
+        id: pageTitle
+
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text: "Wallpaper & Theming"
+        color: Theming.primary
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSizeHuge
+        font.variableAxes: Theming.fontAxesDemiBold
+    }
+
     // Scrollable settings content
     Flickable {
         id: flickable
 
-        anchors.fill: parent
+        anchors.top: pageTitle.bottom
+        anchors.topMargin: Theming.spacingLg
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
         contentWidth: width
         contentHeight: contentCol.implicitHeight
         clip: true
@@ -63,15 +80,6 @@ Rectangle {
 
             width: parent.width - scrollBar.implicitWidth
             spacing: Theming.spacingLg
-
-            // Page title
-            Text {
-                text: "Wallpaper & Theming"
-                color: Theming.primary
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeHuge
-                font.variableAxes: Theming.fontAxesDemiBold
-            }
 
             // Landscape Preview Container
             Item {
