@@ -6,7 +6,7 @@ This directory contains the developer documentation and design constraints for M
 
 ### 1. Architecture
 *   **[system-services.md](architecture/system-services.md)**
-    *   *Keywords:* services, API, Pipewire, Bluetooth, UPower, Battery, Network, nmcli, Process, FileView, polling, rate-limiting, optimistic updates, IPC.
+    *   *Keywords:* services, API, Pipewire, Bluetooth, UPower, Battery, Network, nmcli, Process, FileView, polling, rate-limiting, optimistic updates, IPC, wallpaper, matugen, yad, thumbnail cache, symlinks.
     *   *Focus:* Guidelines for interacting with system resources and external processes.
 *   **[bar-panels.md](architecture/bar-panels.md)**
     *   *Keywords:* bar, hugging mode, flat mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray.
@@ -26,7 +26,7 @@ This directory contains the developer documentation and design constraints for M
     *   *Keywords:* tokens, fonts, spacing, padding, radius, sizes, colors, variable axes, scale multiplier, MatusConfig, Material 3, M3.
     *   *Focus:* Core design tokens, theme configurations, scales, and M3 Expressive specifications.
 *   **[components.md](ui/components.md)**
-    *   *Keywords:* MatusButton, MatusSlider, MatusSliderRow, MatusDetailHost, MatusConfirmPopup, MatusBarPillWidget, MatusAnchoredOverlay, MatusCenteredOverlay, MatusRowLayout, MatusOverlays, MatusWaveSlider, RoundCorner, API.
+    *   *Keywords:* MatusButton, MatusSlider, MatusSliderRow, MatusDetailHost, MatusConfirmPopup, MatusBarPillWidget, MatusAnchoredOverlay, MatusCenteredOverlay, MatusRowLayout, MatusOverlays, MatusWaveSlider, MatusSplitButton, RoundCorner, API.
     *   *Focus:* Shared component library documentation and usage parameters.
 *   **[motion-and-shapes.md](ui/motion-and-shapes.md)**
     *   *Keywords:* animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand.

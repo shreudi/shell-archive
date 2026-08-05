@@ -1,5 +1,5 @@
 # System Services Integration Architecture
-`Keywords: services, API, Pipewire, Bluetooth, UPower, Battery, Network, nmcli, Process, FileView, polling, rate-limiting, optimistic updates, IPC`
+`Keywords: services, API, Pipewire, Bluetooth, UPower, Battery, Network, nmcli, Process, FileView, polling, rate-limiting, optimistic updates, IPC, wallpaper, matugen, yad, thumbnail cache, symlinks`
 
 Matushell integrates with system services using a strict priority ladder. Native QML APIs and kernel file watchers are favored over spawning processes to prevent blocking the single-threaded QML event loop.
 
@@ -56,6 +56,17 @@ Matushell integrates with system services using a strict priority ladder. Native
 *   **Backend:** `Quickshell.SystemClock`.
 *   **Rule:** Do not use `new Date()` combined with a QML `Timer`. Bind directly to the `SystemClock.date` property. Specify appropriate precision (e.g., `Seconds` for Clock, `Hours` for Date).
 
+### 2.7 Wallpaper & Color Generation (`MatusWallpaperService`)
+*   **Backend:** Hybrid:
+    *   Singleton `Process` running `matugen` (or a user-supplied custom generator via `useCustomGenerator`/`wallpaperGenerator`).
+    *   `Quickshell.execDetached()` for the thumbnail script (`scripts/wallthumb.sh` → `magick`) and the resilience-symlink write.
+    *   `yad --file --directory` as a one-shot `Process` in `WallpaperSubView.qml` for the folder picker.
+*   **Multi-directory model:** `MatusConfig.wallpaperDirectories` (array) is the source of truth; `selectedDirectoryIndex` is ephemeral. `directoryModel` exposes `[{text, value}]` for `MatusSplitButton` (labels use the last two path segments). `addDirectory`/`removeDirectory`/`selectDirectory` mutate and persist.
+*   **Rule:** Do not spawn `matugen` on a timer or poll wallpaper files. Recoloring is event-driven: `applyWallpaper`, `Theming.recolorRequested`, or the startup hook (`maybeStartupMatugen`, guarded by `startupMatugenDone`).
+*   **Write Pattern (matugen):** The singleton `Process` serializes overlapping calls via `onExited` — last-wins re-run if a newer path/mode queued while running. No debounce (only adds latency). matugen writes `~/.cache/matugen/quickshell.json`, which `Theming.qml` watches — no extra wiring. Custom generators substitute `$wallpaper`/`$mode`/`$output`.
+*   **Write Pattern (thumbnails):** djb2 hash of the absolute path (pure JS, zero spawns) keys the cache at `~/.cache/matushell/wallthumbs`. `ensureThumb` is fire-and-forget; `wallthumb.sh` does an atomic `tmp → mv`. Wallpapers are write-once — `rm -rf` the dir to force regen.
+*   **Resilience symlink:** `~/.config/Matushell/current` (config artifact, not cache) lets external tools grab the last-used wallpaper without parsing `settings.json`.
+
 ---
 
 ## 3. Keyboard & OSD Architecture
@@ -88,4 +99,6 @@ To prevent duplicate keypresses on laptop media keys (where `XF86Audio*` is hand
 | Write to Clipboard | **Process (One-shot)** | `Quickshell.execDetached(["wl-copy"])` |
 | Evaluate Math (Launcher) | **Process (One-shot)** | `Process { command: ["qalc", "-t", expr] }` (300ms debounced) |
 | Pick Screen Color | **Process (One-shot)** | `Process { command: ["hyprpicker", "-a"] }` |
-| Generate Color Scheme | **Process (One-shot)** | `Process { command: ["matugen", "image", path, "--json", "true"] }` |
+| Pick Wallpaper Folder | **Process (One-shot)** | `Process { command: ["yad", "--file", "--directory", ...]; stdout: StdioCollector }` (overlay close deferred to `onStarted`, reopen on `onExited`) |
+| Generate Wallpaper Thumbnail | **Process (One-shot)** | `Quickshell.execDetached([wallthumbScript, src, dest, size])` (atomic write, fire-and-forget) |
+| Generate Color Scheme | **Process (One-shot)** | `Process { command: ["matugen", "image", path, "--json", "true"] }` (singleton, last-wins serial via `onExited`) |

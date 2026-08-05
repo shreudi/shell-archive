@@ -55,7 +55,7 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 
 `MatusConfig.wallpaperEnabled` (default `true`) is the master switch for the wallpaper manager. When `false`:
 - `Wallpaper {}` is gated behind a Quickshell `LazyLoader` in `shell.qml` — no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated (its boot anchor lives in `Wallpaper.qml`).
-- `MatusWallpaperService._maybeStartupMatugen()` / `recolor()` / `_runMatugen()` early-return — Matushell never spawns `matugen image`.
+- `MatusWallpaperService.maybeStartupMatugen()` / `recolor()` / `runMatugen()` early-return — Matushell never spawns `matugen image`.
 - The bar widget (`isWidgetVisible` case in `BarContent.qml`), the picker `GlobalShortcut` (Loader-gated), and dependent `WallpaperSettings` rows are hidden.
 
 **Color pipeline stays decoupled.** `Theming.colorFile` (the `FileView` watching `~/.cache/matugen/quickshell.json`) is independent of the service — it picks up cache writes from *any* external matugen/swww/hyprpaper run. `setThemeMode()`/`toggleTheme()` skip `recolorRequested()` when disabled and rely on the already-set `currentTheme` to flip palettes from the baked defaults or cached output.

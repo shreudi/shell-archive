@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -80,6 +80,26 @@ M3 connected segmented button group. Used for mutually exclusive mode selections
 
 ### 2.5 `MatusToggleSwitch`
 Animated M3 switch. Used for boolean states inside rows.
+
+### 2.6 `MatusSplitButton`
+M3 split button — a pill segmented into a left "action/active display" half and a right chevron half that toggles a flyout menu. Used by the Hub wallpaper picker (folder selector, scheme-type selector) and anywhere a dropdown needs to also show the current value inline.
+*   **Properties:**
+    *   `model` (`var`, Default: `[]`): Array of strings or `{text, icon, value, activeText, activeIcon}` objects. `activeText`/`activeIcon` override what the left half shows when that item is selected (useful for shortening long labels in the compact display).
+    *   `currentIndex` (`int`, Default: `0`): Selected entry.
+    *   `type` (`enum`, Default: `MatusSplitButton.Type.Filled`): `Filled` (`primary` background) or `Tonal` (`secondaryContainer`).
+    *   `mode` (`enum`, Default: `MatusSplitButton.Mode.TextAndIcon`): `TextAndIcon`, `TextOnly`, `IconOnly` — gates whether icon, text, or both show in the left half.
+    *   `menuOnTop` (`bool`, Default: `false`): When `true`, the flyout opens above the button instead of below.
+    *   `leftOpensMenu` (`bool`, Default: `true`): When `true`, clicking the left half also toggles the menu (pure dropdown behavior). When `false`, the left half only emits `actionClicked()` and the chevron is the sole way to open the menu (true split semantics).
+    *   `menuWidth` (`real`, Default: `0`): `0` = auto-size to the widest menu item (with a 200px floor). Caller can override for wider/clamped content.
+    *   `customWidth` (`real`, Default: `0`): When `> 0`, the whole button adopts this width (left half fills remaining space, text elides); `0` = auto-size to content.
+    *   `buttonHeight` / `fontSize` / `iconSize` (`real`): Sizing knobs.
+    *   `expanded` (`bool`, Default: `false`): Flyout open state (two-way).
+*   **Signals:**
+    *   `selected(int index)`: Emitted on menu item click; `expanded` is reset to `false` automatically.
+    *   `actionClicked()`: Emitted on left-half click (only meaningful when `leftOpensMenu: false`).
+*   **Flyout architecture:** The menu is gated by a `Loader { active: expanded }` and reparents to `rightHalf.QsWindow.contentItem` on construction. Two reasons: (1) the parent binding must not fire during the host `PanelWindow`'s tree-walk — reparenting mid-walk triggers a recursive `refWindow` segfault; loading only after `expanded` flips guarantees the window is fully constructed. (2) Reparenting escapes inner clip (e.g. when the button lives inside a `Flickable`, the menu must overlay the scrollable area). A `TransformWatcher` (`rightHalf.QsWindow.contentItem` ↔ `rightHalf`) re-evaluates the menu's `x`/`y` bindings on scroll, layout reflow, and window resize, keeping it pinned to the chevron. Full-screen dismiss `MouseArea` closes on any click.
+*   **Auto-width:** A hidden `Text` (the "widest measurer") scans `model` once and contributes `_measuredContentWidth`; the effective card width is `max(implicitWidth, _measuredContentWidth, 200)`. This avoids a per-item hidden Repeater (a deliberate v1 simplification — proper text-metric measurement would need one; switch if the floor becomes limiting).
+*   **Morph:** Chevron rotates 180° on expand (`motionDurationDefaultSpatial`); the right half's inner corners morph from `radiusTrack` to full pill (`plainDurationShort3`, `plainEasingStandardDecel`) for the connected Caelestia detail.
 
 ---
 
@@ -200,7 +220,7 @@ Shared anchored panel overlay that centralizes section-aware positioning, oversh
 *   **Pre-registration:** Pre-registers both windows with the compositor at boot so the first user toggle is lag-free. Deferred until `MatusOverlays.shellReady` via `_preRegister()` (guarded by `_preRegDone`), with a `Connections` fallback for overlays constructed before readiness — see [startup-and-boot.md section 7](../architecture/startup-and-boot.md).
 
 ### 5.2 `MatusCenteredOverlay`
-Shared screen-centered modal overlay. Unlike `MatusAnchoredOverlay` (which anchors to a bar section edge), this centers a single card on screen with a full-screen scrim. Used by `MatusConfirmPopup`.
+Shared screen-centered modal overlay. Unlike `MatusAnchoredOverlay` (which anchors to a bar section edge), this centers a single card on screen with a full-screen scrim. Used by `MatusConfirmPopup` and the Hub (`Modules/Hub/Hub.qml`).
 *   **Properties:**
     *   `barWindow` (`var`): Provides the `screen` reference.
     *   `modalWidth` / `modalHeight` (`int`, Default: `400`): Card dimensions.
@@ -260,9 +280,12 @@ Shared panel open/close animation state, used by Control Center and Settings pan
 *   **Timing:** Uses `motionCurveDefaultSpatial` curve over `plainDurationMedium1` (250ms).
 
 ### 5.6 `MatusLazyLoader`
-Reusable lazy-load wrapper for rarely-accessed panels (Settings, PowerMenu). Extends `Loader` with the toggle/pending/timer pattern so callers don't duplicate it.
+Reusable lazy-load wrapper for rarely-accessed panels (Settings, PowerMenu, Hub). Extends `Loader` with the toggle/pending/timer pattern so callers don't duplicate it.
 *   **Usage:** `MatusLazyLoader { id: foo; sourceComponent: SomePanel { barWindow: root } }`
-*   **API:** Call `foo.toggle()` to open. On first call, sets `_pendingToggle`, activates the loader, and fires the panel's `toggle()` via a 100ms `Timer` once loaded. Subsequent calls delegate directly to `item.toggle()`.
+*   **API:**
+    *   `toggle()` — open/close. On first call, sets `_pendingToggle`, activates the loader, and fires the panel's `toggle()` via a 100ms `Timer` once loaded. Subsequent calls delegate directly to `item.toggle()`.
+    *   `toggleAs(methodName)` — **deep-link entry** for panels exposing non-default open methods (e.g. `Hub.toggleWallpaperPicker()` opens the Hub pre-navigated to the Wallpaper tab's picker subview, instead of the default tab). Tracks `_pendingMethod` (default `"toggle"`) and invokes `item[_pendingMethod]()` on the same 100ms timer, then resets to `"toggle"` so subsequent plain `toggle()` calls work. The `_initTimer.stop()` is also called on the synchronous path (already-loaded case) — this prevents a stale default-toggle timer from firing if a `toggleAs` call races with a still-pending load.
+    *   **Dynamic dispatch caveat:** `item[methodName]()` resolves at call time; a typo'd method name fails silently with `undefined is not a function`. Internal component with one current caller, so no schema validation — add a `MatusLogger` trace if more `toggleAs` callers appear.
 
 ---
 
@@ -324,7 +347,7 @@ Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 
     *   `implicitSize` (`real`, Default: `48`): Sets both `implicitWidth` and `implicitHeight`. Inner shape auto-scales to 0.7× this value, pulsing up to ±14% during each leap.
     *   `containerColor` (`color`, Default: `Theming.primaryContainer`): Background circle fill.
     *   `shapeColor` (`color`, Default: `Theming.primaryContainerOn`): Inner morphing shape fill.
-*   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `WallpaperPicker.qml` for the reference wiring).
+*   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `Modules/Hub/Views/WallpaperSubView.qml` delegate grid for the reference wiring inside a thumbnail loader).
 
 ### 7.7 `MatusDivider`
 Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVariant`. Override `width` or `visible` for special cases. Used between sections in the Control Center and Settings panel.
@@ -368,5 +391,5 @@ The `vendor/` subfolder contains the upstream [`end-4/rounded-polygon-qmljs`](ht
 
 Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouples bar toggle widgets from their target panels. Instead of injecting panel references into widgets, widgets emit signals via `MatusOverlays` and the shell root wires them to the appropriate panel's `toggle()`.
 *   **Properties:** `barContent` (`var`), `drawersContent` (`var`) — registry slots filled by each module's `Component.onCompleted`; `activePopups` (`int`) — open-panel counter driving bar auto-reveal. `shellReady` (`readonly bool`) — composite readiness gate (`configLoaded && barContent && drawersContent`) that visible shell surfaces gate their reveal on. See [startup-and-boot.md](../architecture/startup-and-boot.md).
-*   **Signals:** `toggleControlCenter()`, `toggleSettings()`, `togglePowerMenu()`, `toggleNotifications()`, `toggleMediaPlayer()`, `togglePowerProfile()`, `toggleLauncher()`, `pickColor()`, `showTextOsd(string icon, string text)`.
+*   **Signals:** `toggleControlCenter()`, `toggleSettings()`, `togglePowerMenu()`, `toggleNotifications()`, `toggleMediaPlayer()`, `togglePowerProfile()`, `toggleLauncher()`, `toggleWallpaperPicker()` (back-compat — routes through `Hub.toggleWallpaperPicker()`), `toggleHub()`, `pickColor()`, `showTextOsd(string icon, string text)`.
 *   **Pattern:** Bar widgets call `MatusOverlays.toggleControlCenter()` in `onClicked`. The shell root has a `Connections { target: MatusOverlays }` that routes each signal to the corresponding panel instance. This avoids tight coupling between widget Loaders and panel singletons.
