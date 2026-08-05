@@ -7,14 +7,6 @@ Column {
     width: parent.width
     spacing: Theming.spacing
 
-    Text {
-        text: "System Tray"
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesDemiBold
-    }
-
     MatusSettingsRow {
         iconName: "expand"
         title: "Compact system tray"
@@ -64,7 +56,7 @@ Column {
             mode: MatusConnectedButton.Mode.TextOnly
             model: ["Normal", "Tint", "Mono"]
             currentIndex: MatusConfig.barTrayIconStyle
-            onSelected: function(index) {
+            onSelected: function (index) {
                 MatusConfig.barTrayIconStyle = index;
                 MatusLogger.log("Set", "Tray icon style: " + index);
             }

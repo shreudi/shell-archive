@@ -11,14 +11,6 @@ Column {
     width: parent.width
     spacing: Theming.spacing
 
-    Text {
-        text: "Night Light"
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesDemiBold
-    }
-
     MatusSettingsRow {
         iconName: "bedtime_off"
         iconActiveName: "bedtime"

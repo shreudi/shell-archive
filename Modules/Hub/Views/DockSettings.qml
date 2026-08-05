@@ -7,14 +7,6 @@ Column {
     width: parent.width
     spacing: Theming.spacing
 
-    Text {
-        text: "Dock & Launcher"
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesDemiBold
-    }
-
     MatusSettingsRow {
         iconName: "dock"
         title: "Enable dock"

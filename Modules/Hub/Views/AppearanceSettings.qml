@@ -8,14 +8,6 @@ Column {
     width: parent.width
     spacing: Theming.spacing
 
-    Text {
-        text: "Appearance"
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesDemiBold
-    }
-
     MatusSettingsRow {
         iconName: "blur_on"
         title: "Background blur"
@@ -51,7 +43,7 @@ Column {
             mode: MatusConnectedButton.Mode.TextOnly
             model: ["Off", "Always", "Auto"]
             currentIndex: MatusConfig.screenCornerMode
-            onSelected: function(index) {
+            onSelected: function (index) {
                 MatusConfig.screenCornerMode = index;
                 MatusLogger.log("Set", "Screen corner mode: " + index);
             }
@@ -73,13 +65,13 @@ Column {
         maxValue: 50
         unit: " px"
         defaultValue: MatusConfig.defaults.screenCornerRadius
-        onSliderValueChanged: function(newValue) {
+        onSliderValueChanged: function (newValue) {
             MatusConfig.screenCornerRadius = newValue;
             MatusLogger.log("Set", "Screen corner radius: " + newValue + "px");
         }
         onResetClicked: {
             MatusConfig.screenCornerRadius = MatusConfig.defaults.screenCornerRadius;
-            cornerRadiusSlider.value = Qt.binding(function() {
+            cornerRadiusSlider.value = Qt.binding(function () {
                 return MatusConfig.screenCornerRadius;
             });
             MatusLogger.log("Set", "Screen corner radius reset to " + MatusConfig.defaults.screenCornerRadius + "px");

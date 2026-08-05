@@ -43,7 +43,7 @@ Column {
     spacing: Theming.spacing
 
     Text {
-        text: "Background Widgets"
+        text: "Audio Visualizer"
         color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal

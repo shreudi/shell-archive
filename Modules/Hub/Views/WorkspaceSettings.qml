@@ -6,14 +6,6 @@ Column {
     width: parent.width
     spacing: Theming.spacing
 
-    Text {
-        text: "Workspaces"
-        color: Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesDemiBold
-    }
-
     MatusSliderRow {
         id: pillPaddingSlider
 
