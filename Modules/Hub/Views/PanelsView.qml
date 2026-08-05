@@ -7,11 +7,11 @@ import qs.Components.Visual
 HubView {
     id: root
 
-    title: "Panels"
-
     function resetDropdowns() {
         barSettings.resetDropdowns();
     }
+
+    title: "Panels"
 
     BarSettings {
         id: barSettings
