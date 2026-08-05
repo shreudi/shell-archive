@@ -199,8 +199,6 @@ Rectangle {
                         anchors.fill: parent
                         clip: true
                         flickableDirection: Flickable.VerticalFlick
-                        maximumFlickVelocity: 8000
-                        flickDeceleration: 800
                         leftMargin: Theming.spacingMd
                         rightMargin: scrollBar.implicitWidth
                         topMargin: Theming.spacingMd

@@ -61,8 +61,6 @@ Item {
         contentHeight: contentCol.implicitHeight
         clip: true
         flickableDirection: Flickable.VerticalFlick
-        maximumFlickVelocity: 5000
-        flickDeceleration: 1000
 
         // Focus-stealer to blur active text inputs when clicking empty space
         MouseArea {
