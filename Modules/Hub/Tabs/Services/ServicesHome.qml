@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.Core
 import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Shared
