@@ -9,7 +9,8 @@ HubView {
     id: root
 
     signal barSubViewRequested
-    signal trayWorkspaceSubViewRequested
+    signal traySubViewRequested
+    signal workspaceSubViewRequested
     signal dockSubViewRequested
 
     title: "Panels"
@@ -59,11 +60,11 @@ HubView {
     }
 
     MatusSettingsRow {
-        id: trayWorkspaceRow
+        id: trayRow
 
         iconName: "grid_view"
-        title: "System Tray & Workspaces"
-        subtitle: "Configure compact tray, icon styling, and workspace indicator padding"
+        title: "System Tray Settings"
+        subtitle: "Configure compact tray view, hover reveal, and icon tint styling"
         active: true
 
         MatusIcon {
@@ -76,11 +77,11 @@ HubView {
             anchors.fill: parent
             radius: parent.radius
             color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
-            visible: clickAreaTrayWorkspace.containsMouse
+            visible: clickAreaTray.containsMouse
         }
 
         MatusRipple {
-            id: rippleTrayWorkspace
+            id: rippleTray
 
             anchors.fill: parent
             cornerRadius: parent.radius
@@ -88,15 +89,59 @@ HubView {
         }
 
         MouseArea {
-            id: clickAreaTrayWorkspace
+            id: clickAreaTray
 
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: function (mouse) {
-                rippleTrayWorkspace.triggerRipple(mouse.x, mouse.y);
+                rippleTray.triggerRipple(mouse.x, mouse.y);
                 Qt.callLater(function () {
-                    root.trayWorkspaceSubViewRequested();
+                    root.traySubViewRequested();
+                });
+            }
+        }
+    }
+
+    MatusSettingsRow {
+        id: workspaceRow
+
+        iconName: "apps"
+        title: "Workspace Settings"
+        subtitle: "Configure workspace indicator padding and minimum slots count"
+        active: true
+
+        MatusIcon {
+            text: "chevron_right"
+            color: Theming.primary
+            font.pixelSize: Theming.iconSize
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
+            visible: clickAreaWorkspace.containsMouse
+        }
+
+        MatusRipple {
+            id: rippleWorkspace
+
+            anchors.fill: parent
+            cornerRadius: parent.radius
+            clip: true
+        }
+
+        MouseArea {
+            id: clickAreaWorkspace
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: function (mouse) {
+                rippleWorkspace.triggerRipple(mouse.x, mouse.y);
+                Qt.callLater(function () {
+                    root.workspaceSubViewRequested();
                 });
             }
         }
