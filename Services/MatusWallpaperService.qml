@@ -58,6 +58,9 @@ Item {
     readonly property string cacheDir: cacheBase + "/matushell"
     readonly property string thumbDir: cacheDir + "/wallthumbs"
 
+    // Resilience pointer so other tools can grab the last-used wallpaper without parsing config.
+    readonly property string currentLinkPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation).toString().replace(/^file:\/\//, "") + "/Matushell/current"
+
     // --- Local State ---
 
     // Thumbnail cache (~/.cache/matushell/wallthumbs): keyed by djb2 hash of absolute
@@ -150,13 +153,13 @@ Item {
         Quickshell.execDetached([thumbScript, clean, thumbPath(sourcePath), thumbSize]);
     }
 
-    // Resilience pointer so other tools can grab the last-used wallpaper without parsing config.
+    // Writes the currentLinkPath symlink. sh -c chain guarantees mkdir before ln
+    // (first-boot race); shq escapes single quotes so apostrophe-bearing paths
+    // (e.g. "it's.jpg") don't break out.
     function updateCurrentLink(cleanPath) {
         if (!cleanPath)
             return;
-        // sh -c chain guarantees mkdir before ln (first-boot race); shq escapes single
-        // quotes so apostrophe-bearing paths (e.g. "it's.jpg") don't break out.
-        Quickshell.execDetached(["sh", "-c", "mkdir -p " + shq(cacheDir) + " && ln -sf " + shq(cleanPath) + " " + shq(cacheDir + "/current")]);
+        Quickshell.execDetached(["sh", "-c", "mkdir -p " + shq(currentLinkPath.substring(0, currentLinkPath.lastIndexOf('/'))) + " && ln -sf " + shq(cleanPath) + " " + shq(currentLinkPath)]);
     }
 
     function recolor() {
