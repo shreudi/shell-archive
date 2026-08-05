@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
 
-ColumnLayout {
+Rectangle {
     id: root
 
     property int activeTab: 0
@@ -63,64 +63,71 @@ ColumnLayout {
 
     implicitWidth: 260
     Layout.fillHeight: true
-    spacing: Theming.spacingLg
+    radius: Theming.radius
+    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
-    // Search bar (visual placeholder — not wired up yet)
-    Rectangle {
-        id: searchBox
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: Theming.spacingMd
+        spacing: Theming.spacingLg
 
-        Layout.fillWidth: true
-        implicitHeight: 44 * Theming.paddingMultiplier
-        radius: height / 2
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
-        border.width: 1
-        border.color: Theming.outlineVariant
+        // Search bar (visual placeholder — not wired up yet)
+        Rectangle {
+            id: searchBox
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Theming.spacingMd
-            anchors.rightMargin: Theming.spacingMd
-            spacing: Theming.spacingSm
+            Layout.fillWidth: true
+            implicitHeight: 44 * Theming.paddingMultiplier
+            radius: height / 2
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+            border.width: 1
+            border.color: Theming.outlineVariant
 
-            MatusIcon {
-                text: "search"
-                color: Theming.surfaceVariantOn
-                font.pixelSize: Theming.iconSize
-            }
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: Theming.spacingMd
+                anchors.rightMargin: Theming.spacingMd
+                spacing: Theming.spacingSm
 
-            Text {
-                text: "Search settings"
-                color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
-                opacity: Theming.opacityHint
-                Layout.fillWidth: true
+                MatusIcon {
+                    text: "search"
+                    color: Theming.surfaceVariantOn
+                    font.pixelSize: Theming.iconSize
+                }
+
+                Text {
+                    text: "Search settings"
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmall
+                    opacity: Theming.opacityHint
+                    Layout.fillWidth: true
+                }
             }
         }
-    }
 
-    // Scrollable tab button list
-    Flickable {
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        contentHeight: buttonCol.implicitHeight
-        clip: true
+        // Scrollable tab button list
+        Flickable {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentHeight: buttonCol.implicitHeight
+            clip: true
 
-        ColumnLayout {
-            id: buttonCol
+            ColumnLayout {
+                id: buttonCol
 
-            anchors.fill: parent
-            spacing: Theming.spacingLg
+                anchors.fill: parent
+                spacing: Theming.spacingLg
 
-            Repeater {
-                model: root.tabModel
+                Repeater {
+                    model: root.tabModel
 
-                HubTabButton {
-                    active: root.activeTab === index
-                    enabled: !modelData.wip
-                    opacity: enabled ? 1.0 : Theming.opacityDisabled
+                    HubTabButton {
+                        active: root.activeTab === index
+                        enabled: !modelData.wip
+                        opacity: enabled ? 1.0 : Theming.opacityDisabled
 
-                    onClicked: root.activeTab = index
+                        onClicked: root.activeTab = index
+                    }
                 }
             }
         }
