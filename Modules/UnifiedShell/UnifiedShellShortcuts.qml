@@ -73,6 +73,13 @@ Item {
         onPressed: MatusOverlays.pickColor()
     }
 
+    GlobalShortcut {
+        appid: "matushell"
+        name: "hub"
+        description: "Toggle settings hub"
+        onPressed: MatusOverlays.toggleHub()
+    }
+
     // wrap under a loader because if wallpaper manager is disabled this shortcut wont exist.
     Loader {
         active: MatusConfig.wallpaperEnabled

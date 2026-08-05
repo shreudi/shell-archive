@@ -9,7 +9,7 @@ import qs.Modules.Notifications
 import qs.Modules.PowerMenu
 import qs.Modules.PowerProfile
 import qs.Modules.Settings
-import qs.Modules.Wallpaper
+import qs.Modules.Hub
 
 Item {
     id: root
@@ -73,9 +73,9 @@ Item {
     }
 
     MatusLazyLoader {
-        id: wallpaperPickerLoader
+        id: hubLoader
 
-        sourceComponent: WallpaperPicker {
+        sourceComponent: Hub {
             barWindow: root.barWindow
         }
     }
@@ -105,10 +105,26 @@ Item {
             powerProfileLoader.toggle();
         }
 
+        function onToggleHub() {
+            hubLoader.toggle();
+        }
+
         function onToggleWallpaperPicker() {
-            wallpaperPickerLoader.toggle();
+            if (!hubLoader.active) {
+                hubLoader.active = true;
+                wpPendingTimer.start();
+            } else if (hubLoader.item) {
+                hubLoader.item.toggleWallpaperPicker();
+            }
         }
 
         target: MatusOverlays
+    }
+
+    Timer {
+        id: wpPendingTimer
+
+        interval: 100
+        onTriggered: if (hubLoader.item) hubLoader.item.toggleWallpaperPicker()
     }
 }

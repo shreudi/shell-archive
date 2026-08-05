@@ -21,6 +21,7 @@ QtObject {
     signal togglePowerProfile
     signal toggleLauncher
     signal toggleWallpaperPicker
+    signal toggleHub
     signal pickColor
     signal showTextOsd(string icon, string text)
 
