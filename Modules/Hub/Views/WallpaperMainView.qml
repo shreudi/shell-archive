@@ -42,7 +42,7 @@ Rectangle {
     Layout.fillWidth: true
     Layout.fillHeight: true
 
-    // Page title (alwayus on top)
+    // Page title (always on top)
     Text {
         id: pageTitle
 
@@ -117,7 +117,7 @@ Rectangle {
 
                         Image {
                             anchors.fill: parent
-                            source: MatusWallpaperService.currentPath.length > 0 ? MatusWallpaperService.currentPath : "file://" + MatusWallpaperService._defaultPath()
+                            source: "file://" + MatusWallpaperService._resolvedPath()
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                         }

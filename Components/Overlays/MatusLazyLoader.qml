@@ -24,6 +24,8 @@ Loader {
             _pendingToggle = true;
             active = true;
         } else if (item) {
+            _initTimer.stop();
+            _pendingMethod = methodName;
             item[methodName]();
         }
     }
