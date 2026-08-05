@@ -203,14 +203,6 @@ Rectangle {
                             return "Zoom in";
                         case "zoomOut":
                             return "Zoom out";
-                        case "slideUp":
-                            return "Slide up";
-                        case "slideDown":
-                            return "Slide down";
-                        case "slideLeft":
-                            return "Slide left";
-                        case "slideRight":
-                            return "Slide right";
                         default:
                             return "Random mix of all effects";
                         }
@@ -234,25 +226,9 @@ Rectangle {
                             {
                                 text: "Zoom out",
                                 value: "zoomOut"
-                            },
-                            {
-                                text: "Slide up",
-                                value: "slideUp"
-                            },
-                            {
-                                text: "Slide down",
-                                value: "slideDown"
-                            },
-                            {
-                                text: "Slide left",
-                                value: "slideLeft"
-                            },
-                            {
-                                text: "Slide right",
-                                value: "slideRight"
                             }
                         ]
-                        currentIndex: ["random", "fade", "zoomIn", "zoomOut", "slideUp", "slideDown", "slideLeft", "slideRight"].indexOf(MatusConfig.wallpaperTransition)
+                        currentIndex: ["random", "fade", "zoomIn", "zoomOut"].indexOf(MatusConfig.wallpaperTransition)
                         onSelected: function (index) {
                             MatusConfig.wallpaperTransition = model[index].value;
                             MatusLogger.log("Set", "Wallpaper transition: " + model[index].value);

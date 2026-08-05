@@ -35,7 +35,7 @@ Variants {
             return Qt.resolvedUrl("../../assets/wallpaper/matushell.png");
         }
         property string currentTransitionMode: "fade"
-        readonly property var transitionModes: ["fade", "zoomIn", "zoomOut", "slideUp", "slideDown", "slideLeft", "slideRight"]
+        readonly property var transitionModes: ["fade", "zoomIn", "zoomOut"]
 
         function resolveTransitionMode() {
             var pref = MatusConfig.wallpaperTransition;
@@ -43,10 +43,6 @@ Variants {
                 return "fade";
             if (pref === "zoom")
                 return Math.random() < 0.5 ? "zoomIn" : "zoomOut";
-            if (pref === "slide") {
-                const slides = ["slideUp", "slideDown", "slideLeft", "slideRight"];
-                return slides[Math.floor(Math.random() * slides.length)];
-            }
             if (transitionModes.includes(pref))
                 return pref;
             return transitionModes[Math.floor(Math.random() * transitionModes.length)];
@@ -166,8 +162,6 @@ Variants {
                     wallpaper1.visible = true;
                     wallpaper1.z = 2;
                     wallpaper2.z = 1;
-                    wallpaper1.x = 0;
-                    wallpaper1.y = 0;
                 }
             }
             ParallelAnimation {
@@ -187,30 +181,12 @@ Variants {
                     duration: 700
                     easing.type: Easing.OutExpo
                 }
-                NumberAnimation {
-                    target: wallpaper1
-                    property: "y"
-                    from: bgRoot.currentTransitionMode === "slideUp" ? (bgRoot.height * 0.15) : (bgRoot.currentTransitionMode === "slideDown" ? -(bgRoot.height * 0.15) : 0)
-                    to: 0
-                    duration: 700
-                    easing.type: Easing.OutExpo
-                }
-                NumberAnimation {
-                    target: wallpaper1
-                    property: "x"
-                    from: bgRoot.currentTransitionMode === "slideLeft" ? (bgRoot.width * 0.15) : (bgRoot.currentTransitionMode === "slideRight" ? -(bgRoot.width * 0.15) : 0)
-                    to: 0
-                    duration: 700
-                    easing.type: Easing.OutExpo
-                }
             }
             ScriptAction {
                 script: {
                     wallpaper2.visible = false;
                     wallpaper2.opacity = 0;
                     wallpaper2.scale = 1.0;
-                    wallpaper2.x = 0;
-                    wallpaper2.y = 0;
                 }
             }
         }
@@ -223,8 +199,6 @@ Variants {
                     wallpaper2.visible = true;
                     wallpaper2.z = 2;
                     wallpaper1.z = 1;
-                    wallpaper2.x = 0;
-                    wallpaper2.y = 0;
                 }
             }
             ParallelAnimation {
@@ -244,30 +218,12 @@ Variants {
                     duration: 700
                     easing.type: Easing.OutExpo
                 }
-                NumberAnimation {
-                    target: wallpaper2
-                    property: "y"
-                    from: bgRoot.currentTransitionMode === "slideUp" ? (bgRoot.height * 0.15) : (bgRoot.currentTransitionMode === "slideDown" ? -(bgRoot.height * 0.15) : 0)
-                    to: 0
-                    duration: 700
-                    easing.type: Easing.OutExpo
-                }
-                NumberAnimation {
-                    target: wallpaper2
-                    property: "x"
-                    from: bgRoot.currentTransitionMode === "slideLeft" ? (bgRoot.width * 0.15) : (bgRoot.currentTransitionMode === "slideRight" ? -(bgRoot.width * 0.15) : 0)
-                    to: 0
-                    duration: 700
-                    easing.type: Easing.OutExpo
-                }
             }
             ScriptAction {
                 script: {
                     wallpaper1.visible = false;
                     wallpaper1.opacity = 0;
                     wallpaper1.scale = 1.0;
-                    wallpaper1.x = 0;
-                    wallpaper1.y = 0;
                 }
             }
         }
