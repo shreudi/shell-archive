@@ -44,8 +44,8 @@ MatusCenteredOverlay {
     }
 
     windowNamespace: "matushell:hub"
-    modalWidth: 1200
-    modalHeight: 660
+    modalWidth: 1150
+    modalHeight: 700
 
     onCloseRequested: root.close()
     onCloseFinished: {
