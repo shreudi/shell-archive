@@ -7,16 +7,14 @@ import qs.Core
 import qs.Services
 
 // Per-screen wallpaper renderer on the bottommost Wayland layer.
-// Dual Image cross-fade with random transition modes (port of nandoroid Background.qml).
-// Binds directly to MatusConfig.wallpaperPath; recolor is triggered separately by
-// MatusWallpaperService.applyWallpaper (matugen → Theming.qml FileView watcher).
+// Dual-Image cross-fade with random transition modes (port of nandoroid Background.qml).
+// Recolor is triggered separately by MatusWallpaperService.applyWallpaper.
 Variants {
     id: root
 
-    // Anchor: force the wallpaper service singleton to instantiate at boot so its
-    // startup matugen + current-wallpaper symlink hooks fire (singleton loads on
-    // first reference — see AGENTS.md "Service startup"). Unused binding by design.
-    property string _wpServiceAnchor: MatusWallpaperService.currentPath
+    // Forces the wallpaper service singleton to instantiate at boot so its startup
+    // matugen + current-wallpaper symlink hooks fire (singleton loads on first reference).
+    property string wpServiceAnchor: MatusWallpaperService.currentPath
 
     model: Quickshell.screens
 
@@ -24,9 +22,9 @@ Variants {
         id: bgRoot
 
         required property var modelData
-        // Empty until config loads (black backdrop shows); the bundled default is
-        // only resolved once config has loaded AND no path is configured — avoids
-        // a default→saved wallpaper flash at boot.
+
+        // Empty until config loads so the bundled default isn't shown when a saved
+        // path exists (avoids default→saved wallpaper flash at boot).
         property string currentPath: {
             if (!MatusConfig.configLoaded)
                 return "";
@@ -35,7 +33,7 @@ Variants {
             return Qt.resolvedUrl("../../assets/wallpaper/matushell.png");
         }
         property string currentTransitionMode: "fade"
-        readonly property var transitionModes: ["fade", "zoomIn", "zoomOut", "slideUp", "slideDown", "slideLeft", "slideRight"]
+        readonly property var transitionModes: ["fade", "zoomIn", "zoomOut"]
 
         function resolveTransitionMode() {
             var pref = MatusConfig.wallpaperTransition;
@@ -43,10 +41,6 @@ Variants {
                 return "fade";
             if (pref === "zoom")
                 return Math.random() < 0.5 ? "zoomIn" : "zoomOut";
-            if (pref === "slide") {
-                var slides = ["slideUp", "slideDown", "slideLeft", "slideRight"];
-                return slides[Math.floor(Math.random() * slides.length)];
-            }
             if (transitionModes.includes(pref))
                 return pref;
             return transitionModes[Math.floor(Math.random() * transitionModes.length)];
@@ -56,10 +50,9 @@ Variants {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "matushell:wallpaper"
-        // ponytail: pure black window behind the image so the first frame is a
-        // true black screen (matches Caelestia Background.qml) instead of a
-        // flash of the previous frame or compositor default. The baseColor
-        // Rectangle below handles in-card fallback during normal crossfades.
+        // ponytail: pure black so the first frame is a true black screen (matches
+        // Caelestia Background.qml) instead of a flash of the previous frame or
+        // compositor default. The baseColor Rectangle handles in-card fallback.
         color: "black"
         anchors {
             top: true
@@ -104,8 +97,7 @@ Variants {
             }
         }
 
-        // Fallback solid color behind the wallpaper (visible while loading, on
-        // decode error, or before the user picks their first image).
+        // Fallback behind the wallpaper (loading, decode error, no image picked yet).
         Rectangle {
             id: baseColor
 
@@ -155,9 +147,8 @@ Variants {
             }
         }
 
-        // Hardcoded transition timings (500ms opacity OutCubic, 700ms spatial
-        // OutExpo). Intentionally not tokenized: these are unique to the
-        // wallpaper-crossfade values and only appear in this file.
+        // Hardcoded transition timings (500ms opacity OutCubic, 700ms spatial OutExpo).
+        // Intentionally not tokenized — unique to wallpaper crossfade, only appears here.
         SequentialAnimation {
             id: transAnim1
 
@@ -166,8 +157,6 @@ Variants {
                     wallpaper1.visible = true;
                     wallpaper1.z = 2;
                     wallpaper2.z = 1;
-                    wallpaper1.x = 0;
-                    wallpaper1.y = 0;
                 }
             }
             ParallelAnimation {
@@ -182,24 +171,8 @@ Variants {
                 NumberAnimation {
                     target: wallpaper1
                     property: "scale"
-                    from: currentTransitionMode === "zoomIn" ? 0.9 : (currentTransitionMode === "zoomOut" ? 1.1 : 1.0)
+                    from: bgRoot.currentTransitionMode === "zoomIn" ? 0.9 : (bgRoot.currentTransitionMode === "zoomOut" ? 1.1 : 1.0)
                     to: 1.0
-                    duration: 700
-                    easing.type: Easing.OutExpo
-                }
-                NumberAnimation {
-                    target: wallpaper1
-                    property: "y"
-                    from: currentTransitionMode === "slideUp" ? (bgRoot.height * 0.15) : (currentTransitionMode === "slideDown" ? -(bgRoot.height * 0.15) : 0)
-                    to: 0
-                    duration: 700
-                    easing.type: Easing.OutExpo
-                }
-                NumberAnimation {
-                    target: wallpaper1
-                    property: "x"
-                    from: currentTransitionMode === "slideLeft" ? (bgRoot.width * 0.15) : (currentTransitionMode === "slideRight" ? -(bgRoot.width * 0.15) : 0)
-                    to: 0
                     duration: 700
                     easing.type: Easing.OutExpo
                 }
@@ -209,8 +182,6 @@ Variants {
                     wallpaper2.visible = false;
                     wallpaper2.opacity = 0;
                     wallpaper2.scale = 1.0;
-                    wallpaper2.x = 0;
-                    wallpaper2.y = 0;
                 }
             }
         }
@@ -223,8 +194,6 @@ Variants {
                     wallpaper2.visible = true;
                     wallpaper2.z = 2;
                     wallpaper1.z = 1;
-                    wallpaper2.x = 0;
-                    wallpaper2.y = 0;
                 }
             }
             ParallelAnimation {
@@ -239,24 +208,8 @@ Variants {
                 NumberAnimation {
                     target: wallpaper2
                     property: "scale"
-                    from: currentTransitionMode === "zoomIn" ? 0.9 : (currentTransitionMode === "zoomOut" ? 1.1 : 1.0)
+                    from: bgRoot.currentTransitionMode === "zoomIn" ? 0.9 : (bgRoot.currentTransitionMode === "zoomOut" ? 1.1 : 1.0)
                     to: 1.0
-                    duration: 700
-                    easing.type: Easing.OutExpo
-                }
-                NumberAnimation {
-                    target: wallpaper2
-                    property: "y"
-                    from: currentTransitionMode === "slideUp" ? (bgRoot.height * 0.15) : (currentTransitionMode === "slideDown" ? -(bgRoot.height * 0.15) : 0)
-                    to: 0
-                    duration: 700
-                    easing.type: Easing.OutExpo
-                }
-                NumberAnimation {
-                    target: wallpaper2
-                    property: "x"
-                    from: currentTransitionMode === "slideLeft" ? (bgRoot.width * 0.15) : (currentTransitionMode === "slideRight" ? -(bgRoot.width * 0.15) : 0)
-                    to: 0
                     duration: 700
                     easing.type: Easing.OutExpo
                 }
@@ -266,8 +219,6 @@ Variants {
                     wallpaper1.visible = false;
                     wallpaper1.opacity = 0;
                     wallpaper1.scale = 1.0;
-                    wallpaper1.x = 0;
-                    wallpaper1.y = 0;
                 }
             }
         }

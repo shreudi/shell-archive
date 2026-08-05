@@ -114,8 +114,6 @@ Item {
             return MatusBatteryService.isPresent || MatusPowerProfileService.available;
         case "themeToggle":
             return !MatusConfig.useCustomGenerator;
-        case "wallpaperToggle":
-            return MatusConfig.wallpaperEnabled;
         default:
             return true;
         }

@@ -97,10 +97,6 @@ Item {
                     width: parent.width
                 }
 
-                WallpaperSettings {
-                    width: parent.width
-                }
-
                 BarSettings {
                     id: barSettings
 

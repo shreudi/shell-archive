@@ -16,6 +16,7 @@ Rectangle {
     height: Theming.rowHeightTall
     radius: Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+    opacity: root.enabled ? 1.0 : Theming.opacityDisabled
 
     MatusRowLayout {
         id: rowLayout

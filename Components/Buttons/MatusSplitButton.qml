@@ -407,7 +407,9 @@ Item {
                                 color: isSelected ? Theming.secondaryContainer : itemMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
                                 RowLayout {
-                                    anchors.centerIn: parent
+                                    anchors.fill: parent
+                                    anchors.leftMargin: Theming.spacingMd
+                                    anchors.rightMargin: Theming.spacingMd
                                     spacing: Theming.spacingSm
 
                                     MatusIcon {

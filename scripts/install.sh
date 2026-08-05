@@ -354,6 +354,7 @@ PACMAN_PACKAGES=(
   thunar
   xdg-utils
   xdg-desktop-portal-hyprland
+  yad
   adw-gtk-theme
   cava
   cpupower

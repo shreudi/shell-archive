@@ -7,13 +7,26 @@ Loader {
     id: root
 
     property bool _pendingToggle: false
+    property string _pendingMethod: "toggle"
 
     function toggle() {
+        _doToggle("toggle");
+    }
+
+    // Toggle via a non-default method on the loaded item (e.g. "toggleWallpaperPicker").
+    function toggleAs(methodName) {
+        _doToggle(methodName);
+    }
+
+    function _doToggle(methodName) {
         if (!active) {
+            _pendingMethod = methodName;
             _pendingToggle = true;
             active = true;
         } else if (item) {
-            item.toggle();
+            _initTimer.stop();
+            _pendingMethod = methodName;
+            item[methodName]();
         }
     }
 
@@ -31,8 +44,9 @@ Loader {
         interval: 100
         onTriggered: {
             if (root.item)
-                root.item.toggle();
+                root.item[root._pendingMethod]();
 
+            root._pendingMethod = "toggle";
         }
     }
 }

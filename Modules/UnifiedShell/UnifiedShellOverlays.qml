@@ -9,7 +9,7 @@ import qs.Modules.Notifications
 import qs.Modules.PowerMenu
 import qs.Modules.PowerProfile
 import qs.Modules.Settings
-import qs.Modules.Wallpaper
+import qs.Modules.Hub
 
 Item {
     id: root
@@ -73,9 +73,9 @@ Item {
     }
 
     MatusLazyLoader {
-        id: wallpaperPickerLoader
+        id: hubLoader
 
-        sourceComponent: WallpaperPicker {
+        sourceComponent: Hub {
             barWindow: root.barWindow
         }
     }
@@ -105,8 +105,12 @@ Item {
             powerProfileLoader.toggle();
         }
 
+        function onToggleHub() {
+            hubLoader.toggle();
+        }
+
         function onToggleWallpaperPicker() {
-            wallpaperPickerLoader.toggle();
+            hubLoader.toggleAs("toggleWallpaperPicker");
         }
 
         target: MatusOverlays

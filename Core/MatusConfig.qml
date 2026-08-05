@@ -82,6 +82,7 @@ Item {
     property alias wallpaperEnabled: adapter.wallpaperEnabled
     property alias wallpaperPath: adapter.wallpaperPath
     property alias wallpaperDirectory: adapter.wallpaperDirectory
+    property alias wallpaperDirectories: adapter.wallpaperDirectories
     property alias wallpaperTransition: adapter.wallpaperTransition
     property alias wallpaperGenerator: adapter.wallpaperGenerator
     property alias useCustomGenerator: adapter.useCustomGenerator
@@ -152,6 +153,7 @@ Item {
         readonly property bool wallpaperEnabled: true
         readonly property string wallpaperPath: ""
         readonly property string wallpaperDirectory: ""
+        readonly property var wallpaperDirectories: []
         readonly property string wallpaperTransition: "random"
         readonly property string colorScheme: "dark"
         readonly property string matugenType: "scheme-tonal-spot"
@@ -319,6 +321,7 @@ Item {
             property bool wallpaperEnabled: root.defaults.wallpaperEnabled
             property string wallpaperPath: root.defaults.wallpaperPath
             property string wallpaperDirectory: root.defaults.wallpaperDirectory
+            property var wallpaperDirectories: root.defaults.wallpaperDirectories
             property string wallpaperTransition: root.defaults.wallpaperTransition
             property string colorScheme: root.defaults.colorScheme
             property string matugenType: root.defaults.matugenType
