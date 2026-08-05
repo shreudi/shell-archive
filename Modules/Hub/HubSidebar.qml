@@ -65,48 +65,48 @@ ColumnLayout {
 
             HubTabButton {
                 iconName: "wallpaper"
-                title: "Wallpaper & Theme"
+                title: "Wallpaper & Theming"
                 subtitle: "Wallpaper, fonts, colours"
                 active: root.activeTab === 0
                 onClicked: root.activeTab = 0
             }
 
             HubTabButton {
-                iconName: "dashboard"
-                title: "Background elements"
-                subtitle: "Clock, lyrics, visualiser"
-                active: root.activeTab === 1
-                onClicked: root.activeTab = 1
-            }
-
-            HubTabButton {
                 iconName: "wifi"
                 title: "Network"
                 subtitle: "Wi-Fi, ethernet, VPN"
-                active: root.activeTab === 2
-                onClicked: root.activeTab = 2
+                active: root.activeTab === 1
+                onClicked: root.activeTab = 1
             }
 
             HubTabButton {
                 iconName: "devices"
                 title: "Connected devices"
                 subtitle: "Bluetooth, pairing"
-                active: root.activeTab === 3
-                onClicked: root.activeTab = 3
+                active: root.activeTab === 2
+                onClicked: root.activeTab = 2
             }
 
             HubTabButton {
                 iconName: "volume_up"
                 title: "Audio"
                 subtitle: "App volumes, devices"
+                active: root.activeTab === 3
+                onClicked: root.activeTab = 3
+            }
+
+            HubTabButton {
+                iconName: "splitscreen"
+                title: "Panels"
+                subtitle: "Layouts, sizes, toggles"
                 active: root.activeTab === 4
                 onClicked: root.activeTab = 4
             }
 
             HubTabButton {
-                iconName: "update"
-                title: "Updates"
-                subtitle: "System updates"
+                iconName: "settings"
+                title: "Services"
+                subtitle: "System services"
                 active: root.activeTab === 5
                 onClicked: root.activeTab = 5
             }
@@ -120,9 +120,9 @@ ColumnLayout {
             }
 
             HubTabButton {
-                iconName: "splitscreen"
-                title: "Panels"
-                subtitle: "Layouts, sizes, toggles"
+                iconName: "update"
+                title: "Updates"
+                subtitle: "System updates"
                 active: root.activeTab === 7
                 onClicked: root.activeTab = 7
             }

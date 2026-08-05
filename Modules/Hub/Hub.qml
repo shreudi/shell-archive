@@ -15,6 +15,16 @@ MatusCenteredOverlay {
             open();
     }
 
+    function togglePanelsSettings() {
+        if (isOpen && sidebar.activeTab === 4) {
+            close();
+        } else {
+            sidebar.activeTab = 4;
+            if (!isOpen)
+                open();
+        }
+    }
+
     function toggleWallpaperPicker() {
         if (isOpen && sidebar.activeTab === 0 && wallpaperView.subViewIndex === 1) {
             close();
@@ -42,6 +52,7 @@ MatusCenteredOverlay {
     Connections {
         function onActiveTabChanged() {
             wallpaperView.subViewIndex = 0;
+            panelsView.subViewIndex = 0;
         }
 
         target: sidebar
@@ -81,10 +92,6 @@ MatusCenteredOverlay {
                 barWindow: root.barWindow
             }
 
-            BackgroundElementsView {
-                id: backgroundElementsView
-            }
-
             WipView {
                 title: "Network Settings"
             }
@@ -97,16 +104,20 @@ MatusCenteredOverlay {
                 title: "Audio Settings"
             }
 
-            WipView {
-                title: "Updates"
+            PanelsView {
+                id: panelsView
+            }
+
+            ServicesView {
+                id: servicesView
             }
 
             WipView {
                 title: "Plugins"
             }
 
-            PanelsView {
-                id: panelsView
+            WipView {
+                title: "Updates"
             }
         }
     }
