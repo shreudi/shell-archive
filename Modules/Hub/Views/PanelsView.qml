@@ -8,13 +8,13 @@ Rectangle {
 
     property int subViewIndex: 0
 
-    color: "transparent"
-    Layout.fillWidth: true
-    Layout.fillHeight: true
-
     function resetDropdowns() {
         barSubView.resetDropdowns();
     }
+
+    color: "transparent"
+    Layout.fillWidth: true
+    Layout.fillHeight: true
 
     // Sub-view router: panels main landing page ↔ bar settings ↔ dock settings
     StackLayout {

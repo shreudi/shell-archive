@@ -9,14 +9,14 @@ HubView {
 
     signal backRequested
 
+    function resetDropdowns() {
+        barSettings.resetDropdowns();
+    }
+
     title: "Bar & Widgets"
     showBackButton: true
 
     onBackClicked: backRequested()
-
-    function resetDropdowns() {
-        barSettings.resetDropdowns();
-    }
 
     BarSettings {
         id: barSettings
