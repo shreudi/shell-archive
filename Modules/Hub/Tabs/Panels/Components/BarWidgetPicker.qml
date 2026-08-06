@@ -194,7 +194,7 @@ Rectangle {
                                             var refChild = widgetRepeater.itemAt(newIndex2);
                                             if (refChild) {
                                                 var refLocal = refChild.mapToItem(widgetFlow, 0, 0);
-                                                dropIndicator.x = newIndex2 < index ? refLocal.x - 5 : refLocal.x + refChild.width + 1;
+                                                dropIndicator.x = newIndex2 < index ? refLocal.x - Math.round(5 * Theming.paddingMultiplier) : refLocal.x + refChild.width + Math.round(1 * Theming.paddingMultiplier);
                                                 dropIndicator.y = refLocal.y;
                                                 dropIndicator.height = refChild.height;
                                                 dropIndicator.visible = true;
@@ -236,7 +236,7 @@ Rectangle {
                                         font.pixelSize: Theming.fontSizeSmall
                                         font.variableAxes: Theming.fontAxesMedium
                                         elide: Text.ElideRight
-                                        Layout.maximumWidth: 140
+                                        Layout.maximumWidth: Math.round(140 * Theming.paddingMultiplier)
                                         Layout.alignment: Qt.AlignVCenter
                                     }
 
@@ -288,28 +288,28 @@ Rectangle {
 
                         z: 1
                         visible: false
-                        width: 3
-                        height: 32
-                        radius: 2
+                        width: Math.max(1, Math.round(3 * Theming.paddingMultiplier))
+                        height: Math.round(32 * Theming.paddingMultiplier)
+                        radius: Math.round(2 * Theming.paddingMultiplier)
                         color: Theming.primary
 
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.top: parent.top
-                            anchors.topMargin: -4
-                            width: 8
-                            height: 8
-                            radius: 4
+                            anchors.topMargin: -Math.round(4 * Theming.paddingMultiplier)
+                            width: Math.round(8 * Theming.paddingMultiplier)
+                            height: Math.round(8 * Theming.paddingMultiplier)
+                            radius: Math.round(4 * Theming.paddingMultiplier)
                             color: Theming.primary
                         }
 
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom
-                            anchors.bottomMargin: -4
-                            width: 8
-                            height: 8
-                            radius: 4
+                            anchors.bottomMargin: -Math.round(4 * Theming.paddingMultiplier)
+                            width: Math.round(8 * Theming.paddingMultiplier)
+                            height: Math.round(8 * Theming.paddingMultiplier)
+                            radius: Math.round(4 * Theming.paddingMultiplier)
                             color: Theming.primary
                         }
 

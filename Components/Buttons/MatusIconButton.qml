@@ -131,7 +131,7 @@ Rectangle {
             loops: Animation.Infinite
             from: 0
             to: 360
-            duration: 1000
+            duration: Theming.plainDurationExtraLong4
             onRunningChanged: {
                 if (!running)
                     iconText.rotation = 0;

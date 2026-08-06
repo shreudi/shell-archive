@@ -32,12 +32,12 @@ Rectangle {
     }
 
     // --- Object Properties ---
-    implicitWidth: 200
+    implicitWidth: Math.round(200 * Theming.paddingMultiplier)
     implicitHeight: Theming.rowHeightSlim
     radius: root.inputRadius
     color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
     border.color: inputField.activeFocus ? Theming.primary : Theming.outlineVariant
-    border.width: inputField.activeFocus ? 2 : (root.showUnfocusedBorder ? 1 : 0)
+    border.width: inputField.activeFocus ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : (root.showUnfocusedBorder ? Math.max(1, Math.round(1 * Theming.paddingMultiplier)) : 0)
 
     onTextChanged: {
         if (inputField.text !== text) {
@@ -53,7 +53,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         anchors.leftMargin: Theming.spacingMd
-        anchors.rightMargin: root.passwordToggle ? 44 : Theming.spacingMd
+        anchors.rightMargin: root.passwordToggle ? Math.round(44 * Theming.paddingMultiplier) : Theming.spacingMd
         color: Theming.surfaceOn
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
