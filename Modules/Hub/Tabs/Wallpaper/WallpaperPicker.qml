@@ -5,7 +5,6 @@ import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
 import Qt.labs.folderlistmodel
-import Quickshell.Io
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
@@ -121,7 +120,7 @@ HubView {
                             }
                         }
 
-                        // Add folder — opens GTK folder picker via yad.
+                        // Add folder — opens folder picker via MatusYadService (yad).
                         MatusButton {
                             iconName: "create_new_folder"
                             text: "Add"
@@ -129,7 +128,13 @@ HubView {
                             customTextColor: Theming.secondaryContainerOn
                             onClicked: {
                                 MatusLogger.log("Wp", "Opening folder picker");
-                                folderPicker.running = true;
+                                MatusYadService.pick({
+                                    "title": "Pick wallpaper folder",
+                                    "directory": true,
+                                    "overlay": root.overlay
+                                }, function (path) {
+                                    MatusWallpaperService.addDirectory(path);
+                                });
                             }
                         }
 
@@ -143,31 +148,6 @@ HubView {
                             onClicked: MatusWallpaperService.removeDirectory(MatusWallpaperService.selectedDirectoryIndex)
                         }
 
-                        // GTK folder picker process (yad). Closes the overlay only when
-                        // yad actually starts (onStarted), so a missing yad binary won't
-                        // leave the overlay closed. Reopens after yad exits.
-                        Process {
-                            id: folderPicker
-
-                            command: ["yad", "--file", "--directory", "--title=Pick wallpaper folder", "--width=850", "--height=550", "--button=Select:0", "--button=Cancel:1"]
-
-                            stdout: StdioCollector {
-                                onStreamFinished: {
-                                    var path = text.trim();
-                                    if (path.length > 0)
-                                        MatusWallpaperService.addDirectory(path);
-                                }
-                            }
-
-                            onStarted: if (root.overlay)
-                                root.overlay.close()
-                            onExited: function (exitCode) {
-                                if (exitCode !== 0)
-                                    MatusLogger.log("Wp", "Folder picker cancelled (exit " + exitCode + ")");
-                                if (root.overlay)
-                                    root.overlay.open();
-                            }
-                        }
                     }
 
                     Item {

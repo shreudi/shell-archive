@@ -5,11 +5,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Core
+import qs.Services
 
 // User profile state and picker.
 // Exposes faceUrl (cache-bust timestamped) for consumers to bind Image.source to.
-// pickImage() spawns yad; on success the chosen file is copied to ~/.face and
-// the timestamp is bumped, forcing every bound Image to reload.
+// pickImage() delegates to MatusYadService; on success the chosen file is copied
+// to ~/.face and the timestamp is bumped, forcing every bound Image to reload.
 Item {
     id: root
 
@@ -23,17 +24,20 @@ Item {
 
     property string _home: "/home/" + (Quickshell.env("USER") || "user")
     property int _bustTs: Date.now()
-    property var _overlayRef: null
 
     // --- Public methods ---
 
-    // Spawn yad file picker. On success, copies the chosen image to ~/.face.
-    // Optional overlay (e.g. Hub modal) is closed on yad start and reopened on
-    // exit so the picker isn't obscured — matches WallpaperPicker.qml pattern.
+    // Open the yad profile-picture picker via MatusYadService. The optional
+    // overlay is closed on pick start and reopened on exit so the picker isn't
+    // obscured — handled by MatusYadService.
     function pickImage(overlay) {
-        _overlayRef = overlay || null;
-        MatusLogger.log("Pro", "Opening yad picker");
-        yadProc.exec(["yad", "--file", "--add-preview", "--large-preview", "--title=Pick profile picture", "--width=900", "--height=600", "--button=Select:0", "--button=Cancel:1"]);
+        MatusYadService.pick({
+            "title": "Pick profile picture",
+            "preview": true,
+            "overlay": overlay
+        }, function (path) {
+            root._applyPick(path);
+        });
     }
 
     // --- Internal methods ---
@@ -46,28 +50,6 @@ Item {
     }
 
     // --- Child objects ---
-
-    // yad picker process
-    Process {
-        id: yadProc
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var path = text.trim();
-                if (path.length > 0)
-                    root._applyPick(path);
-            }
-        }
-        onStarted: if (root._overlayRef)
-            root._overlayRef.close()
-        onExited: function (exitCode) {
-            if (exitCode !== 0)
-                MatusLogger.log("Pro", "Picker cancelled (exit " + exitCode + ")");
-            if (root._overlayRef)
-                root._overlayRef.open();
-            root._overlayRef = null;
-        }
-    }
 
     // File copy process. Bumps _bustTs on success → faceUrl re-evaluates →
     // every bound Image reloads.
