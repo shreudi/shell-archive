@@ -197,3 +197,14 @@ The `MatusAnchoredOverlay` supports a `connectedMode` where the panel visually m
 ### 6.3 Connected Shadow Clipping
 *   **Problem:** The `MultiEffect` shadow on `panelMaskShapes` is omnidirectional. In connected mode, the panel's top edge is glued to the bar. If the content window has 20px top padding (the standard shadow buffer), the upward shadow renders into that padding region — and since the content window is on `WlrLayershell.Overlay` (above the bar), the shadow paints **over** the bar surface.
 *   **Rule:** In connected mode, the window top margin must be `barBottomY` (not `barBottomY - 20`) and `animatedWrapper.y` must be `0` (not `20`). This eliminates the top shadow buffer entirely — the Wayland surface clips the upward shadow at its boundary. Side and bottom shadows retain their 20px buffers from the x-offset and window height. Floating mode keeps full 20px padding on all sides.
+
+---
+
+## 7. Process-Level Scroll Tuning
+
+> **RULE:** The wheel-flick deceleration knob lives in `shell.qml` as a `pragma Env` directive, not in `Theming.qml`. It is a Qt process env var, not a QML animation token.
+
+*   **Directive:** `//@ pragma Env QT_QUICK_FLICKABLE_WHEEL_DECELERATION=10000` (`shell.qml:6`).
+*   **Scope:** **Shell-wide** — affects *every* `Flickable` in the process (Control Center, Notifications, Media Player, Hub, bar lists, drawers), not just the surface it was added for. Qt's default is `1500`. The higher value makes wheel-flick scrolling come to rest faster (snappier stop, less coasting).
+*   **Why a `pragma Env` and not a token:** `QT_QUICK_FLICKABLE_WHEEL_DECELERATION` must be set before the QML engine boots; it cannot be read from a runtime QML property. The `//@` form lets Quickshell apply it on reload.
+*   **Tuning:** If a panel feels like it stops too abruptly (or coasts too long) after a mouse-wheel flick, this is the single knob. Changing it retunes all panels simultaneously — there is no per-Flickable override via this env var.
