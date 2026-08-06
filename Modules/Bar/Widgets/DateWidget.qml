@@ -16,7 +16,7 @@ MatusBarWidget {
 
     Text {
         text: root.dateString
-        color: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
+        color: Theming.primary
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
         font.variableAxes: Theming.fontAxesMedium

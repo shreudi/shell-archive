@@ -97,6 +97,11 @@ Column {
             "id": "osIcon",
             "name": "OS Icon",
             "icon": "dvr"
+        },
+        {
+            "id": "audioVisualizer",
+            "name": "Audio Visualizer",
+            "icon": "graphic_eq"
         }
     ]
     // Accordion: opening one card collapses any others. Reset when Settings closes.
@@ -380,24 +385,6 @@ Column {
             }
         }
 
-        MatusSettingsRow {
-            iconName: "palette"
-            title: "Widget color"
-            active: true
-            subtitle: MatusConfig.barWidgetColor === "container" ? "Container accent" : "Primary accent"
-
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Primary", "Container"]
-                currentIndex: MatusConfig.barWidgetColor === "container" ? 1 : 0
-                onSelected: function (index) {
-                    const mode = index === 0 ? "primary" : "container";
-                    MatusConfig.barWidgetColor = mode;
-                    MatusLogger.log("Set", "Bar widget color: " + mode);
-                }
-            }
-        }
-
         // OS icon mode: auto-detect from distro or custom path
         MatusSettingsRow {
             iconName: "dvr"
@@ -432,6 +419,24 @@ Column {
                 customColor: Theming.primary
                 customTextColor: Theming.primaryOn
                 onClicked: root.pickOsIcon()
+            }
+        }
+
+        // Tint the custom icon using the theme primary color (same colorization
+        // pipeline as auto mode). Off by default — full-color custom icons.
+        MatusSettingsRow {
+            iconName: "format_color_fill"
+            title: "Tint icon"
+            active: MatusConfig.osIconTint
+            visible: MatusConfig.osIconMode === "custom" && MatusConfig.osIconPath !== ""
+            subtitle: MatusConfig.osIconTint ? "Colorized with theme primary color" : "Shown in original colors"
+
+            MatusToggleSwitch {
+                checked: MatusConfig.osIconTint
+                onToggled: {
+                    MatusConfig.osIconTint = !MatusConfig.osIconTint;
+                    MatusLogger.log("Set", "OS icon tint: " + MatusConfig.osIconTint);
+                }
             }
         }
     }

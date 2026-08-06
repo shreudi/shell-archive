@@ -47,7 +47,6 @@ Item {
             MatusIconButton {
                 visible: root.showBackButton
                 iconName: "arrow_back"
-                flat: true
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: root.backClicked()
             }

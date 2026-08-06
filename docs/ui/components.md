@@ -28,10 +28,10 @@ Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions
 ### 1.5 `OsIcon` (bar widget)
 Bar widget that displays the OS/distro logo and fires the Launcher toggle. Lives in `Modules/Bar/Widgets/OsIcon.qml` (a bar widget, not a `Components/Bar/` primitive) and extends `MatusBarWidget`.
 *   **Modes:** Driven by `MatusConfig.osIconMode`:
-    *   `"auto"` — resolves a system icon from `/etc/os-release` (`LOGO` then `ID`/`ID-logo` fields) via `Quickshell.iconPath()`, then tints it with `Theming.primary` using a `MultiEffect` alpha mask.
-    *   `"custom"` — renders a full-color image from `MatusConfig.osIconPath` (`~` expanded to `$HOME`).
+    *   `"auto"` — uses `MatusSystemService.osLogo`, which resolves from the `/etc/os-release` `LOGO=` field (space-separated list per spec; first token present in the icon theme wins, checked via `Quickshell.hasThemeIcon()`) at service-load time. The icon is tinted via `MultiEffect.colorization: 1` to `Theming.primary`.
+    *   `"custom"` — renders an image from `MatusConfig.osIconPath` (`~` expanded to `$HOME`). Full-color by default; enable `MatusConfig.osIconTint` to apply the same colorization pipeline as auto mode.
     *   Fallback — Material Symbol `dvr` glyph (color `Theming.primary`) if no icon resolves in auto mode, or when custom mode has an empty path.
-*   **Config:** `MatusConfig.osIconMode` (`"auto"` default | `"custom"`), `MatusConfig.osIconPath` (path for custom mode; `""` default).
+*   **Config:** `MatusConfig.osIconMode` (`"auto"` default | `"custom"`), `MatusConfig.osIconPath` (path for custom mode; `""` default), `MatusConfig.osIconTint` (`false` default; applies theme colorization to custom icons).
 *   **Action:** Fires `MatusOverlays.toggleLauncher()` on click (see [§8 MatusOverlays](#8-related-matusoverlays-core-singleton)).
 
 ---
@@ -57,8 +57,7 @@ Compact, icon-only circle button. Inherits standard hover overlays and ripple ef
 *   **Properties:**
     *   `iconName` (`string`, Default: `""`): Material Symbols icon identifier.
     *   `active` (`bool`, Default: `false`): Toggles between active (`primaryContainer` background) and inactive styling.
-    *   `flat` (`bool`, Default: `false`): If true, renders a transparent background when inactive.
-    *   `variant` (`enum`, Default: `MatusIconButton.Variant.Default`): Options are `Default` (circle button) and `Filled` (`primary` background).
+    *   `variant` (`enum`, Default: `MatusIconButton.Variant.Cookie`): Options are `Cookie` (morphing circle to cookie on hover/active), and `CookieAlways` (always cookie shape, spring animation on hover).
     *   `buttonSize` (`int`, Default: `Theming.iconCircleSize`): Circle background diameter.
     *   `iconSize` (`int`, Default: `Theming.iconSizeSm`): Size of the inner icon.
     *   `iconColor` (`color`, Default: `root.active ? Theming.primaryContainerOn : Theming.primary`): Dynamic color for the inner icon when not filled. Can be overridden (e.g., inside `MatusBarIconWidget` to bind to bar config).
@@ -67,7 +66,7 @@ Compact, icon-only circle button. Inherits standard hover overlays and ripple ef
     *   `clicked()`: Click event.
 
 ### 2.3 `MatusResetButton`
-Reset-to-default circular button. Typically rendered alongside sliders or config fields. Size is `iconCircleSize * 0.75`. Extends `MatusIconButton` and sets `flat: true`. Shows only when `isModified` is true, dims when not hovered.
+Reset-to-default circular button. Typically rendered alongside sliders or config fields. Size is `iconCircleSize * 0.75`. Extends `MatusIconButton`. Shows only when `isModified` is true, dims when not hovered.
 
 ### 2.4 `MatusConnectedButton`
 M3 connected segmented button group. Used for mutually exclusive mode selections (e.g., Float vs. Connected).

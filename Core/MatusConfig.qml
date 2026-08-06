@@ -42,8 +42,8 @@ Item {
     property alias blurEnabled: adapter.blurEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
     property alias connectedOverlay: adapter.connectedOverlay
-    property alias wsPillPad: adapter.wsPillPad
     property alias wsMinCount: adapter.wsMinCount
+    property alias wsStyle: adapter.wsStyle
     property alias lockTransparency: adapter.lockTransparency
     property alias baseTransparency: adapter.baseTransparency
     property alias layerTransparency: adapter.layerTransparency
@@ -59,7 +59,6 @@ Item {
     property alias barTrayCompact: adapter.barTrayCompact
     property alias barTrayClickExpand: adapter.barTrayClickExpand
     property alias barTrayIconStyle: adapter.barTrayIconStyle
-    property alias barWidgetColor: adapter.barWidgetColor
 
     property alias barLeftLayout: adapter.barLeftLayout
     property alias barMiddleLayout: adapter.barMiddleLayout
@@ -78,6 +77,7 @@ Item {
 
     property alias osIconMode: adapter.osIconMode
     property alias osIconPath: adapter.osIconPath
+    property alias osIconTint: adapter.osIconTint
 
     property alias wallpaperEnabled: adapter.wallpaperEnabled
     property alias wallpaperPath: adapter.wallpaperPath
@@ -118,10 +118,10 @@ Item {
         readonly property int radiusScale: 5
         readonly property bool dndEnabled: false
         readonly property bool blurEnabled: true
-        readonly property bool notifFullscreenPopups: true
-        readonly property bool connectedOverlay: false
-        readonly property int wsPillPad: 16
+        readonly property bool notifFullscreenPopups: false
+        readonly property bool connectedOverlay: true
         readonly property int wsMinCount: 3
+        readonly property string wsStyle: "material"
         readonly property real lockTransparency: 0.85
         readonly property real baseTransparency: 1.0
         readonly property real layerTransparency: 1.0
@@ -129,17 +129,16 @@ Item {
         readonly property string barMode: "connected"
         readonly property string barConnectedShape: "hugging"
         readonly property string barAutoHide: "off"
-        readonly property int barWidth: 60
+        readonly property int barWidth: 80
         readonly property int barFlatTopMargin: 0
         readonly property int barFlatRadius: 0
         readonly property int barFlatBottomMargin: 0
         readonly property bool barTrayCompact: true
         readonly property bool barTrayClickExpand: false
         readonly property int barTrayIconStyle: 0
-        readonly property string barWidgetColor: "primary"
         readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
-        readonly property var barRightLayout: ["systemTray", "colorPicker", "wallpaperToggle", "controlCenterToggle", "dateWidget", "notificationToggle"]
+        readonly property var barRightLayout: ["systemTray", "colorPicker", "wallpaperToggle", "controlCenterToggle", "dateWidget", "notificationToggle", "audioVisualizer"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
         readonly property string lastPlayerIdentity: ""
@@ -150,18 +149,19 @@ Item {
         readonly property int dockIconStyle: 0
         readonly property string osIconMode: "auto"
         readonly property string osIconPath: ""
+        readonly property bool osIconTint: false
         readonly property bool wallpaperEnabled: true
         readonly property string wallpaperPath: ""
         readonly property string wallpaperDirectory: ""
         readonly property var wallpaperDirectories: []
         readonly property string wallpaperTransition: "random"
-        readonly property string colorScheme: "dark"
-        readonly property string matugenType: "scheme-tonal-spot"
+        readonly property string colorScheme: "smart"
+        readonly property string matugenType: "scheme-smart"
         readonly property string wallpaperGenerator: ""
         readonly property bool useCustomGenerator: false
         readonly property bool visualizerEnabled: true
         readonly property int visualizerBars: 60
-        readonly property bool visualizerAutoHideDock: true
+        readonly property bool visualizerAutoHideDock: false
         readonly property string visualizerSource: "auto"
     }
 
@@ -288,8 +288,8 @@ Item {
             property bool blurEnabled: root.defaults.blurEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
             property bool connectedOverlay: root.defaults.connectedOverlay
-            property int wsPillPad: root.defaults.wsPillPad
             property int wsMinCount: root.defaults.wsMinCount
+            property string wsStyle: root.defaults.wsStyle
             property real lockTransparency: root.defaults.lockTransparency
             property real baseTransparency: root.defaults.baseTransparency
             property real layerTransparency: root.defaults.layerTransparency
@@ -304,7 +304,6 @@ Item {
             property bool barTrayCompact: root.defaults.barTrayCompact
             property bool barTrayClickExpand: root.defaults.barTrayClickExpand
             property int barTrayIconStyle: root.defaults.barTrayIconStyle
-            property string barWidgetColor: root.defaults.barWidgetColor
             property var barLeftLayout: root.defaults.barLeftLayout
             property var barMiddleLayout: root.defaults.barMiddleLayout
             property var barRightLayout: root.defaults.barRightLayout
@@ -318,6 +317,7 @@ Item {
             property int dockIconStyle: root.defaults.dockIconStyle
             property string osIconMode: root.defaults.osIconMode
             property string osIconPath: root.defaults.osIconPath
+            property bool osIconTint: root.defaults.osIconTint
             property bool wallpaperEnabled: root.defaults.wallpaperEnabled
             property string wallpaperPath: root.defaults.wallpaperPath
             property string wallpaperDirectory: root.defaults.wallpaperDirectory

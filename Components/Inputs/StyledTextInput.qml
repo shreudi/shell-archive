@@ -86,7 +86,6 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         buttonSize: Theming.iconSizeXXl
         iconSize: Theming.iconSize
-        flat: true
         active: root.passwordVisible
         iconName: root.passwordVisible ? "visibility" : "visibility_off"
         onClicked: root.passwordVisible = !root.passwordVisible

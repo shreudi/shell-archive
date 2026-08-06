@@ -14,17 +14,16 @@ Item {
 
     // Child items are placed directly into the inner RowLayout.
     default property alias contentData: rowLayout.data
-    readonly property real _s: Theming.paddingMultiplier
-    readonly property int _padH: Math.round(Theming.spacingMd * _s)
-    readonly property int _padV: Math.round(Theming.spacingSm * _s)
-    readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
+    readonly property int padH: Math.round(Theming.spacingMd * Theming.paddingMultiplier)
+    readonly property int padV: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
+    readonly property real stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
 
     signal clicked
     signal pressed(real mouseX, real mouseY)
 
     // Width scales with content; height is fixed to barPillHeight so all pills
     // in the bar stay uniformly sized regardless of child font sizes.
-    implicitWidth: rowLayout.implicitWidth + _padH * 2
+    implicitWidth: rowLayout.implicitWidth + padH * 2
     implicitHeight: Theming.barPillHeight
     Layout.alignment: Qt.AlignVCenter
 
@@ -41,7 +40,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: bg.radius
-        color: Theming.withAlpha(Theming.primary, root._stateOpacity)
+        color: Theming.withAlpha(Theming.primary, root.stateOpacity)
 
         Behavior on color {
             ColorAnimation {
@@ -63,7 +62,7 @@ Item {
         id: rowLayout
 
         anchors.centerIn: parent
-        spacing: Math.round(Theming.spacingSm * root._s)
+        spacing: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
         z: 1
     }
 
@@ -74,7 +73,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onPressed: function(mouse) {
+        onPressed: function (mouse) {
             ripple.triggerRipple(mouse.x, mouse.y);
             root.pressed(mouse.x, mouse.y);
         }

@@ -1,34 +1,33 @@
 import QtQuick
 import qs.Core
+import qs.Components.Buttons
+import qs.Components.Rows
 import qs.Components.Sliders
 
 Column {
     width: parent.width
     spacing: Theming.spacing
 
-    MatusSliderRow {
-        id: pillPaddingSlider
+    MatusSettingsRow {
+        iconName: "palette"
+        title: "Workspace indicator style"
+        active: true
+        subtitle: {
+            if (MatusConfig.wsStyle === "material")
+                return "Material-style shapes: workspace indicator slides across random M3 morphing shapes";
 
-        width: parent.width
-        title: "Workspace pill padding"
-        subtitle: "Padding around workspace indicator"
-        iconName: "padding"
-        sliderVariant: MatusSlider.Variant.XXS
-        value: MatusConfig.wsPillPad
-        minValue: 0
-        maxValue: 20
-        unit: " px"
-        defaultValue: MatusConfig.defaults.wsPillPad
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.wsPillPad = newValue;
-            MatusLogger.log("Set", "Workspace pill padding: " + newValue + "px");
+            return "Gnome-style dots: active workspace expands as an active pill";
         }
-        onResetClicked: {
-            MatusConfig.wsPillPad = MatusConfig.defaults.wsPillPad;
-            pillPaddingSlider.value = Qt.binding(function () {
-                return MatusConfig.wsPillPad;
-            });
-            MatusLogger.log("Set", "Workspace pill padding reset to " + MatusConfig.defaults.wsPillPad + "px");
+
+        MatusConnectedButton {
+            mode: MatusConnectedButton.Mode.TextOnly
+            model: ["Material", "Gnome"]
+            currentIndex: MatusConfig.wsStyle === "material" ? 0 : 1
+            onSelected: function (index) {
+                var value = index === 0 ? "material" : "gnome";
+                MatusConfig.wsStyle = value;
+                MatusLogger.log("Set", "Workspace indicator style: " + value);
+            }
         }
     }
 

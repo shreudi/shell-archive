@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
 import qs.Core
+import qs.Modules.Bar.Widgets as BarWidgets
 
 Item {
     id: root
@@ -11,8 +12,8 @@ Item {
     // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
     readonly property real fs: Theming.fontMultiplier
-    readonly property int pillPadH: Math.round(MatusConfig.wsPillPad * s)
-    readonly property int pillPadV: Math.round(MatusConfig.wsPillPad * 0.5 * s)
+    readonly property int pillPadH: Math.round(16 * s)
+    readonly property int pillPadV: Math.round(8 * s)
 
     // --- Workspace Data ---
     // ponytail: map rebuilt on values change, O(N) total instead of O(M*N) per-dot scan
@@ -33,84 +34,105 @@ Item {
         return maxId;
     }
 
-    implicitWidth: row.implicitWidth + pillPadH * 2
-    implicitHeight: row.implicitHeight + pillPadV * 2
+    implicitWidth: MatusConfig.wsStyle === "material" ? materialView.implicitWidth : gnomeView.implicitWidth
+    implicitHeight: MatusConfig.wsStyle === "material" ? materialView.implicitHeight : gnomeView.implicitHeight
 
-    Rectangle {
+    Item {
+        id: gnomeView
+
         anchors.fill: parent
-        radius: Theming.radiusPill
-        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
-    }
+        visible: MatusConfig.wsStyle === "gnome"
 
-    RowLayout {
-        id: row
+        implicitWidth: row.implicitWidth + pillPadH * 2
+        implicitHeight: row.implicitHeight + pillPadV * 2
 
-        anchors.centerIn: parent
-        spacing: Math.round(6 * root.s)
+        Rectangle {
+            anchors.fill: parent
+            radius: Theming.radiusPill
+            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        }
 
-        Repeater {
-            model: Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId)
+        RowLayout {
+            id: row
 
-            Rectangle {
-                id: wsDot
+            anchors.centerIn: parent
+            spacing: Math.round(6 * root.s)
 
-                required property int index
-                property int wsId: index + 1
+            Repeater {
+                // Only create dots when this view is active — avoids keeping a
+                // second full set of reactive items alive on the bar hot path.
+                model: gnomeView.visible ? Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId) : 0
 
-                property var ws: root.wsMap[wsDot.wsId] || null
+                Rectangle {
+                    id: wsDot
 
-                property bool isRelevant: ws ? (ws.id > -1 && (ws.active || (ws.toplevels && ws.toplevels.values && ws.toplevels.values.length > 0))) : false
-                property bool isActive: ws ? ws.active : false
-                property bool isOccupied: ws ? (!ws.active && ws.toplevels?.values?.length > 0) : false
+                    required property int index
+                    property int wsId: index + 1
 
-                visible: wsId <= MatusConfig.wsMinCount || isRelevant
-                Layout.preferredWidth: visible ? (isActive ? Math.round(32 * root.s) : Math.round(8 * root.s)) : 0
-                Layout.preferredHeight: visible ? Math.round(8 * root.fs) : 0
-                Layout.alignment: Qt.AlignVCenter
-                radius: height / 2
-                color: wsDot.isActive ? (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary) : wsDot.isOccupied ? Theming.withAlpha(MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                    property var ws: root.wsMap[wsDot.wsId] || null
 
-                Behavior on Layout.preferredWidth {
-                    // Suppress animation while bar is not yet fully revealed to avoid stuttering on startup.
-                    enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+                    property bool isRelevant: ws ? (ws.id > -1 && (ws.active || (ws.toplevels && ws.toplevels.values && ws.toplevels.values.length > 0))) : false
+                    property bool isActive: ws ? ws.active : false
+                    property bool isOccupied: ws ? (!ws.active && ws.toplevels?.values?.length > 0) : false
 
-                    NumberAnimation {
-                        duration: Theming.motionDurationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastSpatial
-                    }
-                }
+                    visible: wsId <= MatusConfig.wsMinCount || isRelevant
+                    Layout.preferredWidth: visible ? (isActive ? Math.round(38 * root.s) : Math.round(8 * root.s)) : 0
+                    Layout.preferredHeight: visible ? Math.round(8 * root.fs) : 0
+                    Layout.alignment: Qt.AlignVCenter
+                    radius: height / 2
+                    color: wsDot.isActive ? Theming.primary : wsDot.isOccupied ? Theming.withAlpha(Theming.primary, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
 
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.motionDurationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
-                    }
-                }
+                    Behavior on Layout.preferredWidth {
+                        // Suppress animation while bar is not yet fully revealed to avoid stuttering on startup.
+                        enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
-                MouseArea {
-                    anchors.fill: parent
-                    anchors.margins: -Math.round(8 * root.s)
-                    z: 2
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        MatusLogger.log("Ws", "Clicked: " + wsDot.wsId);
-                        Hyprland.dispatch("hl.dsp.focus({ workspace = " + wsDot.wsId + " })");
-                    }
-                }
-
-                Connections {
-                    function onActiveChanged() {
-                        if (wsDot.isActive)
-                            MatusLogger.log("Ws", "Active: " + wsDot.ws.name);
+                        NumberAnimation {
+                            duration: Theming.motionDurationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                        }
                     }
 
-                    target: wsDot.ws
-                    ignoreUnknownSignals: true
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: Theming.motionDurationFastEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastEffects
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -Math.round(8 * root.s)
+                        z: 2
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            MatusLogger.log("Ws", "Clicked: " + wsDot.wsId);
+                            Hyprland.dispatch("hl.dsp.focus({ workspace = " + wsDot.wsId + " })");
+                        }
+                    }
+
+                    Connections {
+                        function onActiveChanged() {
+                            if (wsDot.isActive)
+                                MatusLogger.log("Ws", "Active: " + wsDot.ws.name);
+                        }
+
+                        target: wsDot.ws
+                        ignoreUnknownSignals: true
+                    }
                 }
             }
         }
+    }
+
+    BarWidgets.MaterialWorkspaces {
+        id: materialView
+
+        anchors.fill: parent
+        visible: MatusConfig.wsStyle === "material"
+        wsMap: root.wsMap
+        maxWorkspaceId: root.maxWorkspaceId
     }
 
     MouseArea {
