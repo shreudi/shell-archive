@@ -12,8 +12,11 @@ import qs.Components.Visual
 Item {
     id: root
 
+    // --- Public API ---
     // Child items are placed directly into the inner RowLayout.
     default property alias contentData: rowLayout.data
+
+    // --- Layout ---
     readonly property int padH: Math.round(Theming.spacingMd * Theming.paddingMultiplier)
     readonly property int padV: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
     readonly property real stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
@@ -27,7 +30,6 @@ Item {
     implicitHeight: Theming.barPillHeight
     Layout.alignment: Qt.AlignVCenter
 
-    // Pill background
     Rectangle {
         id: bg
 
@@ -49,7 +51,6 @@ Item {
         }
     }
 
-    // Ripple effect
     MatusRipple {
         id: ripple
 
@@ -66,7 +67,6 @@ Item {
         z: 1
     }
 
-    // Primary MouseArea — covers the whole pill
     MouseArea {
         id: ma
 

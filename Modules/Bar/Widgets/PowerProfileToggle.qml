@@ -11,7 +11,7 @@ import qs.Components.Visual
 MatusBarPillWidget {
     id: root
 
-    // --- Layout State ---
+    // --- Icon & State ---
     readonly property string profileIcon: {
         if (!MatusPowerProfileService.available)
             return "";

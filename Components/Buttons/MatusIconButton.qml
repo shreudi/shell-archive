@@ -12,6 +12,7 @@ Rectangle {
         CookieAlways
     }
 
+    // --- Public API ---
     property string iconName: ""
     property bool active: false
     property int variant: MatusIconButton.Variant.Cookie
@@ -38,9 +39,13 @@ Rectangle {
         }
     }
 
+    // width/implicitWidth both needed: width for standalone placement,
+    // implicitWidth for Layout sizing — not a redundant pair.
+    width: buttonSize
+    height: buttonSize
     implicitWidth: buttonSize
     implicitHeight: buttonSize
-    radius: implicitWidth / 2
+    radius: width / 2
     color: "transparent"
 
     // Cookie variant: a MaterialShape renders the background shape
