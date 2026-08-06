@@ -11,7 +11,7 @@ Item {
 
     // --- Public API ---
     property var barWindow: null
-    property var settingsToggleFn: null
+    property var hubToggleFn: null
     property alias isOpen: overlay.isOpen
 
     // --- Layout & Geometry ---
@@ -160,7 +160,7 @@ Item {
             // Quick settings shortcut triggers
             QuickActions {
                 width: parent.width
-                settingsToggleFn: root.settingsToggleFn
+                hubToggleFn: root.hubToggleFn
                 onCloseRequested: root.close()
             }
         }

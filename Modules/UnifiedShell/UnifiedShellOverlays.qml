@@ -21,7 +21,7 @@ Item {
         id: controlCenter
 
         barWindow: root.barWindow
-        settingsToggleFn: () => hubLoader.toggle()
+        hubToggleFn: () => hubLoader.toggle()
     }
 
     // notifications are not lazy loaded because they are needed to function like (toasts, etc.)
