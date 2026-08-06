@@ -20,12 +20,11 @@ Rectangle {
     property var onUpdate: function (list) {}
     property string expandedSection: ""
     // --- Internal state ---
-    readonly property bool _dropdownOpen: expandedSection === sectionTitle
-    readonly property int _innerPad: Theming.spacingMd
-    readonly property int _pillHPad: Theming.spacingMd
-    readonly property int _pillVPad: Theming.spacing
-    readonly property int _pillSpacing: Theming.spacingSm
-    property real _pickerHeight: 50
+    readonly property bool dropdownOpen: expandedSection === sectionTitle
+    readonly property int innerPad: Theming.spacingMd
+    readonly property int pillHPad: Theming.spacingMd
+    readonly property int pillVPad: Theming.spacing
+    readonly property int pillSpacing: Theming.spacingSm
 
     signal toggleRequest
 
@@ -35,7 +34,7 @@ Rectangle {
 
     // --- Card root ---
     width: parent.width
-    height: contentCol.implicitHeight + _innerPad * 2
+    height: contentCol.implicitHeight + innerPad * 2
     radius: Theming.radiusLg
     color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
@@ -45,8 +44,8 @@ Rectangle {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: root._innerPad
-        spacing: root._pillSpacing
+        anchors.margins: root.innerPad
+        spacing: root.pillSpacing
 
         // --- Header: section title + add button (pushed right) ---
         RowLayout {
@@ -68,11 +67,11 @@ Rectangle {
             }
 
             MatusIconButton {
-                iconName: root._dropdownOpen ? "close" : "add"
+                iconName: root.dropdownOpen ? "close" : "add"
                 buttonSize: Math.round(Theming.iconCircleSize * 0.75)
                 iconSize: Theming.iconSizeSm
                 flat: true
-                active: root._dropdownOpen
+                active: root.dropdownOpen
                 Layout.rightMargin: Theming.spacing
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: root.toggleDropdown()
@@ -107,7 +106,7 @@ Rectangle {
                         id: widgetFlow
 
                         width: parent.width
-                        spacing: root._pillSpacing
+                        spacing: root.pillSpacing
 
                         Repeater {
                             id: widgetRepeater
@@ -118,21 +117,21 @@ Rectangle {
                             delegate: Rectangle {
                                 required property string modelData
                                 required property int index
-                                readonly property string _icon: root.getWidgetIcon(modelData)
-                                readonly property string _name: root.getWidgetName(modelData)
-                                readonly property bool _isDragging: dragHandler.active
-                                readonly property real _stateOpacity: placedMa.containsPress ? Theming.opacityPress : placedMa.containsMouse ? Theming.opacityHover : 0
+                                readonly property string icon: root.getWidgetIcon(modelData)
+                                readonly property string name: root.getWidgetName(modelData)
+                                readonly property bool isDragging: dragHandler.active
+                                readonly property real stateOpacity: placedMa.containsPress ? Theming.opacityPress : placedMa.containsMouse ? Theming.opacityHover : 0
 
-                                implicitWidth: placedRow.implicitWidth + root._pillHPad * 2
-                                implicitHeight: placedRow.implicitHeight + root._pillVPad * 2
+                                implicitWidth: placedRow.implicitWidth + root.pillHPad * 2
+                                implicitHeight: placedRow.implicitHeight + root.pillVPad * 2
                                 radius: Theming.radiusPill
-                                color: _isDragging ? Theming.surfaceContainerHighest : Theming.withAlpha((Theming.surfaceContainer), MatusConfig.layerTransparency)
+                                color: isDragging ? Theming.surfaceContainerHighest : Theming.withAlpha((Theming.surfaceContainer), MatusConfig.layerTransparency)
 
                                 // Primary overlay for hover/press feedback
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: parent.radius
-                                    color: Theming.withAlpha(Theming.primary, _stateOpacity)
+                                    color: Theming.withAlpha(Theming.primary, stateOpacity)
 
                                     Behavior on color {
                                         ColorAnimation {
@@ -214,7 +213,7 @@ Rectangle {
                                     id: placedRow
 
                                     anchors.centerIn: parent
-                                    spacing: root._pillSpacing
+                                    spacing: root.pillSpacing
 
                                     MatusIcon {
                                         text: "drag_indicator"
@@ -224,15 +223,15 @@ Rectangle {
                                     }
 
                                     MatusIcon {
-                                        visible: _icon !== ""
-                                        text: _icon
+                                        visible: icon !== ""
+                                        text: icon
                                         color: Theming.primary
                                         font.pixelSize: Theming.iconSizeSm
                                         Layout.alignment: Qt.AlignVCenter
                                     }
 
                                     Text {
-                                        text: _name
+                                        text: name
                                         color: Theming.surfaceOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSmall
@@ -336,7 +335,7 @@ Rectangle {
                 // when the DetailHost becomes visible: false.
                 Item {
                     width: parent.width
-                    height: root._innerPad
+                    height: root.innerPad
                 }
 
                 // --- Widget picker dropdown (animated detail panel) ---
@@ -344,7 +343,7 @@ Rectangle {
                     id: pickerDropdown
 
                     width: parent.width
-                    height: root._dropdownOpen ? pickerContent.implicitHeight : 0
+                    height: root.dropdownOpen ? pickerContent.implicitHeight : 0
                     clip: true
                     visible: height > 0.5
 
@@ -352,32 +351,32 @@ Rectangle {
                         NumberAnimation {
                             duration: Theming.motionDurationFastSpatial
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: root._dropdownOpen ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+                            easing.bezierCurve: root.dropdownOpen ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
                         }
                     }
 
                     Rectangle {
                         id: pickerContent
 
-                        readonly property int _innerPad: Theming.spacing
-                        readonly property int _pillHPad: Theming.spacingMd
-                        readonly property int _pillVPad: Theming.spacing
-                        readonly property int _pillSpacing: Theming.spacingSm
+                        readonly property int innerPad: Theming.spacing
+                        readonly property int pillHPad: Theming.spacingMd
+                        readonly property int pillVPad: Theming.spacing
+                        readonly property int pillSpacing: Theming.spacingSm
 
                         width: parent.width
                         radius: Theming.radius
-                        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency + 0.1) // should not be fully transparent, ensuring the container remains visible
-                        implicitHeight: availFlow.implicitHeight + _innerPad * 2
+                        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency + 0.1)
+                        implicitHeight: availFlow.implicitHeight + innerPad * 2
 
                         // --- Available widgets (wraps to new rows) ---
                         Flow {
                             id: availFlow
 
-                            spacing: pickerContent._pillSpacing
+                            spacing: pickerContent.pillSpacing
 
                             anchors {
                                 fill: parent
-                                margins: pickerContent._innerPad
+                                margins: pickerContent.innerPad
                             }
 
                             Repeater {
@@ -388,11 +387,11 @@ Rectangle {
                                     id: pill
 
                                     required property var modelData
-                                    readonly property string _addIcon: modelData.icon
-                                    readonly property string _addName: modelData.name
+                                    readonly property string addIcon: modelData.icon
+                                    readonly property string addName: modelData.name
 
-                                    implicitWidth: addRow.implicitWidth + pickerContent._pillHPad * 2
-                                    implicitHeight: addRow.implicitHeight + pickerContent._pillVPad * 2
+                                    implicitWidth: addRow.implicitWidth + pickerContent.pillHPad * 2
+                                    implicitHeight: addRow.implicitHeight + pickerContent.pillVPad * 2
                                     radius: Theming.radiusPill
                                     color: addMa.containsPress ? Theming.surfaceContainerHighest : addMa.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
@@ -403,15 +402,15 @@ Rectangle {
                                         spacing: Theming.spacingSm
 
                                         MatusIcon {
-                                            visible: pill._addIcon !== ""
-                                            text: pill._addIcon
+                                            visible: pill.addIcon !== ""
+                                            text: pill.addIcon
                                             color: Theming.primary
                                             font.pixelSize: Theming.iconSizeSm
                                             anchors.verticalCenter: parent.verticalCenter
                                         }
 
                                         Text {
-                                            text: pill._addName
+                                            text: pill.addName
                                             color: Theming.surfaceOn
                                             font.family: Theming.fontFamily
                                             font.pixelSize: Theming.fontSizeSmall

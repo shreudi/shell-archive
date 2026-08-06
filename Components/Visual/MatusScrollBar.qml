@@ -5,7 +5,7 @@ import QtQuick.Controls
 import qs.Core
 
 // M3-style vertical scrollbar with active-scroll fade.
-// Pattern: latched _active flag set on flickable motion, cleared by a hide
+// Pattern: latched active flag set on flickable motion, cleared by a hide
 // timer; opacity ladder {0, opacitySecondary, 1.0} based on overflow/active/press.
 // Based on Caelestia's StyledScrollBar.qml.
 // Usage: ScrollBar.vertical: MatusScrollBar { flickable: <hostFlickable> }
@@ -14,7 +14,7 @@ ScrollBar {
 
     required property Flickable flickable
 
-    property bool _active: false
+    property bool scrollActive: false
 
     policy: ScrollBar.AsNeeded
     implicitWidth: Theming.spacing
@@ -23,9 +23,9 @@ ScrollBar {
 
     onHoveredChanged: {
         if (hovered)
-            _active = true;
+            scrollActive = true;
         else
-            _active = flickable.moving;
+            scrollActive = flickable.moving;
     }
 
     contentItem: Rectangle {
@@ -36,7 +36,7 @@ ScrollBar {
                 return 0;
             if (root.pressed || root.hovered)
                 return 1.0;
-            if (root._active)
+            if (root.scrollActive)
                 return Theming.opacitySecondary;
             return 0;
         }
@@ -52,7 +52,7 @@ ScrollBar {
         function onMovingChanged() {
             if (root.flickable.moving) {
                 hideTimer.stop();
-                root._active = true;
+                root.scrollActive = true;
             } else {
                 hideTimer.restart();
             }
@@ -65,6 +65,6 @@ ScrollBar {
         id: hideTimer
 
         interval: Theming.plainDurationLong4
-        onTriggered: root._active = root.flickable.moving
+        onTriggered: root.scrollActive = root.flickable.moving
     }
 }

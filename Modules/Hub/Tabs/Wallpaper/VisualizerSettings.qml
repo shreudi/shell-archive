@@ -12,7 +12,7 @@ Column {
     // Build device model from PipeWire sinks. "auto" follows the default sink;
     // selecting a specific device captures that sink's monitor (useful to bypass
     // EasyEffects — select the EE sink to see pre-effects audio).
-    readonly property var _deviceModel: {
+    readonly property var deviceModel: {
         var auto = [
             {
                 text: "Auto (default)",
@@ -31,10 +31,10 @@ Column {
         return auto;
     }
 
-    function _sourceIndex() {
+    function sourceIndex() {
         var src = MatusConfig.visualizerSource;
-        for (var i = 0; i < _deviceModel.length; i++) {
-            if (_deviceModel[i].value === src)
+        for (var i = 0; i < deviceModel.length; i++) {
+            if (deviceModel[i].value === src)
                 return i;
         }
         return 0;
@@ -87,11 +87,11 @@ Column {
 
         MatusSplitButton {
             mode: MatusSplitButton.Mode.TextOnly
-            model: root._deviceModel
-            currentIndex: root._sourceIndex()
+            model: root.deviceModel
+            currentIndex: root.sourceIndex()
             onSelected: function (index) {
-                MatusConfig.visualizerSource = root._deviceModel[index].value;
-                MatusLogger.log("Set", "Visualizer source: " + root._deviceModel[index].value);
+                MatusConfig.visualizerSource = root.deviceModel[index].value;
+                MatusLogger.log("Set", "Visualizer source: " + root.deviceModel[index].value);
             }
         }
     }

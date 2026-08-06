@@ -19,12 +19,13 @@ Item {
     property alias bodyChildren: bodyArea.data
     default property alias contentData: contentCol.data
 
+    // --- Signals ---
     signal backClicked
 
     Layout.fillWidth: true
     Layout.fillHeight: true
 
-    // 1. Header Row
+    // Header row
     Rectangle {
         id: headerBg
 
@@ -78,7 +79,7 @@ Item {
         }
     }
 
-    // 2. Body Area
+    // Body area
     Rectangle {
         id: bodyBg
 

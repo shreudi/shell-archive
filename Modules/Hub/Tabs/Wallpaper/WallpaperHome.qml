@@ -23,7 +23,7 @@ HubView {
     title: "Wallpaper & Theming"
     titleIconName: "wallpaper"
 
-    // Landscape Preview Container
+    // Wallpaper preview
     Item {
         width: parent.width
         height: 292 * Theming.spacingMultiplier

@@ -9,11 +9,9 @@ import qs.Modules.Hub.Shared
 import qs.Modules.Hub.Tabs.Panels.Components
 
 Column {
-    // --- Helpers used by BarWidgetPicker cards ---
-
     id: root
 
-    // --- Widget catalog (all available bar widgets, their display names and icons) ---
+    // --- Public API ---
     property var allWidgets: [
         {
             "id": "powerMenuToggle",
@@ -101,15 +99,10 @@ Column {
             "icon": "dvr"
         }
     ]
-    // Shared expanded-section state for accordion behavior across BarWidgetPicker cards
-    // (opening one collapses any others). Reset when Settings closes.
+    // Accordion: opening one card collapses any others. Reset when Settings closes.
     property string expandedSection: ""
-
-    // Hub overlay ref — passed down so the yad picker can close/reopen the
-    // Hub modal around the spawn (matches WallpaperPicker pattern).
     property var overlay: null
 
-    // Returns widgets not yet placed in any section
     function availableFor() {
         var used = [].concat(MatusConfig.barLeftLayout, MatusConfig.barMiddleLayout, MatusConfig.barRightLayout);
         return root.allWidgets.filter(function (w) {
@@ -135,9 +128,8 @@ Column {
         return w ? w.icon : "";
     }
 
-    // Open the yad image picker for a custom OS icon. Opens at $HOME (service
-    // default) for consistency with the other yad pickers. Filters to images.
-    function _pickOsIcon() {
+    // Open yad file picker at $HOME for custom OS icon.
+    function pickOsIcon() {
         MatusYadService.pick({
             "title": "Pick OS icon",
             "preview": true,
@@ -152,7 +144,7 @@ Column {
     width: parent.width
     spacing: Theming.spacingLg
 
-    // --- Section: bar layout settings ---
+    // Bar layout settings
     Column {
         width: parent.width
         spacing: Theming.spacing
@@ -362,7 +354,7 @@ Column {
 
     MatusDivider {}
 
-    // --- Section: bar widget settings ---
+    // Bar widget settings
     Column {
         width: parent.width
         spacing: Theming.spacing
@@ -439,14 +431,14 @@ Column {
                 size: MatusButton.Size.S
                 customColor: Theming.primary
                 customTextColor: Theming.primaryOn
-                onClicked: root._pickOsIcon()
+                onClicked: root.pickOsIcon()
             }
         }
     }
 
     MatusDivider {}
 
-    // --- Section: bar widget layout ---
+    // Bar widget layout
     Column {
         width: parent.width
         spacing: Theming.spacing

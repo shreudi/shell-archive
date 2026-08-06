@@ -23,12 +23,12 @@ Column {
         isModified: MatusConfig.weatherLocation !== MatusConfig.defaults.weatherLocation
         onTextSubmitted: function (text) {
             MatusConfig.weatherLocation = text;
-            MatusWeatherService._fetchWeather();
+            MatusWeatherService.fetchWeather();
             MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);
         }
         onResetClicked: {
             MatusConfig.weatherLocation = MatusConfig.defaults.weatherLocation;
-            MatusWeatherService._fetchWeather();
+            MatusWeatherService.fetchWeather();
             MatusLogger.log("Set", "Reset weather location");
         }
     }

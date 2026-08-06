@@ -27,13 +27,13 @@ Item {
 
     // --- Internal state ---
 
-    property real _bootTimeMs: 0
+    property real bootTimeMs: 0
 
-    function _updateUptime() {
-        if (root._bootTimeMs <= 0)
+    function updateUptime() {
+        if (root.bootTimeMs <= 0)
             return;
         const now = new Date().getTime();
-        const diffMs = now - root._bootTimeMs;
+        const diffMs = now - root.bootTimeMs;
         const diffMinutes = Math.floor(diffMs / 60000);
         if (diffMinutes < 60) {
             root.uptimeString = diffMinutes + " minute" + (diffMinutes !== 1 ? "s" : "");
@@ -46,7 +46,7 @@ Item {
         }
     }
 
-    function _parseOsRelease(text) {
+    function parseOsRelease(text) {
         if (!text)
             return;
         var prettyMatch = text.match(/^PRETTY_NAME="?(.+?)"?$/m);
@@ -71,8 +71,8 @@ Item {
             if (parts.length > 0) {
                 var uptimeSeconds = parseFloat(parts[0]);
                 if (!isNaN(uptimeSeconds)) {
-                    root._bootTimeMs = new Date().getTime() - (uptimeSeconds * 1000);
-                    root._updateUptime();
+                    root.bootTimeMs = new Date().getTime() - (uptimeSeconds * 1000);
+                    root.updateUptime();
                 }
             }
         }
@@ -82,13 +82,13 @@ Item {
         path: "/etc/os-release"
         blockLoading: true
 
-        onLoaded: root._parseOsRelease(text())
+        onLoaded: root.parseOsRelease(text())
     }
 
     // --- Per-minute uptime refresh ---
 
     SystemClock {
         precision: SystemClock.Minutes
-        onDateChanged: root._updateUptime()
+        onDateChanged: root.updateUptime()
     }
 }

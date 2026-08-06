@@ -15,17 +15,17 @@ Item {
 
     // --- Internal state ---
 
-    readonly property string _home: Quickshell.env("HOME") || ("/home/" + (Quickshell.env("USER") || "user"))
+    readonly property string home: Quickshell.env("HOME") || ("/home/" + (Quickshell.env("USER") || "user"))
     // Universal default size for a centered floating file dialog — wide enough
     // for sidebar + file list and the preview pane, compact enough to read as
     // floating. Callers may override per-pick but should not without reason.
-    readonly property int _defaultWidth: 840
-    readonly property int _defaultHeight: 560
-    property var _overlayRef: null
-    property var _callback: null
+    readonly property int defaultWidth: 840
+    readonly property int defaultHeight: 560
+    property var overlayRef: null
+    property var callback: null
 
     // ponytail: no concurrent pick support — a second pick() overwrites the
-    // pending _callback/_overlayRef. Impossible in practice given the modal
+    // pending callback/overlayRef. Impossible in practice given the modal
     // overlay-close/reopen flow, but single-flight by design.
 
     // --- Public methods ---
@@ -34,15 +34,15 @@ Item {
     // success (non-empty stdout). When `overlay` is passed, it is closed on
     // pick start and reopened on exit so the picker isn't obscured.
     // options: { title, directory?, preview?, startDir?, width?, height?, overlay? }
-    function pick(options, callback) {
-        root._overlayRef = options.overlay || null;
-        root._callback = callback || null;
+    function pick(options, callbackFn) {
+        root.overlayRef = options.overlay || null;
+        root.callback = callbackFn || null;
 
         var args = ["yad", "--file", "--center", "--on-top"];
         args.push("--title=" + (options.title || "Select"));
-        args.push("--filename=" + (options.startDir || root._home) + "/");
-        args.push("--width=" + (options.width !== undefined ? options.width : root._defaultWidth));
-        args.push("--height=" + (options.height !== undefined ? options.height : root._defaultHeight));
+        args.push("--filename=" + (options.startDir || root.home) + "/");
+        args.push("--width=" + (options.width !== undefined ? options.width : root.defaultWidth));
+        args.push("--height=" + (options.height !== undefined ? options.height : root.defaultHeight));
         args.push("--button=Select:0", "--button=Cancel:1");
         if (options.fileFilter !== undefined)
             args.push("--file-filter=" + options.fileFilter);
@@ -60,23 +60,23 @@ Item {
     Process {
         id: proc
 
-        workingDirectory: root._home
+        workingDirectory: root.home
         stdout: StdioCollector {
             onStreamFinished: {
                 var path = text.trim();
-                if (path.length > 0 && root._callback)
-                    root._callback(path);
+                if (path.length > 0 && root.callback)
+                    root.callback(path);
             }
         }
-        onStarted: if (root._overlayRef)
-            root._overlayRef.close()
+        onStarted: if (root.overlayRef)
+            root.overlayRef.close()
         onExited: function (exitCode) {
             if (exitCode !== 0)
                 MatusLogger.log("Yad", "Picker cancelled (exit " + exitCode + ")");
-            if (root._overlayRef)
-                root._overlayRef.open();
-            root._overlayRef = null;
-            root._callback = null;
+            if (root.overlayRef)
+                root.overlayRef.open();
+            root.overlayRef = null;
+            root.callback = null;
         }
     }
 }

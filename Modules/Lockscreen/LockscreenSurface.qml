@@ -25,11 +25,11 @@ WlSessionLockSurface {
     readonly property real cardWidth: Math.round(Math.min(550, root.width * 0.4))
     readonly property real cardHeight: Math.round(Math.min(830, root.height * 0.85))
     readonly property real inputWidth: Math.round(cardWidth * 0.7)
-    readonly property real _subCardMargin: Math.round(16 * Theming.paddingMultiplier)
-    readonly property real _contentMargin: Math.round(40 * Theming.paddingMultiplier)
-    readonly property real _contentSpacing: Math.round(30 * Theming.spacingMultiplier)
-    property real _bgBlur: 1
-    property bool _anyHolding: false
+    readonly property real subCardMargin: Math.round(16 * Theming.paddingMultiplier)
+    readonly property real contentMargin: Math.round(40 * Theming.paddingMultiplier)
+    readonly property real contentSpacing: Math.round(30 * Theming.spacingMultiplier)
+    property real bgBlur: 1
+    property bool anyHolding: false
 
     function restoreFocus() {
         if (!keyHandler.activeFocus)
@@ -92,7 +92,7 @@ WlSessionLockSurface {
         ParallelAnimation {
             NumberAnimation {
                 target: root
-                property: "_bgBlur"
+                property: "bgBlur"
                 to: 0
                 duration: Theming.plainDurationMedium4
                 easing.type: Easing.BezierSpline
@@ -141,7 +141,7 @@ WlSessionLockSurface {
         layer.effect: MultiEffect {
             autoPaddingEnabled: false
             blurEnabled: true
-            blur: root._bgBlur
+            blur: root.bgBlur
             blurMax: 64
             blurMultiplier: 1
         }
@@ -210,8 +210,8 @@ WlSessionLockSurface {
                 id: subCard
 
                 anchors.fill: parent
-                anchors.margins: root._subCardMargin
-                radius: mainCard.radius - root._subCardMargin
+                anchors.margins: root.subCardMargin
+                radius: mainCard.radius - root.subCardMargin
                 color: Theming.withAlpha(Theming.secondaryOn, 0.45)
 
                 ColumnLayout {
@@ -222,8 +222,8 @@ WlSessionLockSurface {
                     // --- Power buttons (from SDDM PowerButton) ---
 
                     anchors.fill: parent
-                    anchors.margins: root._contentMargin
-                    spacing: root._contentSpacing
+                    anchors.margins: root.contentMargin
+                    spacing: root.contentSpacing
 
                     SystemClock {
                         id: systemClock
@@ -567,8 +567,8 @@ WlSessionLockSurface {
                                     Quickshell.execDetached(modelData.command);
                                 }
                                 onRestoreFocus: root.restoreFocus
-                                onHoldStarted: root._anyHolding = true
-                                onHoldCancelled: root._anyHolding = false
+                                onHoldStarted: root.anyHolding = true
+                                onHoldCancelled: root.anyHolding = false
                             }
                         }
                     }
@@ -576,7 +576,7 @@ WlSessionLockSurface {
                     Row {
                         Layout.alignment: Qt.AlignHCenter
                         spacing: Theming.spacingSm
-                        opacity: root._anyHolding ? 1 : Theming.opacityHint
+                        opacity: root.anyHolding ? 1 : Theming.opacityHint
 
                         MatusIcon {
                             text: "touch_app"
@@ -586,7 +586,7 @@ WlSessionLockSurface {
                         }
 
                         Text {
-                            text: root._anyHolding ? "Hold to confirm..." : "Hold destructive actions to confirm"
+                            text: root.anyHolding ? "Hold to confirm..." : "Hold destructive actions to confirm"
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSmallie
@@ -624,7 +624,7 @@ WlSessionLockSurface {
         }
 
         function onLockedChanged() {
-            root._bgBlur = 1;
+            root.bgBlur = 1;
             background.opacity = root.lockModule.locked ? 1 : 0;
         }
 

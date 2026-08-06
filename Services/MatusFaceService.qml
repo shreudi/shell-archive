@@ -17,18 +17,18 @@ Item {
     // --- Public API ---
 
     // file:// URL with cache-bust query. Bind Image.source to this; reloads
-    // automatically whenever _bustTs changes after a successful pick.
+    // automatically whenever bustTs changes after a successful pick.
     // Defaults to ~/.face (also what pickImage() writes to); falls back to
     // ~/.face.icon if ~/.face doesn't exist — handled by faceFallbackProbe below.
-    readonly property url faceUrl: "file://" + _home + "/" + _faceFile + "?t=" + _bustTs
+    readonly property url faceUrl: "file://" + home + "/" + faceFile + "?t=" + bustTs
 
     // --- Internal state ---
 
-    readonly property string _home: Quickshell.env("HOME") || ("/home/" + (Quickshell.env("USER") || "user"))
+    readonly property string home: Quickshell.env("HOME") || ("/home/" + (Quickshell.env("USER") || "user"))
     // ".face" by default and after every successful pick; flipped to ".face.icon"
     // only by faceFallbackProbe when ~/.face is absent.
-    property string _faceFile: ".face"
-    property int _bustTs: Date.now()
+    property string faceFile: ".face"
+    property int bustTs: Date.now()
 
     // --- Public methods ---
 
@@ -41,30 +41,30 @@ Item {
             "preview": true,
             "overlay": overlay
         }, function (path) {
-            root._applyPick(path);
+            root.applyPick(path);
         });
     }
 
     // --- Internal methods ---
 
-    function _applyPick(pickedPath) {
+    function applyPick(pickedPath) {
         if (pickedPath.length === 0)
             return;
         MatusLogger.log("Pro", "Applying pick: " + pickedPath);
-        cpProc.exec(["cp", pickedPath, _home + "/.face"]);
+        cpProc.exec(["cp", pickedPath, home + "/.face"]);
     }
 
     // --- Child objects ---
 
-    // File copy process. Bumps _bustTs on success → faceUrl re-evaluates →
+    // File copy process. Bumps bustTs on success → faceUrl re-evaluates →
     // every bound Image reloads.
     Process {
         id: cpProc
 
         onExited: function (exitCode) {
             if (exitCode === 0) {
-                _faceFile = ".face";   // picked image is always written to ~/.face
-                _bustTs = Date.now();
+                faceFile = ".face";   // picked image is always written to ~/.face
+                bustTs = Date.now();
                 MatusLogger.log("Pro", "Profile picture updated");
             } else {
                 MatusLogger.error("Pro", "cp failed (exit " + exitCode + ")");
@@ -74,15 +74,15 @@ Item {
 
     // One-shot probe: if ~/.face is absent, fall back to ~/.face.icon
     // (AccountsService/SDDM/GDM convention). Fire-once — no watchChanges.
-    // A successful pick later writes ~/.face and resets _faceFile, so the
+    // A successful pick later writes ~/.face and resets faceFile, so the
     // fallback only applies until the user chooses their own picture.
     FileView {
         id: faceFallbackProbe
 
-        path: root._home + "/.face"
+        path: root.home + "/.face"
         printErrors: false
         onLoadFailed: {
-            root._faceFile = ".face.icon";
+            root.faceFile = ".face.icon";
             MatusLogger.log("Pro", "No ~/.face, falling back to ~/.face.icon");
         }
         onLoaded: MatusLogger.log("Pro", "Using ~/.face")

@@ -54,7 +54,7 @@ MatusCenteredOverlay {
         anchors.margins: Theming.spacingLg
         spacing: Theming.spacingLg
 
-        // --- LEFT SIDEBAR PANEL ---
+        // Left sidebar
         Rectangle {
             Layout.preferredWidth: 260
             Layout.fillHeight: true
@@ -67,7 +67,7 @@ MatusCenteredOverlay {
             }
         }
 
-        // --- RIGHT CONTENT PANE ---
+        // Right content stack
         StackLayout {
             id: viewStack
 

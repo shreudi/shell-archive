@@ -17,14 +17,14 @@ Item {
     property string windSpeed: ""
     property string feelsLike: ""
     property string description: ""
-    property string _lastFetchedLocation: ""
-    property bool _initialFetchPending: true
+    property string lastFetchedLocation: ""
+    property bool initialFetchPending: true
 
-    function _fetchWeather() {
+    function fetchWeather() {
         root.loading = true;
         var loc = MatusConfig.weatherLocation.trim();
         var url = loc.length > 0 ? "https://wttr.in/" + encodeURIComponent(loc) + "?format=j1" : "https://wttr.in/?format=j1";
-        root._lastFetchedLocation = loc;
+        root.lastFetchedLocation = loc;
         weatherProc.command = ["sh", "-c", "curl -s '" + url + "' | python3 -c \"import sys,json; d=json.load(sys.stdin); c=d['current_condition'][0]; a=d['nearest_area'][0]; print(a['areaName'][0]['value']+'|'+c['temp_C']+'|'+c['weatherCode']+'|'+c['humidity']+'|'+c['windspeedKmph']+'|'+c['FeelsLikeC']+'|'+c['weatherDesc'][0]['value'])\""];
         weatherProc.running = true;
     }
@@ -55,16 +55,16 @@ Item {
     Connections {
         function onWeatherLocationChanged() {
             var loc = MatusConfig.weatherLocation.trim();
-            if (root._initialFetchPending) {
-                root._initialFetchPending = false;
+            if (root.initialFetchPending) {
+                root.initialFetchPending = false;
                 initialFetchTimer.stop();
                 MatusLogger.log("Wx", "Location config changed to: " + (loc || "(auto)"));
-                root._fetchWeather();
+                root.fetchWeather();
                 return;
             }
-            if (loc !== root._lastFetchedLocation) {
+            if (loc !== root.lastFetchedLocation) {
                 MatusLogger.log("Wx", "Location config changed to: " + (loc || "(auto)"));
-                root._fetchWeather();
+                root.fetchWeather();
             }
         }
 
@@ -77,8 +77,8 @@ Item {
         interval: 500
         repeat: false
         onTriggered: {
-            root._initialFetchPending = false;
-            root._fetchWeather();
+            root.initialFetchPending = false;
+            root.fetchWeather();
         }
     }
 
@@ -90,7 +90,7 @@ Item {
                 var raw = this.text.trim();
                 if (raw.length === 0) {
                     root.loading = false;
-                    return ;
+                    return;
                 }
                 var parts = raw.split('|');
                 if (parts.length >= 7) {
@@ -113,6 +113,6 @@ Item {
         interval: 600000
         running: true
         repeat: true
-        onTriggered: root._fetchWeather()
+        onTriggered: root.fetchWeather()
     }
 }
