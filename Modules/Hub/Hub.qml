@@ -13,24 +13,6 @@ import qs.Modules.Hub.Tabs.Wallpaper
 MatusCenteredOverlay {
     id: root
 
-    function routeToTab(tabIndex) {
-        sidebar.showUserView = false;
-        sidebar.activeTab = tabIndex;
-        if (!isOpen)
-            open();
-    }
-
-    function togglePanelsSettings() {
-        if (isOpen && sidebar.activeTab === 4 && !sidebar.showUserView) {
-            close();
-        } else {
-            sidebar.showUserView = false;
-            sidebar.activeTab = 4;
-            if (!isOpen)
-                open();
-        }
-    }
-
     function toggleWallpaperPicker() {
         if (isOpen && sidebar.activeTab === 0 && !sidebar.showUserView && wallpaperView.subViewIndex === 1) {
             close();
