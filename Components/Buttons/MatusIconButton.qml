@@ -10,7 +10,8 @@ Rectangle {
     enum Variant {
         Default,
         Filled,
-        Cookie
+        Cookie,
+        CookieAlways
     }
 
     property string iconName: ""
@@ -32,7 +33,7 @@ Rectangle {
     signal clicked
 
     on_ShowCookieChanged: {
-        if (root.variant === MatusIconButton.Variant.Cookie && root._showCookie) {
+        if ((root.variant === MatusIconButton.Variant.Cookie || root.variant === MatusIconButton.Variant.CookieAlways) && root._showCookie) {
             materialBg._leapRotation = materialBg._leapStartAngle;
             materialBg._springSettled = false;
             materialSpringClock.restart();
@@ -44,13 +45,13 @@ Rectangle {
     implicitWidth: width
     implicitHeight: height
     radius: width / 2
-    color: variant === MatusIconButton.Variant.Cookie ? "transparent" : (variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.flat && !root.active ? "transparent" : Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency)))
+    color: (variant === MatusIconButton.Variant.Cookie || variant === MatusIconButton.Variant.CookieAlways) ? "transparent" : (variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.flat && !root.active ? "transparent" : Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency)))
 
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
         color: Theming.withAlpha(root._overlayColor, root._stateOpacity)
-        visible: root._stateOpacity > 0 && root.variant !== MatusIconButton.Variant.Cookie
+        visible: root._stateOpacity > 0 && root.variant !== MatusIconButton.Variant.Cookie && root.variant !== MatusIconButton.Variant.CookieAlways
 
         Behavior on color {
             ColorAnimation {
@@ -81,8 +82,8 @@ Rectangle {
         property bool _springSettled: true
 
         anchors.fill: parent
-        visible: root.variant === MatusIconButton.Variant.Cookie
-        shape: root._showCookie ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Circle
+        visible: root.variant === MatusIconButton.Variant.Cookie || root.variant === MatusIconButton.Variant.CookieAlways
+        shape: root.variant === MatusIconButton.Variant.CookieAlways ? MaterialShape.Shape.Cookie9Sided : (root._showCookie ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Circle)
         color: root.active ? Theming.primary : (root._showCookie ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency))
         transformOrigin: Item.Center
         rotation: _leapRotation
@@ -128,7 +129,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: variant === MatusIconButton.Variant.Filled || root.active ? Theming.primaryOn : (variant === MatusIconButton.Variant.Cookie && root._showCookie ? Theming.primaryContainerOn : root.iconColor)
+        color: variant === MatusIconButton.Variant.Filled || root.active ? Theming.primaryOn : ((variant === MatusIconButton.Variant.Cookie || variant === MatusIconButton.Variant.CookieAlways) && root._showCookie ? Theming.primaryContainerOn : root.iconColor)
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
