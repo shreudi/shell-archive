@@ -64,7 +64,7 @@ Item {
                 property bool isOccupied: ws ? (!ws.active && ws.toplevels?.values?.length > 0) : false
 
                 visible: wsId <= MatusConfig.wsMinCount || isRelevant
-                Layout.preferredWidth: visible ? (isActive ? Math.round(32 * root.s) : Math.round(8 * root.s)) : 0
+                Layout.preferredWidth: visible ? (isActive ? Math.round(38 * root.s) : Math.round(8 * root.s)) : 0
                 Layout.preferredHeight: visible ? Math.round(8 * root.fs) : 0
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
