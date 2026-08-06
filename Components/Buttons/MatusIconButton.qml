@@ -8,25 +8,19 @@ Rectangle {
     id: root
 
     enum Variant {
-        Default,
-        Filled,
         Cookie,
         CookieAlways
     }
 
     property string iconName: ""
     property bool active: false
-    property bool flat: false
-    property int variant: MatusIconButton.Variant.Default
+    property int variant: MatusIconButton.Variant.Cookie
     property int buttonSize: Theming.iconCircleSize
     property int iconSize: Theming.iconSizeSm
     property bool spinning: false
     property bool clickable: true
     property alias hovered: ma.containsMouse
     readonly property bool _showCookie: (root.clickable && ma.containsMouse) || root.active
-    readonly property real _stateOpacity: (root.clickable && ma.containsPress) ? Theming.opacityPress : ((root.clickable && ma.containsMouse) ? Theming.opacityHover : 0)
-    readonly property color _bgColor: variant === MatusIconButton.Variant.Filled || root.active ? Theming.primary : (root.flat ? "transparent" : Theming.surfaceContainerHighest)
-    readonly property color _overlayColor: variant === MatusIconButton.Variant.Filled || root.active ? Theming.primaryOn : Theming.primary
     property color iconColor: root.active ? Theming.primaryOn : Theming.primary
     property alias iconRotation: iconText.rotation
 
@@ -45,26 +39,9 @@ Rectangle {
     implicitWidth: width
     implicitHeight: height
     radius: width / 2
-    color: (variant === MatusIconButton.Variant.Cookie || variant === MatusIconButton.Variant.CookieAlways) ? "transparent" : (variant === MatusIconButton.Variant.Filled ? Theming.primary : (root.flat && !root.active ? "transparent" : Theming.withAlpha(root._bgColor, MatusConfig.layerTransparency)))
+    color: "transparent"
 
-    Rectangle {
-        anchors.fill: parent
-        radius: parent.radius
-        color: Theming.withAlpha(root._overlayColor, root._stateOpacity)
-        visible: root._stateOpacity > 0 && root.variant !== MatusIconButton.Variant.Cookie && root.variant !== MatusIconButton.Variant.CookieAlways
-
-        Behavior on color {
-            ColorAnimation {
-                duration: Theming.plainDurationShort3
-            }
-        }
-    }
-
-    // Cookie variant: a MaterialShape renders the background, morphing from
-    // Circle (idle) to Cookie9Sided (hover) via ShapeCanvas's built-in 350ms
-    // M3 morph. On hover the shape also spring-rotates CW (same physics as
-    // the off-state cookie in NetworkDetail/BluetoothDetail). Idle must use
-    // a visible surface color — if transparent the geometry morph is invisible.
+    // Cookie variant: a MaterialShape renders the background shape
     MaterialShape {
         id: materialBg
 
@@ -82,7 +59,7 @@ Rectangle {
         property bool _springSettled: true
 
         anchors.fill: parent
-        visible: root.variant === MatusIconButton.Variant.Cookie || root.variant === MatusIconButton.Variant.CookieAlways
+        visible: true
         shape: root.variant === MatusIconButton.Variant.CookieAlways ? MaterialShape.Shape.Cookie9Sided : (root._showCookie ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Circle)
         color: root.active ? Theming.primary : (root._showCookie ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency))
         transformOrigin: Item.Center
@@ -119,7 +96,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.radius
-        rippleColor: root.variant === MatusIconButton.Variant.Filled || root.active ? Theming.primaryOn : Theming.primary
+        rippleColor: root.active ? Theming.primaryOn : Theming.primary
         z: 1
     }
 
@@ -129,7 +106,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: variant === MatusIconButton.Variant.Filled || root.active ? Theming.primaryOn : ((variant === MatusIconButton.Variant.Cookie || variant === MatusIconButton.Variant.CookieAlways) && root._showCookie ? Theming.primaryContainerOn : root.iconColor)
+        color: root.active ? Theming.primaryOn : ((variant === MatusIconButton.Variant.Cookie || variant === MatusIconButton.Variant.CookieAlways) && root._showCookie ? Theming.primaryContainerOn : root.iconColor)
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

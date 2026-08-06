@@ -108,7 +108,6 @@ Item {
                         spacing: Theming.spacingSm
 
                         MatusIconButton {
-                            flat: true
                             iconName: "expand_more"
                             iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                             rotation: root.expanded ? 180 : 0
