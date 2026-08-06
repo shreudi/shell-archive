@@ -27,6 +27,10 @@ Item {
     // built-in monstercat + gravity smoothing. Lower = gentler glide.
     readonly property real smoothFactor: 0.15
 
+    // Amplitude gain applied after cava normalization (cava's autosens can leave
+    // peaks well below 1.0). >1 = more reactive bars; values clamped to 1.0.
+    readonly property real gain: 2.0
+
     property int _refCount: 0
     property int _failCount: 0
 
@@ -133,7 +137,10 @@ CAVAEOF
 
         stdout: SplitParser {
             onRead: data => {
-                const newPoints = data.split(";").map(p => parseFloat(p.trim()) / 1000).filter(p => !isNaN(p));
+                const newPoints = data.split(";").map(p => {
+                    let v = parseFloat(p.trim()) / 1000 * root.gain;
+                    return v > 1 ? 1 : v;
+                }).filter(p => !isNaN(p));
                 if (newPoints.length === 0)
                     return;
 

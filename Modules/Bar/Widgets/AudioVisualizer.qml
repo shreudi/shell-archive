@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
@@ -6,8 +8,8 @@ import qs.Components.Bar
 
 // Bar audio visualizer — pill of frequency bars driven by MatusCavaService.
 // retain/release refcounts the shared cava process; it only runs while this
-// widget and/or the background visualizer is mounted. Bar count adapts to
-// MatusConfig.visualizerBars (one Rectangle per cava data point).
+// widget and/or the background visualizer is mounted. Fixed barCount, downsampled
+// (nearest-bin) from the shared cava stream — independent of MatusConfig.visualizerBars.
 MatusBarPillWidget {
     id: root
 
@@ -31,6 +33,8 @@ MatusBarPillWidget {
         model: root.barCount
 
         Item {
+            id: slot
+
             required property int index
 
             Layout.alignment: Qt.AlignVCenter
@@ -43,7 +47,7 @@ MatusBarPillWidget {
                     var data = MatusCavaService.cavaData;
                     if (data.length === 0)
                         return root.dotSize;
-                    var srcIdx = Math.floor(index * data.length / root.barCount);
+                    var srcIdx = Math.floor(slot.index * data.length / root.barCount);
                     return Math.max(root.dotSize, data[Math.min(srcIdx, data.length - 1)] * root.maxBarHeight);
                 }
                 anchors.horizontalCenter: parent.horizontalCenter
