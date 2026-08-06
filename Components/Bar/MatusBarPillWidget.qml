@@ -62,7 +62,7 @@ Item {
         id: rowLayout
 
         anchors.centerIn: parent
-        spacing: Math.round(Theming.spacingSm * root.Theming.paddingMultiplier)
+        spacing: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
         z: 1
     }
 

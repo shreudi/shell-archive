@@ -149,7 +149,7 @@ Item {
         readonly property int dockIconStyle: 0
         readonly property string osIconMode: "auto"
         readonly property string osIconPath: ""
-        readonly property bool osIconTint: true
+        readonly property bool osIconTint: false
         readonly property bool wallpaperEnabled: true
         readonly property string wallpaperPath: ""
         readonly property string wallpaperDirectory: ""

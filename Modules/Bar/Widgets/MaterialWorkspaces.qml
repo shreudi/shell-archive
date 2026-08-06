@@ -21,6 +21,9 @@ Item {
     readonly property real cellSpacing: Math.round(8 * root.s)
     readonly property real cellHeight: Math.round(24 * root.s)
 
+    // Fun shapes cycled through when a workspace becomes active (single source of truth).
+    readonly property var funShapes: [MaterialShape.Shape.Slanted, MaterialShape.Shape.Arch, MaterialShape.Shape.Oval, MaterialShape.Shape.Pill, MaterialShape.Shape.Triangle, MaterialShape.Shape.Arrow, MaterialShape.Shape.Diamond, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Gem, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Ghostish]
+
     // ponytail: simplified material workspaces — count up to maxWorkspaceId with uniform cells, sliding active pill sibling
     readonly property int activeWsId: {
         var all = Hyprland.workspaces.values;
@@ -72,7 +75,7 @@ Item {
         spacing: root.cellSpacing
 
         Repeater {
-            model: Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId)
+            model: root.visible ? Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId) : 0
 
             Item {
                 id: wsDot
@@ -87,17 +90,17 @@ Item {
                 property int currentShape: MaterialShape.Shape.Circle
                 property real shapeScale: isActive ? 0.65 : (isOccupied ? 0.45 : 1 / 3)
 
+                function applyShape() {
+                    if (isActive)
+                        currentShape = root.funShapes[Math.floor(Math.random() * root.funShapes.length)];
+                    else
+                        currentShape = isOccupied ? MaterialShape.Shape.Square : MaterialShape.Shape.Circle;
+                }
+
                 width: root.cellWidth
                 height: root.cellHeight
 
-                onIsActiveChanged: {
-                    if (isActive) {
-                        var shapes = [MaterialShape.Shape.Slanted, MaterialShape.Shape.Arch, MaterialShape.Shape.Oval, MaterialShape.Shape.Pill, MaterialShape.Shape.Triangle, MaterialShape.Shape.Arrow, MaterialShape.Shape.Diamond, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Gem, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Ghostish];
-                        currentShape = shapes[Math.floor(Math.random() * shapes.length)];
-                    } else {
-                        currentShape = isOccupied ? MaterialShape.Shape.Square : MaterialShape.Shape.Circle;
-                    }
-                }
+                onIsActiveChanged: wsDot.applyShape()
 
                 onIsOccupiedChanged: {
                     if (!isActive) {
@@ -105,14 +108,7 @@ Item {
                     }
                 }
 
-                Component.onCompleted: {
-                    if (isActive) {
-                        var shapes = [MaterialShape.Shape.Slanted, MaterialShape.Shape.Arch, MaterialShape.Shape.Oval, MaterialShape.Shape.Pill, MaterialShape.Shape.Triangle, MaterialShape.Shape.Arrow, MaterialShape.Shape.Diamond, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Gem, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Ghostish];
-                        currentShape = shapes[Math.floor(Math.random() * shapes.length)];
-                    } else {
-                        currentShape = isOccupied ? MaterialShape.Shape.Square : MaterialShape.Shape.Circle;
-                    }
-                }
+                Component.onCompleted: wsDot.applyShape()
 
                 MaterialShape {
                     id: wsShape

@@ -59,7 +59,9 @@ Item {
             spacing: Math.round(6 * root.s)
 
             Repeater {
-                model: Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId)
+                // Only create dots when this view is active — avoids keeping a
+                // second full set of reactive items alive on the bar hot path.
+                model: gnomeView.visible ? Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId) : 0
 
                 Rectangle {
                     id: wsDot
