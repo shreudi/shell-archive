@@ -114,6 +114,8 @@ MatusCenteredOverlay {
 
             PanelsTab {
                 id: panelsView
+
+                overlay: root
             }
 
             ServicesTab {

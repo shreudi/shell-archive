@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
@@ -104,6 +105,10 @@ Column {
     // (opening one collapses any others). Reset when Settings closes.
     property string expandedSection: ""
 
+    // Hub overlay ref — passed down so the yad picker can close/reopen the
+    // Hub modal around the spawn (matches WallpaperPicker pattern).
+    property var overlay: null
+
     // Returns widgets not yet placed in any section
     function availableFor() {
         var used = [].concat(MatusConfig.barLeftLayout, MatusConfig.barMiddleLayout, MatusConfig.barRightLayout);
@@ -128,6 +133,20 @@ Column {
             return w.id === id;
         });
         return w ? w.icon : "";
+    }
+
+    // Open the yad image picker for a custom OS icon. Opens at $HOME (service
+    // default) for consistency with the other yad pickers. Filters to images.
+    function _pickOsIcon() {
+        MatusYadService.pick({
+            "title": "Pick OS icon",
+            "preview": true,
+            "fileFilter": "Images | *.png *.svg *.svgz *.jpg *.jpeg *.webp",
+            "overlay": root.overlay
+        }, function (path) {
+            MatusConfig.osIconPath = path;
+            MatusLogger.log("Set", "OS icon path: " + path);
+        });
     }
 
     width: parent.width
@@ -405,22 +424,22 @@ Column {
             }
         }
 
-        // Custom OS icon path (visible only in custom mode)
-        MatusTextInputRow {
-            title: "Icon path"
-            subtitle: "Absolute path to SVG or PNG"
+        // Custom OS icon path (visible only in custom mode) — Browse button
+        // opens the yad picker; the full path is shown in the row subtitle.
+        MatusSettingsRow {
             iconName: "image"
-            active: isModified
+            title: "Icon path"
+            active: MatusConfig.osIconPath !== MatusConfig.defaults.osIconPath
             visible: MatusConfig.osIconMode === "custom"
-            inputText: MatusConfig.osIconPath
-            inputWidth: 180
-            isModified: MatusConfig.osIconPath !== MatusConfig.defaults.osIconPath
-            onTextSubmitted: function (text) {
-                MatusConfig.osIconPath = text;
-                MatusLogger.log("Set", "OS icon path: " + text);
-            }
-            onResetClicked: {
-                MatusConfig.osIconPath = MatusConfig.defaults.osIconPath;
+            subtitle: MatusConfig.osIconPath.length > 0 ? MatusConfig.osIconPath : "Pick an SVG or PNG"
+
+            MatusButton {
+                iconName: "folder_open"
+                text: "Browse"
+                size: MatusButton.Size.S
+                customColor: Theming.primary
+                customTextColor: Theming.primaryOn
+                onClicked: root._pickOsIcon()
             }
         }
     }

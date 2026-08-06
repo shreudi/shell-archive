@@ -44,6 +44,8 @@ Item {
         args.push("--width=" + (options.width !== undefined ? options.width : root._defaultWidth));
         args.push("--height=" + (options.height !== undefined ? options.height : root._defaultHeight));
         args.push("--button=Select:0", "--button=Cancel:1");
+        if (options.fileFilter !== undefined)
+            args.push("--file-filter=" + options.fileFilter);
         if (options.directory === true)
             args.push("--directory");
         if (options.preview === true)
