@@ -97,6 +97,11 @@ Column {
             "id": "osIcon",
             "name": "OS Icon",
             "icon": "dvr"
+        },
+        {
+            "id": "audioVisualizer",
+            "name": "Audio Visualizer",
+            "icon": "graphic_eq"
         }
     ]
     // Accordion: opening one card collapses any others. Reset when Settings closes.

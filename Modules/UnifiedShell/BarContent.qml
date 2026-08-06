@@ -114,6 +114,8 @@ Item {
             return MatusBatteryService.isPresent || MatusPowerProfileService.available;
         case "themeToggle":
             return !MatusConfig.useCustomGenerator;
+        case "audioVisualizer":
+            return MatusAudioService.hasOutput;
         default:
             return true;
         }
