@@ -38,11 +38,9 @@ Rectangle {
         }
     }
 
-    width: buttonSize
-    height: buttonSize
-    implicitWidth: width
-    implicitHeight: height
-    radius: width / 2
+    implicitWidth: buttonSize
+    implicitHeight: buttonSize
+    radius: implicitWidth / 2
     color: "transparent"
 
     // Cookie variant: a MaterialShape renders the background shape

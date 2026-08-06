@@ -19,7 +19,6 @@ Item {
     readonly property real swipeThreshold: width * 0.3
 
     // --- Expand & Swipe State ---
-    readonly property real detailContentHeight: detailLayout.implicitHeight
     property bool expanding: false
     property real swipeX: 0
 
@@ -130,7 +129,7 @@ Item {
                 id: detailWrapper
 
                 width: parent.width
-                height: root.expanded ? root.detailContentHeight : 0
+                height: root.expanded ? detailLayout.implicitHeight : 0
                 visible: root.expanded || height > 0.5
                 clip: true
 

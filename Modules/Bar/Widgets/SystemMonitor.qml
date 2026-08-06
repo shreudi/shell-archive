@@ -66,8 +66,7 @@ MatusBarWidget {
         readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.74)
         readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
-        readonly property real _cx: ringSize / 2
-        readonly property real _cy: ringSize / 2
+        readonly property real center: ringSize / 2
         readonly property real degree: Math.max(0, Math.min(360, value * 360))
 
         implicitWidth: ringSize
@@ -91,21 +90,21 @@ MatusBarWidget {
                 strokeWidth: ring.lineWidth
                 fillColor: ring.primary
                 capStyle: ShapePath.RoundCap
-                startX: ring._cx
-                startY: ring._cy
+                startX: ring.center
+                startY: ring.center
 
                 PathAngleArc {
                     moveToStart: false
-                    centerX: ring._cx
-                    centerY: ring._cy
+                    centerX: ring.center
+                    centerY: ring.center
                     radiusX: ring.arcRadius
                     radiusY: ring.arcRadius
                     startAngle: -90
                     sweepAngle: ring.degree
                 }
                 PathLine {
-                    x: ring._cx
-                    y: ring._cy
+                    x: ring.center
+                    y: ring.center
                 }
             }
         }

@@ -37,7 +37,7 @@ Item {
     LayoutMirroring.childrenInherit: true
 
     // Arrow base rotation per expand side; +180° when expanded flips to point back.
-    readonly property real _arrowBaseAngle: root.expandSide === "right" ? 90 : 270
+    readonly property real arrowBaseAngle: root.expandSide === "right" ? 90 : 270
 
     // --- Layout State ---
     readonly property real s: Theming.paddingMultiplier
@@ -86,8 +86,6 @@ Item {
 
     implicitWidth: targetWidth
     implicitHeight: Theming.barPillHeight
-    width: implicitWidth
-    height: implicitHeight
     visible: SystemTray.items.values.length > 0
     onContainsMouseChanged: {
         if (containsMouse) {
@@ -188,7 +186,7 @@ Item {
                 shapeString: "Arrow"
                 color: Theming.primary
                 implicitSize: Theming.iconSizeSm
-                rotation: root.expanded ? root._arrowBaseAngle + 180 : root._arrowBaseAngle
+                rotation: root.expanded ? root.arrowBaseAngle + 180 : root.arrowBaseAngle
                 z: 1
 
                 Behavior on rotation {
