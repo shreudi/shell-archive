@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell.Hyprland
 import qs.Core
 import qs.Modules.Bar.Widgets as BarWidgets
+import "WorkspacesWheel.js" as WheelHelper
 
 Item {
     id: root
@@ -139,44 +140,19 @@ Item {
         maxWorkspaceId: root.maxWorkspaceId
     }
 
+    // Scroll-to-cycle workspaces (delegates the filtering/sort/wrap logic to WorkspacesWheel.js)
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.NoButton
         z: 1
 
         onWheel: wheel => {
-            let all = Hyprland.workspaces.values;
-            let visible = [];
-            for (let i = 0; i < all.length; ++i) {
-                let ws = all[i];
-                if (ws.id > -1 && (ws.active || (ws.toplevels?.values?.length ?? 0) > 0))
-                    visible.push(ws);
-            }
-            if (visible.length === 0)
+            let target = WheelHelper.nextVisibleWorkspace(Hyprland.workspaces.values, wheel.angleDelta.y);
+            if (!target)
                 return;
 
-            visible.sort((a, b) => a.id - b.id);
-
-            let idx = -1;
-            for (let i = 0; i < visible.length; ++i) {
-                if (visible[i].focused) {
-                    idx = i;
-                    break;
-                }
-            }
-            if (idx === -1)
-                return;
-
-            let nextIdx;
-            if (wheel.angleDelta.y > 0)
-                nextIdx = (idx - 1 + visible.length) % visible.length;
-            else if (wheel.angleDelta.y < 0)
-                nextIdx = (idx + 1) % visible.length;
-            else
-                return;
-
-            MatusLogger.log("Ws", "Scroll: " + visible[nextIdx].name + " (from " + visible[idx].name + ")");
-            visible[nextIdx].activate();
+            MatusLogger.log("Ws", "Scroll: " + target.name);
+            target.activate();
         }
     }
 }

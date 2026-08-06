@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Hyprland
-import Quickshell.Wayland
 import qs.Core
 import qs.Services
 import qs.Components.Bar
@@ -223,29 +222,8 @@ Item {
         }
     }
 
-    IdleInhibitor {
-        window: root.shellPanel
-        enabled: MatusIdleService.idleInhibited
-    }
-
-    Connections {
-        function onRawEvent(event) {
-            if (event.name === "activespecial" || event.name === "activespecialv2")
-                specialWsDebounce.schedule();
-        }
-
-        target: Hyprland
-        enabled: MatusConfig.barAutoHide === "smart"
-    }
-
-    MatusDebounce {
-        id: specialWsDebounce
-
-        interval: 150
-        onTriggered: {
-            Hyprland.refreshMonitors();
-            Hyprland.refreshWorkspaces();
-        }
+    BarContentEvents {
+        shellPanel: root.shellPanel
     }
 
     Behavior on revealProgress {
