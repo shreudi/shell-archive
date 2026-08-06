@@ -434,6 +434,24 @@ Column {
                 onClicked: root.pickOsIcon()
             }
         }
+
+        // Tint the custom icon using the theme primary color (same colorization
+        // pipeline as auto mode). Off by default — full-color custom icons.
+        MatusSettingsRow {
+            iconName: "format_color_fill"
+            title: "Tint icon"
+            active: MatusConfig.osIconTint
+            visible: MatusConfig.osIconMode === "custom" && MatusConfig.osIconPath !== ""
+            subtitle: MatusConfig.osIconTint ? "Colorized with theme primary color" : "Shown in original colors"
+
+            MatusToggleSwitch {
+                checked: MatusConfig.osIconTint
+                onToggled: {
+                    MatusConfig.osIconTint = !MatusConfig.osIconTint;
+                    MatusLogger.log("Set", "OS icon tint: " + MatusConfig.osIconTint);
+                }
+            }
+        }
     }
 
     MatusDivider {}

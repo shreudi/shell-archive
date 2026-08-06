@@ -52,7 +52,7 @@ MatusBarWidget {
             }
         }
 
-        // Custom mode: full-color image as-is.
+        // Custom mode: full-color image, optionally tinted to theme color.
         Image {
             id: customImage
 
@@ -66,6 +66,12 @@ MatusBarWidget {
             source: root.resolvedIconPath
             fillMode: Image.PreserveAspectFit
             sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
+            layer.enabled: MatusConfig.osIconTint
+            layer.effect: MultiEffect {
+                colorization: 1.0
+                colorizationColor: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
+                brightness: 0.5
+            }
         }
 
         // Fallback: Material Symbol glyph when auto has no icon or custom has no path.

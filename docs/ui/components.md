@@ -28,10 +28,10 @@ Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions
 ### 1.5 `OsIcon` (bar widget)
 Bar widget that displays the OS/distro logo and fires the Launcher toggle. Lives in `Modules/Bar/Widgets/OsIcon.qml` (a bar widget, not a `Components/Bar/` primitive) and extends `MatusBarWidget`.
 *   **Modes:** Driven by `MatusConfig.osIconMode`:
-    *   `"auto"` — uses `MatusSystemService.osLogo`, which resolves from the `/etc/os-release` `LOGO=` field (space-separated list per spec; first token present in the icon theme wins, checked via `Quickshell.hasThemeIcon()`) at service-load time. The icon is then tinted with `Theming.primary` using a `MultiEffect` alpha mask.
-    *   `"custom"` — renders a full-color image from `MatusConfig.osIconPath` (`~` expanded to `$HOME`).
+    *   `"auto"` — uses `MatusSystemService.osLogo`, which resolves from the `/etc/os-release` `LOGO=` field (space-separated list per spec; first token present in the icon theme wins, checked via `Quickshell.hasThemeIcon()`) at service-load time. The icon is tinted via `MultiEffect.colorization: 1` to `Theming.primary`.
+    *   `"custom"` — renders an image from `MatusConfig.osIconPath` (`~` expanded to `$HOME`). Full-color by default; enable `MatusConfig.osIconTint` to apply the same colorization pipeline as auto mode.
     *   Fallback — Material Symbol `dvr` glyph (color `Theming.primary`) if no icon resolves in auto mode, or when custom mode has an empty path.
-*   **Config:** `MatusConfig.osIconMode` (`"auto"` default | `"custom"`), `MatusConfig.osIconPath` (path for custom mode; `""` default).
+*   **Config:** `MatusConfig.osIconMode` (`"auto"` default | `"custom"`), `MatusConfig.osIconPath` (path for custom mode; `""` default), `MatusConfig.osIconTint` (`false` default; applies theme colorization to custom icons).
 *   **Action:** Fires `MatusOverlays.toggleLauncher()` on click (see [§8 MatusOverlays](#8-related-matusoverlays-core-singleton)).
 
 ---
