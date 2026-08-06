@@ -275,7 +275,7 @@ WlSessionLockSurface {
                                 asynchronous: true
                                 smooth: true
                                 mipmap: true
-                                source: MatusProfileService.faceUrl
+                                source: MatusFaceService.faceUrl
                             }
 
                             MatusIcon {

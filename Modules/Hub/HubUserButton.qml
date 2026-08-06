@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import qs.Core
 import qs.Services
 import qs.Components.Visual
@@ -18,31 +17,8 @@ Rectangle {
 
     // --- Public API ---
     property bool active: false
-    property string username: Quickshell.env("USER")
-
-    // --- Local State ---
-    property string uptimeString: "0 minutes"
-    property real bootTimeMs: 0
 
     signal clicked
-
-    // Format system uptime without the "up " prefix (the Text binding prepends "Uptime: ").
-    function updateUptime() {
-        if (root.bootTimeMs <= 0)
-            return;
-        const now = new Date().getTime();
-        const diffMs = now - root.bootTimeMs;
-        const diffMinutes = Math.floor(diffMs / 60000);
-        if (diffMinutes < 60) {
-            root.uptimeString = diffMinutes + " minute" + (diffMinutes !== 1 ? "s" : "");
-        } else {
-            const hours = Math.floor(diffMinutes / 60);
-            const minutes = diffMinutes % 60;
-            const hourStr = hours + " hour" + (hours !== 1 ? "s" : "");
-            const minuteStr = minutes > 0 ? ", " + minutes + " minute" + (minutes !== 1 ? "s" : "") : "";
-            root.uptimeString = hourStr + minuteStr;
-        }
-    }
 
     Layout.fillWidth: true
     implicitHeight: Theming.rowHeightTall
@@ -53,35 +29,6 @@ Rectangle {
         ColorAnimation {
             duration: Theming.plainDurationShort3
         }
-    }
-
-    // Read initial system uptime on startup
-    Process {
-        id: uptimeReader
-
-        command: ["cat", "/proc/uptime"]
-        running: true
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const output = text.trim();
-                const parts = output.split(" ");
-                if (parts.length > 0) {
-                    const uptimeSeconds = parseFloat(parts[0]);
-                    if (!isNaN(uptimeSeconds)) {
-                        const now = new Date().getTime();
-                        root.bootTimeMs = now - (uptimeSeconds * 1000);
-                        root.updateUptime();
-                    }
-                }
-            }
-        }
-    }
-
-    // Refresh uptime every minute
-    SystemClock {
-        precision: SystemClock.Minutes
-        onDateChanged: root.updateUptime()
     }
 
     RowLayout {
@@ -127,7 +74,7 @@ Rectangle {
 
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
-                source: MatusProfileService.faceUrl
+                source: MatusFaceService.faceUrl
                 visible: status === Image.Ready
                 layer.enabled: status === Image.Ready
 
@@ -147,7 +94,7 @@ Rectangle {
 
             Text {
                 Layout.fillWidth: true
-                text: root.username
+                text: MatusSystemService.username
                 color: root.active ? Theming.primaryContainerOn : Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeLarge
@@ -157,7 +104,7 @@ Rectangle {
 
             Text {
                 Layout.fillWidth: true
-                text: "up " + root.uptimeString
+                text: "up " + MatusSystemService.uptimeString
                 color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmall

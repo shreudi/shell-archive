@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -20,77 +19,7 @@ HubView {
     // --- Public API ---
     property var overlay: null
 
-    // --- Local state ---
-    property string username: Quickshell.env("USER") || "user"
-    property string uptimeString: "0 minutes"
-    property real bootTimeMs: 0
-    property string distroName: "Linux"
-
-    function updateUptime() {
-        if (root.bootTimeMs <= 0)
-            return;
-        const now = new Date().getTime();
-        const diffMs = now - root.bootTimeMs;
-        const diffMinutes = Math.floor(diffMs / 60000);
-        if (diffMinutes < 60) {
-            root.uptimeString = diffMinutes + " minute" + (diffMinutes !== 1 ? "s" : "");
-        } else {
-            const hours = Math.floor(diffMinutes / 60);
-            const minutes = diffMinutes % 60;
-            const hourStr = hours + " hour" + (hours !== 1 ? "s" : "");
-            const minuteStr = minutes > 0 ? ", " + minutes + " minute" + (minutes !== 1 ? "s" : "") : "";
-            root.uptimeString = hourStr + minuteStr;
-        }
-    }
-
-    function parseDistro() {
-        var text = osRelease.text();
-        var match = text.match(/^PRETTY_NAME="?(.+?)"?$/m);
-        if (match && match[1])
-            root.distroName = match[1];
-    }
-
     title: "User Account"
-
-    Component.onCompleted: {
-        root.parseDistro();
-    }
-
-    FileView {
-        id: osRelease
-
-        path: "/etc/os-release"
-        blockLoading: true
-    }
-
-    // Initial uptime read
-    Process {
-        id: uptimeReader
-
-        command: ["cat", "/proc/uptime"]
-        running: true
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const output = text.trim();
-                const parts = output.split(" ");
-                if (parts.length > 0) {
-                    const uptimeSeconds = parseFloat(parts[0]);
-                    if (!isNaN(uptimeSeconds)) {
-                        const now = new Date().getTime();
-                        root.bootTimeMs = now - (uptimeSeconds * 1000);
-                        root.updateUptime();
-                    }
-                }
-            }
-        }
-    }
-
-    // Refresh uptime every minute
-    SystemClock {
-        precision: SystemClock.Minutes
-        onDateChanged: root.updateUptime()
-    }
 
     // --- Centered profile card ---
     Item {
@@ -124,7 +53,7 @@ HubView {
                         asynchronous: true
                         smooth: true
                         mipmap: true
-                        source: MatusProfileService.faceUrl
+                        source: MatusFaceService.faceUrl
                     }
 
                     MatusIcon {
@@ -182,7 +111,7 @@ HubView {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: MatusProfileService.pickImage(root.overlay)
+                    onClicked: MatusFaceService.pickImage(root.overlay)
                 }
             }
 
@@ -191,7 +120,7 @@ HubView {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
-                text: root.username
+                text: MatusSystemService.username
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeDisplay
@@ -203,7 +132,7 @@ HubView {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
-                text: "Uptime: " + root.uptimeString + " • " + root.distroName
+                text: "Uptime: " + MatusSystemService.uptimeString + " • " + MatusSystemService.distroName
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmall

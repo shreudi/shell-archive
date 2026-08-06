@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Io
 import Quickshell.Widgets
 import qs.Core
+import qs.Services
 import qs.Components.Bar
 import qs.Components.Visual
 
@@ -12,49 +12,30 @@ MatusBarWidget {
 
     // --- Layout State ---
     readonly property int iconSize: Theming.iconSizeLg
-    property string iconSource: ""
-    property bool iconResolved: false
 
     readonly property string resolvedIconPath: {
         var p = MatusConfig.osIconPath;
         return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p;
     }
 
-    // --- Functions ---
-    function parseOsRelease() {
-        var text = osRelease.text();
-        var logoMatch = text.match(/^LOGO="?(.+?)"?$/m);
-        var idMatch = text.match(/^ID="?(.+?)"?$/m);
-        var logoField = logoMatch ? logoMatch[1] : "";
-        var distroId = idMatch ? idMatch[1] : "";
-
+    // Resolve distro icon from service-provided LOGO/ID fields. Reactive:
+    // re-evaluates when MatusSystemService populates the fields at startup.
+    readonly property string iconSource: {
+        var logoField = MatusSystemService.distroLogo;
+        var distroId = MatusSystemService.distroId;
         var resolved = "";
         if (logoField !== "")
             resolved = Quickshell.iconPath(logoField, true);
-
         if (resolved === "" && distroId !== "")
             resolved = Quickshell.iconPath(distroId, true);
-
         if (resolved === "" && distroId !== "")
             resolved = Quickshell.iconPath(distroId + "-logo", true);
-
-        if (resolved !== "") {
-            root.iconSource = resolved;
-            root.iconResolved = true;
-        } else {
-            MatusLogger.log("OSicon", "No system icon for distro: " + distroId);
-        }
+        return resolved;
     }
 
-    Component.onCompleted: root.parseOsRelease()
+    readonly property bool iconResolved: iconSource !== ""
+
     onClicked: MatusOverlays.toggleLauncher()
-
-    FileView {
-        id: osRelease
-
-        path: "/etc/os-release"
-        blockLoading: true
-    }
 
     Item {
         width: root.iconSize
