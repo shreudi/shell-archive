@@ -14,7 +14,6 @@ QtObject {
     readonly property bool shellReady: MatusConfig.configLoaded && barContent !== null && drawersContent !== null
 
     signal toggleControlCenter
-    signal toggleSettings
     signal togglePowerMenu
     signal toggleNotifications
     signal toggleMediaPlayer

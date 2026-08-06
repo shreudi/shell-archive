@@ -15,13 +15,6 @@ dispatch() {
 
 echo "=== Shell shortcuts ==="
 echo ""
-echo "--- Settings toggle ---"
-dispatch "settings"
-sleep 1.5
-dispatch "settings"
-sleep 0.5
-
-echo ""
 echo "--- Control center toggle ---"
 dispatch "controlCenter"
 sleep 1.5

@@ -8,7 +8,6 @@ import qs.Modules.MediaPlayer
 import qs.Modules.Notifications
 import qs.Modules.PowerMenu
 import qs.Modules.PowerProfile
-import qs.Modules.Settings
 import qs.Modules.Hub
 
 Item {
@@ -65,14 +64,6 @@ Item {
     }
 
     MatusLazyLoader {
-        id: settingsLoader
-
-        sourceComponent: Settings {
-            barWindow: root.barWindow
-        }
-    }
-
-    MatusLazyLoader {
         id: hubLoader
 
         sourceComponent: Hub {
@@ -83,10 +74,6 @@ Item {
     Connections {
         function onToggleControlCenter() {
             controlCenter.toggle();
-        }
-
-        function onToggleSettings() {
-            hubLoader.toggle();
         }
 
         function onTogglePowerMenu() {
