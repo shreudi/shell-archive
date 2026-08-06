@@ -128,6 +128,7 @@ Item {
         target: SystemTray.items
     }
 
+    // Pill background fill
     Rectangle {
         id: bg
 
@@ -140,6 +141,7 @@ Item {
         id: hoverHandler
     }
 
+    // Content row: expand arrow (compact mode) + tray items
     Row {
         id: mainRow
 
@@ -149,6 +151,7 @@ Item {
         height: parent.height
         spacing: root.itemSpacing
 
+        // Compact-mode expand/collapse arrow toggle
         Item {
             id: expandArrowContainer
 
@@ -156,6 +159,7 @@ Item {
             width: root.arrowContainerWidth
             height: parent.height
 
+            // Arrow hover/press highlight
             Rectangle {
                 id: expandHoverBg
 
@@ -213,6 +217,7 @@ Item {
             }
         }
 
+        // Tray items row (collapses to zero width in compact mode)
         Row {
             id: itemsRow
 

@@ -155,7 +155,7 @@ MatusBarPillWidget {
             color: Theming.primaryOn
         }
 
-        // Bolt icon + percentage when charging.
+        // Bolt icon + percentage overlay
         Row {
             visible: MatusBatteryService.isCharging
             anchors.centerIn: parent

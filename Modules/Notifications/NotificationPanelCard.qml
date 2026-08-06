@@ -7,8 +7,6 @@ import qs.Modules.Notifications.Components
 Item {
     id: root
 
-    // Expandable notification list card with swipe-to-dismiss and detail reveal
-
     // --- Public API ---
     required property var modelData
     readonly property var notifData: modelData || null
@@ -74,7 +72,7 @@ Item {
                         isCritical: root.isCritical
                     }
 
-                    // Summary title + app name subtitle
+                    // Summary + app name
                     Column {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter

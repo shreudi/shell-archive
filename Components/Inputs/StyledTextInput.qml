@@ -45,7 +45,6 @@ Rectangle {
         }
     }
 
-    // Text input field
     TextInput {
         id: inputField
 

@@ -9,6 +9,7 @@ import qs.Components.Visual
 MatusBarWidget {
     id: root
 
+    // CPU + memory percentage readout with pie-fill rings
     RowLayout {
         id: row
 

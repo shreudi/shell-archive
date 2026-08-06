@@ -14,7 +14,6 @@ MatusBarPillWidget {
 
     onClicked: MatusOverlays.toggleMediaPlayer()
 
-    // Music state icon — music_note when playing, music_off when idle/no player.
     MatusIcon {
         Layout.alignment: Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
@@ -32,7 +31,6 @@ MatusBarPillWidget {
         }
     }
 
-    // Empty state — shown when no player or no track metadata.
     // Plain Text (not StyledText): rich/styled text captures hover events and breaks the pill hover.
     Text {
         Layout.alignment: Qt.AlignVCenter
@@ -43,7 +41,6 @@ MatusBarPillWidget {
         visible: !root.hasTrack
     }
 
-    // Track title
     Text {
         Layout.alignment: Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
@@ -55,7 +52,6 @@ MatusBarPillWidget {
         visible: root.hasTrack && root.player.trackTitle
     }
 
-    // Bold dot separator between title and artist.
     Text {
         Layout.alignment: Qt.AlignVCenter
         font.family: Theming.fontFamily
@@ -66,7 +62,6 @@ MatusBarPillWidget {
         visible: root.hasTrack && root.player.trackTitle && root.player.trackArtist
     }
 
-    // Artist
     Text {
         Layout.alignment: Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)

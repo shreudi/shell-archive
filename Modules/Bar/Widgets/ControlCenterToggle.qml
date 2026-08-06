@@ -10,6 +10,7 @@ MatusBarPillWidget {
 
     onClicked: MatusOverlays.toggleControlCenter()
 
+    // Network status
     MatusIcon {
         Layout.alignment: Qt.AlignVCenter
         font.pixelSize: Theming.fontSizeNormal
@@ -25,6 +26,7 @@ MatusBarPillWidget {
         }
     }
 
+    // Bluetooth status
     MatusIcon {
         Layout.alignment: Qt.AlignVCenter
         font.pixelSize: Theming.fontSizeNormal
@@ -40,6 +42,7 @@ MatusBarPillWidget {
         }
     }
 
+    // Audio status
     MatusIcon {
         Layout.alignment: Qt.AlignVCenter
         font.pixelSize: Theming.fontSizeNormal

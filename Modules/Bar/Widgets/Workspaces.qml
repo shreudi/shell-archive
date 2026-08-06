@@ -37,6 +37,7 @@ Item {
     implicitWidth: MatusConfig.wsStyle === "material" ? materialView.implicitWidth : gnomeView.implicitWidth
     implicitHeight: MatusConfig.wsStyle === "material" ? materialView.implicitHeight : gnomeView.implicitHeight
 
+    // GNOME-style workspace dots view
     Item {
         id: gnomeView
 
@@ -46,12 +47,14 @@ Item {
         implicitWidth: row.implicitWidth + pillPadH * 2
         implicitHeight: row.implicitHeight + pillPadV * 2
 
+        // Pill background fill
         Rectangle {
             anchors.fill: parent
             radius: Theming.radiusPill
             color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
         }
 
+        // Workspace dots row
         RowLayout {
             id: row
 
@@ -126,6 +129,7 @@ Item {
         }
     }
 
+    // Material-style workspace shapes view
     BarWidgets.MaterialWorkspaces {
         id: materialView
 
