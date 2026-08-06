@@ -45,7 +45,7 @@ Rectangle {
             height: Theming.iconCircleSize * 1.2
 
             Rectangle {
-                id: progressMask
+                id: avatarMask
 
                 anchors.fill: parent
                 radius: width / 2
@@ -80,7 +80,7 @@ Rectangle {
 
                 layer.effect: MultiEffect {
                     maskEnabled: true
-                    maskSource: progressMask
+                    maskSource: avatarMask
                     maskSpreadAtMin: 1
                     maskThresholdMin: 0.5
                 }
