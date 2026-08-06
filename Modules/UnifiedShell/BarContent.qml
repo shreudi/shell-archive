@@ -207,6 +207,7 @@ Item {
                 MatusBarSection {
                     barWindow: root
                     layout: MatusConfig.barMiddleLayout
+                    pinCenterWidget: true
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.verticalCenter: parent.verticalCenter
                 }
