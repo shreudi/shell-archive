@@ -85,7 +85,7 @@ Item {
                 property bool isOccupied: ws ? (!ws.active && ws.toplevels?.values?.length > 0) : false
 
                 property int currentShape: MaterialShape.Shape.Circle
-                property real shapeScale: isActive ? 0.65 : (isOccupied ? 0.5 : 1 / 3)
+                property real shapeScale: isActive ? 0.65 : (isOccupied ? 0.45 : 1 / 3)
 
                 width: root.cellWidth
                 height: root.cellHeight
