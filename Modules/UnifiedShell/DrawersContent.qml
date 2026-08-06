@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Hyprland
 import qs.Core
 import qs.Modules.Drawers.Widgets.Dock
 import qs.Modules.Drawers.Widgets.Launcher
@@ -53,6 +54,9 @@ Item {
     property bool _pendingOpen: false
     property bool _closingLauncher: false
     readonly property bool _dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered
+    // Saved workspace before launcher open — prevents Hyprland from reopening a
+    // hidden special workspace when keyboardFocus transitions Exclusive→None.
+    property var savedWs: null
 
     // --- Functions ---
     function toggleLauncher() {
@@ -102,6 +106,7 @@ Item {
 
     onLauncherActiveChanged: {
         if (launcherActive) {
+            savedWs = Hyprland.focusedWorkspace ? { id: Hyprland.focusedWorkspace.id, name: Hyprland.focusedWorkspace.name } : null;
             _pendingOpen = true;
             _closingLauncher = false;
             Qt.callLater(function () {
@@ -109,6 +114,13 @@ Item {
             });
         } else {
             _closingLauncher = !dockInstance.isActive;
+            // Exclusive keyboard focus release can cause Hyprland to reopen a
+            // hidden special workspace. Refocus the pre-launcher workspace.
+            var ws = savedWs;
+            Qt.callLater(function () {
+                if (ws && ws.id > 0 && Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id < 0)
+                    Hyprland.dispatch("workspace " + ws.name);
+            });
         }
     }
 

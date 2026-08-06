@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import qs.Core
 
 Item {
@@ -18,6 +19,10 @@ Item {
     property var spatialCurve: Theming.motionCurveDefaultSpatial
     default property alias contentData: contentSlot.data
 
+    // Saved workspace before panel open — prevents Hyprland from reopening a
+    // hidden special workspace when the layer surface is destroyed on close.
+    property var savedWs: null
+
     signal closeRequested
     signal closeFinished
 
@@ -27,6 +32,7 @@ Item {
             return;
 
         isOpen = true;
+        savedWs = Hyprland.focusedWorkspace ? { id: Hyprland.focusedWorkspace.id, name: Hyprland.focusedWorkspace.name } : null;
         // Defer window mapping to next tick so the click ripple animation finishes before
         // the scene graph initializes the surface (synchronous mapping freezes the ripple
         // and can trigger duplicate press events under threaded render loop).
@@ -61,6 +67,13 @@ Item {
         spatialCurve: root.spatialCurve
         onCloseFinished: {
             panelWindow.visible = false;
+            // Hyprland's focus restoration after layer surface destruction can
+            // reopen a hidden special workspace. Refocus the pre-panel workspace.
+            var ws = root.savedWs;
+            Qt.callLater(function () {
+                if (ws && ws.id > 0 && Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id < 0)
+                    Hyprland.dispatch("workspace " + ws.name);
+            });
             root.closeFinished();
         }
     }
