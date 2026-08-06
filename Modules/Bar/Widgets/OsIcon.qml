@@ -18,23 +18,6 @@ MatusBarWidget {
         return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p;
     }
 
-    // Resolve distro icon from service-provided LOGO/ID fields. Reactive:
-    // re-evaluates when MatusSystemService populates the fields at startup.
-    readonly property string iconSource: {
-        var logoField = MatusSystemService.distroLogo;
-        var distroId = MatusSystemService.distroId;
-        var resolved = "";
-        if (logoField !== "")
-            resolved = Quickshell.iconPath(logoField, true);
-        if (resolved === "" && distroId !== "")
-            resolved = Quickshell.iconPath(distroId, true);
-        if (resolved === "" && distroId !== "")
-            resolved = Quickshell.iconPath(distroId + "-logo", true);
-        return resolved;
-    }
-
-    readonly property bool iconResolved: iconSource !== ""
-
     onClicked: MatusOverlays.toggleLauncher()
 
     Item {
@@ -51,13 +34,13 @@ MatusBarWidget {
             anchors.bottom: parent.bottom
             anchors.topMargin: -0.3
 
-            visible: MatusConfig.osIconMode === "auto" && root.iconResolved
+            visible: MatusConfig.osIconMode === "auto" && MatusSystemService.osLogoResolved
 
             IconImage {
                 id: logoMask
 
                 anchors.fill: parent
-                source: root.iconSource
+                source: MatusSystemService.osLogo
                 visible: false
                 layer.enabled: true
             }

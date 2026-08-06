@@ -28,7 +28,7 @@ Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions
 ### 1.5 `OsIcon` (bar widget)
 Bar widget that displays the OS/distro logo and fires the Launcher toggle. Lives in `Modules/Bar/Widgets/OsIcon.qml` (a bar widget, not a `Components/Bar/` primitive) and extends `MatusBarWidget`.
 *   **Modes:** Driven by `MatusConfig.osIconMode`:
-    *   `"auto"` — resolves a system icon from `/etc/os-release` (`LOGO` then `ID`/`ID-logo` fields) via `Quickshell.iconPath()`, then tints it with `Theming.primary` using a `MultiEffect` alpha mask.
+    *   `"auto"` — uses `MatusSystemService.osLogo`, which resolves from the `/etc/os-release` `LOGO=` field (space-separated list per spec; first token present in the icon theme wins, checked via `Quickshell.hasThemeIcon()`) at service-load time. The icon is then tinted with `Theming.primary` using a `MultiEffect` alpha mask.
     *   `"custom"` — renders a full-color image from `MatusConfig.osIconPath` (`~` expanded to `$HOME`).
     *   Fallback — Material Symbol `dvr` glyph (color `Theming.primary`) if no icon resolves in auto mode, or when custom mode has an empty path.
 *   **Config:** `MatusConfig.osIconMode` (`"auto"` default | `"custom"`), `MatusConfig.osIconPath` (path for custom mode; `""` default).

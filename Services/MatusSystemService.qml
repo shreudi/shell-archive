@@ -25,6 +25,13 @@ Item {
     property string distroId: ""
     property string distroLogo: ""
 
+    // Resolved distro icon URL ("image://icon/...") or "" if not found.
+    // LOGO= field per os-release spec may be space-separated; first token
+    // present in the icon theme wins. ID/ID-logo guesswork intentionally
+    // omitted — distros own the LOGO= → icon-name contract.
+    property string osLogo: ""
+    property bool osLogoResolved: false
+
     // --- Internal state ---
 
     property real bootTimeMs: 0
@@ -58,6 +65,20 @@ Item {
             root.distroId = idMatch[1];
         if (logoMatch && logoMatch[1])
             root.distroLogo = logoMatch[1];
+        root.resolveOsLogo();
+    }
+
+    function resolveOsLogo() {
+        var candidates = root.distroLogo.split(" ").filter(n => n !== "");
+        for (var i = 0; i < candidates.length; i++) {
+            if (Quickshell.hasThemeIcon(candidates[i])) {
+                root.osLogo = Quickshell.iconPath(candidates[i], true);
+                root.osLogoResolved = true;
+                return;
+            }
+        }
+        root.osLogo = "";
+        root.osLogoResolved = false;
     }
 
     // --- One-shot reads at startup ---
