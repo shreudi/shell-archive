@@ -42,8 +42,8 @@ Item {
     property alias blurEnabled: adapter.blurEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
     property alias connectedOverlay: adapter.connectedOverlay
-    property alias wsPillPad: adapter.wsPillPad
     property alias wsMinCount: adapter.wsMinCount
+    property alias wsStyle: adapter.wsStyle
     property alias lockTransparency: adapter.lockTransparency
     property alias baseTransparency: adapter.baseTransparency
     property alias layerTransparency: adapter.layerTransparency
@@ -120,8 +120,8 @@ Item {
         readonly property bool blurEnabled: true
         readonly property bool notifFullscreenPopups: true
         readonly property bool connectedOverlay: false
-        readonly property int wsPillPad: 16
         readonly property int wsMinCount: 3
+        readonly property string wsStyle: "material"
         readonly property real lockTransparency: 0.85
         readonly property real baseTransparency: 1.0
         readonly property real layerTransparency: 1.0
@@ -288,8 +288,8 @@ Item {
             property bool blurEnabled: root.defaults.blurEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
             property bool connectedOverlay: root.defaults.connectedOverlay
-            property int wsPillPad: root.defaults.wsPillPad
             property int wsMinCount: root.defaults.wsMinCount
+            property string wsStyle: root.defaults.wsStyle
             property real lockTransparency: root.defaults.lockTransparency
             property real baseTransparency: root.defaults.baseTransparency
             property real layerTransparency: root.defaults.layerTransparency

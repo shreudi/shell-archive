@@ -232,7 +232,7 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `barFlatTopMargin` | `int` | `0` | Float | Outer top margin |
 | `barFlatBottomMargin`| `int` | `0` | Float | Gap between bar and windows |
 | `barFlatRadius` | `int` | `0` | Float | Corner rounding radius |
-| `wsPillPad` | `int` | `16` | — | Spacing inside workspace pills |
+| `wsStyle` | `string` | `"material"` | — | Workspace indicator style (`"gnome"` / `"material"`) |
 | `barTrayCompact` | `bool` | `true` | — | Hide tray icons behind toggle arrow |
 | `barTrayClickExpand` | `bool` | `false` | — | Expand tray on click instead of hover (compact mode only) |
 | `barTrayIconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) |
