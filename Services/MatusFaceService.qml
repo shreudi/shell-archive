@@ -22,7 +22,7 @@ Item {
 
     // --- Internal state ---
 
-    property string _home: "/home/" + (Quickshell.env("USER") || "user")
+    readonly property string _home: Quickshell.env("HOME") || ("/home/" + (Quickshell.env("USER") || "user"))
     property int _bustTs: Date.now()
 
     // --- Public methods ---
