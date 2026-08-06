@@ -103,7 +103,7 @@ Item {
         contentWindow.WlrLayershell.margins.top = root.isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20;
         bgWindow.visible = true;
         contentWindow.visible = true;
-        savedWs = Hyprland.focusedWorkspace ? { id: Hyprland.focusedWorkspace.id, name: Hyprland.focusedWorkspace.name } : null;
+        savedWs = MatusOverlays.captureWorkspace();
         isOpen = true;
         Qt.callLater(function () {
             if (contentSlot.children.length > 0)
@@ -184,13 +184,7 @@ Item {
             contentWindow.visible = false;
             bgWindow.visible = false;
             MatusOverlays.activePopups--;
-            // Hyprland's focus restoration after layer surface destruction can
-            // reopen a hidden special workspace. Refocus the pre-panel workspace.
-            var ws = root.savedWs;
-            Qt.callLater(function () {
-                if (ws && ws.id > 0 && Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id < 0)
-                    Hyprland.dispatch("workspace " + ws.name);
-            });
+            MatusOverlays.startFocusGuard(root.savedWs);
             root.closeFinished();
         }
     }

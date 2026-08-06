@@ -34,7 +34,7 @@ PanelWindow {
 
     onPopupOpenChanged: {
         if (popupOpen) {
-            savedWs = Hyprland.focusedWorkspace ? { id: Hyprland.focusedWorkspace.id, name: Hyprland.focusedWorkspace.name } : null;
+            savedWs = MatusOverlays.captureWorkspace();
             // Skip increment on mid-close reversal — the interrupted close's
             // onCloseFinished won't fire, so activePopups is already counted.
             if (!_popupCounted)
@@ -107,13 +107,7 @@ PanelWindow {
             if (_popupCounted)
                 MatusOverlays.activePopups--;
             _popupCounted = false;
-            // Keyboard focus release can cause Hyprland to reopen a hidden
-            // special workspace. Refocus the pre-popup workspace.
-            var ws = rootWindow.savedWs;
-            Qt.callLater(function () {
-                if (ws && ws.id > 0 && Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id < 0)
-                    Hyprland.dispatch("workspace " + ws.name);
-            });
+            MatusOverlays.startFocusGuard(rootWindow.savedWs);
             rootWindow.closeFinished();
         }
     }
