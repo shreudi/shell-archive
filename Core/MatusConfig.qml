@@ -118,8 +118,8 @@ Item {
         readonly property int radiusScale: 5
         readonly property bool dndEnabled: false
         readonly property bool blurEnabled: true
-        readonly property bool notifFullscreenPopups: true
-        readonly property bool connectedOverlay: false
+        readonly property bool notifFullscreenPopups: false
+        readonly property bool connectedOverlay: true
         readonly property int wsMinCount: 3
         readonly property string wsStyle: "material"
         readonly property real lockTransparency: 0.85
@@ -129,7 +129,7 @@ Item {
         readonly property string barMode: "connected"
         readonly property string barConnectedShape: "hugging"
         readonly property string barAutoHide: "off"
-        readonly property int barWidth: 60
+        readonly property int barWidth: 80
         readonly property int barFlatTopMargin: 0
         readonly property int barFlatRadius: 0
         readonly property int barFlatBottomMargin: 0
@@ -149,19 +149,19 @@ Item {
         readonly property int dockIconStyle: 0
         readonly property string osIconMode: "auto"
         readonly property string osIconPath: ""
-        readonly property bool osIconTint: false
+        readonly property bool osIconTint: true
         readonly property bool wallpaperEnabled: true
         readonly property string wallpaperPath: ""
         readonly property string wallpaperDirectory: ""
         readonly property var wallpaperDirectories: []
         readonly property string wallpaperTransition: "random"
-        readonly property string colorScheme: "dark"
-        readonly property string matugenType: "scheme-tonal-spot"
+        readonly property string colorScheme: "smart"
+        readonly property string matugenType: "scheme-smart"
         readonly property string wallpaperGenerator: ""
         readonly property bool useCustomGenerator: false
         readonly property bool visualizerEnabled: true
         readonly property int visualizerBars: 60
-        readonly property bool visualizerAutoHideDock: true
+        readonly property bool visualizerAutoHideDock: false
         readonly property string visualizerSource: "auto"
     }
 
