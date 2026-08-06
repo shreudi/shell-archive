@@ -25,6 +25,7 @@ Rectangle {
     property var customBgColor: null
     property var customHover: null
     property var customIcon: null
+    property var customRipple: null
     property alias iconRotation: iconText.rotation
 
     signal clicked
@@ -99,7 +100,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.radius
-        rippleColor: root.active ? Theming.primaryOn : Theming.primary
+        rippleColor: root.customRipple !== null ? root.customRipple : (root.active ? Theming.primaryOn : Theming.primary)
         z: 1
     }
 

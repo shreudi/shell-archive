@@ -11,4 +11,5 @@ MatusIconButton {
     customBgColor: Theming.withAlpha(Theming.primary, 0.15)
     customHover: Theming.primary
     customIcon: Theming.primaryOn
+    customRipple: Theming.primaryOn
 }
