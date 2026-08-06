@@ -106,9 +106,6 @@ Item {
                 contentHeight: contentCol.implicitHeight
                 clip: true
                 flickableDirection: Flickable.VerticalFlick
-                // Cap flick inertia speed so drag-feel matches wheel-feel
-                // (wheel deceleration is set globally via QT_QUICK_FLICKABLE_WHEEL_DECELERATION in shell.qml).
-                maximumFlickVelocity: 3000
 
                 // Focus-stealer to blur active text inputs when clicking empty space
                 MouseArea {

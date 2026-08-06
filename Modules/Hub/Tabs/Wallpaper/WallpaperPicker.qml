@@ -147,7 +147,6 @@ HubView {
                             enabled: MatusWallpaperService.directoryModel.length > 0
                             onClicked: MatusWallpaperService.removeDirectory(MatusWallpaperService.selectedDirectoryIndex)
                         }
-
                     }
 
                     Item {
@@ -161,7 +160,6 @@ HubView {
                             anchors.fill: parent
                             clip: true
                             flickableDirection: Flickable.VerticalFlick
-                            maximumFlickVelocity: 3000
                             leftMargin: Theming.spacingMd
                             //rightMargin: Theming.spacingMd (Dont use right margin, because the scrollbar hidden makes it looks like extra padding)
                             topMargin: Theming.spacingMd

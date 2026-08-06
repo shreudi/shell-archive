@@ -48,7 +48,6 @@ Item {
             contentHeight: contentColumn.implicitHeight
             clip: true
             flickableDirection: Flickable.VerticalFlick
-            maximumFlickVelocity: 3000
 
             // Blur text inputs when clicking empty areas; Flickable steals for scrolling
             MouseArea {
