@@ -20,6 +20,7 @@ HubView {
     property var overlay: null
 
     title: "User Account"
+    titleIconName: "person"
 
     // --- Centered profile card ---
     Item {

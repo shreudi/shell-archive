@@ -14,6 +14,7 @@ HubView {
     signal dockSubViewRequested
 
     title: "Panels"
+    titleIconName: "splitscreen"
 
     HubNavRow {
         id: barRow

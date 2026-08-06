@@ -12,6 +12,7 @@ HubView {
     signal idleSubViewRequested
 
     title: "Services"
+    titleIconName: "settings"
 
     NotificationSettings {
         width: parent.width

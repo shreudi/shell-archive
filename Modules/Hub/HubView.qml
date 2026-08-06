@@ -12,6 +12,7 @@ Item {
 
     // --- Public API ---
     property string title: ""
+    property string titleIconName: ""
     property bool showBackButton: false
     property bool useScrollView: true
     property alias flickable: bodyFlickable
@@ -24,74 +25,108 @@ Item {
     Layout.fillHeight: true
 
     // 1. Header Row
-    RowLayout {
-        id: headerRow
+    Rectangle {
+        id: headerBg
 
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        spacing: Theming.spacingSm
+        radius: Theming.radius
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+        implicitHeight: headerRow.implicitHeight + Theming.spacingMd * 2
 
-        MatusIconButton {
-            visible: root.showBackButton
-            iconName: "arrow_back"
-            flat: true
-            Layout.alignment: Qt.AlignVCenter
-            onClicked: root.backClicked()
-        }
+        RowLayout {
+            id: headerRow
 
-        Text {
-            id: pageTitle
+            anchors.fill: parent
+            anchors.margins: Theming.spacingMd
+            spacing: Theming.spacingSm
 
-            text: root.title
-            color: Theming.primary
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeHuge
-            font.variableAxes: Theming.fontAxesDemiBold
-            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignVCenter
+            // Back Button
+            MatusIconButton {
+                visible: root.showBackButton
+                iconName: "arrow_back"
+                flat: true
+                Layout.alignment: Qt.AlignVCenter
+                onClicked: root.backClicked()
+            }
+
+            // Text Header
+            RowLayout {
+                spacing: Theming.spacingMd
+
+                MatusIcon {
+                    visible: !root.showBackButton && root.titleIconName !== ""
+                    text: root.titleIconName
+                    color: Theming.primary
+                    font.pixelSize: Theming.fontSizeHuge
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
+                    id: pageTitle
+
+                    text: root.title
+                    color: Theming.primary
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeHuge
+                    font.variableAxes: Theming.fontAxesDemiBold
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                }
+            }
         }
     }
 
     // 2. Body Area
-    Item {
-        id: bodyArea
+    Rectangle {
+        id: bodyBg
 
-        anchors.top: headerRow.bottom
+        anchors.top: headerBg.bottom
         anchors.topMargin: Theming.spacingLg
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
+        radius: Theming.radius
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+        clip: true
 
-        Flickable {
-            id: bodyFlickable
+        Item {
+            id: bodyArea
 
             anchors.fill: parent
-            visible: root.useScrollView
-            contentWidth: width
-            contentHeight: contentCol.implicitHeight
-            clip: true
-            flickableDirection: Flickable.VerticalFlick
-            // Cap flick inertia speed so drag-feel matches wheel-feel
-            // (wheel deceleration is set globally via QT_QUICK_FLICKABLE_WHEEL_DECELERATION in shell.qml).
-            maximumFlickVelocity: 3000
+            anchors.margins: Theming.spacingMd
 
-            // Focus-stealer to blur active text inputs when clicking empty space
-            MouseArea {
-                width: contentCol.width
-                height: contentCol.implicitHeight
-                onClicked: bodyFlickable.forceActiveFocus()
-            }
+            Flickable {
+                id: bodyFlickable
 
-            Column {
-                id: contentCol
+                anchors.fill: parent
+                visible: root.useScrollView
+                contentWidth: width
+                contentHeight: contentCol.implicitHeight
+                clip: true
+                flickableDirection: Flickable.VerticalFlick
+                // Cap flick inertia speed so drag-feel matches wheel-feel
+                // (wheel deceleration is set globally via QT_QUICK_FLICKABLE_WHEEL_DECELERATION in shell.qml).
+                maximumFlickVelocity: 3000
 
-                width: parent.width - Theming.spacingMd
-                spacing: Theming.spacingLg
-            }
+                // Focus-stealer to blur active text inputs when clicking empty space
+                MouseArea {
+                    width: contentCol.width
+                    height: contentCol.implicitHeight
+                    onClicked: bodyFlickable.forceActiveFocus()
+                }
 
-            ScrollBar.vertical: MatusScrollBar {
-                flickable: bodyFlickable
+                Column {
+                    id: contentCol
+
+                    width: parent.width - Theming.spacingMd
+                    spacing: Theming.spacingLg
+                }
+
+                ScrollBar.vertical: MatusScrollBar {
+                    flickable: bodyFlickable
+                }
             }
         }
     }

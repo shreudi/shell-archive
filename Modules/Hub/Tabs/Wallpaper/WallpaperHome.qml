@@ -21,6 +21,7 @@ HubView {
     signal backgroundWidgetsRequested
 
     title: "Wallpaper & Theming"
+    titleIconName: "wallpaper"
 
     // Landscape Preview Container
     Item {
