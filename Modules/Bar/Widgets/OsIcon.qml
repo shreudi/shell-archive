@@ -24,7 +24,11 @@ MatusBarWidget {
         width: root.iconSize
         height: root.iconSize
 
-        // Auto mode: tinted system icon via MultiEffect alpha mask.
+        // Auto mode: distro icon tinted to theme color via MultiEffect
+        // colorization. Preserves internal luminance/gradient detail (vs an
+        // alpha-mask which flattens to a silhouette). Brightness lift
+        // approximates Caelestia's `1 - dominantHslLightness` heuristic for
+        // the common case of dark-on-transparent distro SVGs.
         Item {
             id: tintedIcon
 
@@ -37,23 +41,13 @@ MatusBarWidget {
             visible: MatusConfig.osIconMode === "auto" && MatusSystemService.osLogoResolved
 
             IconImage {
-                id: logoMask
-
                 anchors.fill: parent
                 source: MatusSystemService.osLogo
-                visible: false
-                layer.enabled: true
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                color: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
                 layer.enabled: true
                 layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: logoMask
-                    maskThresholdMin: 0.5
-                    maskSpreadAtMin: 1
+                    colorization: 1.0
+                    colorizationColor: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
+                    brightness: 0.5
                 }
             }
         }
