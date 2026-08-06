@@ -22,6 +22,9 @@ Rectangle {
     property alias hovered: ma.containsMouse
     readonly property bool showCookie: (root.clickable && ma.containsMouse) || root.active
     property color iconColor: root.active ? Theming.primaryOn : Theming.primary
+    property var customBgColor: null
+    property var customHover: null
+    property var customIcon: null
     property alias iconRotation: iconText.rotation
 
     signal clicked
@@ -61,7 +64,7 @@ Rectangle {
         anchors.fill: parent
         visible: true
         shape: root.variant === MatusIconButton.Variant.CookieAlways ? MaterialShape.Shape.Cookie9Sided : (root.showCookie ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Circle)
-        color: root.active ? Theming.primary : (root.showCookie ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency))
+        color: root.active ? Theming.primary : (root.showCookie ? (root.customHover !== null ? root.customHover : (root.customBgColor !== null ? root.customBgColor : Theming.primaryContainer)) : (root.customBgColor !== null ? root.customBgColor : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)))
         transformOrigin: Item.Center
         rotation: leapRotation
 
@@ -106,7 +109,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: root.active ? Theming.primaryOn : ((variant === MatusIconButton.Variant.Cookie || variant === MatusIconButton.Variant.CookieAlways) && root.showCookie ? Theming.primaryContainerOn : root.iconColor)
+        color: root.active ? Theming.primaryOn : (root.showCookie ? (root.customIcon !== null ? root.customIcon : (root.customBgColor === null && root.customHover === null && (variant === MatusIconButton.Variant.Cookie || variant === MatusIconButton.Variant.CookieAlways) ? Theming.primaryContainerOn : root.iconColor)) : root.iconColor)
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
