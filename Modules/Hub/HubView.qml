@@ -120,7 +120,7 @@ Item {
                 Column {
                     id: contentCol
 
-                    width: parent.width - Theming.spacingMd
+                    width: parent.width
                     spacing: Theming.spacingLg
                 }
 

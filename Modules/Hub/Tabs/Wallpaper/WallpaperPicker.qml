@@ -183,7 +183,7 @@ HubView {
                             flickableDirection: Flickable.VerticalFlick
                             maximumFlickVelocity: 3000
                             leftMargin: Theming.spacingMd
-                            rightMargin: Theming.spacingMd
+                            //rightMargin: Theming.spacingMd (Dont use right margin, because the scrollbar hidden makes it looks like extra padding)
                             topMargin: Theming.spacingMd
                             bottomMargin: Theming.spacingMd
                             cellWidth: Math.floor((width - leftMargin - rightMargin) / 3)
