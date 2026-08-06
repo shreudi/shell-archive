@@ -4,5 +4,5 @@ import qs.Components.Bar
 
 MatusBarIconWidget {
     iconName: "settings"
-    onClicked: MatusOverlays.toggleSettings()
+    onClicked: MatusOverlays.toggleHub()
 }

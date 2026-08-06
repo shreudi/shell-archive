@@ -16,7 +16,6 @@ hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }
 -----------------------------
 
 hl.bind("SUPER + H", hl.dsp.global("matushell:hub"))
-hl.bind("SUPER + I", hl.dsp.global("matushell:settings"))
 hl.bind("SUPER + N", hl.dsp.global("matushell:notifications"))
 hl.bind("SUPER + C", hl.dsp.global("matushell:controlCenter"))
 hl.bind("SUPER + L", hl.dsp.global("matushell:lock"))

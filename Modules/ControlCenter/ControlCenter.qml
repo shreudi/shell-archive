@@ -11,7 +11,7 @@ Item {
 
     // --- Public API ---
     property var barWindow: null
-    property var settingsToggleFn: null
+    property var hubToggleFn: null
     property alias isOpen: overlay.isOpen
 
     // --- Layout & Geometry ---
@@ -55,7 +55,6 @@ Item {
         }
     }
 
-    // Expand/collapse a detail section in the panel
     function toggleExpand(section) {
         if (expandedSection === section) {
             expandedSection = "";
@@ -66,20 +65,17 @@ Item {
         }
     }
 
-    // Open control center panel
     function open() {
         MatusLogger.log("CC", "Opening control center");
         overlay.open();
     }
 
-    // Close control center panel
     function close() {
         MatusLogger.log("CC", "Closing control center");
         overlay.close();
         expandedSection = "";
     }
 
-    // Toggle control center panel visibility
     function toggle() {
         overlay.toggle();
     }
@@ -160,7 +156,7 @@ Item {
             // Quick settings shortcut triggers
             QuickActions {
                 width: parent.width
-                settingsToggleFn: root.settingsToggleFn
+                hubToggleFn: root.hubToggleFn
                 onCloseRequested: root.close()
             }
         }

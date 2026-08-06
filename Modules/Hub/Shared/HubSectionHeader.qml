@@ -1,0 +1,11 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs.Core
+
+Text {
+    color: Theming.primary
+    font.family: Theming.fontFamily
+    font.pixelSize: Theming.fontSizeNormal
+    font.variableAxes: Theming.fontAxesDemiBold
+}

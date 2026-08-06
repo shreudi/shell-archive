@@ -8,13 +8,6 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
-        name: "settings"
-        description: "Toggle settings panel"
-        onPressed: MatusOverlays.toggleSettings()
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
         name: "notifications"
         description: "Toggle notification panel"
         onPressed: MatusOverlays.toggleNotifications()

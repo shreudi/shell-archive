@@ -3,11 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
-import QtCore
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Core
+import qs.Services
 import qs.Components.Visual
 import qs.Modules.Lockscreen.Components
 
@@ -22,31 +22,18 @@ WlSessionLockSurface {
 
     required property WlSessionLock lock
     required property Scope lockModule
-    readonly property var _avatarCandidates: {
-        var list = [];
-        var home = StandardPaths.writableLocation(StandardPaths.HomeLocation).toString();
-        if (home && home !== "") {
-            const path = home.startsWith("file://") ? home.substring(7) : home;
-            list.push(path + "/.face.icon");
-            list.push(path + "/.face");
-        }
-        return list;
-    }
-    property int _avatarIndex: 0
-    readonly property url _avatarSource: _avatarCandidates.length > 0 ? _avatarCandidates[_avatarIndex] : ""
     readonly property real cardWidth: Math.round(Math.min(550, root.width * 0.4))
     readonly property real cardHeight: Math.round(Math.min(830, root.height * 0.85))
     readonly property real inputWidth: Math.round(cardWidth * 0.7)
-    readonly property real _subCardMargin: Math.round(16 * Theming.paddingMultiplier)
-    readonly property real _contentMargin: Math.round(40 * Theming.paddingMultiplier)
-    readonly property real _contentSpacing: Math.round(30 * Theming.spacingMultiplier)
-    property real _bgBlur: 1
-    property bool _anyHolding: false
+    readonly property real subCardMargin: Math.round(16 * Theming.paddingMultiplier)
+    readonly property real contentMargin: Math.round(40 * Theming.paddingMultiplier)
+    readonly property real contentSpacing: Math.round(30 * Theming.spacingMultiplier)
+    property real bgBlur: 1
+    property bool anyHolding: false
 
     function restoreFocus() {
         if (!keyHandler.activeFocus)
             keyHandler.forceActiveFocus();
-
     }
 
     color: "transparent"
@@ -105,7 +92,7 @@ WlSessionLockSurface {
         ParallelAnimation {
             NumberAnimation {
                 target: root
-                property: "_bgBlur"
+                property: "bgBlur"
                 to: 0
                 duration: Theming.plainDurationMedium4
                 easing.type: Easing.BezierSpline
@@ -154,7 +141,7 @@ WlSessionLockSurface {
         layer.effect: MultiEffect {
             autoPaddingEnabled: false
             blurEnabled: true
-            blur: root._bgBlur
+            blur: root.bgBlur
             blurMax: 64
             blurMultiplier: 1
         }
@@ -165,23 +152,23 @@ WlSessionLockSurface {
 
         focus: true
         Component.onCompleted: forceActiveFocus()
-        Keys.onPressed: function(event) {
+        Keys.onPressed: function (event) {
             event.accepted = true;
             if (root.lockModule.isAuthenticating)
-                return ;
+                return;
 
             if (event.key === Qt.Key_Escape) {
                 root.lockModule.clearBuffer();
-                return ;
+                return;
             }
             if (event.key === Qt.Key_Backspace) {
                 toast.dismiss();
                 root.lockModule.buffer = root.lockModule.buffer.slice(0, -1);
-                return ;
+                return;
             }
             if (event.key === Qt.Key_Enter || event.key === Qt.Key_Return) {
                 root.lockModule.submitPassword();
-                return ;
+                return;
             }
             if (event.text && event.text !== "" && event.text.length === 1) {
                 toast.dismiss();
@@ -223,8 +210,8 @@ WlSessionLockSurface {
                 id: subCard
 
                 anchors.fill: parent
-                anchors.margins: root._subCardMargin
-                radius: mainCard.radius - root._subCardMargin
+                anchors.margins: root.subCardMargin
+                radius: mainCard.radius - root.subCardMargin
                 color: Theming.withAlpha(Theming.secondaryOn, 0.45)
 
                 ColumnLayout {
@@ -235,8 +222,8 @@ WlSessionLockSurface {
                     // --- Power buttons (from SDDM PowerButton) ---
 
                     anchors.fill: parent
-                    anchors.margins: root._contentMargin
-                    spacing: root._contentSpacing
+                    anchors.margins: root.contentMargin
+                    spacing: root.contentSpacing
 
                     SystemClock {
                         id: systemClock
@@ -288,12 +275,7 @@ WlSessionLockSurface {
                                 asynchronous: true
                                 smooth: true
                                 mipmap: true
-                                source: root._avatarSource
-                                onStatusChanged: {
-                                    if (status === Image.Error && root._avatarIndex < root._avatarCandidates.length - 1)
-                                        root._avatarIndex += 1;
-
-                                }
+                                source: MatusFaceService.faceUrl
                             }
 
                             MatusIcon {
@@ -550,25 +532,29 @@ WlSessionLockSurface {
                         spacing: Theming.spacingLg
 
                         Repeater {
-                            model: [{
-                                "icon": "\ue8ac",
-                                "label": "poweroff",
-                                "command": ["systemctl", "poweroff"],
-                                "isError": true,
-                                "requireHold": true
-                            }, {
-                                "icon": "\uf053",
-                                "label": "reboot",
-                                "command": ["systemctl", "reboot"],
-                                "isError": true,
-                                "requireHold": true
-                            }, {
-                                "icon": "bedtime",
-                                "label": "suspend",
-                                "command": ["systemctl", "suspend"],
-                                "isError": false,
-                                "requireHold": false
-                            }]
+                            model: [
+                                {
+                                    "icon": "\ue8ac",
+                                    "label": "poweroff",
+                                    "command": ["systemctl", "poweroff"],
+                                    "isError": true,
+                                    "requireHold": true
+                                },
+                                {
+                                    "icon": "\uf053",
+                                    "label": "reboot",
+                                    "command": ["systemctl", "reboot"],
+                                    "isError": true,
+                                    "requireHold": true
+                                },
+                                {
+                                    "icon": "bedtime",
+                                    "label": "suspend",
+                                    "command": ["systemctl", "suspend"],
+                                    "isError": false,
+                                    "requireHold": false
+                                }
+                            ]
 
                             delegate: LockPowerButton {
                                 required property var modelData
@@ -576,13 +562,13 @@ WlSessionLockSurface {
                                 iconText: modelData.icon
                                 hoverColor: modelData.isError ? Theming.error : Theming.primary
                                 requireHold: modelData.requireHold
-                                onClickedAction: function() {
+                                onClickedAction: function () {
                                     MatusLogger.log("Lock", "Executing " + modelData.label);
                                     Quickshell.execDetached(modelData.command);
                                 }
                                 onRestoreFocus: root.restoreFocus
-                                onHoldStarted: root._anyHolding = true
-                                onHoldCancelled: root._anyHolding = false
+                                onHoldStarted: root.anyHolding = true
+                                onHoldCancelled: root.anyHolding = false
                             }
                         }
                     }
@@ -590,7 +576,7 @@ WlSessionLockSurface {
                     Row {
                         Layout.alignment: Qt.AlignHCenter
                         spacing: Theming.spacingSm
-                        opacity: root._anyHolding ? 1 : Theming.opacityHint
+                        opacity: root.anyHolding ? 1 : Theming.opacityHint
 
                         MatusIcon {
                             text: "touch_app"
@@ -600,7 +586,7 @@ WlSessionLockSurface {
                         }
 
                         Text {
-                            text: root._anyHolding ? "Hold to confirm..." : "Hold destructive actions to confirm"
+                            text: root.anyHolding ? "Hold to confirm..." : "Hold destructive actions to confirm"
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSmallie
@@ -635,11 +621,10 @@ WlSessionLockSurface {
         function onUnlockingChanged() {
             if (root.lockModule.unlocking)
                 unlockAnim.restart();
-
         }
 
         function onLockedChanged() {
-            root._bgBlur = 1;
+            root.bgBlur = 1;
             background.opacity = root.lockModule.locked ? 1 : 0;
         }
 

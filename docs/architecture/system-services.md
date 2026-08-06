@@ -60,7 +60,7 @@ Matushell integrates with system services using a strict priority ladder. Native
 *   **Backend:** Hybrid:
     *   Singleton `Process` running `matugen` (or a user-supplied custom generator via `useCustomGenerator`/`wallpaperGenerator`).
     *   `Quickshell.execDetached()` for the thumbnail script (`scripts/wallthumb.sh` → `magick`) and the resilience-symlink write.
-    *   `yad --file --directory` as a one-shot `Process` in `WallpaperSubView.qml` for the folder picker.
+    *   `MatusYadService.pick({ directory: true })` (one-shot `Process` wrapper around `yad --file`) for the wallpaper-folder picker, also used by `MatusFaceService.pickImage()` for the profile-picture picker.
 *   **Multi-directory model:** `MatusConfig.wallpaperDirectories` (array) is the source of truth; `selectedDirectoryIndex` is ephemeral. `directoryModel` exposes `[{text, value}]` for `MatusSplitButton` (labels use the last two path segments). `addDirectory`/`removeDirectory`/`selectDirectory` mutate and persist.
 *   **Rule:** Do not spawn `matugen` on a timer or poll wallpaper files. Recoloring is event-driven: `applyWallpaper`, `Theming.recolorRequested`, or the startup hook (`maybeStartupMatugen`, guarded by `startupMatugenDone`).
 *   **Write Pattern (matugen):** The singleton `Process` serializes overlapping calls via `onExited` — last-wins re-run if a newer path/mode queued while running. No debounce (only adds latency). matugen writes `~/.cache/matugen/quickshell.json`, which `Theming.qml` watches — no extra wiring. Custom generators substitute `$wallpaper`/`$mode`/`$output`.
@@ -99,6 +99,8 @@ To prevent duplicate keypresses on laptop media keys (where `XF86Audio*` is hand
 | Write to Clipboard | **Process (One-shot)** | `Quickshell.execDetached(["wl-copy"])` |
 | Evaluate Math (Launcher) | **Process (One-shot)** | `Process { command: ["qalc", "-t", expr] }` (300ms debounced) |
 | Pick Screen Color | **Process (One-shot)** | `Process { command: ["hyprpicker", "-a"] }` |
-| Pick Wallpaper Folder | **Process (One-shot)** | `Process { command: ["yad", "--file", "--directory", ...]; stdout: StdioCollector }` (overlay close deferred to `onStarted`, reopen on `onExited`) |
+| Pick Wallpaper Folder | **Process (One-shot)** | `MatusYadService.pick({ directory: true, overlay }, cb)` (forces `workingDirectory: $HOME`, `--center --on-top`, opens/closes `overlay` around the spawn) |
+| Pick Profile Picture | **Process (One-shot)** | `MatusFaceService.pickImage(overlay)` → `MatusYadService.pick({ preview: true }, cb)` then `cp` to `~/.face` and bump cache-bust ts |
+| Pick OS Icon | **Process (One-shot)** | `MatusYadService.pick({ preview: true, fileFilter: "Images | *.png *.svg ..." }, cb)` → writes `MatusConfig.osIconPath` |
 | Generate Wallpaper Thumbnail | **Process (One-shot)** | `Quickshell.execDetached([wallthumbScript, src, dest, size])` (atomic write, fire-and-forget) |
 | Generate Color Scheme | **Process (One-shot)** | `Process { command: ["matugen", "image", path, "--json", "true"] }` (singleton, last-wins serial via `onExited`) |

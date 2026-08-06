@@ -8,7 +8,7 @@ ColumnLayout {
     id: root
 
     // --- Public API ---
-    property var settingsToggleFn: null
+    property var hubToggleFn: null
 
     // --- Signals --
     signal closeRequested
@@ -29,8 +29,8 @@ ColumnLayout {
             text: "Settings"
             onClicked: {
                 root.closeRequested();
-                if (root.settingsToggleFn)
-                    root.settingsToggleFn();
+                if (root.hubToggleFn)
+                    root.hubToggleFn();
             }
         }
 
