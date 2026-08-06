@@ -46,7 +46,7 @@ MatusBarWidget {
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     colorization: 1.0
-                    colorizationColor: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
+                    colorizationColor: Theming.primary
                     brightness: 0.5
                 }
             }
@@ -69,7 +69,7 @@ MatusBarWidget {
             layer.enabled: MatusConfig.osIconTint
             layer.effect: MultiEffect {
                 colorization: 1.0
-                colorizationColor: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
+                colorizationColor: Theming.primary
                 brightness: 0.5
             }
         }
@@ -79,7 +79,7 @@ MatusBarWidget {
             anchors.fill: parent
             visible: !tintedIcon.visible && !customImage.visible
             text: "dvr"
-            color: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
+            color: Theming.primary
             font.pixelSize: root.iconSize
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

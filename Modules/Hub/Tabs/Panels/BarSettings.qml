@@ -385,24 +385,6 @@ Column {
             }
         }
 
-        MatusSettingsRow {
-            iconName: "palette"
-            title: "Widget color"
-            active: true
-            subtitle: MatusConfig.barWidgetColor === "container" ? "Container accent" : "Primary accent"
-
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Primary", "Container"]
-                currentIndex: MatusConfig.barWidgetColor === "container" ? 1 : 0
-                onSelected: function (index) {
-                    const mode = index === 0 ? "primary" : "container";
-                    MatusConfig.barWidgetColor = mode;
-                    MatusLogger.log("Set", "Bar widget color: " + mode);
-                }
-            }
-        }
-
         // OS icon mode: auto-detect from distro or custom path
         MatusSettingsRow {
             iconName: "dvr"

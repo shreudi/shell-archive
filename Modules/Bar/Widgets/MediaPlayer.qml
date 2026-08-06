@@ -21,7 +21,7 @@ MatusBarPillWidget {
         horizontalAlignment: Text.AlignHCenter
         font.pixelSize: Theming.fontSizeNormal
         text: root.hasPlayer && root.player.isPlaying ? "music_note" : "music_off"
-        color: root.hasPlayer && root.player.isPlaying ? (MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        color: root.hasPlayer && root.player.isPlaying ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
         Behavior on color {
             ColorAnimation {

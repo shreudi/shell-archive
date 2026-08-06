@@ -156,7 +156,7 @@ Item {
                 anchors.centerIn: parent
                 font.pixelSize: Theming.fontSizeNormal
                 text: root.expanded ? "keyboard_arrow_right" : "keyboard_arrow_left"
-                color: MatusConfig.barWidgetColor === "container" ? Theming.primaryContainerOn : Theming.primary
+                color: Theming.primary
                 z: 1
 
                 SequentialAnimation {

@@ -59,7 +59,6 @@ Item {
     property alias barTrayCompact: adapter.barTrayCompact
     property alias barTrayClickExpand: adapter.barTrayClickExpand
     property alias barTrayIconStyle: adapter.barTrayIconStyle
-    property alias barWidgetColor: adapter.barWidgetColor
 
     property alias barLeftLayout: adapter.barLeftLayout
     property alias barMiddleLayout: adapter.barMiddleLayout
@@ -137,7 +136,6 @@ Item {
         readonly property bool barTrayCompact: true
         readonly property bool barTrayClickExpand: false
         readonly property int barTrayIconStyle: 0
-        readonly property string barWidgetColor: "primary"
         readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
         readonly property var barRightLayout: ["systemTray", "colorPicker", "wallpaperToggle", "controlCenterToggle", "dateWidget", "notificationToggle", "audioVisualizer"]
@@ -306,7 +304,6 @@ Item {
             property bool barTrayCompact: root.defaults.barTrayCompact
             property bool barTrayClickExpand: root.defaults.barTrayClickExpand
             property int barTrayIconStyle: root.defaults.barTrayIconStyle
-            property string barWidgetColor: root.defaults.barWidgetColor
             property var barLeftLayout: root.defaults.barLeftLayout
             property var barMiddleLayout: root.defaults.barMiddleLayout
             property var barRightLayout: root.defaults.barRightLayout
