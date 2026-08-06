@@ -3,34 +3,65 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Services.SystemTray
 import qs.Core
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
 Item {
     id: root
 
+    // --- Section Awareness ---
+    // Self-detects which bar section hosts the tray by scanning the layout
+    // arrays for the "systemTray" id. Determines which way the items expand:
+    // left section → expand right; right section → expand left; middle → split
+    // at the pinned-center midpoint (mirrors MatusBarSection.midIndex math).
+    readonly property string expandSide: {
+        if (MatusConfig.barLeftLayout.indexOf("systemTray") >= 0)
+            return "right";
+        if (MatusConfig.barRightLayout.indexOf("systemTray") >= 0)
+            return "left";
+
+        var m = MatusConfig.barMiddleLayout;
+        var i = m.indexOf("systemTray");
+        if (i < 0)
+            return "right";
+
+        var mid = Math.floor(m.length / 2);
+        if (m.length % 2 === 1)
+            return i <= mid ? "left" : "right";
+
+        return i < m.length / 2 ? "left" : "right";
+    }
+
+    LayoutMirroring.enabled: root.expandSide === "left"
+    LayoutMirroring.childrenInherit: true
+
+    // Arrow base rotation per expand side; +180° when expanded flips to point back.
+    readonly property real _arrowBaseAngle: root.expandSide === "right" ? 90 : 270
+
     // --- Layout State ---
     readonly property real s: Theming.paddingMultiplier
     readonly property int padH: Math.round(Theming.spacingMd * s)
+    // Tighter pill padding in compact mode (both arrow and items sides).
+    readonly property int compactPad: Math.round(padH * 0.5)
     readonly property int padV: Math.round(Theming.spacingSm * s)
     readonly property int itemSpacing: Math.round(Theming.spacingSm * s)
     readonly property real targetWidth: {
         if (SystemTray.items.values.length === 0)
             return 0;
 
-        var basePadding = padH * 2;
         var itemsWidth = SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing;
         if (!MatusConfig.barTrayCompact)
-            return itemsWidth + basePadding;
+            return itemsWidth + padH * 2;
 
         var arrowWidth = Theming.barPillHeight;
-        return expanded ? (arrowWidth + itemSpacing + itemsWidth + basePadding) : Theming.barPillHeight;
+        return expanded ? (arrowWidth + itemSpacing + itemsWidth + compactPad * 2) : Theming.barPillHeight;
     }
     property real currentLeftMargin: {
         if (!MatusConfig.barTrayCompact)
             return padH;
 
-        return expanded ? padH : 0;
+        return expanded ? compactPad : 0;
     }
     property real arrowContainerWidth: {
         if (!MatusConfig.barTrayCompact)
@@ -150,33 +181,21 @@ Item {
                 rippleColor: Theming.primary
             }
 
-            MatusIcon {
+            MaterialShape {
                 id: expandIcon
 
                 anchors.centerIn: parent
-                font.pixelSize: Theming.fontSizeNormal
-                text: root.expanded ? "keyboard_arrow_right" : "keyboard_arrow_left"
+                shapeString: "Arrow"
                 color: Theming.primary
+                implicitSize: Theming.iconSizeSm
+                rotation: root.expanded ? root._arrowBaseAngle + 180 : root._arrowBaseAngle
                 z: 1
 
-                SequentialAnimation {
+                Behavior on rotation {
                     NumberAnimation {
-                        target: expandIcon
-                        property: "opacity"
-                        to: 0
-                        duration: 75
-                    }
-
-                    PropertyAction {
-                        target: expandIcon
-                        property: "text"
-                    }
-
-                    NumberAnimation {
-                        target: expandIcon
-                        property: "opacity"
-                        to: 1
-                        duration: 75
+                        duration: Theming.motionDurationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
                     }
                 }
             }
