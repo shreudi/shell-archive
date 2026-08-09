@@ -7,7 +7,7 @@ hl.bind("SUPER + ALT + P", function()
 	local current = switcher.active_shell()
 	local next = switcher.next_shell(current)
 	if current == "matus" then
-		hl.exec_cmd("qs -c Matushell kill")
+		hl.exec_cmd("qs -c matushell kill")
 	elseif current == "caelestia" then
 		hl.exec_cmd("qs -c caelestia kill")
 		hl.exec_cmd("killall polkit-gnome-authentication-agent-1")
@@ -15,7 +15,7 @@ hl.bind("SUPER + ALT + P", function()
 	end
 	fn.write_state(hypr .. "/state/current-shell", next)
 	if next == "matus" then
-		hl.exec_cmd("qs -c Matushell -d")
+		hl.exec_cmd("qs -c matushell -d")
 	elseif next == "caelestia" then
 		hl.exec_cmd("caelestia shell -d")
 	end
@@ -29,7 +29,7 @@ hl.bind("SUPER + ALT + O", function()
 		hl.exec_cmd("qs -c Matushell -d")
 	else
 		if current == "matus" then
-			hl.exec_cmd("qs -c Matushell kill")
+			hl.exec_cmd("qs -c matushell kill")
 		elseif current == "caelestia" then
 			hl.exec_cmd("qs -c caelestia kill")
 			hl.exec_cmd("killall polkit-gnome-authentication-agent-1")
