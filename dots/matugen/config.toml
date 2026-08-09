@@ -143,6 +143,7 @@ output_path = '~/.config/qtengine/matushell.colors'
 [templates.qtengine-config]
 input_path = '~/.config/matugen/templates/qtengine.json'
 output_path = '~/.config/qtengine/config.json'
+post_hook = 'bash ~/.config/matugen/scripts/apply-kde.sh'
 
 [templates.steam-material]
 input_path = '~/.config/matugen/templates/steam-material.css'
