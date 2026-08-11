@@ -88,18 +88,15 @@ Item {
         WlrLayershell.namespace: root.windowNamespace
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: panelWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        mask: Region {
+            item: animatedWrapper
+        }
 
         anchors {
             top: true
             bottom: true
             left: true
             right: true
-        }
-
-        // Scrim — click outside the card to close.
-        MouseArea {
-            anchors.fill: parent
-            onClicked: root.closeRequested()
         }
 
         Item {

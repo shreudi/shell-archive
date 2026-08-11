@@ -55,6 +55,9 @@ PanelWindow {
     WlrLayershell.namespace: "matushell:traymenu"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: rootWindow.popupOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    mask: Region {
+        item: menuBackground
+    }
 
     anchors {
         top: true
@@ -107,15 +110,6 @@ PanelWindow {
                 MatusOverlays.activePopups--;
             _popupCounted = false;
             rootWindow.closeFinished();
-        }
-    }
-
-    // Click outside to dismiss the menu
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-        onClicked: {
-            rootWindow.closeRequested();
         }
     }
 

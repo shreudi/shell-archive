@@ -84,7 +84,6 @@ Item {
 
         anchorSection = barWindow.getSectionForWidget(toggleWidgetId);
         contentWindow.screen = screen;
-        bgWindow.screen = screen;
         var barW = barWindow.isFloatingLayout ? (barWindow.insetWidth * MatusConfig.barWidth / 100) : barWindow.width;
         var barLeft = barWindow.isFloatingLayout ? ((barWindow.width - barW) / 2) : barWindow.frameInset;
         var marginSide = barLeft + Theming.barPadding;
@@ -98,7 +97,6 @@ Item {
         else if (root.anchorSection === "middle")
             contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.bulge : root.overshootBuffer) - 20;
         contentWindow.WlrLayershell.margins.top = root.isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20;
-        bgWindow.visible = true;
         contentWindow.visible = true;
         MatusFocusGrab.register(contentWindow);
         isOpen = true;
@@ -115,10 +113,8 @@ Item {
         if (preRegDone)
             return;
         preRegDone = true;
-        bgWindow.visible = true;
         contentWindow.visible = true;
         Qt.callLater(function () {
-            bgWindow.visible = false;
             contentWindow.visible = false;
         });
     }
@@ -189,33 +185,8 @@ Item {
         spatialCurve: root.isConnected ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         onCloseFinished: {
             contentWindow.visible = false;
-            bgWindow.visible = false;
             MatusOverlays.activePopups--;
             root.closeFinished();
-        }
-    }
-
-    // Scrim overlay window — full-screen click-catcher behind the panel.
-    PanelWindow {
-        id: bgWindow
-
-        visible: false
-        color: "transparent"
-        WlrLayershell.namespace: root.bgNamespace !== "" ? root.bgNamespace : (root.windowNamespace + ":bg")
-        WlrLayershell.layer: WlrLayershell.Top
-        WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
-        anchors {
-            top: true
-            left: true
-            right: true
-            bottom: true
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            onClicked: root.closeRequested()
         }
     }
 
