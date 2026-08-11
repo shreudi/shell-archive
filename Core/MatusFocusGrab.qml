@@ -24,7 +24,6 @@ Item {
         if (!panelWindow)
             return;
 
-        MatusLogger.log("Grab", "register called for: " + panelWindow);
         if (dismissable.indexOf(panelWindow) < 0) {
             var arr = [];
             for (var i = 0; i < dismissable.length; i++) {
@@ -32,7 +31,6 @@ Item {
             }
             arr.push(panelWindow);
             dismissable = arr;
-            MatusLogger.log("Grab", "dismissable count now: " + dismissable.length);
         }
     }
 
@@ -40,7 +38,6 @@ Item {
         if (!panelWindow)
             return;
 
-        MatusLogger.log("Grab", "unregister called for: " + panelWindow);
         var idx = dismissable.indexOf(panelWindow);
         if (idx >= 0) {
             var arr = [];
@@ -49,31 +46,35 @@ Item {
                     arr.push(dismissable[i]);
             }
             dismissable = arr;
-            MatusLogger.log("Grab", "dismissable count now: " + dismissable.length);
         }
     }
 
     function dismiss() {
-        MatusLogger.log("Grab", "dismiss requested");
         dismissable = [];
         root.dismissed();
     }
 
     on_WantedChanged: {
-        MatusLogger.log("Grab", "wanted changed: " + _wanted + ", currently held: " + _held);
         if (!_wanted) {
-            if (_held) {
-                MatusLogger.log("Grab", "starting release timer (50ms delay)");
+            if (_held)
                 _releaseTimer.restart();
-            }
         } else {
             _releaseTimer.stop();
+            var wasHeld = _held;
             _held = true;
             _compositorCleared = false;
             _restoreToplevel = ToplevelManager.activeToplevel;
             _restoreWorkspaceId = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1;
-            MatusLogger.log("Grab", "grab active, snapshot toplevel: " + (_restoreToplevel ? _restoreToplevel.title : "null") + " on ws: " + _restoreWorkspaceId);
-            grab.active = true;
+
+            if (wasHeld) {
+                grab.active = false;
+                Qt.callLater(function () {
+                    if (root._wanted)
+                        grab.active = true;
+                });
+            } else {
+                grab.active = true;
+            }
         }
     }
 
@@ -84,22 +85,16 @@ Item {
         onTriggered: {
             root._held = false;
             grab.active = false;
-            var currentWs = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1;
-            var workspaceChanged = currentWs !== root._restoreWorkspaceId;
-            MatusLogger.log("Grab", "release timer triggered. currentWs: " + currentWs + ", restoreWs: " + root._restoreWorkspaceId + ", changed: " + workspaceChanged + ", cleared: " + root._compositorCleared);
+            var workspaceChanged = (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1) !== root._restoreWorkspaceId;
             if (root._compositorCleared || workspaceChanged) {
-                MatusLogger.log("Grab", "skipping toplevel restore");
                 root._restoreToplevel = null;
             } else {
                 var toplevel = root._restoreToplevel;
                 root._restoreToplevel = null;
                 if (toplevel) {
-                    MatusLogger.log("Grab", "restoring toplevel focus: " + toplevel.title);
                     Qt.callLater(function () {
                         toplevel.activate();
                     });
-                } else {
-                    MatusLogger.log("Grab", "no snapshot toplevel to restore");
                 }
             }
         }
@@ -110,7 +105,6 @@ Item {
 
         windows: root.dismissable
         onCleared: {
-            MatusLogger.log("Grab", "grab cleared by compositor (outside click)");
             root._compositorCleared = true;
             root.dismiss();
         }
