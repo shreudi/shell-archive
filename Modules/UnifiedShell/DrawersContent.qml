@@ -53,9 +53,6 @@ Item {
     property bool _pendingOpen: false
     property bool _closingLauncher: false
     readonly property bool _dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered
-    // Saved workspace before launcher open — prevents Hyprland from reopening a
-    // hidden special workspace when keyboardFocus transitions Exclusive→None.
-    property var savedWs: null
 
     // --- Functions ---
     function toggleLauncher() {
@@ -105,7 +102,6 @@ Item {
 
     onLauncherActiveChanged: {
         if (launcherActive) {
-            savedWs = MatusOverlays.captureWorkspace();
             _pendingOpen = true;
             _closingLauncher = false;
             Qt.callLater(function () {
@@ -113,7 +109,6 @@ Item {
             });
         } else {
             _closingLauncher = !dockInstance.isActive;
-            MatusOverlays.startFocusGuard(savedWs);
         }
     }
 

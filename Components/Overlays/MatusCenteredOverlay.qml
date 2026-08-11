@@ -18,10 +18,6 @@ Item {
     property var spatialCurve: Theming.motionCurveDefaultSpatial
     default property alias contentData: contentSlot.data
 
-    // Saved workspace before panel open — prevents Hyprland from reopening a
-    // hidden special workspace when the layer surface is destroyed on close.
-    property var savedWs: null
-
     signal closeRequested
     signal closeFinished
 
@@ -31,7 +27,6 @@ Item {
             return;
 
         isOpen = true;
-        savedWs = MatusOverlays.captureWorkspace();
         // Defer window mapping to next tick so the click ripple animation finishes before
         // the scene graph initializes the surface (synchronous mapping freezes the ripple
         // and can trigger duplicate press events under threaded render loop).
@@ -66,7 +61,6 @@ Item {
         spatialCurve: root.spatialCurve
         onCloseFinished: {
             panelWindow.visible = false;
-            MatusOverlays.startFocusGuard(root.savedWs);
             root.closeFinished();
         }
     }

@@ -25,16 +25,12 @@ PanelWindow {
     // (closeFinished never fires for the interrupted close, so the decrement is skipped).
     // Mirrors MatusAnchoredOverlay.open() mid-close guard.
     property bool _popupCounted: false
-    // Saved workspace before popup open — prevents Hyprland from reopening a
-    // hidden special workspace when keyboardFocus transitions OnDemand→None.
-    property var savedWs: null
 
     signal closeRequested
     signal closeFinished
 
     onPopupOpenChanged: {
         if (popupOpen) {
-            savedWs = MatusOverlays.captureWorkspace();
             // Skip increment on mid-close reversal — the interrupted close's
             // onCloseFinished won't fire, so activePopups is already counted.
             if (!_popupCounted)
@@ -107,7 +103,6 @@ PanelWindow {
             if (_popupCounted)
                 MatusOverlays.activePopups--;
             _popupCounted = false;
-            MatusOverlays.startFocusGuard(rootWindow.savedWs);
             rootWindow.closeFinished();
         }
     }

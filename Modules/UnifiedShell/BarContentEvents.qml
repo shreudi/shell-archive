@@ -37,37 +37,4 @@ Item {
             Hyprland.refreshWorkspaces();
         }
     }
-
-    // Focus guard fallback: catches missed activespecial events.
-    Timer {
-        id: guardFallback
-
-        interval: 50
-        onTriggered: MatusOverlays.checkFocusGuard()
-    }
-
-    // Focus guard: listens for activespecial (fires after Hyprland's focus
-    // restoration) and undoes special-workspace reopening on panel close.
-    Connections {
-        function onRawEvent(event) {
-            if (event.name === "activespecial" || event.name === "activespecialv2") {
-                if (MatusOverlays.focusGuarding)
-                    Qt.callLater(MatusOverlays.checkFocusGuard);
-                else
-                    specialWsDebounce.schedule();
-            }
-        }
-
-        target: Hyprland
-    }
-
-    // Drives the fallback Timer when focusGuarding is armed.
-    Connections {
-        function onFocusGuardingChanged() {
-            if (MatusOverlays.focusGuarding)
-                guardFallback.start();
-        }
-
-        target: MatusOverlays
-    }
 }

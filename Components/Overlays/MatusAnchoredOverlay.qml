@@ -55,9 +55,6 @@ Item {
     property bool pendingBarReveal: false
     // Guards pre-registration so it only runs once at boot.
     property bool preRegDone: false
-    // Saved workspace before panel open — used to undo Hyprland's focus restoration
-    // reopening a hidden special workspace when the layer surface is destroyed.
-    property var savedWs: null
 
     signal closeRequested
     signal closeFinished
@@ -103,7 +100,6 @@ Item {
         contentWindow.WlrLayershell.margins.top = root.isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20;
         bgWindow.visible = true;
         contentWindow.visible = true;
-        savedWs = MatusOverlays.captureWorkspace();
         isOpen = true;
         Qt.callLater(function () {
             if (contentSlot.children.length > 0)
@@ -184,7 +180,6 @@ Item {
             contentWindow.visible = false;
             bgWindow.visible = false;
             MatusOverlays.activePopups--;
-            MatusOverlays.startFocusGuard(root.savedWs);
             root.closeFinished();
         }
     }
