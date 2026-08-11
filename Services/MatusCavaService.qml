@@ -11,7 +11,7 @@ import qs.Core
 // normalized bar data (0.0–1.0) to any consumer.
 //
 // Lifecycle: refcount-based. Call retain() in Component.onCompleted and
-// release() in Component.onDestruction. cava only runs while _refCount > 0
+// release() in Component.onDestruction. cava only runs while refCount > 0
 // — zero consumers → process stops, arrays clear.
 //
 // Config changes (bars, source) restart cava via a debounced timer since
@@ -19,6 +19,8 @@ import qs.Core
 // to prevent tight CPU loops when cava is missing or persistently failing.
 Item {
     id: root
+
+    // --- Public API ---
 
     // Normalized bar array matching MatusConfig.visualizerBars, values 0.0–1.0.
     property var cavaData: []
@@ -31,32 +33,31 @@ Item {
     // peaks well below 1.0). >1 = more reactive bars; values clamped to 1.0.
     readonly property real gain: 2.0
 
-    property int _refCount: 0
-    property int _failCount: 0
-
-    // ---
+    // --- Internal State ---
+    property int refCount: 0
+    property int failCount: 0
 
     function retain() {
-        root._refCount++;
-        if (root._refCount === 1)
-            _startCava();
-        MatusLogger.log("Cav", "retain → refCount=" + root._refCount);
+        root.refCount++;
+        if (root.refCount === 1)
+            startCava();
+        MatusLogger.log("Cav", "retain → refCount=" + root.refCount);
     }
 
     function release() {
-        if (root._refCount > 0)
-            root._refCount--;
-        if (root._refCount === 0) {
+        if (root.refCount > 0)
+            root.refCount--;
+        if (root.refCount === 0) {
             crashBackoff.stop();
             cavaProc.running = false;
             root.cavaData = [];
-            root._failCount = 0;
+            root.failCount = 0;
             MatusLogger.log("Cav", "release → stopped");
         }
     }
 
-    function _startCava() {
-        root._failCount = 0;
+    function startCava() {
+        root.failCount = 0;
         configRestartTimer.stop();
         cavaProc.running = true;
     }
@@ -68,7 +69,7 @@ Item {
 
         interval: 200
         onTriggered: {
-            if (root._refCount > 0 && cavaProc.running) {
+            if (root.refCount > 0 && cavaProc.running) {
                 cavaProc.running = false;
                 cavaProc.running = true;
             }
@@ -94,7 +95,7 @@ Item {
 
         interval: 1000
         onTriggered: {
-            if (root._refCount > 0)
+            if (root.refCount > 0)
                 cavaProc.running = true;
         }
     }
@@ -159,7 +160,7 @@ CAVAEOF
         }
 
         onStarted: {
-            root._failCount = 0;
+            root.failCount = 0;
             MatusLogger.log("Cav", "cava started (bars=" + MatusConfig.visualizerBars + ")");
         }
 
@@ -171,18 +172,18 @@ CAVAEOF
             // Process died but we still want it running → backoff restart.
             // Catches both crashes and FailedToStart (which fires runningChanged
             // but not onExited). After 5 consecutive failures, give up.
-            if (!running && root._refCount > 0) {
-                root._failCount++;
-                if (root._failCount >= 5) {
-                    MatusLogger.error("Cav", "cava failed " + root._failCount + " times — giving up. Is cava installed?");
-                    root._refCount = 0;
+            if (!running && root.refCount > 0) {
+                root.failCount++;
+                if (root.failCount >= 5) {
+                    MatusLogger.error("Cav", "cava failed " + root.failCount + " times — giving up. Is cava installed?");
+                    root.refCount = 0;
                     root.cavaData = [];
                     return;
                 }
-                const delay = Math.min(root._failCount * 1000, 5000);
+                const delay = Math.min(root.failCount * 1000, 5000);
                 crashBackoff.interval = delay;
                 crashBackoff.restart();
-                MatusLogger.warn("Cav", "cava restart in " + delay + "ms (attempt " + root._failCount + ")");
+                MatusLogger.warn("Cav", "cava restart in " + delay + "ms (attempt " + root.failCount + ")");
             }
         }
     }

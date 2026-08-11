@@ -3,11 +3,10 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Modules.Notifications.Components
+import "NotificationPanelCardMask.js" as MarkdownDetect
 
 Item {
     id: root
-
-    // Expandable notification list card with swipe-to-dismiss and detail reveal
 
     // --- Public API ---
     required property var modelData
@@ -19,7 +18,6 @@ Item {
     readonly property real swipeThreshold: width * 0.3
 
     // --- Expand & Swipe State ---
-    readonly property real detailContentHeight: detailLayout.implicitHeight
     property bool expanding: false
     property real swipeX: 0
 
@@ -75,7 +73,7 @@ Item {
                         isCritical: root.isCritical
                     }
 
-                    // Summary title + app name subtitle
+                    // Summary + app name
                     Column {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
@@ -130,7 +128,7 @@ Item {
                 id: detailWrapper
 
                 width: parent.width
-                height: root.expanded ? root.detailContentHeight : 0
+                height: root.expanded ? detailLayout.implicitHeight : 0
                 visible: root.expanded || height > 0.5
                 clip: true
 
@@ -164,7 +162,7 @@ Item {
                         wrapMode: Text.WordWrap
                         maximumLineCount: 5
                         elide: Text.ElideRight
-                        textFormat: (root.notifData && /(\*\*|__|~~|\[.+?\]\(.+?\)|`[^`]+`|^\s{0,3}#{1,6}\s|^\s{0,3}[-*+]\s)/m.test(root.notifData.body)) ? Text.MarkdownText : Text.RichText
+                        textFormat: (root.notifData && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
                         onLinkActivated: function (link) {
                             if (link.startsWith("http://") || link.startsWith("https://"))
                                 Qt.openUrlExternally(link);

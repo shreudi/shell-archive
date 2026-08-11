@@ -11,7 +11,7 @@ import qs.Components.Visual
 MatusBarPillWidget {
     id: root
 
-    // --- Layout State ---
+    // --- Icon & State ---
     readonly property string profileIcon: {
         if (!MatusPowerProfileService.available)
             return "";
@@ -155,7 +155,7 @@ MatusBarPillWidget {
             color: Theming.primaryOn
         }
 
-        // Bolt icon + percentage when charging.
+        // Bolt icon + percentage overlay
         Row {
             visible: MatusBatteryService.isCharging
             anchors.centerIn: parent

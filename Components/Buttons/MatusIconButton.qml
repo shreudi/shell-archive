@@ -12,6 +12,7 @@ Rectangle {
         CookieAlways
     }
 
+    // --- Public API ---
     property string iconName: ""
     property bool active: false
     property int variant: MatusIconButton.Variant.Cookie
@@ -38,10 +39,12 @@ Rectangle {
         }
     }
 
+    // width/implicitWidth both needed: width for standalone placement,
+    // implicitWidth for Layout sizing — not a redundant pair.
     width: buttonSize
     height: buttonSize
-    implicitWidth: width
-    implicitHeight: height
+    implicitWidth: buttonSize
+    implicitHeight: buttonSize
     radius: width / 2
     color: "transparent"
 
@@ -128,7 +131,7 @@ Rectangle {
             loops: Animation.Infinite
             from: 0
             to: 360
-            duration: 1000
+            duration: Theming.plainDurationExtraLong4
             onRunningChanged: {
                 if (!running)
                     iconText.rotation = 0;

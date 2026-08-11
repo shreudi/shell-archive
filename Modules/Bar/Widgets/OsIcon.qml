@@ -10,7 +10,7 @@ import qs.Components.Visual
 MatusBarWidget {
     id: root
 
-    // --- Layout State ---
+    // --- Icon Resolution ---
     readonly property int iconSize: Theming.iconSizeLg
 
     readonly property string resolvedIconPath: {

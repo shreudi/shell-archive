@@ -8,8 +8,7 @@ import qs.Components.Bar
 
 // Bar audio visualizer — pill of frequency bars driven by MatusCavaService.
 // retain/release refcounts the shared cava process; it only runs while this
-// widget and/or the background visualizer is mounted. Fixed barCount, downsampled
-// (nearest-bin) from the shared cava stream — independent of MatusConfig.visualizerBars.
+// widget and/or the background visualizer is mounted.
 MatusBarPillWidget {
     id: root
 
@@ -25,8 +24,6 @@ MatusBarPillWidget {
     Component.onCompleted: MatusCavaService.retain()
     Component.onDestruction: MatusCavaService.release()
 
-    // Frequency bars — fixed barCount, nearest-bin downsampled from MatusCavaService.cavaData
-    // (which may hold more points than barCount).
     // Each delegate is a fixed-height slot (maxBarHeight) so the row stays vertically stable;
     // the inner rect is center-pinned and grows symmetrically (no per-frame recentering bounce).
     Repeater {

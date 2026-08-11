@@ -21,9 +21,11 @@ Item {
     readonly property real cellSpacing: Math.round(8 * root.s)
     readonly property real cellHeight: Math.round(24 * root.s)
 
+    // --- Constants ---
     // Fun shapes cycled through when a workspace becomes active (single source of truth).
     readonly property var funShapes: [MaterialShape.Shape.Slanted, MaterialShape.Shape.Arch, MaterialShape.Shape.Oval, MaterialShape.Shape.Pill, MaterialShape.Shape.Triangle, MaterialShape.Shape.Arrow, MaterialShape.Shape.Diamond, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Gem, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Ghostish]
 
+    // --- Derived State ---
     // ponytail: simplified material workspaces — count up to maxWorkspaceId with uniform cells, sliding active pill sibling
     readonly property int activeWsId: {
         var all = Hyprland.workspaces.values;
@@ -38,12 +40,14 @@ Item {
     implicitWidth: row.implicitWidth + pillPadH * 2
     implicitHeight: row.implicitHeight + pillPadV * 2
 
+    // Pill background fill
     Rectangle {
         anchors.fill: parent
         radius: Theming.radiusPill
         color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
     }
 
+    // Sliding highlight that tracks the active workspace cell
     Rectangle {
         id: activePill
 
@@ -67,6 +71,7 @@ Item {
         }
     }
 
+    // Workspace cells row
     Row {
         id: row
 
@@ -77,6 +82,7 @@ Item {
         Repeater {
             model: root.visible ? Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId) : 0
 
+            // Per-workspace delegate: shape morphs on active/occupied state
             Item {
                 id: wsDot
 
@@ -110,6 +116,7 @@ Item {
 
                 Component.onCompleted: wsDot.applyShape()
 
+                // Morphing shape glyph — fun shape when active, square when occupied, circle when empty
                 MaterialShape {
                     id: wsShape
 
@@ -138,6 +145,7 @@ Item {
                     }
                 }
 
+                // Click hit area (oversized for easier targeting)
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -Math.round(4 * root.s)

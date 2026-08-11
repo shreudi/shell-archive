@@ -37,7 +37,7 @@ Item {
     LayoutMirroring.childrenInherit: true
 
     // Arrow base rotation per expand side; +180° when expanded flips to point back.
-    readonly property real _arrowBaseAngle: root.expandSide === "right" ? 90 : 270
+    readonly property real arrowBaseAngle: root.expandSide === "right" ? 90 : 270
 
     // --- Layout State ---
     readonly property real s: Theming.paddingMultiplier
@@ -86,8 +86,6 @@ Item {
 
     implicitWidth: targetWidth
     implicitHeight: Theming.barPillHeight
-    width: implicitWidth
-    height: implicitHeight
     visible: SystemTray.items.values.length > 0
     onContainsMouseChanged: {
         if (containsMouse) {
@@ -130,6 +128,7 @@ Item {
         target: SystemTray.items
     }
 
+    // Pill background fill
     Rectangle {
         id: bg
 
@@ -142,6 +141,7 @@ Item {
         id: hoverHandler
     }
 
+    // Content row: expand arrow (compact mode) + tray items
     Row {
         id: mainRow
 
@@ -151,6 +151,7 @@ Item {
         height: parent.height
         spacing: root.itemSpacing
 
+        // Compact-mode expand/collapse arrow toggle
         Item {
             id: expandArrowContainer
 
@@ -158,6 +159,7 @@ Item {
             width: root.arrowContainerWidth
             height: parent.height
 
+            // Arrow hover/press highlight
             Rectangle {
                 id: expandHoverBg
 
@@ -188,7 +190,7 @@ Item {
                 shapeString: "Arrow"
                 color: Theming.primary
                 implicitSize: Theming.iconSizeSm
-                rotation: root.expanded ? root._arrowBaseAngle + 180 : root._arrowBaseAngle
+                rotation: root.expanded ? root.arrowBaseAngle + 180 : root.arrowBaseAngle
                 z: 1
 
                 Behavior on rotation {
@@ -215,6 +217,7 @@ Item {
             }
         }
 
+        // Tray items row (collapses to zero width in compact mode)
         Row {
             id: itemsRow
 

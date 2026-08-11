@@ -10,7 +10,7 @@ ColumnLayout {
     // --- Public API ---
     property var hubToggleFn: null
 
-    // --- Signals --
+    // --- Signals ---
     signal closeRequested
 
     width: parent.width

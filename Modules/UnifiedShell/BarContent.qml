@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Hyprland
-import Quickshell.Wayland
 import qs.Core
 import qs.Services
 import qs.Components.Bar
@@ -71,7 +70,7 @@ Item {
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
     property real revealProgress: 1
     readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0
-    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * -(root.contentHeight + root.topPad + 10)
+    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * -(root.contentHeight + root.topPad + Math.round(10 * Theming.paddingMultiplier))
     // barContentHeight: animated alias for height-tracking connections in ScreenFrameContent
     property real barContentHeight: contentHeight
 
@@ -223,29 +222,8 @@ Item {
         }
     }
 
-    IdleInhibitor {
-        window: root.shellPanel
-        enabled: MatusIdleService.idleInhibited
-    }
-
-    Connections {
-        function onRawEvent(event) {
-            if (event.name === "activespecial" || event.name === "activespecialv2")
-                specialWsDebounce.schedule();
-        }
-
-        target: Hyprland
-        enabled: MatusConfig.barAutoHide === "smart"
-    }
-
-    MatusDebounce {
-        id: specialWsDebounce
-
-        interval: 150
-        onTriggered: {
-            Hyprland.refreshMonitors();
-            Hyprland.refreshWorkspaces();
-        }
+    BarContentEvents {
+        shellPanel: root.shellPanel
     }
 
     Behavior on revealProgress {

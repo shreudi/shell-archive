@@ -104,6 +104,8 @@ Column {
             "icon": "graphic_eq"
         }
     ]
+
+    // --- Internal State ---
     // Accordion: opening one card collapses any others. Reset when Settings closes.
     property string expandedSection: ""
     property var overlay: null

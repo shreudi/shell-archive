@@ -2,11 +2,10 @@ import QtQuick
 import qs.Core
 
 // Thin wrapper around MatusIconButton sized for settings reset use.
-// Shows only when isModified is true, dims when not hovered.
-// iconName defaults to "restart_alt" but can be overridden by the caller.
 MatusIconButton {
     id: root
 
+    // --- Public API ---
     property bool isModified: false
     // Kept for API compatibility — MatusIconButton always shows PointingHandCursor when visible.
     property bool showCursor: false
