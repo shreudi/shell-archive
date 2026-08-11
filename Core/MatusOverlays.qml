@@ -76,7 +76,7 @@ QtObject {
 
         root.focusGuardArmed = false;
         var bare = specialWsName.startsWith("special:") ? specialWsName.substring(8) : specialWsName;
-        MatusLogger.log("FGrd", "undoSpecialReopen: raw='" + specialWsName + "' bare='" + bare + "' → togglespecialworkspace " + bare);
-        Hyprland.dispatch("togglespecialworkspace " + bare);
+        MatusLogger.log("FGrd", "undoSpecialReopen: raw='" + specialWsName + "' bare='" + bare + "' → hl.dsp.workspace.toggle_special('" + bare + "')");
+        Hyprland.dispatch("hl.dsp.workspace.toggle_special('" + bare + "')");
     }
 }
