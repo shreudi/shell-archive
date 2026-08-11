@@ -37,6 +37,7 @@ Item {
 
             panelWindow.screen = screen;
             panelWindow.visible = true;
+            MatusFocusGrab.register(panelWindow);
             if (contentSlot.children.length > 0)
                 contentSlot.children[0].forceActiveFocus();
             else
@@ -45,11 +46,21 @@ Item {
     }
 
     function close() {
+        MatusFocusGrab.unregister(panelWindow);
         isOpen = false;
     }
 
     function toggle() {
         isOpen ? close() : open();
+    }
+
+    Connections {
+        function onDismissed() {
+            if (root.isOpen)
+                root.closeRequested();
+        }
+
+        target: MatusFocusGrab
     }
 
     // --- Child Objects ---
@@ -61,7 +72,6 @@ Item {
         spatialCurve: root.spatialCurve
         onCloseFinished: {
             panelWindow.visible = false;
-            MatusOverlays.armFocusGuard();
             root.closeFinished();
         }
     }

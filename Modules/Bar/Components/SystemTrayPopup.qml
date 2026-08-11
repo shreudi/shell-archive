@@ -39,7 +39,9 @@ PanelWindow {
             _contentCurve = Theming.motionCurveDefaultSpatial;
             _contentDuration = Theming.motionDurationDefaultSpatial;
             _contentSpatialProgress = 1;
+            MatusFocusGrab.register(rootWindow);
         } else {
+            MatusFocusGrab.unregister(rootWindow);
             _contentCurve = Theming.motionCurveDefaultEffects;
             _contentDuration = Theming.motionDurationDefaultEffects;
             _contentSpatialProgress = 0;
@@ -52,15 +54,7 @@ PanelWindow {
     exclusiveZone: 0
     WlrLayershell.namespace: "matushell:traymenu"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: {
-        if (!rootWindow.popupOpen)
-            return WlrKeyboardFocus.None;
-
-        if (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.toplevels.values.length === 0)
-            return WlrKeyboardFocus.None;
-
-        return WlrKeyboardFocus.OnDemand;
-    }
+    WlrLayershell.keyboardFocus: rootWindow.popupOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     anchors {
         top: true
@@ -91,6 +85,15 @@ PanelWindow {
         when: rootWindow.trayItemWidget != null && rootWindow.trayItemWidget.QsWindow != null && rootWindow.trayItemWidget.QsWindow.screen != null
     }
 
+    Connections {
+        function onDismissed() {
+            if (rootWindow.popupOpen)
+                rootWindow.closeRequested();
+        }
+
+        target: MatusFocusGrab
+    }
+
     MatusPanelAnimation {
         id: panelAnim
 
@@ -103,7 +106,6 @@ PanelWindow {
             if (_popupCounted)
                 MatusOverlays.activePopups--;
             _popupCounted = false;
-            MatusOverlays.armFocusGuard();
             rootWindow.closeFinished();
         }
     }

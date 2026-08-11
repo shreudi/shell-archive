@@ -104,12 +104,13 @@ Item {
         if (launcherActive) {
             _pendingOpen = true;
             _closingLauncher = false;
+            MatusFocusGrab.register(shellPanel);
             Qt.callLater(function () {
                 root._pendingOpen = false;
             });
         } else {
             _closingLauncher = !dockInstance.isActive;
-            MatusOverlays.armFocusGuard();
+            MatusFocusGrab.unregister(shellPanel);
         }
     }
 
@@ -124,6 +125,16 @@ Item {
 
     anchors.fill: parent
     z: 3
+
+    Connections {
+        function onDismissed() {
+            if (root.launcherActive && launcherLoader.item) {
+                launcherLoader.item.close();
+            }
+        }
+
+        target: MatusFocusGrab
+    }
 
     // --- Child Components ---
     Timer {

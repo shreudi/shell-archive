@@ -33,7 +33,7 @@ Item {
             exclusionMode: ExclusionMode.Ignore
             // Keyboard focus goes Exclusive when the launcher needs text input,
             // driven by DrawersContent.needsKeyboardFocus.
-            WlrLayershell.keyboardFocus: (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             anchors {
                 top: true

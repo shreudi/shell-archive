@@ -100,6 +100,7 @@ Item {
         contentWindow.WlrLayershell.margins.top = root.isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20;
         bgWindow.visible = true;
         contentWindow.visible = true;
+        MatusFocusGrab.register(contentWindow);
         isOpen = true;
         Qt.callLater(function () {
             if (contentSlot.children.length > 0)
@@ -128,6 +129,7 @@ Item {
             MatusOverlays.activePopups--;
             return;
         }
+        MatusFocusGrab.unregister(contentWindow);
         isOpen = false;
     }
 
@@ -169,6 +171,15 @@ Item {
         target: MatusOverlays
     }
 
+    Connections {
+        function onDismissed() {
+            if (root.isOpen)
+                root.closeRequested();
+        }
+
+        target: MatusFocusGrab
+    }
+
     // --- Child Objects ---
     MatusPanelAnimation {
         id: panelAnim
@@ -180,7 +191,6 @@ Item {
             contentWindow.visible = false;
             bgWindow.visible = false;
             MatusOverlays.activePopups--;
-            MatusOverlays.armFocusGuard();
             root.closeFinished();
         }
     }
@@ -218,15 +228,7 @@ Item {
         WlrLayershell.namespace: root.windowNamespace
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: {
-            if (!contentWindow.visible)
-                return WlrKeyboardFocus.None;
-
-            if (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.toplevels.values.length === 0)
-                return WlrKeyboardFocus.None;
-
-            return WlrKeyboardFocus.OnDemand;
-        }
+        WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         implicitWidth: root.popupWidth + root.effectiveOvershoot + 40
         implicitHeight: root.popupHeight + 40
         anchors.left: root.anchorSection === "left" || root.anchorSection === "middle"
