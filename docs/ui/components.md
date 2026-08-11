@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusPanelAnimation, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MatusFocusGrab, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -392,3 +392,19 @@ Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouple
 *   **Properties:** `barContent` (`var`), `drawersContent` (`var`) — registry slots filled by each module's `Component.onCompleted`; `activePopups` (`int`) — open-panel counter driving bar auto-reveal. `shellReady` (`readonly bool`) — composite readiness gate (`configLoaded && barContent && drawersContent`) that visible shell surfaces gate their reveal on. See [startup-and-boot.md](../architecture/startup-and-boot.md).
 *   **Signals:** `toggleControlCenter()`, `togglePowerMenu()`, `toggleNotifications()`, `toggleMediaPlayer()`, `togglePowerProfile()`, `toggleLauncher()`, `toggleWallpaperPicker()` (back-compat — routes through `Hub.toggleWallpaperPicker()`), `toggleHub()`, `pickColor()`, `showTextOsd(string icon, string text)`.
 *   **Pattern:** Bar widgets call `MatusOverlays.toggleControlCenter()` in `onClicked`. The shell root has a `Connections { target: MatusOverlays }` that routes each signal to the corresponding panel instance. This avoids tight coupling between widget Loaders and panel singletons.
+
+---
+
+## 10. Related: `MatusFocusGrab` (Core Singleton)
+
+Shared input focus grabber (`qs.Core`, file `Core/MatusFocusGrab.qml`) managing compositor-side focus grabs via the `hyprland_focus_grab_v1` Wayland protocol (Quickshell's `HyprlandFocusGrab` type). Centralizes overlay panel click-outside dismissal and handles active toplevel focus snapshot/restore to bypass Hyprland's MRU fallback bug.
+*   **Properties:**
+    *   `dismissable` (`var`, Default: `[]`): List of whitelisted QML `PanelWindow`s that receive input normally during the grab.
+*   **Signals:**
+    *   `dismissed()`: Emitted when the compositor clears the grab (e.g. click outside the whitelist). Registered panels listen to this signal to trigger their close paths.
+*   **Functions:**
+    *   `register(panelWindow)`: Adds a window to the `dismissable` list and activates the grab. Captures `ToplevelManager.activeToplevel` and `Hyprland.focusedWorkspace.id` for focus restoration.
+    *   `unregister(panelWindow)`: Removes a window. If the whitelist is now empty, starts a 50ms timer before deactivating the grab to ensure the panel's keyboard focus has time to drop to `None`.
+    *   `dismiss()`: Clears the `dismissable` list and emits `dismissed()`.
+*   **Timing Guard (Back-to-back toggle):** When switching overlays instantly (e.g., opening the Hub from the Control Center), if a new panel registers while the 50ms release timer is active, `grab.active` is forced to `false` and reactivated on the next tick (`Qt.callLater`). This forces Hyprland to see a clean deactivation and registration cycle instead of immediately clearing the grab.
+*   **Toplevel Restore Guard:** On release, re-activates the snapshotted toplevel, but skips restoration if the workspace changed while the overlay was open (preventing the user from being dragged back if they switched workspaces).
