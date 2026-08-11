@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import Quickshell.Hyprland
 
 QtObject {
     id: root
@@ -14,6 +15,15 @@ QtObject {
     // boot. Colors are valid from frame 1 (baked Theming defaults), so only
     // config + both content modules need to be ready.
     readonly property bool shellReady: MatusConfig.configLoaded && barContent !== null && drawersContent !== null
+
+    // --- Special Workspace Reopen Guard ---
+    // Hyprland re-shows the last special workspace when a layer surface unmaps
+    // (or releases keyboard focus) while the active regular workspace is empty:
+    // its focus restoration falls back to the last-remembered workspace. Armed
+    // on overlay close; if the next activespecial event reports a shown special
+    // workspace, we undo it with togglespecialworkspace (not a layer unmap, so
+    // it doesn't cascade).
+    property bool focusGuardArmed: false
 
     signal toggleControlCenter
     signal togglePowerMenu
@@ -38,5 +48,29 @@ QtObject {
                 return toplevel.wayland && toplevel.wayland.fullscreen;
             });
         });
+    }
+
+    // --- Special Workspace Reopen Guard ---
+    // Arm only when the active workspace has no toplevels — the sole case where
+    // Hyprland's restore misfires. With-window closes restore correctly and are
+    // left untouched, so this can't reintroduce the with-window regression.
+    // The disarm Timer is hosted in BarContentEvents.qml (QtObject can't hold
+    // child objects) and restarted whenever focusGuardArmed flips true.
+    function armFocusGuard() {
+        var ws = Hyprland.focusedWorkspace;
+        if (!ws || ws.toplevels.values.length > 0)
+            return;
+
+        root.focusGuardArmed = true;
+    }
+
+    // Undo an unwanted special-workspace reopen. One-shot: first shown event
+    // after arming toggles it back off and disarms.
+    function undoSpecialReopen(specialWsName) {
+        if (!root.focusGuardArmed)
+            return;
+
+        root.focusGuardArmed = false;
+        Hyprland.dispatch("togglespecialworkspace " + specialWsName);
     }
 }

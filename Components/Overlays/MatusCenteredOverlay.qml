@@ -61,6 +61,7 @@ Item {
         spatialCurve: root.spatialCurve
         onCloseFinished: {
             panelWindow.visible = false;
+            MatusOverlays.armFocusGuard();
             root.closeFinished();
         }
     }

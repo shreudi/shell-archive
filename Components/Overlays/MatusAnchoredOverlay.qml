@@ -180,6 +180,7 @@ Item {
             contentWindow.visible = false;
             bgWindow.visible = false;
             MatusOverlays.activePopups--;
+            MatusOverlays.armFocusGuard();
             root.closeFinished();
         }
     }

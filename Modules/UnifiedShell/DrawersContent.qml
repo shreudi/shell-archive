@@ -109,6 +109,7 @@ Item {
             });
         } else {
             _closingLauncher = !dockInstance.isActive;
+            MatusOverlays.armFocusGuard();
         }
     }
 

@@ -103,6 +103,7 @@ PanelWindow {
             if (_popupCounted)
                 MatusOverlays.activePopups--;
             _popupCounted = false;
+            MatusOverlays.armFocusGuard();
             rootWindow.closeFinished();
         }
     }

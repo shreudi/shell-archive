@@ -37,4 +37,42 @@ Item {
             Hyprland.refreshWorkspaces();
         }
     }
+
+    // Special-workspace reopen guard: undoes Hyprland's bad restore after an
+    // overlay closes on an empty workspace. activespecial data is "<wsName>,<mon>"
+    // when a special workspace is shown, or ",<mon>" when hidden — only a non-empty
+    // name (a shown event) while armed triggers the undo.
+    Connections {
+        function onRawEvent(event) {
+            if (event.name !== "activespecial" && event.name !== "activespecialv2")
+                return;
+
+            if (MatusOverlays.focusGuardArmed) {
+                var comma = event.data.indexOf(",");
+                var wsName = comma >= 0 ? event.data.substring(0, comma) : event.data;
+                if (wsName.length > 0)
+                    MatusOverlays.undoSpecialReopen(wsName);
+            }
+        }
+
+        target: Hyprland
+    }
+
+    // Disarms the guard after the window so a later legitimate special-workspace
+    // open isn't wrongly undone. Restarted each time focusGuardArmed flips true.
+    Timer {
+        id: guardDisarmTimer
+
+        interval: 250
+        onTriggered: MatusOverlays.focusGuardArmed = false
+    }
+
+    Connections {
+        function onFocusGuardArmedChanged() {
+            if (MatusOverlays.focusGuardArmed)
+                guardDisarmTimer.restart();
+        }
+
+        target: MatusOverlays
+    }
 }
