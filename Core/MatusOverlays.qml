@@ -58,19 +58,25 @@ QtObject {
     // child objects) and restarted whenever focusGuardArmed flips true.
     function armFocusGuard() {
         var ws = Hyprland.focusedWorkspace;
-        if (!ws || ws.toplevels.values.length > 0)
+        var count = ws ? ws.toplevels.values.length : -1;
+        MatusLogger.log("FGrd", "armFocusGuard called: wsId=" + (ws ? ws.id : "null") + " toplevels=" + count);
+        if (!ws || count > 0)
             return;
 
         root.focusGuardArmed = true;
+        MatusLogger.log("FGrd", "guard ARMED (empty workspace)");
     }
 
     // Undo an unwanted special-workspace reopen. One-shot: first shown event
-    // after arming toggles it back off and disarms.
+    // after arming toggles it back off and disarms. Hyprland reports names with
+    // a "special:" prefix but togglespecialworkspace wants the bare name.
     function undoSpecialReopen(specialWsName) {
         if (!root.focusGuardArmed)
             return;
 
         root.focusGuardArmed = false;
-        Hyprland.dispatch("togglespecialworkspace " + specialWsName);
+        var bare = specialWsName.startsWith("special:") ? specialWsName.substring(8) : specialWsName;
+        MatusLogger.log("FGrd", "undoSpecialReopen: raw='" + specialWsName + "' bare='" + bare + "' → togglespecialworkspace " + bare);
+        Hyprland.dispatch("togglespecialworkspace " + bare);
     }
 }

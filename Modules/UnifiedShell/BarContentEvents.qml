@@ -50,6 +50,7 @@ Item {
             if (MatusOverlays.focusGuardArmed) {
                 var comma = event.data.indexOf(",");
                 var wsName = comma >= 0 ? event.data.substring(0, comma) : event.data;
+                MatusLogger.log("FGrd", "activespecial while ARMED: data='" + event.data + "' parsed='" + wsName + "'");
                 if (wsName.length > 0)
                     MatusOverlays.undoSpecialReopen(wsName);
             }
