@@ -104,8 +104,10 @@ Item {
         }
     }
 
-    SystemTray.SystemTrayPopup {
-        id: systemTrayPopup
+    MatusLazyLoader {
+        id: systemTrayLoader
+
+        sourceComponent: SystemTray.SystemTrayPopup {}
     }
 
     Connections {
@@ -138,7 +140,9 @@ Item {
         }
 
         function onToggleSystemTray(anchorWidget, trayItemData) {
-            systemTrayPopup.toggle(anchorWidget, trayItemData);
+            if (!systemTrayLoader.active)
+                systemTrayLoader.active = true;
+            Qt.callLater(() => systemTrayLoader.item.toggle(anchorWidget, trayItemData));
         }
 
         target: MatusOverlays
