@@ -42,8 +42,6 @@ FloatingWindow {
     Item {
         id: contentItem
 
-        property bool disablePopupTransparency: true
-
         anchors.fill: parent
     }
 }
