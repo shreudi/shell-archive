@@ -45,8 +45,8 @@ Item {
 
     // --- Connected Mode "Sliding Curtain" Animation ---
     property real contentSpatialProgress: 0
-    property var contentCurve: Theming.motionCurveDefaultEffects
-    property int contentDuration: Theming.motionDurationDefaultEffects
+    property var contentCurve: Theming.motionCurveDefaultSpatial
+    property int contentDuration: Theming.motionDurationDefaultSpatial
 
     // --- Local Private State ---
     // Defers open until bar finishes its reveal animation.
