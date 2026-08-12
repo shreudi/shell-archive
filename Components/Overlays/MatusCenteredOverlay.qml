@@ -101,7 +101,7 @@ Item {
             anchors.centerIn: parent
             width: root.modalWidth
             height: root.modalHeight
-            opacity: panelAnim.isOpen ? panelAnim.progress : 1;
+            opacity: panelAnim.panelOpacity
             scale: panelAnim.scale
             transformOrigin: Item.Center
             Keys.onPressed: function (event) {

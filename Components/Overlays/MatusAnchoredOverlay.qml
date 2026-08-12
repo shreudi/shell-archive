@@ -226,7 +226,7 @@ Item {
                 y: root.isConnected ? 0 : panelAnim.offsetY + 20
                 width: root.isConnected ? root.popupWidth + (root.doubleBlobs ? root.bulge * 2 : root.bulge) : root.popupWidth
                 height: root.isConnected ? Math.max(0, root.contentHeight * root.contentSpatialProgress) : root.contentHeight
-                opacity: root.isConnected ? 1 : (panelAnim.isOpen ? panelAnim.progress : 1)
+                opacity: root.isConnected ? 1 : panelAnim.panelOpacity
                 scale: root.isConnected ? 1 : panelAnim.scale
                 transformOrigin: root.transformOrigin
                 layer.enabled: root.isConnected ? root.curtainAnimating : panelAnim.animating
@@ -316,7 +316,7 @@ Item {
                         // Slides content upward in sync with curtain to mimic a sliding-down reveal.
                         y: root.isConnected ? -root.contentHeight * (1 - root.contentSpatialProgress) : 0
                         clip: true
-                        opacity: root.isConnected ? panelAnim.progress : 1
+                        opacity: root.isConnected ? panelAnim.panelOpacity : 1
                     }
                 }
             }

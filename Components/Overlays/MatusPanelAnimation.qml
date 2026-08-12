@@ -15,6 +15,7 @@ QtObject {
     readonly property real progress: _progress
     readonly property real scale: 0.94 + 0.06 * _progress
     readonly property real offsetY: 12 * (1 - _progress)
+    readonly property real panelOpacity: isOpen ? 1 : Math.min(1, _progress)
 
     // --- Local State ---
     property real _progress: 0

@@ -113,7 +113,7 @@ PanelWindow {
         id: menuBackground
 
         transformOrigin: Item.Top
-        opacity: rootWindow._connected ? 1 : (rootWindow.popupOpen ? panelAnim.progress : 1)
+        opacity: rootWindow._connected ? 1 : panelAnim.panelOpacity
         scale: rootWindow._connected ? 1 : panelAnim.scale
         implicitWidth: menuContent.implicitWidth + (rootWindow._connected ? 2 * rootWindow._bulge : 0)
         implicitHeight: menuContent.implicitHeight
@@ -229,7 +229,7 @@ PanelWindow {
                 id: menuContent
 
                 y: rootWindow._connected ? -menuBackground.implicitHeight * (1 - rootWindow._contentSpatialProgress) : 0
-                opacity: rootWindow._connected ? panelAnim.progress : 1
+                opacity: rootWindow._connected ? panelAnim.panelOpacity : 1
                 disableHeightAnimation: rootWindow._connected && panelAnim.animating
                 menuHandle: rootWindow.trayItemData ? rootWindow.trayItemData.menu : null
                 trayTitle: rootWindow.trayItemData ? rootWindow.trayItemData.title : ""
