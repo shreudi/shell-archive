@@ -20,13 +20,11 @@ Item {
     property int popupHeight: 500
     property int contentHeight: 400
     property string windowNamespace: ""
-    property string bgNamespace: ""
-    property int spatialDuration: Theming.motionDurationFastSpatial
     property bool connectedMode: MatusConfig.connectedOverlay
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data
 
-    readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property int overshootBuffer: (root.isConnected && MatusConfig.animOvershootEnabled) ? Theming.panelOvershootBuffer : 0
 
     // --- Anchoring & Layout State ---
     property string anchorSection: "right"
@@ -38,9 +36,9 @@ Item {
     // Floating/waterdrop bars have rounded corners → blobs required on both sides.
     readonly property bool doubleBlobs: root.isConnected && (root.isMiddle || (barWindow && barWindow.isFloatingLayout))
     // Window width inflated to absorb spring bounce (floating) or connection blobs (connected).
-    readonly property int effectiveOvershoot: isConnected ? (doubleBlobs ? root.bulge * 2 : root.bulge) : (root.overshootBuffer * 2)
+    readonly property int effectiveOvershoot: isConnected ? (doubleBlobs ? root.bulge * 2 : root.bulge) : 0
     // Content X offset to prevent spring scaling from clipping against the window edge.
-    readonly property int contentX: isConnected ? 0 : root.overshootBuffer
+    readonly property int contentX: 0
     // Zoom animation origin tracks which bar section the panel anchors to.
     readonly property int transformOrigin: isConnected ? (root.isRight ? Item.TopRight : (root.isLeft ? Item.TopLeft : Item.Top)) : Item.Center
     readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
@@ -55,6 +53,8 @@ Item {
     property bool pendingBarReveal: false
     // Guards pre-registration so it only runs once at boot.
     property bool preRegDone: false
+    // Tracks curtain animation state for layer optimization.
+    property bool curtainAnimating: false
 
     signal closeRequested
     signal closeFinished
@@ -143,6 +143,7 @@ Item {
     onIsOpenChanged: {
         contentDuration = isOpen ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects;
         contentCurve = isOpen ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
+        curtainAnimating = true;
         contentSpatialProgress = isOpen ? 1 : 0;
     }
 
@@ -181,8 +182,6 @@ Item {
         id: panelAnim
 
         isOpen: root.isOpen
-        spatialDuration: root.isConnected ? Theming.motionDurationDefaultEffects : Theming.motionDurationFastSpatial
-        spatialCurve: root.isConnected ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         onCloseFinished: {
             contentWindow.visible = false;
             MatusOverlays.activePopups--;
@@ -224,14 +223,14 @@ Item {
                 id: animatedWrapper
 
                 x: root.contentX + 20
-                y: root.isConnected ? 0 : panelAnim.panelOffsetY + 20
+                y: root.isConnected ? 0 : panelAnim.offsetY + 20
                 width: root.isConnected ? root.popupWidth + (root.doubleBlobs ? root.bulge * 2 : root.bulge) : root.popupWidth
                 height: root.isConnected ? Math.max(0, root.contentHeight * root.contentSpatialProgress) : root.contentHeight
-                opacity: root.isConnected ? 1 : panelAnim.panelOpacity
-                scale: root.isConnected ? 1 : panelAnim.panelScale
+                opacity: root.isConnected ? 1 : (panelAnim.isOpen ? panelAnim.progress : 1)
+                scale: root.isConnected ? 1 : panelAnim.scale
                 transformOrigin: root.transformOrigin
-                layer.enabled: root.isConnected && panelAnim._animating
-                layer.smooth: root.isConnected && panelAnim._animating
+                layer.enabled: root.isConnected ? root.curtainAnimating : panelAnim.animating
+                layer.smooth: root.isConnected ? root.curtainAnimating : panelAnim.animating
 
                 // Flattens opaque backgrounds and shadows together to prevent shadow bleed.
                 Item {
@@ -317,7 +316,7 @@ Item {
                         // Slides content upward in sync with curtain to mimic a sliding-down reveal.
                         y: root.isConnected ? -root.contentHeight * (1 - root.contentSpatialProgress) : 0
                         clip: true
-                        opacity: root.isConnected ? panelAnim.panelOpacity : 1
+                        opacity: root.isConnected ? panelAnim.progress : 1
                     }
                 }
             }
@@ -337,6 +336,10 @@ Item {
             duration: root.contentDuration
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.contentCurve
+            onRunningChanged: {
+                if (!running)
+                    root.curtainAnimating = false;
+            }
         }
     }
 }

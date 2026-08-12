@@ -13,9 +13,6 @@ Item {
     property int modalWidth: 400
     property int modalHeight: 400
     property string windowNamespace: ""
-    // Fast Spatial is the default; Settings overrides to Default Spatial for its larger panel.
-    property int spatialDuration: Theming.motionDurationFastSpatial
-    property var spatialCurve: Theming.motionCurveDefaultSpatial
     default property alias contentData: contentSlot.data
 
     signal closeRequested
@@ -68,8 +65,6 @@ Item {
         id: panelAnim
 
         isOpen: root.isOpen
-        spatialDuration: root.spatialDuration
-        spatialCurve: root.spatialCurve
         onCloseFinished: {
             panelWindow.visible = false;
             root.closeFinished();
@@ -104,11 +99,10 @@ Item {
 
             focus: true
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: panelAnim.panelOffsetY
             width: root.modalWidth
             height: root.modalHeight
-            opacity: panelAnim.panelOpacity
-            scale: panelAnim.panelScale
+            opacity: panelAnim.isOpen ? panelAnim.progress : 1;
+            scale: panelAnim.scale
             transformOrigin: Item.Center
             Keys.onPressed: function (event) {
                 if (event.key === Qt.Key_Escape) {

@@ -101,10 +101,6 @@ PanelWindow {
         id: panelAnim
 
         isOpen: rootWindow.popupOpen
-        // Connected mode bypasses panelAnim's visual outputs (opacity/scale/offsetY);
-        // the curtain drives the visual. panelAnim still handles close lifecycle.
-        spatialDuration: rootWindow._connected ? Theming.motionDurationDefaultEffects : Theming.motionDurationFastSpatial
-        spatialCurve: rootWindow._connected ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         onCloseFinished: {
             if (_popupCounted)
                 MatusOverlays.activePopups--;
@@ -117,8 +113,8 @@ PanelWindow {
         id: menuBackground
 
         transformOrigin: Item.Top
-        opacity: rootWindow._connected ? 1 : panelAnim.panelOpacity
-        scale: rootWindow._connected ? 1 : panelAnim.panelScale
+        opacity: rootWindow._connected ? 1 : (rootWindow.popupOpen ? panelAnim.progress : 1)
+        scale: rootWindow._connected ? 1 : panelAnim.scale
         implicitWidth: menuContent.implicitWidth + (rootWindow._connected ? 2 * rootWindow._bulge : 0)
         implicitHeight: menuContent.implicitHeight
         focus: true
@@ -134,8 +130,8 @@ PanelWindow {
         // During connected animation, render to an FBO clipped to the growing height.
         // This is what progressively reveals the blobs — same pattern as MatusAnchoredOverlay's
         // animatedWrapper.layer.enabled. Disabled outside animation for performance.
-        layer.enabled: rootWindow._connected && panelAnim._animating
-        layer.smooth: rootWindow._connected && panelAnim._animating
+        layer.enabled: rootWindow._connected && panelAnim.animating
+        layer.smooth: rootWindow._connected && panelAnim.animating
         x: {
             var widget = rootWindow.trayItemWidget;
             if (!widget || !widget.QsWindow || !rootWindow.screen)
@@ -155,9 +151,9 @@ PanelWindow {
             var gap = rootWindow._connected ? 0 : Theming.barPadding;
             var calculatedY = barBottomY + gap;
             if (calculatedY + implicitHeight > rootWindow.screen.height - Theming.spacingSm && pos.y > rootWindow.screen.height / 2)
-                return pos.y - implicitHeight - Theming.spacingSm - (rootWindow._connected ? 0 : panelAnim.panelOffsetY);
+                return pos.y - implicitHeight - Theming.spacingSm - (rootWindow._connected ? 0 : panelAnim.offsetY);
 
-            return calculatedY + (rootWindow._connected ? 0 : panelAnim.panelOffsetY);
+            return calculatedY + (rootWindow._connected ? 0 : panelAnim.offsetY);
         }
 
         // Popup mode background
@@ -233,8 +229,8 @@ PanelWindow {
                 id: menuContent
 
                 y: rootWindow._connected ? -menuBackground.implicitHeight * (1 - rootWindow._contentSpatialProgress) : 0
-                opacity: rootWindow._connected ? panelAnim.panelOpacity : 1
-                disableHeightAnimation: rootWindow._connected && panelAnim._animating
+                opacity: rootWindow._connected ? panelAnim.progress : 1
+                disableHeightAnimation: rootWindow._connected && panelAnim.animating
                 menuHandle: rootWindow.trayItemData ? rootWindow.trayItemData.menu : null
                 trayTitle: rootWindow.trayItemData ? rootWindow.trayItemData.title : ""
                 trayIcon: rootWindow.trayItemData ? rootWindow.trayItemData.icon : ""
