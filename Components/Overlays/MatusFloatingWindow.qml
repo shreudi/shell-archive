@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Wayland
 import qs.Core
 
 FloatingWindow {
@@ -15,8 +17,40 @@ FloatingWindow {
     property real cornerRadius: Theming.radiusLg
     property bool enableShadow: true
 
+    // --- Focus Restore (gotcha #12) ---
+    // FloatingWindow is a regular xdg toplevel with no layer-shell grab, so Hyprland's
+    // focus restoration on close reopens a just-closed special workspace if the active
+    // workspace is empty. Snapshot the workspace/toplevel on open and anchor the workspace
+    // before unmap to bypass the MRU fallback.
+    property var restoreWorkspace: null
+    property var restoreToplevel: null
+    property int restoreWorkspaceId: -1
+
     color: "transparent"
     surfaceFormat.opaque: false
+
+    onVisibleChanged: {
+        if (visible) {
+            restoreWorkspace = Hyprland.focusedWorkspace;
+            restoreWorkspaceId = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1;
+            restoreToplevel = ToplevelManager.activeToplevel;
+        } else {
+            var ws = restoreWorkspace;
+            var topl = restoreToplevel;
+            var snapWsId = restoreWorkspaceId;
+            restoreWorkspace = null;
+            restoreToplevel = null;
+            var workspaceChanged = (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1) !== snapWsId;
+            // Anchor workspace before the unmap commits so Hyprland doesn't fall back to MRU.
+            if (!workspaceChanged && ws)
+                ws.activate();
+            if (!workspaceChanged && topl) {
+                Qt.callLater(function () {
+                    topl.activate();
+                });
+            }
+        }
+    }
 
     // Background separated from content so the MultiEffect shadow doesn't distort content.
     Rectangle {

@@ -105,7 +105,6 @@ Item {
 
         contentWindow.WlrLayershell.margins.top = Math.round(root.isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20) | 0;
         contentWindow.visible = true;
-        MatusFocusGrab.register(contentWindow);
         isOpen = true;
         Qt.callLater(function () {
             if (contentSlot.children.length > 0)
@@ -131,7 +130,8 @@ Item {
             MatusOverlays.activePopups--;
             return;
         }
-        MatusFocusGrab.unregister(contentWindow);
+        var curWsId = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1;
+        MatusLogger.log("FG", "AnchoredOverlay.close: ns=" + root.windowNamespace + " curWs.id=" + curWsId + " -> isOpen=false");
         isOpen = false;
     }
 
@@ -174,15 +174,6 @@ Item {
         target: MatusOverlays
     }
 
-    Connections {
-        function onDismissed() {
-            if (root.isOpen)
-                root.closeRequested();
-        }
-
-        target: MatusFocusGrab
-    }
-
     // --- Child Objects ---
     // Content window (+40px shadow bleed room).
     PanelWindow {
@@ -193,7 +184,21 @@ Item {
         WlrLayershell.namespace: root.windowNamespace
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        // ef2850f guard: never take keyboard focus on an empty workspace. A layer surface
+        // releasing OnDemand focus on unmap triggers Hyprland's focus restoration, which
+        // falls back to MRU and reopens a just-closed special workspace (gotcha #12).
+        // HyprlandFocusGrab was supposed to fix this but the grab is cleared instantly on
+        // Hyprland 0.56.2 (LayerSurface onMap + accepts() mismatch), so it can't be relied
+        // on. No focus taken → nothing to restore → no MRU fallback.
+        WlrLayershell.keyboardFocus: {
+            if (!contentWindow.visible)
+                return WlrKeyboardFocus.None;
+
+            if (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.toplevels.values.length === 0)
+                return WlrKeyboardFocus.None;
+
+            return WlrKeyboardFocus.OnDemand;
+        }
         implicitWidth: root.popupWidth + root.connectionPadding + 40
         implicitHeight: root.popupHeight + 40
         anchors.left: root.anchorWidget !== null || root.anchorSection === "left" || root.anchorSection === "middle"
@@ -332,6 +337,9 @@ Item {
                 if (!running) {
                     root.slideAnimating = false;
                     if (!root.isOpen) {
+                        var curWsId = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1;
+                        var curWsName = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.name : "?";
+                        MatusLogger.log("FG", "AnchoredOverlay UNMAP: ns=" + root.windowNamespace + " setting visible=false curWs.id=" + curWsId + " curWs.name=" + curWsName);
                         contentWindow.visible = false;
                         MatusOverlays.activePopups--;
                         root.closeFinished();
