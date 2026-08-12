@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
 import qs.Modules.Hub
@@ -17,12 +18,19 @@ MatusFloatingWindow {
     // --- Public API ---
     property var barWindow: null
     property bool isOpen: visible
+    property bool isFloating: true
+
+    // --- Local State ---
+    // Hyprland window address — captured from the openwindow event on first open.
+    // Used to match changefloatingmode events so external keybinds update the icon.
+    property string windowAddress: ""
 
     signal closeRequested
     signal closeFinished
 
     // --- Functions ---
     function open() {
+        isFloating = true;
         visible = true;
     }
 
@@ -66,6 +74,25 @@ MatusFloatingWindow {
     }
 
     // --- Child Objects ---
+    // Listen for Hyprland window events to track float state from external keybinds.
+    Connections {
+        function onRawEvent(event) {
+            if (event.name === "openwindow") {
+                // data format: "address,workspacename,class,title"
+                var parts = event.data.split(",");
+                if (parts.length >= 4 && parts.slice(3).join(",") === "matushell:hub")
+                    root.windowAddress = parts[0];
+            } else if (event.name === "changefloatingmode" && root.windowAddress !== "") {
+                // data format: "address,1" (1=floating) or "address,0" (tiled)
+                var parts = event.data.split(",");
+                if (parts[0] === root.windowAddress)
+                    root.isFloating = parts[1] === "1";
+            }
+        }
+
+        target: Hyprland
+    }
+
     Connections {
         function onActiveTabChanged() {
             wallpaperView.subViewIndex = 0;

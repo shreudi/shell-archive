@@ -21,8 +21,8 @@ Item {
     property alias bodyChildren: bodyArea.data
     default property alias contentData: contentCol.data
 
-    // Reach the enclosing FloatingWindow for window controls.
-    readonly property var hubWindow: Window.window
+    // Reach the enclosing Hub root (WindowInterface) for window controls and float state.
+    readonly property var hubWindow: QsWindow.window
 
     // --- Signals ---
     signal backClicked
@@ -84,9 +84,14 @@ Item {
             // Window controls (only when inside a FloatingWindow)
             MatusIconButton {
                 visible: root.hubWindow !== null
-                iconName: "fullscreen"
+                iconName: root.hubWindow?.isFloating ? "fullscreen" : "close_fullscreen"
                 Layout.alignment: Qt.AlignVCenter
-                onClicked: Hyprland.dispatch("hl.dsp.window.float({ action = 'toggle' })")
+                onClicked: {
+                    if (root.hubWindow) {
+                        root.hubWindow.isFloating = !root.hubWindow.isFloating;
+                        Hyprland.dispatch("hl.dsp.window.float({ action = 'toggle' })");
+                    }
+                }
             }
 
             MatusIconButton {
@@ -95,7 +100,7 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (root.hubWindow)
-                        root.hubWindow.close();
+                        root.hubWindow.closeRequested();
                 }
             }
         }
