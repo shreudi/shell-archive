@@ -24,13 +24,13 @@ Item {
     property var animationExitCurve: Theming.motionCurveFastEffects
 
     // --- Local State ---
-    property bool _animating: false
-    property real _openProgress: isOpen ? 1 : 0
+    property bool animating: false
+    property real openProgress: isOpen ? 1 : 0
 
-    readonly property real animX: animationType === "slide" ? 15 * (1 - _openProgress) : 0
-    readonly property real animY: animationType === "slide" ? -30 * (1 - _openProgress) : animationOffset * (1 - _openProgress)
-    readonly property real scaleValue: animationScaleCollapsed + (1.0 - animationScaleCollapsed) * _openProgress
-    readonly property real opacityValue: isOpen ? 1 : Math.min(1, _openProgress)
+    readonly property real animX: animationType === "slide" ? 15 * (1 - openProgress) : 0
+    readonly property real animY: animationType === "slide" ? -30 * (1 - openProgress) : animationOffset * (1 - openProgress)
+    readonly property real scaleValue: animationScaleCollapsed + (1.0 - animationScaleCollapsed) * openProgress
+    readonly property real opacityValue: isOpen ? 1 : Math.min(1, openProgress)
 
     signal closeRequested
     signal closeFinished
@@ -66,8 +66,8 @@ Item {
     }
 
     onIsOpenChanged: {
-        _animating = true;
-        _openProgress = isOpen ? 1 : 0;
+        animating = true;
+        openProgress = isOpen ? 1 : 0;
     }
 
     Connections {
@@ -80,14 +80,14 @@ Item {
     }
 
     // --- Child Objects ---
-    Behavior on _openProgress {
+    Behavior on openProgress {
         NumberAnimation {
             duration: root.animationDuration
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.isOpen ? root.animationEnterCurve : root.animationExitCurve
             onRunningChanged: {
-                if (!running && root._animating) {
-                    root._animating = false;
+                if (!running && root.animating) {
+                    root.animating = false;
                     if (!root.isOpen) {
                         panelWindow.visible = false;
                         root.closeFinished();

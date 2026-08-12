@@ -173,24 +173,24 @@ Item {
     }
 
     Connections {
-        target: root.barWindow
-        ignoreUnknownSignals: true
-
         function onRevealProgressChanged() {
             if (root.isPendingBarReveal && root.barWindow.revealProgress >= 1) {
                 root.isPendingBarReveal = false;
                 root.performOpen();
             }
         }
+
+        target: root.barWindow
+        ignoreUnknownSignals: true
     }
 
     Connections {
-        target: MatusOverlays
-
         function onShellReadyChanged() {
             if (MatusOverlays.shellReady)
                 root.preRegister();
         }
+
+        target: MatusOverlays
     }
 
     // --- Child Objects ---
