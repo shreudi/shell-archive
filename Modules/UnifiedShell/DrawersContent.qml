@@ -295,7 +295,7 @@ Item {
         anchors.bottom: islandContainer.top
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.targetWidth
-        height: Theming.dockHeight
+        height: Math.round(Theming.dockHeight / 2) // slight extra zone
 
         HoverHandler {
             id: topBufferZone
