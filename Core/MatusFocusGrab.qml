@@ -12,11 +12,11 @@ Item {
     property var dismissable: []
 
     // --- Grab & Focus State ---
-    property bool _wanted: dismissable.length > 0
-    property bool _held: false
-    property bool _compositorCleared: false
-    property var _restoreToplevel: null
-    property int _restoreWorkspaceId: -1
+    property bool wanted: dismissable.length > 0
+    property bool held: false
+    property bool compositorCleared: false
+    property var restoreToplevel: null
+    property int restoreWorkspaceId: -1
 
     signal dismissed
 
@@ -24,14 +24,8 @@ Item {
         if (!panelWindow)
             return;
 
-        if (dismissable.indexOf(panelWindow) < 0) {
-            var arr = [];
-            for (var i = 0; i < dismissable.length; i++) {
-                arr.push(dismissable[i]);
-            }
-            arr.push(panelWindow);
-            dismissable = arr;
-        }
+        if (dismissable.indexOf(panelWindow) < 0)
+            dismissable = dismissable.concat([panelWindow]);
     }
 
     function unregister(panelWindow) {
@@ -39,14 +33,8 @@ Item {
             return;
 
         var idx = dismissable.indexOf(panelWindow);
-        if (idx >= 0) {
-            var arr = [];
-            for (var i = 0; i < dismissable.length; i++) {
-                if (i !== idx)
-                    arr.push(dismissable[i]);
-            }
-            dismissable = arr;
-        }
+        if (idx >= 0)
+            dismissable = dismissable.slice(0, idx).concat(dismissable.slice(idx + 1));
     }
 
     function dismiss() {
@@ -54,22 +42,22 @@ Item {
         root.dismissed();
     }
 
-    on_WantedChanged: {
-        if (!_wanted) {
-            if (_held)
-                _releaseTimer.restart();
+    onWantedChanged: {
+        if (!wanted) {
+            if (held)
+                releaseTimer.restart();
         } else {
-            _releaseTimer.stop();
-            var wasHeld = _held;
-            _held = true;
-            _compositorCleared = false;
-            _restoreToplevel = ToplevelManager.activeToplevel;
-            _restoreWorkspaceId = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1;
+            releaseTimer.stop();
+            var wasHeld = held;
+            held = true;
+            compositorCleared = false;
+            restoreToplevel = ToplevelManager.activeToplevel;
+            restoreWorkspaceId = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1;
 
             if (wasHeld) {
                 grab.active = false;
                 Qt.callLater(function () {
-                    if (root._wanted)
+                    if (root.wanted)
                         grab.active = true;
                 });
             } else {
@@ -79,18 +67,18 @@ Item {
     }
 
     Timer {
-        id: _releaseTimer
+        id: releaseTimer
 
         interval: 50
         onTriggered: {
-            root._held = false;
+            root.held = false;
             grab.active = false;
-            var workspaceChanged = (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1) !== root._restoreWorkspaceId;
-            if (root._compositorCleared || workspaceChanged) {
-                root._restoreToplevel = null;
+            var workspaceChanged = (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1) !== root.restoreWorkspaceId;
+            if (root.compositorCleared || workspaceChanged) {
+                root.restoreToplevel = null;
             } else {
-                var toplevel = root._restoreToplevel;
-                root._restoreToplevel = null;
+                var toplevel = root.restoreToplevel;
+                root.restoreToplevel = null;
                 if (toplevel) {
                     Qt.callLater(function () {
                         toplevel.activate();
@@ -105,7 +93,7 @@ Item {
 
         windows: root.dismissable
         onCleared: {
-            root._compositorCleared = true;
+            root.compositorCleared = true;
             root.dismiss();
         }
     }

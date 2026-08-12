@@ -31,8 +31,11 @@ Item {
             WlrLayershell.layer: WlrLayer.Overlay
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
-            // Keyboard focus goes Exclusive when the launcher needs text input,
-            // driven by DrawersContent.needsKeyboardFocus.
+            // OnDemand (never Exclusive) so the grab stays alive — the grab itself
+            // delivers wl_keyboard::enter and retains focus even with the pointer
+            // off-surface. Committing Exclusive at runtime makes Hyprland tear down
+            // the grab via LayerSurface::onCommit → setGrab(nullptr) → cleared.
+            // Driven by DrawersContent.needsKeyboardFocus.
             WlrLayershell.keyboardFocus: (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             anchors {

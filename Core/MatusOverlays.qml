@@ -1,11 +1,8 @@
 pragma Singleton
 
 import QtQuick
-import Quickshell.Hyprland
 
 QtObject {
-    id: root
-
     property int activePopups: 0
     property var barContent: null
     property var drawersContent: null
