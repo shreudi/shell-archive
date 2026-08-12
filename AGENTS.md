@@ -99,11 +99,10 @@ Matushell/
 │   │   ├── MatusControlRow       # Toggle + expandable detail row
 │   │   └── MatusTextInputRow     # Settings row with styled text input + reset button
 │   ├── Overlays/             # PanelWindow-based surfaces & animators
-│   │   ├── MatusAnchoredOverlay  # Shared anchored panel overlay (positioning + overshoot + dual-window)
+│   │   ├── MatusAnchoredOverlay  # Shared anchored panel overlay (positioning + overshoot)
 │   │   ├── MatusCenteredOverlay  # Shared centered modal overlay (screen-centered card + scrim)
 │   │   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog overlay
 │   │   ├── MatusDetailHost       # Animated detail panel host with retained state
-│   │   ├── MatusPanelAnimation   # Shared panel open/close animation state
 │   ├── Osd/                  # On-screen display overlays
 │   │   ├── MatusOsdProgress      # Progress bar OSD overlay
 │   │   └── MatusOsdText          # Text-only OSD overlay
