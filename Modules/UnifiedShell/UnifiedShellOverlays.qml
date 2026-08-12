@@ -70,6 +70,18 @@ Item {
         sourceComponent: Hub {
             barWindow: root.barWindow
         }
+
+        // Destroy the Hub instance on close so the next open is a fresh FloatingWindow
+        // at default dimensions — mirrors caelestia nexus (WindowFactory.qml), where a
+        // destroyed surface can't accumulate user resize state. Both toggle entry points
+        // (MatusOverlays.toggleHub, CC's hubToggleFn) route through this loader.
+        Connections {
+            function onCloseFinished() {
+                hubLoader.active = false;
+            }
+
+            target: hubLoader.item
+        }
     }
 
     BarComponents.SystemTrayPopup {

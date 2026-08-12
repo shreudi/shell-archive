@@ -11,7 +11,6 @@ hl.layer_rule({ match = { namespace = "^matushell:.*" }, no_anim = true })
 -- Disable Hyprland blur Matushell controls their own blur.
 hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }, blur = false, ignore_alpha = 0.0 })
 hl.window_rule({ match = { class = "org\\.quickshell" }, float = true, no_anim = true })
--- Hub: initial center + native shadow; no hard-coded size so user resize persists.
 hl.window_rule({ match = { class = "org\\.quickshell", title = "^matushell:hub$" }, center = true, decorate = false, drop_shadow = true })
 
 -----------------------------
