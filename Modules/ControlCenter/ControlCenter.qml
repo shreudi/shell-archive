@@ -211,7 +211,7 @@ Item {
     Timer {
         id: powerOpenTimer
 
-        interval: 120
+        interval: 230
         repeat: false
         onTriggered: MatusOverlays.togglePowerMenu()
     }

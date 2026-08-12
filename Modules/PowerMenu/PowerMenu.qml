@@ -23,6 +23,8 @@ Item {
     readonly property int menuWidth: gridColumns * cellSize + (gridColumns - 1) * gridSpacing + Theming.spacingXl * 2
     readonly property int menuHeight: hintRow.implicitHeight + Theming.spacingLg + 2 * cellSize + gridSpacing + Theming.spacingXl * 2
 
+    signal closeFinished
+
     function open() {
         MatusLogger.log("PM", "Opening power menu");
         _pendingAction = "";
@@ -247,6 +249,10 @@ Item {
                 Qt.callLater(function() {
                     root._runPendingAction(action);
                 });
+                // Keep this instance alive until the deferred action (and its
+                // suspend/hibernate delay timer) completes; a later clean close destroys.
+            } else {
+                root.closeFinished();
             }
         }
 

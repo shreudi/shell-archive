@@ -7,7 +7,6 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 import qs.Core
-import qs.Services
 
 Scope {
     id: root
@@ -18,6 +17,8 @@ Scope {
     property bool isError: false
     property bool isAuthenticating: false
     property string userName: ""
+
+    signal unlockFinished
 
     function lock() {
         if (root.locked || root.unlocking)
@@ -56,7 +57,6 @@ Scope {
 
     Component.onCompleted: {
         MatusLogger.log("Lock", "Lockscreen module initialized");
-        MatusIdleService.lockRequested.connect(root.lock);
     }
 
     Process {
@@ -113,6 +113,8 @@ Scope {
             root.isAuthenticating = false;
             root.locked = false;
             MatusLogger.log("Lock", "Screen unlocked");
+            // Let WlSessionLock process locked=false before the loader destroys us.
+            Qt.callLater(root.unlockFinished);
         }
     }
 
@@ -144,10 +146,4 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        appid: "matushell"
-        name: "lock"
-        description: "Lock screen"
-        onPressed: root.lock()
-    }
 }

@@ -59,8 +59,23 @@ Item {
     MatusLazyLoader {
         id: powerMenuLoader
 
+        // MatusCenteredOverlay maps on open() (no pre-existing grab to settle),
+        // so skip the default 100ms _initTimer like Hub.
+        initInterval: 0
+
         sourceComponent: PowerMenu {
             barWindow: root.barWindow
+        }
+
+        // Destroy on clean close so next open is a fresh instance. Skipped when
+        // PowerMenu has a pending action (suspend/hibernate delay timer) — the
+        // instance stays alive until that completes, then a later clean close destroys.
+        Connections {
+            function onCloseFinished() {
+                powerMenuLoader.active = false;
+            }
+
+            target: powerMenuLoader.item
         }
     }
 
