@@ -120,7 +120,9 @@ Item {
             if (!root.compositorCleared && !workspaceChanged && toplevel) {
                 MatusLogger.log("FG", "  -> dispatching deferred toplevel.activate()");
                 Qt.callLater(function () {
-                    toplevel.activate();
+                    // Toplevel is deleted on close — verify it's still live before activating.
+                    if (ToplevelManager.toplevels.values.indexOf(toplevel) >= 0)
+                        toplevel.activate();
                 });
             }
         }

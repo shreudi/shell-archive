@@ -46,7 +46,9 @@ FloatingWindow {
                 ws.activate();
             if (!workspaceChanged && topl) {
                 Qt.callLater(function () {
-                    if (topl)
+                    // Toplevel is deleted on close — a stale snapshot ref TypeErrors on
+                    // activate(), so verify it's still in the live toplevel set first.
+                    if (ToplevelManager.toplevels.values.indexOf(topl) >= 0)
                         topl.activate();
                 });
             }
