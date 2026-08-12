@@ -46,7 +46,8 @@ FloatingWindow {
                 ws.activate();
             if (!workspaceChanged && topl) {
                 Qt.callLater(function () {
-                    topl.activate();
+                    if (topl)
+                        topl.activate();
                 });
             }
         }
