@@ -132,13 +132,14 @@ Item {
         }
     }
 
-    // Recalibrate collapsed height only while lyrics are closed + debounced, so
-    // sessionMaxHeight tracks padding/content changes without reacting to the
-    // expand animation. Mirrors ControlCenter's heightUpdateTimer pattern.
+    // Recalibrate collapsed height, debounced so the timer only fires after the
+    // lyrics expand/collapse animation settles. The active lyrics detail height is
+    // subtracted so this also calibrates when lyrics are persisted open across
+    // shell restarts (the detail host jumps straight to detailHeight with no
+    // animation on cold start). Mirrors ControlCenter's heightUpdateTimer pattern.
     Connections {
         function onImplicitHeightChanged() {
-            if (!MatusLyricsService.lyricsVisible)
-                heightUpdateTimer.restart();
+            heightUpdateTimer.restart();
         }
 
         target: contentInner
@@ -150,8 +151,8 @@ Item {
         interval: 200
         repeat: false
         onTriggered: {
-            if (!MatusLyricsService.lyricsVisible && contentInner)
-                root.collapsedContentHeight = contentInner.implicitHeight;
+            if (contentInner)
+                root.collapsedContentHeight = contentInner.implicitHeight - (MatusLyricsService.lyricsVisible ? root.lyricsDetailHeight : 0);
         }
     }
 }
