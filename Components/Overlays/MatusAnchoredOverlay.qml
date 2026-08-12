@@ -267,8 +267,11 @@ Item {
                 height: Math.max(0, root.contentHeight * root.contentSpatialProgress)
                 scale: 1
                 transformOrigin: root.panelZoomOrigin
-                layer.enabled: root.isSlideAnimating
-                layer.smooth: root.isSlideAnimating
+
+                // ONLY enable the FBO during animation if we are in connected mode.
+                // This preserves the shadow in floating mode, but also clips the rounded corner on close.
+                layer.enabled: root.isSlideAnimating && root.isConnected
+                layer.smooth: root.isSlideAnimating && root.isConnected
 
                 Item {
                     id: panelBackground
