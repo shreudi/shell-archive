@@ -20,8 +20,8 @@ Item {
     property real collapsedContentHeight: 400
     // Headroom for detail-host expand overshoot during rapid crossfade.
     // See docs/ui/motion-and-shapes.md section 3.5.
-    readonly property real detailCrossfadeBuffer: Theming.panelPadding * 2
-    readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + getDetailHeightForSection("network") + Theming.panelPadding * 2 + detailCrossfadeBuffer + overlay.overshootBuffer)
+    readonly property real detailCrossOvershootBuffer: Theming.panelPaddingLg * 4
+    readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + getDetailHeightForSection("network") + detailCrossOvershootBuffer + overlay.overshootBuffer)
     readonly property real maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;

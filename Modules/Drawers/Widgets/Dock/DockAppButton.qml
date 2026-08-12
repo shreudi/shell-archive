@@ -57,7 +57,6 @@ Button {
         }
     }
 
-    // Icon + running indicator container.
     contentItem: Item {
         id: container
 
@@ -72,51 +71,74 @@ Button {
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
         }
 
-        // Application icon image. Optional primary-color tint matches the
-        // SystemTray tint pattern (see SystemTrayItemWidget.qml).
-        Image {
-            id: appIcon
+        // Decoupled dock content — icon + running indicators isolated as a
+        // transform-able node (shell owns the background tint + clicks; this
+        // node owns the expressive hover reaction). Rest geometry is identical
+        // to the button footprint, so nothing shifts until hovered.
+        Item {
+            id: dockContent
 
             visible: !root.isSeparator
-            anchors.centerIn: parent
-            width: root.iconSize
-            height: root.iconSize
-            source: root.iconSource
-            fillMode: Image.PreserveAspectFit
-            mipmap: true
-            asynchronous: true
-            layer.enabled: MatusConfig.dockIconStyle !== 0
-            layer.effect: MultiEffect {
-                colorization: MatusConfig.dockIconStyle === 2 ? 1.0 : 0.40
-                colorizationColor: Theming.primary
-                saturation: MatusConfig.dockIconStyle === 2 ? -1.0 : -0.25
-                contrast: MatusConfig.dockIconStyle === 2 ? 0.25 : 0.0
-                brightness: MatusConfig.dockIconStyle === 2 ? -0.25 : 0.0
+            anchors.fill: parent
+            // Grow upward from the base: the icon lifts/scales while the running
+            // dots stay anchored at the bottom. Visual-only transform — the Row
+            // layout never reflows, so neighbors don't jitter.
+            scale: root.hovered ? 1.18 : 1.0
+            transformOrigin: Item.Bottom
+
+            Behavior on scale {
+                NumberAnimation {
+                    duration: Theming.motionDurationDefaultSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveDefaultSpatial
+                }
             }
-        }
 
-        // Running instance dots — up to 3, collapses to pill on overflow.
-        Row {
-            visible: root.showIndicators
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: -2
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 3
+            // Application icon image. Optional primary-color tint matches the
+            // SystemTray tint pattern (see SystemTrayItemWidget.qml).
+            Image {
+                id: appIcon
 
-            Repeater {
-                model: Math.min(root.instanceCount, 3)
+                anchors.centerIn: parent
+                width: root.iconSize
+                height: root.iconSize
+                source: root.iconSource
+                fillMode: Image.PreserveAspectFit
+                mipmap: true
+                asynchronous: true
+                layer.enabled: MatusConfig.dockIconStyle !== 0
+                layer.effect: MultiEffect {
+                    colorization: MatusConfig.dockIconStyle === 2 ? 1.0 : 0.40
+                    colorizationColor: Theming.primary
+                    saturation: MatusConfig.dockIconStyle === 2 ? -1.0 : -0.25
+                    contrast: MatusConfig.dockIconStyle === 2 ? 0.25 : 0.0
+                    brightness: MatusConfig.dockIconStyle === 2 ? -0.25 : 0.0
+                }
+            }
 
-                delegate: Rectangle {
-                    required property int index
+            // Running instance dots — up to 3, collapses to pill on overflow.
+            Row {
+                visible: root.showIndicators
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: -2
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 3
 
-                    width: root.instanceCount <= 3 ? root.countDotWidth : root.countDotHeight
-                    height: root.countDotHeight
-                    radius: height / 2
-                    color: root.appIsActive ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.4)
+                Repeater {
+                    model: Math.min(root.instanceCount, 3)
 
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: Theming.motionDurationFastEffects
+                    delegate: Rectangle {
+                        required property int index
+
+                        width: root.instanceCount <= 3 ? root.countDotWidth : root.countDotHeight
+                        height: root.countDotHeight
+                        radius: height / 2
+                        color: root.appIsActive ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.4)
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theming.motionDurationFastEffects
+                            }
                         }
                     }
                 }
