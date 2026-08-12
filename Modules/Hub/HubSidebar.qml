@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 
 Rectangle {
@@ -70,9 +71,8 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         onPressed: {
-            if (root.QsWindow) {
-                root.QsWindow.startSystemMove();
-            }
+            if (root.QsWindow.window)
+                root.QsWindow.window.startSystemMove();
         }
     }
 

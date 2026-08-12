@@ -87,10 +87,11 @@ Item {
                 iconName: root.hubWindow?.isFloating ? "fullscreen" : "close_fullscreen"
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
-                    if (root.hubWindow) {
-                        root.hubWindow.isFloating = !root.hubWindow.isFloating;
+                    // Hub is active (button is inside it), so the dispatch targets the right window.
+                    // Skip the optimistic local flip; Hub.qml's changefloatingmode listener is the
+                    // single source of truth for isFloating, so a stray dispatch can't desync the icon.
+                    if (root.hubWindow)
                         Hyprland.dispatch("hl.dsp.window.float({ action = 'toggle' })");
-                    }
                 }
             }
 
