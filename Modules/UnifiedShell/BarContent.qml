@@ -21,14 +21,13 @@ Item {
     readonly property alias contentHitbox: contentArea
 
     // --- Layout & Geometry ---
-    readonly property real topPad: MatusConfig.barMode === "float" ? MatusConfig.barFlatTopMargin : 0
-    readonly property real bottomPad: MatusConfig.barMode === "float" ? MatusConfig.barFlatBottomMargin : 0
+    readonly property real topPad: MatusConfig.barMode === "float" ? MatusConfig.barFloatTopMargin : 0
+    readonly property real bottomPad: MatusConfig.barMode === "float" ? MatusConfig.barFloatBottomMargin : 0
     readonly property int frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     readonly property real contentHeight: Theming.barHeight + Theming.barPadding
     readonly property real insetWidth: root.width - 2 * frameInset
-    readonly property bool isFlat: MatusConfig.barMode === "float"
+    readonly property bool isFloat: MatusConfig.barMode === "float"
     readonly property bool isWaterdrop: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "waterdrop"
-    readonly property bool isFloatingLayout: isFlat || isWaterdrop
     readonly property bool isHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
     readonly property bool mergedWithFrame: (isHugging || isWaterdrop) && frameInset > 0
     readonly property color barColor: Theming.surface
@@ -75,11 +74,11 @@ Item {
 
     // --- Functions ---
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-        var barW = isFloatingLayout ? (insetWidth * MatusConfig.barWidth / 100) : insetWidth;
-        var barLeft = isFloatingLayout ? ((root.width - barW) / 2) : frameInset;
-        var contentLeft = barLeft + Theming.barPadding;
-        var contentRight = barLeft + barW - Theming.barPadding;
-        var contentCenter = barLeft + barW / 2;
+        const barW = !isHugging ? (insetWidth * MatusConfig.barWidth / 100) : insetWidth;
+        const barLeft = !isHugging ? ((root.width - barW) / 2) : frameInset;
+        const contentLeft = barLeft + Theming.barPadding;
+        const contentRight = barLeft + barW - Theming.barPadding;
+        const contentCenter = barLeft + barW / 2;
         if (section === "right")
             return Math.max(Theming.barPadding, contentRight - panelWidth - overshootBuffer);
         else if (section === "middle")
@@ -171,7 +170,7 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root.isFloatingLayout ? (root.insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.insetWidth - 2 * Theming.barPadding)
+        width: !root.isHugging ? (root.insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.insetWidth - 2 * Theming.barPadding)
         height: Theming.barHeight
 
         Item {

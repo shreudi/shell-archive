@@ -11,35 +11,27 @@ Item {
     id: root
 
     // --- Section Awareness ---
-    // Self-detects which bar section hosts the tray by scanning the layout
-    // arrays for the "systemTray" id. Determines which way the items expand:
-    // left section → expand right; right section → expand left; middle → split
-    // at the pinned-center midpoint (mirrors MatusBarSection.midIndex math).
+    // Determines expand direction from which bar section hosts the tray (left→right,
+    // right→left, middle→split at center). Mirrors MatusBarSection.midIndex math.
     readonly property string expandSide: {
         if (MatusConfig.barLeftLayout.indexOf("systemTray") >= 0)
             return "right";
         if (MatusConfig.barRightLayout.indexOf("systemTray") >= 0)
             return "left";
 
-        var m = MatusConfig.barMiddleLayout;
-        var i = m.indexOf("systemTray");
+        const m = MatusConfig.barMiddleLayout;
+        const i = m.indexOf("systemTray");
         if (i < 0)
             return "right";
 
-        var mid = Math.floor(m.length / 2);
+        const mid = Math.floor(m.length / 2);
         if (m.length % 2 === 1)
             return i <= mid ? "left" : "right";
 
         return i < m.length / 2 ? "left" : "right";
     }
 
-    LayoutMirroring.enabled: root.expandSide === "left"
-    LayoutMirroring.childrenInherit: true
-
-    // Arrow base rotation per expand side; +180° when expanded flips to point back.
-    readonly property real arrowBaseAngle: root.expandSide === "right" ? 90 : 270
-
-    // --- Layout State ---
+    // --- Layout & Geometry ---
     readonly property real s: Theming.paddingMultiplier
     readonly property int padH: Math.round(Theming.spacingMd * s)
     // Tighter pill padding in compact mode (both arrow and items sides).
@@ -50,11 +42,11 @@ Item {
         if (SystemTray.items.values.length === 0)
             return 0;
 
-        var itemsWidth = SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing;
+        const itemsWidth = SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing;
         if (!MatusConfig.barTrayCompact)
             return itemsWidth + padH * 2;
 
-        var arrowWidth = Theming.barPillHeight;
+        const arrowWidth = Theming.barPillHeight;
         return expanded ? (arrowWidth + itemSpacing + itemsWidth + compactPad * 2) : Theming.barPillHeight;
     }
     property real currentLeftMargin: {
@@ -69,20 +61,24 @@ Item {
 
         return Theming.barPillHeight;
     }
+    // Arrow base rotation per expand side; +180° when expanded flips to point back.
+    readonly property real arrowBaseAngle: root.expandSide === "right" ? 90 : 270
 
     // --- Public State ---
     property bool expanded: false
     readonly property bool containsMouse: hoverHandler.hovered
 
-    // --- Functions ---
     function isAnyMenuOpen() {
-        for (var i = 0; i < itemsRepeater.count; i++) {
-            var widget = itemsRepeater.itemAt(i);
+        for (let i = 0; i < itemsRepeater.count; i++) {
+            const widget = itemsRepeater.itemAt(i);
             if (widget && widget.popupOpen)
                 return true;
         }
         return false;
     }
+
+    LayoutMirroring.enabled: root.expandSide === "left"
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: targetWidth
     implicitHeight: Theming.barPillHeight
@@ -99,8 +95,8 @@ Item {
     }
     Component.onCompleted: {
         MatusLogger.log("Tray", "SystemTray widget loaded. Active items count: " + SystemTray.items.values.length);
-        for (var i = 0; i < SystemTray.items.values.length; i++) {
-            var item = SystemTray.items.values[i];
+        for (let i = 0; i < SystemTray.items.values.length; i++) {
+            const item = SystemTray.items.values[i];
             MatusLogger.log("Tray", "  - [" + i + "] id: " + item.id + " | title: " + item.title + " | icon: " + item.icon);
         }
     }
@@ -119,8 +115,8 @@ Item {
     Connections {
         function onValuesChanged() {
             MatusLogger.log("Tray", "SystemTray items changed. Total: " + SystemTray.items.values.length);
-            for (var i = 0; i < SystemTray.items.values.length; i++) {
-                var item = SystemTray.items.values[i];
+            for (let i = 0; i < SystemTray.items.values.length; i++) {
+                const item = SystemTray.items.values[i];
                 MatusLogger.log("Tray", "  - [" + i + "] id: " + item.id + " | title: " + item.title);
             }
         }
@@ -225,7 +221,7 @@ Item {
             height: parent.height
             clip: true
             width: {
-                var totalW = SystemTray.items.values.length * (Theming.barPillHeight + root.itemSpacing) - root.itemSpacing;
+                const totalW = SystemTray.items.values.length * (Theming.barPillHeight + root.itemSpacing) - root.itemSpacing;
                 if (!MatusConfig.barTrayCompact)
                     return totalW;
 

@@ -33,7 +33,7 @@ Item {
     readonly property bool isMiddle: anchorSection === "middle"
     readonly property bool isConnected: connectedMode
     readonly property int roundedCornerRadius: Theming.radiusLg
-    readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (barWindow && barWindow.isFloatingLayout))
+    readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (barWindow && !barWindow.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
     readonly property int panelZoomOrigin: isConnected ? (root.anchorWidget !== null ? Item.Top : (root.isRight ? Item.TopRight : (root.isLeft ? Item.TopLeft : Item.Top))) : Item.Center
     readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
@@ -85,15 +85,15 @@ Item {
         contentWindow.screen = screen;
         bgWindow.screen = screen;
 
-        const effectiveBarWidth = barWindow.isFloatingLayout ? (barWindow.insetWidth * MatusConfig.barWidth / 100) : barWindow.width;
-        const barLeftOffset = barWindow.isFloatingLayout ? ((barWindow.width - effectiveBarWidth) / 2) : barWindow.frameInset;
+        const effectiveBarWidth = !barWindow.isHugging ? (barWindow.insetWidth * MatusConfig.barWidth / 100) : barWindow.width;
+        const barLeftOffset = !barWindow.isHugging ? ((barWindow.width - effectiveBarWidth) / 2) : barWindow.frameInset;
         const sideMargin = barLeftOffset + Theming.barPadding;
-        const safeFlatMargin = barLeftOffset + (barWindow.isWaterdrop ? barWindow.barContentHeight / 2 : MatusConfig.barFlatRadius);
+        const safeFloatMargin = barLeftOffset + (barWindow.isWaterdrop ? barWindow.barContentHeight / 2 : MatusConfig.barFloatRadius);
 
         contentWindow.WlrLayershell.margins.left = 0;
         contentWindow.WlrLayershell.margins.right = 0;
 
-        const defaultConnectedMargin = barWindow.isFloatingLayout ? safeFlatMargin : barWindow.frameInset;
+        const defaultConnectedMargin = !barWindow.isHugging ? safeFloatMargin : barWindow.frameInset;
         const targetMargin = root.isConnected ? defaultConnectedMargin : (sideMargin - root.overshootBuffer);
 
         if (root.anchorWidget !== null && anchorWidget.QsWindow) {

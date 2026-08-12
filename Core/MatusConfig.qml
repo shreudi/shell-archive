@@ -53,9 +53,9 @@ Item {
     property alias barConnectedShape: adapter.barConnectedShape
     property alias barAutoHide: adapter.barAutoHide
     property alias barWidth: adapter.barWidth
-    property alias barFlatTopMargin: adapter.barFlatTopMargin
-    property alias barFlatRadius: adapter.barFlatRadius
-    property alias barFlatBottomMargin: adapter.barFlatBottomMargin
+    property alias barFloatTopMargin: adapter.barFloatTopMargin
+    property alias barFloatRadius: adapter.barFloatRadius
+    property alias barFloatBottomMargin: adapter.barFloatBottomMargin
     property alias barTrayCompact: adapter.barTrayCompact
     property alias barTrayClickExpand: adapter.barTrayClickExpand
     property alias barTrayIconStyle: adapter.barTrayIconStyle
@@ -130,9 +130,9 @@ Item {
         readonly property string barConnectedShape: "hugging"
         readonly property string barAutoHide: "off"
         readonly property int barWidth: 80
-        readonly property int barFlatTopMargin: 0
-        readonly property int barFlatRadius: 0
-        readonly property int barFlatBottomMargin: 0
+        readonly property int barFloatTopMargin: 0
+        readonly property int barFloatRadius: 0
+        readonly property int barFloatBottomMargin: 0
         readonly property bool barTrayCompact: true
         readonly property bool barTrayClickExpand: false
         readonly property int barTrayIconStyle: 0
@@ -298,9 +298,9 @@ Item {
             property string barConnectedShape: root.defaults.barConnectedShape
             property string barAutoHide: root.defaults.barAutoHide
             property int barWidth: root.defaults.barWidth
-            property int barFlatTopMargin: root.defaults.barFlatTopMargin
-            property int barFlatRadius: root.defaults.barFlatRadius
-            property int barFlatBottomMargin: root.defaults.barFlatBottomMargin
+            property int barFloatTopMargin: root.defaults.barFloatTopMargin
+            property int barFloatRadius: root.defaults.barFloatRadius
+            property int barFloatBottomMargin: root.defaults.barFloatBottomMargin
             property bool barTrayCompact: root.defaults.barTrayCompact
             property bool barTrayClickExpand: root.defaults.barTrayClickExpand
             property int barTrayIconStyle: root.defaults.barTrayIconStyle

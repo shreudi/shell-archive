@@ -10,7 +10,7 @@ Region {
 
     // 1. Bar Top Hover Zone (top edge trigger)
     // Active when bar auto-hide is enabled and no overlay popup is open.
-    // Deactivated during popups (e.g. tray menu, CC) so click-outs pass through 
+    // Deactivated during popups (e.g. tray menu, CC) so click-outs pass through
     // to the popup's own click catcher instead of being swallowed here.
     Region {
         item: (root.barContent && root.barContent.hoverZoneActive && MatusOverlays.activePopups === 0) ? root.barContent.hoverHitbox : null
@@ -18,7 +18,7 @@ Region {
 
     // 2. Bar Content Hitbox (widget interaction area)
     // Active when bar is NOT auto-hidden, or when the bar is currently revealed.
-    // Kept active even during popups so bar buttons remain clickable (e.g., to close 
+    // Kept active even during popups so bar buttons remain clickable (e.g., to close)
     // the open panel or select another widget).
     Region {
         item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal)) ? root.barContent.contentHitbox : null

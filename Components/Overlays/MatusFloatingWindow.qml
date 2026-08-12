@@ -35,12 +35,12 @@ FloatingWindow {
             restoreWorkspaceId = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1;
             restoreToplevel = ToplevelManager.activeToplevel;
         } else {
-            var ws = restoreWorkspace;
-            var topl = restoreToplevel;
-            var snapWsId = restoreWorkspaceId;
+            const ws = restoreWorkspace;
+            const topl = restoreToplevel;
+            const snapWsId = restoreWorkspaceId;
             restoreWorkspace = null;
             restoreToplevel = null;
-            var workspaceChanged = (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1) !== snapWsId;
+            const workspaceChanged = (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1) !== snapWsId;
             // Anchor workspace before the unmap commits so Hyprland doesn't fall back to MRU.
             if (!workspaceChanged && ws)
                 ws.activate();

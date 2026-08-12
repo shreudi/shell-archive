@@ -60,7 +60,7 @@ Item {
         id: powerMenuLoader
 
         // MatusCenteredOverlay maps on open() (no pre-existing grab to settle),
-        // so skip the default 100ms _initTimer like Hub.
+        // so skip the default 100ms initTimer like Hub.
         initInterval: 0
 
         sourceComponent: PowerMenu {
@@ -83,7 +83,7 @@ Item {
         id: hubLoader
 
         // FloatingWindow creates its surface on visible=true (no focus grab like
-        // layer surfaces), so skip the default 100ms _initTimer settle for snappier
+        // layer surfaces), so skip the default 100ms initTimer settle for snappier
         // opens after destroy-on-close forces a full reload every time.
         initInterval: 0
 

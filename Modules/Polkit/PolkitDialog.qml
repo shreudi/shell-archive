@@ -44,7 +44,7 @@ Item {
 
             Keys.onPressed: function (event) {
                 if (event.key === Qt.Key_Escape) {
-                    var f = MatusPolkitService.activeFlow;
+                    const f = MatusPolkitService.activeFlow;
                     if (f) {
                         f.cancelAuthenticationRequest();
                     }

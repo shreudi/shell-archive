@@ -63,8 +63,8 @@ Item {
                 // callback loses the race: the Wayland flush reaches Hyprland first and the
                 // grab-release refocus falls back to MRU, reopening a just-closed special
                 // workspace (gotcha #12).
-                var ws = root.restoreWorkspace;
-                var workspaceChanged = curWsId !== root.restoreWorkspaceId;
+                const ws = root.restoreWorkspace;
+                const workspaceChanged = curWsId !== root.restoreWorkspaceId;
                 MatusLogger.log("FG", "onWantedChanged FALSE: held=true restoreWs.id=" + root.restoreWorkspaceId + " curWs.id=" + curWsId + " curWs.name=" + curWsName + " workspaceChanged=" + workspaceChanged + " compositorCleared=" + compositorCleared + " ws.null=" + (ws === null));
                 if (!workspaceChanged && ws) {
                     MatusLogger.log("FG", "  -> dispatching ws.activate() for ws.id=" + ws.id + " ws.name=" + ws.name);
@@ -79,7 +79,7 @@ Item {
         } else {
             MatusLogger.log("FG", "onWantedChanged TRUE: snapshotting restoreWs.id=" + curWsId + " restoreWs.name=" + curWsName + " wasHeld=" + held + " activeToplevel.null=" + (ToplevelManager.activeToplevel === null));
             releaseTimer.stop();
-            var wasHeld = held;
+            const wasHeld = held;
             held = true;
             compositorCleared = false;
             restoreToplevel = ToplevelManager.activeToplevel;
