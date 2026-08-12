@@ -43,30 +43,33 @@ Item {
     property real contentSpatialProgress: 0
     property var contentCurve: Theming.motionCurveDefaultSpatial
     property var contentDuration: Theming.motionDurationDefaultSpatial
-    property bool slideAnimating: false
+    property bool isSlideAnimating: false
 
     // --- Local State ---
     readonly property int contentX: 0
-    property bool pendingBarReveal: false
-    property bool preRegDone: false
+    property bool isPendingBarReveal: false
+    property bool isPreRegistered: false
 
     signal closeRequested
     signal closeFinished
 
     // --- Functions ---
     function open() {
-        if (!barWindow || isOpen || pendingBarReveal)
+        if (!barWindow || isOpen || isPendingBarReveal)
             return;
 
         if (contentWindow.visible) {
             Qt.callLater(performOpen);
             return;
         }
+
         MatusOverlays.activePopups++;
+
         if (barWindow.effectiveAutoHide && barWindow.revealProgress < 1) {
-            pendingBarReveal = true;
+            isPendingBarReveal = true;
             return;
         }
+
         Qt.callLater(performOpen);
     }
 
@@ -78,38 +81,49 @@ Item {
         if (root.anchorWidget === null && toggleWidgetId !== "") {
             anchorSection = barWindow.getSectionForWidget(toggleWidgetId);
         }
+
         contentWindow.screen = screen;
         bgWindow.screen = screen;
-        var barW = barWindow.isFloatingLayout ? (barWindow.insetWidth * MatusConfig.barWidth / 100) : barWindow.width;
-        var barLeft = barWindow.isFloatingLayout ? ((barWindow.width - barW) / 2) : barWindow.frameInset;
-        var marginSide = barLeft + Theming.barPadding;
-        var flatSafeMargin = barLeft + (barWindow.isWaterdrop ? barWindow.barContentHeight / 2 : MatusConfig.barFlatRadius);
+
+        const effectiveBarWidth = barWindow.isFloatingLayout ? (barWindow.insetWidth * MatusConfig.barWidth / 100) : barWindow.width;
+        const barLeftOffset = barWindow.isFloatingLayout ? ((barWindow.width - effectiveBarWidth) / 2) : barWindow.frameInset;
+        const sideMargin = barLeftOffset + Theming.barPadding;
+        const safeFlatMargin = barLeftOffset + (barWindow.isWaterdrop ? barWindow.barContentHeight / 2 : MatusConfig.barFlatRadius);
 
         contentWindow.WlrLayershell.margins.left = 0;
         contentWindow.WlrLayershell.margins.right = 0;
 
+        const defaultConnectedMargin = barWindow.isFloatingLayout ? safeFlatMargin : barWindow.frameInset;
+        const targetMargin = root.isConnected ? defaultConnectedMargin : (sideMargin - root.overshootBuffer);
+
         if (root.anchorWidget !== null && anchorWidget.QsWindow) {
-            var pos = anchorWidget.QsWindow.mapFromItem(anchorWidget, 0, 0);
-            var widgetCenterX = pos.x + anchorWidget.width / 2;
-            var centerOffset = 20 + (root.isConnected ? root.roundedCornerRadius : 0) + root.popupWidth / 2;
-            var calculatedLeft = widgetCenterX - centerOffset;
-            var limitLeft = root.isConnected ? (barWindow.isFloatingLayout ? flatSafeMargin : barWindow.frameInset) : marginSide - root.overshootBuffer;
+            const pos = anchorWidget.QsWindow.mapFromItem(anchorWidget, 0, 0);
+            const widgetCenterX = pos.x + anchorWidget.width / 2;
+            const centerOffset = 20 + (root.isConnected ? root.roundedCornerRadius : 0) + root.popupWidth / 2;
+
+            let calculatedLeft = widgetCenterX - centerOffset;
+            const limitLeft = targetMargin;
+
             calculatedLeft = Math.max(limitLeft - 20, Math.min(calculatedLeft, screen.width - limitLeft - 20 - root.popupWidth - root.connectionPadding));
-            contentWindow.WlrLayershell.margins.left = Math.round(calculatedLeft) | 0;
+            contentWindow.WlrLayershell.margins.left = Math.round(calculatedLeft);
         } else {
-            if (root.anchorSection === "left")
-                contentWindow.WlrLayershell.margins.left = Math.round((root.isConnected ? (barWindow.isFloatingLayout ? flatSafeMargin : barWindow.frameInset) : marginSide - root.overshootBuffer) - 20) | 0;
-            else if (root.anchorSection === "right")
-                contentWindow.WlrLayershell.margins.right = Math.round((root.isConnected ? (barWindow.isFloatingLayout ? flatSafeMargin : barWindow.frameInset) : marginSide - root.overshootBuffer) - 20) | 0;
-            else if (root.anchorSection === "middle")
-                contentWindow.WlrLayershell.margins.left = Math.round(barWindow.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer) - 20) | 0;
+            if (root.anchorSection === "left") {
+                contentWindow.WlrLayershell.margins.left = Math.round(targetMargin - 20);
+            } else if (root.anchorSection === "right") {
+                contentWindow.WlrLayershell.margins.right = Math.round(targetMargin - 20);
+            } else if (root.anchorSection === "middle") {
+                const middleAnchor = barWindow.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
+                contentWindow.WlrLayershell.margins.left = Math.round(middleAnchor - 20);
+            }
         }
 
-        contentWindow.WlrLayershell.margins.top = Math.round(root.isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20) | 0;
+        contentWindow.WlrLayershell.margins.top = Math.round(root.isConnected ? barWindow.barBottomY : (barWindow.barBottomY + Theming.barPadding - 20));
+
         bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
-        Qt.callLater(function () {
+
+        Qt.callLater(() => {
             if (contentSlot.children.length > 0)
                 contentSlot.children[0].forceActiveFocus();
             else
@@ -118,20 +132,22 @@ Item {
     }
 
     function preRegister() {
-        if (preRegDone || !barWindow)
+        if (isPreRegistered || !barWindow)
             return;
-        preRegDone = true;
+
+        isPreRegistered = true;
         bgWindow.visible = true;
         contentWindow.visible = true;
-        Qt.callLater(function () {
+
+        Qt.callLater(() => {
             bgWindow.visible = false;
             contentWindow.visible = false;
         });
     }
 
     function close() {
-        if (pendingBarReveal) {
-            pendingBarReveal = false;
+        if (isPendingBarReveal) {
+            isPendingBarReveal = false;
             MatusOverlays.activePopups--;
             return;
         }
@@ -139,7 +155,7 @@ Item {
     }
 
     function toggle() {
-        if (pendingBarReveal) {
+        if (isPendingBarReveal) {
             close();
             return;
         }
@@ -152,36 +168,32 @@ Item {
     }
 
     onIsOpenChanged: {
-        slideAnimating = true;
+        isSlideAnimating = true;
         contentSpatialProgress = isOpen ? 1 : 0;
     }
 
     Connections {
+        target: root.barWindow
+        ignoreUnknownSignals: true
+
         function onRevealProgressChanged() {
-            if (root.pendingBarReveal && root.barWindow.revealProgress >= 1) {
-                root.pendingBarReveal = false;
+            if (root.isPendingBarReveal && root.barWindow.revealProgress >= 1) {
+                root.isPendingBarReveal = false;
                 root.performOpen();
             }
         }
-
-        target: root.barWindow
-        ignoreUnknownSignals: true
     }
 
     Connections {
+        target: MatusOverlays
+
         function onShellReadyChanged() {
             if (MatusOverlays.shellReady)
                 root.preRegister();
         }
-
-        target: MatusOverlays
     }
 
     // --- Child Objects ---
-    // Scrim overlay window — full-screen click-catcher behind the panel. Avoids
-    // HyprlandFocusGrab entirely (the grab is cleared instantly on Hyprland 0.56.2
-    // due to a LayerSurface onMap accepts() mismatch). keyboardFocus stays None so
-    // it never triggers focus restoration on unmap.
     PanelWindow {
         id: bgWindow
 
@@ -205,7 +217,6 @@ Item {
         }
     }
 
-    // Content window (+40px shadow bleed room).
     PanelWindow {
         id: contentWindow
 
@@ -227,8 +238,10 @@ Item {
 
             return WlrKeyboardFocus.OnDemand;
         }
+
         implicitWidth: root.popupWidth + root.connectionPadding + 40
         implicitHeight: root.popupHeight + 40
+
         anchors.left: root.anchorWidget !== null || root.anchorSection === "left" || root.anchorSection === "middle"
         anchors.right: root.anchorWidget === null && root.anchorSection === "right"
         anchors.top: true
@@ -239,14 +252,12 @@ Item {
             width: root.popupWidth + root.connectionPadding + 40
             height: root.popupHeight + 40
             focus: true
-            Keys.onPressed: function (event) {
-                if (event.key === Qt.Key_Escape) {
-                    root.closeRequested();
-                    event.accepted = true;
-                }
+
+            Keys.onEscapePressed: event => {
+                root.closeRequested();
+                event.accepted = true;
             }
 
-            // Curtain slide container
             Item {
                 id: animatedWrapper
 
@@ -256,10 +267,9 @@ Item {
                 height: Math.max(0, root.contentHeight * root.contentSpatialProgress)
                 scale: 1
                 transformOrigin: root.panelZoomOrigin
-                layer.enabled: root.slideAnimating
-                layer.smooth: root.slideAnimating
+                layer.enabled: root.isSlideAnimating
+                layer.smooth: root.isSlideAnimating
 
-                // Flattens opaque backgrounds and shadows together to prevent shadow bleed.
                 Item {
                     id: panelBackground
 
@@ -285,7 +295,6 @@ Item {
                         color: Theming.surfaceContainer
                     }
 
-                    // Mask shapes flattened under the shadow layer.
                     Item {
                         id: panelMaskShapes
 
@@ -324,7 +333,6 @@ Item {
                     }
                 }
 
-                // Viewport clip: reveals content as curtain grows
                 Item {
                     id: contentClip
 
@@ -363,7 +371,7 @@ Item {
             easing.bezierCurve: root.contentCurve
             onRunningChanged: {
                 if (!running) {
-                    root.slideAnimating = false;
+                    root.isSlideAnimating = false;
                     if (!root.isOpen) {
                         contentWindow.visible = false;
                         bgWindow.visible = false;
