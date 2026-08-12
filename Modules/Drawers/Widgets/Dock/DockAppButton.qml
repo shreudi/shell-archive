@@ -45,7 +45,7 @@ Button {
         color: {
             if (root.pressed)
                 return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
-            if (root.hovered)
+            if (btnHover.hovered)
                 return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
             return "transparent";
         }
@@ -83,7 +83,7 @@ Button {
             // Grow upward from the base: the icon lifts/scales while the running
             // dots stay anchored at the bottom. Visual-only transform — the Row
             // layout never reflows, so neighbors don't jitter.
-            scale: root.hovered ? 1.18 : 1.0
+            scale: btnHover.hovered ? 1.10 : 1.0
             transformOrigin: Item.Bottom
 
             Behavior on scale {
@@ -161,12 +161,20 @@ Button {
             toplevel.activate();
     }
 
+    // Hover source: Controls Button.hovered does not fire in this masked
+    // WlrLayershell surface, so hover is driven by an explicit HoverHandler
+    // (same mechanism as the dock's contentHoverZone). Safe here — the
+    // MouseArea below is middle/right-click only and never reads containsMouse.
+    HoverHandler {
+        id: btnHover
+    }
+
     // Middle-click launches app, right-click toggles pin.
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.MiddleButton | Qt.RightButton
 
-        onClicked: function(mouse) {
+        onClicked: function (mouse) {
             if (root.isSeparator || !root.appToplevel)
                 return;
 
