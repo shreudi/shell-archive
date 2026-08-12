@@ -6,6 +6,13 @@ import QtQuick
 Loader {
     id: root
 
+    // Delay between load completion and invoking the pending toggle method.
+    // Layer-surface panels (PowerMenu etc.) need ~100ms for the compositor to
+    // register the surface before their focus grab activates; FloatingWindow
+    // types (Hub) set this to 0 since they have no grab and create their surface
+    // on visible=true instead.
+    property int initInterval: 100
+
     property bool _pendingToggle: false
     property string _pendingMethod: "toggle"
 
@@ -41,7 +48,7 @@ Loader {
     Timer {
         id: _initTimer
 
-        interval: 100
+        interval: root.initInterval
         onTriggered: {
             if (root.item)
                 root.item[root._pendingMethod]();

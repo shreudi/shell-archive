@@ -67,6 +67,11 @@ Item {
     MatusLazyLoader {
         id: hubLoader
 
+        // FloatingWindow creates its surface on visible=true (no focus grab like
+        // layer surfaces), so skip the default 100ms _initTimer settle for snappier
+        // opens after destroy-on-close forces a full reload every time.
+        initInterval: 0
+
         sourceComponent: Hub {
             barWindow: root.barWindow
         }
