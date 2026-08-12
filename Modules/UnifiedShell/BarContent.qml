@@ -140,7 +140,12 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)
+        // Decoupled from topPad while hidden: a thin strip at the very top edge
+        // so the whole upper region isn't an accidental reveal trigger when float
+        // margin is large. Once revealed, topPad is added back so the zone bridges
+        // the gap down to the bar — the cursor can travel into the bar without the
+        // gap collapsing reveal mid-travel.
+        height: (root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? root.topPad : 0) + Math.floor(Theming.barPadding / 2)
 
         HoverHandler {
             id: topHoverZone
@@ -156,7 +161,7 @@ Item {
         anchors.top: contentArea.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        height: Theming.barHeight * 2
+        height: Theming.barHeight // extra zone same size as bar
 
         HoverHandler {
             id: bottomHoverZone
