@@ -2,16 +2,16 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell
 import qs.Core
+import qs.Components.Overlays
 import qs.Modules.Hub
 import qs.Modules.Hub.Tabs.Panels
 import qs.Modules.Hub.Tabs.Services
 import qs.Modules.Hub.Tabs.User
 import qs.Modules.Hub.Tabs.Wallpaper
 
-FloatingWindow {
+MatusFloatingWindow {
     id: root
 
     // --- Public API ---
@@ -54,9 +54,10 @@ FloatingWindow {
     // --- Bindings & Window Config ---
     title: "matushell:hub"
     visible: false
-    color: "transparent"
-    width: 1190
-    height: 740
+    implicitWidth: 1190
+    implicitHeight: 740
+    enableShadow: false
+    minimumSize: Qt.size(960, 640)
 
     onCloseRequested: close()
     onClosed: close()
@@ -75,102 +76,72 @@ FloatingWindow {
         target: sidebar
     }
 
-    Item {
-        id: container
+    // Root layout: sidebar + content stack
+    RowLayout {
+        anchors.fill: parent
+        anchors.margins: Theming.spacingLg
+        spacing: Theming.spacingLg
 
-        x: 20
-        y: 20
-        width: 1150
-        height: 700
-
-        // Background separated from content so the MultiEffect shadow doesn't distort text/icons.
+        // Left sidebar
         Rectangle {
-            id: bgRect
+            Layout.preferredWidth: 260
+            Layout.fillHeight: true
+            color: "transparent"
 
-            anchors.fill: parent
-            color: Theming.surfaceContainer
-            opacity: MatusConfig.baseTransparency
-            radius: Theming.radiusLg
-            layer.enabled: true
-            layer.smooth: true
+            HubSidebar {
+                id: sidebar
 
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: Theming.shellShadowColor
-                shadowOpacity: Theming.shellShadowOpacity
-                shadowBlur: Theming.shellShadowBlur
-                shadowVerticalOffset: Theming.shellShadowOffsetY
-                shadowHorizontalOffset: Theming.shellShadowOffsetX
+                anchors.fill: parent
             }
         }
 
-        // Root layout: sidebar + content stack
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: Theming.spacingLg
-            spacing: Theming.spacingLg
+        // Right content stack
+        StackLayout {
+            id: viewStack
 
-            // Left sidebar
-            Rectangle {
-                Layout.preferredWidth: 260
-                Layout.fillHeight: true
-                color: "transparent"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            currentIndex: sidebar.showUserView ? 8 : sidebar.activeTab
 
-                HubSidebar {
-                    id: sidebar
+            WallpaperTab {
+                id: wallpaperView
 
-                    anchors.fill: parent
-                }
+                overlay: root
+                barWindow: root.barWindow
             }
 
-            // Right content stack
-            StackLayout {
-                id: viewStack
+            WipView {
+                title: "Network Settings"
+            }
 
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                currentIndex: sidebar.showUserView ? 8 : sidebar.activeTab
+            WipView {
+                title: "Connected Devices"
+            }
 
-                WallpaperTab {
-                    id: wallpaperView
+            WipView {
+                title: "Audio Settings"
+            }
 
-                    overlay: root
-                    barWindow: root.barWindow
-                }
+            PanelsTab {
+                id: panelsView
 
-                WipView {
-                    title: "Network Settings"
-                }
+                overlay: root
+            }
 
-                WipView {
-                    title: "Connected Devices"
-                }
+            ServicesTab {
+                id: servicesView
+            }
 
-                WipView {
-                    title: "Audio Settings"
-                }
+            WipView {
+                title: "Plugins"
+            }
 
-                PanelsTab {
-                    id: panelsView
+            WipView {
+                title: "Updates"
+            }
 
-                    overlay: root
-                }
-
-                ServicesTab {
-                    id: servicesView
-                }
-
-                WipView {
-                    title: "Plugins"
-                }
-
-                WipView {
-                    title: "Updates"
-                }
-
-                UserAccountView {
-                    overlay: root
-                }
+            UserAccountView {
+                overlay: root
             }
         }
     }

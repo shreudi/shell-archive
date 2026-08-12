@@ -16,6 +16,7 @@ FloatingWindow {
     property bool enableShadow: true
 
     color: "transparent"
+    surfaceFormat.opaque: false
 
     // Background separated from content so the MultiEffect shadow doesn't distort content.
     Rectangle {

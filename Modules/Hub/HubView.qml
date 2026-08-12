@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Visual
@@ -18,6 +20,9 @@ Item {
     property alias flickable: bodyFlickable
     property alias bodyChildren: bodyArea.data
     default property alias contentData: contentCol.data
+
+    // Reach the enclosing FloatingWindow for window controls.
+    readonly property var hubWindow: Window.window
 
     // --- Signals ---
     signal backClicked
@@ -73,6 +78,24 @@ Item {
                     font.variableAxes: Theming.fontAxesDemiBold
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
+                }
+            }
+
+            // Window controls (only when inside a FloatingWindow)
+            MatusIconButton {
+                visible: root.hubWindow !== null
+                iconName: "fullscreen"
+                Layout.alignment: Qt.AlignVCenter
+                onClicked: Hyprland.dispatch("hl.dsp.window.float({ action = 'toggle' })")
+            }
+
+            MatusIconButton {
+                visible: root.hubWindow !== null
+                iconName: "close"
+                Layout.alignment: Qt.AlignVCenter
+                onClicked: {
+                    if (root.hubWindow)
+                        root.hubWindow.close();
                 }
             }
         }
