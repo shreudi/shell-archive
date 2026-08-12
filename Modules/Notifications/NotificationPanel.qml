@@ -94,7 +94,6 @@ Item {
         popupHeight: root.sessionMaxHeight
         contentHeight: root.contentHeight
         windowNamespace: "matushell:notifpanel"
-        bgNamespace: "matushell:notifpanel:bg"
         onCloseRequested: root.close()
 
         // Panel content: scrollable list, and empty state
