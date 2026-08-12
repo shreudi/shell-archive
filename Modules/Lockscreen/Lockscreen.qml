@@ -3,147 +3,47 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
-import Quickshell.Wayland
-import Quickshell.Services.Pam
-import qs.Core
+import qs.Services
+import qs.Components.Overlays
+import qs.Modules.Lockscreen
 
 Scope {
     id: root
 
-    property bool locked: false
-    property bool unlocking: false
-    property string buffer: ""
-    property bool isError: false
-    property bool isAuthenticating: false
-    property string userName: ""
+    // Lazy-loaded + async so the heavy PAM/ScreencopyView/WlSessionLock tree only
+    // exists while locked. The GlobalShortcut + idle connection live here (outside
+    // the loader) so the first lock request after destroy-on-unlock is still caught
+    // — mirrors caelestia nexus's WindowFactory pattern (always-loaded wrapper,
+    // destroyed-on-close content).
+    MatusLazyLoader {
+        id: lockLoader
 
-    signal unlockFinished
-
-    function lock() {
-        if (root.locked || root.unlocking)
-            return ;
-
-        root.buffer = "";
-        root.isError = false;
-        root.isAuthenticating = false;
-        root.locked = true;
-        MatusLogger.log("Lock", "Screen locked");
-    }
-
-    function unlock() {
-        if (!root.locked || root.unlocking)
-            return ;
-
-        root.unlocking = true;
-        MatusLogger.log("Lock", "Unlocking with transition");
-        unlockDelayTimer.start();
-    }
-
-    function submitPassword() {
-        if (root.isAuthenticating || root.buffer === "")
-            return ;
-
-        root.isAuthenticating = true;
-        root.isError = false;
-        pamContext.start();
-        MatusLogger.log("Lock", "Authenticating...");
-    }
-
-    function clearBuffer() {
-        root.buffer = "";
-        root.isError = false;
-    }
-
-    Component.onCompleted: {
-        MatusLogger.log("Lock", "Lockscreen module initialized");
-    }
-
-    Process {
-        command: ["whoami"]
-        running: true
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.userName = this.text.trim();
-            }
-        }
-    }
-
-    WlSessionLock {
-        id: sessionLock
-
-        LockscreenSurface {
-            lock: sessionLock
-            lockModule: root
-        }
-    }
-
-    Binding {
-        target: sessionLock
-        property: "locked"
-        value: root.locked
-    }
-
-    // Force a load of a screencopy so the one in the lock works
-    // My guess is the ICC backend loads async on first request, which if the lock is
-    // the first request it fails to capture (because it's async and the compositor
-    // refuses capture when locked)
-    Loader {
         asynchronous: true
-        active: true
-        onLoaded: active = false
+        initInterval: 0
 
-        sourceComponent: ScreencopyView {
-            captureSource: Quickshell.screens[0]
-        }
-    }
+        sourceComponent: LockscreenContent {}
 
-    // Delay unlocking so the surface can play its exit transition (blur clear, card fade)
-    // before WlSessionLock destroys the surface on locked = false
-    Timer {
-        id: unlockDelayTimer
-
-        interval: 450
-        repeat: false
-        onTriggered: {
-            root.unlocking = false;
-            root.buffer = "";
-            root.isError = false;
-            root.isAuthenticating = false;
-            root.locked = false;
-            MatusLogger.log("Lock", "Screen unlocked");
-            // Let WlSessionLock process locked=false before the loader destroys us.
-            Qt.callLater(root.unlockFinished);
-        }
-    }
-
-    PamContext {
-        id: pamContext
-
-        config: "login"
-        user: root.userName
-        onResponseRequiredChanged: {
-            if (!responseRequired)
-                return ;
-
-            respond(root.buffer);
-            root.buffer = "";
-        }
-        onCompleted: function(result) {
-            root.isAuthenticating = false;
-            if (result === PamResult.Success) {
-                root.unlock();
-            } else {
-                root.isError = true;
-                MatusLogger.log("Lock", "Auth failed: " + result);
+        Connections {
+            function onUnlockFinished() {
+                lockLoader.active = false;
             }
-        }
-        onMessageChanged: {
-            if (messageIsError && message !== "")
-                root.isError = true;
 
+            target: lockLoader.item
         }
     }
 
+    GlobalShortcut {
+        appid: "matushell"
+        name: "lock"
+        description: "Lock screen"
+        onPressed: lockLoader.toggleAs("lock")
+    }
+
+    Connections {
+        function onLockRequested() {
+            lockLoader.toggleAs("lock");
+        }
+
+        target: MatusIdleService
+    }
 }
