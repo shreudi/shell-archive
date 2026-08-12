@@ -208,8 +208,7 @@ Shared anchored panel overlay that centralizes section-aware positioning, oversh
     *   `toggleWidgetId` (`string`): Widget ID used to determine which bar section ("left"/"middle"/"right") the panel anchors to.
     *   `popupWidth` / `popupHeight` (`int`): Content dimensions. `popupHeight` is typically a pre-computed `_sessionMaxHeight` (see [motion-and-shapes.md section 2.1](motion-and-shapes.md)).
     *   `contentHeight` (`int`): Height of the inner content rect (drives the visible card height). Usually `contentInner.implicitHeight + Theming.panelPadding * 2`.
-    *   `windowNamespace` / `bgNamespace` (`string`): Wayland namespaces for the content and scrim windows. `bgNamespace` defaults to `windowNamespace + ":bg"`.
-    *   `spatialDuration` (`int`, Default: `Theming.motionDurationFastSpatial`): Open/close animation duration.
+    *   `windowNamespace` (`string`): Wayland namespace for the content window.
     *   `connectedMode` (`bool`, Default: `MatusConfig.connectedOverlay`): When true, the panel visually merges with the bar edge (concave "blob" bridges) instead of floating with a drop shadow. Drives the sliding-curtain open animation — see [motion-and-shapes.md section 6](motion-and-shapes.md).
     *   `contentRect` (alias): Direct access to the inner `Rectangle` for advanced cases.
 *   **Default property:** `contentData` — place your panel's root layout directly inside the `MatusAnchoredOverlay {}` block.
@@ -275,8 +274,8 @@ Viewport-revealing animator for detail modules. **Note:** For Control Center row
         ```
 
 ### 5.5 `MatusPanelAnimation`
-Shared panel open/close animation state, used by Control Center and Settings panels. Drives `panelOpacity`, `panelScale`, and `panelOffsetY` from a single animated `_openProgress` value.
-*   **Timing:** Uses `motionCurveDefaultSpatial` curve over `plainDurationMedium1` (250ms).
+Shared panel open/close animation state, used by overlay components. Drives `scale` and `offsetY` from a single animated progress value.
+*   **Timing:** Uses `motionCurveDefaultEffects` curve over `motionDurationDefaultSpatial` (open) and `motionDurationDefaultEffects` (close).
 
 ### 5.6 `MatusLazyLoader`
 Reusable lazy-load wrapper for rarely-accessed panels (Settings, PowerMenu, Hub). Extends `Loader` with the toggle/pending/timer pattern so callers don't duplicate it.
