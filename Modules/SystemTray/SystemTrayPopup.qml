@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import qs.Core
 import qs.Components.Overlays
 
@@ -23,14 +22,13 @@ MatusAnchoredOverlay {
         }
     }
 
-    popupWidth: 260 // Constant width to prevent NaN calculations and window resize lag
-    popupHeight: 500 // Constant height to prevent Wayland window resizing lag
+    // Constant dimensions prevent NaN calculations and Wayland window resize lag
+    popupWidth: 260
+    popupHeight: 500
     contentHeight: menuContent.implicitHeight
     windowNamespace: "matushell:traymenu"
 
-    onCloseRequested: {
-        close();
-    }
+    onCloseRequested: close()
 
     onCloseFinished: {
         anchorWidget = null;
@@ -44,13 +42,10 @@ MatusAnchoredOverlay {
     SystemTrayItemMenu {
         id: menuContent
 
-        disableHeightAnimation: root.isConnected && root.slideAnimating
         menuHandle: root.trayItemData ? root.trayItemData.menu : null
         trayTitle: root.trayItemData ? root.trayItemData.title : ""
         trayIcon: root.trayItemData ? root.trayItemData.icon : ""
 
-        onTriggered: {
-            root.closeRequested();
-        }
+        onTriggered: root.closeRequested()
     }
 }

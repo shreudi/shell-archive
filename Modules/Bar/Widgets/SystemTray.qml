@@ -5,7 +5,7 @@ import Quickshell.Services.SystemTray
 import qs.Core
 import qs.Components.Shapes
 import qs.Components.Visual
-import qs.Modules.Bar.Components
+import qs.Modules.SystemTray
 
 Item {
     id: root

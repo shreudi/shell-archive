@@ -11,10 +11,10 @@ import qs.Components.Visual
 StackView {
     id: root
 
+    // --- Public API ---
     property var menuHandle: null
     property string trayTitle: ""
     property string trayIcon: ""
-    property bool disableHeightAnimation: false
 
     signal triggered
 
@@ -22,92 +22,6 @@ StackView {
     implicitHeight: currentItem ? currentItem.implicitHeight : 0
     clip: true
     initialItem: subMenuComponent
-
-    pushEnter: Transition {
-        PropertyAnimation {
-            property: "x"
-            from: root.width
-            to: 0
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
-        }
-
-        PropertyAnimation {
-            property: "opacity"
-            from: 0
-            to: 1
-            duration: Theming.motionDurationDefaultEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
-        }
-    }
-
-    pushExit: Transition {
-        PropertyAnimation {
-            property: "x"
-            to: -root.width
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
-        }
-
-        PropertyAnimation {
-            property: "opacity"
-            to: 0
-            duration: Theming.motionDurationDefaultEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
-        }
-    }
-
-    popEnter: Transition {
-        PropertyAnimation {
-            property: "x"
-            from: -root.width
-            to: 0
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
-        }
-
-        PropertyAnimation {
-            property: "opacity"
-            from: 0
-            to: 1
-            duration: Theming.motionDurationDefaultEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
-        }
-    }
-
-    popExit: Transition {
-        PropertyAnimation {
-            property: "x"
-            to: root.width
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
-        }
-
-        PropertyAnimation {
-            property: "opacity"
-            to: 0
-            duration: Theming.motionDurationDefaultEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
-        }
-    }
-
-    Behavior on implicitHeight {
-        enabled: !root.disableHeightAnimation
-
-        NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
-        }
-    }
 
     Component {
         id: subMenuComponent
@@ -334,12 +248,12 @@ StackView {
                             anchors.fill: parent
                             hoverEnabled: !itemBg.modelData.isSeparator && itemBg.modelData.enabled
                             cursorShape: itemBg.modelData.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                            onPressed: function(mouse) {
+                            onPressed: function (mouse) {
                                 itemRipple.triggerRipple(mouse.x, mouse.y);
                             }
                             onClicked: {
                                 if (itemBg.modelData.isSeparator || !itemBg.modelData.enabled)
-                                    return ;
+                                    return;
 
                                 if (itemBg.modelData.hasChildren) {
                                     root.push(subMenuComponentNested, {

@@ -5,7 +5,6 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 import qs.Components.Bar
-import qs.Modules.Bar.Components as BarComp // scanner anchor: loaded dynamically via MatusBarSection (IGNORE UNUSED IMPORTS)
 import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing (IGNORE UNUSED IMPORTS)
 
 // Bar content rendered on matushell:shell for seamless blur with the frame ring.

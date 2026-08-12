@@ -9,7 +9,7 @@ import qs.Modules.Notifications
 import qs.Modules.PowerMenu
 import qs.Modules.PowerProfile
 import qs.Modules.Hub
-import qs.Modules.Bar.Components as BarComponents
+import qs.Modules.SystemTray as SystemTray
 
 Item {
     id: root
@@ -104,7 +104,7 @@ Item {
         }
     }
 
-    BarComponents.SystemTrayPopup {
+    SystemTray.SystemTrayPopup {
         id: systemTrayPopup
     }
 

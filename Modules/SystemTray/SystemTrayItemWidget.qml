@@ -1,18 +1,17 @@
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Layouts
-import Quickshell
-import Quickshell.Wayland
 import Quickshell.Widgets
-import Quickshell.Services.SystemTray
 import qs.Core
 import qs.Components.Visual
 
 MouseArea {
     id: root
 
+    // --- Public API ---
     property var trayItemData: null
     readonly property bool popupOpen: MatusOverlays.systemTrayPopup && MatusOverlays.systemTrayPopup.isOpen && MatusOverlays.systemTrayPopup.anchorWidget === root
+
+    // --- Local State ---
     readonly property real _stateOpacity: root.containsPress ? Theming.opacityPress : (root.containsMouse || root.popupOpen) ? Theming.opacityHover : 0
 
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
@@ -22,10 +21,10 @@ MouseArea {
     implicitHeight: Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
-    onClicked: function(mouse) {
+    onClicked: function (mouse) {
         ripple.triggerRipple(mouse.x, mouse.y);
         if (!trayItemData)
-            return ;
+            return;
 
         if (mouse.button === Qt.LeftButton) {
             if (trayItemData.onlyMenu && trayItemData.hasMenu)
@@ -35,14 +34,13 @@ MouseArea {
         } else if (mouse.button === Qt.RightButton) {
             if (trayItemData.hasMenu)
                 MatusOverlays.toggleSystemTray(root, trayItemData);
-
         } else if (mouse.button === Qt.MiddleButton) {
             trayItemData.secondaryActivate();
         }
     }
-    onWheel: function(wheel) {
+    onWheel: function (wheel) {
         if (!trayItemData)
-            return ;
+            return;
 
         var horizontal = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y);
         trayItemData.scroll(horizontal ? wheel.angleDelta.x : wheel.angleDelta.y, horizontal);
