@@ -37,6 +37,7 @@ Item {
 
             panelWindow.screen = screen;
             panelWindow.visible = true;
+            MatusFocusGrab.register(panelWindow);
             if (contentSlot.children.length > 0)
                 contentSlot.children[0].forceActiveFocus();
             else
@@ -45,11 +46,21 @@ Item {
     }
 
     function close() {
+        MatusFocusGrab.unregister(panelWindow);
         isOpen = false;
     }
 
     function toggle() {
         isOpen ? close() : open();
+    }
+
+    Connections {
+        function onDismissed() {
+            if (root.isOpen)
+                root.closeRequested();
+        }
+
+        target: MatusFocusGrab
     }
 
     // --- Child Objects ---
@@ -77,18 +88,15 @@ Item {
         WlrLayershell.namespace: root.windowNamespace
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: panelWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        mask: Region {
+            item: animatedWrapper
+        }
 
         anchors {
             top: true
             bottom: true
             left: true
             right: true
-        }
-
-        // Scrim — click outside the card to close.
-        MouseArea {
-            anchors.fill: parent
-            onClicked: root.closeRequested()
         }
 
         Item {

@@ -1,5 +1,5 @@
 # Quickshell & Wayland Gotchas
-`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha, HoverHandler, MouseArea, hover shadow, z-order, activePopups, mid-close reversal`
+`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha, HoverHandler, MouseArea, hover shadow, z-order, activePopups, mid-close reversal, special workspace, HyprlandFocusGrab, focus restoration, toplevel activation`
 
 This document captures critical architectural quirks, race conditions, and silent failures within Quickshell and Wayland APIs, along with proven workarounds.
 
@@ -147,10 +147,15 @@ onPopupOpenChanged: {
         // ... start open animation
     }
 }
-// In MatusPanelAnimation.onCloseFinished:
-onCloseFinished: {
-    if (_popupCounted)
-        MatusOverlays.activePopups--;
-    _popupCounted = false;
-}
 ```
+
+---
+
+## 12. Special Workspace Reopens After Overlay Close (Hyprland Focus Restoration)
+*   **Problem:** Open a special workspace (e.g. `Super+D` → `special:communication`), close it, then open and close any overlay (Control Center, launcher, tray popup, centered modal). The special workspace **reopens on its own** if the active regular workspace is empty (no toplevels).
+*   **Root Cause:** When an overlay's `PanelWindow` unmaps on close or releases keyboard focus, Hyprland runs focus restoration. If the active regular workspace has no windows, Hyprland falls back to the most-recently-used workspace (the just-closed special workspace) and re-shows it.
+*   **Solution (HyprlandFocusGrab + Active Toplevel Snapshot/Restore):** Wrap focusable overlays inside a singleton-managed `HyprlandFocusGrab` (using the server-side `hyprland_focus_grab_v1` protocol). Focus must be set to `WlrKeyboardFocus.OnDemand` (never `Exclusive`). The grab itself delivers `wl_keyboard::enter` to the whitelisted surface (per the `hyprland_focus_grab_v1` protocol; see `refocusKeyboard()` in Hyprland's `FocusGrab.cpp`), and `SeatManager::refocusGrab()` retains keyboard focus on the first whitelisted surface even when the pointer is off-surface — so `OnDemand` is sufficient for launcher typing. `Exclusive` is fatal to the grab: when a layer surface commits `keyboard_interactivity_exclusive` at runtime, Hyprland's `LayerSurface::onCommit` unconditionally calls `g_pSeatManager->setGrab(nullptr)`, destroying the active grab and emitting `cleared` — which dismisses the panel as if the user had clicked outside. When the grab activates, snapshot `ToplevelManager.activeToplevel` and `Hyprland.focusedWorkspace.id`. When the overlay closes:
+    1. Release the grab.
+    2. Restore focus to the snapshotted toplevel via `toplevel.activate()`, skipping restoration if the workspace ID changed during the overlay's life (preventing the user from being dragged back if they switched workspaces).
+    3. Delay the actual layer surface unmap (setting `visible = false`) by 50ms to ensure the keyboard focus release commits first.
+    By explicitly routing focus before the layer surface unmaps, Hyprland's MRU restoration fallback is bypassed.

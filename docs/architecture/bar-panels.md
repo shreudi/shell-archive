@@ -132,7 +132,7 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 
 **Input mask:** The panel's input mask is encapsulated in `UnifiedShellMask.qml`. It is a union of interactive hitboxes (`BarContent.hoverHitbox`, `.contentHitbox`, `DrawersContent.launcherHitbox`, `.dockEdgeHitbox`, `.dockContentHitbox`, `.dockBufferHitbox`). Everything else passes through to windows below.
 
-**Keyboard focus:** `WlrLayershell.keyboardFocus` binds to `DrawersContent.needsKeyboardFocus` — goes `Exclusive` when the launcher needs text input, `None` otherwise.
+**Keyboard focus:** `WlrLayershell.keyboardFocus` binds to `DrawersContent.needsKeyboardFocus` — goes `OnDemand` when the launcher needs text input, `None` otherwise. The grab handles keyboard focus retention (see `docs/constraints/gotchas.md` §12).
 
 **Space reservation:** `ExclusionMode.Ignore` means the unified panel cannot reserve screen edge space itself. `ReservationWindows.qml` uses `Variants` over all screens, spawning **four edge-anchored `PanelWindow`s per screen** (`matushell:reservation`, `WlrLayer.Top`, `ExclusionMode.Normal`, empty `mask: Region`). Each edge's `exclusiveZone`:
 - **Left / Right:** `frameZone` — frame ring thickness (`screenFrameThickness`) when the ring is visible, else `-1`.

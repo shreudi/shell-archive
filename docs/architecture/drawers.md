@@ -47,7 +47,7 @@ mask: Region {
 
 ### 2.1 Keyboard Focus & Space Reservation
 These are no longer properties of a dedicated Drawers window; they are delegated upward:
-*   **Keyboard Focus:** `DrawersContent.needsKeyboardFocus` (`launcherActive || _pendingOpen`) is bound to the unified panel's `WlrLayershell.keyboardFocus` — `Exclusive` while the launcher search field needs typing, `None` otherwise.
+*   **Keyboard Focus:** `DrawersContent.needsKeyboardFocus` (`launcherActive || _pendingOpen`) is bound to the unified panel's `WlrLayershell.keyboardFocus` — `OnDemand` while the launcher search field needs typing, `None` otherwise. The grab itself delivers `wl_keyboard::enter` and retains focus even when the pointer leaves the surface, so `OnDemand` is sufficient (never `Exclusive` — see `docs/constraints/gotchas.md` §12).
 *   **Space Reservation:** `DrawersContent.dockReservationZone` is consumed by `Modules/UnifiedShell/ReservationWindows.qml`, which claims the bottom screen edge on the primary monitor. The launcher expands as an overlay (zone `-1`) rather than pushing windows up.
 
 ---
