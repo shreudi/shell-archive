@@ -7,9 +7,9 @@ QtObject {
     // --- Public API ---
     property bool isOpen: false
     property int openDuration: Theming.motionDurationDefaultSpatial
-    property int closeDuration: Theming.motionDurationDefaultEffects
+    property int closeDuration: Theming.motionDurationFastEffects
     property var openCurve: Theming.motionCurveDefaultEffects
-    property var closeCurve: Theming.motionCurveDefaultEffects
+    property var closeCurve: Theming.motionCurveFastEffects
 
     // --- Layout & Geometry Outputs ---
     readonly property real progress: _progress
