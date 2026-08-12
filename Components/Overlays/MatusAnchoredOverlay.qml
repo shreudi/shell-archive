@@ -21,6 +21,7 @@ Item {
     property int popupHeight: 500
     property int contentHeight: 400
     property string windowNamespace: ""
+    property string bgNamespace: ""
     property bool connectedMode: MatusConfig.connectedOverlay
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data
@@ -34,7 +35,7 @@ Item {
     readonly property int roundedCornerRadius: Theming.radiusLg
     readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (barWindow && barWindow.isFloatingLayout))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
-    readonly property int transformOrigin: isConnected ? (root.anchorWidget !== null ? Item.Top : (root.isRight ? Item.TopRight : (root.isLeft ? Item.TopLeft : Item.Top))) : Item.Center
+    readonly property int panelZoomOrigin: isConnected ? (root.anchorWidget !== null ? Item.Top : (root.isRight ? Item.TopRight : (root.isLeft ? Item.TopLeft : Item.Top))) : Item.Center
     readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
     readonly property int overshootBuffer: (root.isConnected && MatusConfig.animOvershootEnabled) ? Theming.panelOvershootBuffer : 0
 
@@ -78,6 +79,7 @@ Item {
             anchorSection = barWindow.getSectionForWidget(toggleWidgetId);
         }
         contentWindow.screen = screen;
+        bgWindow.screen = screen;
         var barW = barWindow.isFloatingLayout ? (barWindow.insetWidth * MatusConfig.barWidth / 100) : barWindow.width;
         var barLeft = barWindow.isFloatingLayout ? ((barWindow.width - barW) / 2) : barWindow.frameInset;
         var marginSide = barLeft + Theming.barPadding;
@@ -104,6 +106,7 @@ Item {
         }
 
         contentWindow.WlrLayershell.margins.top = Math.round(root.isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20) | 0;
+        bgWindow.visible = true;
         contentWindow.visible = true;
         isOpen = true;
         Qt.callLater(function () {
@@ -118,8 +121,10 @@ Item {
         if (preRegDone || !barWindow)
             return;
         preRegDone = true;
+        bgWindow.visible = true;
         contentWindow.visible = true;
         Qt.callLater(function () {
+            bgWindow.visible = false;
             contentWindow.visible = false;
         });
     }
@@ -130,8 +135,6 @@ Item {
             MatusOverlays.activePopups--;
             return;
         }
-        var curWsId = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1;
-        MatusLogger.log("FG", "AnchoredOverlay.close: ns=" + root.windowNamespace + " curWs.id=" + curWsId + " -> isOpen=false");
         isOpen = false;
     }
 
@@ -175,6 +178,33 @@ Item {
     }
 
     // --- Child Objects ---
+    // Scrim overlay window — full-screen click-catcher behind the panel. Avoids
+    // HyprlandFocusGrab entirely (the grab is cleared instantly on Hyprland 0.56.2
+    // due to a LayerSurface onMap accepts() mismatch). keyboardFocus stays None so
+    // it never triggers focus restoration on unmap.
+    PanelWindow {
+        id: bgWindow
+
+        visible: false
+        color: "transparent"
+        WlrLayershell.namespace: root.bgNamespace !== "" ? root.bgNamespace : (root.windowNamespace + ":bg")
+        WlrLayershell.layer: WlrLayershell.Top
+        WlrLayershell.exclusiveZone: -1
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+        anchors {
+            top: true
+            left: true
+            right: true
+            bottom: true
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.closeRequested()
+        }
+    }
+
     // Content window (+40px shadow bleed room).
     PanelWindow {
         id: contentWindow
@@ -184,12 +214,10 @@ Item {
         WlrLayershell.namespace: root.windowNamespace
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
-        // ef2850f guard: never take keyboard focus on an empty workspace. A layer surface
-        // releasing OnDemand focus on unmap triggers Hyprland's focus restoration, which
-        // falls back to MRU and reopens a just-closed special workspace (gotcha #12).
-        // HyprlandFocusGrab was supposed to fix this but the grab is cleared instantly on
-        // Hyprland 0.56.2 (LayerSurface onMap + accepts() mismatch), so it can't be relied
-        // on. No focus taken → nothing to restore → no MRU fallback.
+        // ef2850f guard: never take keyboard focus on an empty workspace. Releasing
+        // OnDemand focus on unmap triggers Hyprland's focus restoration → MRU fallback
+        // → special workspace reopens (gotcha #12). No focus taken → nothing to
+        // restore → no MRU. The bgWindow scrim handles click-outside dismissal.
         WlrLayershell.keyboardFocus: {
             if (!contentWindow.visible)
                 return WlrKeyboardFocus.None;
@@ -227,7 +255,7 @@ Item {
                 width: root.popupWidth + root.connectionPadding
                 height: Math.max(0, root.contentHeight * root.contentSpatialProgress)
                 scale: 1
-                transformOrigin: root.transformOrigin
+                transformOrigin: root.panelZoomOrigin
                 layer.enabled: root.slideAnimating
                 layer.smooth: root.slideAnimating
 
@@ -337,10 +365,8 @@ Item {
                 if (!running) {
                     root.slideAnimating = false;
                     if (!root.isOpen) {
-                        var curWsId = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1;
-                        var curWsName = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.name : "?";
-                        MatusLogger.log("FG", "AnchoredOverlay UNMAP: ns=" + root.windowNamespace + " setting visible=false curWs.id=" + curWsId + " curWs.name=" + curWsName);
                         contentWindow.visible = false;
+                        bgWindow.visible = false;
                         MatusOverlays.activePopups--;
                         root.closeFinished();
                     }
