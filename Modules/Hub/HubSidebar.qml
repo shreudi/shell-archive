@@ -67,6 +67,15 @@ Rectangle {
     radius: Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
+    MouseArea {
+        anchors.fill: parent
+        onPressed: {
+            if (root.QsWindow) {
+                root.QsWindow.startSystemMove();
+            }
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: Theming.spacingMd

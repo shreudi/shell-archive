@@ -2,16 +2,38 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
+import Quickshell
 import qs.Core
-import qs.Components.Overlays
 import qs.Modules.Hub
 import qs.Modules.Hub.Tabs.Panels
 import qs.Modules.Hub.Tabs.Services
 import qs.Modules.Hub.Tabs.User
 import qs.Modules.Hub.Tabs.Wallpaper
 
-MatusCenteredOverlay {
+FloatingWindow {
     id: root
+
+    // --- Public API ---
+    property var barWindow: null
+    property bool isOpen: visible
+
+    signal closeRequested
+    signal closeFinished
+
+    // --- Functions ---
+    function open() {
+        visible = true;
+    }
+
+    function close() {
+        visible = false;
+        closeFinished();
+    }
+
+    function toggle() {
+        visible ? close() : open();
+    }
 
     function toggleWallpaperPicker() {
         if (isOpen && sidebar.activeTab === 0 && !sidebar.showUserView && wallpaperView.subViewIndex === 1) {
@@ -29,15 +51,20 @@ MatusCenteredOverlay {
         }
     }
 
-    windowNamespace: "matushell:hub"
-    modalWidth: 1150
-    modalHeight: 700
+    // --- Bindings & Window Config ---
+    title: "matushell:hub"
+    visible: false
+    color: "transparent"
+    width: 1190
+    height: 740
 
-    onCloseRequested: root.close()
+    onCloseRequested: close()
+    onClosed: close()
     onCloseFinished: {
         panelsView.resetDropdowns();
     }
 
+    // --- Child Objects ---
     Connections {
         function onActiveTabChanged() {
             wallpaperView.subViewIndex = 0;
@@ -48,72 +75,102 @@ MatusCenteredOverlay {
         target: sidebar
     }
 
-    // Root layout: sidebar + content stack
-    RowLayout {
-        anchors.fill: parent
-        anchors.margins: Theming.spacingLg
-        spacing: Theming.spacingLg
+    Item {
+        id: container
 
-        // Left sidebar
+        x: 20
+        y: 20
+        width: 1150
+        height: 700
+
+        // Background separated from content so the MultiEffect shadow doesn't distort text/icons.
         Rectangle {
-            Layout.preferredWidth: 260
-            Layout.fillHeight: true
-            color: "transparent"
+            id: bgRect
 
-            HubSidebar {
-                id: sidebar
+            anchors.fill: parent
+            color: Theming.surfaceContainer
+            opacity: MatusConfig.baseTransparency
+            radius: Theming.radiusLg
+            layer.enabled: true
+            layer.smooth: true
 
-                anchors.fill: parent
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: Theming.shellShadowColor
+                shadowOpacity: Theming.shellShadowOpacity
+                shadowBlur: Theming.shellShadowBlur
+                shadowVerticalOffset: Theming.shellShadowOffsetY
+                shadowHorizontalOffset: Theming.shellShadowOffsetX
             }
         }
 
-        // Right content stack
-        StackLayout {
-            id: viewStack
+        // Root layout: sidebar + content stack
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: Theming.spacingLg
+            spacing: Theming.spacingLg
 
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            currentIndex: sidebar.showUserView ? 8 : sidebar.activeTab
+            // Left sidebar
+            Rectangle {
+                Layout.preferredWidth: 260
+                Layout.fillHeight: true
+                color: "transparent"
 
-            WallpaperTab {
-                id: wallpaperView
+                HubSidebar {
+                    id: sidebar
 
-                overlay: root
-                barWindow: root.barWindow
+                    anchors.fill: parent
+                }
             }
 
-            WipView {
-                title: "Network Settings"
-            }
+            // Right content stack
+            StackLayout {
+                id: viewStack
 
-            WipView {
-                title: "Connected Devices"
-            }
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                currentIndex: sidebar.showUserView ? 8 : sidebar.activeTab
 
-            WipView {
-                title: "Audio Settings"
-            }
+                WallpaperTab {
+                    id: wallpaperView
 
-            PanelsTab {
-                id: panelsView
+                    overlay: root
+                    barWindow: root.barWindow
+                }
 
-                overlay: root
-            }
+                WipView {
+                    title: "Network Settings"
+                }
 
-            ServicesTab {
-                id: servicesView
-            }
+                WipView {
+                    title: "Connected Devices"
+                }
 
-            WipView {
-                title: "Plugins"
-            }
+                WipView {
+                    title: "Audio Settings"
+                }
 
-            WipView {
-                title: "Updates"
-            }
+                PanelsTab {
+                    id: panelsView
 
-            UserAccountView {
-                overlay: root
+                    overlay: root
+                }
+
+                ServicesTab {
+                    id: servicesView
+                }
+
+                WipView {
+                    title: "Plugins"
+                }
+
+                WipView {
+                    title: "Updates"
+                }
+
+                UserAccountView {
+                    overlay: root
+                }
             }
         }
     }
