@@ -9,6 +9,7 @@ import qs.Modules.Notifications
 import qs.Modules.PowerMenu
 import qs.Modules.PowerProfile
 import qs.Modules.Hub
+import qs.Modules.Bar.Components as BarComponents
 
 Item {
     id: root
@@ -71,6 +72,10 @@ Item {
         }
     }
 
+    BarComponents.SystemTrayPopup {
+        id: systemTrayPopup
+    }
+
     Connections {
         function onToggleControlCenter() {
             controlCenter.toggle();
@@ -98,6 +103,10 @@ Item {
 
         function onToggleWallpaperPicker() {
             hubLoader.toggleAs("toggleWallpaperPicker");
+        }
+
+        function onToggleSystemTray(anchorWidget, trayItemData) {
+            systemTrayPopup.toggle(anchorWidget, trayItemData);
         }
 
         target: MatusOverlays

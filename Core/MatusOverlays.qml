@@ -6,6 +6,7 @@ QtObject {
     property int activePopups: 0
     property var barContent: null
     property var drawersContent: null
+    property var systemTrayPopup: null
 
     // ponytail: composite readiness gate. Visible shell surfaces wait on this
     // before revealing, eliminating the default-config -> saved-config snap at
@@ -15,6 +16,7 @@ QtObject {
 
     signal toggleControlCenter
     signal togglePowerMenu
+    signal toggleSystemTray(var anchorWidget, var trayItemData)
     signal toggleNotifications
     signal toggleMediaPlayer
     signal togglePowerProfile

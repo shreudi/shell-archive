@@ -13,7 +13,8 @@ Item {
     id: root
 
     // --- Public API ---
-    property var barWindow: null
+    property Item anchorWidget: null
+    property var barWindow: MatusOverlays.barContent
     property string toggleWidgetId: ""
     property bool isOpen: false
     property int popupWidth: 380
@@ -30,10 +31,10 @@ Item {
     readonly property bool isLeft: anchorSection === "left"
     readonly property bool isMiddle: anchorSection === "middle"
     readonly property bool isConnected: connectedMode
-    readonly property int roundCornerRadius: Theming.radiusLg
-    readonly property bool doubleRoundedCorners: root.isConnected && (root.isMiddle || (barWindow && barWindow.isFloatingLayout))
-    readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundCornerRadius * 2 : root.roundCornerRadius) : 0
-    readonly property int transformOrigin: isConnected ? (root.isRight ? Item.TopRight : (root.isLeft ? Item.TopLeft : Item.Top)) : Item.Center
+    readonly property int roundedCornerRadius: Theming.radiusLg
+    readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (barWindow && barWindow.isFloatingLayout))
+    readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
+    readonly property int transformOrigin: isConnected ? (root.anchorWidget !== null ? Item.Top : (root.isRight ? Item.TopRight : (root.isLeft ? Item.TopLeft : Item.Top))) : Item.Center
     readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
     readonly property int overshootBuffer: (root.isConnected && MatusConfig.animOvershootEnabled) ? Theming.panelOvershootBuffer : 0
 
@@ -44,6 +45,7 @@ Item {
     property bool slideAnimating: false
 
     // --- Local State ---
+    readonly property int contentX: 0
     property bool pendingBarReveal: false
     property bool preRegDone: false
 
@@ -72,7 +74,9 @@ Item {
         if (!screen)
             return;
 
-        anchorSection = barWindow.getSectionForWidget(toggleWidgetId);
+        if (root.anchorWidget === null && toggleWidgetId !== "") {
+            anchorSection = barWindow.getSectionForWidget(toggleWidgetId);
+        }
         contentWindow.screen = screen;
         var barW = barWindow.isFloatingLayout ? (barWindow.insetWidth * MatusConfig.barWidth / 100) : barWindow.width;
         var barLeft = barWindow.isFloatingLayout ? ((barWindow.width - barW) / 2) : barWindow.frameInset;
@@ -82,14 +86,24 @@ Item {
         contentWindow.WlrLayershell.margins.left = 0;
         contentWindow.WlrLayershell.margins.right = 0;
 
-        if (root.anchorSection === "left")
-            contentWindow.WlrLayershell.margins.left = (root.isConnected ? (barWindow.isFloatingLayout ? flatSafeMargin : barWindow.frameInset) : marginSide - root.overshootBuffer) - 20;
-        else if (root.anchorSection === "right")
-            contentWindow.WlrLayershell.margins.right = (root.isConnected ? (barWindow.isFloatingLayout ? flatSafeMargin : barWindow.frameInset) : marginSide - root.overshootBuffer) - 20;
-        else if (root.anchorSection === "middle")
-            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundCornerRadius : root.overshootBuffer) - 20;
+        if (root.anchorWidget !== null && anchorWidget.QsWindow) {
+            var pos = anchorWidget.QsWindow.mapFromItem(anchorWidget, 0, 0);
+            var widgetCenterX = pos.x + anchorWidget.width / 2;
+            var centerOffset = 20 + (root.isConnected ? root.roundedCornerRadius : 0) + root.popupWidth / 2;
+            var calculatedLeft = widgetCenterX - centerOffset;
+            var limitLeft = root.isConnected ? (barWindow.isFloatingLayout ? flatSafeMargin : barWindow.frameInset) : marginSide - root.overshootBuffer;
+            calculatedLeft = Math.max(limitLeft - 20, Math.min(calculatedLeft, screen.width - limitLeft - 20 - root.popupWidth - root.connectionPadding));
+            contentWindow.WlrLayershell.margins.left = Math.round(calculatedLeft) | 0;
+        } else {
+            if (root.anchorSection === "left")
+                contentWindow.WlrLayershell.margins.left = Math.round((root.isConnected ? (barWindow.isFloatingLayout ? flatSafeMargin : barWindow.frameInset) : marginSide - root.overshootBuffer) - 20) | 0;
+            else if (root.anchorSection === "right")
+                contentWindow.WlrLayershell.margins.right = Math.round((root.isConnected ? (barWindow.isFloatingLayout ? flatSafeMargin : barWindow.frameInset) : marginSide - root.overshootBuffer) - 20) | 0;
+            else if (root.anchorSection === "middle")
+                contentWindow.WlrLayershell.margins.left = Math.round(barWindow.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer) - 20) | 0;
+        }
 
-        contentWindow.WlrLayershell.margins.top = root.isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20;
+        contentWindow.WlrLayershell.margins.top = Math.round(root.isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20) | 0;
         contentWindow.visible = true;
         MatusFocusGrab.register(contentWindow);
         isOpen = true;
@@ -102,7 +116,7 @@ Item {
     }
 
     function preRegister() {
-        if (preRegDone)
+        if (preRegDone || !barWindow)
             return;
         preRegDone = true;
         contentWindow.visible = true;
@@ -182,8 +196,8 @@ Item {
         WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         implicitWidth: root.popupWidth + root.connectionPadding + 40
         implicitHeight: root.popupHeight + 40
-        anchors.left: root.anchorSection === "left" || root.anchorSection === "middle"
-        anchors.right: root.anchorSection === "right"
+        anchors.left: root.anchorWidget !== null || root.anchorSection === "left" || root.anchorSection === "middle"
+        anchors.right: root.anchorWidget === null && root.anchorSection === "right"
         anchors.top: true
 
         Item {
@@ -246,7 +260,7 @@ Item {
                         anchors.fill: parent
 
                         ClippingRectangle {
-                            x: (root.isRight || root.doubleRoundedCorners) ? root.roundCornerRadius - 1 : 0
+                            x: (root.isRight || root.doubleRoundedCorners) ? root.roundedCornerRadius - 1 : 0
                             y: 0
                             width: root.popupWidth + (root.doubleRoundedCorners ? 2 : ((root.isRight || root.isLeft) ? 1 : 0))
                             height: parent.height
@@ -261,16 +275,16 @@ Item {
                             visible: root.isRight || root.doubleRoundedCorners
                             x: 0
                             y: 0
-                            implicitSize: root.roundCornerRadius
+                            implicitSize: root.roundedCornerRadius
                             corner: RoundCorner.CornerEnum.TopRight
                             color: Theming.surface
                         }
 
                         RoundCorner {
                             visible: root.isLeft || root.doubleRoundedCorners
-                            x: root.doubleRoundedCorners ? root.popupWidth + root.roundCornerRadius : root.popupWidth
+                            x: root.doubleRoundedCorners ? root.popupWidth + root.roundedCornerRadius : root.popupWidth
                             y: 0
-                            implicitSize: root.roundCornerRadius
+                            implicitSize: root.roundedCornerRadius
                             corner: RoundCorner.CornerEnum.TopLeft
                             color: Theming.surface
                         }
@@ -281,7 +295,7 @@ Item {
                 Item {
                     id: contentClip
 
-                    x: root.isConnected && (root.isRight || root.doubleRoundedCorners) ? root.roundCornerRadius : 0
+                    x: root.isConnected && (root.isRight || root.doubleRoundedCorners) ? root.roundedCornerRadius : 0
                     y: 0
                     width: root.popupWidth
                     height: Math.max(0, root.contentHeight * root.contentSpatialProgress)
