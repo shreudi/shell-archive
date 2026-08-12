@@ -24,37 +24,28 @@ Item {
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data
 
-    readonly property int overshootBuffer: (root.isConnected && MatusConfig.animOvershootEnabled) ? Theming.panelOvershootBuffer : 0
-
     // --- Anchoring & Layout State ---
     property string anchorSection: "right"
     readonly property bool isRight: anchorSection === "right"
     readonly property bool isLeft: anchorSection === "left"
     readonly property bool isMiddle: anchorSection === "middle"
     readonly property bool isConnected: connectedMode
-    readonly property int bulge: Theming.radiusLg
-    // Floating/waterdrop bars have rounded corners → blobs required on both sides.
-    readonly property bool doubleBlobs: root.isConnected && (root.isMiddle || (barWindow && barWindow.isFloatingLayout))
-    // Window width inflated to absorb spring bounce (floating) or connection blobs (connected).
-    readonly property int effectiveOvershoot: isConnected ? (doubleBlobs ? root.bulge * 2 : root.bulge) : 0
-    // Content X offset to prevent spring scaling from clipping against the window edge.
-    readonly property int contentX: 0
-    // Zoom animation origin tracks which bar section the panel anchors to.
+    readonly property int roundCornerRadius: Theming.radiusLg
+    readonly property bool doubleRoundedCorners: root.isConnected && (root.isMiddle || (barWindow && barWindow.isFloatingLayout))
+    readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundCornerRadius * 2 : root.roundCornerRadius) : 0
     readonly property int transformOrigin: isConnected ? (root.isRight ? Item.TopRight : (root.isLeft ? Item.TopLeft : Item.Top)) : Item.Center
     readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
+    readonly property int overshootBuffer: (root.isConnected && MatusConfig.animOvershootEnabled) ? Theming.panelOvershootBuffer : 0
 
-    // --- Connected Mode "Sliding Curtain" Animation ---
+    // --- Animation State ---
     property real contentSpatialProgress: 0
     property var contentCurve: Theming.motionCurveDefaultSpatial
-    property int contentDuration: Theming.motionDurationDefaultSpatial
+    property var contentDuration: Theming.motionDurationDefaultSpatial
+    property bool slideAnimating: false
 
-    // --- Local Private State ---
-    // Defers open until bar finishes its reveal animation.
+    // --- Local State ---
     property bool pendingBarReveal: false
-    // Guards pre-registration so it only runs once at boot.
     property bool preRegDone: false
-    // Tracks curtain animation state for layer optimization.
-    property bool curtainAnimating: false
 
     signal closeRequested
     signal closeFinished
@@ -65,7 +56,7 @@ Item {
             return;
 
         if (contentWindow.visible) {
-            Qt.callLater(_performOpen);
+            Qt.callLater(performOpen);
             return;
         }
         MatusOverlays.activePopups++;
@@ -73,11 +64,10 @@ Item {
             pendingBarReveal = true;
             return;
         }
-        // Defer mapping to next tick so click handler finishes before surface allocates.
-        Qt.callLater(_performOpen);
+        Qt.callLater(performOpen);
     }
 
-    function _performOpen() {
+    function performOpen() {
         const screen = barWindow.screen;
         if (!screen)
             return;
@@ -88,14 +78,17 @@ Item {
         var barLeft = barWindow.isFloatingLayout ? ((barWindow.width - barW) / 2) : barWindow.frameInset;
         var marginSide = barLeft + Theming.barPadding;
         var flatSafeMargin = barLeft + (barWindow.isWaterdrop ? barWindow.barContentHeight / 2 : MatusConfig.barFlatRadius);
+
         contentWindow.WlrLayershell.margins.left = 0;
         contentWindow.WlrLayershell.margins.right = 0;
+
         if (root.anchorSection === "left")
             contentWindow.WlrLayershell.margins.left = (root.isConnected ? (barWindow.isFloatingLayout ? flatSafeMargin : barWindow.frameInset) : marginSide - root.overshootBuffer) - 20;
         else if (root.anchorSection === "right")
             contentWindow.WlrLayershell.margins.right = (root.isConnected ? (barWindow.isFloatingLayout ? flatSafeMargin : barWindow.frameInset) : marginSide - root.overshootBuffer) - 20;
         else if (root.anchorSection === "middle")
-            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.bulge : root.overshootBuffer) - 20;
+            contentWindow.WlrLayershell.margins.left = barWindow.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundCornerRadius : root.overshootBuffer) - 20;
+
         contentWindow.WlrLayershell.margins.top = root.isConnected ? barWindow.barBottomY : barWindow.barBottomY + Theming.barPadding - 20;
         contentWindow.visible = true;
         MatusFocusGrab.register(contentWindow);
@@ -108,8 +101,7 @@ Item {
         });
     }
 
-    // Briefly map/unmap at boot to pre-allocate Wayland surfaces and compile shaders.
-    function _preRegister() {
+    function preRegister() {
         if (preRegDone)
             return;
         preRegDone = true;
@@ -137,13 +129,13 @@ Item {
         isOpen ? close() : open();
     }
 
-    Component.onCompleted: if (MatusOverlays.shellReady)
-        _preRegister()
+    Component.onCompleted: {
+        if (MatusOverlays.shellReady)
+            preRegister();
+    }
 
     onIsOpenChanged: {
-        contentDuration = isOpen ? Theming.motionDurationDefaultSpatial : Theming.motionDurationDefaultEffects;
-        contentCurve = isOpen ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects;
-        curtainAnimating = true;
+        slideAnimating = true;
         contentSpatialProgress = isOpen ? 1 : 0;
     }
 
@@ -151,7 +143,7 @@ Item {
         function onRevealProgressChanged() {
             if (root.pendingBarReveal && root.barWindow.revealProgress >= 1) {
                 root.pendingBarReveal = false;
-                root._performOpen();
+                root.performOpen();
             }
         }
 
@@ -162,7 +154,7 @@ Item {
     Connections {
         function onShellReadyChanged() {
             if (MatusOverlays.shellReady)
-                root._preRegister();
+                root.preRegister();
         }
 
         target: MatusOverlays
@@ -178,17 +170,6 @@ Item {
     }
 
     // --- Child Objects ---
-    MatusPanelAnimation {
-        id: panelAnim
-
-        isOpen: root.isOpen
-        onCloseFinished: {
-            contentWindow.visible = false;
-            MatusOverlays.activePopups--;
-            root.closeFinished();
-        }
-    }
-
     // Content window (+40px shadow bleed room).
     PanelWindow {
         id: contentWindow
@@ -199,7 +180,7 @@ Item {
         WlrLayershell.layer: WlrLayershell.Overlay
         WlrLayershell.exclusiveZone: -1
         WlrLayershell.keyboardFocus: contentWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-        implicitWidth: root.popupWidth + root.effectiveOvershoot + 40
+        implicitWidth: root.popupWidth + root.connectionPadding + 40
         implicitHeight: root.popupHeight + 40
         anchors.left: root.anchorSection === "left" || root.anchorSection === "middle"
         anchors.right: root.anchorSection === "right"
@@ -208,7 +189,7 @@ Item {
         Item {
             id: contentHost
 
-            width: root.popupWidth + root.effectiveOvershoot + 40
+            width: root.popupWidth + root.connectionPadding + 40
             height: root.popupHeight + 40
             focus: true
             Keys.onPressed: function (event) {
@@ -218,19 +199,18 @@ Item {
                 }
             }
 
-            // Translates/scales when floating; curtain-slides when connected.
+            // Curtain slide container
             Item {
                 id: animatedWrapper
 
                 x: root.contentX + 20
-                y: root.isConnected ? 0 : panelAnim.offsetY + 20
-                width: root.isConnected ? root.popupWidth + (root.doubleBlobs ? root.bulge * 2 : root.bulge) : root.popupWidth
-                height: root.isConnected ? Math.max(0, root.contentHeight * root.contentSpatialProgress) : root.contentHeight
-                opacity: root.isConnected ? 1 : panelAnim.panelOpacity
-                scale: root.isConnected ? 1 : panelAnim.scale
+                y: root.isConnected ? 0 : 20
+                width: root.popupWidth + root.connectionPadding
+                height: Math.max(0, root.contentHeight * root.contentSpatialProgress)
+                scale: 1
                 transformOrigin: root.transformOrigin
-                layer.enabled: root.isConnected ? root.curtainAnimating : panelAnim.animating
-                layer.smooth: root.isConnected ? root.curtainAnimating : panelAnim.animating
+                layer.enabled: root.slideAnimating
+                layer.smooth: root.slideAnimating
 
                 // Flattens opaque backgrounds and shadows together to prevent shadow bleed.
                 Item {
@@ -258,7 +238,7 @@ Item {
                         color: Theming.surfaceContainer
                     }
 
-                    // Blob mask shapes flattened under the shadow layer.
+                    // Mask shapes flattened under the shadow layer.
                     Item {
                         id: panelMaskShapes
 
@@ -266,57 +246,55 @@ Item {
                         anchors.fill: parent
 
                         ClippingRectangle {
-                            // Overlap by 1px to fix FBO anti-aliasing seam with blobs.
-                            x: root.isConnected && (root.isRight || root.doubleBlobs) ? root.bulge - 1 : 0
+                            x: (root.isRight || root.doubleRoundedCorners) ? root.roundCornerRadius - 1 : 0
                             y: 0
-                            width: root.popupWidth + (root.isConnected && root.doubleBlobs ? 2 : (root.isConnected && (root.isRight || root.isLeft) ? 1 : 0))
+                            width: root.popupWidth + (root.doubleRoundedCorners ? 2 : ((root.isRight || root.isLeft) ? 1 : 0))
                             height: parent.height
                             color: Theming.surface
-                            topLeftRadius: root.isConnected && root.isBarHugging && root.isLeft ? Theming.radiusLg : 0
-                            topRightRadius: root.isConnected && root.isBarHugging && root.isRight ? Theming.radiusLg : 0
-                            bottomLeftRadius: root.isConnected ? (root.isLeft && root.isBarHugging ? 0 : Theming.radiusLg) : 0
-                            bottomRightRadius: root.isConnected ? (root.isRight && root.isBarHugging ? 0 : Theming.radiusLg) : 0
+                            topLeftRadius: root.isBarHugging && root.isLeft ? Theming.radiusLg : 0
+                            topRightRadius: root.isBarHugging && root.isRight ? Theming.radiusLg : 0
+                            bottomLeftRadius: (root.isLeft && root.isBarHugging) ? 0 : Theming.radiusLg
+                            bottomRightRadius: (root.isRight && root.isBarHugging) ? 0 : Theming.radiusLg
                         }
 
                         RoundCorner {
-                            visible: root.isConnected && (root.isRight || root.doubleBlobs)
+                            visible: root.isRight || root.doubleRoundedCorners
                             x: 0
                             y: 0
-                            implicitSize: root.bulge
+                            implicitSize: root.roundCornerRadius
                             corner: RoundCorner.CornerEnum.TopRight
                             color: Theming.surface
                         }
 
                         RoundCorner {
-                            visible: root.isConnected && (root.isLeft || root.doubleBlobs)
-                            x: root.isConnected && root.doubleBlobs ? root.popupWidth + root.bulge : root.popupWidth
+                            visible: root.isLeft || root.doubleRoundedCorners
+                            x: root.doubleRoundedCorners ? root.popupWidth + root.roundCornerRadius : root.popupWidth
                             y: 0
-                            implicitSize: root.bulge
+                            implicitSize: root.roundCornerRadius
                             corner: RoundCorner.CornerEnum.TopLeft
                             color: Theming.surface
                         }
                     }
                 }
 
-                // Viewport clip: reveals content as curtain grows in connected mode.
+                // Viewport clip: reveals content as curtain grows
                 Item {
                     id: contentClip
 
-                    x: root.isConnected && (root.isRight || root.doubleBlobs) ? root.bulge : 0
+                    x: root.isConnected && (root.isRight || root.doubleRoundedCorners) ? root.roundCornerRadius : 0
                     y: 0
                     width: root.popupWidth
-                    height: root.isConnected ? Math.max(0, root.contentHeight * root.contentSpatialProgress) : root.contentHeight
-                    clip: root.isConnected
+                    height: Math.max(0, root.contentHeight * root.contentSpatialProgress)
+                    clip: true
 
                     Item {
                         id: contentSlot
 
                         width: root.popupWidth
                         height: root.contentHeight
-                        // Slides content upward in sync with curtain to mimic a sliding-down reveal.
-                        y: root.isConnected ? -root.contentHeight * (1 - root.contentSpatialProgress) : 0
+                        y: -root.contentHeight * (1 - root.contentSpatialProgress)
                         clip: true
-                        opacity: root.isConnected ? panelAnim.panelOpacity : 1
+                        opacity: root.isOpen ? 1 : root.contentSpatialProgress
                     }
                 }
             }
@@ -337,8 +315,14 @@ Item {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.contentCurve
             onRunningChanged: {
-                if (!running)
-                    root.curtainAnimating = false;
+                if (!running) {
+                    root.slideAnimating = false;
+                    if (!root.isOpen) {
+                        contentWindow.visible = false;
+                        MatusOverlays.activePopups--;
+                        root.closeFinished();
+                    }
+                }
             }
         }
     }
