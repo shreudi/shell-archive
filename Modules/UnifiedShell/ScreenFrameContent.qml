@@ -71,7 +71,7 @@ Item {
     readonly property real barContentHeight: barWindow ? barWindow.contentHeight : 0
     readonly property real barTopPad: barWindow ? barWindow.topPad : 0
     readonly property real barTranslateY: barWindow ? barWindow.revealTranslateY : 0
-    readonly property bool isFlat: barWindow && barWindow.isFlat
+    readonly property bool isFloat: barWindow && barWindow.isFloat
     readonly property bool isWaterdrop: barWindow && barWindow.isWaterdrop
     readonly property bool isHugging: barWindow && barWindow.isHugging
     // In connected mode use surfaceContainer so the bar and frame share a unified color tier.
@@ -187,11 +187,11 @@ Item {
         }
 
         // === 2. Bar Background ===
-        // Flat mode: centered floating capsule.
+        // Float mode: centered floating capsule.
         Item {
-            id: flatBarBg
+            id: floatBarBg
 
-            visible: root.hasBar && root.isFlat
+            visible: root.hasBar && root.isFloat
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: root.barInset + root.barTopPad
@@ -204,7 +204,7 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                radius: MatusConfig.barFlatRadius
+                radius: MatusConfig.barFloatRadius
                 color: root.barColor
             }
         }

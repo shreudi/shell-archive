@@ -48,7 +48,7 @@ hl.window_rule({ match = { class = "com\\.github\\.GradienceTeam\\.Gradience" },
 hl.window_rule({ match = { class = "feh" }, float = true })
 hl.window_rule({ match = { class = "imv" }, float = true })
 hl.window_rule({ match = { class = "system-config-printer" }, float = true })
-hl.window_rule({ match = { class = "org\\.quickshell" }, float = true })
+
 hl.window_rule({ match = { class = "waypaper" }, float = true })
 hl.window_rule({ match = { class = "waypaper" }, size = "800 600" })
 hl.window_rule({ match = { class = "waypaper" }, center = true })

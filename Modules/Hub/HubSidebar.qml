@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 
 Rectangle {
@@ -66,6 +67,14 @@ Rectangle {
     Layout.fillHeight: true
     radius: Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+
+    MouseArea {
+        anchors.fill: parent
+        onPressed: {
+            if (root.QsWindow.window)
+                root.QsWindow.window.startSystemMove();
+        }
+    }
 
     ColumnLayout {
         anchors.fill: parent

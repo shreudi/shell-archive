@@ -2,6 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
 import qs.Modules.Hub
@@ -10,8 +12,36 @@ import qs.Modules.Hub.Tabs.Services
 import qs.Modules.Hub.Tabs.User
 import qs.Modules.Hub.Tabs.Wallpaper
 
-MatusCenteredOverlay {
+MatusFloatingWindow {
     id: root
+
+    // --- Public API ---
+    property var barWindow: null
+    property bool isOpen: visible
+    property bool isFloating: true
+
+    // --- Local State ---
+    // Hyprland window address — captured from the openwindow event on first open.
+    // Used to match changefloatingmode events so external keybinds update the icon.
+    property string windowAddress: ""
+
+    signal closeRequested
+    signal closeFinished
+
+    // --- Functions ---
+    function open() {
+        isFloating = true;
+        visible = true;
+    }
+
+    function close() {
+        visible = false;
+        closeFinished();
+    }
+
+    function toggle() {
+        visible ? close() : open();
+    }
 
     function toggleWallpaperPicker() {
         if (isOpen && sidebar.activeTab === 0 && !sidebar.showUserView && wallpaperView.subViewIndex === 1) {
@@ -29,13 +59,38 @@ MatusCenteredOverlay {
         }
     }
 
-    windowNamespace: "matushell:hub"
-    modalWidth: 1150
-    modalHeight: 700
+    // --- Bindings & Window Config ---
+    title: "matushell:hub"
+    visible: false
+    implicitWidth: 1190
+    implicitHeight: 740
+    enableShadow: false
+    minimumSize: Qt.size(960, 640)
 
-    onCloseRequested: root.close()
+    onCloseRequested: close()
+    onClosed: close()
     onCloseFinished: {
         panelsView.resetDropdowns();
+    }
+
+    // --- Child Objects ---
+    // Listen for Hyprland window events to track float state from external keybinds.
+    Connections {
+        function onRawEvent(event) {
+            if (event.name === "openwindow") {
+                // data format: "address,workspacename,class,title"
+                var parts = event.data.split(",");
+                if (parts.length >= 4 && parts.slice(3).join(",") === "matushell:hub")
+                    root.windowAddress = parts[0];
+            } else if (event.name === "changefloatingmode" && root.windowAddress !== "") {
+                // data format: "address,1" (1=floating) or "address,0" (tiled)
+                var parts = event.data.split(",");
+                if (parts[0] === root.windowAddress)
+                    root.isFloating = parts[1] === "1";
+            }
+        }
+
+        target: Hyprland
     }
 
     Connections {

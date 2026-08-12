@@ -12,7 +12,7 @@ Matushell uses physics-based spring curves approximated via cubic bezier curves 
 ### 1.1 Schemes (Product-Level)
 *   **Expressive Scheme (`animOvershootEnabled = true`):** Spatial springs bounce past target values. Overshoot is scaled by `MatusConfig.animOvershootStrength`.
 *   **Standard Scheme (`animOvershootEnabled = false`):** Spatial springs ease smoothly into place with no bounce.
-*   *Note:* Effects curves (color, opacity) are identical in both schemes and never overshoot.
+* *Note:* Effects curves (color, opacity) are identical in both schemes and never overshoot. Centered overlays use effects curves (with no overshoot) for all animations. Anchored overlays use spatial curves in both connected and floating modes.
 
 ### 1.2 Curve & Duration Pairings
 
@@ -193,6 +193,7 @@ The `MatusAnchoredOverlay` supports a `connectedMode` where the panel visually m
 *   **Problem:** If the base panel uses an overshoot curve (e.g., `motionCurveFastSpatial`), the panel's bottom edge will stretch downward, but if the content doesn't stretch with it, it looks detached. 
 *   **Pattern:** Drive both the `animatedWrapper.height` and `contentSlot.y` using a single, unified `_contentSpatialProgress` value that employs a spatial spring (`motionCurveDefaultSpatial`). 
 *   Because QML `NumberAnimation` naturally evaluates the bezier curve past `1.0` during a bounce, `animatedWrapper.height` natively stretches past `contentHeight`, and `contentSlot.y` natively pushes past `0`. The result is a heavy, bouncy bottom-edge snap (replicating the Drawer's expansion) while the top edge remains flawlessly locked to the bar without requiring complex overshoot offset calculations.
+* *Note:* Both connected and floating modes share the same spatial-curve height-curtain animation (overshoot supported in both). The modes differ only in geometry and masking: connected locks `animatedWrapper.y = 0` to glue to the bar (no top shadow buffer, hugging mask shapes), while floating uses `y = 20` with full shadow padding and a rounded-rectangle background.
 
 ### 6.3 Connected Shadow Clipping
 *   **Problem:** The `MultiEffect` shadow on `panelMaskShapes` is omnidirectional. In connected mode, the panel's top edge is glued to the bar. If the content window has 20px top padding (the standard shadow buffer), the upward shadow renders into that padding region — and since the content window is on `WlrLayershell.Overlay` (above the bar), the shadow paints **over** the bar surface.

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -9,23 +11,32 @@ import qs.Components.Visual
 Item {
     id: root
 
+    // --- Public API ---
     property var barWindow: null
     property alias isOpen: overlay.isOpen
-    property string holdAction: ""
-    property real holdProgress: 0
-    property string keyboardActiveAction: ""
-    property string _pendingSleepAction: ""
-    property string _pendingAction: ""
-    readonly property int holdDurationMs: 1000
-    readonly property int gridColumns: 3
+
+    // --- Layout & Geometry ---
     readonly property int cellSize: Math.round(110 * Theming.paddingMultiplier)
+    readonly property int gridColumns: 3
     readonly property int gridSpacing: Theming.spacing
     readonly property int menuWidth: gridColumns * cellSize + (gridColumns - 1) * gridSpacing + Theming.spacingXl * 2
     readonly property int menuHeight: hintRow.implicitHeight + Theming.spacingLg + 2 * cellSize + gridSpacing + Theming.spacingXl * 2
 
+    // --- Hold-to-Confirm State ---
+    property string holdAction: ""
+    property real holdProgress: 0
+    property string keyboardActiveAction: ""
+    readonly property int holdDurationMs: 1000
+
+    // --- Local State ---
+    property string pendingAction: ""
+    property string pendingSleepAction: ""
+
+    signal closeFinished
+
     function open() {
         MatusLogger.log("PM", "Opening power menu");
-        _pendingAction = "";
+        pendingAction = "";
         overlay.open();
         holdAction = "";
         holdProgress = 0;
@@ -37,7 +48,6 @@ Item {
         overlay.close();
     }
 
-    // Toggle open/close
     function toggle() {
         overlay.toggle();
     }
@@ -46,13 +56,13 @@ Item {
         holdAction = "";
         holdProgress = 0;
         keyboardActiveAction = "";
-        root._pendingAction = action;
+        root.pendingAction = action;
         overlay.close();
     }
 
     // Runs after the overlay close animation finishes, so the lock screen
     // background doesn't capture the power menu still being on-screen.
-    function _runPendingAction(action) {
+    function runPendingAction(action) {
         switch (action) {
         case "poweroff":
             MatusLogger.log("PM", "Executing: poweroff");
@@ -66,7 +76,7 @@ Item {
             MatusLogger.log("PM", "Executing: suspend");
             if (MatusConfig.idleLockBeforeSleep) {
                 Hyprland.dispatch("hl.dsp.global('matushell:lock')");
-                root._pendingSleepAction = "suspend";
+                root.pendingSleepAction = "suspend";
                 pmSuspendDelayTimer.start();
             } else {
                 Quickshell.execDetached(["systemctl", "suspend"]);
@@ -76,7 +86,7 @@ Item {
             MatusLogger.log("PM", "Executing: hibernate");
             if (MatusConfig.idleLockBeforeSleep) {
                 Hyprland.dispatch("hl.dsp.global('matushell:lock')");
-                root._pendingSleepAction = "hibernate";
+                root.pendingSleepAction = "hibernate";
                 pmSuspendDelayTimer.start();
             } else {
                 Quickshell.execDetached(["systemctl", "hibernate"]);
@@ -100,7 +110,7 @@ Item {
     function startHold(action) {
         if (!actionNeedsConfirm(action)) {
             executeAction(action);
-            return ;
+            return;
         }
         holdAction = action;
         holdProgress = 0;
@@ -116,7 +126,7 @@ Item {
     function completeHold() {
         if (holdProgress < 1) {
             cancelHold();
-            return ;
+            return;
         }
         const action = holdAction;
         holdTimer.stop();
@@ -223,8 +233,8 @@ Item {
         interval: 200
         repeat: false
         onTriggered: {
-            var action = root._pendingSleepAction;
-            root._pendingSleepAction = "";
+            const action = root.pendingSleepAction;
+            root.pendingSleepAction = "";
             if (action === "suspend")
                 Quickshell.execDetached(["systemctl", "suspend"]);
             else if (action === "hibernate")
@@ -241,12 +251,16 @@ Item {
         modalHeight: root.menuHeight
         onCloseRequested: root.close()
         onCloseFinished: {
-            if (root._pendingAction !== "") {
-                var action = root._pendingAction;
-                root._pendingAction = "";
-                Qt.callLater(function() {
-                    root._runPendingAction(action);
+            if (root.pendingAction !== "") {
+                const action = root.pendingAction;
+                root.pendingAction = "";
+                Qt.callLater(function () {
+                    root.runPendingAction(action);
                 });
+                // Keep this instance alive until the deferred action (and its
+                // suspend/hibernate delay timer) completes; a later clean close destroys.
+            } else {
+                root.closeFinished();
             }
         }
 
@@ -255,27 +269,27 @@ Item {
 
             anchors.fill: parent
             focus: true
-            Keys.onPressed: function(event) {
+            Keys.onPressed: function (event) {
                 if (event.isAutoRepeat) {
                     event.accepted = true;
-                    return ;
+                    return;
                 }
                 if (event.key === Qt.Key_Escape) {
                     root.close();
                     event.accepted = true;
-                    return ;
+                    return;
                 }
                 if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     event.accepted = true;
-                    return ;
+                    return;
                 }
                 root.handleKeyAction(event.key);
                 event.accepted = true;
             }
-            Keys.onReleased: function(event) {
+            Keys.onReleased: function (event) {
                 if (event.isAutoRepeat) {
                     event.accepted = true;
-                    return ;
+                    return;
                 }
                 if (event.key === Qt.Key_P || event.key === Qt.Key_R || event.key === Qt.Key_S || event.key === Qt.Key_H || event.key === Qt.Key_L || event.key === Qt.Key_X) {
                     root.keyboardActiveAction = "";
@@ -301,7 +315,6 @@ Item {
                         id: cell
 
                         required property string modelData
-                        required property int index
                         readonly property var actionData: root.getActionData(modelData)
                         readonly property bool isHolding: root.holdAction === modelData && root.holdProgress > 0
                         readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot" || modelData === "logout"

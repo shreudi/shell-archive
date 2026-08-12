@@ -1,33 +1,155 @@
 import QtQuick
+import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Buttons
+import qs.Components.Inputs
 import qs.Components.Overlays
 
 Item {
     id: root
 
+    // --- Local State ---
+    property string title: ""
+    property string description: ""
+    property string inputLabel: ""
+    property string errorText: ""
+    property bool inputPasswordVisible: false
+    property bool inputPasswordToggle: true
     property bool failurePending: false
 
-    MatusConfirmPopup {
-        id: confirmPopup
+    function forceFocusInput() {
+        Qt.callLater(function () {
+            inputField.forceActiveFocus();
+        });
+    }
 
-        barWindow: MatusOverlays.barContent
-        mode: MatusConfirmPopup.Mode.Password
-        closeOnConfirm: false
-        confirmLabel: "Authenticate"
-        confirmEnabled: inputText.length > 0 && MatusPolkitService.activeFlow && MatusPolkitService.activeFlow.isResponseRequired
+    MatusFloatingWindow {
+        id: authWindow
 
-        onConfirmed: {
-            var f = MatusPolkitService.activeFlow;
-            if (f) {
-                f.submit(inputText);
+        title: "Authentication"
+        visible: false
+        implicitWidth: 460
+        implicitHeight: Math.max(220, contentLayout.implicitHeight + Theming.spacingXl * 2)
+
+        ColumnLayout {
+            id: contentLayout
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: Theming.spacingXl
+            spacing: Theming.spacingMd
+            focus: true
+
+            Keys.onPressed: function (event) {
+                if (event.key === Qt.Key_Escape) {
+                    const f = MatusPolkitService.activeFlow;
+                    if (f) {
+                        f.cancelAuthenticationRequest();
+                    }
+                    authWindow.visible = false;
+                    event.accepted = true;
+                }
             }
-        }
 
-        onCancelled: {
-            var f = MatusPolkitService.activeFlow;
-            if (f) {
-                f.cancelAuthenticationRequest();
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Theming.spacingSm
+
+                Text {
+                    Layout.fillWidth: true
+                    text: root.title
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeHuge
+                    font.variableAxes: Theming.fontAxesDemiBold
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: root.description !== ""
+                text: root.description
+                textFormat: Text.PlainText
+                color: Theming.surfaceVariantOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmallie
+                wrapMode: Text.WordWrap
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Theming.spacingSm
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: root.inputLabel !== ""
+                    text: root.inputLabel
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                }
+
+                StyledTextInput {
+                    id: inputField
+
+                    Layout.fillWidth: true
+                    passwordToggle: root.inputPasswordToggle
+                    passwordVisible: root.inputPasswordVisible
+                    onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible
+                    onAccepted: {
+                        var f = MatusPolkitService.activeFlow;
+                        var enabled = inputField.text.length > 0 && f && f.isResponseRequired;
+                        if (enabled && f) {
+                            f.submit(inputField.text);
+                        }
+                    }
+                }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: root.errorText !== ""
+                text: root.errorText
+                color: Theming.error
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmallie
+                wrapMode: Text.WordWrap
+            }
+
+            RowLayout {
+                Layout.alignment: Qt.AlignRight
+                spacing: Theming.spacingSm
+
+                MatusButton {
+                    text: "Cancel"
+                    buttonHeight: 32
+                    textAlignment: Text.AlignHCenter
+                    onClicked: {
+                        var f = MatusPolkitService.activeFlow;
+                        if (f) {
+                            f.cancelAuthenticationRequest();
+                        }
+                        authWindow.visible = false;
+                    }
+                }
+
+                MatusButton {
+                    text: "Authenticate"
+                    enabled: inputField.text.length > 0 && MatusPolkitService.activeFlow && MatusPolkitService.activeFlow.isResponseRequired
+                    customColor: Theming.primary
+                    customTextColor: Theming.primaryOn
+                    buttonHeight: 32
+                    textAlignment: Text.AlignHCenter
+                    onClicked: {
+                        var f = MatusPolkitService.activeFlow;
+                        if (f) {
+                            f.submit(inputField.text);
+                        }
+                    }
+                }
             }
         }
     }
@@ -38,19 +160,19 @@ Item {
             if (!f)
                 return;
 
-            // TODO: add identity picker when f.identities.length > 1
             var user = f.selectedIdentity ? (f.selectedIdentity.displayName || f.selectedIdentity.string) : "";
-            confirmPopup.title = user ? "Authentication Required (" + user + ")" : "Authentication Required";
-            confirmPopup.description = f.message || "";
-            confirmPopup.inputLabel = f.inputPrompt || "Password:";
-            confirmPopup.inputPasswordVisible = f.responseVisible;
-            confirmPopup.inputPasswordToggle = !f.responseVisible;
-            confirmPopup.inputText = "";
-            confirmPopup.errorText = "";
+            root.title = user ? "Authentication Required (" + user + ")" : "Authentication Required";
+            root.description = f.message || "";
+            root.inputLabel = f.inputPrompt || "Password:";
+            root.inputPasswordVisible = f.responseVisible;
+            root.inputPasswordToggle = !f.responseVisible;
+            inputField.text = "";
+            root.errorText = "";
             root.failurePending = false;
             failureTimer.stop();
             errorClearTimer.stop();
-            confirmPopup.show();
+            authWindow.visible = true;
+            root.forceFocusInput();
         }
 
         target: MatusPolkitService.agent
@@ -59,7 +181,7 @@ Item {
     Connections {
         function onIsActiveChanged() {
             if (!MatusPolkitService.isActive) {
-                confirmPopup.close();
+                authWindow.visible = false;
             }
         }
 
@@ -68,9 +190,9 @@ Item {
 
     Connections {
         function onAuthenticationFailed() {
-            confirmPopup.errorText = "Authentication failed, please try again.";
-            confirmPopup.inputText = "";
-            confirmPopup.forceFocusInput();
+            root.errorText = "Authentication failed, please try again.";
+            inputField.text = "";
+            root.forceFocusInput();
             root.failurePending = true;
             failureTimer.restart();
         }
@@ -82,7 +204,7 @@ Item {
             var f = MatusPolkitService.activeFlow;
             if (f && f.supplementaryMessage) {
                 errorClearTimer.stop();
-                confirmPopup.errorText = f.supplementaryMessage;
+                root.errorText = f.supplementaryMessage;
             } else {
                 errorClearTimer.restart();
             }
@@ -91,17 +213,17 @@ Item {
         function onInputPromptChanged() {
             var f = MatusPolkitService.activeFlow;
             if (f && f.inputPrompt) {
-                confirmPopup.inputLabel = f.inputPrompt;
-                confirmPopup.inputPasswordVisible = f.responseVisible;
-                confirmPopup.inputPasswordToggle = !f.responseVisible;
-                confirmPopup.inputText = "";
+                root.inputLabel = f.inputPrompt;
+                root.inputPasswordVisible = f.responseVisible;
+                root.inputPasswordToggle = !f.responseVisible;
+                inputField.text = "";
             }
         }
 
         function onIsResponseRequiredChanged() {
             var f = MatusPolkitService.activeFlow;
             if (f && f.isResponseRequired) {
-                confirmPopup.forceFocusInput();
+                root.forceFocusInput();
             }
         }
 
@@ -112,7 +234,7 @@ Item {
         id: errorClearTimer
 
         interval: 3000
-        onTriggered: confirmPopup.errorText = ""
+        onTriggered: root.errorText = ""
     }
 
     Timer {
@@ -122,7 +244,7 @@ Item {
         onTriggered: {
             root.failurePending = false;
             var f = MatusPolkitService.activeFlow;
-            confirmPopup.errorText = (f && f.supplementaryMessage) ? f.supplementaryMessage : "";
+            root.errorText = (f && f.supplementaryMessage) ? f.supplementaryMessage : "";
         }
     }
 }

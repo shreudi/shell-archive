@@ -38,9 +38,7 @@ ShellRoot {
         barWindowRef: MatusOverlays.barContent
     }
 
-    Lockscreen {
-        id: lockscreen
-    }
+    Lockscreen {}
 
     PolkitDialog {
         id: polkitDialog

@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Visual
@@ -18,6 +20,9 @@ Item {
     property alias flickable: bodyFlickable
     property alias bodyChildren: bodyArea.data
     default property alias contentData: contentCol.data
+
+    // Reach the enclosing Hub root (WindowInterface) for window controls and float state.
+    readonly property var hubWindow: QsWindow.window
 
     // --- Signals ---
     signal backClicked
@@ -73,6 +78,30 @@ Item {
                     font.variableAxes: Theming.fontAxesDemiBold
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
+                }
+            }
+
+            // Window controls (only when inside a FloatingWindow)
+            MatusIconButton {
+                visible: root.hubWindow !== null
+                iconName: root.hubWindow?.isFloating ? "fullscreen" : "close_fullscreen"
+                Layout.alignment: Qt.AlignVCenter
+                onClicked: {
+                    // Hub is active (button is inside it), so the dispatch targets the right window.
+                    // Skip the optimistic local flip; Hub.qml's changefloatingmode listener is the
+                    // single source of truth for isFloating, so a stray dispatch can't desync the icon.
+                    if (root.hubWindow)
+                        Hyprland.dispatch("hl.dsp.window.float({ action = 'toggle' })");
+                }
+            }
+
+            MatusIconButton {
+                visible: root.hubWindow !== null
+                iconName: "close"
+                Layout.alignment: Qt.AlignVCenter
+                onClicked: {
+                    if (root.hubWindow)
+                        root.hubWindow.closeRequested();
                 }
             }
         }

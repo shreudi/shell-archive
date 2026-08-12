@@ -18,18 +18,6 @@ PanelWindow {
     readonly property int leftSwipeBuffer: Math.max(overshootBuffer * 4, popupWidth)
     readonly property int rightSwipeBuffer: overshootBuffer
 
-    // Flat bar centers content at barWidth% of inset; connected bars offset to frame edge
-    function rightMargin() {
-        if (!barWindow)
-            return 0;
-
-        if (barWindow.isFlat) {
-            const contentW = barWindow.insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding;
-            return (barWindow.width - contentW) / 2 - rightSwipeBuffer;
-        }
-        return barWindow.frameInset + Theming.barPadding - rightSwipeBuffer;
-    }
-
     WlrLayershell.namespace: "matushell:notifpopup"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.exclusiveZone: -1
@@ -53,7 +41,7 @@ PanelWindow {
 
     WlrLayershell.margins {
         top: barWindow ? (barWindow.barBottomY + Theming.barPadding) : 0
-        right: rightMargin()
+        right: (barWindow ? barWindow.frameInset : 0) + Theming.barPadding - rightSwipeBuffer
     }
 
     // Scrollable popup stack — non-interactive (each popup handles its own gestures)

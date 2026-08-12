@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
@@ -16,6 +15,7 @@ Rectangle {
     // --- Signals ---
     signal closeRequested
     signal lockRequested
+    signal powerRequested
 
     width: parent.width
     height: Theming.rowHeightTall
@@ -119,10 +119,7 @@ Rectangle {
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
                 variant: MatusIconButton.Variant.Cookie
-                onClicked: {
-                    root.closeRequested();
-                    Hyprland.dispatch("hl.dsp.global('matushell:powerMenu')");
-                }
+                onClicked: root.powerRequested()
             }
         }
     }

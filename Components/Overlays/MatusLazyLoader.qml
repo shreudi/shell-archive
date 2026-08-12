@@ -1,52 +1,56 @@
 import QtQuick
 
-// Reusable lazy-load pattern for panels accessed rarely (Settings, PowerMenu).
+// Reusable lazy-load pattern for panels accessed rarely (Settings, PowerMenu, Hub).
 // Wraps a Loader with the toggle/pending/timer dance so callers don't copy-paste it.
 // Usage: MatusLazyLoader { id: foo; sourceComponent: SomePanel { barWindow: root } }
 Loader {
     id: root
 
-    property bool _pendingToggle: false
-    property string _pendingMethod: "toggle"
+    // --- Public API ---
+    // Layer-surface panels (PowerMenu) need ~100ms for the compositor to register the
+    // surface before their focus grab activates; FloatingWindow types (Hub) set 0 since
+    // they create their surface on visible=true and have no grab to settle.
+    property int initInterval: 100
+
+    // --- Local State ---
+    property bool pendingToggle: false
+    property string pendingMethod: "toggle"
 
     function toggle() {
-        _doToggle("toggle");
+        toggleAs("toggle");
     }
 
-    // Toggle via a non-default method on the loaded item (e.g. "toggleWallpaperPicker").
+    // Deep-link entry: invoke a non-default method on the loaded item (e.g.
+    // "toggleWallpaperPicker") instead of the default "toggle".
     function toggleAs(methodName) {
-        _doToggle(methodName);
-    }
-
-    function _doToggle(methodName) {
         if (!active) {
-            _pendingMethod = methodName;
-            _pendingToggle = true;
+            pendingMethod = methodName;
+            pendingToggle = true;
             active = true;
         } else if (item) {
-            _initTimer.stop();
-            _pendingMethod = methodName;
+            initTimer.stop();
+            pendingMethod = methodName;
             item[methodName]();
         }
     }
 
     active: false
     onLoaded: {
-        if (_pendingToggle) {
-            _pendingToggle = false;
-            _initTimer.start();
+        if (pendingToggle) {
+            pendingToggle = false;
+            initTimer.start();
         }
     }
 
     Timer {
-        id: _initTimer
+        id: initTimer
 
-        interval: 100
+        interval: root.initInterval
         onTriggered: {
             if (root.item)
-                root.item[root._pendingMethod]();
+                root.item[root.pendingMethod]();
 
-            root._pendingMethod = "toggle";
+            root.pendingMethod = "toggle";
         }
     }
 }

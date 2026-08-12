@@ -91,13 +91,15 @@ Item {
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:cc"
         onCloseRequested: root.close()
+        // lock is the only action that waits for closeFinished: the CC surface
+        // must be fully unmapped before WlSessionLock runs its screen copy, or
+        // the lock background snapshots CC mid-close. Power and Hub use
+        // open-after-close timers instead (no screen-copy concern).
         onCloseFinished: {
-            if (root.pendingAction !== "") {
-                const action = root.pendingAction;
+            if (root.pendingAction === "lock") {
                 root.pendingAction = "";
                 Qt.callLater(function () {
-                    if (action === "lock")
-                        Hyprland.dispatch("hl.dsp.global('matushell:lock')");
+                    Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 });
             }
         }
@@ -130,6 +132,10 @@ Item {
                     root.pendingAction = "lock";
                     root.close();
                 }
+                onPowerRequested: {
+                    root.close();
+                    powerOpenTimer.restart();
+                }
             }
 
             // Connectivity status toggles and dropdowns
@@ -156,7 +162,9 @@ Item {
             // Quick settings shortcut triggers
             QuickActions {
                 width: parent.width
-                hubToggleFn: root.hubToggleFn
+                // Wrapper defers the real hubToggleFn to hubOpenTimer so Hub opens
+                // near the tail of CC's close animation rather than overlapping it.
+                hubToggleFn: () => hubOpenTimer.restart()
                 onCloseRequested: root.close()
             }
         }
@@ -181,5 +189,30 @@ Item {
             if (root.expandedSection === "" && contentInner)
                 root.collapsedContentHeight = contentInner.implicitHeight;
         }
+    }
+
+    // Open-after-close timers: both fire past CC's ~150ms close
+    // (motionDurationFastEffects) so the synchronous one-frame load jank lands
+    // after CC is gone. PowerMenu additionally needs to clear MatusFocusGrab's
+    // 50ms release window (no wasHeld re-grab dismissal). Hub tried
+    // Loader.asynchronous but chunking a tree that large cost more total time
+    // than the jank it avoided — sync + post-close timing is faster end-to-end.
+    Timer {
+        id: hubOpenTimer
+
+        interval: 230
+        repeat: false
+        onTriggered: {
+            if (root.hubToggleFn)
+                root.hubToggleFn();
+        }
+    }
+
+    Timer {
+        id: powerOpenTimer
+
+        interval: 230
+        repeat: false
+        onTriggered: MatusOverlays.togglePowerMenu()
     }
 }

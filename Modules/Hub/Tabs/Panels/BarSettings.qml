@@ -282,21 +282,21 @@ Column {
             iconName: "vertical_align_top"
             sliderVariant: MatusSlider.Variant.XXS
             mode: MatusSliderRow.Mode.Title
-            value: MatusConfig.barFlatTopMargin
+            value: MatusConfig.barFloatTopMargin
             minValue: 0
             maxValue: 30
             unit: " px"
-            defaultValue: MatusConfig.defaults.barFlatTopMargin
+            defaultValue: MatusConfig.defaults.barFloatTopMargin
             onSliderValueChanged: function (newValue) {
-                MatusConfig.barFlatTopMargin = newValue;
+                MatusConfig.barFloatTopMargin = newValue;
                 MatusLogger.log("Set", "Bar top margin: " + newValue + "px");
             }
             onResetClicked: {
-                MatusConfig.barFlatTopMargin = MatusConfig.defaults.barFlatTopMargin;
+                MatusConfig.barFloatTopMargin = MatusConfig.defaults.barFloatTopMargin;
                 barTopMarginSlider.value = Qt.binding(function () {
-                    return MatusConfig.barFlatTopMargin;
+                    return MatusConfig.barFloatTopMargin;
                 });
-                MatusLogger.log("Set", "Bar top margin reset to " + MatusConfig.defaults.barFlatTopMargin + "px");
+                MatusLogger.log("Set", "Bar top margin reset to " + MatusConfig.defaults.barFloatTopMargin + "px");
             }
         }
 
@@ -311,27 +311,27 @@ Column {
             iconName: "vertical_align_bottom"
             sliderVariant: MatusSlider.Variant.XXS
             mode: MatusSliderRow.Mode.Title
-            value: MatusConfig.barFlatBottomMargin
+            value: MatusConfig.barFloatBottomMargin
             minValue: 0
             maxValue: 30
             unit: " px"
-            defaultValue: MatusConfig.defaults.barFlatBottomMargin
+            defaultValue: MatusConfig.defaults.barFloatBottomMargin
             onSliderValueChanged: function (newValue) {
-                MatusConfig.barFlatBottomMargin = newValue;
+                MatusConfig.barFloatBottomMargin = newValue;
                 MatusLogger.log("Set", "Bar bottom margin: " + newValue + "px");
             }
             onResetClicked: {
-                MatusConfig.barFlatBottomMargin = MatusConfig.defaults.barFlatBottomMargin;
+                MatusConfig.barFloatBottomMargin = MatusConfig.defaults.barFloatBottomMargin;
                 barBottomMarginSlider.value = Qt.binding(function () {
-                    return MatusConfig.barFlatBottomMargin;
+                    return MatusConfig.barFloatBottomMargin;
                 });
-                MatusLogger.log("Set", "Bar bottom margin reset to " + MatusConfig.defaults.barFlatBottomMargin + "px");
+                MatusLogger.log("Set", "Bar bottom margin reset to " + MatusConfig.defaults.barFloatBottomMargin + "px");
             }
         }
 
         // Float-mode: rounded corners slider
         MatusSliderRow {
-            id: barFlatRadiusSlider
+            id: barFloatRadiusSlider
 
             width: parent.width
             visible: MatusConfig.barMode === "float"
@@ -340,21 +340,21 @@ Column {
             iconName: "rounded_corner"
             sliderVariant: MatusSlider.Variant.XXS
             mode: MatusSliderRow.Mode.Title
-            value: MatusConfig.barFlatRadius
+            value: MatusConfig.barFloatRadius
             minValue: 0
             maxValue: 30
             unit: " px"
-            defaultValue: MatusConfig.defaults.barFlatRadius
+            defaultValue: MatusConfig.defaults.barFloatRadius
             onSliderValueChanged: function (newValue) {
-                MatusConfig.barFlatRadius = newValue;
-                MatusLogger.log("Set", "Bar flat corner radius: " + newValue + "px");
+                MatusConfig.barFloatRadius = newValue;
+                MatusLogger.log("Set", "Bar float corner radius: " + newValue + "px");
             }
             onResetClicked: {
-                MatusConfig.barFlatRadius = MatusConfig.defaults.barFlatRadius;
-                barFlatRadiusSlider.value = Qt.binding(function () {
-                    return MatusConfig.barFlatRadius;
+                MatusConfig.barFloatRadius = MatusConfig.defaults.barFloatRadius;
+                barFloatRadiusSlider.value = Qt.binding(function () {
+                    return MatusConfig.barFloatRadius;
                 });
-                MatusLogger.log("Set", "Bar flat corner radius reset to " + MatusConfig.defaults.barFlatRadius + "px");
+                MatusLogger.log("Set", "Bar float corner radius reset to " + MatusConfig.defaults.barFloatRadius + "px");
             }
         }
     }

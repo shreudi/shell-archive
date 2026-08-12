@@ -11,7 +11,7 @@ The status bar renders its interactive content (widgets, hover areas) on the uni
 
 ### 1.1 Float Mode (`barMode = "float"`)
 *   **Aesthetic:** Floating, centered capsule.
-*   **Dimensions:** Width is a percentage of screen width (`barWidth`, 50-100%). Top margin (`barFlatTopMargin`) and bottom margin (`barFlatBottomMargin`) create gaps around the bar.
+*   **Dimensions:** Width is a percentage of screen width (`barWidth`, 50-100%). Top margin (`barFloatTopMargin`) and bottom margin (`barFloatBottomMargin`) create gaps around the bar.
 *   **Exclusive Zone:** Configured as `_contentHeight + topMargin + bottomMargin`. Windows tile below the bar's bottom margin.
 
 ### 1.2 Connected Mode (`barMode = "connected"`) *(Default)*
@@ -21,7 +21,7 @@ In connected mode the bar merges into the screen frame ring (see section 6.1). `
 *   **Aesthetic:** Centered pill flush with the top bezel, with concave bridging corners that blend into the screen edge.
 *   **Dimensions:** Same centered-percentage width as float mode (`barWidth`). The pill's bottom corners are rounded at half its height; a flat top connects seamlessly to the top bezel through the frame ring.
 *   **Corner Swoops:** Two `RoundCorner` shapes (`TopRight` on the left, `TopLeft` on the right) sit outside the pill edges to create concave swoops where it emerges beneath the frame ring.
-*   **Layout:** Treated as a floating layout (`_isFloatingLayout = _isFlat || _isWaterdrop`) — widget content and panel anchoring calculations are shared with float mode.
+*   **Layout:** Treated as non-hugging (`!_isHugging`) — widget content and panel anchoring are shared with float mode.
 
 #### 1.2.2 Hugging (`barConnectedShape = "hugging"`) *(Default shape)*
 *   **Aesthetic:** Full-width bar that IS the top of the frame ring, with smooth screen-edge transitions. The frame ring's peninsula height tracks the bar height, blending back to the base ring as the bar retracts.
@@ -60,8 +60,8 @@ Secondary panels (like `ControlCenter`, `NotificationPanel`, `MediaPlayer`, and 
 When a panel opens, it determines its target bar section (`"left"`, `"middle"`, or `"right"`) via `getSectionForWidget(toggleId)`. It then sets its window's `WlrLayershell.margins.left` by calling:
 ```qml
 function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-    var barW = _isFloatingLayout ? (width * MatusConfig.barWidth / 100) : width;
-    var barLeft = (_isFloatingLayout ? ((width - barW) / 2) : 0) + _frameInset;
+    var barW = !_isHugging ? (width * MatusConfig.barWidth / 100) : width;
+    var barLeft = (!_isHugging ? ((width - barW) / 2) : 0) + _frameInset;
     var contentLeft = barLeft + Theming.barPadding;
     var contentRight = barLeft + barW - Theming.barPadding;
     var contentCenter = barLeft + barW / 2;
@@ -75,11 +75,11 @@ function getSectionAnchorX(section, panelWidth, overshootBuffer) {
 }
 ```
 
-### 3.2 Flat Bar Insets & Connected Mode
-When a panel is in `connectedMode` and anchored to a flat bar (which does not touch the screen edges and has rounded bottom corners), simply anchoring to the screen edge or the physical bar edge will cause visual overlapping with the bar's curved corners, leaving an ugly gap where the desktop shows through.
+### 3.2 Float Bar Insets & Connected Mode
+When a panel is in `connectedMode` and anchored to a float bar (which does not touch the screen edges and has rounded bottom corners), simply anchoring to the screen edge or the physical bar edge will cause visual overlapping with the bar's curved corners, leaving an ugly gap where the desktop shows through.
 
-*   **Flat Safe Margin:** To solve this, `MatusAnchoredOverlay` dynamically forces an inset margin (`barLeft + MatusConfig.barFlatRadius`). This ensures the panel connects seamlessly to the purely flat horizontal segment of the bar, avoiding the corner curves entirely. 
-*   **Forced Double Blobs:** Because this safe margin forces the panel inward and away from the screen edge, flat bar connected panels *always* render concave blobs on both their left and right sides (acting like `middle` anchored panels geometrically) to smoothly bridge the bar and the panel.
+*   **Flat Safe Margin:** To solve this, `MatusAnchoredOverlay` dynamically forces an inset margin (`barLeft + MatusConfig.barFloatRadius`). This ensures the panel connects seamlessly to the purely flat horizontal segment of the bar, avoiding the corner curves entirely. 
+*   **Forced Double Blobs:** Because this safe margin forces the panel inward and away from the screen edge, float bar connected panels *always* render concave blobs on both their left and right sides (acting like `middle` anchored panels geometrically) to smoothly bridge the bar and the panel.
 
 ### 3.3 Overshoot Direction Adjustment
 Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `MatusAnchoredOverlay` using `_overshootBuffer` (sourced from `Theming.panelOvershootBuffer`):
@@ -96,9 +96,9 @@ Panels adjust their visual layouts to prevent bounce animations from clipping of
 
 All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffect` drop shadow from their composited shape groups. The bar shapes are drawn **fully opaque** inside the unified background `Item` (`shellBackground`) with `layer.enabled: true` + a `MultiEffect` shadow effect, then `opacity: MatusConfig.baseTransparency` is applied to the wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
 
-**Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/UnifiedShell/ScreenFrameContent.qml` (the `shellBackground` Item and the per-mode background items `flatBarBg` / `waterdropBarBgContainer` / `huggingBarBg`).
+**Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/UnifiedShell/ScreenFrameContent.qml` (the `shellBackground` Item and the per-mode background items `floatBarBg` / `waterdropBarBgContainer` / `huggingBarBg`).
 
-*   **Float mode:** the `flatBarBg` rectangle carries its own shadow via the shared `shellBackground` MultiEffect.
+*   **Float mode:** the `floatBarBg` rectangle carries its own shadow via the shared `shellBackground` MultiEffect.
 *   **Waterdrop mode:** the `waterdropBarBgContainer` holds an FBO-backed `waterdropBarClip` item whose height tracks `barRevealProgress` (enables height-clipping retract-on-hide). Inside, a `ClippingRectangle` pill body + two `RoundCorner` swoops are composited under the same `shellBackground` layer so the shadow wraps the whole silhouette.
 *   **Hugging mode:** when a frame ring is active the bar IS the frame's top edge (rendered through the frame mask); when there is no frame, `huggingBarBg` draws the standalone bar rectangle, again shadowed by `shellBackground`.
 *   **Input mask:** the click-through `mask: Region` on the unified shell panel is a union of interactive hitboxes (see section 6.1); everything outside those hitboxes passes through to windows below.
@@ -108,7 +108,7 @@ All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffec
 ## 5. Sub-Panel Lifecycle Management
 
 *   **Always-Instantiated (Persistent):** `ControlCenter` and `Notifications`. ControlCenter is kept direct-instantiated for compositor surface pre-registration; Notifications are a reactive plain `PanelWindow` (visibility bound to `MatusNotificationService.popups.length`). All services either references are already bootstrapped by OSD and bar widgets.
-*   **Lazy-Loaded (On-Demand):** Panels accessed on-demand (`Settings`, `PowerMenu`, `NotificationPanel`, `PowerProfile`, `MediaPlayer`) use the `MatusLazyLoader` component (`Components/Overlays/MatusLazyLoader.qml`) with `active: false` and an internal `_pendingToggle` timer (100ms) to ensure smooth transitions and quick boot times.
+*   **Lazy-Loaded (On-Demand):** Panels accessed on-demand (`Settings`, `PowerMenu`, `NotificationPanel`, `PowerProfile`, `MediaPlayer`) use the `MatusLazyLoader` component (`Components/Overlays/MatusLazyLoader.qml`) with `active: false` and an internal `pendingToggle` flag + 100ms init timer to ensure smooth transitions and quick boot times.
 
 ---
 
@@ -229,9 +229,9 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `barConnectedShape` | `string` | `"hugging"` | Connected | Bar silhouette in connected mode (`"waterdrop"` / `"hugging"`) |
 | `barHeight` | `int` | `36` | — | Core bar inner height |
 | `barWidth` | `int` | `60` | Float, Connected/Waterdrop | Bar width as % of screen |
-| `barFlatTopMargin` | `int` | `0` | Float | Outer top margin |
-| `barFlatBottomMargin`| `int` | `0` | Float | Gap between bar and windows |
-| `barFlatRadius` | `int` | `0` | Float | Corner rounding radius |
+| `barFloatTopMargin` | `int` | `0` | Float | Outer top margin |
+| `barFloatBottomMargin`| `int` | `0` | Float | Gap between bar and windows |
+| `barFloatRadius` | `int` | `0` | Float | Corner rounding radius |
 | `wsStyle` | `string` | `"material"` | — | Workspace indicator style (`"gnome"` / `"material"`) |
 | `barTrayCompact` | `bool` | `true` | — | Hide tray icons behind toggle arrow |
 | `barTrayClickExpand` | `bool` | `false` | — | Expand tray on click instead of hover (compact mode only) |

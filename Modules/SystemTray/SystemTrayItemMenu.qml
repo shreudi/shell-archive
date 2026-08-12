@@ -11,10 +11,10 @@ import qs.Components.Visual
 StackView {
     id: root
 
+    // --- Public API ---
     property var menuHandle: null
     property string trayTitle: ""
     property string trayIcon: ""
-    property bool disableHeightAnimation: false
 
     signal triggered
 
@@ -32,15 +32,6 @@ StackView {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveDefaultSpatial
         }
-
-        PropertyAnimation {
-            property: "opacity"
-            from: 0
-            to: 1
-            duration: Theming.motionDurationDefaultEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
-        }
     }
 
     pushExit: Transition {
@@ -50,14 +41,6 @@ StackView {
             duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveDefaultSpatial
-        }
-
-        PropertyAnimation {
-            property: "opacity"
-            to: 0
-            duration: Theming.motionDurationDefaultEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
         }
     }
 
@@ -70,15 +53,6 @@ StackView {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveDefaultSpatial
         }
-
-        PropertyAnimation {
-            property: "opacity"
-            from: 0
-            to: 1
-            duration: Theming.motionDurationDefaultEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
-        }
     }
 
     popExit: Transition {
@@ -88,24 +62,6 @@ StackView {
             duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveDefaultSpatial
-        }
-
-        PropertyAnimation {
-            property: "opacity"
-            to: 0
-            duration: Theming.motionDurationDefaultEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
-        }
-    }
-
-    Behavior on implicitHeight {
-        enabled: !root.disableHeightAnimation
-
-        NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
         }
     }
 
@@ -334,12 +290,12 @@ StackView {
                             anchors.fill: parent
                             hoverEnabled: !itemBg.modelData.isSeparator && itemBg.modelData.enabled
                             cursorShape: itemBg.modelData.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                            onPressed: function(mouse) {
+                            onPressed: function (mouse) {
                                 itemRipple.triggerRipple(mouse.x, mouse.y);
                             }
                             onClicked: {
                                 if (itemBg.modelData.isSeparator || !itemBg.modelData.enabled)
-                                    return ;
+                                    return;
 
                                 if (itemBg.modelData.hasChildren) {
                                     root.push(subMenuComponentNested, {
