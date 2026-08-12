@@ -23,6 +23,48 @@ StackView {
     clip: true
     initialItem: subMenuComponent
 
+    pushEnter: Transition {
+        PropertyAnimation {
+            property: "x"
+            from: root.width
+            to: 0
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        }
+    }
+
+    pushExit: Transition {
+        PropertyAnimation {
+            property: "x"
+            to: -root.width
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        }
+    }
+
+    popEnter: Transition {
+        PropertyAnimation {
+            property: "x"
+            from: -root.width
+            to: 0
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        }
+    }
+
+    popExit: Transition {
+        PropertyAnimation {
+            property: "x"
+            to: root.width
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        }
+    }
+
     Component {
         id: subMenuComponent
 
