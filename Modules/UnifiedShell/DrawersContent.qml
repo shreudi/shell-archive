@@ -57,27 +57,19 @@ Item {
 
     // --- Functions ---
     function toggleLauncher() {
-        if (launcherLoader.item) {
-            launcherLoader.item.toggle();
-        }
+        launcherLoader.toggle();
     }
 
     function toggleClipboard() {
-        if (launcherLoader.item) {
-            launcherLoader.item.toggleClipboard();
-        }
+        launcherLoader.toggleAs("toggleClipboard");
     }
 
     function toggleCalculator() {
-        if (launcherLoader.item) {
-            launcherLoader.item.toggleCalculator();
-        }
+        launcherLoader.toggleAs("toggleCalculator");
     }
 
     function toggleEmoji() {
-        if (launcherLoader.item) {
-            launcherLoader.item.toggleEmoji();
-        }
+        launcherLoader.toggleAs("toggleEmoji");
     }
 
     // --- Event Handlers & Connections ---
@@ -192,7 +184,7 @@ Item {
             MatusDestroyableLoader {
                 id: launcherLoader
 
-                active: true
+                retainOnClose: true
                 asynchronous: true
                 anchors.fill: parent
                 opacity: root.launcherActive ? 1 : 0

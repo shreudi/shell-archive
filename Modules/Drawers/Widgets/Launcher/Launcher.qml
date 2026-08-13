@@ -13,7 +13,7 @@ Item {
         isOpen = true;
         // reset(true) instantly prepares content for opening without repopulate delay.
         launcherContent.reset(true);
-        Qt.callLater(function() {
+        Qt.callLater(function () {
             launcherContent.forceSearchFocus();
         });
         MatusLogger.log("Launcher", "Opened");
@@ -57,7 +57,7 @@ Item {
         // reset(true) instantly prepares content for opening without repopulate delay.
         launcherContent.reset(true);
         launcherContent.openCommand(commandName, initialText || "", true);
-        Qt.callLater(function() {
+        Qt.callLater(function () {
             launcherContent.forceSearchFocus();
         });
         MatusLogger.log("Launcher", "Opened " + commandName);
