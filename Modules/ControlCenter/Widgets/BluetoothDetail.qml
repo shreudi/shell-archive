@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
 import qs.Services as MatusServices
+import qs.Components.Overlays
 import qs.Components.Visual
 import qs.Modules.ControlCenter.Components
 
@@ -302,7 +303,7 @@ Rectangle {
     }
 
     // Confirm popup for unpairing
-    LazyConfirmPopup {
+    MatusLazyConfirmPopup {
         id: confirmPopup
 
         barWindow: root.barWindow

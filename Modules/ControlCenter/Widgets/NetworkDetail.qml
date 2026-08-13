@@ -388,7 +388,7 @@ Rectangle {
     }
 
     // Confirm popup for forgetting network
-    LazyConfirmPopup {
+    MatusLazyConfirmPopup {
         id: confirmPopup
 
         barWindow: root.barWindow
