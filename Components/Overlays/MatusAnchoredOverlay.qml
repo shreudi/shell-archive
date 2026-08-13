@@ -50,6 +50,12 @@ Item {
     property bool isPendingBarReveal: false
     property bool isPreRegistered: false
 
+    // --- Background Geometry (exposed for unified shellBackground) ---
+    readonly property real bgX: contentWindow.x + 20
+    readonly property real bgY: contentWindow.y + (isConnected ? 0 : 20)
+    readonly property real bgWidth: popupWidth + connectionPadding
+    readonly property real bgHeight: Math.max(0, contentHeight * contentSpatialProgress)
+
     signal closeRequested
     signal closeFinished
 
@@ -167,6 +173,9 @@ Item {
     onIsOpenChanged: {
         isSlideAnimating = true;
         contentSpatialProgress = isOpen ? 1 : 0;
+        if (isOpen) {
+            MatusOverlays.activeOverlay = root;
+        }
     }
 
     Connections {
@@ -250,66 +259,8 @@ Item {
                 }
 
                 Item {
-                    id: panelBackground
-
-                    anchors.fill: parent
-                    opacity: MatusConfig.baseTransparency
-                    layer.enabled: true
-                    layer.smooth: true
-                    layer.effect: MultiEffect {
-                        shadowEnabled: !root.isConnected
-                        shadowColor: Theming.shellShadowColor
-                        shadowOpacity: Theming.shellShadowOpacity
-                        shadowBlur: Theming.shellShadowBlur
-                        shadowVerticalOffset: Theming.shellShadowOffsetY
-                        shadowHorizontalOffset: Theming.shellShadowOffsetX
-                    }
-
-                    Rectangle {
-                        id: contentRect
-
-                        visible: !root.isConnected
-                        anchors.fill: parent
-                        radius: Theming.radiusLg
-                        color: Theming.surfaceContainer
-                    }
-
-                    Item {
-                        id: panelMaskShapes
-
-                        visible: root.isConnected
-                        anchors.fill: parent
-
-                        ClippingRectangle {
-                            x: (root.isRight || root.doubleRoundedCorners) ? root.roundedCornerRadius - 1 : 0
-                            y: 0
-                            width: root.popupWidth + (root.doubleRoundedCorners ? 2 : ((root.isRight || root.isLeft) ? 1 : 0))
-                            height: parent.height
-                            color: Theming.surface
-                            topLeftRadius: root.isBarHugging && root.isLeft ? Theming.radiusLg : 0
-                            topRightRadius: root.isBarHugging && root.isRight ? Theming.radiusLg : 0
-                            bottomLeftRadius: (root.isLeft && root.isBarHugging) ? 0 : Theming.radiusLg
-                            bottomRightRadius: (root.isRight && root.isBarHugging) ? 0 : Theming.radiusLg
-                        }
-
-                        RoundCorner {
-                            visible: root.isRight || root.doubleRoundedCorners
-                            x: 0
-                            y: 0
-                            implicitSize: root.roundedCornerRadius
-                            corner: RoundCorner.CornerEnum.TopRight
-                            color: Theming.surface
-                        }
-
-                        RoundCorner {
-                            visible: root.isLeft || root.doubleRoundedCorners
-                            x: root.doubleRoundedCorners ? root.popupWidth + root.roundedCornerRadius : root.popupWidth
-                            y: 0
-                            implicitSize: root.roundedCornerRadius
-                            corner: RoundCorner.CornerEnum.TopLeft
-                            color: Theming.surface
-                        }
-                    }
+                    id: contentRect
+                    visible: false
                 }
 
                 Item {
@@ -355,6 +306,9 @@ Item {
                         contentWindow.visible = false;
                         bgWindow.visible = false;
                         MatusOverlays.activePopups--;
+                        if (MatusOverlays.activeOverlay === root) {
+                            MatusOverlays.activeOverlay = null;
+                        }
                         root.closeFinished();
                     }
                 }
