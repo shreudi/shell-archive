@@ -374,7 +374,15 @@ Item {
                 color: Theming.surfaceContainer
             }
 
+            // Expose activeOverlay one level down: the ClippingRectangle/RoundCorner
+            // children reference parent.activeOverlay, but without this alias their
+            // parent is *this* Item (which otherwise has no activeOverlay property,
+            // resolving to undefined → ClippingRectangle width collapses to 0).
             Item {
+                id: connectedOverlayBg
+
+                readonly property var activeOverlay: activeOverlayBg.activeOverlay
+
                 visible: parent.hasOverlay && parent.activeOverlay.isConnected
                 anchors.fill: parent
 
