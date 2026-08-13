@@ -18,6 +18,13 @@ Item {
     required property var shellPanel
     required property var barWindow
 
+    // notifications are not lazy loaded because they are needed to function like (toasts, etc.)
+    Notifications {
+        id: notifications
+
+        barWindow: root.barWindow
+    }
+
     LazyLoader {
         id: controlCenterLoader
 
@@ -27,13 +34,6 @@ Item {
             barWindow: root.barWindow
             hubToggleFn: () => hubLoader.toggle()
         }
-    }
-
-    // notifications are not lazy loaded because they are needed to function like (toasts, etc.)
-    Notifications {
-        id: notifications
-
-        barWindow: root.barWindow
     }
 
     LazyLoader {
@@ -66,11 +66,17 @@ Item {
         }
     }
 
+    LazyLoader {
+        id: systemTrayLoader
+
+        loading: true
+
+        SystemTray.SystemTrayPopup {}
+    }
+
     MatusDestroyableLoader {
         id: powerMenuLoader
 
-        // MatusCenteredOverlay maps on open() (no pre-existing grab to settle),
-        // so skip the default 100ms initTimer like Hub.
         initInterval: 0
 
         sourceComponent: PowerMenu {
@@ -92,9 +98,6 @@ Item {
     MatusDestroyableLoader {
         id: hubLoader
 
-        // FloatingWindow creates its surface on visible=true (no focus grab like
-        // layer surfaces), so skip the default 100ms initTimer settle for snappier
-        // opens after destroy-on-close forces a full reload every time.
         initInterval: 0
 
         sourceComponent: Hub {
@@ -102,9 +105,6 @@ Item {
         }
 
         // Destroy the Hub instance on close so the next open is a fresh FloatingWindow
-        // at default dimensions — mirrors caelestia nexus (WindowFactory.qml), where a
-        // destroyed surface can't accumulate user resize state. Both toggle entry points
-        // (MatusOverlays.toggleHub, CC's hubToggleFn) route through this loader.
         Connections {
             function onCloseFinished() {
                 hubLoader.active = false;
@@ -112,14 +112,6 @@ Item {
 
             target: hubLoader.item
         }
-    }
-
-    LazyLoader {
-        id: systemTrayLoader
-
-        loading: true
-
-        SystemTray.SystemTrayPopup {}
     }
 
     Connections {
@@ -132,7 +124,7 @@ Item {
             powerMenuLoader.toggle();
         }
 
-        function onToggleNotifications() {
+        function onToggleNotifPanel() {
             if (notificationPanelLoader.active)
                 notificationPanelLoader.item.toggle();
         }
