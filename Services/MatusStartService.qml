@@ -4,14 +4,12 @@ import QtQuick
 import qs.Services
 
 // Start Services on boot
-Item {
-    Component.onCompleted: {
-        MatusNetworkService;
-        MatusBluetoothService;
-        MatusMprisService;
-        MatusBatteryService;
-        MatusPowerProfileService;
-        MatusIdleService;
-        MatusNightLightService;
-    }
+QtObject {
+    readonly property var network: MatusNetworkService
+    readonly property var bluetooth: MatusBluetoothService
+    readonly property var mpris: MatusMprisService
+    readonly property var battery: MatusBatteryService
+    readonly property var powerProfile: MatusPowerProfileService
+    readonly property var idle: MatusIdleService
+    readonly property var nightLight: MatusNightLightService
 }
