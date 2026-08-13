@@ -30,14 +30,16 @@ Item {
         }
     }
 
-    MatusDestroyableLoader {
+    // control center is preloaded because its slow to load
+    LazyLoader {
         id: controlCenterLoader
 
-        anchors.fill: parent
-        retainOnClose: true
-        asynchronous: true
+        loading: true
 
-        sourceComponent: ControlCenter {
+        ControlCenter {
+            id: controlCenter
+
+            parent: root
             barWindow: root.barWindow
             hubToggleFn: () => hubLoader.toggle()
         }
@@ -131,7 +133,7 @@ Item {
     // To toggle overlays
     Connections {
         function onToggleControlCenter() {
-            controlCenterLoader.toggle();
+            controlCenterLoader.item.toggle();
         }
 
         function onTogglePowerMenu() {
@@ -168,7 +170,6 @@ Item {
     // To flush warm loaders
     Connections {
         function onSleepRequested() {
-            controlCenterLoader.flush();
             notificationPanelLoader.flush();
             mediaPlayerLoader.flush();
             powerProfileLoader.flush();
@@ -176,7 +177,6 @@ Item {
 
         function onScreenIsOffChanged() {
             if (MatusIdleService.screenIsOff) {
-                controlCenterLoader.flush();
                 notificationPanelLoader.flush();
                 mediaPlayerLoader.flush();
                 powerProfileLoader.flush();
