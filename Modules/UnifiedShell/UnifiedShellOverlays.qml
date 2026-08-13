@@ -18,11 +18,15 @@ Item {
     required property var shellPanel
     required property var barWindow
 
-    // notifications are not lazy loaded because they are needed to function like (toasts, etc.)
-    Notifications {
-        id: notifications
+    // notifications are preloaded because they are needed to function like (toasts, etc.)
+    LazyLoader {
+        loading: true // preload
 
-        barWindow: root.barWindow
+        Notifications {
+            id: notifications
+
+            barWindow: root.barWindow
+        }
     }
 
     MatusDestroyableLoader {
