@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.Core
 import qs.Components.Overlays
 import qs.Modules.ControlCenter
@@ -17,12 +18,14 @@ Item {
     required property var shellPanel
     required property var barWindow
 
-    // control center is not lazy loaded because services are needed to function like (wifi, bluetooth, etc.)
-    ControlCenter {
-        id: controlCenter
+    LazyLoader {
+        id: controlCenterLoader
+        loading: true
 
-        barWindow: root.barWindow
-        hubToggleFn: () => hubLoader.toggle()
+        ControlCenter {
+            barWindow: root.barWindow
+            hubToggleFn: () => hubLoader.toggle()
+        }
     }
 
     // notifications are not lazy loaded because they are needed to function like (toasts, etc.)
@@ -32,31 +35,34 @@ Item {
         barWindow: root.barWindow
     }
 
-    MatusLazyLoader {
+    LazyLoader {
         id: notificationPanelLoader
+        loading: true
 
-        sourceComponent: NotificationPanel {
+        NotificationPanel {
             barWindow: root.barWindow
         }
     }
 
-    MatusLazyLoader {
+    LazyLoader {
         id: powerProfileLoader
+        loading: true
 
-        sourceComponent: PowerProfile {
+        PowerProfile {
             barWindow: root.barWindow
         }
     }
 
-    MatusLazyLoader {
+    LazyLoader {
         id: mediaPlayerLoader
+        loading: true
 
-        sourceComponent: MediaPlayer {
+        MediaPlayer {
             barWindow: root.barWindow
         }
     }
 
-    MatusLazyLoader {
+    MatusDestroyableLoader {
         id: powerMenuLoader
 
         // MatusCenteredOverlay maps on open() (no pre-existing grab to settle),
@@ -79,7 +85,7 @@ Item {
         }
     }
 
-    MatusLazyLoader {
+    MatusDestroyableLoader {
         id: hubLoader
 
         // FloatingWindow creates its surface on visible=true (no focus grab like
@@ -104,15 +110,17 @@ Item {
         }
     }
 
-    MatusLazyLoader {
+    LazyLoader {
         id: systemTrayLoader
+        loading: true
 
-        sourceComponent: SystemTray.SystemTrayPopup {}
+        SystemTray.SystemTrayPopup {}
     }
 
     Connections {
         function onToggleControlCenter() {
-            controlCenter.toggle();
+            if (controlCenterLoader.active)
+                controlCenterLoader.item.toggle();
         }
 
         function onTogglePowerMenu() {
@@ -120,15 +128,18 @@ Item {
         }
 
         function onToggleNotifications() {
-            notificationPanelLoader.toggle();
+            if (notificationPanelLoader.active)
+                notificationPanelLoader.item.toggle();
         }
 
         function onToggleMediaPlayer() {
-            mediaPlayerLoader.toggle();
+            if (mediaPlayerLoader.active)
+                mediaPlayerLoader.item.toggle();
         }
 
         function onTogglePowerProfile() {
-            powerProfileLoader.toggle();
+            if (powerProfileLoader.active)
+                powerProfileLoader.item.toggle();
         }
 
         function onToggleHub() {
@@ -140,9 +151,8 @@ Item {
         }
 
         function onToggleSystemTray(anchorWidget, trayItemData) {
-            if (!systemTrayLoader.active)
-                systemTrayLoader.active = true;
-            Qt.callLater(() => systemTrayLoader.item.toggle(anchorWidget, trayItemData));
+            if (systemTrayLoader.active)
+                systemTrayLoader.item.toggle(anchorWidget, trayItemData);
         }
 
         target: MatusOverlays
