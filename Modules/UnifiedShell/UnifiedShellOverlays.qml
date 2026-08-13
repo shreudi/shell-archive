@@ -34,6 +34,7 @@ Item {
         id: controlCenterLoader
 
         retainOnClose: true
+        asynchronous: true
 
         sourceComponent: ControlCenter {
             barWindow: root.barWindow
