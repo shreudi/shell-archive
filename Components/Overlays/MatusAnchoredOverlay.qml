@@ -18,6 +18,7 @@ Item {
     property int popupHeight: 500
     property int contentHeight: 400
     property bool connectedMode: MatusConfig.connectedOverlay
+    property bool fastOpen: false
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data
 
@@ -167,13 +168,21 @@ Item {
 
     onIsOpenChanged: {
         isSlideAnimating = true;
-        contentSpatialProgress = isOpen ? 1 : 0;
         if (isOpen) {
+            // Small panels (tray popup, power profile) use faster duration open
+            root.contentCurve = Theming.motionCurveDefaultSpatial;
+            root.contentDuration = root.fastOpen ? Theming.motionDurationFastSpatial : Theming.motionDurationDefaultSpatial;
+            root.contentSpatialProgress = 1;
             // Mutual exclusion: only one overlay open at a time. The outgoing
             // overlay animates closed while this one opens.
             if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
                 MatusOverlays.activeOverlay.close();
             MatusOverlays.activeOverlay = root;
+        } else {
+            // Close is faster
+            root.contentCurve = Theming.motionCurveDefaultSpatial;
+            root.contentDuration = Theming.motionDurationFastSpatial;
+            root.contentSpatialProgress = 0;
         }
     }
 
