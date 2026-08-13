@@ -54,7 +54,7 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 ### 3.1 Wallpaper manager disable (`wallpaperEnabled`)
 
 `MatusConfig.wallpaperEnabled` (default `true`) is the master switch for the wallpaper manager. When `false`:
-- `Wallpaper {}` is gated behind a Quickshell `LazyLoader` in `shell.qml` — no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated (its boot anchor lives in `Wallpaper.qml`).
+- `Wallpaper {}` is gated behind a standard `Loader` (with `asynchronous: true`) in `shell.qml` — no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated (its boot anchor lives in `Wallpaper.qml`).
 - `MatusWallpaperService.maybeStartupMatugen()` / `recolor()` / `runMatugen()` early-return — Matushell never spawns `matugen image`.
 - The bar widget (`isWidgetVisible` case in `BarContent.qml`), the picker `GlobalShortcut` (Loader-gated), and dependent `WallpaperSettings` rows are hidden.
 

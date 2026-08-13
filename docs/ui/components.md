@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusLazyLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MatusFocusGrab, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MatusFocusGrab, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -272,9 +272,9 @@ Viewport-revealing animator for detail modules. **Note:** For Control Center row
         }
         ```
 
-### 5.5 `MatusLazyLoader`
-Reusable lazy-load wrapper for rarely-accessed panels (Settings, PowerMenu, Hub). Extends `Loader` with the toggle/pending/timer pattern so callers don't duplicate it.
-*   **Usage:** `MatusLazyLoader { id: foo; sourceComponent: SomePanel { barWindow: root } }`
+### 5.5 `MatusDestroyableLoader`
+Reusable destroy-on-close loader wrapper for rarely-accessed panels (Settings, PowerMenu, Hub, Lockscreen, Polkit). Extends `Loader` with the toggle/pending/timer pattern so callers don't duplicate it.
+*   **Usage:** `MatusDestroyableLoader { id: foo; sourceComponent: SomePanel { barWindow: root } }`
 *   **API:**
     *   `toggle()` — open/close. On first call, sets `pendingToggle`, activates the loader, and fires the panel's `toggle()` via a 100ms `Timer` once loaded. Subsequent calls delegate directly to `item.toggle()`.
     *   `toggleAs(methodName)` — **deep-link entry** for panels exposing non-default open methods (e.g. `Hub.toggleWallpaperPicker()` opens the Hub pre-navigated to the Wallpaper tab's picker subview, instead of the default tab). Tracks `pendingMethod` (default `"toggle"`) and invokes `item[pendingMethod]()` on the same 100ms timer, then resets to `"toggle"` so subsequent plain `toggle()` calls work. The `initTimer.stop()` is also called on the synchronous path (already-loaded case) — this prevents a stale default-toggle timer from firing if a `toggleAs` call races with a still-pending load.

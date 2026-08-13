@@ -107,8 +107,8 @@ All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffec
 
 ## 5. Sub-Panel Lifecycle Management
 
-*   **Always-Instantiated (Persistent):** `ControlCenter` and `Notifications`. ControlCenter is kept direct-instantiated for compositor surface pre-registration; Notifications are a reactive plain `PanelWindow` (visibility bound to `MatusNotificationService.popups.length`). All services either references are already bootstrapped by OSD and bar widgets.
-*   **Lazy-Loaded (On-Demand):** Panels accessed on-demand (`Settings`, `PowerMenu`, `NotificationPanel`, `PowerProfile`, `MediaPlayer`) use the `MatusLazyLoader` component (`Components/Overlays/MatusLazyLoader.qml`) with `active: false` and an internal `pendingToggle` flag + 100ms init timer to ensure smooth transitions and quick boot times.
+*   **Preloaded (Always In RAM):** `ControlCenter`, `NotificationPanel`, `MediaPlayer`, `PowerProfile`, and `SystemTrayPopup` use Quickshell `LazyLoader` with `loading: true` to preload asynchronously during idle frames at startup for instant opening.
+*   **Destroyed-on-Close:** Rarely accessed panels (`PowerMenu`, `Hub`, `Lockscreen`, `PolkitDialog`) use `MatusDestroyableLoader` (`Components/Overlays/MatusDestroyableLoader.qml`) with `active: false` and destroy themselves completely upon closing to reclaim RAM.
 
 ---
 

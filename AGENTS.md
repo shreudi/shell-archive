@@ -174,8 +174,8 @@ QML code MUST follow the `refactor-readability` skill (`.opencode/skills/refacto
 
 ### Lazy loading
 
-- Rarely accessed modules (Settings) use a `Loader` with `active: false`, a `pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `Components/Overlays/MatusLazyLoader.qml` (used by `Modules/UnifiedShell/BarContent.qml`) for the reference pattern.
-- Modules whose services must run at startup (ControlCenter: Network, Bluetooth, Display) are directly instantiated. Their `Component.onCompleted` briefly shows/hides `PanelWindow` surfaces to pre-register them with the compositor.
+- Rarely accessed modules (Settings) use a `Loader` with `active: false`, a `pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `Components/Overlays/MatusDestroyableLoader.qml` for the reference pattern.
+- Frequently accessed panels are preloaded asynchronously during idle frames at startup using Quickshell `LazyLoader` with `loading: true`.
 
 ### Service startup
 
