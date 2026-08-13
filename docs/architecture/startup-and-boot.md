@@ -54,7 +54,7 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 ### 3.1 Wallpaper manager disable (`wallpaperEnabled`)
 
 `MatusConfig.wallpaperEnabled` (default `true`) is the master switch for the wallpaper manager. When `false`:
-- `Wallpaper {}` is gated behind a standard `Loader` (with `asynchronous: true`) in `shell.qml` — no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated (its boot anchor lives in `Wallpaper.qml`).
+- `Wallpaper {}` is instantiated unconditionally in `shell.qml` (`shell.qml:19`). A `LazyLoader` gated by `activeAsync: MatusConfig.wallpaperEnabled` lives inside `Modules/Wallpaper/Wallpaper.qml:10` — so no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated when disabled (its boot anchor, `wpServiceAnchor`, lives in `WallpaperContent.qml:17`). Setting `wallpaperEnabled` to `false` at runtime destroys the loaded component and reclaims its RAM.
 - `MatusWallpaperService.maybeStartupMatugen()` / `recolor()` / `runMatugen()` early-return — Matushell never spawns `matugen image`.
 - The bar widget (`isWidgetVisible` case in `BarContent.qml`), the picker `GlobalShortcut` (Loader-gated), and dependent `WallpaperSettings` rows are hidden.
 
@@ -81,7 +81,7 @@ Connections {
 
 ## 5. Black Boot Backdrop
 
-The `Wallpaper` PanelWindow uses `color: "black"` (`Wallpaper.qml:61`) for a true black first frame. The in-card `baseColor` Rectangle (`Theming.surface`) handles normal crossfade fallback only.
+The `Wallpaper` PanelWindow uses `color: "black"` (`WallpaperContent.qml:56`) for a true black first frame. The in-card `baseColor` Rectangle (`Theming.surface`) handles normal crossfade fallback only.
 
 ---
 

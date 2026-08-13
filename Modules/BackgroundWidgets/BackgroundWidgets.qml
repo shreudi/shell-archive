@@ -1,6 +1,6 @@
 import QtQuick
+import Quickshell
 import qs.Core
-import qs.Components.Overlays
 
 // BackgroundWidgets — container for all WlrLayer.Bottom background surfaces.
 // Each child widget is self-contained (owns its PanelWindow(s) via Variants)
@@ -8,12 +8,14 @@ import qs.Components.Overlays
 //
 // Adding a new background widget:
 //   1. Create NewWidget.qml in this directory.
-//   2. Add a Loader below with its config flag.
+//   2. Add a LazyLoader below with its config flag.
 Item {
     // Cava audio frequency mountain-wave visualizer.
-    MatusDestroyableLoader {
-        active: MatusConfig.visualizerEnabled
-        asynchronous: true
-        sourceComponent: CavaVisualizer {}
+    LazyLoader {
+        // Wait for config to load before evaluating visualizerEnabled — defaults are true,
+        // so without this guard a disabled visualizer would still load on startup.
+        activeAsync: MatusConfig.configLoaded && MatusConfig.visualizerEnabled
+
+        CavaVisualizer {}
     }
 }
