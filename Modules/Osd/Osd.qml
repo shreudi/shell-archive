@@ -382,11 +382,6 @@ Item {
             implicitHeight: osdBar.implicitHeight + Theming.spacingMd
             visible: root.shouldShow || osdBar._showProgress > 0
 
-            onVisibleChanged: {
-                if (!visible)
-                    osdProgressLoader.active = false;
-            }
-
             MatusOsdProgress {
                 id: osdBar
 
@@ -427,11 +422,6 @@ Item {
             implicitWidth: textOsdInner.implicitWidth
             implicitHeight: textOsdInner.implicitHeight + Theming.spacingMd
             visible: root.shouldShowText || textOsdInner._showProgress > 0
-
-            onVisibleChanged: {
-                if (!visible)
-                    osdTextLoader.active = false;
-            }
 
             MatusOsdText {
                 id: textOsdInner
