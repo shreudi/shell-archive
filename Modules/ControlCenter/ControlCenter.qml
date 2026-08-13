@@ -194,12 +194,7 @@ Item {
         }
     }
 
-    // Open-after-close timers: both fire past CC's ~150ms close
-    // (motionDurationFastEffects) so the synchronous one-frame load jank lands
-    // after CC is gone. PowerMenu additionally needs to clear MatusFocusGrab's
-    // 50ms release window (no wasHeld re-grab dismissal). Hub tried
-    // Loader.asynchronous but chunking a tree that large cost more total time
-    // than the jank it avoided — sync + post-close timing is faster end-to-end.
+    // Add timers for them, since they open from CC waits abit for CC to close before opening the other overlay, so they don't overlap.
     Timer {
         id: hubOpenTimer
 
