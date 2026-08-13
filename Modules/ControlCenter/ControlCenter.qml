@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
-import qs.Components.Visual
 import qs.Modules.ControlCenter.Components as CCComp // scanner anchor: loaded dynamically via MatusDetailHost (IGNORE UNUSED IMPORTS)
 import qs.Modules.ControlCenter.Widgets as CCWidgets // scanner anchor: detail panels loaded via MatusDetailHost (IGNORE UNUSED IMPORTS)
 
@@ -96,18 +95,16 @@ Item {
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:cc"
         onCloseRequested: root.close()
-        // lock is the only action that waits for closeFinished: the CC surface
-        // must be fully unmapped before WlSessionLock runs its screen copy, or
-        // the lock background snapshots CC mid-close. Power and Hub use
-        // open-after-close timers instead (no screen-copy concern).
+        // lock is called only after the CC is closed, because the lock surface uses screencopy
+        // and snapshots the screen, and looks weird if cc is mid close
         onCloseFinished: {
-            root.closeFinished();
             if (root.pendingAction === "lock") {
                 root.pendingAction = "";
                 Qt.callLater(function () {
                     Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 });
             }
+            root.closeFinished();
         }
 
         // Main content column
@@ -197,7 +194,7 @@ Item {
         }
     }
 
-    // Add timers for them, since they open from CC waits abit for CC to close before opening the other overlay, so they don't overlap.
+    // Hub and Power have delay, waits a bit for CC to close before opening the other overlay, so they don't overlap.
     Timer {
         id: hubOpenTimer
 

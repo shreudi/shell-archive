@@ -7,10 +7,8 @@ Loader {
     id: root
 
     // --- Public API ---
-    // Layer-surface panels (PowerMenu) need ~100ms for the compositor to register the
-    // surface before their focus grab activates; FloatingWindow types (Hub) set 0 since
-    // they create their surface on visible=true and have no grab to settle.
-    property int initInterval: 100
+    // Optional delay before opening
+    property int initInterval: 0
 
     // --- Local State ---
     property bool pendingToggle: false

@@ -32,8 +32,6 @@ Item {
     MatusDestroyableLoader {
         id: controlCenterLoader
 
-        initInterval: 0
-
         sourceComponent: ControlCenter {
             barWindow: root.barWindow
             hubToggleFn: () => hubLoader.toggle()
@@ -43,8 +41,6 @@ Item {
     MatusDestroyableLoader {
         id: notificationPanelLoader
 
-        initInterval: 0
-
         sourceComponent: NotificationPanel {
             barWindow: root.barWindow
         }
@@ -53,8 +49,6 @@ Item {
     MatusDestroyableLoader {
         id: powerProfileLoader
 
-        initInterval: 0
-
         sourceComponent: PowerProfile {
             barWindow: root.barWindow
         }
@@ -62,8 +56,6 @@ Item {
 
     MatusDestroyableLoader {
         id: mediaPlayerLoader
-
-        initInterval: 0
 
         sourceComponent: MediaPlayer {
             barWindow: root.barWindow
@@ -87,8 +79,6 @@ Item {
             }
         }
 
-        initInterval: 0
-
         sourceComponent: SystemTray.SystemTrayPopup {
             barWindow: root.barWindow
         }
@@ -109,8 +99,6 @@ Item {
     MatusDestroyableLoader {
         id: powerMenuLoader
 
-        initInterval: 0
-
         sourceComponent: PowerMenu {
             barWindow: root.barWindow
         }
@@ -118,8 +106,6 @@ Item {
 
     MatusDestroyableLoader {
         id: hubLoader
-
-        initInterval: 0
 
         sourceComponent: Hub {
             barWindow: root.barWindow

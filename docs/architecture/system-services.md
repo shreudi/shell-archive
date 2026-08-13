@@ -99,8 +99,8 @@ To prevent duplicate keypresses on laptop media keys (where `XF86Audio*` is hand
 | Write to Clipboard | **Process (One-shot)** | `Quickshell.execDetached(["wl-copy"])` |
 | Evaluate Math (Launcher) | **Process (One-shot)** | `Process { command: ["qalc", "-t", expr] }` (300ms debounced) |
 | Pick Screen Color | **Process (One-shot)** | `Process { command: ["hyprpicker", "-a"] }` |
-| Pick Wallpaper Folder | **Process (One-shot)** | `MatusYadService.pick({ directory: true, overlay }, cb)` (forces `workingDirectory: $HOME`, `--center --on-top`, opens/closes `overlay` around the spawn) |
-| Pick Profile Picture | **Process (One-shot)** | `MatusFaceService.pickImage(overlay)` → `MatusYadService.pick({ preview: true }, cb)` then `cp` to `~/.face` and bump cache-bust ts |
+| Pick Wallpaper Folder | **Process (One-shot)** | `MatusYadService.pick({ directory: true }, cb)` (forces `workingDirectory: $HOME`, `--center --on-top`) |
+| Pick Profile Picture | **Process (One-shot)** | `MatusFaceService.pickImage()` → `MatusYadService.pick({ preview: true }, cb)` then `cp` to `~/.face` and bump cache-bust ts |
 | Pick OS Icon | **Process (One-shot)** | `MatusYadService.pick({ preview: true, fileFilter: "Images | *.png *.svg ..." }, cb)` → writes `MatusConfig.osIconPath` |
 | Generate Wallpaper Thumbnail | **Process (One-shot)** | `Quickshell.execDetached([wallthumbScript, src, dest, size])` (atomic write, fire-and-forget) |
 | Generate Color Scheme | **Process (One-shot)** | `Process { command: ["matugen", "image", path, "--json", "true"] }` (singleton, last-wins serial via `onExited`) |
