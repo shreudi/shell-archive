@@ -17,8 +17,7 @@ import qs.Modules.UnifiedShell
 import qs.Modules.Wallpaper
 
 ShellRoot {
-    // --- Boot Anchors ---
-    // Services are booted on boot
+    // Services are loaded on boot
     property var bootNetwork: MatusNetworkService
     property var bootBluetooth: MatusBluetoothService
     property var bootMpris: MatusMprisService
@@ -27,25 +26,26 @@ ShellRoot {
     property var bootIdle: MatusIdleService
     property var bootNightLight: MatusNightLightService
 
+    // Modules
     Wallpaper {}
 
     BackgroundWidgets {}
 
-    UnifiedShell {
-        id: unifiedShell
-    }
-
     ReservationWindows {}
 
     ScreenCorners {}
+
+    Lockscreen {}
+
+    UnifiedShell {
+        id: unifiedShell
+    }
 
     Osd {
         id: osdModule
 
         barWindowRef: MatusOverlays.barContent
     }
-
-    Lockscreen {}
 
     PolkitDialog {
         id: polkitDialog
