@@ -359,7 +359,9 @@ Item {
             id: activeOverlayBg
 
             readonly property var activeOverlay: MatusOverlays.activeOverlay
-            readonly property bool hasOverlay: activeOverlay !== null
+            // Overlays only load on the primary screen (overlaysLoader gate);
+            // hasBar is false on secondary monitors, preventing ghost backgrounds.
+            readonly property bool hasOverlay: activeOverlay !== null && root.hasBar
 
             visible: hasOverlay
             // make sure to clip so the rounded corner also get clipped on close anim

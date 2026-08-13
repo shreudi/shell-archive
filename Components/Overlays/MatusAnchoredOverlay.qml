@@ -174,6 +174,10 @@ Item {
         isSlideAnimating = true;
         contentSpatialProgress = isOpen ? 1 : 0;
         if (isOpen) {
+            // Mutual exclusion: only one overlay open at a time. The outgoing
+            // overlay animates closed while this one opens.
+            if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
+                MatusOverlays.activeOverlay.close();
             MatusOverlays.activeOverlay = root;
         }
     }
