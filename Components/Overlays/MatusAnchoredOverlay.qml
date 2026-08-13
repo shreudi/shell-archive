@@ -240,6 +240,15 @@ Item {
                 layer.enabled: root.isSlideAnimating && root.isConnected
                 layer.smooth: root.isSlideAnimating && root.isConnected
 
+                // Consume clicks inside the card and return focus to the wrapper.
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: function (event) {
+                        contentHost.forceActiveFocus();
+                        event.accepted = true;
+                    }
+                }
+
                 Item {
                     id: panelBackground
 
@@ -248,7 +257,7 @@ Item {
                     layer.enabled: true
                     layer.smooth: true
                     layer.effect: MultiEffect {
-                        shadowEnabled: !root.isConnected || !root.isBarHugging
+                        shadowEnabled: !root.isConnected
                         shadowColor: Theming.shellShadowColor
                         shadowOpacity: Theming.shellShadowOpacity
                         shadowBlur: Theming.shellShadowBlur
