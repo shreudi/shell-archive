@@ -391,7 +391,7 @@ Item {
                 }
 
                 RoundCorner {
-                    visible: parent.activeOverlay && (parent.activeOverlay.isRight || parent.activeOverlay.doubleRoundedCorners)
+                    visible: !!parent.activeOverlay && (parent.activeOverlay.isRight || parent.activeOverlay.doubleRoundedCorners)
                     x: 0
                     y: 0
                     implicitSize: parent.activeOverlay ? parent.activeOverlay.roundedCornerRadius : 0
@@ -400,7 +400,7 @@ Item {
                 }
 
                 RoundCorner {
-                    visible: parent.activeOverlay && (parent.activeOverlay.isLeft || parent.activeOverlay.doubleRoundedCorners)
+                    visible: !!parent.activeOverlay && (parent.activeOverlay.isLeft || parent.activeOverlay.doubleRoundedCorners)
                     x: parent.activeOverlay ? (parent.activeOverlay.doubleRoundedCorners ? parent.activeOverlay.popupWidth + parent.activeOverlay.roundedCornerRadius : parent.activeOverlay.popupWidth) : 0
                     y: 0
                     implicitSize: parent.activeOverlay ? parent.activeOverlay.roundedCornerRadius : 0
