@@ -10,6 +10,7 @@ PanelWindow {
     id: root
 
     property var barWindowRef: null
+
     signal closeFinished
 
     color: "transparent"

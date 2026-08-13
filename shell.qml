@@ -17,14 +17,8 @@ import qs.Modules.UnifiedShell
 import qs.Modules.Wallpaper
 
 ShellRoot {
-    // Services are loaded on boot
-    property var bootNetwork: MatusNetworkService
-    property var bootBluetooth: MatusBluetoothService
-    property var bootMpris: MatusMprisService
-    property var bootBattery: MatusBatteryService
-    property var bootPowerProfile: MatusPowerProfileService
-    property var bootIdle: MatusIdleService
-    property var bootNightLight: MatusNightLightService
+    // Force-instantiate boot-critical service singletons in one place.
+    MatusStartService {}
 
     // Modules
     Wallpaper {}

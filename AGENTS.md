@@ -76,7 +76,7 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 ```
 Matushell/
 ├── Core/               # Global singletons (Theming, MatusConfig, MatusLogger, MatusDebounce, MatusOverlays) — qs.Core
-├── Services/           # System service singletons (Audio, Network, Polkit, etc.) — qs.Services
+├── Services/           # System service singletons (Audio, Network, Polkit, etc.) + MatusStartService boot anchor — qs.Services
 ├── Components/         # Shared reusable UI building blocks — qs.Components.* (per-subfolder modules)
 │   ├── Bar/                  # Bar widget shells
 │   │   ├── MatusBarWidget        # Base MouseArea for bar widgets
@@ -179,13 +179,13 @@ QML code MUST follow the `refactor-readability` skill (`.opencode/skills/refacto
 
 ### Service startup
 
-Services are `pragma Singleton` and only instantiated when first referenced. To ensure a service starts at boot, reference it from an always-loaded component:
+Services are `pragma Singleton` and only instantiated when first referenced. Boot-critical services (those whose hosting panels are destroy-on-close) are force-instantiated in one place — `Services/MatusStartService.qml` — referenced from `shell.qml`. Services already anchored by always-loaded modules are NOT duplicated there:
 - **Audio, Display**: referenced by `Osd.qml` (always loaded)
 - **Weather, CPU, Memory**: referenced by bar widgets (always loaded)
 - **NightLight**: referenced by `ThemeToggle.qml` (always in bar) via `property bool nlActive: MatusNightLightService.nightLightEnabled`
-- **Network, Bluetooth**: only load when ControlCenter is instantiated
+- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle**: anchored by `MatusStartService.qml` (their panels — ControlCenter, MediaPlayer, PowerProfile — are destroy-on-close, so they'd otherwise load late)
 
-When adding a new service that needs to run at startup, add a property binding to an always-loaded component (a bar widget or Core singleton).
+When adding a new service that needs to run at startup, add a reference to it in `Services/MatusStartService.qml`.
 
 ### Logging
 

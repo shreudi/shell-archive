@@ -85,7 +85,15 @@ The `Wallpaper` PanelWindow uses `color: "black"` (`WallpaperContent.qml:56`) fo
 
 ---
 
-## 6. Anti-Patterns
+## 6. Service Boot Anchoring
+
+Services are `pragma Singleton`, instantiated on first reference. Most are pulled in naturally by always-loaded modules (Audio/Display via `Osd.qml`, Weather/CPU/Memory via bar widgets, NightLight via `ThemeToggle.qml`). The rest — services whose only hosting panels are destroy-on-close (Network, Bluetooth, Mpris, Battery, PowerProfile, Idle) — are force-referenced in one place: `Services/MatusStartService.qml`, instantiated from `shell.qml:21`. Without it they'd load only on first panel open, too late for idle inhibition, battery polling, or mpris state. Add new boot-critical services there, not as scattered property bindings on `ShellRoot`.
+
+This does NOT conflict with the "no central boot coordinator" anti-pattern below — that concerns *surface reveal* gating, not service instantiation.
+
+---
+
+## 7. Anti-Patterns
 
 *   **Don't map a visible `PanelWindow` ungated.** New always-on surfaces MUST gate their reveal on `MatusOverlays.shellReady` — opacity-gate (2.1) or visible-gate (2.2).
 *   **No central boot coordinator.** Each surface gates itself. No `BootManager`, no phased state machine, no N-boolean aggregator.
