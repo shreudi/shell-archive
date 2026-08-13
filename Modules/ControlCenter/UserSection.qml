@@ -36,13 +36,18 @@ Rectangle {
             width: Theming.iconCircleSize * 1.2
             height: Theming.iconCircleSize * 1.2
 
-            Rectangle {
+            Item {
                 id: progressMask
 
                 anchors.fill: parent
-                radius: width / 2
                 visible: false
                 layer.enabled: true
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: "white"
+                }
             }
 
             Rectangle {
@@ -68,7 +73,7 @@ Rectangle {
                 fillMode: Image.PreserveAspectCrop
                 source: MatusFaceService.faceUrl
                 visible: status === Image.Ready
-                layer.enabled: status === Image.Ready
+                layer.enabled: true
 
                 layer.effect: MultiEffect {
                     maskEnabled: true

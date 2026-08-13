@@ -40,13 +40,18 @@ Rectangle {
         }
     }
 
-    Rectangle {
+    Item {
         id: progressMask
 
         anchors.fill: parent
-        radius: parent.radius
         visible: false
         layer.enabled: true
+
+        Rectangle {
+            anchors.fill: parent
+            radius: root.radius
+            color: "white"
+        }
     }
 
     Item {
