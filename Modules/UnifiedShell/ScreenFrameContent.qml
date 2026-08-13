@@ -362,6 +362,8 @@ Item {
             readonly property bool hasOverlay: activeOverlay !== null
 
             visible: hasOverlay
+            // make sure to clip so the rounded corner also get clipped on close anim
+            clip: true
             x: hasOverlay ? activeOverlay.bgX : 0
             y: hasOverlay ? activeOverlay.bgY : 0
             width: hasOverlay ? activeOverlay.bgWidth : 0
