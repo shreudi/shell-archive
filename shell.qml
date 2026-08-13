@@ -7,6 +7,7 @@
 
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Modules.BackgroundWidgets
 import qs.Modules.Lockscreen
 import qs.Modules.Osd
@@ -16,6 +17,16 @@ import qs.Modules.UnifiedShell
 import qs.Modules.Wallpaper
 
 ShellRoot {
+    // --- Boot Anchors ---
+    // Services are booted on boot
+    property var bootNetwork: MatusNetworkService
+    property var bootBluetooth: MatusBluetoothService
+    property var bootMpris: MatusMprisService
+    property var bootBattery: MatusBatteryService
+    property var bootPowerProfile: MatusPowerProfileService
+    property var bootIdle: MatusIdleService
+    property var bootNightLight: MatusNightLightService
+
     Wallpaper {}
 
     BackgroundWidgets {}
