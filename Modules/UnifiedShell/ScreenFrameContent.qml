@@ -353,5 +353,61 @@ Item {
                 }
             }
         }
+
+        // === 4. Active Overlay Background ===
+        Item {
+            id: activeOverlayBg
+
+            readonly property var activeOverlay: MatusOverlays.activeOverlay
+            readonly property bool hasOverlay: activeOverlay !== null
+
+            visible: hasOverlay
+            x: hasOverlay ? activeOverlay.bgX : 0
+            y: hasOverlay ? activeOverlay.bgY : 0
+            width: hasOverlay ? activeOverlay.bgWidth : 0
+            height: hasOverlay ? activeOverlay.bgHeight : 0
+
+            Rectangle {
+                visible: parent.hasOverlay && !parent.activeOverlay.isConnected
+                anchors.fill: parent
+                radius: Theming.radiusLg
+                color: Theming.surfaceContainer
+            }
+
+            Item {
+                visible: parent.hasOverlay && parent.activeOverlay.isConnected
+                anchors.fill: parent
+
+                ClippingRectangle {
+                    x: (parent.activeOverlay && (parent.activeOverlay.isRight || parent.activeOverlay.doubleRoundedCorners)) ? parent.activeOverlay.roundedCornerRadius - 1 : 0
+                    y: 0
+                    width: parent.activeOverlay ? (parent.activeOverlay.popupWidth + (parent.activeOverlay.doubleRoundedCorners ? 2 : ((parent.activeOverlay.isRight || parent.activeOverlay.isLeft) ? 1 : 0))) : 0
+                    height: parent.height
+                    color: Theming.surface
+                    topLeftRadius: 0
+                    topRightRadius: 0
+                    bottomLeftRadius: (parent.activeOverlay && parent.activeOverlay.isLeft && parent.activeOverlay.isBarHugging) ? 0 : Theming.radiusLg
+                    bottomRightRadius: (parent.activeOverlay && parent.activeOverlay.isRight && parent.activeOverlay.isBarHugging) ? 0 : Theming.radiusLg
+                }
+
+                RoundCorner {
+                    visible: parent.activeOverlay && (parent.activeOverlay.isRight || parent.activeOverlay.doubleRoundedCorners)
+                    x: 0
+                    y: 0
+                    implicitSize: parent.activeOverlay ? parent.activeOverlay.roundedCornerRadius : 0
+                    corner: RoundCorner.CornerEnum.TopRight
+                    color: Theming.surface
+                }
+
+                RoundCorner {
+                    visible: parent.activeOverlay && (parent.activeOverlay.isLeft || parent.activeOverlay.doubleRoundedCorners)
+                    x: parent.activeOverlay ? (parent.activeOverlay.doubleRoundedCorners ? parent.activeOverlay.popupWidth + parent.activeOverlay.roundedCornerRadius : parent.activeOverlay.popupWidth) : 0
+                    y: 0
+                    implicitSize: parent.activeOverlay ? parent.activeOverlay.roundedCornerRadius : 0
+                    corner: RoundCorner.CornerEnum.TopLeft
+                    color: Theming.surface
+                }
+            }
+        }
     }
 }
