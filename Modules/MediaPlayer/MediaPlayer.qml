@@ -51,7 +51,6 @@ Item {
         popupWidth: root.popupWidth
         popupHeight: root.sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
-        windowNamespace: "matushell:mediaplayer"
         onCloseRequested: root.close()
         onCloseFinished: root.closeFinished()
 

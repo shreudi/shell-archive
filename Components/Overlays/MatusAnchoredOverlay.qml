@@ -1,11 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Widgets
-import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Visual
 
@@ -20,8 +17,6 @@ Item {
     property int popupWidth: 380
     property int popupHeight: 500
     property int contentHeight: 400
-    property string windowNamespace: ""
-    property string bgNamespace: ""
     property bool connectedMode: MatusConfig.connectedOverlay
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data

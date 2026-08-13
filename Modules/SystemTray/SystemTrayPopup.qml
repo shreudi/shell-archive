@@ -26,7 +26,6 @@ MatusAnchoredOverlay {
     popupWidth: 260
     popupHeight: 500
     contentHeight: menuContent.implicitHeight
-    windowNamespace: "matushell:traymenu"
 
     onCloseRequested: close()
 

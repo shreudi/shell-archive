@@ -95,7 +95,6 @@ Item {
         popupWidth: root.popupWidth
         popupHeight: root.sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
-        windowNamespace: "matushell:cc"
         onCloseRequested: root.close()
         // lock is called only after the CC is closed, because the lock surface uses screencopy
         // and snapshots the screen, and looks weird if cc is mid close

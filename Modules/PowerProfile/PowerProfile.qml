@@ -88,7 +88,6 @@ Item {
         popupWidth: root.popupWidth
         popupHeight: root._sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
-        windowNamespace: "matushell:powerprofile"
         onCloseRequested: root.close()
         onCloseFinished: root.closeFinished()
 

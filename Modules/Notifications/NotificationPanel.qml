@@ -97,7 +97,6 @@ Item {
         popupWidth: root.panelWidth
         popupHeight: root.sessionMaxHeight
         contentHeight: root.contentHeight
-        windowNamespace: "matushell:notifpanel"
         onCloseRequested: root.close()
         onCloseFinished: root.closeFinished()
 
