@@ -18,7 +18,7 @@ hl.window_rule({ match = { class = "org\\.quickshell", title = "^matushell:hub$"
 -----------------------------
 
 hl.bind("SUPER + H", hl.dsp.global("matushell:hub"))
-hl.bind("SUPER + N", hl.dsp.global("matushell:notifications"))
+hl.bind("SUPER + N", hl.dsp.global("matushell:notificationPanel"))
 hl.bind("SUPER + C", hl.dsp.global("matushell:controlCenter"))
 hl.bind("SUPER + L", hl.dsp.global("matushell:lock"))
 hl.bind("SUPER + V", hl.dsp.global("matushell:clipboard"))

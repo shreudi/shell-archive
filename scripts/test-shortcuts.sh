@@ -23,9 +23,9 @@ sleep 0.5
 
 echo ""
 echo "--- Notification panel toggle ---"
-dispatch "notifications"
+dispatch "notificationPanel"
 sleep 1.5
-dispatch "notifications"
+dispatch "notificationPanel"
 sleep 0.5
 
 echo ""
