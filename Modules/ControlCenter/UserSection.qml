@@ -29,26 +29,30 @@ Rectangle {
         anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingMd
 
-        // Profile Picture with circular mask
-        Item {
-            id: avatarContainer
-
-            width: Theming.iconCircleSize * 1.2
-            height: Theming.iconCircleSize * 1.2
-
+            // Profile Picture with circular mask
             Item {
-                id: progressMask
+                id: avatarContainer
 
-                anchors.fill: parent
-                visible: false
-                layer.enabled: true
+                width: Theming.iconCircleSize * 1.2
+                height: Theming.iconCircleSize * 1.2
 
-                Rectangle {
+                // maskSource for the face MultiEffect. MUST stay visible:true — in Qt6
+                // a visible:false + layer.enabled item used as a MultiEffect maskSource
+                // gets its FBO pruned, leaving an empty mask (face renders blank).
+                // The opaque avatarBg below covers this white circle so it's never seen.
+                Item {
+                    id: progressMask
+
                     anchors.fill: parent
-                    radius: width / 2
-                    color: "white"
+                    visible: true
+                    layer.enabled: true
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: "white"
+                    }
                 }
-            }
 
             Rectangle {
                 id: avatarBg

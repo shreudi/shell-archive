@@ -44,11 +44,13 @@ Rectangle {
             width: Theming.iconCircleSize * 1.2
             height: Theming.iconCircleSize * 1.2
 
+            // maskSource for the face MultiEffect — visible:true is required (see
+            // UserSection.qml): a visible:false mask gets its FBO pruned in Qt6.
             Item {
                 id: avatarMask
 
                 anchors.fill: parent
-                visible: false
+                visible: true
                 layer.enabled: true
 
                 Rectangle {
