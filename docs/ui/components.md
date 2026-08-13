@@ -273,21 +273,14 @@ Viewport-revealing animator for detail modules. **Note:** For Control Center row
         ```
 
 ### 5.5 `MatusDestroyableLoader`
-Reusable destroy-on-close loader wrapper for rarely-accessed panels (Settings, PowerMenu, Hub, Lockscreen, Polkit). Extends `Loader` with the toggle/pending/timer pattern so callers don't duplicate it.
+Reusable panel loader with two modes, selected by `retainOnClose`. Extends `Loader` with the toggle/pending/timer pattern so callers don't duplicate it.
 *   **Usage:** `MatusDestroyableLoader { id: foo; sourceComponent: SomePanel { barWindow: root } }`
 *   **API:**
-    *   `toggle()` — open/close. On first call, sets `pendingToggle`, activates the loader, and fires the panel's `toggle()` via a 100ms `Timer` once loaded. Subsequent calls delegate directly to `item.toggle()`.
-    *   `toggleAs(methodName)` — **deep-link entry** for panels exposing non-default open methods (e.g. `Hub.toggleWallpaperPicker()` opens the Hub pre-navigated to the Wallpaper tab's picker subview, instead of the default tab). Tracks `pendingMethod` (default `"toggle"`) and invokes `item[pendingMethod]()` on the same 100ms timer, then resets to `"toggle"` so subsequent plain `toggle()` calls work. The `initTimer.stop()` is also called on the synchronous path (already-loaded case) — this prevents a stale default-toggle timer from firing if a `toggleAs` call races with a still-pending load.
+    *   `toggle()` — open/close. On first call, sets `pendingToggle`, activates the loader, and fires the panel's `toggle()` via `initTimer` (default 0ms, configurable via `initInterval`) once loaded. Subsequent calls delegate directly to `item.toggle()`.
+    *   `toggleAs(methodName)` — **deep-link entry** for panels exposing non-default open methods (e.g. `Hub.toggleWallpaperPicker()` opens the Hub pre-navigated to the Wallpaper tab's picker subview, instead of the default tab). Tracks `pendingMethod` (default `"toggle"`) and invokes `item[pendingMethod]()` on the same timer, then resets to `"toggle"` so subsequent plain `toggle()` calls work. The `initTimer.stop()` is also called on the synchronous path (already-loaded case) — this prevents a stale default-toggle timer from firing if a `toggleAs` call races with a still-pending load.
     *   **Dynamic dispatch caveat:** `item[methodName]()` resolves at call time; a typo'd method name fails silently with `undefined is not a function`. Internal component with one current caller, so no schema validation — add a `MatusLogger` trace if more `toggleAs` callers appear.
-    *   **Destroy-on-close usage (Hub):** The Hub loader additionally sets `active = false` from a `Connections` on `item.closeFinished`, so each open instantiates a fresh `FloatingWindow`. This mirrors caelestia nexus (`WindowFactory.qml`): a destroyed surface can't accumulate user-resize state, so the Hub always reopens at its default dimensions (and default tab). Don't apply this pattern to panels whose state should persist across toggles.
-
-### 5.6 `MatusWarmLoader`
-Reusable warm-cache loader wrapper for frequently-accessed panels (ControlCenter, Notifications, MediaPlayer, PowerProfile). Keeps the panel instance in memory after first use for instant re-opening.
-*   **Usage:** `MatusWarmLoader { id: foo; sourceComponent: SomePanel { barWindow: root } }`
-*   **API:**
-    *   Shares the same `toggle()` and `toggleAs(methodName)` API as `MatusDestroyableLoader`.
-    *   Does NOT auto-destroy on `closeFinished`.
-    *   `flush()` — unloads the panel by setting `active = false` only if the panel is not currently open (`!item.isOpen`). This is called on screen-off (dpms off) and suspend (sleep) events.
+    *   `retainOnClose: false` (default) — **destroy-on-close.** The instance is freed when it emits `closeFinished`. For rarely-accessed panels (Settings, PowerMenu, Hub, Lockscreen, Polkit). Hub uses this so each open is a fresh `FloatingWindow` — a destroyed surface can't accumulate user-resize state, so the Hub always reopens at default dimensions (mirrors caelestia nexus `WindowFactory.qml`). Don't apply destroy-on-close to panels whose state should persist across toggles.
+    *   `retainOnClose: true` — **warm-cache.** The instance survives `closeFinished` so re-opens are instant. For frequently-accessed panels (ControlCenter, NotificationPanel, MediaPlayer, PowerProfile). The caller frees it via `flush()`, which sets `active = false` only if the panel is not currently open (`!item.isOpen`). `flush()` is hooked to `MatusIdleService` (`onSleepRequested`, `onScreenIsOffChanged`) so warm panels are reclaimed on suspend/screen-off.
 
 ---
 

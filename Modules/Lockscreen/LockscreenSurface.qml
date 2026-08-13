@@ -562,13 +562,13 @@ WlSessionLockSurface {
                                 iconText: modelData.icon
                                 hoverColor: modelData.isError ? Theming.error : Theming.primary
                                 requireHold: modelData.requireHold
-                                 onClickedAction: function () {
-                                     MatusLogger.log("Lock", "Executing " + modelData.label);
-                                     if (modelData.label === "suspend") {
-                                         MatusIdleService.sleepRequested();
-                                     }
-                                     Quickshell.execDetached(modelData.command);
-                                 }
+                                onClickedAction: function () {
+                                    MatusLogger.log("Lock", "Executing " + modelData.label);
+                                    if (modelData.label === "suspend") {
+                                        MatusIdleService.sleepRequested();
+                                    }
+                                    Quickshell.execDetached(modelData.command);
+                                }
                                 onRestoreFocus: root.restoreFocus
                                 onHoldStarted: root.anyHolding = true
                                 onHoldCancelled: root.anyHolding = false

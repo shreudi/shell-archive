@@ -30,8 +30,10 @@ Item {
         }
     }
 
-    MatusWarmLoader {
+    MatusDestroyableLoader {
         id: controlCenterLoader
+
+        retainOnClose: true
 
         sourceComponent: ControlCenter {
             barWindow: root.barWindow
@@ -39,24 +41,30 @@ Item {
         }
     }
 
-    MatusWarmLoader {
+    MatusDestroyableLoader {
         id: notificationPanelLoader
+
+        retainOnClose: true
 
         sourceComponent: NotificationPanel {
             barWindow: root.barWindow
         }
     }
 
-    MatusWarmLoader {
+    MatusDestroyableLoader {
         id: powerProfileLoader
+
+        retainOnClose: true
 
         sourceComponent: PowerProfile {
             barWindow: root.barWindow
         }
     }
 
-    MatusWarmLoader {
+    MatusDestroyableLoader {
         id: mediaPlayerLoader
+
+        retainOnClose: true
 
         sourceComponent: MediaPlayer {
             barWindow: root.barWindow
