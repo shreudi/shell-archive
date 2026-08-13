@@ -107,7 +107,10 @@ All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffec
 
 ## 5. Sub-Panel Lifecycle Management
 
-*   **Destroyed-on-Close:** All overlay panels use `MatusDestroyableLoader` (`Components/Overlays/MatusDestroyableLoader.qml`) and destroy themselves completely upon closing to reclaim RAM: `ControlCenter`, `NotificationPanel`, `MediaPlayer`, `PowerProfile`, `SystemTrayPopup`, `PowerMenu`, `Hub`, `Lockscreen`, and `PolkitDialog`. Each panel exposes a root `closeFinished` signal (forwarded from its internal `MatusAnchoredOverlay`) that the loader listens to in order to set `active = false` after the close animation completes.
+*   **Hybrid Lifecycle Strategy:** Matushell separates panels into two performance tiers:
+    *   **Warm-Cache (Frequently-Toggled):** `ControlCenter`, `NotificationPanel`, `MediaPlayer`, and `PowerProfile` use `MatusWarmLoader` (`Components/Overlays/MatusWarmLoader.qml`). Once opened, these panels remain instantiated in memory so subsequent opens are instant. They are destroyed only upon suspend (sleep) or screen off (dpms off) via hooks on `MatusIdleService` (`onSleepRequested`, `onScreenIsOffChanged`).
+    *   **Destroyed-on-Close (Rarely-Accessed):** `SystemTrayPopup`, `PowerMenu`, and `Hub` use `MatusDestroyableLoader` (`Components/Overlays/MatusDestroyableLoader.qml`) and destroy themselves completely upon closing to reclaim RAM.
+    *   Each loader type delegates to the panel's `open()` / `close()` / `toggle()` methods. Warm panels are guarded against premature flushing while open via `!item.isOpen`.
 
 ---
 

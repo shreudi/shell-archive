@@ -279,7 +279,15 @@ Reusable destroy-on-close loader wrapper for rarely-accessed panels (Settings, P
     *   `toggle()` — open/close. On first call, sets `pendingToggle`, activates the loader, and fires the panel's `toggle()` via a 100ms `Timer` once loaded. Subsequent calls delegate directly to `item.toggle()`.
     *   `toggleAs(methodName)` — **deep-link entry** for panels exposing non-default open methods (e.g. `Hub.toggleWallpaperPicker()` opens the Hub pre-navigated to the Wallpaper tab's picker subview, instead of the default tab). Tracks `pendingMethod` (default `"toggle"`) and invokes `item[pendingMethod]()` on the same 100ms timer, then resets to `"toggle"` so subsequent plain `toggle()` calls work. The `initTimer.stop()` is also called on the synchronous path (already-loaded case) — this prevents a stale default-toggle timer from firing if a `toggleAs` call races with a still-pending load.
     *   **Dynamic dispatch caveat:** `item[methodName]()` resolves at call time; a typo'd method name fails silently with `undefined is not a function`. Internal component with one current caller, so no schema validation — add a `MatusLogger` trace if more `toggleAs` callers appear.
-*   **Destroy-on-close usage (Hub):** The Hub loader additionally sets `active = false` from a `Connections` on `item.closeFinished`, so each open instantiates a fresh `FloatingWindow`. This mirrors caelestia nexus (`WindowFactory.qml`): a destroyed surface can't accumulate user-resize state, so the Hub always reopens at its default dimensions (and default tab). Don't apply this pattern to panels whose state should persist across toggles.
+    *   **Destroy-on-close usage (Hub):** The Hub loader additionally sets `active = false` from a `Connections` on `item.closeFinished`, so each open instantiates a fresh `FloatingWindow`. This mirrors caelestia nexus (`WindowFactory.qml`): a destroyed surface can't accumulate user-resize state, so the Hub always reopens at its default dimensions (and default tab). Don't apply this pattern to panels whose state should persist across toggles.
+
+### 5.6 `MatusWarmLoader`
+Reusable warm-cache loader wrapper for frequently-accessed panels (ControlCenter, Notifications, MediaPlayer, PowerProfile). Keeps the panel instance in memory after first use for instant re-opening.
+*   **Usage:** `MatusWarmLoader { id: foo; sourceComponent: SomePanel { barWindow: root } }`
+*   **API:**
+    *   Shares the same `toggle()` and `toggleAs(methodName)` API as `MatusDestroyableLoader`.
+    *   Does NOT auto-destroy on `closeFinished`.
+    *   `flush()` — unloads the panel by setting `active = false` only if the panel is not currently open (`!item.isOpen`). This is called on screen-off (dpms off) and suspend (sleep) events.
 
 ---
 

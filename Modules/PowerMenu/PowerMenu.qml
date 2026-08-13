@@ -5,6 +5,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import qs.Core
+import qs.Services
 import qs.Components.Overlays
 import qs.Components.Visual
 
@@ -74,6 +75,7 @@ Item {
             break;
         case "suspend":
             MatusLogger.log("PM", "Executing: suspend");
+            MatusIdleService.sleepRequested();
             if (MatusConfig.idleLockBeforeSleep) {
                 Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 root.pendingSleepAction = "suspend";
@@ -84,6 +86,7 @@ Item {
             break;
         case "hibernate":
             MatusLogger.log("PM", "Executing: hibernate");
+            MatusIdleService.sleepRequested();
             if (MatusConfig.idleLockBeforeSleep) {
                 Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 root.pendingSleepAction = "hibernate";

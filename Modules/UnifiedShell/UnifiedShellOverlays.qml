@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Overlays
 import qs.Modules.ControlCenter
 import qs.Modules.MediaPlayer
@@ -29,7 +30,7 @@ Item {
         }
     }
 
-    MatusDestroyableLoader {
+    MatusWarmLoader {
         id: controlCenterLoader
 
         sourceComponent: ControlCenter {
@@ -38,7 +39,7 @@ Item {
         }
     }
 
-    MatusDestroyableLoader {
+    MatusWarmLoader {
         id: notificationPanelLoader
 
         sourceComponent: NotificationPanel {
@@ -46,7 +47,7 @@ Item {
         }
     }
 
-    MatusDestroyableLoader {
+    MatusWarmLoader {
         id: powerProfileLoader
 
         sourceComponent: PowerProfile {
@@ -54,7 +55,7 @@ Item {
         }
     }
 
-    MatusDestroyableLoader {
+    MatusWarmLoader {
         id: mediaPlayerLoader
 
         sourceComponent: MediaPlayer {
@@ -112,6 +113,7 @@ Item {
         }
     }
 
+    // To toggle overlays
     Connections {
         function onToggleControlCenter() {
             controlCenterLoader.toggle();
@@ -146,5 +148,26 @@ Item {
         }
 
         target: MatusOverlays
+    }
+
+    // To flush warm loaders
+    Connections {
+        function onSleepRequested() {
+            controlCenterLoader.flush();
+            notificationPanelLoader.flush();
+            mediaPlayerLoader.flush();
+            powerProfileLoader.flush();
+        }
+
+        function onScreenIsOffChanged() {
+            if (MatusIdleService.screenIsOff) {
+                controlCenterLoader.flush();
+                notificationPanelLoader.flush();
+                mediaPlayerLoader.flush();
+                powerProfileLoader.flush();
+            }
+        }
+
+        target: MatusIdleService
     }
 }
