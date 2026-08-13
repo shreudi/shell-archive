@@ -7,6 +7,7 @@ QtObject {
     property var barContent: null
     property var drawersContent: null
     property var systemTrayPopup: null
+    property var activeOverlay: null
 
     // ponytail: composite readiness gate. Visible shell surfaces wait on this
     // before revealing, eliminating the default-config -> saved-config snap at
