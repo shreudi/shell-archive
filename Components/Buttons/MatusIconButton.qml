@@ -113,7 +113,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: root.active ? Theming.primaryOn : (root.showCookie ? (root.customIcon !== null ? root.customIcon : (root.customBgColor === null && root.customHover === null && (variant === MatusIconButton.Variant.Cookie || variant === MatusIconButton.Variant.CookieAlways) ? Theming.primaryContainerOn : root.iconColor)) : root.iconColor)
+        color: root.active ? Theming.primaryOn : (root.showCookie ? (root.customIcon !== null ? root.customIcon : (root.customBgColor === null && root.customHover === null && (root.variant === MatusIconButton.Variant.Cookie || root.variant === MatusIconButton.Variant.CookieAlways) ? Theming.primaryContainerOn : root.iconColor)) : root.iconColor)
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
