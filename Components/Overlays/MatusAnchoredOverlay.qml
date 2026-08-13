@@ -260,6 +260,7 @@ Item {
 
                 Item {
                     id: contentRect
+
                     visible: false
                 }
 
