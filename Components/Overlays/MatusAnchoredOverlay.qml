@@ -194,6 +194,7 @@ Item {
     }
 
     // --- Child Objects ---
+    // Background scrim: for click-outside catcher
     PanelWindow {
         id: bgWindow
 

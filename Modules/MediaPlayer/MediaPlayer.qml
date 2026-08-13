@@ -15,12 +15,15 @@ Item {
     readonly property string _artUrl: _player ? _player.trackArtUrl : ""
     readonly property int popupWidth: 580
     readonly property int popupMaxMargin: 80
-    readonly property real _maxHeight: {
+    readonly property real maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 700;
 
         return Math.max(400, barWindow.screen.height - popupMaxMargin);
     }
+    property real collapsedContentHeight: 320
+    readonly property real lyricsDetailHeight: 250 * Theming.paddingMultiplier // matches MatusDetailHost.detailHeight in MediaPlayerContent.qml
+    readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + lyricsDetailHeight + Theming.panelPadding * 2)
 
     function open() {
         MatusLogger.log("MP", "Opening media player");
@@ -42,7 +45,7 @@ Item {
         barWindow: root.barWindow
         toggleWidgetId: "mediaPlayer"
         popupWidth: root.popupWidth
-        popupHeight: root._maxHeight
+        popupHeight: root.sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:mediaplayer"
         onCloseRequested: root.close()
@@ -126,6 +129,30 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    // Recalibrate collapsed height, debounced so the timer only fires after the
+    // lyrics expand/collapse animation settles. The active lyrics detail height is
+    // subtracted so this also calibrates when lyrics are persisted open across
+    // shell restarts (the detail host jumps straight to detailHeight with no
+    // animation on cold start). Mirrors ControlCenter's heightUpdateTimer pattern.
+    Connections {
+        function onImplicitHeightChanged() {
+            heightUpdateTimer.restart();
+        }
+
+        target: contentInner
+    }
+
+    Timer {
+        id: heightUpdateTimer
+
+        interval: 200
+        repeat: false
+        onTriggered: {
+            if (contentInner)
+                root.collapsedContentHeight = contentInner.implicitHeight - (MatusLyricsService.lyricsVisible ? root.lyricsDetailHeight : 0);
         }
     }
 }

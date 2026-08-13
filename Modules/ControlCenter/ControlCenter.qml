@@ -20,8 +20,8 @@ Item {
     property real collapsedContentHeight: 400
     // Headroom for detail-host expand overshoot during rapid crossfade.
     // See docs/ui/motion-and-shapes.md section 3.5.
-    readonly property real detailCrossfadeBuffer: Theming.panelPadding * 2
-    readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + getDetailHeightForSection("network") + Theming.panelPadding * 2 + detailCrossfadeBuffer + overlay.overshootBuffer)
+    readonly property real detailCrossOvershootBuffer: Theming.panelPaddingLg * 4
+    readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + getDetailHeightForSection("network") + detailCrossOvershootBuffer + overlay.overshootBuffer)
     readonly property real maxHeight: {
         if (!barWindow || !barWindow.screen)
             return 600;
@@ -33,24 +33,27 @@ Item {
     property string expandedSection: ""
     property string pendingAction: ""
 
-    // Calculate maximum available height for section dropdown details.
-    // Uses hardcoded base values * paddingMultiplier so detail heights scale
-    // proportionally with the user's paddingScale (matching the row heights
-    // used inside each detail widget).
+    // Approximate detail viewport heights, sized to show a fixed number of rows.
+    // Base values scale with paddingMultiplier (matching row heights inside each
+    // detail widget); list margins (spacingSm + spacingSm + spacingMd) scale with
+    // spacingMultiplier, so values are deliberately a touch generous — the
+    // Flickable scrolls overflow, so exactness isn't critical.
     function getDetailHeightForSection(section) {
-        var available = Math.max(100, maxHeight - collapsedContentHeight);
+        // Reserve panelPadding*2 so a capped (short-screen) detail can't push
+        // contentHeight past maxHeight and clip the floating surface bottom.
+        var available = Math.max(100, maxHeight - collapsedContentHeight - Theming.panelPadding * 2);
 
         switch (section) {
         case "network":
         case "bluetooth":
-            // 3 rows (50px) + header (50px) + margins/spacing (28px)
+            // ~3 rows + header (50px each) + list margins
             return Math.min(228 * Theming.paddingMultiplier, available);
         case "audioOutput":
         case "audioInput":
-            // 2 rows (48px) + header (48px) + margins/spacing (24px)
+            // ~2 rows + header (rowHeight each) + list margins
             return Math.min(168 * Theming.paddingMultiplier, available);
         default:
-            // 3 rows (48px) + header (48px) + margins/spacing (28px)
+            // ~3 rows + header (rowHeight each) + list margins
             return Math.min(220 * Theming.paddingMultiplier, available);
         }
     }
