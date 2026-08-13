@@ -121,13 +121,19 @@ Item {
 
         initInterval: 0
 
-        sourceComponent: SystemTray.SystemTrayPopup {}
+        sourceComponent: SystemTray.SystemTrayPopup {
+            barWindow: root.barWindow
+        }
 
         onLoaded: {
             if (pendingWidget !== null) {
-                item.toggle(pendingWidget, pendingData);
-                pendingWidget = null;
-                pendingData = null;
+                Qt.callLater(() => {
+                    if (item) {
+                        item.toggle(pendingWidget, pendingData);
+                    }
+                    pendingWidget = null;
+                    pendingData = null;
+                });
             }
         }
 
