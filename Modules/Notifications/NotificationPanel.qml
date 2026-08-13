@@ -32,6 +32,8 @@ Item {
     // --- Model State ---
     property var notifModel: []
 
+    signal closeFinished
+
     function syncModel() {
         var active = [];
         var src = MatusNotificationService.notifications;
@@ -95,6 +97,7 @@ Item {
         contentHeight: root.contentHeight
         windowNamespace: "matushell:notifpanel"
         onCloseRequested: root.close()
+        onCloseFinished: root.closeFinished()
 
         // Panel content: scrollable list, and empty state
         ColumnLayout {

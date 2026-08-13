@@ -4,6 +4,7 @@ import Quickshell.Io
 import qs.Core
 import qs.Services
 import qs.Components.Osd
+import qs.Components.Overlays
 
 Item {
     id: root
@@ -368,11 +369,12 @@ Item {
         target: MatusBatteryService
     }
 
-    Loader {
+    MatusDestroyableLoader {
         id: osdProgressLoader
 
         active: false
         visible: active
+        initInterval: 0
 
         sourceComponent: OsdPanelWindow {
             barWindowRef: root.barWindowRef
@@ -408,11 +410,12 @@ Item {
         }
     }
 
-    Loader {
+    MatusDestroyableLoader {
         id: osdTextLoader
 
         active: false
         visible: active
+        initInterval: 0
 
         sourceComponent: OsdPanelWindow {
             barWindowRef: root.barWindowRef

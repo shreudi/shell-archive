@@ -43,6 +43,8 @@ Item {
     }
     readonly property real _sessionMaxHeight: Math.min(_maxHeight, _estimateContentHeight() + _verticalBuffer)
 
+    signal closeFinished
+
     function _estimateContentHeight() {
         var sections = 1;
         var h = Theming.panelPadding * 2;
@@ -86,6 +88,7 @@ Item {
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:powerprofile"
         onCloseRequested: root.close()
+        onCloseFinished: root.closeFinished()
 
         Column {
             id: contentInner

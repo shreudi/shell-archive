@@ -16,9 +16,6 @@ import qs.Modules.Hub
 HubView {
     id: root
 
-    // --- Public API ---
-    property var overlay: null
-
     title: "User Account"
     titleIconName: "person"
 
@@ -112,7 +109,7 @@ HubView {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: MatusFaceService.pickImage(root.overlay)
+                    onClicked: MatusFaceService.pickImage()
                 }
             }
 

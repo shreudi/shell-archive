@@ -6,7 +6,6 @@ import QtQuick.Layouts
 Rectangle {
     id: root
 
-    property var overlay: null
     property var barWindow: null
     property int subViewIndex: 0
 
@@ -30,7 +29,6 @@ Rectangle {
         }
 
         WallpaperPicker {
-            overlay: root.overlay
             onBackRequested: root.subViewIndex = 0
         }
 

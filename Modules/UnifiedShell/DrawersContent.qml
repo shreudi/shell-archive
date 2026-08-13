@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Overlays
 import qs.Modules.Drawers.Widgets.Dock
 import qs.Modules.Drawers.Widgets.Launcher
 
@@ -56,42 +57,19 @@ Item {
 
     // --- Functions ---
     function toggleLauncher() {
-        if (!launcherLoader.active) {
-            root._pendingOpen = true;
-            launcherLoader.toggle();
-        } else if (launcherLoader.item) {
-            launcherLoader.item.toggle();
-        }
+        launcherLoader.toggle();
     }
 
     function toggleClipboard() {
-        if (!launcherLoader.active) {
-            root._pendingOpen = true;
-            launcherLoader._pendingCommand = "clipboard";
-            launcherLoader.active = true;
-        } else if (launcherLoader.item) {
-            launcherLoader.item.toggleClipboard();
-        }
+        launcherLoader.toggleAs("toggleClipboard");
     }
 
     function toggleCalculator() {
-        if (!launcherLoader.active) {
-            root._pendingOpen = true;
-            launcherLoader._pendingCommand = "calculator";
-            launcherLoader.active = true;
-        } else if (launcherLoader.item) {
-            launcherLoader.item.toggleCalculator();
-        }
+        launcherLoader.toggleAs("toggleCalculator");
     }
 
     function toggleEmoji() {
-        if (!launcherLoader.active) {
-            root._pendingOpen = true;
-            launcherLoader._pendingCommand = "emoji";
-            launcherLoader.active = true;
-        } else if (launcherLoader.item) {
-            launcherLoader.item.toggleEmoji();
-        }
+        launcherLoader.toggleAs("toggleEmoji");
     }
 
     // --- Event Handlers & Connections ---
@@ -120,7 +98,6 @@ Item {
 
     Component.onCompleted: {
         MatusOverlays.drawersContent = root;
-        _preloadTimer.start();
     }
 
     anchors.fill: parent
@@ -134,17 +111,6 @@ Item {
         }
 
         target: MatusFocusGrab
-    }
-
-    // --- Child Components ---
-    Timer {
-        id: _preloadTimer
-
-        interval: 500
-        onTriggered: {
-            if (!launcherLoader.active)
-                launcherLoader.active = true;
-        }
     }
 
     MouseArea {
@@ -215,50 +181,16 @@ Item {
                 }
             }
 
-            Loader {
+            MatusDestroyableLoader {
                 id: launcherLoader
 
-                property string _pendingCommand: ""
-
-                function toggle() {
-                    if (!active) {
-                        _pendingCommand = "launcher";
-                        active = true;
-                    } else if (item) {
-                        item.toggle();
-                    }
-                }
-
-                active: false
+                retainOnClose: true
+                asynchronous: true
                 anchors.fill: parent
                 opacity: root.launcherActive ? 1 : 0
                 visible: opacity > 0.01
                 focus: true
-                onLoaded: {
-                    if (_pendingCommand !== "")
-                        _launcherInitTimer.start();
-                }
                 sourceComponent: Launcher {}
-
-                Timer {
-                    id: _launcherInitTimer
-
-                    interval: 16
-                    onTriggered: {
-                        if (launcherLoader.item) {
-                            const cmd = launcherLoader._pendingCommand;
-                            launcherLoader._pendingCommand = "";
-                            if (cmd === "launcher")
-                                launcherLoader.item.toggle();
-                            else if (cmd === "clipboard")
-                                launcherLoader.item.toggleClipboard();
-                            else if (cmd === "calculator")
-                                launcherLoader.item.toggleCalculator();
-                            else if (cmd === "emoji")
-                                launcherLoader.item.toggleEmoji();
-                        }
-                    }
-                }
 
                 Behavior on opacity {
                     NumberAnimation {

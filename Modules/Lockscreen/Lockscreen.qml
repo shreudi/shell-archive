@@ -15,7 +15,7 @@ Scope {
     // the loader) so the first lock request after destroy-on-unlock is still caught
     // — mirrors caelestia nexus's WindowFactory pattern (always-loaded wrapper,
     // destroyed-on-close content).
-    MatusLazyLoader {
+    MatusDestroyableLoader {
         id: lockLoader
 
         asynchronous: true

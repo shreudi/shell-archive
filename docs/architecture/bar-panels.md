@@ -107,8 +107,10 @@ All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffec
 
 ## 5. Sub-Panel Lifecycle Management
 
-*   **Always-Instantiated (Persistent):** `ControlCenter` and `Notifications`. ControlCenter is kept direct-instantiated for compositor surface pre-registration; Notifications are a reactive plain `PanelWindow` (visibility bound to `MatusNotificationService.popups.length`). All services either references are already bootstrapped by OSD and bar widgets.
-*   **Lazy-Loaded (On-Demand):** Panels accessed on-demand (`Settings`, `PowerMenu`, `NotificationPanel`, `PowerProfile`, `MediaPlayer`) use the `MatusLazyLoader` component (`Components/Overlays/MatusLazyLoader.qml`) with `active: false` and an internal `pendingToggle` flag + 100ms init timer to ensure smooth transitions and quick boot times.
+*   **Hybrid Lifecycle Strategy:** Matushell separates panels into two performance tiers, both served by `MatusDestroyableLoader` (`Components/Overlays/MatusDestroyableLoader.qml`) via its `retainOnClose` flag:
+    *   **Warm-Cache (Frequently-Toggled):** `ControlCenter`, `NotificationPanel`, `MediaPlayer`, and `PowerProfile` use `MatusDestroyableLoader { retainOnClose: true }`. Once opened, these panels remain instantiated in memory so subsequent opens are instant. They are destroyed only upon suspend (sleep) or screen off (dpms off) via `flush()` hooks on `MatusIdleService` (`onSleepRequested`, `onScreenIsOffChanged`).
+    *   **Destroyed-on-Close (Rarely-Accessed):** `SystemTrayPopup`, `PowerMenu`, and `Hub` use the default `MatusDestroyableLoader` and destroy themselves completely upon `closeFinished` to reclaim RAM.
+    *   Each loader delegates to the panel's `open()` / `close()` / `toggle()` methods. Warm panels are guarded against premature flushing while open via `!item.isOpen`.
 
 ---
 

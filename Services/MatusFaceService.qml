@@ -32,14 +32,11 @@ Item {
 
     // --- Public methods ---
 
-    // Open the yad profile-picture picker via MatusYadService. The optional
-    // overlay is closed on pick start and reopened on exit so the picker isn't
-    // obscured — handled by MatusYadService.
-    function pickImage(overlay) {
+    // Open the yad profile-picture picker via MatusYadService.
+    function pickImage() {
         MatusYadService.pick({
             "title": "Pick profile picture",
-            "preview": true,
-            "overlay": overlay
+            "preview": true
         }, function (path) {
             root.applyPick(path);
         });

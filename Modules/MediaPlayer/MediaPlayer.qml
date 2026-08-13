@@ -25,6 +25,8 @@ Item {
     readonly property real lyricsDetailHeight: 250 * Theming.paddingMultiplier // matches MatusDetailHost.detailHeight in MediaPlayerContent.qml
     readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + lyricsDetailHeight + Theming.panelPadding * 2)
 
+    signal closeFinished
+
     function open() {
         MatusLogger.log("MP", "Opening media player");
         overlay.open();
@@ -49,6 +51,7 @@ Item {
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:mediaplayer"
         onCloseRequested: root.close()
+        onCloseFinished: root.closeFinished()
 
         Item {
             anchors.fill: parent

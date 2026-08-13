@@ -25,6 +25,7 @@ Item {
     property bool screenIsOff: false
 
     signal lockRequested
+    signal sleepRequested
 
     function toggle() {
         MatusConfig.idleInhibited = !MatusConfig.idleInhibited;
@@ -167,6 +168,7 @@ Item {
                 onIsIdleChanged: {
                     if (isIdle) {
                         MatusLogger.log("Idle", "Suspend timeout reached, suspending");
+                        root.sleepRequested();
                         if (MatusConfig.idleLockBeforeSleep) {
                             root.lockRequested();
                             suspendDelayTimer.start();

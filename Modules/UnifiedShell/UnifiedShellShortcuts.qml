@@ -6,18 +6,16 @@ import qs.Services
 Item {
     id: root
 
-    GlobalShortcut {
-        appid: "matushell"
-        name: "notifications"
-        description: "Toggle notification panel"
-        onPressed: MatusOverlays.toggleNotifications()
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
-        name: "controlCenter"
-        description: "Toggle control center"
-        onPressed: MatusOverlays.toggleControlCenter()
+    // --- Bar Widgets Shortcuts ---
+    // wrap under a loader because if wallpaper manager is disabled this shortcut wont exist.
+    Loader {
+        active: MatusConfig.wallpaperEnabled
+        sourceComponent: GlobalShortcut {
+            appid: "matushell"
+            name: "wallpaperPicker"
+            description: "Toggle wallpaper picker"
+            onPressed: MatusOverlays.toggleWallpaperPicker()
+        }
     }
 
     // wrap under a loader because if theme generation is set to "custom" this shortcut wont exist as theme toggle widget is not laoded.
@@ -33,16 +31,16 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
-        name: "toggleDnd"
-        description: "Toggle Do Not Disturb"
-        onPressed: MatusNotificationService.toggleDnd()
+        name: "notificationPanel"
+        description: "Toggle notification panel"
+        onPressed: MatusOverlays.toggleNotifPanel()
     }
 
     GlobalShortcut {
         appid: "matushell"
-        name: "toggleVisualizer"
-        description: "Toggle background visualizer"
-        onPressed: MatusConfig.visualizerEnabled = !MatusConfig.visualizerEnabled
+        name: "controlCenter"
+        description: "Toggle control center"
+        onPressed: MatusOverlays.toggleControlCenter()
     }
 
     GlobalShortcut {
@@ -73,17 +71,14 @@ Item {
         onPressed: MatusOverlays.toggleHub()
     }
 
-    // wrap under a loader because if wallpaper manager is disabled this shortcut wont exist.
-    Loader {
-        active: MatusConfig.wallpaperEnabled
-        sourceComponent: GlobalShortcut {
-            appid: "matushell"
-            name: "wallpaperPicker"
-            description: "Toggle wallpaper picker"
-            onPressed: MatusOverlays.toggleWallpaperPicker()
-        }
+    GlobalShortcut {
+        appid: "matushell"
+        name: "toggleDnd"
+        description: "Toggle Do Not Disturb"
+        onPressed: MatusNotificationService.toggleDnd()
     }
 
+    // --- Drawer Widgets Shortcuts ---
     GlobalShortcut {
         appid: "matushell"
         name: "launcher"
@@ -126,5 +121,13 @@ Item {
             if (drawers)
                 drawers.toggleEmoji();
         }
+    }
+
+    // Misc Shortcuts
+    GlobalShortcut {
+        appid: "matushell"
+        name: "toggleVisualizer"
+        description: "Toggle background visualizer"
+        onPressed: MatusConfig.visualizerEnabled = !MatusConfig.visualizerEnabled
     }
 }

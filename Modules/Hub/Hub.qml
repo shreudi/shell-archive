@@ -133,7 +133,6 @@ MatusFloatingWindow {
             WallpaperTab {
                 id: wallpaperView
 
-                overlay: root
                 barWindow: root.barWindow
             }
 
@@ -151,8 +150,6 @@ MatusFloatingWindow {
 
             PanelsTab {
                 id: panelsView
-
-                overlay: root
             }
 
             ServicesTab {
@@ -167,9 +164,7 @@ MatusFloatingWindow {
                 title: "Updates"
             }
 
-            UserAccountView {
-                overlay: root
-            }
+            UserAccountView {}
         }
     }
 }

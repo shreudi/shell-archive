@@ -58,12 +58,12 @@ Item {
         if (!barWindow || isOpen || isPendingBarReveal)
             return;
 
+        MatusOverlays.activePopups++;
+
         if (contentWindow.visible) {
             Qt.callLater(performOpen);
             return;
         }
-
-        MatusOverlays.activePopups++;
 
         if (barWindow.effectiveAutoHide && barWindow.revealProgress < 1) {
             isPendingBarReveal = true;

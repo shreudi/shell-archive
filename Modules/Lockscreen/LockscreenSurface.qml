@@ -564,6 +564,9 @@ WlSessionLockSurface {
                                 requireHold: modelData.requireHold
                                 onClickedAction: function () {
                                     MatusLogger.log("Lock", "Executing " + modelData.label);
+                                    if (modelData.label === "suspend") {
+                                        MatusIdleService.sleepRequested();
+                                    }
                                     Quickshell.execDetached(modelData.command);
                                 }
                                 onRestoreFocus: root.restoreFocus

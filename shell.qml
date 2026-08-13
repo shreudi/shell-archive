@@ -7,6 +7,7 @@
 
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Modules.BackgroundWidgets
 import qs.Modules.Lockscreen
 import qs.Modules.Osd
@@ -16,29 +17,29 @@ import qs.Modules.UnifiedShell
 import qs.Modules.Wallpaper
 
 ShellRoot {
-    LazyLoader {
-        active: MatusConfig.wallpaperEnabled
+    // Force-instantiate boot-critical service singletons in one place.
+    MatusStartService {}
 
-        Wallpaper {}
-    }
+    // Modules
+    Wallpaper {}
 
     BackgroundWidgets {}
-
-    UnifiedShell {
-        id: unifiedShell
-    }
 
     ReservationWindows {}
 
     ScreenCorners {}
+
+    Lockscreen {}
+
+    UnifiedShell {
+        id: unifiedShell
+    }
 
     Osd {
         id: osdModule
 
         barWindowRef: MatusOverlays.barContent
     }
-
-    Lockscreen {}
 
     PolkitDialog {
         id: polkitDialog

@@ -17,7 +17,7 @@ QtObject {
     signal toggleControlCenter
     signal togglePowerMenu
     signal toggleSystemTray(var anchorWidget, var trayItemData)
-    signal toggleNotifications
+    signal toggleNotifPanel
     signal toggleMediaPlayer
     signal togglePowerProfile
     signal toggleLauncher

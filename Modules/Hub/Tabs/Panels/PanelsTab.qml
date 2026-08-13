@@ -7,7 +7,6 @@ Rectangle {
     id: root
 
     property int subViewIndex: 0
-    property var overlay: null
 
     function resetDropdowns() {
         barSubView.resetDropdowns();
@@ -34,7 +33,6 @@ Rectangle {
         BarSubView {
             id: barSubView
 
-            overlay: root.overlay
             onBackRequested: root.subViewIndex = 0
         }
 

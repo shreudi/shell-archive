@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
-import qs.Components.Visual
 import qs.Modules.ControlCenter.Components as CCComp // scanner anchor: loaded dynamically via MatusDetailHost (IGNORE UNUSED IMPORTS)
 import qs.Modules.ControlCenter.Widgets as CCWidgets // scanner anchor: detail panels loaded via MatusDetailHost (IGNORE UNUSED IMPORTS)
 
@@ -32,6 +31,8 @@ Item {
     // --- Local State ---
     property string expandedSection: ""
     property string pendingAction: ""
+
+    signal closeFinished
 
     // Approximate detail viewport heights, sized to show a fixed number of rows.
     // Base values scale with paddingMultiplier (matching row heights inside each
@@ -94,10 +95,8 @@ Item {
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         windowNamespace: "matushell:cc"
         onCloseRequested: root.close()
-        // lock is the only action that waits for closeFinished: the CC surface
-        // must be fully unmapped before WlSessionLock runs its screen copy, or
-        // the lock background snapshots CC mid-close. Power and Hub use
-        // open-after-close timers instead (no screen-copy concern).
+        // lock is called only after the CC is closed, because the lock surface uses screencopy
+        // and snapshots the screen, and looks weird if cc is mid close
         onCloseFinished: {
             if (root.pendingAction === "lock") {
                 root.pendingAction = "";
@@ -105,6 +104,7 @@ Item {
                     Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 });
             }
+            root.closeFinished();
         }
 
         // Main content column
@@ -194,12 +194,7 @@ Item {
         }
     }
 
-    // Open-after-close timers: both fire past CC's ~150ms close
-    // (motionDurationFastEffects) so the synchronous one-frame load jank lands
-    // after CC is gone. PowerMenu additionally needs to clear MatusFocusGrab's
-    // 50ms release window (no wasHeld re-grab dismissal). Hub tried
-    // Loader.asynchronous but chunking a tree that large cost more total time
-    // than the jank it avoided — sync + post-close timing is faster end-to-end.
+    // Hub and Power have delay, waits a bit for CC to close before opening the other overlay, so they don't overlap.
     Timer {
         id: hubOpenTimer
 

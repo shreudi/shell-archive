@@ -1,7 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Overlays
 import qs.Modules.ControlCenter
 import qs.Modules.MediaPlayer
@@ -17,109 +19,120 @@ Item {
     required property var shellPanel
     required property var barWindow
 
-    // control center is not lazy loaded because services are needed to function like (wifi, bluetooth, etc.)
-    ControlCenter {
-        id: controlCenter
+    // notifications are preloaded because they are needed to function like (toasts, etc.)
+    LazyLoader {
+        loading: true // preload
 
-        barWindow: root.barWindow
-        hubToggleFn: () => hubLoader.toggle()
+        Notifications {
+            id: notifications
+
+            barWindow: root.barWindow
+        }
     }
 
-    // notifications are not lazy loaded because they are needed to function like (toasts, etc.)
-    Notifications {
-        id: notifications
+    MatusDestroyableLoader {
+        id: controlCenterLoader
 
-        barWindow: root.barWindow
+        retainOnClose: true
+        asynchronous: true
+
+        sourceComponent: ControlCenter {
+            barWindow: root.barWindow
+            hubToggleFn: () => hubLoader.toggle()
+        }
     }
 
-    MatusLazyLoader {
+    MatusDestroyableLoader {
         id: notificationPanelLoader
+
+        retainOnClose: true
 
         sourceComponent: NotificationPanel {
             barWindow: root.barWindow
         }
     }
 
-    MatusLazyLoader {
+    MatusDestroyableLoader {
         id: powerProfileLoader
+
+        retainOnClose: true
 
         sourceComponent: PowerProfile {
             barWindow: root.barWindow
         }
     }
 
-    MatusLazyLoader {
+    MatusDestroyableLoader {
         id: mediaPlayerLoader
+
+        retainOnClose: true
 
         sourceComponent: MediaPlayer {
             barWindow: root.barWindow
         }
     }
 
-    MatusLazyLoader {
-        id: powerMenuLoader
+    MatusDestroyableLoader {
+        id: systemTrayLoader
 
-        // MatusCenteredOverlay maps on open() (no pre-existing grab to settle),
-        // so skip the default 100ms initTimer like Hub.
-        initInterval: 0
+        // Store args so they can be forwarded once the component finishes loading.
+        property var pendingWidget: null
+        property var pendingData: null
+
+        function toggleWithArgs(widget, data) {
+            if (!active) {
+                pendingWidget = widget;
+                pendingData = data;
+                active = true;
+            } else if (item) {
+                item.toggle(widget, data);
+            }
+        }
+
+        sourceComponent: SystemTray.SystemTrayPopup {
+            barWindow: root.barWindow
+        }
+
+        onLoaded: {
+            if (pendingWidget !== null) {
+                Qt.callLater(() => {
+                    if (item) {
+                        item.toggle(pendingWidget, pendingData);
+                    }
+                    pendingWidget = null;
+                    pendingData = null;
+                });
+            }
+        }
+    }
+
+    MatusDestroyableLoader {
+        id: powerMenuLoader
 
         sourceComponent: PowerMenu {
             barWindow: root.barWindow
         }
-
-        // Destroy on clean close so next open is a fresh instance. Skipped when
-        // PowerMenu has a pending action (suspend/hibernate delay timer) — the
-        // instance stays alive until that completes, then a later clean close destroys.
-        Connections {
-            function onCloseFinished() {
-                powerMenuLoader.active = false;
-            }
-
-            target: powerMenuLoader.item
-        }
     }
 
-    MatusLazyLoader {
+    MatusDestroyableLoader {
         id: hubLoader
-
-        // FloatingWindow creates its surface on visible=true (no focus grab like
-        // layer surfaces), so skip the default 100ms initTimer settle for snappier
-        // opens after destroy-on-close forces a full reload every time.
-        initInterval: 0
 
         sourceComponent: Hub {
             barWindow: root.barWindow
         }
-
-        // Destroy the Hub instance on close so the next open is a fresh FloatingWindow
-        // at default dimensions — mirrors caelestia nexus (WindowFactory.qml), where a
-        // destroyed surface can't accumulate user resize state. Both toggle entry points
-        // (MatusOverlays.toggleHub, CC's hubToggleFn) route through this loader.
-        Connections {
-            function onCloseFinished() {
-                hubLoader.active = false;
-            }
-
-            target: hubLoader.item
-        }
     }
 
-    MatusLazyLoader {
-        id: systemTrayLoader
-
-        sourceComponent: SystemTray.SystemTrayPopup {}
-    }
-
+    // To toggle overlays
     Connections {
         function onToggleControlCenter() {
-            controlCenter.toggle();
+            controlCenterLoader.toggle();
         }
 
         function onTogglePowerMenu() {
             powerMenuLoader.toggle();
         }
 
-        function onToggleNotifications() {
+        function onToggleNotifPanel() {
             notificationPanelLoader.toggle();
         }
 
@@ -140,11 +153,30 @@ Item {
         }
 
         function onToggleSystemTray(anchorWidget, trayItemData) {
-            if (!systemTrayLoader.active)
-                systemTrayLoader.active = true;
-            Qt.callLater(() => systemTrayLoader.item.toggle(anchorWidget, trayItemData));
+            systemTrayLoader.toggleWithArgs(anchorWidget, trayItemData);
         }
 
         target: MatusOverlays
+    }
+
+    // To flush warm loaders
+    Connections {
+        function onSleepRequested() {
+            controlCenterLoader.flush();
+            notificationPanelLoader.flush();
+            mediaPlayerLoader.flush();
+            powerProfileLoader.flush();
+        }
+
+        function onScreenIsOffChanged() {
+            if (MatusIdleService.screenIsOff) {
+                controlCenterLoader.flush();
+                notificationPanelLoader.flush();
+                mediaPlayerLoader.flush();
+                powerProfileLoader.flush();
+            }
+        }
+
+        target: MatusIdleService
     }
 }

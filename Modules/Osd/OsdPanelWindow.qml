@@ -11,6 +11,8 @@ PanelWindow {
 
     property var barWindowRef: null
 
+    signal closeFinished
+
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
@@ -19,6 +21,9 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     anchors.top: true
     margins.top: (barWindowRef ? barWindowRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd
+
+    onVisibleChanged: if (!visible)
+        closeFinished()
 
     Binding {
         target: root

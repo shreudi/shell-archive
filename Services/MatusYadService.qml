@@ -21,21 +21,17 @@ Item {
     // floating. Callers may override per-pick but should not without reason.
     readonly property int defaultWidth: 840
     readonly property int defaultHeight: 560
-    property var overlayRef: null
     property var callback: null
 
     // ponytail: no concurrent pick support — a second pick() overwrites the
-    // pending callback/overlayRef. Impossible in practice given the modal
-    // overlay-close/reopen flow, but single-flight by design.
+    // pending callback. Impossible in practice, but single-flight by design.
 
     // --- Public methods ---
 
     // Open a yad file/folder picker. Calls `callback(selectedPath)` only on
-    // success (non-empty stdout). When `overlay` is passed, it is closed on
-    // pick start and reopened on exit so the picker isn't obscured.
-    // options: { title, directory?, preview?, startDir?, width?, height?, overlay? }
+    // success (non-empty stdout).
+    // options: { title, directory?, preview?, startDir?, width?, height? }
     function pick(options, callbackFn) {
-        root.overlayRef = options.overlay || null;
         root.callback = callbackFn || null;
 
         var args = ["yad", "--file", "--center", "--on-top"];
@@ -68,14 +64,9 @@ Item {
                     root.callback(path);
             }
         }
-        onStarted: if (root.overlayRef)
-            root.overlayRef.close()
         onExited: function (exitCode) {
             if (exitCode !== 0)
                 MatusLogger.log("Yad", "Picker cancelled (exit " + exitCode + ")");
-            if (root.overlayRef)
-                root.overlayRef.open();
-            root.overlayRef = null;
             root.callback = null;
         }
     }

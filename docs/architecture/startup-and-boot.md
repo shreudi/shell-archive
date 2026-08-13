@@ -54,7 +54,7 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 ### 3.1 Wallpaper manager disable (`wallpaperEnabled`)
 
 `MatusConfig.wallpaperEnabled` (default `true`) is the master switch for the wallpaper manager. When `false`:
-- `Wallpaper {}` is gated behind a Quickshell `LazyLoader` in `shell.qml` — no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated (its boot anchor lives in `Wallpaper.qml`).
+- `Wallpaper {}` is instantiated unconditionally in `shell.qml` (`shell.qml:19`). A `LazyLoader` gated by `activeAsync: MatusConfig.wallpaperEnabled` lives inside `Modules/Wallpaper/Wallpaper.qml:10` — so no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated when disabled (its boot anchor, `wpServiceAnchor`, lives in `WallpaperContent.qml:17`). Setting `wallpaperEnabled` to `false` at runtime destroys the loaded component and reclaims its RAM.
 - `MatusWallpaperService.maybeStartupMatugen()` / `recolor()` / `runMatugen()` early-return — Matushell never spawns `matugen image`.
 - The bar widget (`isWidgetVisible` case in `BarContent.qml`), the picker `GlobalShortcut` (Loader-gated), and dependent `WallpaperSettings` rows are hidden.
 
@@ -81,11 +81,19 @@ Connections {
 
 ## 5. Black Boot Backdrop
 
-The `Wallpaper` PanelWindow uses `color: "black"` (`Wallpaper.qml:61`) for a true black first frame. The in-card `baseColor` Rectangle (`Theming.surface`) handles normal crossfade fallback only.
+The `Wallpaper` PanelWindow uses `color: "black"` (`WallpaperContent.qml:56`) for a true black first frame. The in-card `baseColor` Rectangle (`Theming.surface`) handles normal crossfade fallback only.
 
 ---
 
-## 6. Anti-Patterns
+## 6. Service Boot Anchoring
+
+Services are `pragma Singleton`, instantiated on first reference. Most are pulled in naturally by always-loaded modules (Audio/Display via `Osd.qml`, Weather/CPU/Memory via bar widgets, NightLight via `ThemeToggle.qml`). The rest — services whose only hosting panels are destroy-on-close (Network, Bluetooth, Mpris, Battery, PowerProfile, Idle) — are force-referenced in one place: `Services/MatusStartService.qml`, instantiated from `shell.qml:21`. Without it they'd load only on first panel open, too late for idle inhibition, battery polling, or mpris state. Add new boot-critical services there, not as scattered property bindings on `ShellRoot`.
+
+This does NOT conflict with the "no central boot coordinator" anti-pattern below — that concerns *surface reveal* gating, not service instantiation.
+
+---
+
+## 7. Anti-Patterns
 
 *   **Don't map a visible `PanelWindow` ungated.** New always-on surfaces MUST gate their reveal on `MatusOverlays.shellReady` — opacity-gate (2.1) or visible-gate (2.2).
 *   **No central boot coordinator.** Each surface gates itself. No `BootManager`, no phased state machine, no N-boolean aggregator.

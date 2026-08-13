@@ -55,6 +55,9 @@ Item {
         return (currentMonitor && currentMonitor.activeWorkspace) ? currentMonitor.activeWorkspace.hasFullscreen : false;
     }
 
+    // --- Local State ---
+    property string pendingUnpinAppId: ""
+
     // --- Dock content ---
     // Horizontal strip of app buttons — pinned apps, separator, then running apps.
     Row {
@@ -72,9 +75,9 @@ Item {
 
                 appToplevel: modelData
 
-                onUnpinRequested: function(appId) {
-                    unpinPopup.pendingAppId = appId;
-                    unpinPopup.show();
+                onUnpinRequested: function (appId) {
+                    root.pendingUnpinAppId = appId;
+                    unpinPopup.show("Unpin App", "", "Are you sure you want to remove this app from the dock?", "Unpin");
                 }
             }
         }
@@ -102,21 +105,20 @@ Item {
         }
     }
 
-    // ponytail: shared popup instance to avoid per-button PanelWindow overhead
-    MatusConfirmPopup {
+    // Destroy-on-close confirm popup for unpinning. pendingUnpinAppId lives on the
+    // stable root (not the destroyable item) so it survives the popup being torn
+    // down between confirms.
+    MatusLazyConfirmPopup {
         id: unpinPopup
 
-        property string pendingAppId: ""
-
-        barWindow: ({ "screen": root.panelScreen })
-        title: "Unpin App"
-        description: "Are you sure you want to remove this app from the dock?"
-        confirmLabel: "Unpin"
+        barWindow: ({
+                "screen": root.panelScreen
+            })
         confirmColor: Theming.error
         confirmTextColor: Theming.errorOn
-
         onConfirmed: {
-            if (pendingAppId !== "") MatusTaskbarService.togglePin(pendingAppId);
+            if (root.pendingUnpinAppId !== "")
+                MatusTaskbarService.togglePin(root.pendingUnpinAppId);
         }
     }
 }

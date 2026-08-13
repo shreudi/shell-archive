@@ -108,7 +108,6 @@ Column {
     // --- Internal State ---
     // Accordion: opening one card collapses any others. Reset when Settings closes.
     property string expandedSection: ""
-    property var overlay: null
 
     function availableFor() {
         var used = [].concat(MatusConfig.barLeftLayout, MatusConfig.barMiddleLayout, MatusConfig.barRightLayout);
@@ -140,8 +139,7 @@ Column {
         MatusYadService.pick({
             "title": "Pick OS icon",
             "preview": true,
-            "fileFilter": "Images | *.png *.svg *.svgz *.jpg *.jpeg *.webp",
-            "overlay": root.overlay
+            "fileFilter": "Images | *.png *.svg *.svgz *.jpg *.jpeg *.webp"
         }, function (path) {
             MatusConfig.osIconPath = path;
             MatusLogger.log("Set", "OS icon path: " + path);
