@@ -321,7 +321,7 @@ Rectangle {
     }
 
     // Lazy wifi password popup loader
-    Loader {
+    MatusDestroyableLoader {
         id: wifiPasswordPopupLoader
 
         active: false
@@ -354,7 +354,7 @@ Rectangle {
     }
 
     // Lazy enterprise (WPA-EAP / 802.1X) credentials popup loader
-    Loader {
+    MatusDestroyableLoader {
         id: wifiEnterprisePopupLoader
 
         active: false

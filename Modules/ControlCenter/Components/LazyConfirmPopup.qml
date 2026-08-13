@@ -2,7 +2,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Overlays
 
-Loader {
+MatusDestroyableLoader {
     id: root
 
     // --- Public API ---
