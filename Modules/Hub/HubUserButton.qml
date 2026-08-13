@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Visual
@@ -37,60 +37,46 @@ Rectangle {
         anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingMd
 
-        // Profile picture with circular mask
+        // Profile picture with circular clip
         Item {
             id: avatarContainer
 
             width: Theming.iconCircleSize * 1.2
             height: Theming.iconCircleSize * 1.2
 
-            // maskSource for the face MultiEffect — visible:true is required (see
-            // UserSection.qml): a visible:false mask gets its FBO pruned in Qt6.
-            Item {
-                id: avatarMask
-
-                anchors.fill: parent
-                visible: true
-                layer.enabled: true
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: width / 2
-                    color: "white"
-                }
-            }
-
-            Rectangle {
-                id: avatarBg
-
+            // ClippingRectangle clips the Image to a circle natively — no
+            // layer/maskSource/FBO workaround. Same pattern as
+            // UserAccountView.qml and LockscreenSurface.qml.
+            ClippingRectangle {
                 anchors.fill: parent
                 radius: width / 2
-                color: Theming.surfaceContainerHighest
+                color: Theming.primaryContainer
 
+                Image {
+                    id: faceImage
+
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    smooth: true
+                    mipmap: true
+                    sourceSize.width: width * 2
+                    sourceSize.height: height * 2
+                    source: MatusFaceService.faceUrl
+                    cache: false
+                    visible: status === Image.Ready
+                }
+
+                // account_circle fallback (end4 convention) on primaryContainer.
+                // Avatar keeps its own primaryContainer identity regardless of tile
+                // selection state, so fallback color is constant.
                 MatusIcon {
                     anchors.centerIn: parent
-                    text: "person"
-                    color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
+                    text: "account_circle"
+                    fill: 1
+                    color: Theming.primaryContainerOn
                     font.pixelSize: Theming.iconSizeLg
                     visible: faceImage.status !== Image.Ready
-                }
-            }
-
-            Image {
-                id: faceImage
-
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectCrop
-                source: MatusFaceService.faceUrl
-                cache: false
-                visible: status === Image.Ready
-                layer.enabled: true
-
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: avatarMask
-                    maskSpreadAtMin: 1
-                    maskThresholdMin: 0.5
                 }
             }
         }

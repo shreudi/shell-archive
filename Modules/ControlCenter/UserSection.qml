@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
@@ -29,65 +29,47 @@ Rectangle {
         anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingMd
 
-            // Profile Picture with circular mask
+            // Profile picture with circular clip
             Item {
                 id: avatarContainer
 
                 width: Theming.iconCircleSize * 1.2
                 height: Theming.iconCircleSize * 1.2
 
-                // maskSource for the face MultiEffect. MUST stay visible:true — in Qt6
-                // a visible:false + layer.enabled item used as a MultiEffect maskSource
-                // gets its FBO pruned, leaving an empty mask (face renders blank).
-                // The opaque avatarBg below covers this white circle so it's never seen.
-                Item {
-                    id: progressMask
-
+                // ClippingRectangle clips the Image to a circle natively — no
+                // layer/maskSource/FBO workaround. Same pattern as
+                // UserAccountView.qml and LockscreenSurface.qml.
+                ClippingRectangle {
                     anchors.fill: parent
-                    visible: true
-                    layer.enabled: true
+                    radius: width / 2
+                    color: Theming.primaryContainer
 
-                    Rectangle {
+                    Image {
+                        id: faceImage
+
                         anchors.fill: parent
-                        radius: width / 2
-                        color: "white"
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        smooth: true
+                        mipmap: true
+                        sourceSize.width: width * 2
+                        sourceSize.height: height * 2
+                        source: MatusFaceService.faceUrl
+                        cache: false
+                        visible: status === Image.Ready
+                    }
+
+                    // account_circle fallback (end4 convention) on primaryContainer
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: "account_circle"
+                        fill: 1
+                        color: Theming.primaryContainerOn
+                        font.pixelSize: Theming.iconSizeLg
+                        visible: faceImage.status !== Image.Ready
                     }
                 }
-
-            Rectangle {
-                id: avatarBg
-
-                anchors.fill: parent
-                radius: width / 2
-                color: Theming.surfaceContainerHighest
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: "person"
-                    color: Theming.surfaceVariantOn
-                    font.pixelSize: Theming.iconSizeLg
-                    visible: faceImage.status !== Image.Ready
-                }
             }
-
-            Image {
-                id: faceImage
-
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectCrop
-                source: MatusFaceService.faceUrl
-                cache: false
-                visible: status === Image.Ready
-                layer.enabled: true
-
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: progressMask
-                    maskSpreadAtMin: 1
-                    maskThresholdMin: 0.5
-                }
-            }
-        }
 
         // Username & Uptime details
         ColumnLayout {
