@@ -82,20 +82,15 @@ Item {
             anchorSection = barWindow.getSectionForWidget(toggleWidgetId);
         }
 
-        contentWindow.screen = screen;
-        bgWindow.screen = screen;
-
         const effectiveBarWidth = !barWindow.isHugging ? (barWindow.insetWidth * MatusConfig.barWidth / 100) : barWindow.width;
         const barLeftOffset = !barWindow.isHugging ? ((barWindow.width - effectiveBarWidth) / 2) : barWindow.frameInset;
         const sideMargin = barLeftOffset + Theming.barPadding;
         const safeFloatMargin = barLeftOffset + (barWindow.isWaterdrop ? barWindow.barContentHeight / 2 : MatusConfig.barFloatRadius);
 
-        contentWindow.WlrLayershell.margins.left = 0;
-        contentWindow.WlrLayershell.margins.right = 0;
-
         const defaultConnectedMargin = !barWindow.isHugging ? safeFloatMargin : barWindow.frameInset;
         const targetMargin = root.isConnected ? defaultConnectedMargin : (sideMargin - root.overshootBuffer);
 
+        let targetX = 0;
         if (root.anchorWidget !== null && anchorWidget.QsWindow) {
             const pos = anchorWidget.QsWindow.mapFromItem(anchorWidget, 0, 0);
             const widgetCenterX = pos.x + anchorWidget.width / 2;
@@ -104,20 +99,20 @@ Item {
             let calculatedLeft = widgetCenterX - centerOffset;
             const limitLeft = targetMargin;
 
-            calculatedLeft = Math.max(limitLeft - 20, Math.min(calculatedLeft, screen.width - limitLeft - 20 - root.popupWidth - root.connectionPadding));
-            contentWindow.WlrLayershell.margins.left = Math.round(calculatedLeft);
+            targetX = Math.max(limitLeft - 20, Math.min(calculatedLeft, screen.width - limitLeft - 20 - root.popupWidth - root.connectionPadding));
         } else {
             if (root.anchorSection === "left") {
-                contentWindow.WlrLayershell.margins.left = Math.round(targetMargin - 20);
+                targetX = targetMargin - 20;
             } else if (root.anchorSection === "right") {
-                contentWindow.WlrLayershell.margins.right = Math.round(targetMargin - 20);
+                targetX = screen.width - (root.popupWidth + root.connectionPadding + 40) - (targetMargin - 20);
             } else if (root.anchorSection === "middle") {
                 const middleAnchor = barWindow.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
-                contentWindow.WlrLayershell.margins.left = Math.round(middleAnchor - 20);
+                targetX = middleAnchor - 20;
             }
         }
 
-        contentWindow.WlrLayershell.margins.top = Math.round(root.isConnected ? barWindow.barBottomY : (barWindow.barBottomY + Theming.barPadding - 20));
+        contentWindow.x = Math.round(targetX);
+        contentWindow.y = Math.round(root.isConnected ? barWindow.barBottomY : (barWindow.barBottomY + Theming.barPadding - 20));
 
         bgWindow.visible = true;
         contentWindow.visible = true;
@@ -162,6 +157,8 @@ Item {
         isOpen ? close() : open();
     }
 
+    anchors.fill: parent
+
     Component.onCompleted: {
         if (MatusOverlays.shellReady)
             preRegister();
@@ -194,23 +191,14 @@ Item {
     }
 
     // --- Child Objects ---
+
     // Background scrim: for click-outside catcher
-    PanelWindow {
+    Item {
         id: bgWindow
 
         visible: false
-        color: "transparent"
-        WlrLayershell.namespace: root.bgNamespace !== "" ? root.bgNamespace : (root.windowNamespace + ":bg")
-        WlrLayershell.layer: WlrLayershell.Top
-        WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
-        anchors {
-            top: true
-            left: true
-            right: true
-            bottom: true
-        }
+        anchors.fill: parent
+        anchors.topMargin: barWindow ? barWindow.barBottomY : 0
 
         MouseArea {
             anchors.fill: parent
@@ -218,34 +206,12 @@ Item {
         }
     }
 
-    PanelWindow {
+    Item {
         id: contentWindow
 
         visible: false
-        color: "transparent"
-        WlrLayershell.namespace: root.windowNamespace
-        WlrLayershell.layer: WlrLayershell.Overlay
-        WlrLayershell.exclusiveZone: -1
-        // ef2850f guard: never take keyboard focus on an empty workspace. Releasing
-        // OnDemand focus on unmap triggers Hyprland's focus restoration → MRU fallback
-        // → special workspace reopens (gotcha #12). No focus taken → nothing to
-        // restore → no MRU. The bgWindow scrim handles click-outside dismissal.
-        WlrLayershell.keyboardFocus: {
-            if (!contentWindow.visible)
-                return WlrKeyboardFocus.None;
-
-            if (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.toplevels.values.length === 0)
-                return WlrKeyboardFocus.None;
-
-            return WlrKeyboardFocus.OnDemand;
-        }
-
-        implicitWidth: root.popupWidth + root.connectionPadding + 40
-        implicitHeight: root.popupHeight + 40
-
-        anchors.left: root.anchorWidget !== null || root.anchorSection === "left" || root.anchorSection === "middle"
-        anchors.right: root.anchorWidget === null && root.anchorSection === "right"
-        anchors.top: true
+        width: root.popupWidth + root.connectionPadding + 40
+        height: root.popupHeight + 40
 
         Item {
             id: contentHost

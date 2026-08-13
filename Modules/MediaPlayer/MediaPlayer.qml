@@ -41,6 +41,8 @@ Item {
         overlay.toggle();
     }
 
+    anchors.fill: parent
+
     MatusAnchoredOverlay {
         id: overlay
 

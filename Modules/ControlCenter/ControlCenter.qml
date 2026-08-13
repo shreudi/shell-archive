@@ -84,6 +84,8 @@ Item {
         overlay.toggle();
     }
 
+    anchors.fill: parent
+
     // Panel overlay with anchored positioning
     MatusAnchoredOverlay {
         id: overlay

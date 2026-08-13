@@ -33,6 +33,7 @@ Item {
     MatusDestroyableLoader {
         id: controlCenterLoader
 
+        anchors.fill: parent
         retainOnClose: true
         asynchronous: true
 
@@ -45,6 +46,7 @@ Item {
     MatusDestroyableLoader {
         id: notificationPanelLoader
 
+        anchors.fill: parent
         retainOnClose: true
 
         sourceComponent: NotificationPanel {
@@ -55,6 +57,7 @@ Item {
     MatusDestroyableLoader {
         id: powerProfileLoader
 
+        anchors.fill: parent
         retainOnClose: true
 
         sourceComponent: PowerProfile {
@@ -65,6 +68,7 @@ Item {
     MatusDestroyableLoader {
         id: mediaPlayerLoader
 
+        anchors.fill: parent
         retainOnClose: true
 
         sourceComponent: MediaPlayer {
@@ -89,10 +93,6 @@ Item {
             }
         }
 
-        sourceComponent: SystemTray.SystemTrayPopup {
-            barWindow: root.barWindow
-        }
-
         onLoaded: {
             if (pendingWidget !== null) {
                 Qt.callLater(() => {
@@ -103,6 +103,12 @@ Item {
                     pendingData = null;
                 });
             }
+        }
+
+        anchors.fill: parent
+
+        sourceComponent: SystemTray.SystemTrayPopup {
+            barWindow: root.barWindow
         }
     }
 

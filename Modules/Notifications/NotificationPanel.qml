@@ -63,6 +63,8 @@ Item {
         isOpen ? close() : open();
     }
 
+    anchors.fill: parent
+
     // add some delay only for during open
     onIsOpenChanged: {
         if (isOpen && MatusNotificationService.notificationCount === 0)

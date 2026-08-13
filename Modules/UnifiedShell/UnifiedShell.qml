@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import qs.Core
 
 Item {
@@ -36,7 +37,18 @@ Item {
             // off-surface. Committing Exclusive at runtime makes Hyprland tear down
             // the grab via LayerSurface::onCommit → setGrab(nullptr) → cleared.
             // Driven by DrawersContent.needsKeyboardFocus.
-            WlrLayershell.keyboardFocus: (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: {
+                if (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus)
+                    return WlrKeyboardFocus.OnDemand;
+
+                if (MatusOverlays.activePopups > 0) {
+                    if (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.toplevels.values.length === 0)
+                        return WlrKeyboardFocus.None;
+                    return WlrKeyboardFocus.OnDemand;
+                }
+
+                return WlrKeyboardFocus.None;
+            }
 
             anchors {
                 top: true
@@ -47,7 +59,11 @@ Item {
 
             // Input mask: capture only the interactive hitboxes from bar + drawers;
             // everything else passes through to windows below.
-            mask: UnifiedShellMask {
+            mask: MatusOverlays.activePopups > 0 ? null : unifiedShellMask
+
+            UnifiedShellMask {
+                id: unifiedShellMask
+
                 barContent: barContentLoader.item
                 drawersContent: drawersContentLoader.item
             }
