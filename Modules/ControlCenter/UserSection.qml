@@ -72,6 +72,7 @@ Rectangle {
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
                 source: MatusFaceService.faceUrl
+                cache: false
                 visible: status === Image.Ready
                 layer.enabled: true
 

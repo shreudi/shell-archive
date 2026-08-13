@@ -20,7 +20,7 @@ Item {
     // automatically whenever bustTs changes after a successful pick.
     // Defaults to ~/.face (also what pickImage() writes to); falls back to
     // ~/.face.icon if ~/.face doesn't exist — handled by faceFallbackProbe below.
-    readonly property url faceUrl: "file://" + home + "/" + faceFile + "?t=" + bustTs
+    readonly property url faceUrl: "file://" + home + "/" + faceFile
 
     // --- Internal state ---
 
@@ -60,8 +60,11 @@ Item {
 
         onExited: function (exitCode) {
             if (exitCode === 0) {
-                faceFile = ".face";   // picked image is always written to ~/.face
-                bustTs = Date.now();
+                faceFile = "";
+                Qt.callLater(() => {
+                    faceFile = ".face";
+                    bustTs = Date.now();
+                });
                 MatusLogger.log("Pro", "Profile picture updated");
             } else {
                 MatusLogger.error("Pro", "cp failed (exit " + exitCode + ")");
