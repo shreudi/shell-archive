@@ -33,6 +33,8 @@ Item {
     property string expandedSection: ""
     property string pendingAction: ""
 
+    signal closeFinished
+
     // Approximate detail viewport heights, sized to show a fixed number of rows.
     // Base values scale with paddingMultiplier (matching row heights inside each
     // detail widget); list margins (spacingSm + spacingSm + spacingMd) scale with
@@ -99,6 +101,7 @@ Item {
         // the lock background snapshots CC mid-close. Power and Hub use
         // open-after-close timers instead (no screen-copy concern).
         onCloseFinished: {
+            root.closeFinished();
             if (root.pendingAction === "lock") {
                 root.pendingAction = "";
                 Qt.callLater(function () {

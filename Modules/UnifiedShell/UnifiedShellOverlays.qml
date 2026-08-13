@@ -25,53 +25,115 @@ Item {
         barWindow: root.barWindow
     }
 
-    LazyLoader {
+    MatusDestroyableLoader {
         id: controlCenterLoader
 
-        loading: true
+        initInterval: 0
 
-        ControlCenter {
+        sourceComponent: ControlCenter {
             barWindow: root.barWindow
             hubToggleFn: () => hubLoader.toggle()
         }
+
+        Connections {
+            function onCloseFinished() {
+                controlCenterLoader.active = false;
+            }
+
+            target: controlCenterLoader.item
+        }
     }
 
-    LazyLoader {
+    MatusDestroyableLoader {
         id: notificationPanelLoader
 
-        loading: true
+        initInterval: 0
 
-        NotificationPanel {
+        sourceComponent: NotificationPanel {
             barWindow: root.barWindow
+        }
+
+        Connections {
+            function onCloseFinished() {
+                notificationPanelLoader.active = false;
+            }
+
+            target: notificationPanelLoader.item
         }
     }
 
-    LazyLoader {
+    MatusDestroyableLoader {
         id: powerProfileLoader
 
-        loading: true
+        initInterval: 0
 
-        PowerProfile {
+        sourceComponent: PowerProfile {
             barWindow: root.barWindow
+        }
+
+        Connections {
+            function onCloseFinished() {
+                powerProfileLoader.active = false;
+            }
+
+            target: powerProfileLoader.item
         }
     }
 
-    LazyLoader {
+    MatusDestroyableLoader {
         id: mediaPlayerLoader
 
-        loading: true
+        initInterval: 0
 
-        MediaPlayer {
+        sourceComponent: MediaPlayer {
             barWindow: root.barWindow
+        }
+
+        Connections {
+            function onCloseFinished() {
+                mediaPlayerLoader.active = false;
+            }
+
+            target: mediaPlayerLoader.item
         }
     }
 
-    LazyLoader {
+    MatusDestroyableLoader {
         id: systemTrayLoader
 
-        loading: true
+        // Store args so they can be forwarded once the component finishes loading.
+        property var pendingWidget: null
+        property var pendingData: null
 
-        SystemTray.SystemTrayPopup {}
+        function toggleWithArgs(widget, data) {
+            if (!active) {
+                pendingWidget = widget;
+                pendingData = data;
+                active = true;
+            } else if (item) {
+                item.toggle(widget, data);
+            }
+        }
+
+        initInterval: 0
+
+        sourceComponent: SystemTray.SystemTrayPopup {}
+
+        onLoaded: {
+            if (pendingWidget !== null) {
+                item.toggle(pendingWidget, pendingData);
+                pendingWidget = null;
+                pendingData = null;
+            }
+        }
+
+        Connections {
+            function onCloseFinished() {
+                systemTrayLoader.active = false;
+            }
+
+            target: systemTrayLoader.item
+        }
     }
 
     MatusDestroyableLoader {
@@ -116,8 +178,7 @@ Item {
 
     Connections {
         function onToggleControlCenter() {
-            if (controlCenterLoader.active)
-                controlCenterLoader.item.toggle();
+            controlCenterLoader.toggle();
         }
 
         function onTogglePowerMenu() {
@@ -125,18 +186,15 @@ Item {
         }
 
         function onToggleNotifPanel() {
-            if (notificationPanelLoader.active)
-                notificationPanelLoader.item.toggle();
+            notificationPanelLoader.toggle();
         }
 
         function onToggleMediaPlayer() {
-            if (mediaPlayerLoader.active)
-                mediaPlayerLoader.item.toggle();
+            mediaPlayerLoader.toggle();
         }
 
         function onTogglePowerProfile() {
-            if (powerProfileLoader.active)
-                powerProfileLoader.item.toggle();
+            powerProfileLoader.toggle();
         }
 
         function onToggleHub() {
@@ -148,8 +206,7 @@ Item {
         }
 
         function onToggleSystemTray(anchorWidget, trayItemData) {
-            if (systemTrayLoader.active)
-                systemTrayLoader.item.toggle(anchorWidget, trayItemData);
+            systemTrayLoader.toggleWithArgs(anchorWidget, trayItemData);
         }
 
         target: MatusOverlays

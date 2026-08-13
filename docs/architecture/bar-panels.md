@@ -107,8 +107,7 @@ All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffec
 
 ## 5. Sub-Panel Lifecycle Management
 
-*   **Preloaded (Always In RAM):** `ControlCenter`, `NotificationPanel`, `MediaPlayer`, `PowerProfile`, and `SystemTrayPopup` use Quickshell `LazyLoader` with `loading: true` to preload asynchronously during idle frames at startup for instant opening.
-*   **Destroyed-on-Close:** Rarely accessed panels (`PowerMenu`, `Hub`, `Lockscreen`, `PolkitDialog`) use `MatusDestroyableLoader` (`Components/Overlays/MatusDestroyableLoader.qml`) with `active: false` and destroy themselves completely upon closing to reclaim RAM.
+*   **Destroyed-on-Close:** All overlay panels use `MatusDestroyableLoader` (`Components/Overlays/MatusDestroyableLoader.qml`) and destroy themselves completely upon closing to reclaim RAM: `ControlCenter`, `NotificationPanel`, `MediaPlayer`, `PowerProfile`, `SystemTrayPopup`, `PowerMenu`, `Hub`, `Lockscreen`, and `PolkitDialog`. Each panel exposes a root `closeFinished` signal (forwarded from its internal `MatusAnchoredOverlay`) that the loader listens to in order to set `active = false` after the close animation completes.
 
 ---
 
