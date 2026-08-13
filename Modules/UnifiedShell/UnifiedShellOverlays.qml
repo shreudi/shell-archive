@@ -20,6 +20,7 @@ Item {
 
     LazyLoader {
         id: controlCenterLoader
+
         loading: true
 
         ControlCenter {
@@ -37,6 +38,7 @@ Item {
 
     LazyLoader {
         id: notificationPanelLoader
+
         loading: true
 
         NotificationPanel {
@@ -46,6 +48,7 @@ Item {
 
     LazyLoader {
         id: powerProfileLoader
+
         loading: true
 
         PowerProfile {
@@ -55,6 +58,7 @@ Item {
 
     LazyLoader {
         id: mediaPlayerLoader
+
         loading: true
 
         MediaPlayer {
@@ -112,6 +116,7 @@ Item {
 
     LazyLoader {
         id: systemTrayLoader
+
         loading: true
 
         SystemTray.SystemTrayPopup {}

@@ -16,11 +16,7 @@ import qs.Modules.UnifiedShell
 import qs.Modules.Wallpaper
 
 ShellRoot {
-    LazyLoader {
-        active: MatusConfig.wallpaperEnabled
-
-        Wallpaper {}
-    }
+    Wallpaper {}
 
     BackgroundWidgets {}
 
