@@ -6,8 +6,6 @@ import qs.Modules.Hub
 HubView {
     id: root
 
-    property var overlay: null
-
     signal backRequested
 
     function resetDropdowns() {
@@ -22,7 +20,6 @@ HubView {
     BarSettings {
         id: barSettings
 
-        overlay: root.overlay
         width: parent.width
     }
 }

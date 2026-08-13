@@ -14,7 +14,6 @@ import qs.Modules.Hub
 HubView {
     id: root
 
-    property var overlay: null
     property int activeProvider: 0
 
     signal backRequested
@@ -130,8 +129,7 @@ HubView {
                                 MatusLogger.log("Wp", "Opening folder picker");
                                 MatusYadService.pick({
                                     "title": "Pick wallpaper folder",
-                                    "directory": true,
-                                    "overlay": root.overlay
+                                    "directory": true
                                 }, function (path) {
                                     MatusWallpaperService.addDirectory(path);
                                 });
