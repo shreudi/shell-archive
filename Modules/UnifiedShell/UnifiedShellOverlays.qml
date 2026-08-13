@@ -38,14 +38,6 @@ Item {
             barWindow: root.barWindow
             hubToggleFn: () => hubLoader.toggle()
         }
-
-        Connections {
-            function onCloseFinished() {
-                controlCenterLoader.active = false;
-            }
-
-            target: controlCenterLoader.item
-        }
     }
 
     MatusDestroyableLoader {
@@ -55,14 +47,6 @@ Item {
 
         sourceComponent: NotificationPanel {
             barWindow: root.barWindow
-        }
-
-        Connections {
-            function onCloseFinished() {
-                notificationPanelLoader.active = false;
-            }
-
-            target: notificationPanelLoader.item
         }
     }
 
@@ -74,14 +58,6 @@ Item {
         sourceComponent: PowerProfile {
             barWindow: root.barWindow
         }
-
-        Connections {
-            function onCloseFinished() {
-                powerProfileLoader.active = false;
-            }
-
-            target: powerProfileLoader.item
-        }
     }
 
     MatusDestroyableLoader {
@@ -91,14 +67,6 @@ Item {
 
         sourceComponent: MediaPlayer {
             barWindow: root.barWindow
-        }
-
-        Connections {
-            function onCloseFinished() {
-                mediaPlayerLoader.active = false;
-            }
-
-            target: mediaPlayerLoader.item
         }
     }
 
@@ -136,14 +104,6 @@ Item {
                 });
             }
         }
-
-        Connections {
-            function onCloseFinished() {
-                systemTrayLoader.active = false;
-            }
-
-            target: systemTrayLoader.item
-        }
     }
 
     MatusDestroyableLoader {
@@ -154,17 +114,6 @@ Item {
         sourceComponent: PowerMenu {
             barWindow: root.barWindow
         }
-
-        // Destroy on clean close so next open is a fresh instance. Skipped when
-        // PowerMenu has a pending action (suspend/hibernate delay timer) — the
-        // instance stays alive until that completes, then a later clean close destroys.
-        Connections {
-            function onCloseFinished() {
-                powerMenuLoader.active = false;
-            }
-
-            target: powerMenuLoader.item
-        }
     }
 
     MatusDestroyableLoader {
@@ -174,15 +123,6 @@ Item {
 
         sourceComponent: Hub {
             barWindow: root.barWindow
-        }
-
-        // Destroy the Hub instance on close so the next open is a fresh FloatingWindow
-        Connections {
-            function onCloseFinished() {
-                hubLoader.active = false;
-            }
-
-            target: hubLoader.item
         }
     }
 

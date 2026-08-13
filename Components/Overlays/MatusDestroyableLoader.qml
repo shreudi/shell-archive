@@ -42,6 +42,15 @@ Loader {
         }
     }
 
+    Connections {
+        function onCloseFinished() {
+            root.active = false;
+        }
+
+        target: root.item
+        ignoreUnknownSignals: true
+    }
+
     Timer {
         id: initTimer
 
