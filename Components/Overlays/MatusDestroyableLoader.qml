@@ -1,8 +1,8 @@
 import QtQuick
 
-// Reusable lazy-load pattern for panels accessed rarely (Settings, PowerMenu, Hub).
+// Reusable destroy-on-close loader pattern for panels accessed rarely (Settings, PowerMenu, Hub).
 // Wraps a Loader with the toggle/pending/timer dance so callers don't copy-paste it.
-// Usage: MatusLazyLoader { id: foo; sourceComponent: SomePanel { barWindow: root } }
+// Usage: MatusDestroyableLoader { id: foo; sourceComponent: SomePanel { barWindow: root } }
 Loader {
     id: root
 
