@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Core
-import qs.Services as MatusServices
+import qs.Services
 import qs.Components.Sliders
 import qs.Components.Visual
 import qs.Modules.ControlCenter.Widgets as CCWidgets
@@ -34,21 +34,21 @@ Rectangle {
             color: "transparent"
             mode: MatusSliderRow.Mode.Compact
             sliderVariant: MatusSlider.Variant.M
-            trackIcon: MatusServices.MatusAudioService.outputMuted === true || MatusServices.MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
+            trackIcon: MatusAudioService.outputMuted === true || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
             sliderIconMode: MatusSlider.IconMode.Inset
-            value: MatusServices.MatusAudioService.outputVolume || 0
-            sliderEnabled: MatusServices.MatusAudioService.hasOutput === true
-            active: MatusServices.MatusAudioService.hasOutput === true && !MatusServices.MatusAudioService.outputMuted && MatusServices.MatusAudioService.outputVolume > 0
+            value: MatusAudioService.outputVolume || 0
+            sliderEnabled: MatusAudioService.hasOutput === true
+            active: MatusAudioService.hasOutput === true && !MatusAudioService.outputMuted && MatusAudioService.outputVolume > 0
             unit: "%"
             iconClickable: true
             expandable: true
             expanded: root.expandedSection === "audioOutput"
             innerContentHeight: root.detailHeightForSection ? root.detailHeightForSection("audioOutput") : 250
             onSliderValueChanged: function (v) {
-                MatusServices.MatusAudioService.suppressOsd();
-                MatusServices.MatusAudioService.setOutputVolume(v);
+                MatusAudioService.suppressOsd();
+                MatusAudioService.setOutputVolume(v);
             }
-            onIconClicked: MatusServices.MatusAudioService.toggleOutputMute()
+            onIconClicked: MatusAudioService.toggleOutputMute()
             onExpandClicked: root.expandRequested("audioOutput")
 
             innerContent: CCWidgets.AudioOutputDetail {}
@@ -66,21 +66,21 @@ Rectangle {
             color: "transparent"
             mode: MatusSliderRow.Mode.Compact
             sliderVariant: MatusSlider.Variant.M
-            trackIcon: MatusServices.MatusAudioService.inputMuted === true || MatusServices.MatusAudioService.inputVolume === 0 ? "mic_off" : "mic"
+            trackIcon: MatusAudioService.inputMuted === true || MatusAudioService.inputVolume === 0 ? "mic_off" : "mic"
             sliderIconMode: MatusSlider.IconMode.Inset
-            value: MatusServices.MatusAudioService.inputVolume || 0
-            sliderEnabled: MatusServices.MatusAudioService.hasInput === true
-            active: MatusServices.MatusAudioService.hasInput === true && !MatusServices.MatusAudioService.inputMuted && MatusServices.MatusAudioService.inputVolume > 0
+            value: MatusAudioService.inputVolume || 0
+            sliderEnabled: MatusAudioService.hasInput === true
+            active: MatusAudioService.hasInput === true && !MatusAudioService.inputMuted && MatusAudioService.inputVolume > 0
             unit: "%"
             iconClickable: true
             expandable: true
             expanded: root.expandedSection === "audioInput"
             innerContentHeight: root.detailHeightForSection ? root.detailHeightForSection("audioInput") : 250
             onSliderValueChanged: function (v) {
-                MatusServices.MatusAudioService.suppressOsd();
-                MatusServices.MatusAudioService.setInputVolume(v);
+                MatusAudioService.suppressOsd();
+                MatusAudioService.setInputVolume(v);
             }
-            onIconClicked: MatusServices.MatusAudioService.toggleInputMute()
+            onIconClicked: MatusAudioService.toggleInputMute()
             onExpandClicked: root.expandRequested("audioInput")
 
             innerContent: CCWidgets.AudioInputDetail {}
@@ -100,13 +100,13 @@ Rectangle {
             sliderVariant: MatusSlider.Variant.M
             trackIcon: "brightness_6"
             sliderIconMode: MatusSlider.IconMode.Inset
-            value: MatusServices.MatusDisplayService.brightness || 0
-            sliderEnabled: MatusServices.MatusDisplayService.available === true
-            active: MatusServices.MatusDisplayService.available === true && MatusServices.MatusDisplayService.brightness > 0
+            value: MatusDisplayService.brightness || 0
+            sliderEnabled: MatusDisplayService.available === true
+            active: MatusDisplayService.available === true && MatusDisplayService.brightness > 0
             unit: "%"
             onSliderValueChanged: function (v) {
-                MatusServices.MatusDisplayService.suppressOsd();
-                MatusServices.MatusDisplayService.setBrightness(v);
+                MatusDisplayService.suppressOsd();
+                MatusDisplayService.setBrightness(v);
             }
         }
     }
