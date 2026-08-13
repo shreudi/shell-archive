@@ -156,6 +156,7 @@ Item {
             // Audio and screen brightness controls
             MediaSection {
                 width: parent.width
+                revealActive: root.isOpen
                 detailHeightForSection: root.getDetailHeightForSection
                 expandedSection: root.expandedSection
                 onExpandRequested: function (section) {

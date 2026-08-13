@@ -11,6 +11,7 @@ Rectangle {
     // --- Public API ---
     property var detailHeightForSection: null
     property string expandedSection: ""
+    property bool revealActive: true
 
     // --- Signals ---
     signal expandRequested(string section)
@@ -34,6 +35,7 @@ Rectangle {
             color: "transparent"
             mode: MatusSliderRow.Mode.Compact
             sliderVariant: MatusSlider.Variant.M
+            revealActive: root.revealActive
             trackIcon: MatusAudioService.outputMuted === true || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
             sliderIconMode: MatusSlider.IconMode.Inset
             value: MatusAudioService.outputVolume || 0
@@ -66,6 +68,7 @@ Rectangle {
             color: "transparent"
             mode: MatusSliderRow.Mode.Compact
             sliderVariant: MatusSlider.Variant.M
+            revealActive: root.revealActive
             trackIcon: MatusAudioService.inputMuted === true || MatusAudioService.inputVolume === 0 ? "mic_off" : "mic"
             sliderIconMode: MatusSlider.IconMode.Inset
             value: MatusAudioService.inputVolume || 0
@@ -98,6 +101,7 @@ Rectangle {
             color: "transparent"
             mode: MatusSliderRow.Mode.Compact
             sliderVariant: MatusSlider.Variant.M
+            revealActive: root.revealActive
             trackIcon: "brightness_6"
             sliderIconMode: MatusSlider.IconMode.Inset
             value: MatusDisplayService.brightness || 0

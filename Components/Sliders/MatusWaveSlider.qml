@@ -16,6 +16,7 @@ Item {
     property real to: 100
     property bool isPlaying: false
     property bool seekEnabled: true
+    property bool revealActive: true
 
     // --- Wave Math ---
     property int frequency: 7
@@ -77,8 +78,6 @@ Item {
     readonly property real wavelength: Math.max(1e-6, root._effectiveWidth / Math.max(1, root.frequency))
     readonly property real _k: (2 * Math.PI) / Math.max(1e-6, wavelength)
 
-    readonly property bool _windowVisible: root.Window.window ? root.Window.window.visible : false
-
     signal seekRequested(real position)
 
     function snap(v) {
@@ -87,8 +86,8 @@ Item {
 
     implicitHeight: Math.max(amplitude * 2 + lineWidth, _handleBaseHeight)
 
-    on_WindowVisibleChanged: {
-        if (!root._windowVisible) {
+    onRevealActiveChanged: {
+        if (!root.revealActive) {
             // Hidden — reset state so the next open re-reveals.
             if (_revealAnimation.running)
                 _revealAnimation.stop();
@@ -341,7 +340,7 @@ Item {
 
     // --- Phase animation ---
     NumberAnimation on _waveProgress {
-        running: root._windowVisible && root.isPlaying
+        running: root.revealActive && root.isPlaying
         from: 0
         to: 1
         duration: 2000

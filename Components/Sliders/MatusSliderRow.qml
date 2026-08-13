@@ -23,6 +23,7 @@ Rectangle {
     property int maxValue: 100
     property bool sliderEnabled: true
     property bool active: true
+    property bool revealActive: true
     property string unit: ""
     property var defaultValue: undefined
     property bool expandable: false
@@ -183,6 +184,7 @@ Rectangle {
 
                     Layout.fillWidth: true
                     variant: root.sliderVariant
+                    revealActive: root.revealActive
                     from: root.minValue
                     to: root.maxValue
                     stepSize: 1
