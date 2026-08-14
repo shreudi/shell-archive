@@ -245,7 +245,7 @@ Item {
         }
     }
 
-    MatusCenteredOverlay {
+    MatusCenteredModal {
         id: overlay
 
         bar: root.bar
