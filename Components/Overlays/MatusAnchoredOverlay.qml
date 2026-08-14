@@ -60,12 +60,14 @@ Item {
         if (!barWindow || isOpen || isPendingBarReveal)
             return;
 
-        MatusOverlays.activePopups++;
-
+        // Only increment on a real closed→open
+        // transition, which is when contentWindow.visible is false.
         if (contentWindow.visible) {
             Qt.callLater(performOpen);
             return;
         }
+
+        MatusOverlays.activePopups++;
 
         if (barWindow.effectiveAutoHide && barWindow.revealProgress < 1) {
             isPendingBarReveal = true;
