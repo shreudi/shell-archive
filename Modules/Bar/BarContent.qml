@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
-import qs.Components.Bar
+import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing (IGNORE UNUSED IMPORTS)
 
 // Bar content rendered on matushell:shell for seamless blur with the frame ring.
@@ -102,7 +102,7 @@ Item {
 
     function getWidgetUrl(widgetId) {
         var formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
-        return Qt.resolvedUrl("../Bar/Widgets/" + formatted + ".qml");
+        return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
     }
 
     function isWidgetVisible(widgetId) {

@@ -4,6 +4,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
+import qs.Modules.Bar
+import qs.Modules.Drawers
 
 // The ONE unified surface (matushell:shell): full-screen PanelWindow hosting
 // bar content, drawers content, overlays, and all shell backgrounds as plain
