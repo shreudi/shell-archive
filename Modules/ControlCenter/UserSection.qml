@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -29,47 +28,47 @@ Rectangle {
         anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingMd
 
-            // Profile picture with circular clip
-            Item {
-                id: avatarContainer
+        // Profile picture with circular clip
+        Item {
+            id: avatarContainer
 
-                width: Theming.iconCircleSize * 1.2
-                height: Theming.iconCircleSize * 1.2
+            width: Theming.iconCircleSize * 1.2
+            height: Theming.iconCircleSize * 1.2
 
-                // ClippingRectangle clips the Image to a circle natively — no
-                // layer/maskSource/FBO workaround. Same pattern as
-                // UserAccountView.qml and LockscreenSurface.qml.
-                ClippingRectangle {
+            // ClippingRectangle clips the Image to a circle natively — no
+            // layer/maskSource/FBO workaround. Same pattern as
+            // UserAccountView.qml and LockscreenSurface.qml.
+            ClippingRectangle {
+                anchors.fill: parent
+                radius: width / 2
+                color: Theming.primaryContainer
+
+                Image {
+                    id: faceImage
+
                     anchors.fill: parent
-                    radius: width / 2
-                    color: Theming.primaryContainer
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    smooth: true
+                    mipmap: true
+                    sourceSize.width: width * 2
+                    sourceSize.height: height * 2
+                    source: MatusFaceService.faceUrl
+                    cache: false
+                    visible: status === Image.Ready
+                }
 
-                    Image {
-                        id: faceImage
-
-                        anchors.fill: parent
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        smooth: true
-                        mipmap: true
-                        sourceSize.width: width * 2
-                        sourceSize.height: height * 2
-                        source: MatusFaceService.faceUrl
-                        cache: false
-                        visible: status === Image.Ready
-                    }
-
-                    // account_circle fallback (end4 convention) on primaryContainer
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        text: "account_circle"
-                        fill: 1
-                        color: Theming.primaryContainerOn
-                        font.pixelSize: Theming.iconSizeLg
-                        visible: faceImage.status !== Image.Ready
-                    }
+                // account_circle fallback (end4 convention) on primaryContainer
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: "account_circle"
+                    fill: 1
+                    color: Theming.primaryContainerOn
+                    font.pixelSize: Theming.iconSizeLg
+                    visible: faceImage.status !== Image.Ready
                 }
             }
+        }
 
         // Username & Uptime details
         ColumnLayout {
