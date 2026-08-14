@@ -303,7 +303,7 @@ Rectangle {
     }
 
     // Confirm popup for unpairing
-    MatusLazyConfirmPopup {
+    MatusConfirmPopup {
         id: confirmPopup
 
         bar: root.bar

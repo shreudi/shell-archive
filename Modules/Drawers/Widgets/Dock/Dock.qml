@@ -108,7 +108,7 @@ Item {
     // Destroy-on-close confirm popup for unpinning. pendingUnpinAppId lives on the
     // stable root (not the destroyable item) so it survives the popup being torn
     // down between confirms.
-    MatusLazyConfirmPopup {
+    MatusConfirmPopup {
         id: unpinPopup
 
         bar: ({

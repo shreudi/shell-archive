@@ -18,10 +18,8 @@ Rectangle {
     property var bar: null
 
     // --- Local State ---
-    property bool passwordPopupNeeded: false
     property string pendingPasswordSsid: ""
     property string pendingPasswordBssid: ""
-    property bool enterprisePopupNeeded: false
     property string pendingEnterpriseSsid: ""
     property bool progressVisible: false
     property bool manualScan: false
@@ -43,22 +41,12 @@ Rectangle {
     function showPasswordPopup(targetSsid, targetBssid) {
         pendingPasswordSsid = targetSsid;
         pendingPasswordBssid = targetBssid;
-        if (!wifiPasswordPopupLoader.active) {
-            passwordPopupNeeded = true;
-            wifiPasswordPopupLoader.active = true;
-            return;
-        }
-        wifiPasswordPopupLoader.item.show();
+        wifiPasswordPopup.show();
     }
 
     function showEnterprisePopup(targetSsid) {
         pendingEnterpriseSsid = targetSsid;
-        if (!wifiEnterprisePopupLoader.active) {
-            enterprisePopupNeeded = true;
-            wifiEnterprisePopupLoader.active = true;
-            return;
-        }
-        wifiEnterprisePopupLoader.item.show();
+        wifiEnterprisePopup.show();
     }
 
     anchors.fill: parent
@@ -320,75 +308,51 @@ Rectangle {
         }
     }
 
-    // Lazy wifi password popup loader
-    MatusDestroyableLoader {
-        id: wifiPasswordPopupLoader
+    // Wi-Fi password popup
+    MatusConfirmPopup {
+        id: wifiPasswordPopup
 
-        active: false
-        onLoaded: {
-            if (item) {
-                if (root.passwordPopupNeeded) {
-                    root.passwordPopupNeeded = false;
-                    item.show();
-                }
-            }
+        bar: root.bar
+        mode: MatusConfirmPopup.Mode.Password
+        confirmColor: Theming.primary
+        confirmTextColor: Theming.primaryOn
+        title: "Wi-Fi Password"
+        subtitle: root.pendingPasswordSsid
+        inputLabel: "Password"
+        confirmLabel: "Connect"
+        confirmEnabled: inputText.length > 0
+        onConfirmed: {
+            MatusNetworkService.connectToWifi(root.pendingPasswordSsid, inputText, root.pendingPasswordBssid);
         }
-
-        sourceComponent: MatusConfirmPopup {
-            bar: root.bar
-            mode: MatusConfirmPopup.Mode.Password
-            confirmColor: Theming.primary
-            confirmTextColor: Theming.primaryOn
-            title: "Wi-Fi Password"
-            subtitle: root.pendingPasswordSsid
-            inputLabel: "Password"
-            confirmLabel: "Connect"
-            confirmEnabled: inputText.length > 0
-            onConfirmed: {
-                MatusNetworkService.connectToWifi(root.pendingPasswordSsid, inputText, root.pendingPasswordBssid);
-            }
-            onCancelled: {
-                MatusNetworkService.connectionStatus = "";
-            }
+        onCancelled: {
+            MatusNetworkService.connectionStatus = "";
         }
     }
 
-    // Lazy enterprise (WPA-EAP / 802.1X) credentials popup loader
-    MatusDestroyableLoader {
-        id: wifiEnterprisePopupLoader
+    // Enterprise (WPA-EAP / 802.1X) credentials popup
+    MatusConfirmPopup {
+        id: wifiEnterprisePopup
 
-        active: false
-        onLoaded: {
-            if (item) {
-                if (root.enterprisePopupNeeded) {
-                    root.enterprisePopupNeeded = false;
-                    item.show();
-                }
-            }
+        bar: root.bar
+        mode: MatusConfirmPopup.Mode.Credentials
+        confirmColor: Theming.primary
+        confirmTextColor: Theming.primaryOn
+        title: "Wi-Fi Login"
+        subtitle: root.pendingEnterpriseSsid
+        identityLabel: "Identity"
+        inputLabel: "Password"
+        confirmLabel: "Connect"
+        confirmEnabled: identityText.length > 0 && inputText.length > 0
+        onConfirmed: {
+            MatusNetworkService.connectToEnterpriseWifi(root.pendingEnterpriseSsid, identityText, inputText);
         }
-
-        sourceComponent: MatusConfirmPopup {
-            bar: root.bar
-            mode: MatusConfirmPopup.Mode.Credentials
-            confirmColor: Theming.primary
-            confirmTextColor: Theming.primaryOn
-            title: "Wi-Fi Login"
-            subtitle: root.pendingEnterpriseSsid
-            identityLabel: "Identity"
-            inputLabel: "Password"
-            confirmLabel: "Connect"
-            confirmEnabled: identityText.length > 0 && inputText.length > 0
-            onConfirmed: {
-                MatusNetworkService.connectToEnterpriseWifi(root.pendingEnterpriseSsid, identityText, inputText);
-            }
-            onCancelled: {
-                MatusNetworkService.cancelPendingConnect();
-            }
+        onCancelled: {
+            MatusNetworkService.cancelPendingConnect();
         }
     }
 
     // Confirm popup for forgetting network
-    MatusLazyConfirmPopup {
+    MatusConfirmPopup {
         id: confirmPopup
 
         bar: root.bar
