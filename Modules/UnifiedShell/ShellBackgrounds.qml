@@ -3,15 +3,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell.Hyprland
-import Quickshell.Widgets
 import qs.Core
-import qs.Components.Overlays
 import qs.Components.Visual
+import qs.Modules.Bar
+import qs.Modules.Drawers
 
-// All shell backgrounds on the unified surface, in one shadowed layer so they
-// share a single blur sample: 1) frame ring, 2) bar background per mode
-// (float/waterdrop/hugging), 3) dock island, 4) active popout background.
-// Interactive content lives separately in BarContent/DrawersContent/ShellOverlays.
+// Fullscreen frame ring background (seamless blur). Hosts the modular bar and
+// drawer background components, combining them into one shadowed/blurred layer.
 // Caelestia-equivalent: the PanelBg blob layer.
 Item {
     id: root
@@ -80,46 +78,10 @@ Item {
     readonly property bool isFloat: bar && bar.isFloat
     readonly property bool isWaterdrop: bar && bar.isWaterdrop
     readonly property bool isHugging: bar && bar.isHugging
-    // In connected mode use surfaceContainer so the bar and frame share a unified color tier.
-    readonly property color barColor: root.frameRingVisible ? Theming.surfaceContainer : (bar ? bar.barColor : Theming.surface)
 
     // --- Drawer Geometry Mappings ---
     readonly property bool drawerHovered: drawers && drawers.reveal
-    readonly property real drawerBulge: drawers ? drawers.bulge : Theming.radiusLg
-    readonly property real drawerRadius: Theming.radiusLg
-    readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
-    readonly property real drawerIslandHeight: Math.max(drawerRadius + drawerBulge, drawerHeight)
-    property real drawerWidth: drawers ? drawers.islandWidth : 0
-    property real drawerHeight: drawers ? drawers.islandHeight : 0
-    property real drawerRevealProgress: drawers ? drawers.targetRevealProgress : 0
-
-    // --- Animations ---
-    Behavior on drawerWidth {
-        NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            // Suppress spring when launcher is expanding into a wide panel — avoids width bounce at pill→panel threshold.
-            easing.bezierCurve: (root.drawers && root.drawers.launcherActive && root.drawers.dockWidget && root.drawers.dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
-        }
-    }
-
-    Behavior on drawerHeight {
-        NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            // Suppress spring during initial reveal slide (revealProgress < 1) to avoid height/Y fight.
-            easing.bezierCurve: (root.drawers && root.drawers.reveal && root.drawers.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
-        }
-    }
-
-    // Parallel to DrawersContent's revealProgress Behavior — prevents 1-frame cross-FBO lag on islandShapes.y.
-    Behavior on drawerRevealProgress {
-        NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: (root.drawers && root.drawers.launcherActive) ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
-        }
-    }
+    readonly property real drawerRevealProgress: drawerBg.drawerRevealProgress
 
     // --- Child Objects ---
     Item {
@@ -178,7 +140,7 @@ Item {
             // Waterdrop notch: punches out the full pill height from the frame ring so no frame pixels
             // bleed behind the pill. Uses conditional size (NOT visible) so the item stays in the
             // render tree — geometry changes propagate through the visible:false parent's layer.
-            // A visible:false binding would leave the mask stale on startup until a manual property change.
+            // A visible:false binding would leave the mask texture stale on startup until a manual property change.
             Rectangle {
                 readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
                 readonly property bool active: root.hasBar && root.isWaterdrop && root.frameRingVisible
@@ -193,175 +155,22 @@ Item {
         }
 
         // === 2. Bar Background ===
-        // Float mode: centered floating capsule.
-        Item {
-            id: floatBarBg
-
-            visible: root.hasBar && root.isFloat
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.topMargin: root.barInset + root.barTopPad
-            width: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
-            height: root.barContentHeight
-
-            transform: Translate {
-                y: root.barTranslateY
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: MatusConfig.barFloatRadius
-                color: root.barColor
-            }
-        }
-
-        // Waterdrop mode: centered pill merging into the frame ring flush at y=0.
-        Item {
-            id: waterdropBarBgContainer
-
-            visible: root.hasBar && root.isWaterdrop
-            anchors.fill: parent
-
-            Item {
-                id: waterdropBarClip
-
-                readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100) + 2
-
-                width: pillWidth + 2 * Theming.radiusLg
-                // add Theming.radiusLg padding so bottom rounded corners aren't clipped by FBO boundaries when fully revealed
-                height: (root.barContentHeight + Theming.radiusLg) * root.barRevealProgress
-                x: (parent.width - width) / 2
-                y: 0
-                clip: true
-                layer.enabled: true
-                layer.smooth: true
-
-                Item {
-                    id: waterdropBarContent
-
-                    width: parent.width
-                    height: root.barContentHeight
-                    y: 0
-
-                    // Flat top (flush with screen edge / hidden behind frame ring), rounded bottom forms the drop.
-                    ClippingRectangle {
-                        id: waterdropMainBody
-
-                        x: Theming.radiusLg - 1
-                        y: 0
-                        width: waterdropBarClip.pillWidth + 2
-                        height: parent.height
-                        color: root.barColor
-                        topLeftRadius: 0
-                        topRightRadius: 0
-                        bottomLeftRadius: root.barContentHeight / 2
-                        bottomRightRadius: root.barContentHeight / 2
-                    }
-
-                    // Left concave blob bridging pill to frame ring
-                    RoundCorner {
-                        x: 0
-                        y: root.topThickness - 1
-                        implicitSize: Theming.radiusLg
-                        corner: RoundCorner.CornerEnum.TopRight
-                        color: root.barColor
-                    }
-
-                    // Right concave blob bridging pill to frame ring
-                    RoundCorner {
-                        x: parent.width - Theming.radiusLg
-                        y: root.topThickness - 1
-                        implicitSize: Theming.radiusLg
-                        corner: RoundCorner.CornerEnum.TopLeft
-                        color: root.barColor
-                    }
-                }
-            }
-        }
-
-        // Hugging (connected) mode: bar IS the top strip of the frame ring.
-        // This bg is only needed when there is no frame ring active.
-        Item {
-            id: huggingBarBg
-
-            visible: root.hasBar && root.isHugging && !root.frameRingVisible
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.leftMargin: root.barInset
-            anchors.rightMargin: root.barInset
-            anchors.topMargin: root.barInset
-            height: root.barContentHeight
-
-            transform: Translate {
-                y: root.barTranslateY
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                color: root.barColor
-            }
+        BarBackground {
+            bar: root.bar
+            targetScreen: root.targetScreen
+            frameRingVisible: root.frameRingVisible
+            topThickness: root.topThickness
         }
 
         // === 3. Drawer Background ===
-        Item {
-            id: islandVisuals
+        DrawerBackground {
+            id: drawerBg
 
-            width: root.drawerWidth + (root.drawerBulge * 2)
-            height: root.drawerIslandHeight + root.overshootBuffer
-            anchors.bottom: parent.bottom
-            // Overlap frame ring by 1px so the dock's opaque flat bottom covers the ring's AA-softened inner edge.
-            anchors.bottomMargin: root.barInset - 1
-            anchors.horizontalCenter: parent.horizontalCenter
-            clip: true
-
-            Item {
-                id: islandShapes
-
-                x: 0
-                y: root.overshootBuffer + (root.drawerIslandHeight * (1 - root.drawerRevealProgress))
-                width: parent.width
-                height: root.drawerIslandHeight
-
-                ClippingRectangle {
-                    id: islandMainBody
-
-                    width: root.drawerWidth
-                    height: parent.height
-                    anchors.bottom: parent.bottom
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    antialiasing: true
-                    color: Theming.surfaceContainer
-                    topLeftRadius: root.drawerRadius
-                    topRightRadius: root.drawerRadius
-                    bottomLeftRadius: 0
-                    bottomRightRadius: 0
-                }
-
-                RoundCorner {
-                    corner: RoundCorner.CornerEnum.BottomRight
-                    implicitSize: root.drawerBulge
-                    color: Theming.surfaceContainer
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 0
-                    anchors.right: islandMainBody.left
-                    anchors.rightMargin: -1
-                }
-
-                RoundCorner {
-                    corner: RoundCorner.CornerEnum.BottomLeft
-                    implicitSize: root.drawerBulge
-                    color: Theming.surfaceContainer
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 0
-                    anchors.left: islandMainBody.right
-                    anchors.leftMargin: -1
-                }
-            }
+            drawers: root.drawers
         }
 
         // === 4. Active Popout Background ===
-        MatusBarPopoutBackground {
+        BarPopoutBackground {
             hasBar: root.hasBar
         }
     }
