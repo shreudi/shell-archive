@@ -208,6 +208,16 @@ Item {
                             easing.type: Easing.BezierSpline
                             easing.bezierCurve: Theming.motionCurveFastSpatial
                         }
+
+                        // make sure opacity is restored after displacement so that rapid
+                        // notification add/remove doesn't leave the card invisible
+                        NumberAnimation {
+                            property: "opacity"
+                            to: 1
+                            duration: Theming.motionDurationFastEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastEffects
+                        }
                     }
 
                     Connections {
