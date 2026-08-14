@@ -8,6 +8,11 @@ import qs.Core
 import qs.Components.Overlays
 import qs.Components.Visual
 
+// All shell backgrounds on the unified surface, in one shadowed layer so they
+// share a single blur sample: 1) frame ring, 2) bar background per mode
+// (float/waterdrop/hugging), 3) dock island, 4) active popout background.
+// Interactive content lives separately in BarContent/DrawersContent/ShellOverlays.
+// Caelestia-equivalent: the PanelBg blob layer.
 Item {
     id: root
 

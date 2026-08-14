@@ -69,7 +69,7 @@ Item {
     property real revealProgress: 1
     readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0
     readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * -(root.contentHeight + root.topPad + Math.round(10 * Theming.paddingMultiplier))
-    // barContentHeight: animated alias for height-tracking connections in ScreenFrameContent
+    // barContentHeight: animated alias for height-tracking connections in ShellBackgrounds
     property real barContentHeight: contentHeight
 
     // --- Functions ---

@@ -13,6 +13,11 @@ import qs.Modules.PowerProfile
 import qs.Modules.Hub
 import qs.Modules.SystemTray as SystemTray
 
+// Host for every overlay panel rendered inside the unified shell surface:
+// popout panels (CC, notifications, media, power profile, tray menu) behind
+// warm/cold MatusDestroyableLoaders, plus the centered power menu and Hub
+// window. Consumes the MatusOverlays toggle signals. Caelestia-equivalent:
+// Panels.qml.
 Item {
     id: root
 
@@ -35,7 +40,10 @@ Item {
         }
     }
 
-    // control center is preloaded because its slow to load
+    // Control center is preloaded because it's slow to load. Note: LazyLoader
+    // only sets the QObject parent — incubated items get no visual parent, so
+    // the explicit `parent: root` binding is required (same pattern as the
+    // upstream LazyLoader PopupWindow example using parentWindow).
     LazyLoader {
         id: controlCenterLoader
 

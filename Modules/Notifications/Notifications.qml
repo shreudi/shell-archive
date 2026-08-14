@@ -30,7 +30,7 @@ PanelWindow {
     WlrLayershell.exclusiveZone: -1
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     color: "transparent"
-    // Surface stays alive (preloaded via LazyLoader in UnifiedShellOverlays); only visibility
+    // Surface stays alive (preloaded via LazyLoader in ShellOverlays); only visibility
     // flips with popup count. Avoids Wayland surface create/destroy thrash on frequent notifies.
     visible: MatusNotificationService.popups.length > 0
     screen: barWindow ? barWindow.screen : null

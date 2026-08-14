@@ -3,6 +3,10 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 
+// Global shortcuts for the whole shell (appid "matushell"). Each shortcut
+// emits a MatusOverlays toggle signal or reaches the drawers host — same
+// path as the corresponding bar widget click. Caelestia-equivalent:
+// Shortcuts.qml.
 Item {
     id: root
 

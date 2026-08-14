@@ -2,7 +2,17 @@ pragma Singleton
 
 import QtQuick
 
+// Cross-module coordination hub for the unified shell. Three concerns:
+//   1. REGISTRY — content modules publish themselves here during construction
+//      (Component.onCompleted); parents and siblings read the references back
+//      (e.g. ReservationWindows reads barContent, ShellBackgrounds reads
+//      activeOverlay to render the popout background). Caelestia-equivalent:
+//      ShellState's per-screen component registry.
+//   2. TOGGLE SIGNALS — bar widgets and GlobalShortcuts emit; ShellOverlays /
+//      DrawersContent consume. Emitters never hold overlay references.
+//   3. HELPERS — fullscreen detection shared by BarContent and ReservationWindows.
 QtObject {
+    // --- Registry (written by content modules, read by shell hosts) ---
     property int activePopups: 0
     property var barContent: null
     property var drawersContent: null
@@ -15,6 +25,7 @@ QtObject {
     // config + both content modules need to be ready.
     readonly property bool shellReady: MatusConfig.configLoaded && barContent !== null && drawersContent !== null
 
+    // --- Toggle Signals (emitted by widgets + shortcuts, consumed by hosts) ---
     signal toggleControlCenter
     signal togglePowerMenu
     signal toggleSystemTray(var anchorWidget, var trayItemData)
@@ -27,6 +38,7 @@ QtObject {
     signal pickColor
     signal showTextOsd(string icon, string text)
 
+    // --- Helpers ---
     function isMonitorFullscreen(workspaces, monitorName) {
         return workspaces.some(function (workspace) {
             if (!workspace.active)
