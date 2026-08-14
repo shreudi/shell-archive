@@ -393,7 +393,7 @@ Item {
                 ClippingRectangle {
                     x: (parent.activeOverlay && (parent.activeOverlay.isRight || parent.activeOverlay.doubleRoundedCorners)) ? parent.activeOverlay.roundedCornerRadius - 1 : 0
                     y: 0
-                    width: parent.activeOverlay ? (parent.activeOverlay.popupWidth + (parent.activeOverlay.doubleRoundedCorners ? 2 : ((parent.activeOverlay.isRight || parent.activeOverlay.isLeft) ? 1 : 0))) : 0
+                    width: parent.activeOverlay ? (parent.activeOverlay.popupWidth + (parent.activeOverlay.doubleRoundedCorners ? 2 : ((parent.activeOverlay.isRight || parent.activeOverlay.isLeft) ? 1 : 0)) + (parent.activeOverlay.tuckRight ? 1 : 0)) : 0
                     height: parent.height - (parent.activeOverlay ? parent.activeOverlay.bottomCornerSize * parent.activeOverlay.contentSpatialProgress : 0)
                     color: Theming.surface
                     topLeftRadius: 0
@@ -413,7 +413,9 @@ Item {
 
                 RoundCorner {
                     visible: !!parent.activeOverlay && (parent.activeOverlay.isLeft || parent.activeOverlay.doubleRoundedCorners)
-                    x: parent.activeOverlay ? (parent.activeOverlay.doubleRoundedCorners ? parent.activeOverlay.popupWidth + parent.activeOverlay.roundedCornerRadius : parent.activeOverlay.popupWidth) : 0
+                    // tuckLeft shifts the whole bg item 1px into the frame, so this blob
+                    // (which must stay aligned with the content's right edge) re-aligns +1.
+                    x: parent.activeOverlay ? (parent.activeOverlay.doubleRoundedCorners ? parent.activeOverlay.popupWidth + parent.activeOverlay.roundedCornerRadius : parent.activeOverlay.popupWidth + (parent.activeOverlay.tuckLeft ? 1 : 0)) : 0
                     y: 0
                     implicitSize: parent.activeOverlay ? parent.activeOverlay.roundedCornerRadius : 0
                     corner: RoundCorner.CornerEnum.TopLeft
@@ -422,7 +424,8 @@ Item {
 
                 RoundCorner {
                     visible: !!parent.activeOverlay && parent.activeOverlay.isRight && parent.activeOverlay.isBarHugging
-                    x: parent.activeOverlay ? (parent.activeOverlay.doubleRoundedCorners ? parent.activeOverlay.popupWidth + parent.activeOverlay.roundedCornerRadius : parent.activeOverlay.popupWidth) : 0
+                    // tuckRight extends the body 1px into the frame — keep this bulge flush with the body's right edge.
+                    x: parent.activeOverlay ? (parent.activeOverlay.doubleRoundedCorners ? parent.activeOverlay.popupWidth + parent.activeOverlay.roundedCornerRadius : parent.activeOverlay.popupWidth + (parent.activeOverlay.tuckRight ? 1 : 0)) : 0
                     y: parent.height - (parent.activeOverlay ? parent.activeOverlay.bottomCornerSize * parent.activeOverlay.contentSpatialProgress : 0)
                     implicitSize: parent.activeOverlay ? parent.activeOverlay.roundedCornerRadius : 0
                     corner: RoundCorner.CornerEnum.TopRight

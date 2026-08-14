@@ -33,6 +33,15 @@ Item {
     readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
     readonly property bool hasBottomCorner: isBarHugging && isConnected && (isRight || isLeft)
     readonly property int bottomCornerSize: hasBottomCorner ? roundedCornerRadius : 0
+    // Frame tuck: exact-edge adjacency leaves both AA'd edges at ~50% coverage — at
+    // fractional display scales the shared boundary lands mid-device-pixel and shows
+    // a translucent hairline (popup looks "not connected" to the bar/frame). Every
+    // connected popup tucks 1px up under the bar; hugging side sections additionally
+    // tuck 1px into the frame ring's inner edge. Overlapping geometry painted earlier
+    // in the same FBO fully covers the seam (same trick as the dock's `barInset - 1`
+    // overlap in ScreenFrameContent).
+    readonly property bool tuckLeft: hasBottomCorner && isLeft
+    readonly property bool tuckRight: hasBottomCorner && isRight
     readonly property int overshootBuffer: (root.isConnected && MatusConfig.animOvershootEnabled) ? Theming.panelOvershootBuffer : 0
 
     // --- Animation State ---
@@ -47,10 +56,12 @@ Item {
     property bool isPreRegistered: false
 
     // --- Background Geometry (exposed for unified shellBackground) ---
-    readonly property real bgX: contentWindow.x + 20
-    readonly property real bgY: contentWindow.y + (isConnected ? 0 : 20)
-    readonly property real bgWidth: popupWidth + connectionPadding
-    readonly property real bgHeight: Math.max(0, (contentHeight + bottomCornerSize) * contentSpatialProgress)
+    // Connected mode applies the 1px tuck: bg slides under the bar's bottom edge
+    // and, for hugging side sections, under the frame ring's inner edge.
+    readonly property real bgX: contentWindow.x + 20 - (tuckLeft ? 1 : 0)
+    readonly property real bgY: contentWindow.y + (isConnected ? -1 : 20)
+    readonly property real bgWidth: popupWidth + connectionPadding + ((tuckLeft || tuckRight) ? 1 : 0)
+    readonly property real bgHeight: Math.max(0, (contentHeight + bottomCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0)
 
     signal closeRequested
     signal closeFinished
