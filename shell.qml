@@ -8,13 +8,13 @@
 import Quickshell
 import qs.Core
 import qs.Services
-import qs.Modules.BackgroundWidgets
 import qs.Modules.Lockscreen
 import qs.Modules.Osd
 import qs.Modules.Polkit
 import qs.Modules.ScreenCorners
 import qs.Modules.UnifiedShell
-import qs.Modules.Wallpaper
+import qs.Modules.Background.BackgroundWidgets
+import qs.Modules.Background.Wallpaper
 
 ShellRoot {
     // Force-instantiate boot-critical service singletons in one place.
