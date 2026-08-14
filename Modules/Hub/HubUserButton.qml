@@ -67,9 +67,7 @@ Rectangle {
                     visible: status === Image.Ready
                 }
 
-                // account_circle fallback (end4 convention) on primaryContainer.
-                // Avatar keeps its own primaryContainer identity regardless of tile
-                // selection state, so fallback color is constant.
+                // account profile circle
                 MatusIcon {
                     anchors.centerIn: parent
                     text: "account_circle"

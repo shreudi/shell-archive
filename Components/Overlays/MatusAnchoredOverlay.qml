@@ -35,9 +35,7 @@ Item {
     readonly property int bottomCornerSize: hasBottomCorner ? roundedCornerRadius : 0
     // Frame tuck: exact-edge adjacency leaves both AA'd edges at ~50% coverage — at
     // fractional display scales the shared boundary lands mid-device-pixel and shows
-    // a translucent hairline (popup looks "not connected" to the bar/frame). Every
-    // connected popup tucks 1px up under the bar; hugging side sections additionally
-    // tuck 1px into the frame ring's inner edge. Overlapping geometry painted earlier
+    // a gap (popup looks "not connected" to the bar/frame).
     // in the same FBO fully covers the seam (same trick as the dock's `barInset - 1`
     // overlap in ScreenFrameContent).
     readonly property bool tuckLeft: hasBottomCorner && isLeft

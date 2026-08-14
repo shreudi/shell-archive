@@ -58,7 +58,7 @@ Rectangle {
                     visible: status === Image.Ready
                 }
 
-                // account_circle fallback (end4 convention) on primaryContainer
+                // account profile circle
                 MatusIcon {
                     anchors.centerIn: parent
                     text: "account_circle"
