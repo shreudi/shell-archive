@@ -162,7 +162,7 @@ The Drawers content (`Modules/UnifiedShell/DrawersContent.qml`) is a bottom-anch
 ### 5.3 Single-Animation Height Chain
 > **RULE:** The outer clip container must NOT have a height `Behavior`. The inner content (`islandContent`) slides physically by keeping a constant Y-position offset relative to the viewport's top edge.
 *   **Problem:** If the outer container has a Behavior on height, typing inside the launcher or morphing sizes would cause double animation and lag. Additionally, reading animated values across FBO boundaries introduces a 1-frame binding lag, causing content to temporarily spill out of the background card during overshoot.
-*   **Pattern:** Expose the instant target dimensions (`targetWidth` and `targetHeight`) as `islandWidth` and `islandHeight`, and the instant reveal target as `targetRevealProgress`, to ScreenFrameContent. To prevent 1-frame binding lag, both `DrawersContent.qml` and `ScreenFrameContent.qml` run parallel, identical Behaviors (sharing the same duration and curves) driven by these target values. The outer clip container `islandContainer` uses a plain computed binding `islandContent.height + Theming.panelOvershootBuffer` (no Behavior), and the inner `islandContent` is positioned at `y: Theming.panelOvershootBuffer + (islandContent.height * (1 - revealProgress))`, causing it to physically slide up and down in sync with the viewport top. Only the inner `islandContent` height Behavior is active.
+*   **Pattern:** Expose the instant target dimensions (`targetWidth` and `targetHeight`) as `islandWidth` and `islandHeight`, and the instant reveal target as `targetRevealProgress`, to ShellBackgrounds. To prevent 1-frame binding lag, both `DrawersContent.qml` and `ShellBackgrounds.qml` run parallel, identical Behaviors (sharing the same duration and curves) driven by these target values. The outer clip container `islandContainer` uses a plain computed binding `islandContent.height + Theming.panelOvershootBuffer` (no Behavior), and the inner `islandContent` is positioned at `y: Theming.panelOvershootBuffer + (islandContent.height * (1 - revealProgress))`, causing it to physically slide up and down in sync with the viewport top. Only the inner `islandContent` height Behavior is active.
 
 ### 5.4 Always-Enabled Height Animation
 > **RULE:** The inner content height `Behavior` is always enabled to smoothly animate all transitions (open/close, morphs, and search filtering).
@@ -182,7 +182,7 @@ The Drawers content (`Modules/UnifiedShell/DrawersContent.qml`) is a bottom-anch
 
 ## 6. Connected Overlay Panels
 
-The `MatusAnchoredOverlay` supports a `connectedMode` where the panel visually merges with the status bar instead of floating. This mode utilizes a specialized "Sliding Curtain" animation to create a seamless physical connection.
+The `MatusBarPopout` supports a `connectedMode` where the panel visually merges with the status bar instead of floating. This mode utilizes a specialized "Sliding Curtain" animation to create a seamless physical connection.
 
 ### 6.1 The Sliding Curtain Pattern
 > **RULE:** Never translate (`y` animate) a connected panel to slide it open. Translating the panel physically detaches its top anchor points (the concave blobs) from the bar, leaving a visible gap during the animation.

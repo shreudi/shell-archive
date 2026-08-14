@@ -1,9 +1,9 @@
 # Drawers Architecture
-`Keywords: drawers, dynamic island, dock, launcher, unified shell, matushell:shell, DrawersContent, ScreenFrameContent, input mask, Region, exclusive zone, ReservationWindows, keyboard focus, animation curves, ClippingRectangle, RoundCorner, MultiEffect, shellBackground, masking, shadow`
+`Keywords: drawers, dynamic island, dock, launcher, unified shell, matushell:shell, DrawersContent, ShellBackgrounds, input mask, Region, exclusive zone, ReservationWindows, keyboard focus, animation curves, ClippingRectangle, RoundCorner, MultiEffect, shellBackground, masking, shadow`
 
 The dynamic island is Matushell's bottom-anchored dock/launcher container. The dock and the app launcher share one continuous content surface so width and height can morph fluidly between the compact dock and the full launcher without Wayland surface-creation stutter.
 
-**Where it lives now:** The island's *content* (dock + launcher + hover zones) is `Modules/UnifiedShell/DrawersContent.qml`, a single instance on the primary screen rendered on the unified `matushell:shell` surface (z:3, stacked above the bar at z:2 so the launcher click-catcher wins z-priority). The island's *background shape* is rendered by `Modules/UnifiedShell/ScreenFrameContent.qml` on the same surface, reading live dimensions from `DrawersContent`. The standalone `Modules/Drawers/Drawers.qml` `PanelWindow` and its `matushell:drawers` namespace no longer exist — migrating onto one Wayland surface eliminates the Hyprland blur seam that previously appeared between the dock and the bar/frame (see `bar-panels.md` §6.1 for the unified-surface rationale).
+**Where it lives now:** The island's *content* (dock + launcher + hover zones) is `Modules/UnifiedShell/DrawersContent.qml`, a single instance on the primary screen rendered on the unified `matushell:shell` surface (z:3, stacked above the bar at z:2 so the launcher click-catcher wins z-priority). The island's *background shape* is rendered by `Modules/UnifiedShell/ShellBackgrounds.qml` on the same surface, reading live dimensions from `DrawersContent`. The standalone `Modules/Drawers/Drawers.qml` `PanelWindow` and its `matushell:drawers` namespace no longer exist — migrating onto one Wayland surface eliminates the Hyprland blur seam that previously appeared between the dock and the bar/frame (see `bar-panels.md` §6.1 for the unified-surface rationale).
 
 `Modules/Drawers/` now contains only the widget implementations (`Widgets/Dock/`, `Widgets/Launcher/`), imported relatively by `DrawersContent`.
 
@@ -11,7 +11,7 @@ The dynamic island is Matushell's bottom-anchored dock/launcher container. The d
 
 ## 1. The Dynamic Island Concept
 
-The content surface operates as an invisible full-screen-width container docked to the bottom edge. Visual boundaries are drawn by the background shape in `ScreenFrameContent` and by `clip: true` on the inner `islandContainer`.
+The content surface operates as an invisible full-screen-width container docked to the bottom edge. Visual boundaries are drawn by the background shape in `ShellBackgrounds` and by `clip: true` on the inner `islandContainer`.
 
 ### 1.1 State Transitions
 The island shifts between three primary logical states:
@@ -23,7 +23,7 @@ The island shifts between three primary logical states:
 
 ## 2. Unified-Surface Input Masking
 
-Because `DrawersContent` lives on the full-screen `matushell:shell` panel (which uses `ExclusionMode.Ignore` to cover the whole monitor for the frame ring), the surface's bounding box would block all clicks across the entire screen. The unified panel solves this with a single `mask: Region` that is a **union of interactive hitboxes** from both the bar and the drawers (`Modules/UnifiedShell/UnifiedShell.qml`):
+Because `DrawersContent` lives on the full-screen `matushell:shell` panel (which uses `ExclusionMode.Ignore` to cover the whole monitor for the frame ring), the surface's bounding box would block all clicks across the entire screen. The unified panel solves this with a single `mask: Region` that is a **union of interactive hitboxes** from both the bar and the drawers (`Modules/UnifiedShell/ShellMask.qml`, mounted on the window in `Modules/UnifiedShell/ShellWindow.qml`):
 
 ```qml
 mask: Region {
@@ -54,7 +54,7 @@ These are no longer properties of a dedicated Drawers window; they are delegated
 
 ## 3. The Island Background (`islandVisuals`)
 
-The physical shape is built from native Qt hardware-accelerated primitives rather than a `Canvas`, and now lives in `Modules/UnifiedShell/ScreenFrameContent.qml` (the `islandVisuals` Item) so it shares the unified `shellBackground` layer with the frame ring and bar — guaranteeing one seamless blur sample across all shell backgrounds.
+The physical shape is built from native Qt hardware-accelerated primitives rather than a `Canvas`, and now lives in `Modules/UnifiedShell/ShellBackgrounds.qml` (the `islandVisuals` Item) so it shares the unified `shellBackground` layer with the frame ring and bar — guaranteeing one seamless blur sample across all shell backgrounds.
 
 *   **Shape assembly:** A `ClippingRectangle` (`islandMainBody`, color `Theming.surfaceContainer`) forms the main body with rounded top corners (`Theming.radiusLg`) and square bottom corners. Two `RoundCorner` items (`BottomRight` on the left, `BottomLeft` on the right) extend the left/right "bulge" transitions into the screen edge, each overlapping the body by 1px to fix the FBO anti-aliasing seam.
 *   **Shared self-masking shadow:** `islandVisuals` is a child of the `shellBackground` `Item` (which has `layer.enabled: true`, `opacity: MatusConfig.baseTransparency`, and a `MultiEffect` shadow effect). All shell backgrounds are drawn fully opaque, flattened into one FBO, shadowed, then faded by the parent opacity — the same pattern used by the bar and frame ring (see `docs/ui/advanced-masking.md`). The previous per-island `islandMask` + `ShaderEffectSource` self-mask is gone; flattening onto the shared layer achieves the same edge-sharpening without a second FBO.

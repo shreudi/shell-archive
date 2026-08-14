@@ -5,6 +5,9 @@ This directory contains the developer documentation and design constraints for M
 ## Directory Map
 
 ### 1. Architecture
+*   **[unified-shell.md](architecture/unified-shell.md)**
+    *   *Keywords:* unified shell, matushell:shell, ShellWindow, ShellMask, ShellBackgrounds, ShellOverlays, ShellShortcuts, ReservationWindows, MatusOverlays, MatusBarPopout, z-stack, input mask, popout, caelestia.
+    *   *Focus:* The single-surface architecture — file responsibilities (modeled after caelestia's drawers), the MatusOverlays coordination hub, the two-part popout render contract, and what deliberately stays outside the unified surface.
 *   **[system-services.md](architecture/system-services.md)**
     *   *Keywords:* services, API, Pipewire, Bluetooth, UPower, Battery, Network, nmcli, Process, FileView, polling, rate-limiting, optimistic updates, IPC, wallpaper, matugen, yad, thumbnail cache, symlinks.
     *   *Focus:* Guidelines for interacting with system resources and external processes.
@@ -26,7 +29,7 @@ This directory contains the developer documentation and design constraints for M
     *   *Keywords:* tokens, fonts, spacing, padding, radius, sizes, colors, variable axes, scale multiplier, MatusConfig, Material 3, M3.
     *   *Focus:* Core design tokens, theme configurations, scales, and M3 Expressive specifications.
 *   **[components.md](ui/components.md)**
-    *   *Keywords:* MatusButton, MatusSlider, MatusSliderRow, MatusDetailHost, MatusConfirmPopup, MatusBarPillWidget, MatusAnchoredOverlay, MatusCenteredOverlay, MatusRowLayout, MatusOverlays, MatusWaveSlider, MatusSplitButton, RoundCorner, API.
+    *   *Keywords:* MatusButton, MatusSlider, MatusSliderRow, MatusDetailHost, MatusConfirmPopup, MatusBarPillWidget, MatusBarPopout, MatusCenteredOverlay, MatusRowLayout, MatusOverlays, MatusWaveSlider, MatusSplitButton, RoundCorner, API.
     *   *Focus:* Shared component library documentation and usage parameters.
 *   **[motion-and-shapes.md](ui/motion-and-shapes.md)**
     *   *Keywords:* animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand.

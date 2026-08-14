@@ -34,7 +34,7 @@ Behavior on revealOpacity {
 }
 // each content child: opacity: <panel>.revealOpacity
 ```
-Used by `UnifiedShell` (`UnifiedShell.qml:26`).
+Used by `ShellWindow` (`Modules/UnifiedShell/ShellWindow.qml`).
 
 ### 2.2 Visible-gate (surface only reserves exclusive zone)
 Use for invisible space-reservation windows. A hidden layer surface reserves NO exclusive zone, so gating `visible` until ready prevents the compositor from reserving default-config space then jumping to saved space (visible tiling reflow).
@@ -64,14 +64,14 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 
 ## 4. Deferred Pre-Registration
 
-`MatusAnchoredOverlay` pre-registers its bg + content windows at boot for a lag-free first toggle. Defer it until `shellReady` with a `_preRegDone` guard and a `Connections` fallback so it fires whether the overlay constructs before or after readiness:
+`MatusBarPopout` pre-registers its bg + content windows at boot for a lag-free first toggle. Defer it until `shellReady` with an `isPreRegistered` guard and a `Connections` fallback so it fires whether the overlay constructs before or after readiness:
 ```qml
 Component.onCompleted: if (MatusOverlays.shellReady)
-    _preRegister()
+    preRegister()
 Connections {
     function onShellReadyChanged() {
         if (MatusOverlays.shellReady)
-            root._preRegister();
+            root.preRegister();
     }
     target: MatusOverlays
 }

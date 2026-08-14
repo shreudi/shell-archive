@@ -62,6 +62,7 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 
 | Doc | Read before |
 |-----|------------|
+| `docs/architecture/unified-shell.md` | Modifying the unified shell surface, z-stack, input mask, overlays hosting, popout render contract, or reservation windows. |
 | `docs/architecture/system-services.md` | Adding or refactoring background services, process execution, or hardware integrations. |
 | `docs/architecture/bar-panels.md` | Modifying bar layout, adding bar config, dynamic loading, or panel positioning. |
 | `docs/architecture/imports-and-vfs.md` | Adding new modules/directories, fixing "module not installed" errors, or understanding how Quickshell's scanner resolves imports. |
@@ -98,9 +99,10 @@ Matushell/
 │   │   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
 │   │   ├── MatusControlRow       # Toggle + expandable detail row
 │   │   └── MatusTextInputRow     # Settings row with styled text input + reset button
-│   ├── Overlays/             # PanelWindow-based surfaces & animators
-│   │   ├── MatusAnchoredOverlay  # Shared anchored panel overlay (positioning + overshoot)
-│   │   ├── MatusCenteredOverlay  # Shared centered modal overlay (screen-centered card + scrim)
+│   ├── Overlays/             # Overlay hosts & animators
+│   │   ├── MatusBarPopout        # Bar popout host for bar-widget panels, rendered in the unified shell (positioning + overshoot)
+│   │   ├── MatusBarPopoutBackground  # Connected-mode background of the active popout, rendered in ShellBackgrounds
+│   │   ├── MatusCenteredOverlay  # Own-PanelWindow centered modal (confirm popup, power menu)
 │   │   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog overlay
 │   │   ├── MatusDetailHost       # Animated detail panel host with retained state
 │   ├── Osd/                  # On-screen display overlays
@@ -138,7 +140,16 @@ Matushell/
 │   ├── PowerProfile/   # CPU governor and power profiles manager
 │   ├── Polkit/         # Polkit authentication dialog (wraps Quickshell PolkitAgent)
 │   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
-│   ├── UnifiedShell/   # Single matushell:shell surface: bar content, drawers content, frame ring + all shell backgrounds, and edge reservation windows
+│   ├── UnifiedShell/   # Single matushell:shell surface (caelestia-style: one window, everything else is an Item)
+│   │   ├── UnifiedShell.qml       # Thin entry: Variants over screens → ShellWindow
+│   │   ├── ShellWindow.qml        # The ONE PanelWindow (namespace/layer/focus/mask + z-stack)
+│   │   ├── ShellMask.qml          # Input Region tree over bar/drawers hitboxes
+│   │   ├── ShellBackgrounds.qml   # Frame ring + bar/dock backgrounds + popout background (one blur layer)
+│   │   ├── BarContent.qml         # Bar host (widgets, sections, auto-hide)
+│   │   ├── DrawersContent.qml     # Dock + launcher island host (reveal geometry)
+│   │   ├── ShellOverlays.qml      # Hosted overlay panels (CC, notifications, media, tray, power menu, Hub)
+│   │   ├── ShellShortcuts.qml     # All global shortcuts
+│   │   └── ReservationWindows.qml # Invisible edge-space reservation windows
 │   └── Settings/       # Settings panel
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
 ├── scripts/            # Build/check/test scripts
@@ -242,7 +253,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Wallpaper | `matushell:wallpaper` |
 | Visualizer | `matushell:visualizer` |
 
-> Control Center, Media Player, Notification Panel, Power Profile, and System Tray are no longer separate `PanelWindow` surfaces — they render as `Item` children inside the unified `matushell:shell` surface via `MatusAnchoredOverlay`. Only `MatusCenteredOverlay` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
+> Control Center, Media Player, Notification Panel, Power Profile, and System Tray are no longer separate `PanelWindow` surfaces — they render as `Item` children inside the unified `matushell:shell` surface via `MatusBarPopout`. Only `MatusCenteredOverlay` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
 
 Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig.updateHyprlandIgnoreAlpha` (blur/ignore_alpha based on user config). Both target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
 1. Import `Quickshell.Wayland`

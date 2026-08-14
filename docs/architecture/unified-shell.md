@@ -1,0 +1,85 @@
+# Unified Shell Architecture
+
+**Keywords:** unified shell, matushell:shell, ShellWindow, ShellMask, ShellBackgrounds, ShellOverlays, ShellShortcuts, ReservationWindows, MatusOverlays, MatusBarPopout, one surface, caelestia, z-stack, input mask, popout.
+
+**Focus:** How the entire shell renders on a single Wayland surface per monitor, the file responsibilities (modeled after caelestia's drawers architecture), and the two-part popout render contract.
+
+---
+
+## 1. The single-surface principle
+
+Every shell surface — bar, dock/launcher island, frame ring, popout panels, popout backgrounds — renders inside **one fullscreen `PanelWindow` per monitor** (`matushell:shell`, `WlrLayer.Overlay`, `ExclusionMode.Ignore`). No panel owns its own window except deliberately external surfaces (see §5).
+
+Why one surface: Hyprland blurs each Wayland surface independently. When bar/dock/frame backgrounds lived on separate surfaces, blur created visible seams at their boundaries. One surface = one blur sample = seamless result.
+
+This mirrors caelestia's `Drawers` architecture: their `ContentWindow` is one fullscreen window whose children (`Panels`, bar, blob backgrounds, interactions) are plain `Item`s.
+
+## 2. File map (`Modules/UnifiedShell/`)
+
+| File | Caelestia equivalent | Responsibility |
+|---|---|---|
+| `UnifiedShell.qml` | `Drawers.qml` | Thin entry: `Variants` over `Quickshell.screens` → `ShellWindow` per monitor. Holds the `barScreen` (primary) selection. |
+| `ShellWindow.qml` | `ContentWindow.qml` | The ONE `PanelWindow`: namespace, layer, `ExclusionMode.Ignore`, keyboard-focus escalation, input mask, and the z-stack of Loaders below. |
+| `ShellMask.qml` | `Regions.qml` | Input `Region` tree: union of interactive hitboxes exposed by `BarContent`/`DrawersContent`. Everything else passes through to windows below. |
+| `ShellBackgrounds.qml` | `PanelBg` blob layer | All visual backgrounds in one shadowed layer (single blur sample): frame ring, bar background (float/waterdrop/hugging), dock island, active popout background. |
+| `BarContent.qml` | `BarWrapper` + `Bar` | Bar host: sections, widgets, auto-hide reveal state, section anchoring API (`getSectionForWidget`, `getSectionAnchorX`, `barBottomY`). Publishes itself to `MatusOverlays.barContent`. Primary-screen only. |
+| `DrawersContent.qml` | bottom-edge `Wrapper`s | Dock + launcher island host: reveal geometry (`islandWidth`/`islandHeight`/`reveal`/`revealProgress`), hover zones, keyboard focus request, focus-grab lifecycle. Publishes itself to `MatusOverlays.drawersContent`. Primary-screen only. |
+| `ShellOverlays.qml` | `Panels.qml` | Hosts every overlay panel behind warm/cold `MatusDestroyableLoader`s (CC preloaded via `LazyLoader`, notification panel/media/power profile/tray warm, power menu/Hub cold) and consumes the `MatusOverlays` toggle signals. |
+| `ShellShortcuts.qml` | `Shortcuts.qml` | All `GlobalShortcut`s (appid `matushell`); each emits the same `MatusOverlays` toggle signal as the corresponding bar widget click. |
+| `ReservationWindows.qml` | `Exclusions.qml` | 4 invisible 1px-ish `PanelWindow`s per screen (`matushell:reservation`, `ExclusionMode.Normal`) claiming edge space the unified window cannot (it uses `ExclusionMode.Ignore`). |
+
+### Z-stack inside ShellWindow
+
+| z | Content | Loader |
+|---|---|---|
+| 1 | `ShellBackgrounds` (all backgrounds) | always active, every screen |
+| 2 | `BarContent` | primary screen only |
+| 3 | `DrawersContent` (above bar for click-priority) | primary screen only |
+| 4 | `ShellOverlays` | primary screen only |
+| 5 | `ShellShortcuts` (non-visual) | primary screen only |
+
+Content beyond backgrounds only exists on the primary screen — mirrors the pre-unification single-bar behavior and avoids duplicating sub-panels per monitor. `ShellBackgrounds` still runs on every screen for the frame ring; it suppresses bar/dock/popout backgrounds via the `hasBar`-style gates.
+
+## 3. Coordination: `Core/MatusOverlays.qml`
+
+Caelestia equivalent: `ShellState` + per-screen `ScreenState`. `MatusOverlays` is a singleton hub with three documented sections:
+
+1. **Registry** — content modules publish themselves during construction; hosts read back: `barContent` (BarContent), `drawersContent` (DrawersContent), `activeOverlay` (open `MatusBarPopout`, read by `MatusBarPopoutBackground`), `systemTrayPopup`, `activePopups` (open counter gating mask/keyboard-focus/bar-reveal).
+2. **Toggle signals** — bar widgets and `ShellShortcuts` *emit*; `ShellOverlays`/`DrawersContent` *consume*. Emitters never hold panel references, so a bar widget can toggle a panel without importing it.
+3. **Helpers** — `isMonitorFullscreen()` shared by bar, backgrounds, and reservations.
+
+`shellReady` (config + both content modules loaded) gates the boot fade-in (`ShellWindow.revealOpacity`) and the reservation windows' `visible`.
+
+## 4. Popouts: the two-part render contract
+
+Bar-widget panels (Control Center, notification panel, media player, power profile, tray menu) use `Components/Overlays/MatusBarPopout.qml` — a bar-anchored popout host with section/widget-center positioning, pending-bar-reveal parking, and the sliding-curtain animation.
+
+Rendering is split across the z-stack on purpose (both parts inside the same surface):
+
+- **Content** (z4): interactive panel UI inside the popout's `contentSlot`.
+- **Background** (z1): connected-mode blur surface with corner blobs and tuck seams, rendered by `Components/Overlays/MatusBarPopoutBackground.qml` inside `ShellBackgrounds`, so it shares the single background blur layer with the frame ring/bar/dock.
+
+The two communicate through `MatusOverlays.activeOverlay` plus the geometry contract exported by `MatusBarPopout`: `bgX`/`bgY`/`bgWidth`/`bgHeight` and the corner vocabulary (`isRight`/`isLeft`/`doubleRoundedCorners`/`tuckLeft`/`tuckRight`/`bottomCornerSize`/`contentSpatialProgress`). Keep the two files' vocabularies in sync.
+
+`MatusCenteredOverlay` is deliberately NOT part of this contract: centered prompts (confirm popup, power menu) own their separate `PanelWindow` — they don't connect to the bar and don't need the unified blur layer.
+
+## 5. What stays outside the unified surface
+
+| Surface | Namespace | Why separate |
+|---|---|---|
+| Reservations | `matushell:reservation` | Must use `ExclusionMode.Normal`; the unified window ignores exclusion. |
+| OSD | `matushell:osd` | Independent transient surface, own timing. |
+| Notification toasts | `matushell:notifpopup` | Popup-level surface; the *service* wiring lives inside `ShellOverlays`. |
+| Centered modals | `matushell:cc:popup`, `matushell:powermenu` | `MatusCenteredOverlay` windows. |
+| Screen corners | `matushell:screencorners` | Independent overlay above everything. |
+| Wallpaper / visualizer | `matushell:wallpaper`, `matushell:visualizer` | Background/bottom layers. |
+| Lockscreen | `WlSessionLock` | Session lock protocol, not a layer surface. |
+| Hub, Polkit | xdg toplevel | Regular windows matched by Hyprland window rules. |
+
+## 6. Data flow examples
+
+**Bar widget click → popout:**
+widget `onClicked` → `MatusOverlays.toggle<X>()` → `ShellOverlays` Connections → loader `.toggle()` → panel's `MatusBarPopout.open()` → `activePopups++`, position from bar sections/anchor widget → content at z4, background at z1 via `activeOverlay` → mask drops to `null` (full-surface input) → close on scrim/Esc → `closeFinished` → `activePopups--`.
+
+**Shortcut → launcher:**
+`GlobalShortcut` → `MatusOverlays.toggleLauncher()` → `DrawersContent` → launcher Loader toggle → island reveal animation + `MatusFocusGrab` + `keyboardFocus: OnDemand`.

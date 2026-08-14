@@ -97,7 +97,7 @@ When `layer.enabled: true` is set on an item, its entire subtree renders to an o
 
 **Current architecture (no overrides needed):**
 - `MatusCenteredOverlay` — background/shadow separated from content (content renders directly, not in the shadow FBO)
-- `MatusAnchoredOverlay` — `panelBackground` (shapes/shadows) is separate from content slot
+- `MatusBarPopout` — `panelBackground` (shapes/shadows) is separate from content slot
 - `MediaPlayer` — layers are for album art masking only
 - `LockscreenSurface` — `mainCard` layer is shadow-only (no scaling), FBO at correct DPR = pixel-identical text
 

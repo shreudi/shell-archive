@@ -54,7 +54,7 @@ WARN scene: @Modules/Drawers/Widgets/Launcher/Views/AppView.qml[7:1]:
 
 Add an explicit `import` to a file that IS already in the scan chain. The import doesn't need to reference any types — it just makes the scanner enter the directory and synthesize its qmldir.
 
-**The `as` alias is mandatory.** Without it, types from the anchor module pollute the importing file's namespace. For example, `qs.Modules.Bar.Widgets` exports `MediaPlayer` (the bar widget), which would shadow `qs.Modules.MediaPlayer`'s `MediaPlayer` (the full media player panel with `barWindow` property).
+**The `as` alias is mandatory.** Without it, types from the anchor module pollute the importing file's namespace. For example, `qs.Modules.Bar.Widgets` exports `MediaPlayer` (the bar widget), which would shadow `qs.Modules.MediaPlayer`'s `MediaPlayer` (the full media player panel with `bar` property).
 
 ### 2.3 Current anchor imports
 

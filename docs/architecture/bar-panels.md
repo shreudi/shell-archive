@@ -12,7 +12,7 @@ The status bar renders its interactive content (widgets, hover areas) on the uni
 ### 1.1 Float Mode (`barMode = "float"`)
 *   **Aesthetic:** Floating, centered capsule.
 *   **Dimensions:** Width is a percentage of screen width (`barWidth`, 50-100%). Top margin (`barFloatTopMargin`) and bottom margin (`barFloatBottomMargin`) create gaps around the bar.
-*   **Exclusive Zone:** Configured as `_contentHeight + topMargin + bottomMargin`. Windows tile below the bar's bottom margin.
+*   **Exclusive Zone:** Configured as `contentHeight + topMargin + bottomMargin`. Windows tile below the bar's bottom margin.
 
 ### 1.2 Connected Mode (`barMode = "connected"`) *(Default)*
 In connected mode the bar merges into the screen frame ring (see section 6.1). `barConnectedShape` selects one of two silhouettes:
@@ -26,7 +26,7 @@ In connected mode the bar merges into the screen frame ring (see section 6.1). `
 #### 1.2.2 Hugging (`barConnectedShape = "hugging"`) *(Default shape)*
 *   **Aesthetic:** Full-width bar that IS the top of the frame ring, with smooth screen-edge transitions. The frame ring's peninsula height tracks the bar height, blending back to the base ring as the bar retracts.
 *   **Merge:** The bar fills from screen edge to screen edge with no gap; `_mergedWithFrame` is true for both hugging and waterdrop when a frame inset exists.
-*   **Source of truth:** `Modules/UnifiedShell/BarContent.qml:40-46` derives the mode flags; `Modules/UnifiedShell/ScreenFrameContent.qml` renders the backgrounds.
+*   **Source of truth:** `Modules/UnifiedShell/BarContent.qml:40-46` derives the mode flags; `Modules/UnifiedShell/ShellBackgrounds.qml` renders the backgrounds.
 
 ---
 
@@ -48,13 +48,13 @@ Widgets that require specific hardware are conditionally bypassed using `isWidge
 *   `powerProfileToggle` → Bypassed if `!MatusBatteryService.isPresent && !MatusPowerProfileService.available`.
 
 ### 2.3 Widget Decoupling via `MatusOverlays`
-Bar widgets do not hold direct references to panels or services. Instead, toggle widgets call signals on the `MatusOverlays` singleton (e.g. `MatusOverlays.toggleControlCenter()`), and the `UnifiedShellOverlays` component routes each signal to the corresponding panel instance via `Connections`. See [components.md §8](../ui/components.md) for the full signal list.
+Bar widgets do not hold direct references to panels or services. Instead, toggle widgets call signals on the `MatusOverlays` singleton (e.g. `MatusOverlays.toggleControlCenter()`), and the `ShellOverlays` component routes each signal to the corresponding panel instance via `Connections`. See [components.md §8](../ui/components.md) for the full signal list.
 
 ---
 
 ## 3. Sub-Panel Layout & Relative Anchoring
 
-Secondary panels (like `ControlCenter`, `NotificationPanel`, `MediaPlayer`, and `PowerProfile`) calculate their horizontal screen alignment reactively based on which bar layout section contains their toggle widget. This logic is centralized in the `MatusAnchoredOverlay` component (see [components.md section 3.5](../ui/components.md)) — panels no longer implement it inline.
+Secondary panels (like `ControlCenter`, `NotificationPanel`, `MediaPlayer`, and `PowerProfile`) calculate their horizontal screen alignment reactively based on which bar layout section contains their toggle widget. This logic is centralized in the `MatusBarPopout` component (see [components.md section 3.5](../ui/components.md)) — panels no longer implement it inline.
 
 ### 3.1 Anchor Calculation
 When a panel opens, it determines its target bar section (`"left"`, `"middle"`, or `"right"`) via `getSectionForWidget(toggleId)`. It then sets its window's `WlrLayershell.margins.left` by calling:
@@ -78,11 +78,11 @@ function getSectionAnchorX(section, panelWidth, overshootBuffer) {
 ### 3.2 Float Bar Insets & Connected Mode
 When a panel is in `connectedMode` and anchored to a float bar (which does not touch the screen edges and has rounded bottom corners), simply anchoring to the screen edge or the physical bar edge will cause visual overlapping with the bar's curved corners, leaving an ugly gap where the desktop shows through.
 
-*   **Flat Safe Margin:** To solve this, `MatusAnchoredOverlay` dynamically forces an inset margin (`barLeft + MatusConfig.barFloatRadius`). This ensures the panel connects seamlessly to the purely flat horizontal segment of the bar, avoiding the corner curves entirely. 
+*   **Flat Safe Margin:** To solve this, `MatusBarPopout` dynamically forces an inset margin (`barLeft + MatusConfig.barFloatRadius`). This ensures the panel connects seamlessly to the purely flat horizontal segment of the bar, avoiding the corner curves entirely. 
 *   **Forced Double Blobs:** Because this safe margin forces the panel inward and away from the screen edge, float bar connected panels *always* render concave blobs on both their left and right sides (acting like `middle` anchored panels geometrically) to smoothly bridge the bar and the panel.
 
 ### 3.3 Overshoot Direction Adjustment
-Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `MatusAnchoredOverlay` using `_overshootBuffer` (sourced from `Theming.panelOvershootBuffer`):
+Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `MatusBarPopout` using `overshootBuffer` (sourced from `Theming.panelOvershootBuffer`):
 
 | Section | `transformOrigin` | Bounce Direction | Overshoot Buffer |
 |---|---|---|---|
@@ -96,7 +96,7 @@ Panels adjust their visual layouts to prevent bounce animations from clipping of
 
 All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffect` drop shadow from their composited shape groups. The bar shapes are drawn **fully opaque** inside the unified background `Item` (`shellBackground`) with `layer.enabled: true` + a `MultiEffect` shadow effect, then `opacity: MatusConfig.baseTransparency` is applied to the wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
 
-**Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/UnifiedShell/ScreenFrameContent.qml` (the `shellBackground` Item and the per-mode background items `floatBarBg` / `waterdropBarBgContainer` / `huggingBarBg`).
+**Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/UnifiedShell/ShellBackgrounds.qml` (the `shellBackground` Item and the per-mode background items `floatBarBg` / `waterdropBarBgContainer` / `huggingBarBg`).
 
 *   **Float mode:** the `floatBarBg` rectangle carries its own shadow via the shared `shellBackground` MultiEffect.
 *   **Waterdrop mode:** the `waterdropBarBgContainer` holds an FBO-backed `waterdropBarClip` item whose height tracks `barRevealProgress` (enables height-clipping retract-on-hide). Inside, a `ClippingRectangle` pill body + two `RoundCorner` swoops are composited under the same `shellBackground` layer so the shadow wraps the whole silhouette.
@@ -122,17 +122,17 @@ Matushell simulates physical hardware bezels and rounded corners using overlay s
 
 A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `ExclusionMode.Ignore`) hosts all shell backgrounds and interactive content on one Wayland surface:
 
-1. **Frame ring** (`ScreenFrameContent`, z:1) — `MultiEffect` with `maskInverted: true` cuts a rounded-rect hole in a `surfaceContainer` fill, leaving the border ring. Thickness animates to 0 on fullscreen and ramps back on bar/dock hover.
-2. **Bar backgrounds** (`ScreenFrameContent`, z:1) — all 3 bar modes (flat/waterdrop/hugging) with shadows. Positioned via `MatusOverlays.barContent` property references (`_contentHeight`, `_revealTranslateY`, etc.).
-3. **Dock background** (`ScreenFrameContent`, z:1) — dynamic island shape synced from `drawersContentLoader.item` (`islandWidth`, `islandHeight`).
+1. **Frame ring** (`ShellBackgrounds`, z:1) — `MultiEffect` with `maskInverted: true` cuts a rounded-rect hole in a `surfaceContainer` fill, leaving the border ring. Thickness animates to 0 on fullscreen and ramps back on bar/dock hover.
+2. **Bar backgrounds** (`ShellBackgrounds`, z:1) — all 3 bar modes (flat/waterdrop/hugging) with shadows. Positioned via `MatusOverlays.barContent` property references (`contentHeight`, `revealTranslateY`, etc.).
+3. **Dock background** (`ShellBackgrounds`, z:1) — dynamic island shape synced from `drawersContentLoader.item` (`islandWidth`, `islandHeight`).
 4. **Bar content** (`BarContent`, z:2) — widgets, hover areas, sub-panel launchers. Single instance, gated to primary screen via `Loader { active: modelData === barScreen }`.
 5. **Drawers content** (`DrawersContent`, z:3) — dock + launcher. Single instance, gated to primary screen. Stacked above bar so launcher click-catcher intercepts clicks with z-priority.
-6. **Overlay panels** (`UnifiedShellOverlays`, z:4) — lazy loaders for Control Center, Settings, Notifications, Power Menu, Media Player, Wallpaper Picker. Single instance, gated to primary screen.
-7. **Shortcuts** (`UnifiedShellShortcuts`, non-visual) — all 13 system-wide global shortcuts. Single instance, gated to primary screen.
+6. **Overlay panels** (`ShellOverlays`, z:4) — lazy loaders for Control Center, Settings, Notifications, Power Menu, Media Player, Wallpaper Picker. Single instance, gated to primary screen.
+7. **Shortcuts** (`ShellShortcuts`, non-visual) — all 13 system-wide global shortcuts. Single instance, gated to primary screen.
 
 **Why unified:** Each `PanelWindow` is a separate Wayland surface. Hyprland blurs surfaces independently. When bar and dock backgrounds lived on separate surfaces, blur created visible seams at boundaries. One surface = one blur sample = seamless result.
 
-**Input mask:** The panel's input mask is encapsulated in `UnifiedShellMask.qml`. It is a union of interactive hitboxes (`BarContent.hoverHitbox`, `.contentHitbox`, `DrawersContent.launcherHitbox`, `.dockEdgeHitbox`, `.dockContentHitbox`, `.dockBufferHitbox`). Everything else passes through to windows below.
+**Input mask:** The panel's input mask is encapsulated in `ShellMask.qml`. It is a union of interactive hitboxes (`BarContent.hoverHitbox`, `.contentHitbox`, `DrawersContent.launcherHitbox`, `.dockEdgeHitbox`, `.dockContentHitbox`, `.dockBufferHitbox`). Everything else passes through to windows below.
 
 **Keyboard focus:** `WlrLayershell.keyboardFocus` binds to `DrawersContent.needsKeyboardFocus` — goes `OnDemand` when the launcher needs text input, `None` otherwise. The grab handles keyboard focus retention (see `docs/constraints/gotchas.md` §12).
 
@@ -141,7 +141,7 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 - **Top:** `max(frameZone, barZone)` — frame reserves its strip; the bar adds its taller zone on the primary screen only.
 - **Bottom:** `max(frameZone, dockZone)` — frame reserves its strip; the dock adds its zone on the primary screen only.
 
-`frameZone` mirrors `ScreenFrameContent.frameRingVisible` per screen: it is `screenFrameThickness` when `barMode === "connected" && !fullscreen` (the frame auto-hides on any fullscreen window), otherwise `-1`. Bar/dock contributions (`BarContent.barReservationZone`, `DrawersContent.dockReservationZone`) apply only on the primary screen (`Quickshell.screens[0]`), matching the bar/dock gating. In flat/float mode `frameZone` is always `-1`, so left/right retract and top/bottom collapse to the existing bar/dock zones — zero behavior change.
+`frameZone` mirrors `ShellBackgrounds.frameRingVisible` per screen: it is `screenFrameThickness` when `barMode === "connected" && !fullscreen` (the frame auto-hides on any fullscreen window), otherwise `-1`. Bar/dock contributions (`BarContent.barReservationZone`, `DrawersContent.dockReservationZone`) apply only on the primary screen (`Quickshell.screens[0]`), matching the bar/dock gating. In flat/float mode `frameZone` is always `-1`, so left/right retract and top/bottom collapse to the existing bar/dock zones — zero behavior change.
 
 **Layer strategy:**
 - Unified shell: `WlrLayer.Overlay` — above all windows, hosts both content and backgrounds.
@@ -149,7 +149,7 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 - Screen corners: `WlrLayer.Overlay` — independent corner-rounding overlays.
 - Hyprland blur on `^matushell:.*` only. Some namespaces (`screencorners`, `reservation`, sub-panels) have `blur = false`.
 
-**Fullscreen behavior:** `ScreenFrameContent.fullscreen` watches active toplevels via `MatusOverlays.isMonitorFullscreen`. Frame thickness and corner radius animate to 0, restoring on bar/dock hover.
+**Fullscreen behavior:** `ShellBackgrounds.fullscreen` watches active toplevels via `MatusOverlays.isMonitorFullscreen`. Frame thickness and corner radius animate to 0, restoring on bar/dock hover.
 
 ### 6.2 Screen Corners (`Modules/ScreenCorners/`)
 
@@ -193,7 +193,7 @@ Because Hyprland fires `activespecial` / `activespecialv2` in bursts when specia
 
 ### 7.3 Hover zones (three, non-overlapping)
 
-When `effectiveAutoHide` is active the bar slides via `contentLayout.y: _revealTranslateY`. Three `HoverHandler`-equipped zones control reveal:
+When `effectiveAutoHide` is active the bar slides via `contentLayout.y: revealTranslateY`. Three `HoverHandler`-equipped zones control reveal:
 
 *   **`topHoverArea`** (z:9999, visible when `hoverZoneActive`) — thin strip at the screen top edge. Height matches `contentArea`'s `topMargin` exactly so it catches the cursor entering from the bezel **without overlapping** the widget area below it — see [gotchas.md §10](../constraints/gotchas.md).
 *   **`contentHoverZone`** (`HoverHandler` on `contentLayout`) — covers the widget area. Maintains `reveal = true` while the cursor is over the bar content. Lives on `contentLayout` (not `contentSlide`) so it follows the content during the slide animation, keeping hover aligned with the visible widgets.

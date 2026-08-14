@@ -135,7 +135,7 @@ height: (root._mergedWithFrame ? 0 : root._frameInset) + root._topPad + Math.flo
 ## 11. `activePopups` Leak on Mid-Close Reversal
 *   **Problem:** When a panel defers its `MatusOverlays.activePopups--` to `onCloseFinished` (after the close animation), a rapid `open → close → open` toggle within the close animation window causes a permanent `activePopups` leak of +1. The interrupted close's `onCloseFinished` never fires (because `isOpen` flips back to `true` before the animation ends), but the second open already incremented `activePopups++`. The bar stays stuck revealed.
 *   **Rule:** Any panel that decrements `activePopups` in `onCloseFinished` must track whether it has already incremented, and skip the increment on mid-close reversal.
-*   **Pattern:** Use a `_popupCounted` flag. `MatusAnchoredOverlay` guards via `contentWindow.visible` check in `open()`; `SystemTrayPopup` uses an explicit boolean:
+*   **Pattern:** Use a `_popupCounted` flag. `MatusBarPopout` guards via `contentWindow.visible` check in `open()`; `SystemTrayPopup` uses an explicit boolean:
 ```qml
 property bool _popupCounted: false
 

@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, MatusAnchoredOverlay, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MatusFocusGrab, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, MatusBarPopout, MatusCenteredOverlay, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MatusFocusGrab, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Bar/`, `Buttons/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -21,9 +21,9 @@ Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions
 ### 1.4 `MatusBarSection`
 `Repeater`-based bar section that dynamically loads widgets from a layout model array. The caller sets anchors (left/right/horizontalCenter) and `verticalCenter`.
 *   **Properties:**
-    *   `barWindow` (`var`): Must provide `isWidgetVisible(widgetId)` and `getWidgetUrl(widgetId)`.
+    *   `bar` (`var`): Must provide `isWidgetVisible(widgetId)` and `getWidgetUrl(widgetId)`.
     *   `layout` (`var`, Default: `[]`): Array of widget ID strings (e.g., `["clock", "weather"]`).
-*   **Pattern:** Each entry is loaded via a `Loader` whose `active` property is gated by `barWindow.isWidgetVisible()` for hardware guards (e.g., hiding `powerProfileToggle` on desktops).
+*   **Pattern:** Each entry is loaded via a `Loader` whose `active` property is gated by `bar.isWidgetVisible()` for hardware guards (e.g., hiding `powerProfileToggle` on desktops).
 
 ### 1.5 `OsIcon` (bar widget)
 Bar widget that displays the OS/distro logo and fires the Launcher toggle. Lives in `Modules/Bar/Widgets/OsIcon.qml` (a bar widget, not a `Components/Bar/` primitive) and extends `MatusBarWidget`.
@@ -179,7 +179,7 @@ Icon + title/subtitle row with a right-side content slot. Used in the Settings p
 
 ### 4.3 `MatusControlRow`
 Toggle + expandable detail row. Used in the Control Center for network/bluetooth sections. Owns its background and, when `expandable`, an embedded detail viewport — no outer `Rectangle`/`Column`/`MatusDetailHost` bubble needed (the card stretches seamlessly via the inner `Column.implicitHeight`).
-*   **Expandable detail (self-contained):** Mirrors `MatusSliderRow` (§3.2): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → detail `Loader.sourceComponent`) holds the detail content (e.g. `innerContent: CCWidgets.NetworkDetail { barWindow: root.barWindow }`). `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state. Expand/collapse uses the spatial/effects curve split.
+*   **Expandable detail (self-contained):** Mirrors `MatusSliderRow` (§3.2): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → detail `Loader.sourceComponent`) holds the detail content (e.g. `innerContent: CCWidgets.NetworkDetail { bar: root.bar }`). `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state. Expand/collapse uses the spatial/effects curve split.
 *   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
 
 ### 4.4 `MatusTextInputRow`
@@ -201,26 +201,26 @@ Settings row extending `MatusSettingsRow` with a styled text input box and optio
 
 ## 5. Overlays (`Components/Overlays/`)
 
-### 5.1 `MatusAnchoredOverlay`
+### 5.1 `MatusBarPopout`
 Shared anchored panel overlay that centralizes section-aware positioning, overshoot buffers, and dual-window (scrim + content) lifecycle. Replaces the per-module inline `PanelWindow` + `bgWindow` + anchor-math boilerplate. Used by Control Center, NotificationPanel, MediaPlayer, and PowerProfile.
 *   **Properties:**
-    *   `barWindow` (`var`): Reference to the bar `PanelWindow` (provides `screen`, `getSectionForWidget()`, `getSectionAnchorX()`, `barBottomY`).
+    *   `bar` (`var`): Reference to the bar `PanelWindow` (provides `screen`, `getSectionForWidget()`, `getSectionAnchorX()`, `barBottomY`).
     *   `toggleWidgetId` (`string`): Widget ID used to determine which bar section ("left"/"middle"/"right") the panel anchors to.
     *   `popupWidth` / `popupHeight` (`int`): Content dimensions. `popupHeight` is typically a pre-computed `_sessionMaxHeight` (see [motion-and-shapes.md section 2.1](motion-and-shapes.md)).
     *   `contentHeight` (`int`): Height of the inner content rect (drives the visible card height). Usually `contentInner.implicitHeight + Theming.panelPadding * 2`.
     *   `windowNamespace` (`string`): Wayland namespace for the content window.
     *   `connectedMode` (`bool`, Default: `MatusConfig.connectedOverlay`): When true, the panel visually merges with the bar edge (concave "blob" bridges) instead of floating with a drop shadow. Drives the sliding-curtain open animation — see [motion-and-shapes.md section 6](motion-and-shapes.md).
     *   `contentRect` (alias): Direct access to the inner `Rectangle` for advanced cases.
-*   **Default property:** `contentData` — place your panel's root layout directly inside the `MatusAnchoredOverlay {}` block.
+*   **Default property:** `contentData` — place your panel's root layout directly inside the `MatusBarPopout {}` block.
 *   **Signals:** `closeRequested()`, `closeFinished()`.
-*   **Connected mode:** When `connectedMode` is active the panel's top edge glues to `barWindow.barBottomY`; instead of scaling/translating, it animates its height (the "sliding curtain") while the content slides inside a clipped viewport. Floating bars force concave blobs on both sides (double blobs) since the connection point is inset past the bar's rounded corners. The full animation geometry is documented in [motion-and-shapes.md section 6](motion-and-shapes.md).
+*   **Connected mode:** When `connectedMode` is active the panel's top edge glues to `bar.barBottomY`; instead of scaling/translating, it animates its height (the "sliding curtain") while the content slides inside a clipped viewport. Floating bars force concave blobs on both sides (double blobs) since the connection point is inset past the bar's rounded corners. The full animation geometry is documented in [motion-and-shapes.md section 6](motion-and-shapes.md).
 *   **Overshoot handling:** When `MatusConfig.animOvershootEnabled`, the window width is inflated by `_overshootBuffer * 2` and the content rect is offset by `_overshootBuffer` to absorb bounce without clipping. The buffer is sourced from `Theming.panelOvershootBuffer`.
 *   **Pre-registration:** Pre-registers both windows with the compositor at boot so the first user toggle is lag-free. Deferred until `MatusOverlays.shellReady` via `_preRegister()` (guarded by `_preRegDone`), with a `Connections` fallback for overlays constructed before readiness — see [startup-and-boot.md section 7](../architecture/startup-and-boot.md).
 
 ### 5.2 `MatusCenteredOverlay`
-Shared screen-centered modal overlay. Unlike `MatusAnchoredOverlay` (which anchors to a bar section edge), this centers a single card on screen with a full-screen scrim. Used by `MatusConfirmPopup`.
+Shared screen-centered modal overlay. Unlike `MatusBarPopout` (which anchors to a bar section edge), this centers a single card on screen with a full-screen scrim. Used by `MatusConfirmPopup`.
 *   **Properties:**
-    *   `barWindow` (`var`): Provides the `screen` reference.
+    *   `bar` (`var`): Provides the `screen` reference.
     *   `modalWidth` / `modalHeight` (`int`, Default: `400`): Card dimensions.
     *   `windowNamespace` (`string`): Wayland namespace for the panel window.
 *   **Default property:** `contentData` — place your modal content directly inside.
@@ -274,7 +274,7 @@ Viewport-revealing animator for detail modules. **Note:** For Control Center row
 
 ### 5.5 `MatusDestroyableLoader`
 Reusable panel loader with two modes, selected by `retainOnClose`. Extends `Loader` with the toggle/pending/timer pattern so callers don't duplicate it.
-*   **Usage:** `MatusDestroyableLoader { id: foo; sourceComponent: SomePanel { barWindow: root } }`
+*   **Usage:** `MatusDestroyableLoader { id: foo; sourceComponent: SomePanel { bar: root } }`
 *   **API:**
     *   `toggle()` — open/close. On first call, sets `pendingToggle`, activates the loader, and fires the panel's `toggle()` via `initTimer` (default 0ms, configurable via `initInterval`) once loaded. Subsequent calls delegate directly to `item.toggle()`.
     *   `toggleAs(methodName)` — **deep-link entry** for panels exposing non-default open methods (e.g. `Hub.toggleWallpaperPicker()` opens the Hub pre-navigated to the Wallpaper tab's picker subview, instead of the default tab). Tracks `pendingMethod` (default `"toggle"`) and invokes `item[pendingMethod]()` on the same timer, then resets to `"toggle"` so subsequent plain `toggle()` calls work. The `initTimer.stop()` is also called on the synchronous path (already-loaded case) — this prevents a stale default-toggle timer from firing if a `toggleAs` call races with a still-pending load.
