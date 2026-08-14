@@ -6,7 +6,7 @@ MatusDestroyableLoader {
     id: root
 
     // --- Public API ---
-    property var barWindow: null
+    property var bar: null
     property color confirmColor: Theming.primary
     property color confirmTextColor: Theming.primaryOn
     property string title: ""
@@ -43,7 +43,7 @@ MatusDestroyableLoader {
     active: false
 
     sourceComponent: MatusConfirmPopup {
-        barWindow: root.barWindow
+        bar: root.bar
         confirmColor: root.confirmColor
         confirmTextColor: root.confirmTextColor
         title: root.title

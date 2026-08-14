@@ -11,7 +11,7 @@ Rectangle {
     // --- Public API ---
     property var detailHeightForSection: null
     property string expandedSection: ""
-    property var barWindow: null
+    property var bar: null
 
     signal expandRequested(string section)
 
@@ -44,7 +44,7 @@ Rectangle {
             onIconClicked: MatusNetworkService.toggleWifi()
 
             innerContent: CCWidgets.NetworkDetail {
-                barWindow: root.barWindow
+                bar: root.bar
             }
         }
 
@@ -70,7 +70,7 @@ Rectangle {
             onIconClicked: MatusBluetoothService.toggle()
 
             innerContent: CCWidgets.BluetoothDetail {
-                barWindow: root.barWindow
+                bar: root.bar
             }
         }
     }

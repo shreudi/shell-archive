@@ -16,7 +16,7 @@ MatusFloatingWindow {
     id: root
 
     // --- Public API ---
-    property var barWindow: null
+    property var bar: null
     property bool isOpen: visible
     property bool isFloating: true
 
@@ -133,7 +133,7 @@ MatusFloatingWindow {
             WallpaperTab {
                 id: wallpaperView
 
-                barWindow: root.barWindow
+                bar: root.bar
             }
 
             WipView {

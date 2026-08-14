@@ -14,7 +14,7 @@ Item {
     }
 
     // --- Public API ---
-    property var barWindow: null
+    property var bar: null
     property alias isOpen: overlay.isOpen
     property string title: ""
     property string subtitle: ""
@@ -47,7 +47,7 @@ Item {
     signal cancelled
 
     function show(t, sub, desc, btnLabel) {
-        if (!barWindow)
+        if (!bar)
             return;
 
         if (t !== undefined)
@@ -91,9 +91,9 @@ Item {
     MatusCenteredOverlay {
         id: overlay
 
-        barWindow: root.barWindow
+        bar: root.bar
         windowNamespace: "matushell:cc:popup"
-        modalWidth: Math.min((barWindow && barWindow.screen) ? barWindow.screen.width - 80 : root.modalWidth, root.modalWidth)
+        modalWidth: Math.min((bar && bar.screen) ? bar.screen.width - 80 : root.modalWidth, root.modalWidth)
         modalHeight: modalContent.implicitHeight + Theming.spacingXl * 2
         onCloseRequested: {
             root.cancelled();

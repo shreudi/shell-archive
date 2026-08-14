@@ -9,7 +9,7 @@ import qs.Core
 PanelWindow {
     id: root
 
-    property var barWindowRef: null
+    property var barRef: null
 
     signal closeFinished
 
@@ -20,7 +20,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     anchors.top: true
-    margins.top: (barWindowRef ? barWindowRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd
+    margins.top: (barRef ? barRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd
 
     onVisibleChanged: if (!visible)
         closeFinished()
@@ -28,6 +28,6 @@ PanelWindow {
     Binding {
         target: root
         property: "screen"
-        value: barWindowRef ? barWindowRef.screen : null
+        value: barRef ? barRef.screen : null
     }
 }

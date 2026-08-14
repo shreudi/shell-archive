@@ -16,7 +16,7 @@ Item {
 
     // --- Public API ---
     property Item anchorWidget: null
-    property var barWindow: MatusOverlays.barContent
+    property var bar: MatusOverlays.barContent
     property string toggleWidgetId: ""
     property bool isOpen: false
     property int popupWidth: 380
@@ -34,7 +34,7 @@ Item {
     readonly property bool isMiddle: root.anchorWidget !== null || anchorSection === "middle"
     readonly property bool isConnected: connectedMode
     readonly property int roundedCornerRadius: Theming.radiusBulge
-    readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (barWindow && !barWindow.isHugging))
+    readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (bar && !bar.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
     readonly property int panelZoomOrigin: isConnected ? (root.anchorWidget !== null ? Item.Top : (root.isRight ? Item.TopRight : (root.isLeft ? Item.TopLeft : Item.Top))) : Item.Center
     readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
@@ -73,7 +73,7 @@ Item {
 
     // --- Functions ---
     function open() {
-        if (!barWindow || isOpen || isPendingBarReveal)
+        if (!bar || isOpen || isPendingBarReveal)
             return;
 
         // Only increment on a real closed→open
@@ -85,7 +85,7 @@ Item {
 
         MatusOverlays.activePopups++;
 
-        if (barWindow.effectiveAutoHide && barWindow.revealProgress < 1) {
+        if (bar.effectiveAutoHide && bar.revealProgress < 1) {
             isPendingBarReveal = true;
             return;
         }
@@ -94,20 +94,20 @@ Item {
     }
 
     function performOpen() {
-        const screen = barWindow.screen;
+        const screen = bar.screen;
         if (!screen)
             return;
 
         if (root.anchorWidget === null && toggleWidgetId !== "") {
-            anchorSection = barWindow.getSectionForWidget(toggleWidgetId);
+            anchorSection = bar.getSectionForWidget(toggleWidgetId);
         }
 
-        const effectiveBarWidth = !barWindow.isHugging ? (barWindow.insetWidth * MatusConfig.barWidth / 100) : barWindow.width;
-        const barLeftOffset = !barWindow.isHugging ? ((barWindow.width - effectiveBarWidth) / 2) : barWindow.frameInset;
+        const effectiveBarWidth = !bar.isHugging ? (bar.insetWidth * MatusConfig.barWidth / 100) : bar.width;
+        const barLeftOffset = !bar.isHugging ? ((bar.width - effectiveBarWidth) / 2) : bar.frameInset;
         const sideMargin = barLeftOffset + Theming.barPadding;
-        const safeFloatMargin = barLeftOffset + (barWindow.isWaterdrop ? barWindow.barContentHeight / 2 : MatusConfig.barFloatRadius);
+        const safeFloatMargin = barLeftOffset + (bar.isWaterdrop ? bar.barContentHeight / 2 : MatusConfig.barFloatRadius);
 
-        const defaultConnectedMargin = !barWindow.isHugging ? safeFloatMargin : barWindow.frameInset;
+        const defaultConnectedMargin = !bar.isHugging ? safeFloatMargin : bar.frameInset;
         const targetMargin = root.isConnected ? defaultConnectedMargin : (sideMargin - root.overshootBuffer);
 
         let targetX = 0;
@@ -126,13 +126,13 @@ Item {
             } else if (root.anchorSection === "right") {
                 targetX = screen.width - (root.popupWidth + root.connectionPadding + 40) - (targetMargin - 20);
             } else if (root.anchorSection === "middle") {
-                const middleAnchor = barWindow.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
+                const middleAnchor = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
                 targetX = middleAnchor - 20;
             }
         }
 
         contentWindow.x = Math.round(targetX);
-        contentWindow.y = Math.round(root.isConnected ? barWindow.barBottomY : (barWindow.barBottomY + Theming.barPadding - 20));
+        contentWindow.y = Math.round(root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - 20));
 
         bgWindow.visible = true;
         contentWindow.visible = true;
@@ -147,7 +147,7 @@ Item {
     }
 
     function preRegister() {
-        if (isPreRegistered || !barWindow)
+        if (isPreRegistered || !bar)
             return;
 
         isPreRegistered = true;
@@ -206,13 +206,13 @@ Item {
 
     Connections {
         function onRevealProgressChanged() {
-            if (root.isPendingBarReveal && root.barWindow.revealProgress >= 1) {
+            if (root.isPendingBarReveal && root.bar.revealProgress >= 1) {
                 root.isPendingBarReveal = false;
                 root.performOpen();
             }
         }
 
-        target: root.barWindow
+        target: root.bar
         ignoreUnknownSignals: true
     }
 
@@ -233,7 +233,7 @@ Item {
 
         visible: false
         anchors.fill: parent
-        anchors.topMargin: barWindow ? barWindow.barBottomY : 0
+        anchors.topMargin: bar ? bar.barBottomY : 0
 
         MouseArea {
             anchors.fill: parent

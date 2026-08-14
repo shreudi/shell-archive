@@ -15,16 +15,16 @@ Item {
     // Anchored overlay panel listing notification history with incremental model sync and empty state
 
     // --- Public API ---
-    property var barWindow: null
+    property var bar: null
     property alias isOpen: overlay.isOpen
     readonly property int panelWidth: 380
 
     // --- Panel Sizing ---
     readonly property int maxHeight: {
-        if (!barWindow || !barWindow.screen)
+        if (!bar || !bar.screen)
             return 600;
 
-        return Math.max(300, barWindow.screen.height - 80);
+        return Math.max(300, bar.screen.height - 80);
     }
     property real sessionMaxHeight: 500
     readonly property real contentHeight: Math.max(0, sessionMaxHeight - overlay.overshootBuffer)
@@ -45,7 +45,7 @@ Item {
     }
 
     function open() {
-        if (!barWindow || isOpen)
+        if (!bar || isOpen)
             return;
 
         MatusLogger.log("Notif", "Opening notification panel");
@@ -92,7 +92,7 @@ Item {
     MatusBarPopout {
         id: overlay
 
-        barWindow: root.barWindow
+        bar: root.bar
         toggleWidgetId: "notificationToggle"
         popupWidth: root.panelWidth
         popupHeight: root.sessionMaxHeight

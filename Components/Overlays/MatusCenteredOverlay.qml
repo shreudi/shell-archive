@@ -8,7 +8,7 @@ Item {
     id: root
 
     // --- Public API ---
-    property var barWindow: null
+    property var bar: null
     property bool isOpen: false
     property int modalWidth: 400
     property int modalHeight: 400
@@ -37,12 +37,12 @@ Item {
 
     // --- Functions ---
     function open() {
-        if (!barWindow || isOpen)
+        if (!bar || isOpen)
             return;
 
         isOpen = true;
         Qt.callLater(function () {
-            const screen = barWindow.screen;
+            const screen = bar.screen;
             if (!screen)
                 return;
 

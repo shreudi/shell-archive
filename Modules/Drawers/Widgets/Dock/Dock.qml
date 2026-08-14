@@ -111,7 +111,7 @@ Item {
     MatusLazyConfirmPopup {
         id: unpinPopup
 
-        barWindow: ({
+        bar: ({
                 "screen": root.panelScreen
             })
         confirmColor: Theming.error

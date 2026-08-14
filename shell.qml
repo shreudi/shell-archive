@@ -38,7 +38,7 @@ ShellRoot {
     Osd {
         id: osdModule
 
-        barWindowRef: MatusOverlays.barContent
+        barRef: MatusOverlays.barContent
     }
 
     PolkitDialog {

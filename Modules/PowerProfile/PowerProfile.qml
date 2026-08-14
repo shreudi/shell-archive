@@ -13,7 +13,7 @@ import qs.Components.Visual
 Item {
     id: root
 
-    property var barWindow: null
+    property var bar: null
     property alias isOpen: overlay.isOpen
     readonly property string _activeProfileName: {
         var p = MatusPowerProfileService.activeProfile;
@@ -36,10 +36,10 @@ Item {
     readonly property int popupMaxMargin: 80
     readonly property int _verticalBuffer: Theming.panelPadding * 2 + overlay.overshootBuffer
     readonly property real _maxHeight: {
-        if (!barWindow || !barWindow.screen)
+        if (!bar || !bar.screen)
             return 600;
 
-        return Math.max(300, barWindow.screen.height - popupMaxMargin);
+        return Math.max(300, bar.screen.height - popupMaxMargin);
     }
     readonly property real _sessionMaxHeight: Math.min(_maxHeight, _estimateContentHeight() + _verticalBuffer)
 
@@ -83,7 +83,7 @@ Item {
     MatusBarPopout {
         id: overlay
 
-        barWindow: root.barWindow
+        bar: root.bar
         toggleWidgetId: "powerProfileToggle"
         popupWidth: root.popupWidth
         popupHeight: root._sessionMaxHeight

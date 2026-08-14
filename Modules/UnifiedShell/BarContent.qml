@@ -199,7 +199,7 @@ Item {
                 }
 
                 MatusBarSection {
-                    barWindow: root
+                    bar: root
                     layout: MatusConfig.barLeftLayout
                     anchors.left: parent.left
                     anchors.leftMargin: Theming.spacingMd
@@ -207,7 +207,7 @@ Item {
                 }
 
                 MatusBarSection {
-                    barWindow: root
+                    bar: root
                     layout: MatusConfig.barMiddleLayout
                     pinCenterWidget: true
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -215,7 +215,7 @@ Item {
                 }
 
                 MatusBarSection {
-                    barWindow: root
+                    bar: root
                     layout: MatusConfig.barRightLayout
                     anchors.right: parent.right
                     anchors.rightMargin: Theming.spacingMd

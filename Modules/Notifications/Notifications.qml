@@ -10,7 +10,7 @@ PanelWindow {
     // Right-anchored popup toast container with swipe-buffer geometry and input-masked ListView
 
     // --- Public API ---
-    required property var barWindow
+    required property var bar
     readonly property int popupWidth: 380
 
     // --- Swipe Geometry ---
@@ -22,8 +22,8 @@ PanelWindow {
     // --- Bar-Aware Positioning ---
     // The surface stays pinned with overshoots
     // The popup move aware with the bar position
-    readonly property real hiddenTopMargin: Theming.barPadding + ((barWindow && barWindow.frameInset > 0 && !barWindow.fullscreen) ? barWindow.frameInset : 0)
-    readonly property real shownTopMargin: barWindow ? barWindow.barBottomY + Theming.barPadding : 0
+    readonly property real hiddenTopMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0)
+    readonly property real shownTopMargin: bar ? bar.barBottomY + Theming.barPadding : 0
 
     WlrLayershell.namespace: "matushell:notifpopup"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -33,7 +33,7 @@ PanelWindow {
     // Surface stays alive (preloaded via LazyLoader in ShellOverlays); only visibility
     // flips with popup count. Avoids Wayland surface create/destroy thrash on frequent notifies.
     visible: MatusNotificationService.popups.length > 0
-    screen: barWindow ? barWindow.screen : null
+    screen: bar ? bar.screen : null
     implicitWidth: popupWidth + leftSwipeBuffer + rightSwipeBuffer
     implicitHeight: screen ? Math.round(screen.height - root.hiddenTopMargin + root.topSwipeBuffer) : 800
     mask: Region {
@@ -50,7 +50,7 @@ PanelWindow {
 
     WlrLayershell.margins {
         top: Math.round(root.hiddenTopMargin - root.topSwipeBuffer)
-        right: (barWindow ? barWindow.frameInset : 0) + Theming.barPadding - rightSwipeBuffer
+        right: (bar ? bar.frameInset : 0) + Theming.barPadding - rightSwipeBuffer
     }
 
     // Scrollable popup stack — non-interactive (each popup handles its own gestures)
@@ -59,7 +59,7 @@ PanelWindow {
 
         // Slides below the revealed bar; retracts to the top edge when the bar hides.
         // topSwipeBuffer compensates for the offscreen window headroom above.
-        y: root.topSwipeBuffer + (root.shownTopMargin - root.hiddenTopMargin) * (root.barWindow ? root.barWindow.revealProgress : 1)
+        y: root.topSwipeBuffer + (root.shownTopMargin - root.hiddenTopMargin) * (root.bar ? root.bar.revealProgress : 1)
         width: parent.width
         height: contentHeight
         spacing: Theming.spacing

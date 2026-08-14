@@ -15,7 +15,7 @@ Rectangle {
     id: root
 
     // --- Public API ---
-    property var barWindow: null
+    property var bar: null
 
     // --- Local State ---
     property bool passwordPopupNeeded: false
@@ -335,7 +335,7 @@ Rectangle {
         }
 
         sourceComponent: MatusConfirmPopup {
-            barWindow: root.barWindow
+            bar: root.bar
             mode: MatusConfirmPopup.Mode.Password
             confirmColor: Theming.primary
             confirmTextColor: Theming.primaryOn
@@ -368,7 +368,7 @@ Rectangle {
         }
 
         sourceComponent: MatusConfirmPopup {
-            barWindow: root.barWindow
+            bar: root.bar
             mode: MatusConfirmPopup.Mode.Credentials
             confirmColor: Theming.primary
             confirmTextColor: Theming.primaryOn
@@ -391,7 +391,7 @@ Rectangle {
     MatusLazyConfirmPopup {
         id: confirmPopup
 
-        barWindow: root.barWindow
+        bar: root.bar
         confirmColor: Theming.error
         confirmTextColor: Theming.errorOn
         onConfirmed: {

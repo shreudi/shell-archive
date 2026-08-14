@@ -6,7 +6,7 @@ import QtQuick.Layouts
 Rectangle {
     id: root
 
-    property var barWindow: null
+    property var bar: null
     property int subViewIndex: 0
 
     color: "transparent"
@@ -21,7 +21,7 @@ Rectangle {
         currentIndex: root.subViewIndex
 
         WallpaperHome {
-            barWindow: root.barWindow
+            bar: root.bar
             onChangeWallpaperRequested: root.subViewIndex = 1
             onAppearanceSettingsRequested: root.subViewIndex = 2
             onBackgroundWidgetsRequested: root.subViewIndex = 3

@@ -22,7 +22,7 @@ Item {
     id: root
 
     required property var shellPanel
-    required property var barWindow
+    required property var bar
 
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
     // Without this, the click-outside scrim in MatusBarPopout collapses to 0×0 and
@@ -36,7 +36,7 @@ Item {
         Notifications {
             id: notifications
 
-            barWindow: root.barWindow
+            bar: root.bar
         }
     }
 
@@ -53,7 +53,7 @@ Item {
             id: controlCenter
 
             parent: root
-            barWindow: root.barWindow
+            bar: root.bar
             hubToggleFn: () => hubLoader.toggle()
         }
     }
@@ -65,7 +65,7 @@ Item {
         retainOnClose: true
 
         sourceComponent: NotificationPanel {
-            barWindow: root.barWindow
+            bar: root.bar
         }
     }
 
@@ -76,7 +76,7 @@ Item {
         retainOnClose: true
 
         sourceComponent: PowerProfile {
-            barWindow: root.barWindow
+            bar: root.bar
         }
     }
 
@@ -87,7 +87,7 @@ Item {
         retainOnClose: true
 
         sourceComponent: MediaPlayer {
-            barWindow: root.barWindow
+            bar: root.bar
         }
     }
 
@@ -123,7 +123,7 @@ Item {
         anchors.fill: parent
 
         sourceComponent: SystemTray.SystemTrayPopup {
-            barWindow: root.barWindow
+            bar: root.bar
         }
     }
 
@@ -131,7 +131,7 @@ Item {
         id: powerMenuLoader
 
         sourceComponent: PowerMenu {
-            barWindow: root.barWindow
+            bar: root.bar
         }
     }
 
@@ -139,7 +139,7 @@ Item {
         id: hubLoader
 
         sourceComponent: Hub {
-            barWindow: root.barWindow
+            bar: root.bar
         }
     }
 

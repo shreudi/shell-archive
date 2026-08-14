@@ -9,7 +9,7 @@ import qs.Components.Overlays
 Item {
     id: root
 
-    property var barWindowRef: null
+    property var barRef: null
     property bool shouldShow: false
     property string osdIcon: "volume_up"
     property real osdValue: 0
@@ -377,7 +377,7 @@ Item {
         initInterval: 0
 
         sourceComponent: OsdPanelWindow {
-            barWindowRef: root.barWindowRef
+            barRef: root.barRef
             implicitWidth: osdBar.implicitWidth
             implicitHeight: osdBar.implicitHeight + Theming.spacingMd
             visible: root.shouldShow || osdBar._showProgress > 0
@@ -418,7 +418,7 @@ Item {
         initInterval: 0
 
         sourceComponent: OsdPanelWindow {
-            barWindowRef: root.barWindowRef
+            barRef: root.barRef
             implicitWidth: textOsdInner.implicitWidth
             implicitHeight: textOsdInner.implicitHeight + Theming.spacingMd
             visible: root.shouldShowText || textOsdInner._showProgress > 0

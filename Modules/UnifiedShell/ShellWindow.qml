@@ -81,7 +81,7 @@ PanelWindow {
         z: 1
         opacity: shellWindow.revealOpacity
         targetScreen: shellWindow.shellScreen
-        barWindow: barContentLoader.item
+        bar: barContentLoader.item
         drawersWindow: drawersContentLoader.item
     }
 
@@ -132,7 +132,7 @@ PanelWindow {
 
         sourceComponent: ShellOverlays {
             shellPanel: shellWindow
-            barWindow: barContentLoader.item
+            bar: barContentLoader.item
         }
     }
 

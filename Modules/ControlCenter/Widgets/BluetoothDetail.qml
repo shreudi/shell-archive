@@ -13,7 +13,7 @@ Rectangle {
     id: root
 
     // --- Public API ---
-    property var barWindow: null
+    property var bar: null
 
     // --- Local State ---
     property var pendingForgetModelData: null
@@ -306,7 +306,7 @@ Rectangle {
     MatusLazyConfirmPopup {
         id: confirmPopup
 
-        barWindow: root.barWindow
+        bar: root.bar
         confirmColor: Theming.error
         confirmTextColor: Theming.errorOn
         onConfirmed: {

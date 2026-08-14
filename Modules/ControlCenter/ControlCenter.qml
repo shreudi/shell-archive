@@ -9,7 +9,7 @@ Item {
     id: root
 
     // --- Public API ---
-    property var barWindow: null
+    property var bar: null
     property var hubToggleFn: null
     property alias isOpen: overlay.isOpen
 
@@ -22,10 +22,10 @@ Item {
     readonly property real detailCrossOvershootBuffer: Theming.panelPaddingLg * 4
     readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + getDetailHeightForSection("network") + detailCrossOvershootBuffer + overlay.overshootBuffer)
     readonly property real maxHeight: {
-        if (!barWindow || !barWindow.screen)
+        if (!bar || !bar.screen)
             return 600;
 
-        return Math.max(300, barWindow.screen.height - popupMaxMargin);
+        return Math.max(300, bar.screen.height - popupMaxMargin);
     }
 
     // --- Local State ---
@@ -90,7 +90,7 @@ Item {
     MatusBarPopout {
         id: overlay
 
-        barWindow: root.barWindow
+        bar: root.bar
         toggleWidgetId: "controlCenterToggle"
         popupWidth: root.popupWidth
         popupHeight: root.sessionMaxHeight
@@ -147,7 +147,7 @@ Item {
                 width: parent.width
                 detailHeightForSection: root.getDetailHeightForSection
                 expandedSection: root.expandedSection
-                barWindow: root.barWindow
+                bar: root.bar
                 onExpandRequested: function (section) {
                     root.toggleExpand(section);
                 }

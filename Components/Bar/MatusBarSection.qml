@@ -3,12 +3,12 @@ import qs.Core
 
 // Repeater-based bar section that loads widgets from a layout model.
 // The caller sets anchors (left/right/horizontalCenter) and verticalCenter.
-// barWindow must provide isWidgetVisible(widgetId) and getWidgetUrl(widgetId).
+// bar must provide isWidgetVisible(widgetId) and getWidgetUrl(widgetId).
 Item {
     id: section
 
     // --- Public API ---
-    property var barWindow: null
+    property var bar: null
     property var layout: []
     // Pin the middle widget to the section's horizontal center when the layout
     // has an odd count; the remaining widgets flank it as symmetric halves.
@@ -67,7 +67,7 @@ Item {
         active: section.centerPinned
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
-        source: section.centerPinned && section.barWindow ? section.barWindow.getWidgetUrl(section.layout[section.midIndex]) : ""
+        source: section.centerPinned && section.bar ? section.bar.getWidgetUrl(section.layout[section.midIndex]) : ""
     }
 
     // Right half — anchored to the middle widget's right edge
@@ -91,9 +91,9 @@ Item {
     component WidgetLoader: Loader {
         required property string modelData
 
-        active: section.barWindow ? section.barWindow.isWidgetVisible(modelData) : true
+        active: section.bar ? section.bar.isWidgetVisible(modelData) : true
         visible: active
         y: (parent.height - height) / 2
-        source: section.barWindow ? section.barWindow.getWidgetUrl(modelData) : ""
+        source: section.bar ? section.bar.getWidgetUrl(modelData) : ""
     }
 }

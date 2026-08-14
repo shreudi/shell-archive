@@ -9,17 +9,17 @@ import qs.Components.Overlays
 Item {
     id: root
 
-    property var barWindow: null
+    property var bar: null
     property alias isOpen: overlay.isOpen
     readonly property var _player: MatusMprisService.activePlayer
     readonly property string _artUrl: _player ? _player.trackArtUrl : ""
     readonly property int popupWidth: 580
     readonly property int popupMaxMargin: 80
     readonly property real maxHeight: {
-        if (!barWindow || !barWindow.screen)
+        if (!bar || !bar.screen)
             return 700;
 
-        return Math.max(400, barWindow.screen.height - popupMaxMargin);
+        return Math.max(400, bar.screen.height - popupMaxMargin);
     }
     property real collapsedContentHeight: 320
     readonly property real lyricsDetailHeight: 250 * Theming.paddingMultiplier // matches MatusDetailHost.detailHeight in MediaPlayerContent.qml
@@ -46,7 +46,7 @@ Item {
     MatusBarPopout {
         id: overlay
 
-        barWindow: root.barWindow
+        bar: root.bar
         toggleWidgetId: "mediaPlayer"
         popupWidth: root.popupWidth
         popupHeight: root.sessionMaxHeight

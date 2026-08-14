@@ -13,7 +13,7 @@ Item {
     id: root
 
     // --- Public API ---
-    property var barWindow: null
+    property var bar: null
     property alias isOpen: overlay.isOpen
 
     // --- Layout & Geometry ---
@@ -248,7 +248,7 @@ Item {
     MatusCenteredOverlay {
         id: overlay
 
-        barWindow: root.barWindow
+        bar: root.bar
         windowNamespace: "matushell:powermenu"
         modalWidth: root.menuWidth
         modalHeight: root.menuHeight

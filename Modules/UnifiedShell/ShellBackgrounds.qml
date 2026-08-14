@@ -18,7 +18,7 @@ Item {
 
     // --- Public API ---
     property var targetScreen: null
-    property var barWindow: null
+    property var bar: null
     property var drawersWindow: null
 
     // --- Screen & Monitor State ---
@@ -62,26 +62,26 @@ Item {
     }
 
     // --- Bar Geometry Mappings ---
-    readonly property bool barHovered: barWindow && barWindow.reveal
-    readonly property real barRevealProgress: barWindow ? barWindow.revealProgress : 1
+    readonly property bool barHovered: bar && bar.reveal
+    readonly property real barRevealProgress: bar ? bar.revealProgress : 1
     readonly property bool hasBar: {
-        if (!barWindow)
+        if (!bar)
             return false;
 
-        if (!barWindow.screen)
+        if (!bar.screen)
             return true;
 
-        return barWindow.screen === targetScreen;
+        return bar.screen === targetScreen;
     }
     readonly property int barInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
-    readonly property real barContentHeight: barWindow ? barWindow.contentHeight : 0
-    readonly property real barTopPad: barWindow ? barWindow.topPad : 0
-    readonly property real barTranslateY: barWindow ? barWindow.revealTranslateY : 0
-    readonly property bool isFloat: barWindow && barWindow.isFloat
-    readonly property bool isWaterdrop: barWindow && barWindow.isWaterdrop
-    readonly property bool isHugging: barWindow && barWindow.isHugging
+    readonly property real barContentHeight: bar ? bar.contentHeight : 0
+    readonly property real barTopPad: bar ? bar.topPad : 0
+    readonly property real barTranslateY: bar ? bar.revealTranslateY : 0
+    readonly property bool isFloat: bar && bar.isFloat
+    readonly property bool isWaterdrop: bar && bar.isWaterdrop
+    readonly property bool isHugging: bar && bar.isHugging
     // In connected mode use surfaceContainer so the bar and frame share a unified color tier.
-    readonly property color barColor: root.frameRingVisible ? Theming.surfaceContainer : (barWindow ? barWindow.barColor : Theming.surface)
+    readonly property color barColor: root.frameRingVisible ? Theming.surfaceContainer : (bar ? bar.barColor : Theming.surface)
 
     // --- Drawer Geometry Mappings ---
     readonly property bool drawerHovered: drawersWindow && drawersWindow.reveal
