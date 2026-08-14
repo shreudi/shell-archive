@@ -19,6 +19,11 @@ Item {
     required property var shellPanel
     required property var barWindow
 
+    // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
+    // Without this, the click-outside scrim in MatusAnchoredOverlay collapses to 0×0 and
+    // clicks outside an open popup fall through instead of triggering closeRequested.
+    anchors.fill: parent
+
     // notifications are preloaded because they are needed to function like (toasts, etc.)
     LazyLoader {
         loading: true // preload

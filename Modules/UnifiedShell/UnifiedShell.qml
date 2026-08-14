@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs.Core
 
 Item {
@@ -41,11 +40,11 @@ Item {
                 if (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus)
                     return WlrKeyboardFocus.OnDemand;
 
-                if (MatusOverlays.activePopups > 0) {
-                    if (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.toplevels.values.length === 0)
-                        return WlrKeyboardFocus.None;
+                // Overlays (CC, Media Player, etc.) need OnDemand even on an empty
+                // workspace, otherwise Esc-to-close and key handling break — same
+                // rationale as the drawer branch above. No empty-workspace penalty.
+                if (MatusOverlays.activePopups > 0)
                     return WlrKeyboardFocus.OnDemand;
-                }
 
                 return WlrKeyboardFocus.None;
             }
