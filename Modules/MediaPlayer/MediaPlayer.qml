@@ -6,13 +6,16 @@ import qs.Core
 import qs.Services
 import qs.Components.Overlays
 
+// Media player popout: MatusBarPopout wrapper hosting the blurred-art surface
+// and MediaPlayerContent. Loaded warm inside ShellOverlays.
 Item {
     id: root
 
+    // --- Public API ---
     property var bar: null
     property alias isOpen: overlay.isOpen
-    readonly property var _player: MatusMprisService.activePlayer
-    readonly property string _artUrl: _player ? _player.trackArtUrl : ""
+
+    // --- Panel Sizing ---
     readonly property int popupWidth: 580
     readonly property int popupMaxMargin: 80
     readonly property real maxHeight: {
@@ -24,6 +27,10 @@ Item {
     property real collapsedContentHeight: 320
     readonly property real lyricsDetailHeight: 250 * Theming.paddingMultiplier // matches MatusDetailHost.detailHeight in MediaPlayerContent.qml
     readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + lyricsDetailHeight + Theming.panelPadding * 2)
+
+    // --- Local State ---
+    readonly property var player: MatusMprisService.activePlayer
+    readonly property string artUrl: player ? player.trackArtUrl : ""
 
     signal closeFinished
 
@@ -70,7 +77,7 @@ Item {
             // Blurred album art background: masked to rounded corners
             Item {
                 anchors.fill: parent
-                layer.enabled: root._artUrl.length > 0
+                layer.enabled: root.artUrl.length > 0
                 opacity: MatusConfig.baseTransparency
                 layer.effect: MultiEffect {
                     maskEnabled: true
@@ -84,7 +91,7 @@ Item {
                     id: bgArt
 
                     anchors.fill: parent
-                    source: root._artUrl
+                    source: root.artUrl
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     visible: false
@@ -104,7 +111,7 @@ Item {
                 anchors.fill: parent
                 color: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency * 0.75)
                 radius: Theming.radiusLg
-                visible: root._artUrl.length > 0
+                visible: root.artUrl.length > 0
             }
 
             Column {

@@ -10,6 +10,8 @@ import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Visual
 
+// Power profile popout: CPU governor / power profile management behind a
+// MatusBarPopout. Loaded warm inside ShellOverlays.
 Item {
     id: root
 

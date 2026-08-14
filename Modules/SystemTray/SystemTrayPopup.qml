@@ -4,6 +4,9 @@ import QtQuick
 import qs.Core
 import qs.Components.Overlays
 
+// Tray item menu popout: anchors to the clicked tray widget (not a bar
+// section), hosted warm inside ShellOverlays. Registered into
+// MatusOverlays.systemTrayPopup so tray widgets can check its open state.
 MatusBarPopout {
     id: root
 

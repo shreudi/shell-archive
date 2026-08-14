@@ -9,10 +9,10 @@ import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Visual
 
+// Notification history popout: MatusBarPopout wrapper listing notifications
+// with incremental model sync and empty state. Loaded warm inside ShellOverlays.
 Item {
     id: root
-
-    // Anchored overlay panel listing notification history with incremental model sync and empty state
 
     // --- Public API ---
     property var bar: null
