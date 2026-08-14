@@ -11,7 +11,7 @@ import qs.Components.Overlays
 import qs.Components.Shapes
 import qs.Components.Sliders
 import qs.Components.Visual
-import qs.Modules.MediaPlayer.Components
+import qs.Modules.Bar.Popout.MediaPlayer.Components
 
 Item {
     id: root

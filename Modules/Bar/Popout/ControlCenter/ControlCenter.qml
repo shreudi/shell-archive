@@ -2,8 +2,8 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
-import qs.Modules.ControlCenter.Components as CCComp // scanner anchor: loaded dynamically via MatusDetailHost (IGNORE UNUSED IMPORTS)
-import qs.Modules.ControlCenter.Widgets as CCWidgets // scanner anchor: detail panels loaded via MatusDetailHost (IGNORE UNUSED IMPORTS)
+import qs.Modules.Bar.Popout.ControlCenter.Components as CCComp // scanner anchor: loaded dynamically via MatusDetailHost (IGNORE UNUSED IMPORTS)
+import qs.Modules.Bar.Popout.ControlCenter.Widgets as CCWidgets // scanner anchor: detail panels loaded via MatusDetailHost (IGNORE UNUSED IMPORTS)
 
 // Control center popout: MatusBarPopout wrapper composing the user,
 // connectivity, media, and quick-action sections. Preloaded (slow to load)

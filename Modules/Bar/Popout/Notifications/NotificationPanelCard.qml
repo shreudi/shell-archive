@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
-import qs.Modules.Notifications.Components
+import qs.Modules.Bar.Popout.Notifications.Components
 import "NotificationPanelCardMask.js" as MarkdownDetect
 
 Item {

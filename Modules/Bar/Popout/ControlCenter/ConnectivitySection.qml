@@ -3,7 +3,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Rows
 import qs.Components.Visual
-import qs.Modules.ControlCenter.Widgets as CCWidgets
+import qs.Modules.Bar.Popout.ControlCenter.Widgets as CCWidgets
 
 Rectangle {
     id: root

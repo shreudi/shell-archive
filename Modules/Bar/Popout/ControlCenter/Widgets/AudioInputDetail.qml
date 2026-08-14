@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Services.Pipewire
 import qs.Services
-import qs.Modules.ControlCenter.Components
+import qs.Modules.Bar.Popout.ControlCenter.Components
 
 // Wraps AudioDeviceList to display input (microphone) devices
 AudioDeviceList {

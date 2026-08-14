@@ -5,13 +5,13 @@ import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Overlays
-import qs.Modules.ControlCenter
-import qs.Modules.MediaPlayer
-import qs.Modules.Notifications
-import qs.Modules.PowerMenu
-import qs.Modules.PowerProfile
 import qs.Modules.Hub
-import qs.Modules.SystemTray as SystemTray
+import qs.Modules.Bar.Modal.PowerMenu
+import qs.Modules.Bar.Popout.ControlCenter
+import qs.Modules.Bar.Popout.MediaPlayer
+import qs.Modules.Bar.Popout.Notifications
+import qs.Modules.Bar.Popout.PowerProfile
+import qs.Modules.Bar.Popout.SystemTray as SystemTray
 
 // Host for every overlay panel rendered inside the unified shell surface:
 // popout panels (CC, notifications, media, power profile, tray menu) behind

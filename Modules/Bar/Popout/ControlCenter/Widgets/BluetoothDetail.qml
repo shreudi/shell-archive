@@ -7,7 +7,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Overlays
 import qs.Components.Visual
-import qs.Modules.ControlCenter.Components
+import qs.Modules.Bar.Popout.ControlCenter.Components
 
 Rectangle {
     id: root
