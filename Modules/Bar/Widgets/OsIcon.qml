@@ -4,8 +4,8 @@ import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
-import qs.Components.Bar
 import qs.Components.Visual
+import qs.Modules.Bar.Components
 
 MatusBarWidget {
     id: root

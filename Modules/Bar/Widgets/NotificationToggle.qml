@@ -1,7 +1,7 @@
 import QtQuick
 import qs.Core
 import qs.Services
-import qs.Components.Bar
+import qs.Modules.Bar.Components
 
 MatusBarIconWidget {
     iconName: MatusNotificationService.dndEnabled ? "do_not_disturb_on" : "notifications"

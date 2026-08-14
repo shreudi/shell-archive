@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components.Bar
+import qs.Modules.Bar.Components
 
 // Bar audio visualizer — pill of frequency bars driven by MatusCavaService.
 // retain/release refcounts the shared cava process; it only runs while this
