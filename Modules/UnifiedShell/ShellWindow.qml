@@ -82,7 +82,7 @@ PanelWindow {
         opacity: shellWindow.revealOpacity
         targetScreen: shellWindow.shellScreen
         bar: barContentLoader.item
-        drawersWindow: drawersContentLoader.item
+        drawers: drawersContentLoader.item
     }
 
     // z2: bar content (widgets, sub-panels, shortcuts) — single instance on

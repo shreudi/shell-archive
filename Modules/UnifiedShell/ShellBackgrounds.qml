@@ -19,7 +19,7 @@ Item {
     // --- Public API ---
     property var targetScreen: null
     property var bar: null
-    property var drawersWindow: null
+    property var drawers: null
 
     // --- Screen & Monitor State ---
     property HyprlandMonitor monitor: targetScreen ? Hyprland.monitorFor(targetScreen) : null
@@ -84,14 +84,14 @@ Item {
     readonly property color barColor: root.frameRingVisible ? Theming.surfaceContainer : (bar ? bar.barColor : Theming.surface)
 
     // --- Drawer Geometry Mappings ---
-    readonly property bool drawerHovered: drawersWindow && drawersWindow.reveal
-    readonly property real drawerBulge: drawersWindow ? drawersWindow.bulge : Theming.radiusLg
+    readonly property bool drawerHovered: drawers && drawers.reveal
+    readonly property real drawerBulge: drawers ? drawers.bulge : Theming.radiusLg
     readonly property real drawerRadius: Theming.radiusLg
     readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     readonly property real drawerIslandHeight: Math.max(drawerRadius + drawerBulge, drawerHeight)
-    property real drawerWidth: drawersWindow ? drawersWindow.islandWidth : 0
-    property real drawerHeight: drawersWindow ? drawersWindow.islandHeight : 0
-    property real drawerRevealProgress: drawersWindow ? drawersWindow.targetRevealProgress : 0
+    property real drawerWidth: drawers ? drawers.islandWidth : 0
+    property real drawerHeight: drawers ? drawers.islandHeight : 0
+    property real drawerRevealProgress: drawers ? drawers.targetRevealProgress : 0
 
     // --- Animations ---
     Behavior on drawerWidth {
@@ -99,7 +99,7 @@ Item {
             duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
             // Suppress spring when launcher is expanding into a wide panel — avoids width bounce at pill→panel threshold.
-            easing.bezierCurve: (root.drawersWindow && root.drawersWindow.launcherActive && root.drawersWindow.dockWidget && root.drawersWindow.dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: (root.drawers && root.drawers.launcherActive && root.drawers.dockWidget && root.drawers.dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         }
     }
 
@@ -108,7 +108,7 @@ Item {
             duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
             // Suppress spring during initial reveal slide (revealProgress < 1) to avoid height/Y fight.
-            easing.bezierCurve: (root.drawersWindow && root.drawersWindow.reveal && root.drawersWindow.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: (root.drawers && root.drawers.reveal && root.drawers.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
         }
     }
 
@@ -117,7 +117,7 @@ Item {
         NumberAnimation {
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: (root.drawersWindow && root.drawersWindow.launcherActive) ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
+            easing.bezierCurve: (root.drawers && root.drawers.launcherActive) ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
         }
     }
 
