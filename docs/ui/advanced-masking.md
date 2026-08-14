@@ -12,7 +12,7 @@ To fix this uniformly, all shell surfaces use one of two `MultiEffect` masking p
 
 ## Pattern 1: Shadow-Flatten (the shell backgrounds)
 
-Used by the unified shell background (`shellBackground` in `Modules/UnifiedShell/ShellBackgrounds.qml`) and the connected-overlay panel background (`panelBackground` in `Components/Overlays/MatusBarPopout.qml`). This is the pattern for a group of opaque shapes that share one drop shadow and one user-transparency.
+Used by the unified shell background (`shellBackground` in `Modules/UnifiedShell/ShellBackgrounds.qml`) and the connected-overlay panel background (`BarPopoutBackground` in `Modules/Bar/Popout/BarPopoutBackground.qml`, rendered inside `ShellBackgrounds`). This is the pattern for a group of opaque shapes that share one drop shadow and one user-transparency.
 
 ### Steps
 

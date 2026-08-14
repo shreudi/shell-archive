@@ -76,20 +76,17 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 
 ```
 Matushell/
-├── Core/               # Global singletons (Theming, MatusConfig, MatusLogger, MatusDebounce, MatusOverlays) — qs.Core
+├── Core/               # Global singletons (Theming, MatusConfig, MatusLogger, MatusDebounce, MatusOverlays, MatusFocusGrab) — qs.Core
 ├── Services/           # System service singletons (Audio, Network, Polkit, etc.) + MatusStartService boot anchor — qs.Services
 ├── Components/         # Shared reusable UI building blocks — qs.Components.* (per-subfolder modules)
-│   ├── Bar/                  # Bar widget shells
-│   │   ├── MatusBarWidget        # Base MouseArea for bar widgets
-│   │   ├── MatusBarPillWidget    # Shared pill-shaped bar widget shell
-│   │   ├── MatusBarIconWidget    # Icon-only bar widget with bar sizing preset
-│   │   └── MatusBarSection       # Repeater-based bar section for widget loading
 │   ├── Buttons/              # Clickable primitives
 │   │   ├── MatusButton           # Icon + text button with active state
 │   │   ├── MatusIconButton       # Icon-only button
 │   │   ├── MatusResetButton      # Reset-to-default button
 │   │   ├── MatusConnectedButton  # M3 connected segmented button group
+│   │   ├── MatusSplitButton      # M3 split button (action half + flyout menu half)
 │   │   └── MatusToggleSwitch     # Animated toggle switch
+│   ├── Inputs/               # StyledTextInput — styled text input with border-on-focus
 │   ├── Sliders/              # Slider primitives
 │   │   ├── MatusSlider           # M3 Android-style slider primitive
 │   │   ├── MatusSliderRow        # Label + slider + icon
@@ -100,11 +97,11 @@ Matushell/
 │   │   ├── MatusControlRow       # Toggle + expandable detail row
 │   │   └── MatusTextInputRow     # Settings row with styled text input + reset button
 │   ├── Overlays/             # Overlay hosts & animators
-│   │   ├── MatusBarPopout        # Bar popout host for bar-widget panels, rendered in the unified shell (positioning + overshoot)
-│   │   ├── MatusBarPopoutBackground  # Connected-mode background of the active popout, rendered in ShellBackgrounds
-│   │   ├── MatusCenteredOverlay  # Own-PanelWindow centered modal (confirm popup, power menu)
-│   │   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog overlay
+│   │   ├── MatusCenteredModal    # Own-PanelWindow centered modal (confirm popup, power menu)
+│   │   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog (lazy body, destroyed after close)
+│   │   ├── MatusDestroyableLoader # Loader with toggle/pending/timer pattern + retainOnClose modes
 │   │   ├── MatusDetailHost       # Animated detail panel host with retained state
+│   │   └── MatusFloatingWindow   # Styled xdg toplevel window (Hub) with focus-restore handling
 │   ├── Osd/                  # On-screen display overlays
 │   │   ├── MatusOsdProgress      # Progress bar OSD overlay
 │   │   └── MatusOsdText          # Text-only OSD overlay
@@ -112,45 +109,58 @@ Matushell/
 │   │   ├── MaterialShape         # Wrapper exposing 35 shape presets
 │   │   └── vendor/               # Vendored end-4/rounded-polygon-qmljs (Apache 2.0, verbatim; refresh via scripts/update-material-shapes.sh; excluded from check.sh + convention linter)
 │   └── Visual/               # Decorators & indicators
-│       ├── MatusCircularProgress # M3-style circular progress indicator
-│       ├── MatusDivider          # Thin visual divider line
 │       ├── MaterialLoadingIndicator # Morphing M3 shape loading
-│       ├── MatusRipple           # Shared ripple overlay component
-│       ├── MatusSpinner          # Rotating sync-icon spinner for loading/scanning states
-│       └── RoundCorner           # Quarter-circle corner decorator for panels
+│       ├── MaterialStateCookie     # State morphing cookie shape
+│       ├── MatusCircularProgress   # M3-style circular progress indicator
+│       ├── MatusDivider            # Thin visual divider line
+│       ├── MatusIcon               # Material Symbols icon text with variable-font axes
+│       ├── MatusLinearProgress     # Indeterminate M3 disjoint linear progress
+│       ├── MatusRipple             # Shared ripple overlay component
+│       ├── MatusScrollBar          # Styled scrollbar
+│       ├── MatusSpinner            # Rotating sync-icon spinner for loading/scanning states
+│       └── RoundCorner             # Quarter-circle corner decorator for panels
 ├── docs/               # Best practices and implementation patterns
 ├── Shaders/            # GLSL fragment shaders (compiled to .qsb)
 ├── Modules/
-│   ├── Bar/            # Status bar panel
-│   │   └── Widgets/    # Bar-specific widgets (Clock, Date, Workspaces, etc.)
-│   ├── ControlCenter/  # Control center panel
-│   │   ├── Components/ # CC shared sub-components (ConfirmActionPopup, AudioDeviceList)
-│   │   └── Widgets/    # CC detail panels (NetworkDetail, BluetoothDetail, AudioDetail)
-│   ├── Drawers/        # Dock + Launcher widget implementations (content hosted by UnifiedShell)
-│   │   └── Widgets/    # Drawer widgets (each is a self-contained content module)
-│   │       ├── Dock/        # Dock widget (app pins, running apps, reveal logic)
-│   │       └── Launcher/    # Launcher widget (app search + commands)
-│   │           └── Commands/   # Dedicated view modes (Calculator, Clipboard, Emojis)
+│   ├── Background/     # Background surfaces (bottom layers, separate windows)
+│   │   ├── Wallpaper/          # Wallpaper manager (Wallpaper host + WallpaperContent)
+│   │   └── BackgroundWidgets/  # BackgroundWidgets host + CavaVisualizer
+│   ├── Bar/            # Status bar
+│   │   ├── BarContent.qml      # Bar host: widgets, sections, auto-hide (z2 in unified shell)
+│   │   ├── BarContentEvents.qml # Hyprland event handlers for the bar (smart auto-hide debounce)
+│   │   ├── BarBackground.qml   # All bar-mode backgrounds (float/waterdrop/hugging), rendered inside ShellBackgrounds
+│   │   ├── Components/         # Bar widget shells (MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection)
+│   │   ├── Modal/              # Centered-modal panels (PowerMenu: hold-to-confirm power options)
+│   │   ├── Popout/             # Bar popout system
+│   │   │   ├── BarPopout.qml           # Popout host: content part of bar-widget panels (z4 in unified shell)
+│   │   │   ├── BarPopoutBackground.qml # Connected-mode background of the active popout (rendered inside ShellBackgrounds)
+│   │   │   ├── ControlCenter/  # Control center (Components/ sub-components, Widgets/ detail panels)
+│   │   │   ├── MediaPlayer/    # Media player controller and lyrics viewer
+│   │   │   ├── Notifications/  # Notification toasts (own popup window) + notification panel
+│   │   │   ├── PowerProfile/   # CPU governor and power profiles manager
+│   │   │   └── SystemTray/     # System tray popup
+│   │   └── Widgets/            # Bar-specific widgets (Clock, Date, Workspaces, etc.)
+│   ├── Drawers/        # Dock + launcher dynamic island
+│   │   ├── DrawersContent.qml  # Island host: reveal geometry + hitboxes (z3 in unified shell)
+│   │   ├── DrawerBackground.qml # Island background shape, rendered inside ShellBackgrounds
+│   │   └── Widgets/            # Drawer widgets (each is a self-contained content module)
+│   │       ├── Dock/                # Dock widget (app pins, running apps, reveal logic)
+│   │       └── Launcher/            # Launcher widget (app search + commands)
+│   │           ├── Components/      # Launcher sub-components (LauncherList)
+│   │           └── Views/           # Dedicated view modes (App, Calculator, Clipboard, Emojis)
+│   ├── Hub/            # Settings hub (regular xdg toplevel window; Tabs/ + Shared/)
 │   ├── Lockscreen/     # Lock screen (WlSessionLock + PAM authentication)
-│   ├── MediaPlayer/    # Media player controller and lyrics viewer
-│   ├── Notifications/  # Notification panel + popup system
-│   │   └── Components/ # Notification sub-components (NotificationIcon, NotificationActions)
 │   ├── Osd/            # On-screen display (volume, brightness)
-│   ├── PowerMenu/      # Hold-to-confirm power options menu
-│   ├── PowerProfile/   # CPU governor and power profiles manager
 │   ├── Polkit/         # Polkit authentication dialog (wraps Quickshell PolkitAgent)
 │   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
-│   ├── UnifiedShell/   # Single matushell:shell surface (caelestia-style: one window, everything else is an Item)
-│   │   ├── UnifiedShell.qml       # Thin entry: Variants over screens → ShellWindow
-│   │   ├── ShellWindow.qml        # The ONE PanelWindow (namespace/layer/focus/mask + z-stack)
-│   │   ├── ShellMask.qml          # Input Region tree over bar/drawers hitboxes
-│   │   ├── ShellBackgrounds.qml   # Frame ring + bar/dock backgrounds + popout background (one blur layer)
-│   │   ├── BarContent.qml         # Bar host (widgets, sections, auto-hide)
-│   │   ├── DrawersContent.qml     # Dock + launcher island host (reveal geometry)
-│   │   ├── ShellOverlays.qml      # Hosted overlay panels (CC, notifications, media, tray, power menu, Hub)
-│   │   ├── ShellShortcuts.qml     # All global shortcuts
-│   │   └── ReservationWindows.qml # Invisible edge-space reservation windows
-│   └── Settings/       # Settings panel
+│   └── UnifiedShell/   # Single matushell:shell surface (caelestia-style: one window, everything else is an Item)
+│       ├── UnifiedShell.qml       # Thin entry: Variants over screens → ShellWindow
+│       ├── ShellWindow.qml        # The ONE PanelWindow (namespace/layer/focus/mask + z-stack)
+│       ├── ShellMask.qml          # Input Region tree over bar/drawers hitboxes
+│       ├── ShellBackgrounds.qml   # Frame ring + hosts BarBackground/DrawerBackground/BarPopoutBackground (one blur layer)
+│       ├── ShellOverlays.qml      # Hosted overlay panels (CC, notifications, media, tray, power menu, Hub)
+│       ├── ShellShortcuts.qml     # All global shortcuts
+│       └── ReservationWindows.qml # Invisible edge-space reservation windows
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
 ├── scripts/            # Build/check/test scripts
 └── shell.qml           # Entry point
@@ -163,11 +173,11 @@ Matushell/
 - When a pattern repeats in 3+ places, extract it. See `code-structure` skill for the full four-tier component hierarchy and extraction decision flowchart.
 - Keep modules scoped to a single feature; compose them at higher levels.
 - All `PanelWindow` instances must set `WlrLayershell.namespace: "matushell:<component>"` via `Quickshell.Wayland`.
-- Import group order: QtQuick > Qt* > Quickshell > qs.Core > qs.Services > qs.Components.* > qs.Modules.* > relative imports (`.js` files only). Within each group, less-nested modules come first (e.g. `qs.Modules.ControlCenter` before `qs.Modules.Bar.Components`).
+- Import group order: QtQuick > Qt* > Quickshell > qs.Core > qs.Services > qs.Components.* > qs.Modules.* > relative imports (`.js` files only). Within each group, less-nested modules come first (e.g. `qs.Modules.Bar` before `qs.Modules.Bar.Components`).
 - No `qmldir` files — Quickshell synthesizes module names from directory paths (`Core/` → `qs.Core`, `Components/Buttons/` → `qs.Components.Buttons`). Never create qmldir files; they break qmlls VFS resolution.
 - All imports are absolute dotted `qs.*` paths. Relative imports (`import "../.."`) are only for `.js` files. See Ambxst shell convention.
 - `.qmlls.ini` is gitignored and auto-generated by Quickshell on first run. It enables qmlls (VSCode QML language server) to resolve `qs.*` imports.
-- **Scanner anchor imports** — Quickshell's VFS scanner is import-driven (follows `import` statements, NOT Loader source strings or Repeater models). Directories loaded dynamically are invisible to the scanner and get no synthesized qmldir, causing "module not installed" errors at runtime. Fix: add an `import qs.Modules.X.Y as XY` to the parent file that loads them dynamically. The `as` alias is mandatory to prevent type name conflicts (e.g. `qs.Modules.Bar.Widgets` exports `MediaPlayer` which shadows `qs.Modules.MediaPlayer`). See `docs/architecture/imports-and-vfs.md` for full details.
+- **Scanner anchor imports** — Quickshell's VFS scanner is import-driven (follows `import` statements, NOT Loader source strings or Repeater models). Directories loaded dynamically are invisible to the scanner and get no synthesized qmldir, causing "module not installed" errors at runtime. Fix: add an `import qs.Modules.X.Y as XY` to the parent file that loads them dynamically. The `as` alias is mandatory to prevent type name conflicts (e.g. `qs.Modules.Bar.Widgets` exports `MediaPlayer` which shadows `qs.Modules.Bar.Popout.MediaPlayer`). See `docs/architecture/imports-and-vfs.md` for full details.
 
 ### Code write styling
 
@@ -185,7 +195,7 @@ QML code MUST follow the `refactor-readability` skill (`.opencode/skills/refacto
 
 ### Lazy loading
 
-- Rarely accessed modules (Settings) use a `Loader` with `active: false`, a `pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `Components/Overlays/MatusDestroyableLoader.qml` for the reference pattern.
+- Rarely accessed modules (Hub) use a `Loader` with `active: false`, a `pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `Components/Overlays/MatusDestroyableLoader.qml` for the reference pattern.
 - Frequently accessed panels are preloaded asynchronously during idle frames at startup using Quickshell `LazyLoader` with `loading: true`.
 
 ### Service startup
@@ -193,8 +203,7 @@ QML code MUST follow the `refactor-readability` skill (`.opencode/skills/refacto
 Services are `pragma Singleton` and only instantiated when first referenced. Boot-critical services (those whose hosting panels are destroy-on-close) are force-instantiated in one place — `Services/MatusStartService.qml` — referenced from `shell.qml`. Services already anchored by always-loaded modules are NOT duplicated there:
 - **Audio, Display**: referenced by `Osd.qml` (always loaded)
 - **Weather, CPU, Memory**: referenced by bar widgets (always loaded)
-- **NightLight**: referenced by `ThemeToggle.qml` (always in bar) via `property bool nlActive: MatusNightLightService.nightLightEnabled`
-- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle**: anchored by `MatusStartService.qml` (their panels — ControlCenter, MediaPlayer, PowerProfile — are destroy-on-close, so they'd otherwise load late)
+- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, NightLight**: anchored by `MatusStartService.qml` (their panels — ControlCenter, MediaPlayer, PowerProfile — are destroy-on-close or preloaded, so they'd otherwise load late)
 
 When adding a new service that needs to run at startup, add a reference to it in `Services/MatusStartService.qml`.
 
@@ -244,7 +253,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 |-------|-----------|
 | Unified Shell (bar + dock + frame ring + all overlay content) | `matushell:shell` |
 | Space reservation (bar top + dock bottom) | `matushell:reservation` |
-| Confirm popup (CC actions, Polkit) | `matushell:cc:popup` |
+| Confirm popup (CC detail panels, Dock) | `matushell:cc:popup` |
 | Power Menu | `matushell:powermenu` |
 | Notifications (popups) | `matushell:notifpopup` |
 | OSD | `matushell:osd` |
@@ -253,7 +262,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Wallpaper | `matushell:wallpaper` |
 | Visualizer | `matushell:visualizer` |
 
-> Control Center, Media Player, Notification Panel, Power Profile, and System Tray are no longer separate `PanelWindow` surfaces — they render as `Item` children inside the unified `matushell:shell` surface via `MatusBarPopout`. Only `MatusCenteredOverlay` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
+> Control Center, Media Player, Notification Panel, Power Profile, and System Tray are no longer separate `PanelWindow` surfaces — they render as `Item` children inside the unified `matushell:shell` surface via `BarPopout` (`Modules/Bar/Popout/`). Only `MatusCenteredModal` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
 
 Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig.updateHyprlandIgnoreAlpha` (blur/ignore_alpha based on user config). Both target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
 1. Import `Quickshell.Wayland`

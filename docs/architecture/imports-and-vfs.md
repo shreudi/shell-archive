@@ -54,14 +54,14 @@ WARN scene: @Modules/Drawers/Widgets/Launcher/Views/AppView.qml[7:1]:
 
 Add an explicit `import` to a file that IS already in the scan chain. The import doesn't need to reference any types — it just makes the scanner enter the directory and synthesize its qmldir.
 
-**The `as` alias is mandatory.** Without it, types from the anchor module pollute the importing file's namespace. For example, `qs.Modules.Bar.Widgets` exports `MediaPlayer` (the bar widget), which would shadow `qs.Modules.MediaPlayer`'s `MediaPlayer` (the full media player panel with `bar` property).
+**The `as` alias is mandatory.** Without it, types from the anchor module pollute the importing file's namespace. For example, `qs.Modules.Bar.Widgets` exports `MediaPlayer` (the bar widget), which would shadow `qs.Modules.Bar.Popout.MediaPlayer`'s `MediaPlayer` (the full media player panel with `bar` property).
 
 ### 2.3 Current anchor imports
 
 | File | Anchor imports | Why needed |
 |------|---------------|------------|
-| `Modules/UnifiedShell/BarContent.qml` | `qs.Modules.Bar.Components as BarComp`, `qs.Modules.Bar.Widgets as BarWidgets` | Bar widgets loaded via `MatusBarSection` Repeater with string URLs |
-| `Modules/ControlCenter/ControlCenter.qml` | `qs.Modules.ControlCenter.Components as CCComp`, `qs.Modules.ControlCenter.Widgets as CCWidgets` | Detail panels loaded dynamically via `MatusDetailHost` |
+| `Modules/Bar/BarContent.qml` | `qs.Modules.Bar.Components`, `qs.Modules.Bar.Widgets as BarWidgets` | Bar widgets loaded via `MatusBarSection` Repeater with string URLs |
+| `Modules/Bar/Popout/ControlCenter/ControlCenter.qml` | `qs.Modules.Bar.Popout.ControlCenter.Components as CCComp`, `qs.Modules.Bar.Popout.ControlCenter.Widgets as CCWidgets` | Detail panels loaded dynamically via `MatusDetailHost` |
 | `Modules/Drawers/Widgets/Launcher/LauncherContent.qml` | `qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp`, `qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews` | Views loaded via `Loader { source: "Views/AppView.qml" }` |
 
 ### 2.4 When to add a new anchor
@@ -80,10 +80,10 @@ If you create a new directory with `.qml` files that is loaded dynamically (not 
 All QML imports use absolute `qs.*` paths derived from directory structure:
 
 ```qml
-import qs.Core                    // Core/
-import qs.Services                // Services/
-import qs.Components.Buttons      // Components/Buttons/
-import qs.Modules.ControlCenter   // Modules/ControlCenter/
+import qs.Core                              // Core/
+import qs.Services                          // Services/
+import qs.Components.Buttons                // Components/Buttons/
+import qs.Modules.Bar.Popout.ControlCenter  // Modules/Bar/Popout/ControlCenter/
 ```
 
 Relative imports (`import "../Components"`) are only for `.js` files:
@@ -105,7 +105,7 @@ Group order (enforced by `scripts/qml-lint-conventions.py`):
 8. Other `qs.*`
 9. Relative imports (`.js` files only, `None` group)
 
-**Within each group:** less-nested modules come first. `qs.Modules.ControlCenter` (depth 3) before `qs.Modules.Bar.Components` (depth 4).
+**Within each group:** less-nested modules come first. `qs.Modules.Bar` (depth 3) before `qs.Modules.Bar.Components` (depth 4).
 
 ### 3.3 No qmldir files
 

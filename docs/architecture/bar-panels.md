@@ -1,7 +1,7 @@
 # Status Bar & Panels Architecture
 `Keywords: bar, hugging mode, flat mode, waterdrop mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray, auto-hide, smart auto-hide, hover zone, reveal, activePopups`
 
-The Status Bar is Matushell's root shell window (`PanelWindow`, `WlrLayershell.namespace: "matushell:bar"`). It governs screen layouts, dynamic widget positioning, and dictates the layout positioning and animations of secondary sub-panels.
+The Status Bar is not a window of its own — its interactive content (widgets, hover areas) renders on the unified shell surface (`matushell:shell`, see section 6.1), hosted by `Modules/Bar/BarContent.qml`. It governs screen layouts, dynamic widget positioning, and dictates the layout positioning and animations of secondary sub-panels.
 
 ---
 
@@ -21,12 +21,12 @@ In connected mode the bar merges into the screen frame ring (see section 6.1). `
 *   **Aesthetic:** Centered pill flush with the top bezel, with concave bridging corners that blend into the screen edge.
 *   **Dimensions:** Same centered-percentage width as float mode (`barWidth`). The pill's bottom corners are rounded at half its height; a flat top connects seamlessly to the top bezel through the frame ring.
 *   **Corner Swoops:** Two `RoundCorner` shapes (`TopRight` on the left, `TopLeft` on the right) sit outside the pill edges to create concave swoops where it emerges beneath the frame ring.
-*   **Layout:** Treated as non-hugging (`!_isHugging`) — widget content and panel anchoring are shared with float mode.
+*   **Layout:** Treated as non-hugging (`!isHugging`) — widget content and panel anchoring are shared with float mode.
 
 #### 1.2.2 Hugging (`barConnectedShape = "hugging"`) *(Default shape)*
 *   **Aesthetic:** Full-width bar that IS the top of the frame ring, with smooth screen-edge transitions. The frame ring's peninsula height tracks the bar height, blending back to the base ring as the bar retracts.
-*   **Merge:** The bar fills from screen edge to screen edge with no gap; `_mergedWithFrame` is true for both hugging and waterdrop when a frame inset exists.
-*   **Source of truth:** `Modules/UnifiedShell/BarContent.qml:40-46` derives the mode flags; `Modules/UnifiedShell/ShellBackgrounds.qml` renders the backgrounds.
+*   **Merge:** The bar fills from screen edge to screen edge with no gap; `mergedWithFrame` is true for both hugging and waterdrop when a frame inset exists.
+*   **Source of truth:** `Modules/Bar/BarContent.qml` derives the mode flags; `Modules/Bar/BarBackground.qml` (hosted by `ShellBackgrounds`) renders the backgrounds.
 
 ---
 
@@ -35,7 +35,7 @@ In connected mode the bar merges into the screen frame ring (see section 6.1). `
 Widgets are represented by ID strings (e.g., `"clock"`, `"controlCenterToggle"`) stored in layout arrays inside `MatusConfig` (`barLeftLayout`, `barMiddleLayout`, `barRightLayout`).
 
 ### 2.1 File Resolution
-Layout strings are dynamically mapped to widget source URLs inside `Modules/UnifiedShell/BarContent.qml` (`getWidgetUrl`, which resolves to `"../Bar/Widgets/<Name>.qml"`):
+Layout strings are dynamically mapped to widget source URLs inside `Modules/Bar/BarContent.qml` (`getWidgetUrl`, which resolves to `"Widgets/<Name>.qml"`):
 ```qml
 function getWidgetUrl(widgetId) {
     var formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
@@ -54,18 +54,17 @@ Bar widgets do not hold direct references to panels or services. Instead, toggle
 
 ## 3. Sub-Panel Layout & Relative Anchoring
 
-Secondary panels (like `ControlCenter`, `NotificationPanel`, `MediaPlayer`, and `PowerProfile`) calculate their horizontal screen alignment reactively based on which bar layout section contains their toggle widget. This logic is centralized in the `MatusBarPopout` component (see [components.md section 3.5](../ui/components.md)) — panels no longer implement it inline.
+Secondary panels (like `ControlCenter`, `NotificationPanel`, `MediaPlayer`, and `PowerProfile`) calculate their horizontal screen alignment reactively based on which bar layout section contains their toggle widget. This logic is centralized in the `BarPopout` component (see [components.md section 5.1](../ui/components.md)) — panels no longer implement it inline.
 
 ### 3.1 Anchor Calculation
 When a panel opens, it determines its target bar section (`"left"`, `"middle"`, or `"right"`) via `getSectionForWidget(toggleId)`. It then sets its window's `WlrLayershell.margins.left` by calling:
 ```qml
 function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-    var barW = !_isHugging ? (width * MatusConfig.barWidth / 100) : width;
-    var barLeft = (!_isHugging ? ((width - barW) / 2) : 0) + _frameInset;
-    var contentLeft = barLeft + Theming.barPadding;
-    var contentRight = barLeft + barW - Theming.barPadding;
-    var contentCenter = barLeft + barW / 2;
-
+    const barW = !isHugging ? (insetWidth * MatusConfig.barWidth / 100) : insetWidth;
+    const barLeft = !isHugging ? ((root.width - barW) / 2) : frameInset;
+    const contentLeft = barLeft + Theming.barPadding;
+    const contentRight = barLeft + barW - Theming.barPadding;
+    const contentCenter = barLeft + barW / 2;
     if (section === "right")
         return Math.max(Theming.barPadding, contentRight - panelWidth - overshootBuffer);
     else if (section === "middle")
@@ -78,11 +77,11 @@ function getSectionAnchorX(section, panelWidth, overshootBuffer) {
 ### 3.2 Float Bar Insets & Connected Mode
 When a panel is in `connectedMode` and anchored to a float bar (which does not touch the screen edges and has rounded bottom corners), simply anchoring to the screen edge or the physical bar edge will cause visual overlapping with the bar's curved corners, leaving an ugly gap where the desktop shows through.
 
-*   **Flat Safe Margin:** To solve this, `MatusBarPopout` dynamically forces an inset margin (`barLeft + MatusConfig.barFloatRadius`). This ensures the panel connects seamlessly to the purely flat horizontal segment of the bar, avoiding the corner curves entirely. 
+*   **Flat Safe Margin:** To solve this, `BarPopout` dynamically forces an inset margin (`barLeft + MatusConfig.barFloatRadius`). This ensures the panel connects seamlessly to the purely flat horizontal segment of the bar, avoiding the corner curves entirely. 
 *   **Forced Double Blobs:** Because this safe margin forces the panel inward and away from the screen edge, float bar connected panels *always* render concave blobs on both their left and right sides (acting like `middle` anchored panels geometrically) to smoothly bridge the bar and the panel.
 
 ### 3.3 Overshoot Direction Adjustment
-Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `MatusBarPopout` using `overshootBuffer` (sourced from `Theming.panelOvershootBuffer`):
+Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `BarPopout` using `overshootBuffer` (sourced from `Theming.panelOvershootBuffer`):
 
 | Section | `transformOrigin` | Bounce Direction | Overshoot Buffer |
 |---|---|---|---|
@@ -96,7 +95,7 @@ Panels adjust their visual layouts to prevent bounce animations from clipping of
 
 All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffect` drop shadow from their composited shape groups. The bar shapes are drawn **fully opaque** inside the unified background `Item` (`shellBackground`) with `layer.enabled: true` + a `MultiEffect` shadow effect, then `opacity: MatusConfig.baseTransparency` is applied to the wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
 
-**Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/UnifiedShell/ShellBackgrounds.qml` (the `shellBackground` Item and the per-mode background items `floatBarBg` / `waterdropBarBgContainer` / `huggingBarBg`).
+**Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/Bar/BarBackground.qml`, hosted inside the `shellBackground` Item of `Modules/UnifiedShell/ShellBackgrounds.qml` (the per-mode background items `floatBarBg` / `waterdropBarBgContainer` / `huggingBarBg`).
 
 *   **Float mode:** the `floatBarBg` rectangle carries its own shadow via the shared `shellBackground` MultiEffect.
 *   **Waterdrop mode:** the `waterdropBarBgContainer` holds an FBO-backed `waterdropBarClip` item whose height tracks `barRevealProgress` (enables height-clipping retract-on-hide). Inside, a `ClippingRectangle` pill body + two `RoundCorner` swoops are composited under the same `shellBackground` layer so the shadow wraps the whole silhouette.
@@ -123,12 +122,12 @@ Matushell simulates physical hardware bezels and rounded corners using overlay s
 A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `ExclusionMode.Ignore`) hosts all shell backgrounds and interactive content on one Wayland surface:
 
 1. **Frame ring** (`ShellBackgrounds`, z:1) — `MultiEffect` with `maskInverted: true` cuts a rounded-rect hole in a `surfaceContainer` fill, leaving the border ring. Thickness animates to 0 on fullscreen and ramps back on bar/dock hover.
-2. **Bar backgrounds** (`ShellBackgrounds`, z:1) — all 3 bar modes (flat/waterdrop/hugging) with shadows. Positioned via `MatusOverlays.barContent` property references (`contentHeight`, `revealTranslateY`, etc.).
-3. **Dock background** (`ShellBackgrounds`, z:1) — dynamic island shape synced from `drawersContentLoader.item` (`islandWidth`, `islandHeight`).
-4. **Bar content** (`BarContent`, z:2) — widgets, hover areas, sub-panel launchers. Single instance, gated to primary screen via `Loader { active: modelData === barScreen }`.
-5. **Drawers content** (`DrawersContent`, z:3) — dock + launcher. Single instance, gated to primary screen. Stacked above bar so launcher click-catcher intercepts clicks with z-priority.
-6. **Overlay panels** (`ShellOverlays`, z:4) — lazy loaders for Control Center, Settings, Notifications, Power Menu, Media Player, Wallpaper Picker. Single instance, gated to primary screen.
-7. **Shortcuts** (`ShellShortcuts`, non-visual) — all 13 system-wide global shortcuts. Single instance, gated to primary screen.
+2. **Bar backgrounds** (`BarBackground`, z:1, hosted by `ShellBackgrounds`) — all 3 bar modes (float/waterdrop/hugging) with shadows. Reads live geometry via the `bar` property (`MatusOverlays.barContent`: `contentHeight`, `revealTranslateY`, etc.).
+3. **Dock background** (`DrawerBackground`, z:1, hosted by `ShellBackgrounds`) — dynamic island shape synced from the `drawers` property (`islandWidth`, `islandHeight`).
+4. **Bar content** (`BarContent` from `Modules/Bar/`, z:2) — widgets, hover areas, sub-panel launchers. Single instance, gated to primary screen via `Loader { active: modelData === barScreen }`.
+5. **Drawers content** (`DrawersContent` from `Modules/Drawers/`, z:3) — dock + launcher. Single instance, gated to primary screen. Stacked above bar so launcher click-catcher intercepts clicks with z-priority.
+6. **Overlay panels** (`ShellOverlays`, z:4) — Control Center + notification toasts (preloaded `LazyLoader`), notification panel / media player / power profile (warm `MatusDestroyableLoader`s), tray popup / power menu / Hub (destroy-on-close loaders). Single instance, gated to primary screen.
+7. **Shortcuts** (`ShellShortcuts`, non-visual) — all 14 system-wide global shortcuts. Single instance, gated to primary screen.
 
 **Why unified:** Each `PanelWindow` is a separate Wayland surface. Hyprland blurs surfaces independently. When bar and dock backgrounds lived on separate surfaces, blur created visible seams at boundaries. One surface = one blur sample = seamless result.
 

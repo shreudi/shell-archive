@@ -25,7 +25,7 @@ Item {
     required property var bar
 
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
-    // Without this, the click-outside scrim in MatusBarPopout collapses to 0×0 and
+    // Without this, the click-outside scrim in BarPopout collapses to 0×0 and
     // clicks outside an open popup fall through instead of triggering closeRequested.
     anchors.fill: parent
 

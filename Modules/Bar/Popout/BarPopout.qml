@@ -44,7 +44,7 @@ Item {
     // fractional display scales the shared boundary lands mid-device-pixel and shows
     // a gap (popup looks "not connected" to the bar/frame).
     // in the same FBO fully covers the seam (same trick as the dock's `barInset - 1`
-    // overlap in ScreenFrameContent).
+    // overlap in DrawerBackground).
     readonly property bool tuckLeft: hasBottomCorner && isLeft
     readonly property bool tuckRight: hasBottomCorner && isRight
     readonly property int overshootBuffer: (root.isConnected && MatusConfig.animOvershootEnabled) ? Theming.panelOvershootBuffer : 0

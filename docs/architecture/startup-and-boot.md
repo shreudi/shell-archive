@@ -54,7 +54,7 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 ### 3.1 Wallpaper manager disable (`wallpaperEnabled`)
 
 `MatusConfig.wallpaperEnabled` (default `true`) is the master switch for the wallpaper manager. When `false`:
-- `Wallpaper {}` is instantiated unconditionally in `shell.qml` (`shell.qml:19`). A `LazyLoader` gated by `activeAsync: MatusConfig.wallpaperEnabled` lives inside `Modules/Wallpaper/Wallpaper.qml:10` — so no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated when disabled (its boot anchor, `wpServiceAnchor`, lives in `WallpaperContent.qml:17`). Setting `wallpaperEnabled` to `false` at runtime destroys the loaded component and reclaims its RAM.
+- `Wallpaper {}` is instantiated unconditionally in `shell.qml` (`shell.qml:24`). A `LazyLoader` gated by `activeAsync: MatusConfig.configLoaded && MatusConfig.wallpaperEnabled` lives inside `Modules/Background/Wallpaper/Wallpaper.qml:10` — so no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated when disabled (its boot anchor, `wpServiceAnchor`, lives in `WallpaperContent.qml:17`). Setting `wallpaperEnabled` to `false` at runtime destroys the loaded component and reclaims its RAM.
 - `MatusWallpaperService.maybeStartupMatugen()` / `recolor()` / `runMatugen()` early-return — Matushell never spawns `matugen image`.
 - The bar widget (`isWidgetVisible` case in `BarContent.qml`), the picker `GlobalShortcut` (Loader-gated), and dependent `WallpaperSettings` rows are hidden.
 
@@ -64,7 +64,7 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 
 ## 4. Deferred Pre-Registration
 
-`MatusBarPopout` pre-registers its bg + content windows at boot for a lag-free first toggle. Defer it until `shellReady` with an `isPreRegistered` guard and a `Connections` fallback so it fires whether the overlay constructs before or after readiness:
+`BarPopout` pre-registers its content items at boot for a lag-free first toggle. Defer it until `shellReady` with an `isPreRegistered` guard and a `Connections` fallback so it fires whether the overlay constructs before or after readiness:
 ```qml
 Component.onCompleted: if (MatusOverlays.shellReady)
     preRegister()

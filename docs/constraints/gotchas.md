@@ -114,7 +114,7 @@ Connections {
 ---
 
 ## 9. Centered Overlays vs Exclusive Zones (`ExclusionMode.Ignore`)
-*   **Problem:** Using `exclusiveZone: 0` on a full-screen `PanelWindow` (like a modal dialog or `MatusCenteredOverlay`) causes the window to respect the exclusive zones of *other* panels. If your top bar has `exclusiveZone: 36`, the compositor shrinks your modal's usable area by 36px from the top. Consequently, `anchors.centerIn: parent` places the modal in the center of the *remaining* space, resulting in it looking physically pushed down and off-center relative to the actual monitor boundaries.
+*   **Problem:** Using `exclusiveZone: 0` on a full-screen `PanelWindow` (like a modal dialog or `MatusCenteredModal`) causes the window to respect the exclusive zones of *other* panels. If your top bar has `exclusiveZone: 36`, the compositor shrinks your modal's usable area by 36px from the top. Consequently, `anchors.centerIn: parent` places the modal in the center of the *remaining* space, resulting in it looking physically pushed down and off-center relative to the actual monitor boundaries.
 *   **Rule:** Never use `exclusiveZone: 0` for overlays that need to span the absolute physical screen edges.
 *   **Pattern:** Use `exclusionMode: ExclusionMode.Ignore` (maps to `-1` in the Wayland protocol). This completely detaches the panel from the compositor's usable-area logic, ensuring its bounding box matches the true physical monitor resolution.
 
@@ -135,7 +135,7 @@ height: (root._mergedWithFrame ? 0 : root._frameInset) + root._topPad + Math.flo
 ## 11. `activePopups` Leak on Mid-Close Reversal
 *   **Problem:** When a panel defers its `MatusOverlays.activePopups--` to `onCloseFinished` (after the close animation), a rapid `open → close → open` toggle within the close animation window causes a permanent `activePopups` leak of +1. The interrupted close's `onCloseFinished` never fires (because `isOpen` flips back to `true` before the animation ends), but the second open already incremented `activePopups++`. The bar stays stuck revealed.
 *   **Rule:** Any panel that decrements `activePopups` in `onCloseFinished` must track whether it has already incremented, and skip the increment on mid-close reversal.
-*   **Pattern:** Use a `_popupCounted` flag. `MatusBarPopout` guards via `contentWindow.visible` check in `open()`; `SystemTrayPopup` uses an explicit boolean:
+*   **Pattern:** Use a `_popupCounted` flag. `BarPopout` guards via `contentWindow.visible` check in `open()`; `SystemTrayPopup` uses an explicit boolean:
 ```qml
 property bool _popupCounted: false
 

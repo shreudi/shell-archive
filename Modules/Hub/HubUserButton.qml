@@ -10,7 +10,7 @@ import qs.Components.Visual
 
 // User identity tile for the Hub sidebar header.
 // Shows avatar + username + uptime, navigates to the user-account view on click.
-// Adapted from Modules/ControlCenter/UserSection.qml (avatar + uptime pattern),
+// Adapted from Modules/Bar/Popout/ControlCenter/UserSection.qml (avatar + uptime pattern),
 // stripped of session-action buttons and adapted to sidebar navigation context.
 Rectangle {
     id: root
