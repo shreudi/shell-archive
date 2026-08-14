@@ -22,9 +22,9 @@ Item {
 
     // --- Anchoring & Layout State ---
     property string anchorSection: "right"
-    readonly property bool isRight: anchorSection === "right"
-    readonly property bool isLeft: anchorSection === "left"
-    readonly property bool isMiddle: anchorSection === "middle"
+    readonly property bool isRight: root.anchorWidget === null && anchorSection === "right"
+    readonly property bool isLeft: root.anchorWidget === null && anchorSection === "left"
+    readonly property bool isMiddle: root.anchorWidget !== null || anchorSection === "middle"
     readonly property bool isConnected: connectedMode
     readonly property int roundedCornerRadius: Theming.radiusBulge
     readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (barWindow && !barWindow.isHugging))
