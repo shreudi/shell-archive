@@ -19,6 +19,7 @@ Item {
     readonly property var _player: MatusMprisService.activePlayer
     readonly property string _artUrl: _player ? _player.trackArtUrl : ""
     readonly property bool _lyricsActive: MatusLyricsService.lyricsVisible
+    property bool revealActive: true
 
     signal focusRequested
 
@@ -146,6 +147,7 @@ Item {
             MatusWaveSlider {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
+                revealActive: root.revealActive
                 value: root._player ? root._player.position : 0
                 from: 0
                 to: root._player && root._player.lengthSupported ? Math.max(0.1, root._player.length) : 0.1
@@ -290,6 +292,7 @@ Item {
                         id: playPauseBtn
 
                         isPlaying: root._player ? root._player.isPlaying : false
+                        revealActive: root.revealActive
                         Layout.alignment: Qt.AlignVCenter
                         onClicked: {
                             if (root._player)

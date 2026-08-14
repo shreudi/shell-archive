@@ -19,6 +19,11 @@ Item {
     required property var shellPanel
     required property var barWindow
 
+    // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
+    // Without this, the click-outside scrim in MatusAnchoredOverlay collapses to 0×0 and
+    // clicks outside an open popup fall through instead of triggering closeRequested.
+    anchors.fill: parent
+
     // notifications are preloaded because they are needed to function like (toasts, etc.)
     LazyLoader {
         loading: true // preload
@@ -30,13 +35,16 @@ Item {
         }
     }
 
-    MatusDestroyableLoader {
+    // control center is preloaded because its slow to load
+    LazyLoader {
         id: controlCenterLoader
 
-        retainOnClose: true
-        asynchronous: true
+        loading: true
 
-        sourceComponent: ControlCenter {
+        ControlCenter {
+            id: controlCenter
+
+            parent: root
             barWindow: root.barWindow
             hubToggleFn: () => hubLoader.toggle()
         }
@@ -45,6 +53,7 @@ Item {
     MatusDestroyableLoader {
         id: notificationPanelLoader
 
+        anchors.fill: parent
         retainOnClose: true
 
         sourceComponent: NotificationPanel {
@@ -55,6 +64,7 @@ Item {
     MatusDestroyableLoader {
         id: powerProfileLoader
 
+        anchors.fill: parent
         retainOnClose: true
 
         sourceComponent: PowerProfile {
@@ -65,6 +75,7 @@ Item {
     MatusDestroyableLoader {
         id: mediaPlayerLoader
 
+        anchors.fill: parent
         retainOnClose: true
 
         sourceComponent: MediaPlayer {
@@ -89,10 +100,6 @@ Item {
             }
         }
 
-        sourceComponent: SystemTray.SystemTrayPopup {
-            barWindow: root.barWindow
-        }
-
         onLoaded: {
             if (pendingWidget !== null) {
                 Qt.callLater(() => {
@@ -103,6 +110,12 @@ Item {
                     pendingData = null;
                 });
             }
+        }
+
+        anchors.fill: parent
+
+        sourceComponent: SystemTray.SystemTrayPopup {
+            barWindow: root.barWindow
         }
     }
 
@@ -125,7 +138,7 @@ Item {
     // To toggle overlays
     Connections {
         function onToggleControlCenter() {
-            controlCenterLoader.toggle();
+            controlCenterLoader.item.toggle();
         }
 
         function onTogglePowerMenu() {
@@ -162,7 +175,6 @@ Item {
     // To flush warm loaders
     Connections {
         function onSleepRequested() {
-            controlCenterLoader.flush();
             notificationPanelLoader.flush();
             mediaPlayerLoader.flush();
             powerProfileLoader.flush();
@@ -170,7 +182,6 @@ Item {
 
         function onScreenIsOffChanged() {
             if (MatusIdleService.screenIsOff) {
-                controlCenterLoader.flush();
                 notificationPanelLoader.flush();
                 mediaPlayerLoader.flush();
                 powerProfileLoader.flush();

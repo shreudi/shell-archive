@@ -1,13 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell
-import Quickshell.Wayland
-import Quickshell.Widgets
-import Quickshell.Hyprland
 import qs.Core
-import qs.Components.Visual
 
 Item {
     id: root
@@ -20,23 +15,31 @@ Item {
     property int popupWidth: 380
     property int popupHeight: 500
     property int contentHeight: 400
-    property string windowNamespace: ""
-    property string bgNamespace: ""
     property bool connectedMode: MatusConfig.connectedOverlay
+    property bool fastOpen: false
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data
 
     // --- Anchoring & Layout State ---
     property string anchorSection: "right"
-    readonly property bool isRight: anchorSection === "right"
-    readonly property bool isLeft: anchorSection === "left"
-    readonly property bool isMiddle: anchorSection === "middle"
+    readonly property bool isRight: root.anchorWidget === null && anchorSection === "right"
+    readonly property bool isLeft: root.anchorWidget === null && anchorSection === "left"
+    readonly property bool isMiddle: root.anchorWidget !== null || anchorSection === "middle"
     readonly property bool isConnected: connectedMode
-    readonly property int roundedCornerRadius: Theming.radiusLg
+    readonly property int roundedCornerRadius: Theming.radiusBulge
     readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (barWindow && !barWindow.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
     readonly property int panelZoomOrigin: isConnected ? (root.anchorWidget !== null ? Item.Top : (root.isRight ? Item.TopRight : (root.isLeft ? Item.TopLeft : Item.Top))) : Item.Center
     readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
+    readonly property bool hasBottomCorner: isBarHugging && isConnected && (isRight || isLeft)
+    readonly property int bottomCornerSize: hasBottomCorner ? roundedCornerRadius : 0
+    // Frame tuck: exact-edge adjacency leaves both AA'd edges at ~50% coverage — at
+    // fractional display scales the shared boundary lands mid-device-pixel and shows
+    // a gap (popup looks "not connected" to the bar/frame).
+    // in the same FBO fully covers the seam (same trick as the dock's `barInset - 1`
+    // overlap in ScreenFrameContent).
+    readonly property bool tuckLeft: hasBottomCorner && isLeft
+    readonly property bool tuckRight: hasBottomCorner && isRight
     readonly property int overshootBuffer: (root.isConnected && MatusConfig.animOvershootEnabled) ? Theming.panelOvershootBuffer : 0
 
     // --- Animation State ---
@@ -50,6 +53,14 @@ Item {
     property bool isPendingBarReveal: false
     property bool isPreRegistered: false
 
+    // --- Background Geometry (exposed for unified shellBackground) ---
+    // Connected mode applies the 1px tuck: bg slides under the bar's bottom edge
+    // and, for hugging side sections, under the frame ring's inner edge.
+    readonly property real bgX: contentWindow.x + 20 - (tuckLeft ? 1 : 0)
+    readonly property real bgY: contentWindow.y + (isConnected ? -1 : 20)
+    readonly property real bgWidth: popupWidth + connectionPadding + ((tuckLeft || tuckRight) ? 1 : 0)
+    readonly property real bgHeight: Math.max(0, (contentHeight + bottomCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0)
+
     signal closeRequested
     signal closeFinished
 
@@ -58,12 +69,14 @@ Item {
         if (!barWindow || isOpen || isPendingBarReveal)
             return;
 
-        MatusOverlays.activePopups++;
-
+        // Only increment on a real closed→open
+        // transition, which is when contentWindow.visible is false.
         if (contentWindow.visible) {
             Qt.callLater(performOpen);
             return;
         }
+
+        MatusOverlays.activePopups++;
 
         if (barWindow.effectiveAutoHide && barWindow.revealProgress < 1) {
             isPendingBarReveal = true;
@@ -82,20 +95,15 @@ Item {
             anchorSection = barWindow.getSectionForWidget(toggleWidgetId);
         }
 
-        contentWindow.screen = screen;
-        bgWindow.screen = screen;
-
         const effectiveBarWidth = !barWindow.isHugging ? (barWindow.insetWidth * MatusConfig.barWidth / 100) : barWindow.width;
         const barLeftOffset = !barWindow.isHugging ? ((barWindow.width - effectiveBarWidth) / 2) : barWindow.frameInset;
         const sideMargin = barLeftOffset + Theming.barPadding;
         const safeFloatMargin = barLeftOffset + (barWindow.isWaterdrop ? barWindow.barContentHeight / 2 : MatusConfig.barFloatRadius);
 
-        contentWindow.WlrLayershell.margins.left = 0;
-        contentWindow.WlrLayershell.margins.right = 0;
-
         const defaultConnectedMargin = !barWindow.isHugging ? safeFloatMargin : barWindow.frameInset;
         const targetMargin = root.isConnected ? defaultConnectedMargin : (sideMargin - root.overshootBuffer);
 
+        let targetX = 0;
         if (root.anchorWidget !== null && anchorWidget.QsWindow) {
             const pos = anchorWidget.QsWindow.mapFromItem(anchorWidget, 0, 0);
             const widgetCenterX = pos.x + anchorWidget.width / 2;
@@ -104,20 +112,20 @@ Item {
             let calculatedLeft = widgetCenterX - centerOffset;
             const limitLeft = targetMargin;
 
-            calculatedLeft = Math.max(limitLeft - 20, Math.min(calculatedLeft, screen.width - limitLeft - 20 - root.popupWidth - root.connectionPadding));
-            contentWindow.WlrLayershell.margins.left = Math.round(calculatedLeft);
+            targetX = Math.max(limitLeft - 20, Math.min(calculatedLeft, screen.width - limitLeft - 20 - root.popupWidth - root.connectionPadding));
         } else {
             if (root.anchorSection === "left") {
-                contentWindow.WlrLayershell.margins.left = Math.round(targetMargin - 20);
+                targetX = targetMargin - 20;
             } else if (root.anchorSection === "right") {
-                contentWindow.WlrLayershell.margins.right = Math.round(targetMargin - 20);
+                targetX = screen.width - (root.popupWidth + root.connectionPadding + 40) - (targetMargin - 20);
             } else if (root.anchorSection === "middle") {
                 const middleAnchor = barWindow.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
-                contentWindow.WlrLayershell.margins.left = Math.round(middleAnchor - 20);
+                targetX = middleAnchor - 20;
             }
         }
 
-        contentWindow.WlrLayershell.margins.top = Math.round(root.isConnected ? barWindow.barBottomY : (barWindow.barBottomY + Theming.barPadding - 20));
+        contentWindow.x = Math.round(targetX);
+        contentWindow.y = Math.round(root.isConnected ? barWindow.barBottomY : (barWindow.barBottomY + Theming.barPadding - 20));
 
         bgWindow.visible = true;
         contentWindow.visible = true;
@@ -162,6 +170,8 @@ Item {
         isOpen ? close() : open();
     }
 
+    anchors.fill: parent
+
     Component.onCompleted: {
         if (MatusOverlays.shellReady)
             preRegister();
@@ -169,7 +179,22 @@ Item {
 
     onIsOpenChanged: {
         isSlideAnimating = true;
-        contentSpatialProgress = isOpen ? 1 : 0;
+        if (isOpen) {
+            // Small panels (tray popup, power profile) use faster duration open
+            root.contentCurve = Theming.motionCurveDefaultSpatial;
+            root.contentDuration = root.fastOpen ? Theming.motionDurationFastSpatial : Theming.motionDurationDefaultSpatial;
+            root.contentSpatialProgress = 1;
+            // Mutual exclusion: only one overlay open at a time. The outgoing
+            // overlay animates closed while this one opens.
+            if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
+                MatusOverlays.activeOverlay.close();
+            MatusOverlays.activeOverlay = root;
+        } else {
+            // Close is faster
+            root.contentCurve = Theming.motionCurveDefaultSpatial;
+            root.contentDuration = Theming.motionDurationFastSpatial;
+            root.contentSpatialProgress = 0;
+        }
     }
 
     Connections {
@@ -194,23 +219,14 @@ Item {
     }
 
     // --- Child Objects ---
+
     // Background scrim: for click-outside catcher
-    PanelWindow {
+    Item {
         id: bgWindow
 
         visible: false
-        color: "transparent"
-        WlrLayershell.namespace: root.bgNamespace !== "" ? root.bgNamespace : (root.windowNamespace + ":bg")
-        WlrLayershell.layer: WlrLayershell.Top
-        WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
-        anchors {
-            top: true
-            left: true
-            right: true
-            bottom: true
-        }
+        anchors.fill: parent
+        anchors.topMargin: barWindow ? barWindow.barBottomY : 0
 
         MouseArea {
             anchors.fill: parent
@@ -218,34 +234,12 @@ Item {
         }
     }
 
-    PanelWindow {
+    Item {
         id: contentWindow
 
         visible: false
-        color: "transparent"
-        WlrLayershell.namespace: root.windowNamespace
-        WlrLayershell.layer: WlrLayershell.Overlay
-        WlrLayershell.exclusiveZone: -1
-        // ef2850f guard: never take keyboard focus on an empty workspace. Releasing
-        // OnDemand focus on unmap triggers Hyprland's focus restoration → MRU fallback
-        // → special workspace reopens (gotcha #12). No focus taken → nothing to
-        // restore → no MRU. The bgWindow scrim handles click-outside dismissal.
-        WlrLayershell.keyboardFocus: {
-            if (!contentWindow.visible)
-                return WlrKeyboardFocus.None;
-
-            if (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.toplevels.values.length === 0)
-                return WlrKeyboardFocus.None;
-
-            return WlrKeyboardFocus.OnDemand;
-        }
-
-        implicitWidth: root.popupWidth + root.connectionPadding + 40
-        implicitHeight: root.popupHeight + 40
-
-        anchors.left: root.anchorWidget !== null || root.anchorSection === "left" || root.anchorSection === "middle"
-        anchors.right: root.anchorWidget === null && root.anchorSection === "right"
-        anchors.top: true
+        width: root.popupWidth + root.connectionPadding + 40
+        height: root.popupHeight + 40
 
         Item {
             id: contentHost
@@ -269,72 +263,19 @@ Item {
                 scale: 1
                 transformOrigin: root.panelZoomOrigin
 
-                // ONLY enable the FBO during animation if we are in connected mode.
-                // This preserves the shadow in floating mode, but also clips the rounded corner on close.
-                layer.enabled: root.isSlideAnimating && root.isConnected
-                layer.smooth: root.isSlideAnimating && root.isConnected
+                // Consume clicks inside the card and return focus to the wrapper.
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: function (event) {
+                        contentHost.forceActiveFocus();
+                        event.accepted = true;
+                    }
+                }
 
                 Item {
-                    id: panelBackground
+                    id: contentRect
 
-                    anchors.fill: parent
-                    opacity: MatusConfig.baseTransparency
-                    layer.enabled: true
-                    layer.smooth: true
-                    layer.effect: MultiEffect {
-                        shadowEnabled: !root.isConnected || !root.isBarHugging
-                        shadowColor: Theming.shellShadowColor
-                        shadowOpacity: Theming.shellShadowOpacity
-                        shadowBlur: Theming.shellShadowBlur
-                        shadowVerticalOffset: Theming.shellShadowOffsetY
-                        shadowHorizontalOffset: Theming.shellShadowOffsetX
-                    }
-
-                    Rectangle {
-                        id: contentRect
-
-                        visible: !root.isConnected
-                        anchors.fill: parent
-                        radius: Theming.radiusLg
-                        color: Theming.surfaceContainer
-                    }
-
-                    Item {
-                        id: panelMaskShapes
-
-                        visible: root.isConnected
-                        anchors.fill: parent
-
-                        ClippingRectangle {
-                            x: (root.isRight || root.doubleRoundedCorners) ? root.roundedCornerRadius - 1 : 0
-                            y: 0
-                            width: root.popupWidth + (root.doubleRoundedCorners ? 2 : ((root.isRight || root.isLeft) ? 1 : 0))
-                            height: parent.height
-                            color: Theming.surface
-                            topLeftRadius: root.isBarHugging && root.isLeft ? Theming.radiusLg : 0
-                            topRightRadius: root.isBarHugging && root.isRight ? Theming.radiusLg : 0
-                            bottomLeftRadius: (root.isLeft && root.isBarHugging) ? 0 : Theming.radiusLg
-                            bottomRightRadius: (root.isRight && root.isBarHugging) ? 0 : Theming.radiusLg
-                        }
-
-                        RoundCorner {
-                            visible: root.isRight || root.doubleRoundedCorners
-                            x: 0
-                            y: 0
-                            implicitSize: root.roundedCornerRadius
-                            corner: RoundCorner.CornerEnum.TopRight
-                            color: Theming.surface
-                        }
-
-                        RoundCorner {
-                            visible: root.isLeft || root.doubleRoundedCorners
-                            x: root.doubleRoundedCorners ? root.popupWidth + root.roundedCornerRadius : root.popupWidth
-                            y: 0
-                            implicitSize: root.roundedCornerRadius
-                            corner: RoundCorner.CornerEnum.TopLeft
-                            color: Theming.surface
-                        }
-                    }
+                    visible: false
                 }
 
                 Item {
@@ -380,6 +321,9 @@ Item {
                         contentWindow.visible = false;
                         bgWindow.visible = false;
                         MatusOverlays.activePopups--;
+                        if (MatusOverlays.activeOverlay === root) {
+                            MatusOverlays.activeOverlay = null;
+                        }
                         root.closeFinished();
                     }
                 }

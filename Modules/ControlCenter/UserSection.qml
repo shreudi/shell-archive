@@ -1,9 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
-import Quickshell
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
@@ -29,52 +28,44 @@ Rectangle {
         anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingMd
 
-        // Profile Picture with circular mask
+        // Profile picture with circular clip
         Item {
             id: avatarContainer
 
             width: Theming.iconCircleSize * 1.2
             height: Theming.iconCircleSize * 1.2
 
-            Rectangle {
-                id: progressMask
-
+            // ClippingRectangle clips the Image to a circle natively — no
+            // layer/maskSource/FBO workaround. Same pattern as
+            // UserAccountView.qml and LockscreenSurface.qml.
+            ClippingRectangle {
                 anchors.fill: parent
                 radius: width / 2
-                visible: false
-                layer.enabled: true
-            }
+                color: Theming.primaryContainer
 
-            Rectangle {
-                id: avatarBg
+                Image {
+                    id: faceImage
 
-                anchors.fill: parent
-                radius: width / 2
-                color: Theming.surfaceContainerHighest
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    smooth: true
+                    mipmap: true
+                    sourceSize.width: width * 2
+                    sourceSize.height: height * 2
+                    source: MatusFaceService.faceUrl
+                    cache: false
+                    visible: status === Image.Ready
+                }
 
+                // account profile circle
                 MatusIcon {
                     anchors.centerIn: parent
-                    text: "person"
-                    color: Theming.surfaceVariantOn
+                    text: "account_circle"
+                    fill: 1
+                    color: Theming.primaryContainerOn
                     font.pixelSize: Theming.iconSizeLg
                     visible: faceImage.status !== Image.Ready
-                }
-            }
-
-            Image {
-                id: faceImage
-
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectCrop
-                source: MatusFaceService.faceUrl
-                visible: status === Image.Ready
-                layer.enabled: status === Image.Ready
-
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: progressMask
-                    maskSpreadAtMin: 1
-                    maskThresholdMin: 0.5
                 }
             }
         }

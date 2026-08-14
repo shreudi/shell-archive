@@ -16,6 +16,7 @@ Item {
 
     property bool isPlaying: false
     property bool clickable: true
+    property bool revealActive: true
     property real paddingMultiplier: Theming.paddingMultiplier
 
     // Base button dimensions: 65 when paused, 100 when playing
@@ -56,8 +57,6 @@ Item {
 
     property bool _springSettled: true
     property real _lastSpinTime: 0
-
-    readonly property bool _windowVisible: root.Window.window ? root.Window.window.visible : false
 
     // --- Signals --------------------------------------------------------------
 
@@ -106,9 +105,9 @@ Item {
         root._targetSize = root.buttonSize;
     }
 
-    on_WindowVisibleChanged: {
+    onRevealActiveChanged: {
         // Open while playing — fire a 360° rotation reveal. No size/shape change.
-        if (root._windowVisible && root.isPlaying)
+        if (root.revealActive && root.isPlaying)
             root.playReveal();
     }
 

@@ -36,7 +36,18 @@ Item {
             // off-surface. Committing Exclusive at runtime makes Hyprland tear down
             // the grab via LayerSurface::onCommit → setGrab(nullptr) → cleared.
             // Driven by DrawersContent.needsKeyboardFocus.
-            WlrLayershell.keyboardFocus: (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: {
+                if (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus)
+                    return WlrKeyboardFocus.OnDemand;
+
+                // Overlays (CC, Media Player, etc.) need OnDemand even on an empty
+                // workspace, otherwise Esc-to-close and key handling break — same
+                // rationale as the drawer branch above. No empty-workspace penalty.
+                if (MatusOverlays.activePopups > 0)
+                    return WlrKeyboardFocus.OnDemand;
+
+                return WlrKeyboardFocus.None;
+            }
 
             anchors {
                 top: true
@@ -47,7 +58,11 @@ Item {
 
             // Input mask: capture only the interactive hitboxes from bar + drawers;
             // everything else passes through to windows below.
-            mask: UnifiedShellMask {
+            mask: MatusOverlays.activePopups > 0 ? null : unifiedShellMask
+
+            UnifiedShellMask {
+                id: unifiedShellMask
+
                 barContent: barContentLoader.item
                 drawersContent: drawersContentLoader.item
             }

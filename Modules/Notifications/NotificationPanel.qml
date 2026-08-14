@@ -63,6 +63,8 @@ Item {
         isOpen ? close() : open();
     }
 
+    anchors.fill: parent
+
     // add some delay only for during open
     onIsOpenChanged: {
         if (isOpen && MatusNotificationService.notificationCount === 0)
@@ -95,7 +97,6 @@ Item {
         popupWidth: root.panelWidth
         popupHeight: root.sessionMaxHeight
         contentHeight: root.contentHeight
-        windowNamespace: "matushell:notifpanel"
         onCloseRequested: root.close()
         onCloseFinished: root.closeFinished()
 
@@ -206,6 +207,16 @@ Item {
                             duration: Theming.motionDurationFastSpatial
                             easing.type: Easing.BezierSpline
                             easing.bezierCurve: Theming.motionCurveFastSpatial
+                        }
+
+                        // make sure opacity is restored after displacement so that rapid
+                        // notification add/remove doesn't leave the card invisible
+                        NumberAnimation {
+                            property: "opacity"
+                            to: 1
+                            duration: Theming.motionDurationFastEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastEffects
                         }
                     }
 

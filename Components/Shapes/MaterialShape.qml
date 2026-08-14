@@ -100,6 +100,12 @@ ShapeCanvas {
     implicitWidth: implicitSize
     polygonIsNormalized: true
 
+    // Booting directly into a non-Circle active state (e.g. Cookie) can leave the
+    // Canvas's construction-time first paint blank with no later color/shape change
+    // to drive a repaint — so the shape stays invisible until a Theming reload.
+    // Force one paint after init settles. Circle/inactive shapes are unaffected.
+    Component.onCompleted: requestPaint()
+
     onShapeStringChanged: {
         if (!shapeString)
             return;

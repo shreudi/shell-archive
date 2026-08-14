@@ -78,6 +78,8 @@ Item {
         overlay.toggle();
     }
 
+    anchors.fill: parent
+
     MatusAnchoredOverlay {
         id: overlay
 
@@ -86,7 +88,7 @@ Item {
         popupWidth: root.popupWidth
         popupHeight: root._sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
-        windowNamespace: "matushell:powerprofile"
+        fastOpen: true
         onCloseRequested: root.close()
         onCloseFinished: root.closeFinished()
 

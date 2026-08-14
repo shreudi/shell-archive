@@ -41,6 +41,8 @@ Item {
         overlay.toggle();
     }
 
+    anchors.fill: parent
+
     MatusAnchoredOverlay {
         id: overlay
 
@@ -49,7 +51,6 @@ Item {
         popupWidth: root.popupWidth
         popupHeight: root.sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
-        windowNamespace: "matushell:mediaplayer"
         onCloseRequested: root.close()
         onCloseFinished: root.closeFinished()
 
@@ -126,6 +127,7 @@ Item {
 
                 MediaPlayerContent {
                     width: parent.width
+                    revealActive: root.isOpen
                     onFocusRequested: {
                         if (root.isOpen)
                             root.close();

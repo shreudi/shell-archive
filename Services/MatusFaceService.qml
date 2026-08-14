@@ -8,27 +8,30 @@ import qs.Core
 import qs.Services
 
 // User profile state and picker.
-// Exposes faceUrl (cache-bust timestamped) for consumers to bind Image.source to.
+// Exposes faceUrl for consumers to bind Image.source to.
 // pickImage() delegates to MatusYadService; on success the chosen file is copied
-// to ~/.face and the timestamp is bumped, forcing every bound Image to reload.
+// to ~/.face and the source is cycled through empty so every bound Image re-reads.
 Item {
     id: root
 
     // --- Public API ---
 
-    // file:// URL with cache-bust query. Bind Image.source to this; reloads
-    // automatically whenever bustTs changes after a successful pick.
+    // file:// URL bound to Image.source. A local file has no query-string
+    // cache-bust, so on a successful pick faceFile is flipped through "" — that
+    // empties the source (Image unloads), then the callLater restores it, forcing
+    // Qt to re-read the new bytes. faceUrl guards the empty case so the source
+    // becomes "" (Image.Null) instead of a directory URL (Image.Error).
     // Defaults to ~/.face (also what pickImage() writes to); falls back to
     // ~/.face.icon if ~/.face doesn't exist — handled by faceFallbackProbe below.
-    readonly property url faceUrl: "file://" + home + "/" + faceFile + "?t=" + bustTs
+    readonly property url faceUrl: faceFile !== "" ? ("file://" + home + "/" + faceFile) : ""
 
     // --- Internal state ---
 
     readonly property string home: Quickshell.env("HOME") || ("/home/" + (Quickshell.env("USER") || "user"))
     // ".face" by default and after every successful pick; flipped to ".face.icon"
-    // only by faceFallbackProbe when ~/.face is absent.
+    // only by faceFallbackProbe when ~/.face is absent, and to "" transiently by
+    // cpProc to force bound Images to reload after a pick.
     property string faceFile: ".face"
-    property int bustTs: Date.now()
 
     // --- Public methods ---
 
@@ -53,15 +56,17 @@ Item {
 
     // --- Child objects ---
 
-    // File copy process. Bumps bustTs on success → faceUrl re-evaluates →
-    // every bound Image reloads.
+    // File copy process. Flips faceFile through "" on success → faceUrl empties
+    // then restores → every bound Image re-reads the new bytes.
     Process {
         id: cpProc
 
         onExited: function (exitCode) {
             if (exitCode === 0) {
-                faceFile = ".face";   // picked image is always written to ~/.face
-                bustTs = Date.now();
+                faceFile = "";
+                Qt.callLater(() => {
+                    faceFile = ".face";
+                });
                 MatusLogger.log("Pro", "Profile picture updated");
             } else {
                 MatusLogger.error("Pro", "cp failed (exit " + exitCode + ")");

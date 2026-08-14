@@ -17,6 +17,13 @@ PanelWindow {
     readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     readonly property int leftSwipeBuffer: Math.max(overshootBuffer * 4, popupWidth)
     readonly property int rightSwipeBuffer: overshootBuffer
+    readonly property int topSwipeBuffer: overshootBuffer
+
+    // --- Bar-Aware Positioning ---
+    // The surface stays pinned with overshoots
+    // The popup move aware with the bar position
+    readonly property real hiddenTopMargin: Theming.barPadding + ((barWindow && barWindow.frameInset > 0 && !barWindow.fullscreen) ? barWindow.frameInset : 0)
+    readonly property real shownTopMargin: barWindow ? barWindow.barBottomY + Theming.barPadding : 0
 
     WlrLayershell.namespace: "matushell:notifpopup"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -28,10 +35,10 @@ PanelWindow {
     visible: MatusNotificationService.popups.length > 0
     screen: barWindow ? barWindow.screen : null
     implicitWidth: popupWidth + leftSwipeBuffer + rightSwipeBuffer
-    implicitHeight: screen ? screen.height - WlrLayershell.margins.top : 800
+    implicitHeight: screen ? Math.round(screen.height - root.hiddenTopMargin + root.topSwipeBuffer) : 800
     mask: Region {
         x: root.leftSwipeBuffer
-        y: 0
+        y: Math.round(popupListView.y)
         width: root.popupWidth
         height: popupListView.contentHeight
     }
@@ -42,7 +49,7 @@ PanelWindow {
     }
 
     WlrLayershell.margins {
-        top: barWindow ? (barWindow.barBottomY + Theming.barPadding) : 0
+        top: Math.round(root.hiddenTopMargin - root.topSwipeBuffer)
         right: (barWindow ? barWindow.frameInset : 0) + Theming.barPadding - rightSwipeBuffer
     }
 
@@ -50,6 +57,9 @@ PanelWindow {
     ListView {
         id: popupListView
 
+        // Slides below the revealed bar; retracts to the top edge when the bar hides.
+        // topSwipeBuffer compensates for the offscreen window headroom above.
+        y: root.topSwipeBuffer + (root.shownTopMargin - root.hiddenTopMargin) * (root.barWindow ? root.barWindow.revealProgress : 1)
         width: parent.width
         height: contentHeight
         spacing: Theming.spacing

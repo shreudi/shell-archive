@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.Core
-import qs.Services as MatusServices
+import qs.Services
 import qs.Components.Overlays
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -28,7 +28,7 @@ Rectangle {
     property bool scanStarted: false
 
     // Ethernet link status check
-    readonly property bool showEthernet: MatusServices.MatusNetworkService.ethernetConnected
+    readonly property bool showEthernet: MatusNetworkService.ethernetConnected
 
     readonly property var statusMessages: ({
             "invalid_password": "Wrong password",
@@ -69,9 +69,9 @@ Rectangle {
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail opened, triggering scan");
         if (!root.showEthernet) {
-            if (MatusServices.MatusNetworkService.wifiEnabled) {
+            if (MatusNetworkService.wifiEnabled) {
                 root.scanStarted = true;
-                MatusServices.MatusNetworkService.scanWifi();
+                MatusNetworkService.scanWifi();
             } else {
                 offCookie.triggerLeap();
             }
@@ -79,8 +79,8 @@ Rectangle {
     }
 
     Component.onDestruction: {
-        if (MatusServices.MatusNetworkService.isScanning)
-            MatusServices.MatusNetworkService.stopScan();
+        if (MatusNetworkService.isScanning)
+            MatusNetworkService.stopScan();
     }
 
     // Progress bar delayed reveal on scan
@@ -90,7 +90,7 @@ Rectangle {
         interval: 700
         repeat: false
         onTriggered: {
-            if (MatusServices.MatusNetworkService.isScanning) {
+            if (MatusNetworkService.isScanning) {
                 root.progressVisible = true;
                 progressHideTimer.restart();
             }
@@ -118,7 +118,7 @@ Rectangle {
         // Scan header with tap-to-rescan
         ClippingRectangle {
             Layout.fillWidth: true
-            visible: !root.showEthernet && MatusServices.MatusNetworkService.wifiEnabled
+            visible: !root.showEthernet && MatusNetworkService.wifiEnabled
             implicitHeight: 50 * Theming.paddingMultiplier
             color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
             topLeftRadius: height / 2
@@ -152,11 +152,11 @@ Rectangle {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                enabled: !MatusServices.MatusNetworkService.isScanning
+                enabled: !MatusNetworkService.isScanning
                 onClicked: {
                     MatusLogger.log("NetDetail", "Rescan via header tap");
                     root.manualScan = true;
-                    MatusServices.MatusNetworkService.scanWifi();
+                    MatusNetworkService.scanWifi();
                 }
             }
         }
@@ -182,14 +182,14 @@ Rectangle {
 
                 // Wi-Fi off placeholder with cookie animation
                 Item {
-                    visible: !MatusServices.MatusNetworkService.wifiEnabled
+                    visible: !MatusNetworkService.wifiEnabled
                     width: parent.width
                     height: visible ? networksFlickable.height : 0
 
                     MaterialStateCookie {
                         id: offCookie
 
-                        opacity: MatusServices.MatusNetworkService.wifiEnabled ? 0 : 1
+                        opacity: MatusNetworkService.wifiEnabled ? 0 : 1
                         shapePreset: MaterialStateCookie.ShapePreset.Cookie6Sided
                         contentMode: MaterialStateCookie.ContentMode.IconAndText
                         iconName: "signal_wifi_off"
@@ -208,13 +208,13 @@ Rectangle {
                 Repeater {
                     id: networkRepeater
 
-                    model: MatusServices.MatusNetworkService.wifiEnabled ? MatusServices.MatusNetworkService.wifiNetworks : null
+                    model: MatusNetworkService.wifiEnabled ? MatusNetworkService.wifiNetworks : null
 
                     delegate: NetworkRow {
                         isLast: index === networkRepeater.count - 1
-                        isConnected: ssid === MatusServices.MatusNetworkService.currentWifiSSID
-                        isConnectingNetwork: MatusServices.MatusNetworkService.isConnecting && ssid === MatusServices.MatusNetworkService.connectingSSID
-                        canConnect: !isConnected && !MatusServices.MatusNetworkService.isConnecting
+                        isConnected: ssid === MatusNetworkService.currentWifiSSID
+                        isConnectingNetwork: MatusNetworkService.isConnecting && ssid === MatusNetworkService.connectingSSID
+                        canConnect: !isConnected && !MatusNetworkService.isConnecting
 
                         onConnectRequested: {
                             MatusLogger.log("NetDetail", "Connect: " + ssid);
@@ -223,11 +223,11 @@ Rectangle {
                             else if (secured && !saved)
                                 root.showPasswordPopup(ssid, "");
                             else
-                                MatusServices.MatusNetworkService.connectToWifi(ssid);
+                                MatusNetworkService.connectToWifi(ssid);
                         }
                         onDisconnectRequested: {
                             MatusLogger.log("NetDetail", "Disconnect: " + ssid);
-                            MatusServices.MatusNetworkService.disconnectWifi();
+                            MatusNetworkService.disconnectWifi();
                         }
                         onForgetRequested: {
                             confirmPopup.show("Forget Network?", ssid, "This device will not connect to this network automatically.", "Forget");
@@ -239,7 +239,7 @@ Rectangle {
                 // network's full-pill radius would float without a bottom closure,
                 // and serves as the "no results" placeholder when no networks found.
                 Rectangle {
-                    visible: MatusServices.MatusNetworkService.wifiEnabled && ((!MatusServices.MatusNetworkService.isScanning && root.scanStarted && networkRepeater.count === 0) || (networkRepeater.count === 1 && MatusServices.MatusNetworkService.wifiConnected))
+                    visible: MatusNetworkService.wifiEnabled && ((!MatusNetworkService.isScanning && root.scanStarted && networkRepeater.count === 0) || (networkRepeater.count === 1 && MatusNetworkService.wifiConnected))
                     width: networksColumn.width
                     height: visible ? 50 * Theming.paddingMultiplier : 0
                     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
@@ -274,23 +274,23 @@ Rectangle {
                 MatusIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "settings_ethernet"
-                    color: MatusServices.MatusNetworkService.ethernetConnected ? Theming.primary : Theming.surfaceVariantOn
+                    color: MatusNetworkService.ethernetConnected ? Theming.primary : Theming.surfaceVariantOn
                     font.pixelSize: Theming.iconSizeXXl
-                    opacity: MatusServices.MatusNetworkService.ethernetConnected ? 1 : Theming.opacityHint
+                    opacity: MatusNetworkService.ethernetConnected ? 1 : Theming.opacityHint
                 }
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: MatusServices.MatusNetworkService.ethernetConnected ? "Ethernet Connected" : "Ethernet Disconnected"
+                    text: MatusNetworkService.ethernetConnected ? "Ethernet Connected" : "Ethernet Disconnected"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeNormal
                 }
 
                 Text {
-                    visible: MatusServices.MatusNetworkService.ethernetConnected && MatusServices.MatusNetworkService.ethernetName
+                    visible: MatusNetworkService.ethernetConnected && MatusNetworkService.ethernetName
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: MatusServices.MatusNetworkService.ethernetName || ""
+                    text: MatusNetworkService.ethernetName || ""
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmall
@@ -298,9 +298,9 @@ Rectangle {
                 }
 
                 Text {
-                    visible: MatusServices.MatusNetworkService.ethernetConnected && MatusServices.MatusNetworkService.ethernetIP
+                    visible: MatusNetworkService.ethernetConnected && MatusNetworkService.ethernetIP
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: MatusServices.MatusNetworkService.ethernetIP || ""
+                    text: MatusNetworkService.ethernetIP || ""
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyMono
                     font.pixelSize: Theming.fontSizeSmall
@@ -308,7 +308,7 @@ Rectangle {
                 }
 
                 Text {
-                    visible: !MatusServices.MatusNetworkService.ethernetConnected
+                    visible: !MatusNetworkService.ethernetConnected
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "Connect an Ethernet cable"
                     color: Theming.surfaceVariantOn
@@ -345,10 +345,10 @@ Rectangle {
             confirmLabel: "Connect"
             confirmEnabled: inputText.length > 0
             onConfirmed: {
-                MatusServices.MatusNetworkService.connectToWifi(root.pendingPasswordSsid, inputText, root.pendingPasswordBssid);
+                MatusNetworkService.connectToWifi(root.pendingPasswordSsid, inputText, root.pendingPasswordBssid);
             }
             onCancelled: {
-                MatusServices.MatusNetworkService.connectionStatus = "";
+                MatusNetworkService.connectionStatus = "";
             }
         }
     }
@@ -379,10 +379,10 @@ Rectangle {
             confirmLabel: "Connect"
             confirmEnabled: identityText.length > 0 && inputText.length > 0
             onConfirmed: {
-                MatusServices.MatusNetworkService.connectToEnterpriseWifi(root.pendingEnterpriseSsid, identityText, inputText);
+                MatusNetworkService.connectToEnterpriseWifi(root.pendingEnterpriseSsid, identityText, inputText);
             }
             onCancelled: {
-                MatusServices.MatusNetworkService.cancelPendingConnect();
+                MatusNetworkService.cancelPendingConnect();
             }
         }
     }
@@ -396,14 +396,14 @@ Rectangle {
         confirmTextColor: Theming.errorOn
         onConfirmed: {
             MatusLogger.log("NetDetail", "Confirmed forget network");
-            MatusServices.MatusNetworkService.forgetWifiNetwork(subtitle);
+            MatusNetworkService.forgetWifiNetwork(subtitle);
         }
     }
 
     // React to network state and connection signals
     Connections {
         function onNetworksUpdated() {
-            MatusLogger.log("NetDetail", "Networks updated, count: " + MatusServices.MatusNetworkService.wifiNetworks.count);
+            MatusLogger.log("NetDetail", "Networks updated, count: " + MatusNetworkService.wifiNetworks.count);
         }
 
         function onConnectionChanged() {
@@ -421,17 +421,17 @@ Rectangle {
         }
 
         function onWifiEnabledChanged() {
-            if (!MatusServices.MatusNetworkService.wifiEnabled) {
-                if (MatusServices.MatusNetworkService.isScanning)
-                    MatusServices.MatusNetworkService.stopScan();
+            if (!MatusNetworkService.wifiEnabled) {
+                if (MatusNetworkService.isScanning)
+                    MatusNetworkService.stopScan();
                 offCookie.triggerLeap();
             } else if (!root.showEthernet) {
-                MatusServices.MatusNetworkService.scanWifi();
+                MatusNetworkService.scanWifi();
             }
         }
 
         function onIsScanningChanged() {
-            if (MatusServices.MatusNetworkService.isScanning) {
+            if (MatusNetworkService.isScanning) {
                 if (root.manualScan) {
                     root.manualScan = false;
                     root.progressVisible = true;
@@ -447,12 +447,12 @@ Rectangle {
             }
         }
 
-        target: MatusServices.MatusNetworkService
+        target: MatusNetworkService
     }
 
     // Connection status bar overlay
     ConnectionStateBar {
-        isError: root.errorStatuses.includes(MatusServices.MatusNetworkService.connectionStatus)
-        statusText: root.statusMessages[MatusServices.MatusNetworkService.connectionStatus] ?? ""
+        isError: root.errorStatuses.includes(MatusNetworkService.connectionStatus)
+        statusText: root.statusMessages[MatusNetworkService.connectionStatus] ?? ""
     }
 }

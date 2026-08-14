@@ -22,6 +22,7 @@ T.Slider {
 
     property int variant: MatusSlider.Variant.S
     property bool active: true
+    property bool revealActive: true
     property string icon: ""
     property int iconMode: MatusSlider.IconMode.None
     property bool iconClickable: false
@@ -89,9 +90,7 @@ T.Slider {
         }
     }
 
-    readonly property bool _windowVisible: root.Window.window ? root.Window.window.visible : false
-
-    property real _animPosition: _windowVisible ? root.visualPosition : 0.0
+    property real _animPosition: revealActive ? root.visualPosition : 0.0
 
     readonly property real _remainingOpacity: Math.min(_emptyLength, 12) / 12
 

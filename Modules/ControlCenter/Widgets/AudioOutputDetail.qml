@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell.Services.Pipewire
-import qs.Services as MatusServices
+import qs.Services
 import qs.Modules.ControlCenter.Components
 
 // Wraps AudioDeviceList to display output (speaker) devices
@@ -16,6 +16,6 @@ AudioDeviceList {
         });
     }
     setDefault: function(node) {
-        MatusServices.MatusAudioService.setDefaultSink(node);
+        MatusAudioService.setDefaultSink(node);
     }
 }

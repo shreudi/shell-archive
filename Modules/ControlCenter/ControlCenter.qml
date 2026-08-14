@@ -84,6 +84,8 @@ Item {
         overlay.toggle();
     }
 
+    anchors.fill: parent
+
     // Panel overlay with anchored positioning
     MatusAnchoredOverlay {
         id: overlay
@@ -93,7 +95,6 @@ Item {
         popupWidth: root.popupWidth
         popupHeight: root.sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
-        windowNamespace: "matushell:cc"
         onCloseRequested: root.close()
         // lock is called only after the CC is closed, because the lock surface uses screencopy
         // and snapshots the screen, and looks weird if cc is mid close
@@ -155,6 +156,7 @@ Item {
             // Audio and screen brightness controls
             MediaSection {
                 width: parent.width
+                revealActive: root.isOpen
                 detailHeightForSection: root.getDetailHeightForSection
                 expandedSection: root.expandedSection
                 onExpandRequested: function (section) {

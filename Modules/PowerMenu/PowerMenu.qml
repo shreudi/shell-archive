@@ -345,13 +345,18 @@ Item {
                             return Theming.withAlpha(Theming.surfaceVariant, 0.08);
                         }
 
-                        Rectangle {
+                        Item {
                             id: progressMask
 
                             anchors.fill: parent
-                            radius: parent.radius
                             visible: false
                             layer.enabled: true
+
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: cell.radius
+                                color: "white"
+                            }
                         }
 
                         Item {

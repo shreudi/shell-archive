@@ -275,6 +275,7 @@ WlSessionLockSurface {
                                 asynchronous: true
                                 smooth: true
                                 mipmap: true
+                                cache: false
                                 source: MatusFaceService.faceUrl
                             }
 
