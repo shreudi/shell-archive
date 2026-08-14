@@ -4,9 +4,9 @@ import QtQuick
 import QtQuick.Effects
 import qs.Core
 import qs.Services
-import qs.Components.Overlays
+import qs.Modules.Bar.Popout
 
-// Media player popout: MatusBarPopout wrapper hosting the blurred-art surface
+// Media player popout: BarPopout wrapper hosting the blurred-art surface
 // and MediaPlayerContent. Loaded warm inside ShellOverlays.
 Item {
     id: root
@@ -50,7 +50,7 @@ Item {
 
     anchors.fill: parent
 
-    MatusBarPopout {
+    BarPopout {
         id: overlay
 
         bar: root.bar

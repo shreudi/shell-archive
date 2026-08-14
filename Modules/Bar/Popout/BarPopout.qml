@@ -8,7 +8,7 @@ import qs.Core
 // anchored under the bar, inside the unified shell surface. Two-part rendering:
 // the interactive CONTENT lives here (instantiated by each panel module), while
 // the connected-mode BACKGROUND (blur surface, corner blobs, tuck seams) is
-// rendered by MatusBarPopoutBackground inside ShellBackgrounds so it shares the
+// rendered by BarPopoutBackground inside ShellBackgrounds so it shares the
 // unified background layer — the two communicate through MatusOverlays.activeOverlay
 // and the bgX/bgY/bgWidth/bgHeight geometry contract below.
 Item {

@@ -5,7 +5,7 @@ import Quickshell.Widgets
 import qs.Core
 import qs.Components.Visual
 
-// Background of the active bar popout (see MatusBarPopout for the two-part
+// Background of the active bar popout (see BarPopout for the two-part
 // render contract). Reads the active popout from MatusOverlays.activeOverlay
 // and re-implements its connected-mode corner geometry (body + corner blobs +
 // tuck seams) so it renders inside the unified shellBackground layer, sharing

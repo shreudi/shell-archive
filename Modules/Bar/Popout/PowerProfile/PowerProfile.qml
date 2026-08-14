@@ -7,11 +7,11 @@ import QtQuick.Shapes
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
-import qs.Components.Overlays
 import qs.Components.Visual
+import qs.Modules.Bar.Popout
 
 // Power profile popout: CPU governor / power profile management behind a
-// MatusBarPopout. Loaded warm inside ShellOverlays.
+// BarPopout. Loaded warm inside ShellOverlays.
 Item {
     id: root
 
@@ -82,7 +82,7 @@ Item {
 
     anchors.fill: parent
 
-    MatusBarPopout {
+    BarPopout {
         id: overlay
 
         bar: root.bar

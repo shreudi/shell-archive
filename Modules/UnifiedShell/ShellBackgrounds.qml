@@ -7,6 +7,7 @@ import qs.Core
 import qs.Components.Visual
 import qs.Modules.Bar
 import qs.Modules.Drawers
+import qs.Modules.Bar.Popout
 
 // Fullscreen frame ring background (seamless blur). Hosts the modular bar and
 // drawer background components, combining them into one shadowed/blurred layer.

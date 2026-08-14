@@ -6,10 +6,10 @@ import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
-import qs.Components.Overlays
 import qs.Components.Visual
+import qs.Modules.Bar.Popout
 
-// Notification history popout: MatusBarPopout wrapper listing notifications
+// Notification history popout: BarPopout wrapper listing notifications
 // with incremental model sync and empty state. Loaded warm inside ShellOverlays.
 Item {
     id: root
@@ -89,7 +89,7 @@ Item {
         target: MatusNotificationService
     }
 
-    MatusBarPopout {
+    BarPopout {
         id: overlay
 
         bar: root.bar
