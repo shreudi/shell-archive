@@ -394,7 +394,7 @@ Item {
                     x: (parent.activeOverlay && (parent.activeOverlay.isRight || parent.activeOverlay.doubleRoundedCorners)) ? parent.activeOverlay.roundedCornerRadius - 1 : 0
                     y: 0
                     width: parent.activeOverlay ? (parent.activeOverlay.popupWidth + (parent.activeOverlay.doubleRoundedCorners ? 2 : ((parent.activeOverlay.isRight || parent.activeOverlay.isLeft) ? 1 : 0))) : 0
-                    height: parent.height
+                    height: parent.height - (parent.activeOverlay ? parent.activeOverlay.bottomCornerSize * parent.activeOverlay.contentSpatialProgress : 0)
                     color: Theming.surface
                     topLeftRadius: 0
                     topRightRadius: 0
@@ -415,6 +415,24 @@ Item {
                     visible: !!parent.activeOverlay && (parent.activeOverlay.isLeft || parent.activeOverlay.doubleRoundedCorners)
                     x: parent.activeOverlay ? (parent.activeOverlay.doubleRoundedCorners ? parent.activeOverlay.popupWidth + parent.activeOverlay.roundedCornerRadius : parent.activeOverlay.popupWidth) : 0
                     y: 0
+                    implicitSize: parent.activeOverlay ? parent.activeOverlay.roundedCornerRadius : 0
+                    corner: RoundCorner.CornerEnum.TopLeft
+                    color: Theming.surface
+                }
+
+                RoundCorner {
+                    visible: !!parent.activeOverlay && parent.activeOverlay.isRight && parent.activeOverlay.isBarHugging
+                    x: parent.activeOverlay ? (parent.activeOverlay.doubleRoundedCorners ? parent.activeOverlay.popupWidth + parent.activeOverlay.roundedCornerRadius : parent.activeOverlay.popupWidth) : 0
+                    y: parent.height - (parent.activeOverlay ? parent.activeOverlay.bottomCornerSize * parent.activeOverlay.contentSpatialProgress : 0)
+                    implicitSize: parent.activeOverlay ? parent.activeOverlay.roundedCornerRadius : 0
+                    corner: RoundCorner.CornerEnum.TopRight
+                    color: Theming.surface
+                }
+
+                RoundCorner {
+                    visible: !!parent.activeOverlay && parent.activeOverlay.isLeft && parent.activeOverlay.isBarHugging
+                    x: (parent.activeOverlay && (parent.activeOverlay.isRight || parent.activeOverlay.doubleRoundedCorners)) ? parent.activeOverlay.roundedCornerRadius - 1 : 0
+                    y: parent.height - (parent.activeOverlay ? parent.activeOverlay.bottomCornerSize * parent.activeOverlay.contentSpatialProgress : 0)
                     implicitSize: parent.activeOverlay ? parent.activeOverlay.roundedCornerRadius : 0
                     corner: RoundCorner.CornerEnum.TopLeft
                     color: Theming.surface

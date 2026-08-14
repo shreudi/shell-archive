@@ -303,6 +303,7 @@ Item {
     readonly property int radius: Math.round(12 * radiusMultiplier)
     readonly property int radiusMd: Math.round(16 * radiusMultiplier)
     readonly property int radiusLg: Math.round(20 * radiusMultiplier)
+    readonly property int radiusBulge: Math.round(24 * radiusMultiplier)
     readonly property int radiusLockCard: Math.round(75 * radiusMultiplier)
     readonly property int radiusPill: 999
 

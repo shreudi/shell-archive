@@ -2,9 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import qs.Core
-import qs.Components.Visual
 
 Item {
     id: root
@@ -28,11 +26,13 @@ Item {
     readonly property bool isLeft: anchorSection === "left"
     readonly property bool isMiddle: anchorSection === "middle"
     readonly property bool isConnected: connectedMode
-    readonly property int roundedCornerRadius: Theming.radiusLg
+    readonly property int roundedCornerRadius: Theming.radiusBulge
     readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (barWindow && !barWindow.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
     readonly property int panelZoomOrigin: isConnected ? (root.anchorWidget !== null ? Item.Top : (root.isRight ? Item.TopRight : (root.isLeft ? Item.TopLeft : Item.Top))) : Item.Center
     readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
+    readonly property bool hasBottomCorner: isBarHugging && isConnected && (isRight || isLeft)
+    readonly property int bottomCornerSize: hasBottomCorner ? roundedCornerRadius : 0
     readonly property int overshootBuffer: (root.isConnected && MatusConfig.animOvershootEnabled) ? Theming.panelOvershootBuffer : 0
 
     // --- Animation State ---
@@ -50,7 +50,7 @@ Item {
     readonly property real bgX: contentWindow.x + 20
     readonly property real bgY: contentWindow.y + (isConnected ? 0 : 20)
     readonly property real bgWidth: popupWidth + connectionPadding
-    readonly property real bgHeight: Math.max(0, contentHeight * contentSpatialProgress)
+    readonly property real bgHeight: Math.max(0, (contentHeight + bottomCornerSize) * contentSpatialProgress)
 
     signal closeRequested
     signal closeFinished
@@ -251,11 +251,6 @@ Item {
                 height: Math.max(0, root.contentHeight * root.contentSpatialProgress)
                 scale: 1
                 transformOrigin: root.panelZoomOrigin
-
-                // ONLY enable the FBO during animation if we are in connected mode.
-                // This preserves the shadow in floating mode, but also clips the rounded corner on close.
-                layer.enabled: root.isSlideAnimating && root.isConnected
-                layer.smooth: root.isSlideAnimating && root.isConnected
 
                 // Consume clicks inside the card and return focus to the wrapper.
                 MouseArea {
