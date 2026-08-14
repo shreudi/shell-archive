@@ -80,7 +80,7 @@ Item {
 
     anchors.fill: parent
 
-    MatusAnchoredOverlay {
+    MatusBarPopout {
         id: overlay
 
         barWindow: root.barWindow

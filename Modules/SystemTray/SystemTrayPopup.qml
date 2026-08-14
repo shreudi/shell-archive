@@ -4,7 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Overlays
 
-MatusAnchoredOverlay {
+MatusBarPopout {
     id: root
 
     property var trayItemData: null

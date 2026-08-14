@@ -87,7 +87,7 @@ Item {
     anchors.fill: parent
 
     // Panel overlay with anchored positioning
-    MatusAnchoredOverlay {
+    MatusBarPopout {
         id: overlay
 
         barWindow: root.barWindow

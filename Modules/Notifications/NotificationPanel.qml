@@ -89,7 +89,7 @@ Item {
         target: MatusNotificationService
     }
 
-    MatusAnchoredOverlay {
+    MatusBarPopout {
         id: overlay
 
         barWindow: root.barWindow
