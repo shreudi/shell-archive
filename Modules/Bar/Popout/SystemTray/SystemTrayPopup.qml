@@ -15,14 +15,13 @@ BarPopout {
     function toggle(widget, data) {
         if (isOpen && anchorWidget === widget) {
             close();
-        } else {
-            if (isOpen) {
-                close();
-            }
-            anchorWidget = widget;
-            trayItemData = data;
-            open();
+            return;
         }
+        if (isOpen)
+            close();
+        anchorWidget = widget;
+        trayItemData = data;
+        open();
     }
 
     // Constant dimensions prevent NaN calculations and Wayland window resize lag

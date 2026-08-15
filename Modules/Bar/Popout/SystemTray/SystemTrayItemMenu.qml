@@ -23,46 +23,24 @@ StackView {
     clip: true
     initialItem: subMenuComponent
 
-    pushEnter: Transition {
-        PropertyAnimation {
-            property: "x"
-            from: root.width
-            to: 0
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
-        }
+    pushEnter: SlideTransition {
+        fromX: root.width
+        toX: 0
     }
 
-    pushExit: Transition {
-        PropertyAnimation {
-            property: "x"
-            to: -root.width
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
-        }
+    pushExit: SlideTransition {
+        fromX: 0
+        toX: -root.width
     }
 
-    popEnter: Transition {
-        PropertyAnimation {
-            property: "x"
-            from: -root.width
-            to: 0
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
-        }
+    popEnter: SlideTransition {
+        fromX: -root.width
+        toX: 0
     }
 
-    popExit: Transition {
-        PropertyAnimation {
-            property: "x"
-            to: root.width
-            duration: Theming.motionDurationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
-        }
+    popExit: SlideTransition {
+        fromX: 0
+        toX: root.width
     }
 
     Component {
@@ -87,9 +65,10 @@ StackView {
 
         required property var handle
         property bool isSubMenu: false
+        readonly property real rowHeight: Math.round(28 * Theming.paddingMultiplier)
 
         implicitWidth: 260
-        implicitHeight: layoutColumn.implicitHeight + (isSubMenu ? backRow.height : headerRow.height) + Theming.spacingSm * 2
+        implicitHeight: layoutColumn.implicitHeight + rowHeight + Theming.spacingSm * 2
 
         Column {
             anchors.fill: parent
@@ -98,10 +77,8 @@ StackView {
 
             // Submenu Back Row
             Rectangle {
-                id: backRow
-
                 width: parent.width - Theming.spacingSm * 2
-                height: Math.round(28 * Theming.paddingMultiplier)
+                height: subMenu.rowHeight
                 radius: height / 2
                 visible: subMenu.isSubMenu
                 color: backMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : "transparent"
@@ -141,10 +118,8 @@ StackView {
 
             // Root Menu Header Row
             Item {
-                id: headerRow
-
                 width: parent.width - Theming.spacingSm * 2
-                height: Math.round(28 * Theming.paddingMultiplier)
+                height: subMenu.rowHeight
                 visible: !subMenu.isSubMenu
                 anchors.horizontalCenter: parent.horizontalCenter
 
@@ -175,11 +150,8 @@ StackView {
                     }
                 }
 
-                Rectangle {
+                MenuDivider {
                     width: parent.width
-                    height: 1
-                    color: Theming.outline
-                    opacity: 0.2
                     anchors.bottom: parent.bottom
                 }
             }
@@ -205,18 +177,15 @@ StackView {
                         required property var modelData
 
                         width: parent.width
-                        height: itemBg.modelData.isSeparator ? 1 + Theming.spacingSm * 2 : Math.round(28 * Theming.paddingMultiplier)
+                        height: itemBg.modelData.isSeparator ? 1 + Theming.spacingSm * 2 : subMenu.rowHeight
                         anchors.horizontalCenter: parent.horizontalCenter
                         radius: itemBg.modelData.isSeparator ? 0 : height / 2
                         color: !itemBg.modelData.isSeparator && itemMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : "transparent"
                         opacity: itemBg.modelData.isSeparator ? 1 : (itemBg.modelData.enabled ? 1 : Theming.opacityDisabled)
 
-                        Rectangle {
+                        MenuDivider {
                             visible: itemBg.modelData.isSeparator
                             width: parent.width - Theming.spacingSm * 2
-                            height: 1
-                            color: Theming.outline
-                            opacity: 0.2
                             anchors.centerIn: parent
                         }
 
@@ -229,8 +198,6 @@ StackView {
                         }
 
                         RowLayout {
-                            id: itemRowLayout
-
                             visible: !itemBg.modelData.isSeparator
                             anchors.fill: parent
                             anchors.leftMargin: Theming.spacingMd
@@ -311,5 +278,27 @@ StackView {
                 }
             }
         }
+    }
+
+    component SlideTransition: Transition {
+        id: slideTransition
+
+        property real fromX
+        property real toX
+
+        PropertyAnimation {
+            property: "x"
+            from: slideTransition.fromX
+            to: slideTransition.toX
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        }
+    }
+
+    component MenuDivider: Rectangle {
+        height: 1
+        color: Theming.outline
+        opacity: 0.2
     }
 }
