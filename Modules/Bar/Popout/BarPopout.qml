@@ -4,13 +4,7 @@ import QtQuick
 import Quickshell
 import qs.Core
 
-// Bar popout host: renders bar-widget panels (CC, notifications, media, etc.)
-// anchored under the bar, inside the unified shell surface. Two-part rendering:
-// the interactive CONTENT lives here (instantiated by each panel module), while
-// the connected-mode BACKGROUND (blur surface, corner blobs, tuck seams) is
-// rendered by BarPopoutBackground inside ShellBackgrounds so it shares the
-// unified background layer — the two communicate through MatusOverlays.activeOverlay
-// and the bgX/bgY/bgWidth/bgHeight geometry contract below.
+// Bar popout host: renders bar popout panels
 Item {
     id: root
 
@@ -36,35 +30,30 @@ Item {
     readonly property int roundedCornerRadius: Theming.radiusBulge
     readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (bar && !bar.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
-    readonly property int panelZoomOrigin: isConnected ? (root.anchorWidget !== null ? Item.Top : (root.isRight ? Item.TopRight : (root.isLeft ? Item.TopLeft : Item.Top))) : Item.Center
     readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
     readonly property bool hasBottomCorner: isBarHugging && isConnected && (isRight || isLeft)
     readonly property int bottomCornerSize: hasBottomCorner ? roundedCornerRadius : 0
-    // Frame tuck: exact-edge adjacency leaves both AA'd edges at ~50% coverage — at
-    // fractional display scales the shared boundary lands mid-device-pixel and shows
-    // a gap (popup looks "not connected" to the bar/frame).
-    // in the same FBO fully covers the seam (same trick as the dock's `barInset - 1`
-    // overlap in DrawerBackground).
+
+    // Frame tuck: exact-edge adjacency leaves both AA'd
+    // So we tuck the popout 1px into the frame to avoid a 1px gap
     readonly property bool tuckLeft: hasBottomCorner && isLeft
     readonly property bool tuckRight: hasBottomCorner && isRight
     readonly property int overshootBuffer: (root.isConnected && MatusConfig.animOvershootEnabled) ? Theming.panelOvershootBuffer : 0
+    readonly property int shadowMargin: 20
 
     // --- Animation State ---
     property real contentSpatialProgress: 0
-    property var contentCurve: Theming.motionCurveDefaultSpatial
     property var contentDuration: Theming.motionDurationDefaultSpatial
-    property bool isSlideAnimating: false
 
     // --- Local State ---
-    readonly property int contentX: 0
     property bool isPendingBarReveal: false
     property bool isPreRegistered: false
 
     // --- Background Geometry (exposed for unified shellBackground) ---
     // Connected mode applies the 1px tuck: bg slides under the bar's bottom edge
     // and, for hugging side sections, under the frame ring's inner edge.
-    readonly property real bgX: contentWindow.x + 20 - (tuckLeft ? 1 : 0)
-    readonly property real bgY: contentWindow.y + (isConnected ? -1 : 20)
+    readonly property real bgX: popoutHost.x + root.shadowMargin - (tuckLeft ? 1 : 0)
+    readonly property real bgY: popoutHost.y + (isConnected ? -1 : root.shadowMargin)
     readonly property real bgWidth: popupWidth + connectionPadding + ((tuckLeft || tuckRight) ? 1 : 0)
     readonly property real bgHeight: Math.max(0, (contentHeight + bottomCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0)
 
@@ -76,9 +65,8 @@ Item {
         if (!bar || isOpen || isPendingBarReveal)
             return;
 
-        // Only increment on a real closed→open
-        // transition, which is when contentWindow.visible is false.
-        if (contentWindow.visible) {
+        // Skip double-incrementing if the popout is already mapping.
+        if (popoutHost.visible) {
             Qt.callLater(performOpen);
             return;
         }
@@ -102,40 +90,42 @@ Item {
             anchorSection = bar.getSectionForWidget(toggleWidgetId);
         }
 
-        const effectiveBarWidth = !bar.isHugging ? (bar.insetWidth * MatusConfig.barWidth / 100) : bar.width;
-        const barLeftOffset = !bar.isHugging ? ((bar.width - effectiveBarWidth) / 2) : bar.frameInset;
-        const sideMargin = barLeftOffset + Theming.barPadding;
-        const safeFloatMargin = barLeftOffset + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.barFloatRadius);
+        // Horizontal anchoring differs by bar silhouette:
+        // - Hugging: the bar spans edge-to-edge, so popout is directly next to the frame inset
+        // - Float and waterdrop: the bar is centered, and the popout is centered abit to the left/right
+        // to give more space as they now have two rounded corners next to the ClippingRectangle
+        const barLeft = !bar.isHugging ? ((bar.width - bar.barWidth) / 2) : bar.frameInset;
+        const sideMargin = barLeft + Theming.barPadding;
+        const safeFloatMargin = barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.barFloatRadius);
 
-        const defaultConnectedMargin = !bar.isHugging ? safeFloatMargin : bar.frameInset;
-        const targetMargin = root.isConnected ? defaultConnectedMargin : (sideMargin - root.overshootBuffer);
+        const targetMargin = root.isConnected ? (bar.isHugging ? barLeft : safeFloatMargin) : (sideMargin - root.overshootBuffer);
 
         let targetX = 0;
         if (root.anchorWidget !== null && anchorWidget.QsWindow) {
             const pos = anchorWidget.QsWindow.mapFromItem(anchorWidget, 0, 0);
             const widgetCenterX = pos.x + anchorWidget.width / 2;
-            const centerOffset = 20 + (root.isConnected ? root.roundedCornerRadius : 0) + root.popupWidth / 2;
+            const centerOffset = root.shadowMargin + (root.isConnected ? root.roundedCornerRadius : 0) + root.popupWidth / 2;
 
             let calculatedLeft = widgetCenterX - centerOffset;
             const limitLeft = targetMargin;
 
-            targetX = Math.max(limitLeft - 20, Math.min(calculatedLeft, screen.width - limitLeft - 20 - root.popupWidth - root.connectionPadding));
+            targetX = Math.max(limitLeft - root.shadowMargin, Math.min(calculatedLeft, screen.width - limitLeft - root.shadowMargin - root.popupWidth - root.connectionPadding));
         } else {
             if (root.anchorSection === "left") {
-                targetX = targetMargin - 20;
+                targetX = targetMargin - root.shadowMargin;
             } else if (root.anchorSection === "right") {
-                targetX = screen.width - (root.popupWidth + root.connectionPadding + 40) - (targetMargin - 20);
+                targetX = screen.width - (root.popupWidth + root.connectionPadding + 2 * root.shadowMargin) - (targetMargin - root.shadowMargin);
             } else if (root.anchorSection === "middle") {
                 const middleAnchor = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
-                targetX = middleAnchor - 20;
+                targetX = middleAnchor - root.shadowMargin;
             }
         }
 
-        contentWindow.x = Math.round(targetX);
-        contentWindow.y = Math.round(root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - 20));
+        popoutHost.x = Math.round(targetX);
+        popoutHost.y = Math.round(root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin));
 
-        bgWindow.visible = true;
-        contentWindow.visible = true;
+        clickScrim.visible = true;
+        popoutHost.visible = true;
         isOpen = true;
 
         Qt.callLater(() => {
@@ -151,12 +141,12 @@ Item {
             return;
 
         isPreRegistered = true;
-        bgWindow.visible = true;
-        contentWindow.visible = true;
+        clickScrim.visible = true;
+        popoutHost.visible = true;
 
         Qt.callLater(() => {
-            bgWindow.visible = false;
-            contentWindow.visible = false;
+            clickScrim.visible = false;
+            popoutHost.visible = false;
         });
     }
 
@@ -177,6 +167,21 @@ Item {
         isOpen ? close() : open();
     }
 
+    // Called when the open/close slide animation finishes and completes teardown
+    // if the popout ended closed.
+    function finishSlide() {
+        if (isOpen)
+            return;
+
+        popoutHost.visible = false;
+        clickScrim.visible = false;
+        MatusOverlays.activePopups--;
+        if (MatusOverlays.activeOverlay === root) {
+            MatusOverlays.activeOverlay = null;
+        }
+        root.closeFinished();
+    }
+
     anchors.fill: parent
 
     Component.onCompleted: {
@@ -185,10 +190,8 @@ Item {
     }
 
     onIsOpenChanged: {
-        isSlideAnimating = true;
         if (isOpen) {
             // Small panels (tray popup, power profile) use faster duration open
-            root.contentCurve = Theming.motionCurveDefaultSpatial;
             root.contentDuration = root.fastOpen ? Theming.motionDurationFastSpatial : Theming.motionDurationDefaultSpatial;
             root.contentSpatialProgress = 1;
             // Mutual exclusion: only one overlay open at a time. The outgoing
@@ -198,7 +201,6 @@ Item {
             MatusOverlays.activeOverlay = root;
         } else {
             // Close is faster
-            root.contentCurve = Theming.motionCurveDefaultSpatial;
             root.contentDuration = Theming.motionDurationFastSpatial;
             root.contentSpatialProgress = 0;
         }
@@ -229,7 +231,7 @@ Item {
 
     // Background scrim: for click-outside catcher
     Item {
-        id: bgWindow
+        id: clickScrim
 
         visible: false
         anchors.fill: parent
@@ -242,17 +244,16 @@ Item {
     }
 
     Item {
-        id: contentWindow
+        id: popoutHost
 
         visible: false
-        width: root.popupWidth + root.connectionPadding + 40
-        height: root.popupHeight + 40
+        width: root.popupWidth + root.connectionPadding + 2 * root.shadowMargin
+        height: root.popupHeight + 2 * root.shadowMargin
 
         Item {
             id: contentHost
 
-            width: root.popupWidth + root.connectionPadding + 40
-            height: root.popupHeight + 40
+            anchors.fill: parent
             focus: true
 
             Keys.onEscapePressed: event => {
@@ -263,12 +264,10 @@ Item {
             Item {
                 id: animatedWrapper
 
-                x: root.contentX + 20
-                y: root.isConnected ? 0 : 20
+                x: root.shadowMargin
+                y: root.isConnected ? 0 : root.shadowMargin
                 width: root.popupWidth + root.connectionPadding
                 height: Math.max(0, root.contentHeight * root.contentSpatialProgress)
-                scale: 1
-                transformOrigin: root.panelZoomOrigin
 
                 // Consume clicks inside the card and return focus to the wrapper.
                 MouseArea {
@@ -320,19 +319,10 @@ Item {
         NumberAnimation {
             duration: root.contentDuration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root.contentCurve
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
             onRunningChanged: {
                 if (!running) {
-                    root.isSlideAnimating = false;
-                    if (!root.isOpen) {
-                        contentWindow.visible = false;
-                        bgWindow.visible = false;
-                        MatusOverlays.activePopups--;
-                        if (MatusOverlays.activeOverlay === root) {
-                            MatusOverlays.activeOverlay = null;
-                        }
-                        root.closeFinished();
-                    }
+                    root.finishSlide();
                 }
             }
         }

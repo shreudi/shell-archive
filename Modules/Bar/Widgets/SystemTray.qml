@@ -50,13 +50,13 @@ Item {
         const arrowWidth = Theming.barPillHeight;
         return expanded ? (arrowWidth + itemSpacing + itemsWidth + compactPad * 2) : Theming.barPillHeight;
     }
-    readonly property real currentLeftMargin: {
+    property real currentLeftMargin: {
         if (!MatusConfig.barTrayCompact)
             return padH;
 
         return expanded ? compactPad : 0;
     }
-    readonly property real arrowContainerWidth: {
+    property real arrowContainerWidth: {
         if (!MatusConfig.barTrayCompact)
             return Theming.iconSizeSm;
 
