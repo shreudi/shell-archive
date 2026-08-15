@@ -28,7 +28,7 @@ The unified shell entry lives in `Modules/UnifiedShell/`; the two content module
 | `ShellShortcuts.qml` (`Modules/UnifiedShell/`) | `Shortcuts.qml` | All `GlobalShortcut`s (appid `matushell`); each emits the same `MatusOverlays` toggle signal as the corresponding bar widget click. |
 | `ReservationWindows.qml` (`Modules/UnifiedShell/`) | `Exclusions.qml` | 4 invisible 1px-ish `PanelWindow`s per screen (`matushell:reservation`, `ExclusionMode.Normal`) claiming edge space the unified window cannot (it uses `ExclusionMode.Ignore`). |
 | `BarContent.qml` (`Modules/Bar/`) | `BarWrapper` + `Bar` | Bar host: sections, widgets, auto-hide reveal state, section anchoring API (`getSectionForWidget`, `getSectionAnchorX`, `barBottomY`), plus `BarBackground.qml` and `BarContentEvents.qml` siblings. Publishes itself to `MatusOverlays.barContent`. Primary-screen only. |
-| `DrawersContent.qml` (`Modules/Drawers/`) | bottom-edge `Wrapper`s | Dock + launcher island host: reveal geometry (`islandWidth`/`islandHeight`/`reveal`/`revealProgress`), hover zones, keyboard focus request, focus-grab lifecycle, plus the `DrawerBackground.qml` sibling. Publishes itself to `MatusOverlays.drawersContent`. Primary-screen only. |
+| `DrawersContent.qml` (`Modules/Drawers/`) | bottom-edge `Wrapper`s | Dock + launcher island host: reveal geometry (`targetWidth`/`targetHeight`/`reveal`/`revealProgress`), hover zones, keyboard focus request, focus-grab lifecycle, plus the `DrawerBackground.qml` sibling. Publishes itself to `MatusOverlays.drawersContent`. Primary-screen only. |
 
 ### Z-stack inside ShellWindow
 

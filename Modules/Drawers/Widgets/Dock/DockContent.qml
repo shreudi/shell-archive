@@ -8,15 +8,21 @@ import Quickshell
 import qs.Core
 import qs.Services
 
+// Dock content entry: app icon with an expressive hover lift and running-instance dots.
+// The separator variant (appId "SEPARATOR") renders as a thin divider.
 Button {
     id: root
 
+    // --- Public API ---
     required property var appToplevel
-    property int lastFocused: -1
     property real iconSize: Theming.dockIconSize
+
+    // --- Local State ---
+    property int lastFocused: -1
     property real countDotWidth: 10
     property real countDotHeight: 4
 
+    // --- Derived Entry State ---
     readonly property bool isSeparator: appToplevel?.appId === "SEPARATOR"
     readonly property var desktopEntry: (isSeparator || !appToplevel) ? null : DesktopEntries.heuristicLookup(appToplevel.appId)
     readonly property bool appIsActive: !isSeparator && (appToplevel?.toplevels?.some(t => t.activated === true) || false)
@@ -24,12 +30,10 @@ Button {
     readonly property bool showIndicators: !isSeparator && appIsRunning
     readonly property int instanceCount: (isSeparator || !appToplevel) ? 0 : appToplevel.toplevelCount
     readonly property string iconSource: {
-        if (root.desktopEntry && root.desktopEntry.icon) {
+        if (root.desktopEntry && root.desktopEntry.icon)
             return Quickshell.iconPath(root.desktopEntry.icon, true);
-        }
-        if (root.appToplevel && root.appToplevel.appId) {
+        if (root.appToplevel && root.appToplevel.appId)
             return Quickshell.iconPath(root.appToplevel.appId, true);
-        }
         return "";
     }
 
@@ -76,8 +80,6 @@ Button {
         // node owns the expressive hover reaction). Rest geometry is identical
         // to the button footprint, so nothing shifts until hovered.
         Item {
-            id: dockContent
-
             visible: !root.isSeparator
             anchors.fill: parent
             // Grow upward from the base: the icon lifts/scales while the running
@@ -155,8 +157,9 @@ Button {
             return;
         }
 
+        // Cycle through the app's windows, round-robin.
         lastFocused = (lastFocused + 1) % appToplevel.toplevelCount;
-        var toplevel = appToplevel.toplevels[lastFocused];
+        const toplevel = appToplevel.toplevels[lastFocused];
         if (toplevel)
             toplevel.activate();
     }

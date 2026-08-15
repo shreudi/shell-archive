@@ -8,13 +8,16 @@ import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp  // scanner anchor: loaded dynamically via Loader (IGNORE UNUSED IMPORTS)
 import qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews  // scanner anchor: loaded dynamically via Loader source strings (IGNORE UNUSED IMPORTS)
 
+// Launcher body: search field, apps/command mode switching, and the Loader
+// hosting the active view (apps, clipboard, emoji, calculator).
 Item {
     id: root
 
+    // --- Public API ---
+    // Shared decoded-image cache — lives here so paths survive view recycling
+    // (commandLoader unload/reload); ClipboardView reads/writes it.
     property var decodedImages: ({})
     property string mode: "apps"
-    property bool _modeSwitching: false
-
     property var commands: [
         {
             "name": "clipboard",
@@ -42,65 +45,53 @@ Item {
         }
     ]
 
-    property var _activeCommand: null
-    property string _commandFilterText: ""
+    // --- Local State ---
+    // Guards searchField.onTextChanged while a mode switching
+    property bool modeSwitching: false
+    property var activeCommand: null
+    property string commandFilterText: ""
 
     signal closeRequested
 
-    function _switchToAppsMode(isOpening) {
-        _modeSwitching = true;
+    // --- Mode Switching ---
+    function switchToAppsMode(isOpening) {
+        modeSwitching = true;
         mode = "apps";
         searchField.text = "";
         commandLoader.source = "Views/AppView.qml";
         if (!commandLoader.active)
             commandLoader.active = true;
-        _activeCommand = null;
-        _commandFilterText = "";
-        _modeSwitching = false;
-        if (isOpening) {
-            // Force instant update of AppView if it's already loaded to prevent height jump
-            if (commandLoader.item && typeof commandLoader.item._updateFoundEntries === "function") {
-                commandLoader.item._updateFoundEntries();
-            }
+        activeCommand = null;
+        commandFilterText = "";
+        modeSwitching = false;
+        if (isOpening && commandLoader.item && typeof commandLoader.item.updateFoundEntries === "function") {
+            // Force an instant refresh so a reused AppView doesn't height-jump on open.
+            commandLoader.item.updateFoundEntries();
         }
     }
 
-    function _switchToCommandMode(cmd, initialText, isOpening) {
-        _modeSwitching = true;
+    function switchToCommandMode(cmd, initialText, isOpening) {
+        modeSwitching = true;
         mode = cmd.name;
         searchField.text = initialText || "";
-        _activeCommand = cmd;
-        _commandFilterText = initialText || "";
+        activeCommand = cmd;
+        commandFilterText = initialText || "";
         commandLoader.source = cmd.source;
         if (!commandLoader.active)
             commandLoader.active = true;
-        _modeSwitching = false;
-        if (isOpening) {
-            // Force instant update to prevent height jump on reuse
-            if (commandLoader.item) {
-                if (typeof commandLoader.item._updateFilteredEntries === "function")
-                    commandLoader.item._updateFilteredEntries();
-                else if (typeof commandLoader.item._updateFilteredEmojis === "function")
-                    commandLoader.item._updateFilteredEmojis();
-            }
+        modeSwitching = false;
+        if (isOpening && commandLoader.item) {
+            // Force an instant refresh so a reused view doesn't height-jump on open.
+            if (typeof commandLoader.item.updateFilteredEntries === "function")
+                commandLoader.item.updateFilteredEntries();
+            else if (typeof commandLoader.item.updateFilteredEmojis === "function")
+                commandLoader.item.updateFilteredEmojis();
         }
         MatusLogger.log("Launcher", "Activated command: " + cmd.name);
     }
 
-    function openCommand(commandName, initialText, isOpening) {
-        var cmd = null;
-        for (let i = 0; i < commands.length; i++) {
-            if (commands[i].name === commandName) {
-                cmd = commands[i];
-                break;
-            }
-        }
-        if (!cmd)
-            return;
-        _switchToCommandMode(cmd, initialText || "", isOpening);
-    }
-
-    function _matchCommandShorthand(text) {
+    // Detects ">shorthand [arg]" input and maps it to the matching command.
+    function matchCommandShorthand(text) {
         if (!text || text.charAt(0) !== '>')
             return null;
 
@@ -112,6 +103,8 @@ Item {
                 if (text.indexOf(prefix) !== 0)
                     continue;
                 const nextChar = text.length > prefix.length ? text.charAt(prefix.length) : "";
+                // Only switch when the prefix ends the text, hits a space, or
+                // starts a math char (so ">calc" doesn't hijack ">calculator").
                 const shouldSwitch = nextChar === "" || nextChar === " " || /[0-9().,+\-*/%^]/.test(nextChar);
                 if (!shouldSwitch)
                     continue;
@@ -128,8 +121,21 @@ Item {
         return null;
     }
 
+    // --- Public Entry Points ---
+    function openCommand(commandName, initialText, isOpening) {
+        let cmd = null;
+        for (let i = 0; i < commands.length; i++) {
+            if (commands[i].name === commandName) {
+                cmd = commands[i];
+                break;
+            }
+        }
+        if (cmd)
+            switchToCommandMode(cmd, initialText || "", isOpening);
+    }
+
     function reset(isOpening) {
-        _switchToAppsMode(isOpening);
+        switchToAppsMode(isOpening);
     }
 
     function forceSearchFocus() {
@@ -137,18 +143,17 @@ Item {
     }
 
     function cycleMode(forward) {
-        var modes = ["apps"].concat(commands.map(function (c) {
+        const modes = ["apps"].concat(commands.map(function (c) {
             return c.name;
         }));
-        var currentIdx = modes.indexOf(_activeCommand ? _activeCommand.name : (mode === "commands" ? "apps" : mode));
+        let currentIdx = modes.indexOf(activeCommand ? activeCommand.name : (mode === "commands" ? "apps" : mode));
         if (currentIdx === -1)
             currentIdx = 0;
-        var dir = forward ? 1 : -1;
-        var nextIdx = (currentIdx + dir + modes.length) % modes.length;
-        var nextMode = modes[nextIdx];
+        const nextIdx = (currentIdx + (forward ? 1 : -1) + modes.length) % modes.length;
+        const nextMode = modes[nextIdx];
 
         if (nextMode === "apps") {
-            _switchToAppsMode();
+            switchToAppsMode();
         } else {
             let cmd = null;
             for (let i = 0; i < commands.length; i++) {
@@ -158,17 +163,8 @@ Item {
                 }
             }
             if (cmd)
-                _switchToCommandMode(cmd, "");
+                switchToCommandMode(cmd, "");
         }
-    }
-
-    implicitHeight: {
-        var contentH = 0;
-        if (commandLoader.active && commandLoader.item) {
-            contentH = commandLoader.item.implicitHeight + Theming.spacingMd;
-        }
-
-        return contentH + searchField.height + controlHints.height + Theming.spacing;
     }
 
     Keys.onDownPressed: function (event) {
@@ -186,14 +182,14 @@ Item {
     }
 
     Keys.onEscapePressed: function (event) {
-        if (_activeCommand || mode === "commands") {
-            _switchToAppsMode();
+        if (activeCommand || mode === "commands") {
+            switchToAppsMode();
             event.accepted = true;
         }
     }
 
     Keys.onRightPressed: function (event) {
-        if (_activeCommand && commandLoader.item && typeof commandLoader.item.deleteCurrent === "function") {
+        if (activeCommand && commandLoader.item && typeof commandLoader.item.deleteCurrent === "function") {
             commandLoader.item.deleteCurrent();
             event.accepted = true;
         }
@@ -203,124 +199,36 @@ Item {
         Quickshell.execDetached(["sh", "-c", "rm -rf /tmp/matushell/cliphist-image/"]);
     }
 
+    implicitHeight: {
+        let contentH = 0;
+        if (commandLoader.active && commandLoader.item)
+            contentH = commandLoader.item.implicitHeight + Theming.spacingMd;
+
+        return contentH + searchField.height + controlHints.height + Theming.spacing;
+    }
+
     // Bottom row of navigation/action hints.
     Row {
         id: controlHints
 
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
-        height: Theming.fontSizeHuge // 22 scales correctly with font size
+        height: Theming.fontSizeHuge // hint chips scale with font size, not spacing
         spacing: Theming.spacingLg
 
-        Row {
-            spacing: Theming.spacingSm
-            anchors.verticalCenter: parent.verticalCenter
-
-            Rectangle {
-                width: navKeyLabel.implicitWidth + Theming.spacing
-                height: navKeyLabel.implicitHeight + 2
-                radius: Theming.radiusTrack
-                color: Theming.withAlpha(Theming.surfaceOn, 0.06)
-                border.color: Theming.withAlpha(Theming.surfaceOn, 0.1)
-                border.width: 1
-                anchors.verticalCenter: parent.verticalCenter
-
-                Text {
-                    id: navKeyLabel
-
-                    anchors.centerIn: parent
-                    text: "↑↓"
-                    font.family: Theming.fontFamilyMono
-                    font.pixelSize: Theming.fontSizeSmallest
-                    font.weight: Theming.fontWeightBold
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                }
-            }
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Navigate"
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmaller
-                font.variableAxes: Theming.fontAxesMedium
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-            }
+        KeyHint {
+            key: "↑↓"
+            label: "Navigate"
         }
 
-        Row {
-            spacing: Theming.spacingSm
-            anchors.verticalCenter: parent.verticalCenter
-
-            Rectangle {
-                width: enterKeyLabel.implicitWidth + Theming.spacing
-                height: enterKeyLabel.implicitHeight + 2
-                radius: Theming.radiusTrack
-                color: Theming.withAlpha(Theming.surfaceOn, 0.06)
-                border.color: Theming.withAlpha(Theming.surfaceOn, 0.1)
-                border.width: 1
-                anchors.verticalCenter: parent.verticalCenter
-
-                Text {
-                    id: enterKeyLabel
-
-                    anchors.centerIn: parent
-                    text: "Enter"
-                    font.family: Theming.fontFamilyMono
-                    font.pixelSize: Theming.fontSizeSmallest
-                    font.weight: Theming.fontWeightBold
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                }
-            }
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: {
-                    if (root._activeCommand)
-                        return "Copy";
-                    if (root.mode === "commands")
-                        return "Select";
-                    return "Open";
-                }
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmaller
-                font.variableAxes: Theming.fontAxesMedium
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-            }
+        KeyHint {
+            key: "Enter"
+            label: root.activeCommand ? "Copy" : (root.mode === "commands" ? "Select" : "Open")
         }
 
-        Row {
-            spacing: Theming.spacingSm
-            anchors.verticalCenter: parent.verticalCenter
-
-            Rectangle {
-                width: tabKeyLabel.implicitWidth + Theming.spacing
-                height: tabKeyLabel.implicitHeight + 2
-                radius: Theming.radiusTrack
-                color: Theming.withAlpha(Theming.surfaceOn, 0.06)
-                border.color: Theming.withAlpha(Theming.surfaceOn, 0.1)
-                border.width: 1
-                anchors.verticalCenter: parent.verticalCenter
-
-                Text {
-                    id: tabKeyLabel
-
-                    anchors.centerIn: parent
-                    text: "Tab"
-                    font.family: Theming.fontFamilyMono
-                    font.pixelSize: Theming.fontSizeSmallest
-                    font.weight: Theming.fontWeightBold
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                }
-            }
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Switch View"
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmaller
-                font.variableAxes: Theming.fontAxesMedium
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-            }
+        KeyHint {
+            key: "Tab"
+            label: "Switch View"
         }
     }
 
@@ -332,13 +240,13 @@ Item {
         anchors.right: parent.right
         anchors.bottom: controlHints.top
         anchors.bottomMargin: Theming.spacing
-        height: Theming.rowHeight // search should be slightly shorter than entries for better visual hierarchy
+        height: Theming.rowHeight // search sits slightly shorter than entries for visual hierarchy
         placeholderText: {
             if (root.mode === "commands")
                 return "Type a command...";
 
-            if (root._activeCommand && root._activeCommand.placeholder)
-                return root._activeCommand.placeholder;
+            if (root.activeCommand && root.activeCommand.placeholder)
+                return root.activeCommand.placeholder;
 
             return "Search applications...";
         }
@@ -363,20 +271,20 @@ Item {
             }
         }
         onTextChanged: {
-            if (root._modeSwitching)
+            if (root.modeSwitching)
                 return;
             const text = searchField.text;
-            if (root._activeCommand) {
-                root._commandFilterText = text;
+            if (root.activeCommand) {
+                root.commandFilterText = text;
                 return;
             }
-            const matched = root._matchCommandShorthand(text);
+            const matched = root.matchCommandShorthand(text);
             if (matched) {
-                root._switchToCommandMode(matched.command, matched.arg);
+                root.switchToCommandMode(matched.command, matched.arg);
                 return;
             }
 
-            root._commandFilterText = text;
+            root.commandFilterText = text;
             if (text.length > 0 && text.charAt(0) === '>') {
                 if (root.mode !== "commands")
                     root.mode = "commands";
@@ -416,8 +324,8 @@ Item {
             anchors.leftMargin: Theming.spacingMd
             anchors.verticalCenter: parent.verticalCenter
             text: {
-                if (root._activeCommand)
-                    return root._activeCommand.icon;
+                if (root.activeCommand)
+                    return root.activeCommand.icon;
 
                 if (root.mode === "commands")
                     return "terminal";
@@ -448,11 +356,11 @@ Item {
 
         onLoaded: {
             item.filterText = Qt.binding(function () {
-                return root._commandFilterText;
+                return root.commandFilterText;
             });
             if (typeof item.commandActivated === "function") {
                 item.commandActivated.connect(function (cmd) {
-                    root._switchToCommandMode(cmd, "");
+                    root.switchToCommandMode(cmd, "");
                 });
             }
             if (typeof item.launcherContent !== "undefined")
@@ -460,6 +368,47 @@ Item {
             item.closeRequested.connect(root.closeRequested);
             if (typeof item.refresh === "function")
                 item.refresh();
+        }
+    }
+
+    // Keycap chip + adjacent label, e.g. [Enter] Open.
+    component KeyHint: Row {
+        id: hint
+
+        required property string key
+        required property string label
+
+        spacing: Theming.spacingSm
+        anchors.verticalCenter: parent.verticalCenter
+
+        Rectangle {
+            width: keyLabel.implicitWidth + Theming.spacing
+            height: keyLabel.implicitHeight + 2
+            radius: Theming.radiusTrack
+            color: Theming.withAlpha(Theming.surfaceOn, 0.06)
+            border.color: Theming.withAlpha(Theming.surfaceOn, 0.1)
+            border.width: 1
+            anchors.verticalCenter: parent.verticalCenter
+
+            Text {
+                id: keyLabel
+
+                anchors.centerIn: parent
+                text: hint.key
+                font.family: Theming.fontFamilyMono
+                font.pixelSize: Theming.fontSizeSmallest
+                font.weight: Theming.fontWeightBold
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+            }
+        }
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: hint.label
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSizeSmaller
+            font.variableAxes: Theming.fontAxesMedium
+            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         }
     }
 }

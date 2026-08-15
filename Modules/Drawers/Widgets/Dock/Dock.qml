@@ -6,44 +6,47 @@ import qs.Core
 import qs.Services
 import qs.Components.Overlays
 
+// Dock widget: horizontal strip of pinned apps, a separator, then running apps
+// for this monitor, with hover-reveal and pinned space reservation.
 Item {
     id: root
 
-    // --- Host-provided context ---
+    // --- Host-provided Context ---
     property var panelScreen: null
     property bool hovered: false
 
-    // --- State exposed to host ---
-    // When the visualizer is active and auto-hide-dock is on, treat the dock as
-    // unpinned — hover-reveal only, no space reservation — so the mountain wave
-    // is visible at the bottom of the screen.
-    readonly property bool _visHideDock: MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock
-    readonly property bool isActive: MatusConfig.dockEnabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && ((MatusConfig.dockPinned && !_visHideDock) || root.hovered || (!hasWindows && !_visHideDock))
+    // --- State Exposed to Host ---
+    readonly property bool isActive: MatusConfig.dockEnabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && ((MatusConfig.dockPinned && !visHideDock) || root.hovered || (!hasWindows && !visHideDock))
     readonly property int desiredWidth: Math.max(Theming.dockMinWidth, dockRow.implicitWidth + Theming.spacingLg * 2)
     readonly property int desiredHeight: Theming.dockHeight
-    readonly property int exclusiveZoneHeight: (MatusConfig.dockEnabled && MatusConfig.dockPinned && !_visHideDock && !fullscreenActive) ? Theming.dockHeight : 0
+    readonly property int exclusiveZoneHeight: (MatusConfig.dockEnabled && MatusConfig.dockPinned && !visHideDock && !fullscreenActive) ? Theming.dockHeight : 0
 
-    // --- Workspace state ---
+    // --- Local State ---
+    // When the visualizer is active and auto-hide-dock is on, treat the dock as hover reveal only
+    readonly property bool visHideDock: MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock
+    property string pendingUnpinAppId: ""
+
+    // --- Workspace State ---
+    // Use the per-monitor active workspace (not Hyprland.focusedWorkspace which
+    // is the globally focused workspace) so multi-monitor setups report the
+    // correct window state for THIS monitor's dock.
     readonly property var currentMonitor: Hyprland.monitorFor(root.panelScreen)
     readonly property string visibleSpecialWorkspaceName: {
         if (!currentMonitor || !currentMonitor.lastIpcObject)
             return "";
-        let sp = currentMonitor.lastIpcObject.specialWorkspace;
+        const sp = currentMonitor.lastIpcObject.specialWorkspace;
         return (sp && sp.name) ? sp.name : "";
     }
     readonly property var specialWorkspace: {
         if (visibleSpecialWorkspaceName === "")
             return null;
-        let wsValues = Hyprland.workspaces.values;
+        const wsValues = Hyprland.workspaces.values;
         for (let i = 0; i < wsValues.length; i++) {
             if (wsValues[i].name === visibleSpecialWorkspaceName)
                 return wsValues[i];
         }
         return null;
     }
-    // Use the per-monitor active workspace (not Hyprland.focusedWorkspace which
-    // is the globally focused workspace) so multi-monitor setups report the
-    // correct window state for THIS monitor's dock.
     readonly property bool hasWindows: {
         if (specialWorkspace)
             return specialWorkspace.toplevels.values.length > 0;
@@ -55,22 +58,17 @@ Item {
         return (currentMonitor && currentMonitor.activeWorkspace) ? currentMonitor.activeWorkspace.hasFullscreen : false;
     }
 
-    // --- Local State ---
-    property string pendingUnpinAppId: ""
-
-    // --- Dock content ---
-    // Horizontal strip of app buttons — pinned apps, separator, then running apps.
+    // Dock content — app buttons from the taskbar model (pinned + running).
     Row {
         id: dockRow
 
         anchors.centerIn: parent
         spacing: Theming.spacing
 
-        // One DockAppButton per taskbar app entry (pinned + running).
         Repeater {
             model: MatusTaskbarService.apps
 
-            delegate: DockAppButton {
+            delegate: DockContent {
                 required property var modelData
 
                 appToplevel: modelData
@@ -83,9 +81,8 @@ Item {
         }
     }
 
-    // Hyprland fires activespecial in bursts during workspace animations —
+    // Hyprland fires activespecial in bursts during workspace animations
     // debounce to avoid redundant IPC refreshes.
-    // Watches for special workspace visibility changes on this monitor.
     Connections {
         function onRawEvent(event) {
             if (event.name === "activespecial" || event.name === "activespecialv2")
@@ -105,9 +102,8 @@ Item {
         }
     }
 
-    // Destroy-on-close confirm popup for unpinning. pendingUnpinAppId lives on the
-    // stable root (not the destroyable item) so it survives the popup being torn
-    // down between confirms.
+    // Destroy-on-close confirm popup for unpinning.
+    // pendingUnpinAppId lives on the down between confirms.
     MatusConfirmPopup {
         id: unpinPopup
 

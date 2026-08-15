@@ -123,7 +123,7 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 
 1. **Frame ring** (`ShellBackgrounds`, z:1) — `MultiEffect` with `maskInverted: true` cuts a rounded-rect hole in a `surfaceContainer` fill, leaving the border ring. Thickness animates to 0 on fullscreen and ramps back on bar/dock hover.
 2. **Bar backgrounds** (`BarBackground`, z:1, hosted by `ShellBackgrounds`) — all 3 bar modes (float/waterdrop/hugging) with shadows. Reads live geometry via the `bar` property (`MatusOverlays.barContent`: `contentHeight`, `revealTranslateY`, etc.).
-3. **Dock background** (`DrawerBackground`, z:1, hosted by `ShellBackgrounds`) — dynamic island shape synced from the `drawers` property (`islandWidth`, `islandHeight`).
+3. **Dock background** (`DrawerBackground`, z:1, hosted by `ShellBackgrounds`) — dynamic island shape synced from the `drawers` property (`targetWidth`, `targetHeight`).
 4. **Bar content** (`BarContent` from `Modules/Bar/`, z:2) — widgets, hover areas, sub-panel launchers. Single instance, gated to primary screen via `Loader { active: modelData === barScreen }`.
 5. **Drawers content** (`DrawersContent` from `Modules/Drawers/`, z:3) — dock + launcher. Single instance, gated to primary screen. Stacked above bar so launcher click-catcher intercepts clicks with z-priority.
 6. **Overlay panels** (`ShellOverlays`, z:4) — Control Center + notification toasts (preloaded `LazyLoader`), notification panel / media player / power profile (warm `MatusDestroyableLoader`s), tray popup / power menu / Hub (destroy-on-close loaders). Single instance, gated to primary screen.
