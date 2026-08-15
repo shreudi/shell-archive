@@ -210,7 +210,7 @@ Standalone styled text input with border-on-focus styling — the input primitiv
 ## 5. Overlays (`Components/Overlays/`)
 
 ### 5.1 `BarPopout` (`Modules/Bar/Popout/`)
-Bar popout host that centralizes anchor-widget/section-aware positioning, overshoot buffers, and the connected-mode sliding-curtain animation. Renders as a plain `Item` inside the unified shell surface (z4) — no `PanelWindow` of its own. Its connected-mode background (`BarPopoutBackground`, same directory) is rendered inside `ShellBackgrounds` at z1 (two-part render contract — see [unified-shell.md §4](../architecture/unified-shell.md)). Used by Control Center, NotificationPanel, MediaPlayer, PowerProfile, and SystemTrayPopup.
+Bar popout host that centralizes anchor-widget/section-aware positioning, overshoot buffers, and the connected-mode sliding-curtain animation. Renders as a plain `Item` inside the unified shell surface (z3) — no `PanelWindow` of its own. Its connected-mode background (`BarPopoutBackground`, same directory) is rendered inside `ShellBackgrounds` at z1 (two-part render contract — see [unified-shell.md §4](../architecture/unified-shell.md)). Used by Control Center, NotificationPanel, MediaPlayer, PowerProfile, and SystemTrayPopup.
 *   **Properties:**
     *   `bar` (`var`, Default: `MatusOverlays.barContent`): Reference to the bar content (provides `screen`, `getSectionForWidget()`, `getSectionAnchorX()`, `barBottomY`).
     *   `anchorWidget` (`Item`): When set, the popout centers on this widget (via `QsWindow.mapFromItem`) instead of its section.

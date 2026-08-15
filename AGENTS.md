@@ -129,7 +129,7 @@ Matushell/
 │   │   ├── Components/         # Bar widget shells (MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusBarColorAnimation)
 │   │   ├── Modal/              # Centered-modal panels (PowerMenu: hold-to-confirm power options)
 │   │   ├── Popout/             # Bar popout system
-│   │   │   ├── BarPopout.qml           # Popout host: content part of bar-widget panels (z4 in unified shell)
+│   │   │   ├── BarPopout.qml           # Popout host: content part of bar-widget panels (z3 in unified shell)
 │   │   │   ├── BarPopoutBackground.qml # Connected-mode background of the active popout (rendered inside ShellBackgrounds)
 │   │   │   ├── ControlCenter/  # Control center (Components/ sub-components, Details/ detail panels)
 │   │   │   ├── MediaPlayer/    # Media player controller and lyrics viewer
@@ -138,7 +138,7 @@ Matushell/
 │   │   │   └── SystemTray/     # System tray popup
 │   │   └── Widgets/            # Bar-specific widgets (Clock, Date, Workspaces, etc.)
 │   ├── Drawers/        # Dock + launcher dynamic island
-│   │   ├── DrawersContent.qml  # Island host: reveal geometry + hitboxes (z3 in unified shell)
+│   │   ├── DrawersContent.qml  # Island host: reveal geometry + hitboxes (z4 in unified shell)
 │   │   ├── DrawerBackground.qml # Island background shape, rendered inside ShellBackgrounds
 │   │   └── Widgets/            # Drawer widgets (each is a self-contained content module)
 │   │       ├── Dock/                # Dock widget (app pins, running apps, reveal logic)

@@ -36,11 +36,13 @@ The unified shell entry lives in `Modules/UnifiedShell/`; the two content module
 |---|---|---|
 | 1 | `ShellBackgrounds` (all backgrounds) | always active, every screen |
 | 2 | `BarContent` | primary screen only |
-| 3 | `DrawersContent` (above bar for click-priority) | primary screen only |
-| 4 | `ShellOverlays` | primary screen only |
+| 3 | `ShellOverlays` | primary screen only |
+| 4 | `DrawersContent` (above bar for click-priority) | primary screen only |
 | 5 | `ShellShortcuts` (non-visual) | primary screen only |
 
 Content beyond backgrounds only exists on the primary screen — mirrors the pre-unification single-bar behavior and avoids duplicating sub-panels per monitor. `ShellBackgrounds` still runs on every screen for the frame ring; it suppresses bar/dock/popout backgrounds via the `hasBar`-style gates.
+
+**Load-bearing `anchors.fill` chain:** a `Loader` never resizes its loaded item, so `ShellOverlays`' root `anchors.fill: parent` is what feeds screen-sized geometry down the whole chain (`MatusDestroyableLoader`s → panel roots → `BarPopout` root → `clickScrim`). Without it the chain collapses to 0×0 — **silently**: the popup card still renders and receives input (`popoutHost` self-sizes, and Qt Quick does not clip input to ancestor bounds), but with the mask `null` while a popup is open, outside clicks are swallowed by the surface instead of closing it.
 
 ## 3. Coordination: `Core/MatusOverlays.qml`
 
@@ -54,11 +56,11 @@ Caelestia equivalent: `ShellState` + per-screen `ScreenState`. `MatusOverlays` i
 
 ## 4. Popouts: the two-part render contract
 
-Bar-widget panels (Control Center, notification panel, media player, power profile, tray menu) use `Modules/Bar/Popout/BarPopout.qml` — a bar-anchored popout host with anchor-widget/section positioning, pending-bar-reveal parking, and the sliding-curtain animation, rendered as a plain `Item` at z4.
+Bar-widget panels (Control Center, notification panel, media player, power profile, tray menu) use `Modules/Bar/Popout/BarPopout.qml` — a bar-anchored popout host with anchor-widget/section positioning, pending-bar-reveal parking, and the sliding-curtain animation, rendered as a plain `Item` at z3.
 
 Rendering is split across the z-stack on purpose (both parts inside the same surface):
 
-- **Content** (z4): interactive panel UI inside the popout's `contentSlot`.
+- **Content** (z3): interactive panel UI inside the popout's `contentSlot`.
 - **Background** (z1): connected-mode blur surface with corner blobs and tuck seams, rendered by `Modules/Bar/Popout/BarPopoutBackground.qml` inside `ShellBackgrounds`, so it shares the single background blur layer with the frame ring/bar/dock.
 
 The two communicate through `MatusOverlays.activeOverlay` plus the geometry contract exported by `BarPopout`: `bgX`/`bgY`/`bgWidth`/`bgHeight` and the corner vocabulary (`isRight`/`isLeft`/`doubleRoundedCorners`/`tuckLeft`/`tuckRight`/`bottomCornerSize`/`contentSpatialProgress`). Keep the two files' vocabularies in sync.
@@ -81,7 +83,7 @@ The two communicate through `MatusOverlays.activeOverlay` plus the geometry cont
 ## 6. Data flow examples
 
 **Bar widget click → popout:**
-widget `onClicked` → `MatusOverlays.toggle<X>()` → `ShellOverlays` Connections → loader `.toggle()` → panel's `BarPopout.open()` → `activePopups++`, position from bar sections/anchor widget → content at z4, background at z1 via `activeOverlay` → mask drops to `null` (full-surface input) → close on scrim/Esc → `closeFinished` → `activePopups--`.
+widget `onClicked` → `MatusOverlays.toggle<X>()` → `ShellOverlays` Connections → loader `.toggle()` → panel's `BarPopout.open()` → `activePopups++`, position from bar sections/anchor widget → content at z3, background at z1 via `activeOverlay` → mask drops to `null` (full-surface input) → close on scrim/Esc → `closeFinished` → `activePopups--`.
 
 **Shortcut → launcher:**
 `GlobalShortcut` → `MatusOverlays.toggleLauncher()` → `DrawersContent` → launcher Loader toggle → island reveal animation + `MatusFocusGrab` + `keyboardFocus: OnDemand`.

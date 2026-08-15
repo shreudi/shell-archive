@@ -124,8 +124,8 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 2. **Bar backgrounds** (`BarBackground`, z:1, hosted by `ShellBackgrounds`) — all 3 bar modes (float/waterdrop/hugging) with shadows. Reads live geometry via the `bar` property (`MatusOverlays.barContent`: `contentHeight`, `revealTranslateY`, etc.).
 3. **Dock background** (`DrawerBackground`, z:1, hosted by `ShellBackgrounds`) — dynamic island shape synced from the `drawers` property (`targetWidth`, `targetHeight`).
 4. **Bar content** (`BarContent` from `Modules/Bar/`, z:2) — widgets, hover areas, sub-panel launchers. Single instance, gated to primary screen via `Loader { active: modelData === barScreen }`.
-5. **Drawers content** (`DrawersContent` from `Modules/Drawers/`, z:3) — dock + launcher. Single instance, gated to primary screen. Stacked above bar so launcher click-catcher intercepts clicks with z-priority.
-6. **Overlay panels** (`ShellOverlays`, z:4) — Control Center + notification toasts (preloaded `LazyLoader`), notification panel / media player / power profile (warm `MatusDestroyableLoader`s), tray popup / power menu / Hub (destroy-on-close loaders). Single instance, gated to primary screen.
+5. **Overlay panels** (`ShellOverlays`, z:3) — Control Center + notification toasts (preloaded `LazyLoader`), notification panel / media player / power profile (warm `MatusDestroyableLoader`s), tray popup / power menu / Hub (destroy-on-close loaders). Single instance, gated to primary screen.
+6. **Drawers content** (`DrawersContent` from `Modules/Drawers/`, z:4) — dock + launcher. Single instance, gated to primary screen. Stacked above bar so launcher click-catcher intercepts clicks with z-priority.
 7. **Shortcuts** (`ShellShortcuts`, non-visual) — all 14 system-wide global shortcuts. Single instance, gated to primary screen.
 
 **Why unified:** Each `PanelWindow` is a separate Wayland surface. Hyprland blurs surfaces independently. When bar and dock backgrounds lived on separate surfaces, blur created visible seams at boundaries. One surface = one blur sample = seamless result.
