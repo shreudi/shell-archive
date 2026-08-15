@@ -127,7 +127,7 @@ Material 3 Android-style slider component.
 Row container bundling a title, subtitle, track icon, value label, and reset button around a `MatusSlider`. Owns its background and, when `expandable`, an embedded detail viewport (no outer `Rectangle`/`Column`/`MatusDetailHost` bubble needed).
 *   **Expandable detail (self-contained):** When `expandable: true`, the row stretches its single rounded card to reveal a clipped, height-animated detail area driven by `innerContent`. Root `height` tracks the inner `Column.implicitHeight`, so the card grows seamlessly — the "outer bubble" ceremony (transparent row + wrapper `Rectangle` + `MatusDetailHost`) is no longer required.
     *   `innerContentHeight` (`real`, Default: `250`): Height of the expandable detail area. Consumer controls this (typically the parent's `detailHeightForSection` result).
-    *   `innerContent` (alias → detail `Loader.sourceComponent`): Inline detail content, e.g. `innerContent: CCWidgets.AudioOutputDetail { }`. Self-contained detail files (own `id: root`, singletons, `required property` delegates) load safely via `sourceComponent`.
+    *   `innerContent` (alias → detail `Loader.sourceComponent`): Inline detail content, e.g. `innerContent: CCDetails.AudioOutputDetail { }`. Self-contained detail files (own `id: root`, singletons, `required property` delegates) load safely via `sourceComponent`.
     *   `expandable` / `expanded` (`bool`): Gate the chevron + detail viewport.
     *   `expandClicked()` signal: Consumer wires this to its single-active-section state.
     *   Animation: expand uses `motionCurveFastSpatial` (overshoot), collapse uses `motionCurveFastEffects` (settles to zero).
@@ -184,7 +184,7 @@ Icon + title/subtitle row with a right-side content slot. Used in the Hub settin
 
 ### 4.3 `MatusControlRow`
 Toggle + expandable detail row. Used in the Control Center for network/bluetooth sections. Owns its background and, when `expandable`, an embedded detail viewport — no outer `Rectangle`/`Column`/`MatusDetailHost` bubble needed (the card stretches seamlessly via the inner `Column.implicitHeight`).
-*   **Expandable detail (self-contained):** Mirrors `MatusSliderRow` (§3.2): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → detail `Loader.sourceComponent`) holds the detail content (e.g. `innerContent: CCWidgets.NetworkDetail { bar: root.bar }`). `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state. Expand/collapse uses the spatial/effects curve split.
+*   **Expandable detail (self-contained):** Mirrors `MatusSliderRow` (§3.2): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → detail `Loader.sourceComponent`) holds the detail content (e.g. `innerContent: CCDetails.NetworkDetail { bar: root.bar }`). `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state. Expand/collapse uses the spatial/effects curve split.
 *   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
 
 ### 4.4 `MatusTextInputRow`

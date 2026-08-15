@@ -3,7 +3,7 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Modules.Bar.Popout
 import qs.Modules.Bar.Popout.ControlCenter.Components as CCComp // scanner anchor: loaded dynamically via MatusDetailHost (IGNORE UNUSED IMPORTS)
-import qs.Modules.Bar.Popout.ControlCenter.Widgets as CCWidgets // scanner anchor: detail panels loaded via MatusDetailHost (IGNORE UNUSED IMPORTS)
+import qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails // scanner anchor: detail panels loaded via MatusDetailHost (IGNORE UNUSED IMPORTS)
 
 // Control center popout: BarPopout wrapper composing the user,
 // connectivity, media, and quick-action sections. Preloaded (slow to load)

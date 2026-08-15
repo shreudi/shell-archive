@@ -131,7 +131,7 @@ Matushell/
 │   │   ├── Popout/             # Bar popout system
 │   │   │   ├── BarPopout.qml           # Popout host: content part of bar-widget panels (z4 in unified shell)
 │   │   │   ├── BarPopoutBackground.qml # Connected-mode background of the active popout (rendered inside ShellBackgrounds)
-│   │   │   ├── ControlCenter/  # Control center (Components/ sub-components, Widgets/ detail panels)
+│   │   │   ├── ControlCenter/  # Control center (Components/ sub-components, Details/ detail panels)
 │   │   │   ├── MediaPlayer/    # Media player controller and lyrics viewer
 │   │   │   ├── Notifications/  # Notification toasts (own popup window) + notification panel
 │   │   │   ├── PowerProfile/   # CPU governor and power profiles manager

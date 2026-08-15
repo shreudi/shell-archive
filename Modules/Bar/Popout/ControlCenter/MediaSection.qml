@@ -3,7 +3,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Sliders
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.ControlCenter.Widgets as CCWidgets
+import qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails
 
 Rectangle {
     id: root
@@ -53,7 +53,7 @@ Rectangle {
             onIconClicked: MatusAudioService.toggleOutputMute()
             onExpandClicked: root.expandRequested("audioOutput")
 
-            innerContent: CCWidgets.AudioOutputDetail {}
+            innerContent: CCDetails.AudioOutputDetail {}
         }
 
         // Section divider
@@ -86,7 +86,7 @@ Rectangle {
             onIconClicked: MatusAudioService.toggleInputMute()
             onExpandClicked: root.expandRequested("audioInput")
 
-            innerContent: CCWidgets.AudioInputDetail {}
+            innerContent: CCDetails.AudioInputDetail {}
         }
 
         // Section divider

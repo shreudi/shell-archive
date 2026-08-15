@@ -3,7 +3,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Rows
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.ControlCenter.Widgets as CCWidgets
+import qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails
 
 Rectangle {
     id: root
@@ -43,7 +43,7 @@ Rectangle {
             onExpandClicked: root.expandRequested("network")
             onIconClicked: MatusNetworkService.toggleWifi()
 
-            innerContent: CCWidgets.NetworkDetail {
+            innerContent: CCDetails.NetworkDetail {
                 bar: root.bar
             }
         }
@@ -69,7 +69,7 @@ Rectangle {
             onExpandClicked: root.expandRequested("bluetooth")
             onIconClicked: MatusBluetoothService.toggle()
 
-            innerContent: CCWidgets.BluetoothDetail {
+            innerContent: CCDetails.BluetoothDetail {
                 bar: root.bar
             }
         }
