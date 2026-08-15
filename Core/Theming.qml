@@ -481,6 +481,12 @@ Item {
         return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha);
     }
 
+    function mix(c1, c2, ratio) {
+        var a = Qt.color(c1);
+        var b = Qt.color(c2);
+        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
+    }
+
     // Scales RGB channels uniformly to darken/saturate container colors in light theme
     // preventing them from washing out on transparent/blurred panels.
     function _adaptiveContainer(c) {

@@ -9,20 +9,29 @@ import qs.Components.Visual
 ListView {
     id: root
 
-    readonly property bool _isPlaying: MatusMprisService.activePlayer ? MatusMprisService.activePlayer.isPlaying : false
-    readonly property color _scrimColor: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency * 0.75)
+    // --- Local State ---
+    readonly property bool isPlaying: MatusMprisService.activePlayer ? MatusMprisService.activePlayer.isPlaying : false
+    readonly property color scrimColor: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency * 0.75) // kept for the disabled edge-fade scrims below
     readonly property real delegateHeight: Math.max(20, (height - topMargin - bottomMargin - 4 * spacing) / 5)
     // 5-line layout puts line 2's center exactly at view-center when contentY=0
     // (topMargin + 2*(dh+spacing) + dh/2 == height/2 by the delegateHeight formula above).
     // So we only enforce centering from index 2 onward — before that, NoHighlightRange
     // keeps the view pinned at the top while the current-line highlight moves through
     // lines 0 and 1. The mode switch at index 2 needs zero scroll pixels, so no jump.
-    readonly property bool _centerCurrent: MatusLyricsService.currentIndex >= 2
+    readonly property bool centerCurrent: MatusLyricsService.currentIndex >= 2
+
+    function repositionCurrent() {
+        if (model && model.count > 0)
+            // match the active mode so the initial position is consistent with highlightRangeMode
+            Qt.callLater(function () {
+                positionViewAtIndex(currentIndex, centerCurrent ? ListView.Center : ListView.Beginning);
+            });
+    }
 
     model: MatusLyricsService.model
     preferredHighlightBegin: height / 2 - delegateHeight / 2
     preferredHighlightEnd: height / 2 + delegateHeight / 2
-    highlightRangeMode: _centerCurrent ? ListView.StrictlyEnforceRange : ListView.NoHighlightRange
+    highlightRangeMode: centerCurrent ? ListView.StrictlyEnforceRange : ListView.NoHighlightRange
     highlightFollowsCurrentItem: true
     highlightMoveDuration: MatusLyricsService.isManualSeeking ? 0 : Theming.plainDurationMedium2
     spacing: Theming.spacing
@@ -30,27 +39,12 @@ ListView {
     bottomMargin: Theming.spacingLg
     clip: true
 
-    Component.onCompleted: {
-        if (model && model.count > 0 && currentIndex >= 0)
-            // ponytail: match the active mode so the initial position is consistent with highlightRangeMode
-            Qt.callLater(function () {
-                positionViewAtIndex(currentIndex, _centerCurrent ? ListView.Center : ListView.Beginning);
-            });
-    }
+    Component.onCompleted: repositionCurrent()
 
-    on_IsPlayingChanged: {
-        if (_isPlaying && model && model.count > 0)
-            Qt.callLater(function () {
-                positionViewAtIndex(currentIndex, _centerCurrent ? ListView.Center : ListView.Beginning);
-            });
-    }
+    onIsPlayingChanged: if (isPlaying)
+        repositionCurrent()
 
-    onModelChanged: {
-        if (model && model.count > 0)
-            Qt.callLater(function () {
-                positionViewAtIndex(currentIndex, _centerCurrent ? ListView.Center : ListView.Beginning);
-            });
-    }
+    onModelChanged: repositionCurrent()
 
     delegate: Item {
         id: delegateRoot
@@ -68,7 +62,7 @@ ListView {
         Text {
             id: lyricText
 
-            property real _effectScale: delegateRoot.isCurrent ? 1.0 : 0.0
+            property real effectScale: delegateRoot.isCurrent ? 1.0 : 0.0
 
             text: delegateRoot.lyricLine ? delegateRoot.lyricLine.replace(/\u00A0/g, " ") : ""
             width: parent.width * 0.85
@@ -77,18 +71,18 @@ ListView {
             wrapMode: Text.WordWrap
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeLarge
-            renderType: Text.QtRendering // use qt rendering because its being scaled and animated
+            renderType: Text.QtRendering // qt rendering because it's scaled and animated
             scale: delegateRoot.isCurrent ? 1.0 : 0.85
             transformOrigin: Item.Center
             color: delegateRoot.isCurrent ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityScrim)
             font.variableAxes: delegateRoot.isCurrent ? Theming.fontAxesDemiBold : Theming.fontAxesRegular
-            layer.enabled: _effectScale > 0.0
+            layer.enabled: effectScale > 0.0
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: Theming.primary
-                shadowOpacity: 0.5 * lyricText._effectScale
-                shadowBlur: 0.6 * lyricText._effectScale
-                blur: 0.4 * lyricText._effectScale
+                shadowOpacity: 0.5 * lyricText.effectScale
+                shadowBlur: 0.6 * lyricText.effectScale
+                blur: 0.4 * lyricText.effectScale
             }
 
             Behavior on color {
@@ -107,7 +101,7 @@ ListView {
                 }
             }
 
-            Behavior on _effectScale {
+            Behavior on effectScale {
                 NumberAnimation {
                     duration: Theming.motionDurationDefaultSpatial
                     easing.type: Easing.BezierSpline
@@ -176,7 +170,7 @@ ListView {
 
     // Edge fade scrims — disabled: album art backdrop makes any solid-color scrim
     // show a visible band. Revisit if the lyrics ever sit on a flat background.
-    // _scrimColor (line 13) is kept so this can be re-enabled as-is.
+    // scrimColor above is kept so this can be re-enabled as-is.
     /*
     Rectangle {
         parent: root
@@ -188,7 +182,7 @@ ListView {
         gradient: Gradient {
             GradientStop {
                 position: 0.0
-                color: root._scrimColor
+                color: root.scrimColor
             }
             GradientStop {
                 position: 1.0
@@ -211,7 +205,7 @@ ListView {
             }
             GradientStop {
                 position: 1.0
-                color: root._scrimColor
+                color: root.scrimColor
             }
         }
     }

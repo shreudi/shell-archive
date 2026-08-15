@@ -2,7 +2,6 @@
 // Morphs between Cookie6Sided (paused, size 65) and SoftBurst (playing, size 100)
 // using a single unified underdamped spring physics model.
 // ponytail: PlayPauseButton uses an analytical spring solver for smooth morph and rotation.
-
 import QtQuick
 import QtQuick.Effects
 import qs.Core
@@ -12,13 +11,26 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Properties -----------------------------------------------------------
-
+    // --- Public API ---
     property bool isPlaying: false
     property bool clickable: true
     property bool revealActive: true
     property real paddingMultiplier: Theming.paddingMultiplier
 
+    // --- Spring Model ---
+    readonly property real stiffness: 180
+    readonly property real dampingRatio: 0.99
+    readonly property real visibilityThreshold: 0.005
+
+    readonly property real springWn: Math.sqrt(stiffness)
+    readonly property real springWd: springWn * Math.sqrt(1 - dampingRatio * dampingRatio)
+    readonly property real springZa: dampingRatio * springWn
+    readonly property real springR: springZa / springWd
+    readonly property real springDuration: Math.log(visibilityThreshold * Math.sqrt(1 - dampingRatio * dampingRatio)) / (-springZa)
+
+    readonly property real slowSpinDurationSec: 10.0
+
+    // --- Local State ---
     // Base button dimensions: 65 when paused, 100 when playing
     readonly property real buttonSize: (root.isPlaying ? 100 : 65) * root.paddingMultiplier
     property real animSize: 65 * root.paddingMultiplier
@@ -29,46 +41,23 @@ Item {
     // Morph target shape — derived from isPlaying so it can never be momentarily
     // stale on init (avoids a spurious Cookie6Sided→SoftBurst morph on first
     // show when the button is created with isPlaying: true).
-    readonly property var _playTransitionShape: root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie6Sided
+    readonly property var playTransitionShape: root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie6Sided
 
-    // Spring State Solver
-    readonly property real _stiffness: 180
-    readonly property real _dampingRatio: 0.99
-    readonly property real _visibilityThreshold: 0.005
-
-    readonly property real _springWn: Math.sqrt(_stiffness)
-    readonly property real _springWd: _springWn * Math.sqrt(1 - _dampingRatio * _dampingRatio)
-    readonly property real _springZa: _dampingRatio * _springWn
-    readonly property real _springR: _springZa / _springWd
-    readonly property real _springDuration: Math.log(_visibilityThreshold * Math.sqrt(1 - _dampingRatio * _dampingRatio)) / (-_springZa)
-
-    readonly property real _slowSpinDurationSec: 10.0
-
-    // Base texture resolution (display size minus spacing). The Canvas rasterizes at
-    // _baseTextureSize * _superSample, then scale shrinks to the displayed size —
+    // Canvas texture resolution (display size minus spacing). The Canvas rasterizes at
+    // baseTextureSize * superSample, then scale shrinks to the displayed size —
     // supersampling keeps the SoftBurst spike tips sharp during slow continuous rotation.
-    readonly property real _baseTextureSize: (root.isPlaying ? 100 : 65) * root.paddingMultiplier - 2 * Theming.spacing
-    readonly property real _superSample: 2.0
+    readonly property real baseTextureSize: (root.isPlaying ? 100 : 65) * root.paddingMultiplier - 2 * Theming.spacing
+    readonly property real superSample: 2.0
 
-    property real _startSize: 65 * root.paddingMultiplier
-    property real _targetSize: 65 * root.paddingMultiplier
-    property real _startRotation: 0
-    property real _targetRotation: 0
+    property real startSize: 65 * root.paddingMultiplier
+    property real targetSize: 65 * root.paddingMultiplier
+    property real startRotation: 0
+    property real targetRotation: 0
 
-    property bool _springSettled: true
-    property real _lastSpinTime: 0
-
-    // --- Signals --------------------------------------------------------------
+    property bool springSettled: true
+    property real lastSpinTime: 0
 
     signal clicked
-
-    // --- Helpers --------------------------------------------------------------
-
-    function _mix(c1, c2, ratio) {
-        var a = Qt.color(c1);
-        var b = Qt.color(c2);
-        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
-    }
 
     // 360° rotation reveal — no size change, no shape morph. Used by window-visible
     // (gated on isPlaying) and by external callers (e.g. skip buttons in the host).
@@ -80,29 +69,27 @@ Item {
         revealRotation.start();
     }
 
-    // --- Signal Handlers ------------------------------------------------------
-
     onIsPlayingChanged: {
         if (revealRotation.running)
             revealRotation.stop();
 
-        root._startSize = root.animSize;
+        root.startSize = root.animSize;
 
-        // FIX: Calculate target directly to bypass QML's lazy binding queue delay
-        root._targetSize = (root.isPlaying ? 100 : 65) * root.paddingMultiplier;
+        // Calculate target directly to bypass QML's lazy binding queue delay
+        root.targetSize = (root.isPlaying ? 100 : 65) * root.paddingMultiplier;
 
-        root._startRotation = shapeBg.rotation;
+        root.startRotation = shapeBg.rotation;
 
-        // FIX: Increment by 180 from the exact previous target to prevent drift on rapid clicks
-        root._targetRotation = root._targetRotation + 180;
+        // Increment by 180 from the exact previous target to prevent drift on rapid clicks
+        root.targetRotation = root.targetRotation + 180;
 
-        root._springSettled = false;
+        root.springSettled = false;
     }
 
     Component.onCompleted: {
         root.animSize = root.buttonSize;
-        root._startSize = root.buttonSize;
-        root._targetSize = root.buttonSize;
+        root.startSize = root.buttonSize;
+        root.targetSize = root.buttonSize;
     }
 
     onRevealActiveChanged: {
@@ -111,53 +98,53 @@ Item {
             root.playReveal();
     }
 
-    // --- Dimensions & Layout --------------------------------------------------
-
     implicitWidth: animSize
     implicitHeight: animSize
     width: animSize
     height: animSize
     transformOrigin: Item.Center
 
-    // --- Timers & Frame Animations --------------------------------------------
-
+    // Spring solver — animSize/rotation written per frame from the analytical
+    // underdamped response, so no Behaviors are involved.
     FrameAnimation {
         id: springAnim
 
-        running: !root._springSettled
+        running: !root.springSettled
         onTriggered: {
-            // FIX: Built-in elapsedTime gives guaranteed seconds and auto-resets to 0 when stopped
+            // Built-in elapsedTime gives guaranteed seconds and auto-resets to 0 when stopped
             const t = springAnim.elapsedTime;
 
-            if (t >= root._springDuration) {
-                root.animSize = root._targetSize;
+            if (t >= root.springDuration) {
+                root.animSize = root.targetSize;
 
                 // Cap the rotation to prevent it from growing infinitely in the background
-                shapeBg.rotation = root._targetRotation % 360;
-                root._targetRotation = root._targetRotation % 360;
+                shapeBg.rotation = root.targetRotation % 360;
+                root.targetRotation = root.targetRotation % 360;
 
-                root._springSettled = true;
+                root.springSettled = true;
                 return;
             }
 
-            const decay = Math.exp(-root._springZa * t);
-            const pos = 1 - decay * (Math.cos(root._springWd * t) + root._springR * Math.sin(root._springWd * t));
+            const decay = Math.exp(-root.springZa * t);
+            const pos = 1 - decay * (Math.cos(root.springWd * t) + root.springR * Math.sin(root.springWd * t));
 
-            root.animSize = root._startSize + pos * (root._targetSize - root._startSize);
-            shapeBg.rotation = root._startRotation + pos * (root._targetRotation - root._startRotation);
+            root.animSize = root.startSize + pos * (root.targetSize - root.startSize);
+            shapeBg.rotation = root.startRotation + pos * (root.targetRotation - root.startRotation);
         }
     }
 
+    // Continuous rotation while playing. Gated on revealActive so it never ticks
+    // while the popout is hidden (FrameAnimation ignores visibility).
     FrameAnimation {
         id: slowSpin
 
-        running: root.isPlaying && root._springSettled && !revealRotation.running
+        running: root.revealActive && root.isPlaying && root.springSettled && !revealRotation.running
         onRunningChanged: if (running)
-            root._lastSpinTime = 0
+            root.lastSpinTime = 0
         onTriggered: {
-            const dt = slowSpin.elapsedTime - root._lastSpinTime;
-            root._lastSpinTime = slowSpin.elapsedTime;
-            shapeBg.rotation += dt * (360.0 / root._slowSpinDurationSec);
+            const dt = slowSpin.elapsedTime - root.lastSpinTime;
+            root.lastSpinTime = slowSpin.elapsedTime;
+            shapeBg.rotation += dt * (360.0 / root.slowSpinDurationSec);
         }
     }
 
@@ -173,57 +160,49 @@ Item {
         easing.bezierCurve: Theming.motionCurveDefaultSpatial
     }
 
-    // --- Background shape -----------------------------------------------------
-
+    // Background shape — canvas texture is hardcoded to the final target sizes
+    // (prevents Canvas path-loop redraw thrash on the CPU); the spring animates
+    // a GPU-side scale factor instead. Layout stays pinned via x/y centering.
     MaterialShape {
         id: shapeBg
 
-        // 1. FIXED: Hardcode the canvas texture to its final target sizes.
-        // This prevents the Canvas from constantly thrashing and redrawing its path loop on the CPU.
-        // Supersample at _superSample (2x) so slow rotation stays sharp — see _baseTextureSize.
-        width: root._baseTextureSize * root._superSample
+        width: root.baseTextureSize * root.superSample
         height: width
         implicitSize: width
 
-        // 2. FIXED: Map the spring size down to a scale factor.
-        // Scene Graph transformations are handled directly by the GPU, ensuring perfectly smooth edges.
-        scale: (root.animSize - 2 * Theming.spacing) / root._baseTextureSize / root._superSample
+        scale: (root.animSize - 2 * Theming.spacing) / root.baseTextureSize / root.superSample
 
-        // 3. FIXED: Keep your structural layout locked in place
         x: (root.width - width) / 2
         y: (root.height - height) / 2
 
-        // 1. Tell the Scene Graph to smooth the texture interpolation
+        // Layer + multisample renders into a pristine off-screen buffer before
+        // rotating/scaling — eliminates jagged straight edges.
         antialiasing: true
         smooth: true
-
-        // 2. Force high-quality multi-sampled rendering.
-        // This renders the shape into a pristine off-screen buffer
-        // before rotating/scaling it, completely eliminating jagged straight edges.
         layer.enabled: true
         layer.smooth: true
         layer.samples: 4
 
-        shape: root._playTransitionShape
+        shape: root.playTransitionShape
         transformOrigin: Item.Center
 
         color: {
             if (root.isPlaying) {
                 if (root.clickable && ma.containsPress)
-                    return root._mix(Theming.primary, Theming.primaryOn, 0.7);
+                    return Theming.mix(Theming.primary, Theming.primaryOn, 0.7);
                 if (root.clickable && ma.containsMouse)
-                    return root._mix(Theming.primary, Theming.primaryOn, 0.87);
+                    return Theming.mix(Theming.primary, Theming.primaryOn, 0.87);
                 return Theming.primary;
             } else {
                 if (root.clickable && ma.containsPress)
-                    return root._mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.54);
+                    return Theming.mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.54);
                 if (root.clickable && ma.containsMouse)
-                    return root._mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.9);
+                    return Theming.mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.9);
                 return Theming.secondaryContainer;
             }
         }
 
-        // Disable or override the implicit Canvas path duration if it fights the spring scale
+        // Override the implicit Canvas path duration if it fights the spring scale
         animation: NumberAnimation {
             duration: 250
             easing.type: Easing.OutCubic
@@ -237,8 +216,6 @@ Item {
             }
         }
     }
-
-    // --- Ripple ---------------------------------------------------------------
 
     MatusRipple {
         id: ripple
@@ -259,20 +236,13 @@ Item {
         }
     }
 
-    // --- Icon -----------------------------------------------------------------
-
+    // Sized naturally by the text; centered via anchors (no oversized bounding box)
     MatusIcon {
-        // FIX: Remove width/height bindings to parent.
-        // Let it size naturally, and use anchors to center the item.
         anchors.centerIn: parent
 
         text: root.isPlaying ? "pause" : "play_arrow"
         color: root.isPlaying ? Theming.primaryOn : Theming.secondaryContainerOn
         font.pixelSize: root.iconSize
-
-        // FIX: You can remove horizontalAlignment and verticalAlignment
-        // since the bounding box is no longer larger than the text itself.
-
         z: 2
 
         Behavior on color {
@@ -283,8 +253,6 @@ Item {
             }
         }
     }
-
-    // --- Mouse area -----------------------------------------------------------
 
     MouseArea {
         id: ma
@@ -301,9 +269,8 @@ Item {
             }
         }
         onClicked: {
-            if (root.clickable) {
+            if (root.clickable)
                 root.clicked();
-            }
         }
     }
 }

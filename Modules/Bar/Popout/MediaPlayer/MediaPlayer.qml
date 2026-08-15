@@ -18,19 +18,13 @@ Item {
     // --- Panel Sizing ---
     readonly property int popupWidth: 580
     readonly property int popupMaxMargin: 80
-    readonly property real maxHeight: {
-        if (!bar || !bar.screen)
-            return 700;
-
-        return Math.max(400, bar.screen.height - popupMaxMargin);
-    }
+    readonly property real maxHeight: !bar || !bar.screen ? 700 : Math.max(400, bar.screen.height - popupMaxMargin)
     property real collapsedContentHeight: 320
     readonly property real lyricsDetailHeight: 250 * Theming.paddingMultiplier // matches MatusDetailHost.detailHeight in MediaPlayerContent.qml
     readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + lyricsDetailHeight + Theming.panelPadding * 2)
 
     // --- Local State ---
     readonly property var player: MatusMprisService.activePlayer
-    readonly property string artUrl: player ? player.trackArtUrl : ""
 
     signal closeFinished
 
@@ -77,7 +71,7 @@ Item {
             // Blurred album art background: masked to rounded corners
             Item {
                 anchors.fill: parent
-                layer.enabled: root.artUrl.length > 0
+                layer.enabled: root.player && root.player.trackArtUrl.length > 0
                 opacity: MatusConfig.baseTransparency
                 layer.effect: MultiEffect {
                     maskEnabled: true
@@ -86,12 +80,14 @@ Item {
                     maskThresholdMin: 0.5
                 }
 
-                // Album art image: only used as source for blur MultiEffect, not rendered directly
+                // Album art image: only used as source for blur MultiEffect, not rendered directly.
+                // Capped decode size — the backdrop is fully blurred so full-res art is wasted VRAM.
                 Image {
                     id: bgArt
 
                     anchors.fill: parent
-                    source: root.artUrl
+                    source: root.player ? root.player.trackArtUrl : ""
+                    sourceSize.height: 300
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     visible: false
@@ -111,7 +107,7 @@ Item {
                 anchors.fill: parent
                 color: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency * 0.75)
                 radius: Theming.radiusLg
-                visible: root.artUrl.length > 0
+                visible: root.player && root.player.trackArtUrl.length > 0
             }
 
             Column {
@@ -131,6 +127,12 @@ Item {
                         event.accepted = true;
                     }
                 }
+                // Recalibrate collapsed height, debounced so the timer only fires after the
+                // lyrics expand/collapse animation settles. The active lyrics detail height is
+                // subtracted so this also calibrates when lyrics are persisted open across
+                // shell restarts (the detail host jumps straight to detailHeight with no
+                // animation on cold start). Mirrors ControlCenter's heightUpdateTimer pattern.
+                onImplicitHeightChanged: heightUpdateTimer.restart()
 
                 MediaPlayerContent {
                     width: parent.width
@@ -142,19 +144,6 @@ Item {
                 }
             }
         }
-    }
-
-    // Recalibrate collapsed height, debounced so the timer only fires after the
-    // lyrics expand/collapse animation settles. The active lyrics detail height is
-    // subtracted so this also calibrates when lyrics are persisted open across
-    // shell restarts (the detail host jumps straight to detailHeight with no
-    // animation on cold start). Mirrors ControlCenter's heightUpdateTimer pattern.
-    Connections {
-        function onImplicitHeightChanged() {
-            heightUpdateTimer.restart();
-        }
-
-        target: contentInner
     }
 
     Timer {
