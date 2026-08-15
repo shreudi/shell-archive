@@ -140,8 +140,11 @@ Item {
 
     // To toggle overlays
     Connections {
+        // LazyLoader.item force-completes async incubation on access,
+        // so this is only null before boot reload finishes no pending queue needed.
         function onToggleControlCenter() {
-            controlCenterLoader.item.toggle();
+            if (controlCenterLoader.item)
+                controlCenterLoader.item.toggle();
         }
 
         function onTogglePowerMenu() {
