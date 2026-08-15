@@ -107,7 +107,7 @@ PanelWindow {
 
         active: shellWindow.isPrimary
         anchors.fill: parent
-        z: 4
+        z: 3
         opacity: shellWindow.revealOpacity
 
         sourceComponent: ShellOverlays {
@@ -123,7 +123,7 @@ PanelWindow {
 
         active: shellWindow.isPrimary
         anchors.fill: parent
-        z: 3
+        z: 4
         opacity: shellWindow.revealOpacity
         onLoaded: item.shellPanel = shellWindow
 
