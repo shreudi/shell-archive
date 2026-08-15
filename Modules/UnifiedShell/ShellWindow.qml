@@ -7,23 +7,20 @@ import qs.Core
 import qs.Modules.Bar
 import qs.Modules.Drawers
 
-// The ONE unified surface (matushell:shell): full-screen PanelWindow hosting
-// bar content, drawers content, overlays, and all shell backgrounds as plain
-// Items in a fixed z-stack. Input passes through everything except the mask's
-// interactive hitboxes. Caelestia-equivalent: ContentWindow.qml.
+// The ONE unified shell surface (matushell:shell): full-screen PanelWindow hosting
 PanelWindow {
     id: shellWindow
 
     // --- Public API ---
-    // Screen this surface covers; injected by UnifiedShell's Variants delegate.
     required property var shellScreen
-    // Primary screen (hosts the single bar/drawers/overlays instances).
     required property var barScreen
 
-    // ponytail: gate content reveal on shellReady. Window stays mapped
-    // (no first-toggle lag) but content is opacity-0 until config and
-    // both content modules are ready, then fades in once. Eliminates the
-    // default-config -> saved-config geometry snap at boot.
+    // --- Local State ---
+    // Content beyond backgrounds exists only on the primary screen.
+    readonly property bool isPrimary: shellScreen === barScreen
+
+    // gate content reveal on shellReady, content is opacity-0 until config and
+    // both content modules are ready, then fades in once, so clean startup without flicker.
     property real revealOpacity: MatusOverlays.shellReady ? 1.0 : 0.0
 
     visible: true
@@ -41,9 +38,8 @@ PanelWindow {
         if (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus)
             return WlrKeyboardFocus.OnDemand;
 
-        // Popouts (CC, Media Player, etc.) need OnDemand even on an empty
-        // workspace, otherwise Esc-to-close and key handling break — same
-        // rationale as the drawer branch above. No empty-workspace penalty.
+        // Popouts need OnDemand even on an empty
+        // workspace, otherwise Esc-to-close doesnt work when on empty workspace
         if (MatusOverlays.activePopups > 0)
             return WlrKeyboardFocus.OnDemand;
 
@@ -57,7 +53,7 @@ PanelWindow {
         right: true
     }
 
-    // Input mask: capture only the interactive hitboxes from bar + drawers;
+    // Input mask: capture only the interactive hitboxes from bar + drawers
     // everything else passes through to windows below.
     mask: MatusOverlays.activePopups > 0 ? null : shellMask
 
@@ -87,31 +83,45 @@ PanelWindow {
         drawers: drawersContentLoader.item
     }
 
-    // z2: bar content (widgets, sub-panels, shortcuts) — single instance on
-    // the primary screen. Gating avoids duplicating sub-panels per monitor.
+    // z2: bar content the bar itself
+    // Single instance on primary screen
     Loader {
         id: barContentLoader
 
-        active: shellWindow.shellScreen === shellWindow.barScreen
+        active: shellWindow.isPrimary
         anchors.fill: parent
         z: 2
         opacity: shellWindow.revealOpacity
         onLoaded: item.shellPanel = shellWindow
 
-        // sourceComponent is an isolated context where outer ids (shellWindow)
-        // don't resolve — only the injected modelData does.
         sourceComponent: BarContent {
             anchors.fill: parent
             screen: shellWindow.shellScreen
         }
     }
 
-    // z3: drawers content (dock + launcher + shortcuts) — single instance on
-    // the primary screen, stacked above the bar for click-priority.
+    // z3: bar widgets, popouts and modals
+    // Single instance on primary screen
+    Loader {
+        id: overlaysLoader
+
+        active: shellWindow.isPrimary
+        anchors.fill: parent
+        z: 4
+        opacity: shellWindow.revealOpacity
+
+        sourceComponent: ShellOverlays {
+            bar: barContentLoader.item
+        }
+    }
+
+    // z4: drawers content (dock + launcher)
+    // single instance on the primary screen
+    // stacked above the bar for click-priority.
     Loader {
         id: drawersContentLoader
 
-        active: shellWindow.shellScreen === shellWindow.barScreen
+        active: shellWindow.isPrimary
         anchors.fill: parent
         z: 3
         opacity: shellWindow.revealOpacity
@@ -123,26 +133,12 @@ PanelWindow {
         }
     }
 
-    // z4: hosted overlay panels (CC, notifications, settings, etc.)
-    Loader {
-        id: overlaysLoader
-
-        active: shellWindow.shellScreen === shellWindow.barScreen
-        anchors.fill: parent
-        z: 4
-        opacity: shellWindow.revealOpacity
-
-        sourceComponent: ShellOverlays {
-            shellPanel: shellWindow
-            bar: barContentLoader.item
-        }
-    }
-
-    // z5: centralized global shortcuts (no visuals)
+    // z5: centralised global shortcuts of the unified shell
+    // bar, bar widgets and drawers (no visuals)
     Loader {
         id: shortcutsLoader
 
-        active: shellWindow.shellScreen === shellWindow.barScreen
+        active: shellWindow.isPrimary
 
         sourceComponent: ShellShortcuts {}
     }

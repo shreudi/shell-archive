@@ -13,15 +13,11 @@ import qs.Modules.Bar.Popout.Notifications
 import qs.Modules.Bar.Popout.PowerProfile
 import qs.Modules.Bar.Popout.SystemTray as SystemTray
 
-// Host for every overlay panel rendered inside the unified shell surface:
-// popout panels (CC, notifications, media, power profile, tray menu) behind
-// warm/cold MatusDestroyableLoaders, plus the centered power menu and Hub
-// window. Consumes the MatusOverlays toggle signals. Caelestia-equivalent:
-// Panels.qml.
+// Host for every bar widget panels and overlays
+// Also provide toggle signal for them
 Item {
     id: root
 
-    required property var shellPanel
     required property var bar
 
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
@@ -29,9 +25,9 @@ Item {
     // clicks outside an open popup fall through instead of triggering closeRequested.
     anchors.fill: parent
 
-    // notifications are preloaded because they are needed to function like (toasts, etc.)
+    // Notification preloaded to catch incoming events on boot.
     LazyLoader {
-        loading: true // preload
+        loading: true
 
         Notifications {
             id: notifications
@@ -40,10 +36,7 @@ Item {
         }
     }
 
-    // Control center is preloaded because it's slow to load. Note: LazyLoader
-    // only sets the QObject parent — incubated items get no visual parent, so
-    // the explicit `parent: root` binding is required (same pattern as the
-    // upstream LazyLoader PopupWindow example using parentWindow).
+    // Control center is preloaded because it's slow to load.
     LazyLoader {
         id: controlCenterLoader
 
@@ -58,6 +51,7 @@ Item {
         }
     }
 
+    // These retain itself on close in ram, so can be toggled quickly as its often used.
     MatusDestroyableLoader {
         id: notificationPanelLoader
 
@@ -91,6 +85,7 @@ Item {
         }
     }
 
+    // These destroy on close to save memory, so they are loaded on demand.
     MatusDestroyableLoader {
         id: systemTrayLoader
 
@@ -180,7 +175,7 @@ Item {
         target: MatusOverlays
     }
 
-    // To flush warm loaders
+    // To flush warm loaders when going sleep or screen is off
     Connections {
         function onSleepRequested() {
             notificationPanelLoader.flush();

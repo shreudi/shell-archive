@@ -1,23 +1,19 @@
 pragma ComponentBehavior: Bound
 
-// Invisible PanelWindows that claim screen edge space so app windows don't
-// slide under the frame ring, bar, or dock. The unified shell panel uses
-// ExclusionMode.Ignore (needed to cover the full screen for the frame ring),
-// so it cannot reserve space itself — that job is delegated here.
-
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 
+// Invisible PanelWindows that claim screen edge space so app windows don't
+// slide under the frame ring, bar, or dock.
 // Per-screen: the frame ring renders on every monitor (see ShellBackgrounds),
-// so reservations follow. Four edge-anchored PanelWindows per screen reserve:
 //   - Left/Right: frame ring thickness (connected mode only).
 //   - Top:  max(frame thickness, bar zone) — bar adds its taller zone on primary.
 //   - Bottom: max(frame thickness, dock zone) — dock adds its zone on primary.
-// Reservations retract to -1 when the frame ring is hidden (fullscreen auto
-// mode), matching ShellBackgrounds.frameRingVisible exactly.
+// Reservations retract to -1 when the frame ring is hidden.
+// If fullscreen doesn't apply reservation
 Item {
     id: root
 
@@ -34,8 +30,6 @@ Item {
             readonly property bool isPrimary: screen === root.barScreen
             readonly property var monitor: Hyprland.monitorFor(screen)
             readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
-            // Mirrors ShellBackgrounds.frameRingVisible — frame ring reserves
-            // space only while it's actually drawing on this screen.
             readonly property bool frameVisible: MatusConfig.barMode === "connected" && !fullscreen
             readonly property int frameZone: frameVisible ? MatusConfig.screenFrameThickness : -1
 

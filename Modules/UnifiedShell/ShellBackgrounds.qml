@@ -4,14 +4,11 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell.Hyprland
 import qs.Core
-import qs.Components.Visual
 import qs.Modules.Bar
 import qs.Modules.Drawers
 import qs.Modules.Bar.Popout
 
-// Fullscreen frame ring background (seamless blur). Hosts the modular bar and
-// drawer background components, combining them into one shadowed/blurred layer.
-// Caelestia-equivalent: the PanelBg blob layer.
+// The whole unified shell backgrounds, renders the bar, drawers, popup and frame shape.
 Item {
     id: root
 
@@ -27,6 +24,7 @@ Item {
     // --- Frame Ring Geometry ---
     readonly property int baseThickness: MatusConfig.screenFrameThickness
     readonly property bool frameRingVisible: MatusConfig.barMode === "connected" && !fullscreen
+
     // In fullscreen: fade in only when bar or drawer is hovered; otherwise full opacity.
     readonly property real hoverProgress: {
         if (!frameRingVisible)
@@ -40,7 +38,8 @@ Item {
         }
         return 1;
     }
-    // Top: in hugging mode the bar IS the top frame strip — blend from bar height to base ring as bar retracts.
+
+    // Top: in hugging mode the bar IS the top frame strip so blend from bar height to base frame.
     readonly property real topThickness: {
         if (root.isHugging && root.frameRingVisible)
             return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress);
@@ -74,9 +73,6 @@ Item {
     }
     readonly property int barInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     readonly property real barContentHeight: bar ? bar.contentHeight : 0
-    readonly property real barTopPad: bar ? bar.topPad : 0
-    readonly property real barTranslateY: bar ? bar.revealTranslateY : 0
-    readonly property bool isFloat: bar && bar.isFloat
     readonly property bool isWaterdrop: bar && bar.isWaterdrop
     readonly property bool isHugging: bar && bar.isHugging
 
@@ -103,7 +99,7 @@ Item {
             shadowHorizontalOffset: Theming.shellShadowOffsetX
         }
 
-        // === 1. Frame Ring ===
+        // === 1. Shell Frame ===
         Rectangle {
             id: frameFill
 
@@ -138,10 +134,8 @@ Item {
                 visible: width > 0 && height > 0
             }
 
-            // Waterdrop notch: punches out the full pill height from the frame ring so no frame pixels
-            // bleed behind the pill. Uses conditional size (NOT visible) so the item stays in the
-            // render tree — geometry changes propagate through the visible:false parent's layer.
-            // A visible:false binding would leave the mask texture stale on startup until a manual property change.
+            // Waterdrop notch mask: replaces the top frame behind the pill so there is no visual overlap.
+            // Hidden by setting width/height to 0 instead of `visible: false` so on startup the mask updates properly.
             Rectangle {
                 readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
                 readonly property bool active: root.hasBar && root.isWaterdrop && root.frameRingVisible
@@ -170,7 +164,7 @@ Item {
             drawers: root.drawers
         }
 
-        // === 4. Active Popout Background ===
+        // === 4. Bar Popout Background ===
         BarPopoutBackground {
             hasBar: root.hasBar
         }

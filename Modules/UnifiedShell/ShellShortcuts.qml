@@ -3,26 +3,22 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 
-// Global shortcuts for the whole shell (appid "matushell"). Each shortcut
-// emits a MatusOverlays toggle signal or reaches the drawers host — same
-// path as the corresponding bar widget click. Caelestia-equivalent:
-// Shortcuts.qml.
+// Global shortcuts for everything in the unified shell:
+// - bar
+// - bar widgets
+// - drawers
 Item {
     id: root
 
-    // --- Bar Widgets Shortcuts ---
-    // wrap under a loader because if wallpaper manager is disabled this shortcut wont exist.
-    Loader {
-        active: MatusConfig.wallpaperEnabled
-        sourceComponent: GlobalShortcut {
-            appid: "matushell"
-            name: "wallpaperPicker"
-            description: "Toggle wallpaper picker"
-            onPressed: MatusOverlays.toggleWallpaperPicker()
-        }
+    // Drawer shortcuts route through the drawers host once it has registered.
+    function toggleDrawers(fn) {
+        var drawers = MatusOverlays.drawersContent;
+        if (drawers)
+            fn(drawers);
     }
 
-    // wrap under a loader because if theme generation is set to "custom" this shortcut wont exist as theme toggle widget is not laoded.
+    // -- Bar widget shortcuts --
+    // Loader-gated: the theme toggle widget doesn't load when using a custom generator.
     Loader {
         active: !MatusConfig.useCustomGenerator
         sourceComponent: GlobalShortcut {
@@ -31,6 +27,13 @@ Item {
             description: "Toggle light/dark theme"
             onPressed: Theming.toggleTheme()
         }
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "wallpaperPicker"
+        description: "Toggle wallpaper picker"
+        onPressed: MatusOverlays.toggleWallpaperPicker()
     }
 
     GlobalShortcut {
@@ -82,52 +85,37 @@ Item {
         onPressed: MatusNotificationService.toggleDnd()
     }
 
-    // --- Drawer Widgets Shortcuts ---
+    // -- Drawer widget shortcuts --
     GlobalShortcut {
         appid: "matushell"
         name: "launcher"
         description: "Toggle app launcher"
-        onPressed: {
-            var drawers = MatusOverlays.drawersContent;
-            if (drawers)
-                drawers.toggleLauncher();
-        }
+        onPressed: toggleDrawers(drawers => drawers.toggleLauncher())
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "clipboard"
         description: "Toggle clipboard manager"
-        onPressed: {
-            var drawers = MatusOverlays.drawersContent;
-            if (drawers)
-                drawers.toggleClipboard();
-        }
+        onPressed: toggleDrawers(drawers => drawers.toggleClipboard())
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "calculator"
         description: "Toggle calculator"
-        onPressed: {
-            var drawers = MatusOverlays.drawersContent;
-            if (drawers)
-                drawers.toggleCalculator();
-        }
+        onPressed: toggleDrawers(drawers => drawers.toggleCalculator())
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "emoji"
         description: "Toggle emoji picker"
-        onPressed: {
-            var drawers = MatusOverlays.drawersContent;
-            if (drawers)
-                drawers.toggleEmoji();
-        }
+        onPressed: toggleDrawers(drawers => drawers.toggleEmoji())
     }
 
-    // Misc Shortcuts
+    // -- Misc shortcuts --
+    // technically not part of bar widget and unified shell, might need to be moved later
     GlobalShortcut {
         appid: "matushell"
         name: "toggleVisualizer"
