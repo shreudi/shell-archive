@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Modules.Bar.Popout.Notifications.Components
+import "MarkdownDetect.js" as MarkdownDetect
 
 Item {
     id: root
@@ -163,8 +164,6 @@ Item {
 
                 // Body text with markdown auto-detection and link handling
                 Text {
-                    id: bodyText
-
                     Layout.fillWidth: true
                     Layout.leftMargin: Theming.iconCircleSize + Theming.spacingMd
                     text: root.notifData ? root.notifData.body : ""
@@ -175,7 +174,7 @@ Item {
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
-                    textFormat: (root.notifData && /(\*\*|__|~~|\[.+?\]\(.+?\)|`[^`]+`|^\s{0,3}#{1,6}\s|^\s{0,3}[-*+]\s)/m.test(root.notifData.body)) ? Text.MarkdownText : Text.RichText
+                    textFormat: (root.notifData && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
                     onLinkActivated: function (link) {
                         if (link.startsWith("http://") || link.startsWith("https://"))
                             Qt.openUrlExternally(link);
@@ -211,8 +210,6 @@ Item {
 
             // Timeout progress bar — shrinks as remaining time decreases
             Rectangle {
-                id: progressTrack
-
                 height: 3
                 radius: 1.5
                 anchors.left: parent.left
@@ -225,8 +222,6 @@ Item {
                 visible: root.showProgressBar
 
                 Rectangle {
-                    id: progressFill
-
                     height: parent.height
                     radius: parent.radius
                     anchors.left: parent.left

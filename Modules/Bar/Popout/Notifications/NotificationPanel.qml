@@ -17,15 +17,10 @@ Item {
     // --- Public API ---
     property var bar: null
     property alias isOpen: overlay.isOpen
-    readonly property int panelWidth: 380
 
     // --- Panel Sizing ---
-    readonly property int maxHeight: {
-        if (!bar || !bar.screen)
-            return 600;
-
-        return Math.max(300, bar.screen.height - 80);
-    }
+    readonly property int panelWidth: 380
+    readonly property int maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - 80)
     property real sessionMaxHeight: 500
     readonly property real contentHeight: Math.max(0, sessionMaxHeight - overlay.overshootBuffer)
 
@@ -65,7 +60,7 @@ Item {
 
     anchors.fill: parent
 
-    // add some delay only for during open
+    // Empty-state cookie leap needs some delay to let the open animation land first
     onIsOpenChanged: {
         if (isOpen && MatusNotificationService.notificationCount === 0)
             emptyLeapTimer.start();
@@ -102,8 +97,6 @@ Item {
 
         // Panel content: scrollable list, and empty state
         ColumnLayout {
-            id: panelLayout
-
             anchors.fill: parent
             anchors.margins: Theming.panelPadding
             spacing: Theming.spacingMd
@@ -116,8 +109,6 @@ Item {
             }
 
             Text {
-                id: panelTitle
-
                 Layout.fillWidth: true
                 text: "Notifications" + (MatusNotificationService.notificationCount > 0 ? " (" + MatusNotificationService.notificationCount + ")" : "")
                 color: Theming.surfaceOn
@@ -129,8 +120,6 @@ Item {
 
             // Notification list + floating Clear All button
             Item {
-                id: listContainer
-
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 visible: MatusNotificationService.notificationCount > 0
@@ -240,30 +229,22 @@ Item {
                 }
 
                 // Floating Clear All action button
-                Row {
-                    id: fabOverlay
-
+                MatusButton {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     anchors.margins: Theming.spacingLg
-                    spacing: Theming.spacingMd
                     z: 10
-
-                    MatusButton {
-                        iconName: "clear_all"
-                        iconSize: Theming.iconSizeLg
-                        text: "Clear All"
-                        customColor: Theming.primary
-                        customTextColor: Theming.primaryOn
-                        onClicked: MatusNotificationService.clearAll()
-                    }
+                    iconName: "clear_all"
+                    iconSize: Theming.iconSizeLg
+                    text: "Clear All"
+                    customColor: Theming.primary
+                    customTextColor: Theming.primaryOn
+                    onClicked: MatusNotificationService.clearAll()
                 }
             }
 
             // Empty state with animated cookie icon and caption
             Item {
-                id: emptyState
-
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.bottomMargin: Theming.spacingSm

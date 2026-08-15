@@ -4,10 +4,9 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 
+// Right-anchored popup toast container with swipe-buffer geometry and input-masked ListView
 PanelWindow {
     id: root
-
-    // Right-anchored popup toast container with swipe-buffer geometry and input-masked ListView
 
     // --- Public API ---
     required property var bar
