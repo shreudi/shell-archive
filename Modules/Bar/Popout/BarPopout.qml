@@ -105,7 +105,7 @@ Item {
         const effectiveBarWidth = !bar.isHugging ? (bar.insetWidth * MatusConfig.barWidth / 100) : bar.width;
         const barLeftOffset = !bar.isHugging ? ((bar.width - effectiveBarWidth) / 2) : bar.frameInset;
         const sideMargin = barLeftOffset + Theming.barPadding;
-        const safeFloatMargin = barLeftOffset + (bar.isWaterdrop ? bar.barContentHeight / 2 : MatusConfig.barFloatRadius);
+        const safeFloatMargin = barLeftOffset + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.barFloatRadius);
 
         const defaultConnectedMargin = !bar.isHugging ? safeFloatMargin : bar.frameInset;
         const targetMargin = root.isConnected ? defaultConnectedMargin : (sideMargin - root.overshootBuffer);

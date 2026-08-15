@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
+import qs.Services
 import qs.Modules.Bar
 import qs.Modules.Drawers
 
@@ -92,7 +93,6 @@ PanelWindow {
         anchors.fill: parent
         z: 2
         opacity: shellWindow.revealOpacity
-        onLoaded: item.shellPanel = shellWindow
 
         sourceComponent: BarContent {
             anchors.fill: parent
@@ -141,5 +141,13 @@ PanelWindow {
         active: shellWindow.isPrimary
 
         sourceComponent: ShellShortcuts {}
+    }
+
+    // Service passthrough
+    // The idle inhibitor is attatched to the shell window surface
+    // So it will inhibit idle when the shell is active, and release when the shell is not active
+    IdleInhibitor {
+        window: shellWindow
+        enabled: shellWindow.isPrimary && MatusIdleService.idleInhibited
     }
 }

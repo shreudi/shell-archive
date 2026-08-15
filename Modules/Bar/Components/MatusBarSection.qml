@@ -26,7 +26,7 @@ Item {
     // center (where the caller anchors) coincides with the middle widget; the
     // halves extend past the section edges and need no width declared here.
     implicitWidth: centerPinned ? 0 : normalRow.implicitWidth
-    implicitHeight: centerPinned ? Math.max(middleLoader.implicitHeight, Math.max(leftRow.implicitHeight, rightRow.implicitHeight)) : normalRow.implicitHeight
+    implicitHeight: centerPinned ? Math.max(middleLoader.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight) : normalRow.implicitHeight
     width: implicitWidth
     height: implicitHeight
 
@@ -92,7 +92,6 @@ Item {
         required property string modelData
 
         active: section.bar ? section.bar.isWidgetVisible(modelData) : true
-        visible: active
         y: (parent.height - height) / 2
         source: section.bar ? section.bar.getWidgetUrl(modelData) : ""
     }

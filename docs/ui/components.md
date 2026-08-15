@@ -18,7 +18,7 @@ Pill-shaped base container for status bar widgets (e.g., ControlCenterToggle, Me
 *   **Naming family:** `MatusBarWidget` (base) → `MatusBarPillWidget` (pill variant) → `MatusBarIconWidget` (icon variant)
 
 ### 1.3 `MatusBarIconWidget`
-Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions (`buttonSize: iconCircleSize * 0.8125`, `iconSize: fontSizeNormal`). Used by SettingsToggle, ThemeToggle, IdleToggle, etc. No additional properties beyond `MatusIconButton`.
+Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions (`buttonSize: iconCircleSize * 0.82`, `iconSize: fontSizeNormal`). Used by SettingsToggle, ThemeToggle, IdleToggle, etc. No additional properties beyond `MatusIconButton`.
 
 ### 1.4 `MatusBarSection`
 `Repeater`-based bar section that dynamically loads widgets from a layout model array. The caller sets anchors (left/right/horizontalCenter) and `verticalCenter`.

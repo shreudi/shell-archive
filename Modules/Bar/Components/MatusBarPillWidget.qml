@@ -1,14 +1,11 @@
-// Shared pill-shaped bar widget shell.
-// Handles the background, hover/press overlay, ripple, and MouseArea.
-// Children are placed inside an inner RowLayout so items with varying
-// font sizes always stay vertically centred.
-
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
 
-// Naming family: MatusBarWidget (base) → MatusBarPillWidget (pill variant)
+// Shared pill-shaped bar widget shell: background, hover/press overlay, ripple,
+// and MouseArea. Children land in an inner RowLayout so items with varying font
+// sizes stay vertically centred. Family: MatusBarWidget (base) → this pill variant.
 Item {
     id: root
 

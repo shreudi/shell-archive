@@ -28,6 +28,7 @@ Item {
     }
     readonly property int barInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     readonly property real barContentHeight: bar ? bar.contentHeight : 0
+    readonly property real barWidth: bar ? bar.barWidth : 0
     readonly property real barTopPad: bar ? bar.topPad : 0
     readonly property real barTranslateY: bar ? bar.revealTranslateY : 0
     readonly property bool isFloat: bar && bar.isFloat
@@ -47,7 +48,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: root.barInset + root.barTopPad
-        width: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
+        width: root.barWidth
         height: root.barContentHeight
 
         transform: Translate {
@@ -71,7 +72,7 @@ Item {
         Item {
             id: waterdropBarClip
 
-            readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100) + 2
+            readonly property real pillWidth: root.barWidth + 2
 
             width: pillWidth + 2 * Theming.radiusLg
             // add Theming.radiusLg padding so bottom rounded corners aren't clipped by FBO boundaries when fully revealed
@@ -82,6 +83,8 @@ Item {
             layer.enabled: true
             layer.smooth: true
 
+            // Full-height content layer inside the animated clip — children keep
+            // bar height while the clip above retracts
             Item {
                 id: waterdropBarContent
 

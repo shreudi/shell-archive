@@ -13,7 +13,6 @@ Item {
     id: root
 
     // --- Public API ---
-    property var shellPanel: null
     property var screen: null
 
     readonly property alias hoverHitbox: topHoverArea
@@ -26,6 +25,8 @@ Item {
     readonly property int frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     readonly property real contentHeight: Theming.barHeight + Theming.barPadding
     readonly property real insetWidth: root.width - 2 * frameInset
+    // Effective bar width: full inset when hugging (edge-to-edge), centered percentage otherwise
+    readonly property real barWidth: isHugging ? insetWidth : insetWidth * MatusConfig.barWidth / 100
     readonly property bool isFloat: MatusConfig.barMode === "float"
     readonly property bool isWaterdrop: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "waterdrop"
     readonly property bool isHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
@@ -44,18 +45,14 @@ Item {
         if (!monitor || !monitor.lastIpcObject)
             return "";
 
-        let sp = monitor.lastIpcObject.specialWorkspace;
+        const sp = monitor.lastIpcObject.specialWorkspace;
         return (sp && sp.name) ? sp.name : "";
     }
     readonly property var specialWorkspace: {
         if (visibleSpecialWsName === "")
             return null;
 
-        let ws = Hyprland.workspaces.values;
-        for (let i = 0; i < ws.length; i++)
-            if (ws[i].name === visibleSpecialWsName)
-                return ws[i];
-        return null;
+        return Hyprland.workspaces.values.find(ws => ws.name === visibleSpecialWsName) || null;
     }
     readonly property bool hasWindows: {
         if (specialWorkspace)
@@ -69,16 +66,13 @@ Item {
     property real revealProgress: 1
     readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0
     readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * -(root.contentHeight + root.topPad + Math.round(10 * Theming.paddingMultiplier))
-    // barContentHeight: animated alias for height-tracking connections in ShellBackgrounds
-    property real barContentHeight: contentHeight
 
     // --- Functions ---
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-        const barW = !isHugging ? (insetWidth * MatusConfig.barWidth / 100) : insetWidth;
-        const barLeft = !isHugging ? ((root.width - barW) / 2) : frameInset;
+        const barLeft = !isHugging ? ((root.width - barWidth) / 2) : frameInset;
         const contentLeft = barLeft + Theming.barPadding;
-        const contentRight = barLeft + barW - Theming.barPadding;
-        const contentCenter = barLeft + barW / 2;
+        const contentRight = barLeft + barWidth - Theming.barPadding;
+        const contentCenter = barLeft + barWidth / 2;
         if (section === "right")
             return Math.max(Theming.barPadding, contentRight - panelWidth - overshootBuffer);
         else if (section === "middle")
@@ -94,14 +88,11 @@ Item {
         if (MatusConfig.barMiddleLayout.indexOf(widgetId) >= 0)
             return "middle";
 
-        if (MatusConfig.barRightLayout.indexOf(widgetId) >= 0)
-            return "right";
-
         return "right";
     }
 
     function getWidgetUrl(widgetId) {
-        var formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
+        const formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
         return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
     }
 
@@ -168,6 +159,7 @@ Item {
         }
     }
 
+    // Widget area — hosts the three layout sections (left / middle / right)
     Item {
         id: contentArea
 
@@ -175,59 +167,49 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)
         anchors.horizontalCenter: parent.horizontalCenter
-        width: !root.isHugging ? (root.insetWidth * (MatusConfig.barWidth / 100) - 2 * Theming.barPadding) : (root.insetWidth - 2 * Theming.barPadding)
+        width: root.barWidth - 2 * Theming.barPadding
         height: Theming.barHeight
 
+        // Slide layer — y tracks reveal; the HoverHandler lives here so hover
+        // follows the content mid-slide (bar-panels.md §7.3)
         Item {
-            id: contentSlide
+            id: contentLayout
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
             width: parent.width
             height: parent.height
-            clip: false
+            y: root.revealTranslateY
 
-            Item {
-                id: contentLayout
+            HoverHandler {
+                id: contentHoverZone
+            }
 
-                width: parent.width
-                height: contentArea.height
-                y: root.revealTranslateY
+            MatusBarSection {
+                bar: root
+                layout: MatusConfig.barLeftLayout
+                anchors.left: parent.left
+                anchors.leftMargin: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+            }
 
-                HoverHandler {
-                    id: contentHoverZone
-                }
+            MatusBarSection {
+                bar: root
+                layout: MatusConfig.barMiddleLayout
+                pinCenterWidget: true
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
+            }
 
-                MatusBarSection {
-                    bar: root
-                    layout: MatusConfig.barLeftLayout
-                    anchors.left: parent.left
-                    anchors.leftMargin: Theming.spacingMd
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-
-                MatusBarSection {
-                    bar: root
-                    layout: MatusConfig.barMiddleLayout
-                    pinCenterWidget: true
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-
-                MatusBarSection {
-                    bar: root
-                    layout: MatusConfig.barRightLayout
-                    anchors.right: parent.right
-                    anchors.rightMargin: Theming.spacingMd
-                    anchors.verticalCenter: parent.verticalCenter
-                }
+            MatusBarSection {
+                bar: root
+                layout: MatusConfig.barRightLayout
+                anchors.right: parent.right
+                anchors.rightMargin: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
             }
         }
     }
 
-    BarContentEvents {
-        shellPanel: root.shellPanel
-    }
+    BarAutoHideEvents {}
 
     Behavior on revealProgress {
         NumberAnimation {

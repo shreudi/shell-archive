@@ -38,7 +38,7 @@ Widgets are represented by ID strings (e.g., `"clock"`, `"controlCenterToggle"`)
 Layout strings are dynamically mapped to widget source URLs inside `Modules/Bar/BarContent.qml` (`getWidgetUrl`, which resolves to `"Widgets/<Name>.qml"`):
 ```qml
 function getWidgetUrl(widgetId) {
-    var formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
+    const formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
     return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
 }
 ```
@@ -57,14 +57,13 @@ Bar widgets do not hold direct references to panels or services. Instead, toggle
 Secondary panels (like `ControlCenter`, `NotificationPanel`, `MediaPlayer`, and `PowerProfile`) calculate their horizontal screen alignment reactively based on which bar layout section contains their toggle widget. This logic is centralized in the `BarPopout` component (see [components.md section 5.1](../ui/components.md)) — panels no longer implement it inline.
 
 ### 3.1 Anchor Calculation
-When a panel opens, it determines its target bar section (`"left"`, `"middle"`, or `"right"`) via `getSectionForWidget(toggleId)`. It then sets its window's `WlrLayershell.margins.left` by calling:
+When a panel opens, it determines its target bar section (`"left"`, `"middle"`, or `"right"`) via `getSectionForWidget(toggleId)`. It then computes its anchor x by calling:
 ```qml
 function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-    const barW = !isHugging ? (insetWidth * MatusConfig.barWidth / 100) : insetWidth;
-    const barLeft = !isHugging ? ((root.width - barW) / 2) : frameInset;
+    const barLeft = !isHugging ? ((root.width - barWidth) / 2) : frameInset;
     const contentLeft = barLeft + Theming.barPadding;
-    const contentRight = barLeft + barW - Theming.barPadding;
-    const contentCenter = barLeft + barW / 2;
+    const contentRight = barLeft + barWidth - Theming.barPadding;
+    const contentCenter = barLeft + barWidth / 2;
     if (section === "right")
         return Math.max(Theming.barPadding, contentRight - panelWidth - overshootBuffer);
     else if (section === "middle")
@@ -195,7 +194,7 @@ Because Hyprland fires `activespecial` / `activespecialv2` in bursts when specia
 When `effectiveAutoHide` is active the bar slides via `contentLayout.y: revealTranslateY`. Three `HoverHandler`-equipped zones control reveal:
 
 *   **`topHoverArea`** (z:9999, visible when `hoverZoneActive`) — thin strip at the screen top edge. Height matches `contentArea`'s `topMargin` exactly so it catches the cursor entering from the bezel **without overlapping** the widget area below it — see [gotchas.md §10](../constraints/gotchas.md).
-*   **`contentHoverZone`** (`HoverHandler` on `contentLayout`) — covers the widget area. Maintains `reveal = true` while the cursor is over the bar content. Lives on `contentLayout` (not `contentSlide`) so it follows the content during the slide animation, keeping hover aligned with the visible widgets.
+*   **`contentHoverZone`** (`HoverHandler` on `contentLayout`) — covers the widget area. Maintains `reveal = true` while the cursor is over the bar content. Lives on the sliding `contentLayout` (its `y` tracks `revealTranslateY`) so it follows the content during the slide animation, keeping hover aligned with the visible widgets.
 *   **`bottomHoverArea`** (z:9999, visible when `hoverZoneActive && reveal`) — buffer below the bar content, `height = Theming.barHeight * 2`. Prevents the bar from snapping closed when the cursor drifts slightly past the content edge during interaction. Only armed once the bar is already revealed.
 
 `topHoverArea` and `contentArea` are **adjacent** (y=0 → topMargin, then topMargin onward); the cursor transitions from edge trigger to content hold with no gap and no overlap. `bottomHoverArea` only exists once revealed, so it cannot shadow the edge trigger.

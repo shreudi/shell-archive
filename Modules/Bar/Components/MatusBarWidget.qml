@@ -2,13 +2,16 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 
+// Plain (background-less) bar widget shell — MouseArea + content slot with
+// horizontal breathing room. Base of the bar widget family.
 MouseArea {
     id: root
 
     // --- Public API ---
     default property alias contentData: contentSlot.data
-    // Horizontal padding gives plain (background-less) widgets breathing room
-    // so content doesn't sit flush at the hit-area edges.
+
+    // --- Layout ---
+    // Horizontal breathing room so content doesn't sit flush at the hit-area edges
     readonly property int padH: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
 
     hoverEnabled: true

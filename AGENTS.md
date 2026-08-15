@@ -124,7 +124,7 @@ Matushell/
 │   │   └── BackgroundWidgets/  # BackgroundWidgets host + CavaVisualiser
 │   ├── Bar/            # Status bar
 │   │   ├── BarContent.qml      # Bar host: widgets, sections, auto-hide (z2 in unified shell)
-│   │   ├── BarContentEvents.qml # Hyprland event handlers for the bar (smart auto-hide debounce)
+│   │   ├── BarAutoHideEvents.qml # Hyprland event handlers for the bar (smart auto-hide debounce)
 │   │   ├── BarBackground.qml   # All bar-mode backgrounds (float/waterdrop/hugging), rendered inside ShellBackgrounds
 │   │   ├── Components/         # Bar widget shells (MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection)
 │   │   ├── Modal/              # Centered-modal panels (PowerMenu: hold-to-confirm power options)
