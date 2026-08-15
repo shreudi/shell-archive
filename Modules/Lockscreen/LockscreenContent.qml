@@ -10,18 +10,19 @@ import qs.Core
 Scope {
     id: root
 
+    // --- Lock State (read by LockscreenSurface) ---
     property bool locked: false
     property bool unlocking: false
-    property string buffer: ""
     property bool isError: false
     property bool isAuthenticating: false
+    property string buffer: ""
     property string userName: ""
 
     signal unlockFinished
 
     function lock() {
         if (root.locked || root.unlocking)
-            return ;
+            return;
 
         root.buffer = "";
         root.isError = false;
@@ -32,7 +33,7 @@ Scope {
 
     function unlock() {
         if (!root.locked || root.unlocking)
-            return ;
+            return;
 
         root.unlocking = true;
         MatusLogger.log("Lock", "Unlocking with transition");
@@ -41,7 +42,7 @@ Scope {
 
     function submitPassword() {
         if (root.isAuthenticating || root.buffer === "")
-            return ;
+            return;
 
         root.isAuthenticating = true;
         root.isError = false;
@@ -124,12 +125,12 @@ Scope {
         user: root.userName
         onResponseRequiredChanged: {
             if (!responseRequired)
-                return ;
+                return;
 
             respond(root.buffer);
             root.buffer = "";
         }
-        onCompleted: function(result) {
+        onCompleted: function (result) {
             root.isAuthenticating = false;
             if (result === PamResult.Success) {
                 root.unlock();
@@ -141,7 +142,6 @@ Scope {
         onMessageChanged: {
             if (messageIsError && message !== "")
                 root.isError = true;
-
         }
     }
 }

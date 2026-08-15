@@ -304,7 +304,8 @@ Item {
     readonly property int radiusMd: Math.round(16 * radiusMultiplier)
     readonly property int radiusLg: Math.round(20 * radiusMultiplier)
     readonly property int radiusBulge: Math.round(24 * radiusMultiplier)
-    readonly property int radiusLockCard: Math.round(75 * radiusMultiplier)
+    // Fixed (ignores multiplier) — lockscreen keeps a consistent look regardless of roundness scale
+    readonly property int radiusLockCard: 75
     readonly property int radiusPill: 999
 
     // --- Padding / Dimension Tokens (scaled by paddingMultiplier) ---

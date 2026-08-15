@@ -10,11 +10,7 @@ import qs.Modules.Lockscreen
 Scope {
     id: root
 
-    // Lazy-loaded + async so the heavy PAM/ScreencopyView/WlSessionLock tree only
-    // exists while locked. The GlobalShortcut + idle connection live here (outside
-    // the loader) so the first lock request after destroy-on-unlock is still caught
-    // — mirrors caelestia nexus's WindowFactory pattern (always-loaded wrapper,
-    // destroyed-on-close content).
+    // Lazy-loaded + async so the heavy PAM/ScreencopyView/WlSessionLock tree only exists while locked
     MatusDestroyableLoader {
         id: lockLoader
 
@@ -32,6 +28,7 @@ Scope {
         }
     }
 
+    // The GlobalShortcut + idle connection live outside the loader
     GlobalShortcut {
         appid: "matushell"
         name: "lock"

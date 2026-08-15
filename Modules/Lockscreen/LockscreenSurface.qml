@@ -12,22 +12,21 @@ import qs.Components.Visual
 import qs.Modules.Lockscreen.Components
 
 WlSessionLockSurface {
-    // --- Background: ScreencopyView + blur ---
-    // --- Key handler ---
-    // --- Centered card (two-container structure from SDDM LoginCard) ---
-    // --- Show toast on auth error ---
-    // --- Animate background opacity on lock state change ---
-
     id: root
 
+    // --- Public API ---
     required property WlSessionLock lock
     required property Scope lockModule
+
+    // --- Layout & Geometry ---
     readonly property real cardWidth: Math.round(Math.min(550, root.width * 0.4))
     readonly property real cardHeight: Math.round(Math.min(830, root.height * 0.85))
     readonly property real inputWidth: Math.round(cardWidth * 0.7)
     readonly property real subCardMargin: Math.round(16 * Theming.paddingMultiplier)
     readonly property real contentMargin: Math.round(40 * Theming.paddingMultiplier)
     readonly property real contentSpacing: Math.round(30 * Theming.spacingMultiplier)
+
+    // --- Local State ---
     property real bgBlur: 1
     property bool anyHolding: false
 
@@ -119,17 +118,20 @@ WlSessionLockSurface {
         }
     }
 
+    // Refocus the key handler on outside clicks
     MouseArea {
         anchors.fill: parent
         onClicked: root.restoreFocus()
     }
 
+    // Solid dim behind the blurred wallpaper
     Rectangle {
         anchors.fill: parent
         color: Theming.withAlpha(Theming.surface, 0.95)
         opacity: background.opacity
     }
 
+    // Blurred screencopy of the current screen
     ScreencopyView {
         id: background
 
@@ -147,6 +149,7 @@ WlSessionLockSurface {
         }
     }
 
+    // Key handler: collects password keystrokes
     FocusScope {
         id: keyHandler
 
@@ -162,7 +165,6 @@ WlSessionLockSurface {
                 return;
             }
             if (event.key === Qt.Key_Backspace) {
-                toast.dismiss();
                 root.lockModule.buffer = root.lockModule.buffer.slice(0, -1);
                 return;
             }
@@ -171,15 +173,13 @@ WlSessionLockSurface {
                 return;
             }
             if (event.text && event.text !== "" && event.text.length === 1) {
-                toast.dismiss();
                 root.lockModule.buffer += event.text;
             }
         }
     }
 
+    // Centered card wrapper (two-container structure from SDDM LoginCard)
     Item {
-        // --- Toast (from SDDM ToastMessage, sibling of mainCard so not clipped) ---
-
         id: cardWrapper
 
         anchors.centerIn: parent
@@ -193,11 +193,10 @@ WlSessionLockSurface {
             id: mainCard
 
             anchors.fill: parent
-            // 75px at default scale — matches the original SDDM LoginCard cardRadius.
-            // Scales with the Appearance > Corner roundness setting.
             radius: Theming.radiusLockCard
             color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
             layer.enabled: true
+
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: Theming.withAlpha(Theming.shadow, 0.25)
@@ -214,13 +213,8 @@ WlSessionLockSurface {
                 radius: mainCard.radius - root.subCardMargin
                 color: Theming.withAlpha(Theming.secondaryOn, 0.45)
 
+                // Card content column
                 ColumnLayout {
-                    // --- Clock ---
-                    // --- Avatar ---
-                    // --- Username ---
-                    // --- Password input (from SDDM PasswordInput) ---
-                    // --- Power buttons (from SDDM PowerButton) ---
-
                     anchors.fill: parent
                     anchors.margins: root.contentMargin
                     spacing: root.contentSpacing
@@ -231,6 +225,7 @@ WlSessionLockSurface {
                         precision: SystemClock.Seconds
                     }
 
+                    // Clock
                     ColumnLayout {
                         Layout.alignment: Qt.AlignHCenter
                         spacing: Theming.spacingSm
@@ -257,6 +252,7 @@ WlSessionLockSurface {
                         }
                     }
 
+                    // Avatar
                     Item {
                         Layout.alignment: Qt.AlignHCenter
                         width: 206
@@ -297,6 +293,7 @@ WlSessionLockSurface {
                         }
                     }
 
+                    // Username
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: root.lockModule.userName ? root.lockModule.userName : "User"
@@ -305,229 +302,21 @@ WlSessionLockSurface {
                         color: Theming.surfaceOn
                     }
 
-                    Rectangle {
+                    // Password input
+                    LockPasswordField {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.preferredWidth: root.inputWidth
-                        Layout.preferredHeight: Math.round(Theming.rowHeight * 1.15)
-                        color: Theming.withAlpha(Theming.surface, 0.5)
-                        // Mimics the original SDDM PasswordInput: radius = elementRadius (25) clamped to height/2.
-                        // Theming.radius * 2 approximates elementRadius; Math.min prevents overflow.
-                        // Scales with the Appearance > Corner roundness setting.
-                        radius: Math.min(Theming.radius * 2, Math.min(width, height) / 2)
-                        border.color: {
-                            if (root.lockModule.isError)
-                                return Theming.error;
 
-                            if (root.lockModule.isAuthenticating)
-                                return Theming.primary;
-
-                            if (root.lockModule.buffer !== "")
-                                return Theming.primary;
-
-                            return Theming.outline;
-                        }
-                        border.width: 2
-
-                        // Lock icon
-                        MatusIcon {
-                            anchors.left: parent.left
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.leftMargin: Theming.spacingMd
-                            font.pixelSize: Theming.iconSize
-                            text: "\ue897"
-                            color: Theming.surfaceVariantOn
-                        }
-
-                        // Password area
-                        Rectangle {
-                            anchors.centerIn: parent
-                            color: "transparent"
-                            width: parent.width * 0.55
-                            height: parent.height
-                            clip: true
-                            transform: Translate {
-                                id: shakeTransform
-
-                                x: 0
-                            }
-
-                            Text {
-                                anchors.centerIn: parent
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeNormal
-                                text: "Enter your password"
-                                color: Theming.surfaceVariantOn
-                                opacity: root.lockModule.buffer === "" ? 1 : 0
-
-                                Behavior on opacity {
-                                    NumberAnimation {
-                                        duration: Theming.plainDurationShort4
-                                    }
-                                }
-                            }
-
-                            RowLayout {
-                                anchors.centerIn: parent
-                                spacing: Theming.spacingSm
-
-                                Repeater {
-                                    model: root.lockModule.buffer.length
-
-                                    Rectangle {
-                                        radius: Math.min(Theming.radiusHandle, width / 2)
-                                        width: 12
-                                        height: 12
-                                        color: Theming.surfaceOn
-                                    }
-                                }
-
-                                // Blinking cursor
-                                Rectangle {
-                                    property bool blink: true
-
-                                    visible: root.lockModule.buffer !== ""
-                                    width: 2
-                                    height: 25
-                                    color: Theming.surfaceOn
-                                    opacity: blink ? 1 : 0
-
-                                    Timer {
-                                        running: parent.visible
-                                        repeat: true
-                                        interval: 530
-                                        onTriggered: parent.blink = !parent.blink
-                                    }
-
-                                    Behavior on opacity {
-                                        NumberAnimation {
-                                            duration: Theming.plainDurationShort4
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Submit button — same pattern as the password input row above.
-                        // The 35×35 size means height/2 (17.5) always caps the radius, so it renders
-                        // as a circle. Scales with the Appearance > Corner roundness setting.
-                        Rectangle {
-                            radius: Math.min(Theming.radius * 2, Math.min(width, height) / 2)
-                            width: 35
-                            height: 35
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.rightMargin: 8
-                            color: root.lockModule.buffer === "" ? Theming.surfaceVariant : Theming.primary
-
-                            MatusIcon {
-                                anchors.centerIn: parent
-                                font.pixelSize: Theming.iconSize
-                                text: "\ue5c8"
-                                color: root.lockModule.buffer === "" ? Theming.surfaceOn : Theming.primaryOn
-
-                                Behavior on color {
-                                    ColorAnimation {
-                                        duration: Theming.plainDurationShort4
-                                    }
-                                }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.lockModule.submitPassword();
-                                    root.restoreFocus();
-                                }
-                            }
-
-                            Behavior on color {
-                                ColorAnimation {
-                                    duration: Theming.plainDurationShort4
-                                }
-                            }
-                        }
-
-                        // Shake on error
-                        SequentialAnimation {
-                            id: shakeAnim
-
-                            running: root.lockModule.isError
-                            loops: 1
-
-                            NumberAnimation {
-                                target: shakeTransform
-                                property: "x"
-                                to: -8
-                                duration: 50
-                            }
-
-                            NumberAnimation {
-                                target: shakeTransform
-                                property: "x"
-                                to: 8
-                                duration: 50
-                            }
-
-                            NumberAnimation {
-                                target: shakeTransform
-                                property: "x"
-                                to: -6
-                                duration: 50
-                            }
-
-                            NumberAnimation {
-                                target: shakeTransform
-                                property: "x"
-                                to: 6
-                                duration: 50
-                            }
-
-                            NumberAnimation {
-                                target: shakeTransform
-                                property: "x"
-                                to: 0
-                                duration: 50
-                            }
-                        }
-
-                        Behavior on border.color {
-                            ColorAnimation {
-                                duration: Theming.plainDurationShort4
-                            }
-                        }
-
-                        // Pulse border while authenticating
-                        SequentialAnimation on border.color {
-                            id: authPulseAnim
-
-                            running: root.lockModule.isAuthenticating && !root.lockModule.isError
-                            loops: Animation.Infinite
-
-                            ColorAnimation {
-                                to: Theming.primary
-                                duration: 250
-                                easing.type: Easing.InSine
-                            }
-
-                            ColorAnimation {
-                                to: Qt.lighter(Theming.primary, 1.3)
-                                duration: 400
-                                easing.type: Easing.InOutSine
-                            }
-
-                            ColorAnimation {
-                                to: Qt.darker(Theming.primary, 1.4)
-                                duration: 500
-                                easing.type: Easing.InOutSine
-                            }
-
-                            PauseAnimation {
-                                duration: 500
-                            }
+                        buffer: root.lockModule.buffer
+                        isError: root.lockModule.isError
+                        isAuthenticating: root.lockModule.isAuthenticating
+                        onSubmitted: {
+                            root.lockModule.submitPassword();
+                            root.restoreFocus();
                         }
                     }
 
+                    // Power buttons
                     Row {
                         Layout.alignment: Qt.AlignHCenter
                         spacing: Theming.spacingLg
@@ -535,14 +324,14 @@ WlSessionLockSurface {
                         Repeater {
                             model: [
                                 {
-                                    "icon": "\ue8ac",
+                                    "icon": "power_settings_new",
                                     "label": "poweroff",
                                     "command": ["systemctl", "poweroff"],
                                     "isError": true,
                                     "requireHold": true
                                 },
                                 {
-                                    "icon": "\uf053",
+                                    "icon": "restart_alt",
                                     "label": "reboot",
                                     "command": ["systemctl", "reboot"],
                                     "isError": true,
@@ -563,20 +352,21 @@ WlSessionLockSurface {
                                 iconText: modelData.icon
                                 hoverColor: modelData.isError ? Theming.error : Theming.primary
                                 requireHold: modelData.requireHold
-                                onClickedAction: function () {
+                                onTriggered: {
                                     MatusLogger.log("Lock", "Executing " + modelData.label);
-                                    if (modelData.label === "suspend") {
+                                    if (modelData.label === "suspend")
                                         MatusIdleService.sleepRequested();
-                                    }
+
                                     Quickshell.execDetached(modelData.command);
                                 }
-                                onRestoreFocus: root.restoreFocus
+                                onFocusRequested: root.restoreFocus()
                                 onHoldStarted: root.anyHolding = true
                                 onHoldCancelled: root.anyHolding = false
                             }
                         }
                     }
 
+                    // Hold-to-confirm hint
                     Row {
                         Layout.alignment: Qt.AlignHCenter
                         spacing: Theming.spacingSm
@@ -604,6 +394,7 @@ WlSessionLockSurface {
                         }
                     }
 
+                    // Bottom spacer
                     Item {
                         Layout.fillHeight: true
                     }
@@ -611,13 +402,13 @@ WlSessionLockSurface {
             }
         }
 
+        // Error toast, sibling of mainCard so it isn't clipped (from SDDM ToastMessage)
         LockToast {
             id: toast
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: -Theming.spacingMd
-            onDismissed: root.lockModule.clearBuffer()
         }
     }
 
@@ -638,6 +429,11 @@ WlSessionLockSurface {
                 root.lockModule.clearBuffer();
                 root.restoreFocus();
             }
+        }
+
+        function onBufferChanged() {
+            if (root.lockModule.buffer !== "")
+                toast.dismiss();
         }
 
         target: root.lockModule

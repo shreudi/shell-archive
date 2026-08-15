@@ -5,18 +5,22 @@ import QtQuick.Effects
 import qs.Core
 import qs.Components.Visual
 
+// Circular power button with hold-to-confirm progress fill (from SDDM PowerButton).
+// Size is deliberately unscaled to keep the lockscreen look consistent.
 Rectangle {
     id: root
 
+    // --- Public API ---
     property string iconText: ""
     property color normalColor: Theming.surfaceOn
     property color hoverColor: Theming.primary
-    property var onClickedAction: null
-    property var onRestoreFocus: null
     property bool requireHold: true
-    property real _holdProgress: 0
 
-    signal clicked
+    // --- Local State ---
+    property real holdProgress: 0
+
+    signal triggered
+    signal focusRequested
     signal holdStarted
     signal holdCancelled
 
@@ -40,6 +44,7 @@ Rectangle {
         }
     }
 
+    // Mask source for the progress fill
     Item {
         id: progressMask
 
@@ -54,9 +59,10 @@ Rectangle {
         }
     }
 
+    // Hold progress fill
     Item {
         anchors.fill: parent
-        visible: root._holdProgress > 0
+        visible: root.holdProgress > 0
         layer.enabled: visible
         layer.effect: MultiEffect {
             maskEnabled: true
@@ -74,7 +80,7 @@ Rectangle {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: parent.width * root._holdProgress
+            width: parent.width * root.holdProgress
             color: Theming.withAlpha(root.hoverColor, 0.4)
         }
     }
@@ -101,18 +107,15 @@ Rectangle {
 
             holding = false;
             holdAnim.stop();
-            root._holdProgress = 0;
+            root.holdProgress = 0;
             root.holdCancelled();
         }
         onClicked: {
             if (root.requireHold)
                 return;
 
-            if (root.onClickedAction)
-                root.onClickedAction();
-
-            if (root.onRestoreFocus)
-                root.onRestoreFocus();
+            root.triggered();
+            root.focusRequested();
         }
         onExited: {
             if (!root.requireHold)
@@ -120,12 +123,12 @@ Rectangle {
 
             holding = false;
             holdAnim.stop();
-            root._holdProgress = 0;
+            root.holdProgress = 0;
             root.holdCancelled();
         }
     }
 
-    NumberAnimation on _holdProgress {
+    NumberAnimation on holdProgress {
         id: holdAnim
 
         from: 0
@@ -135,12 +138,9 @@ Rectangle {
         onFinished: {
             if (hoverMA.holding) {
                 hoverMA.holding = false;
-                root._holdProgress = 0;
-                if (root.onClickedAction)
-                    root.onClickedAction();
-
-                if (root.onRestoreFocus)
-                    root.onRestoreFocus();
+                root.holdProgress = 0;
+                root.triggered();
+                root.focusRequested();
             }
         }
     }
