@@ -133,6 +133,7 @@ Item {
         maxVisibleItems: root.maxVisibleItems
         model: root.commandMode ? [] : root.foundEntries
         delegate: ResultRow {
+            list: entriesList
             iconSource: modelData ? Quickshell.iconPath(modelData.icon, true) : ""
             subtitleText: modelData ? (modelData.genericName || "") : ""
         }
@@ -166,6 +167,7 @@ Item {
         maxVisibleItems: root.maxVisibleItems
         model: root.commandMode ? root.filteredCommands : []
         delegate: ResultRow {
+            list: commandList
             iconText: modelData ? modelData.icon : ""
             subtitleText: modelData ? (modelData.description || "") : ""
         }
@@ -179,11 +181,16 @@ Item {
         required property int index
         required property var modelData
 
+        // Owning list — the ListView.view attached property resolves to null
+        // in nested children (and during teardown), so the wrapper is
+        // referenced directly instead (same pattern as Emoji/Clipboard views).
+        property LauncherList list
+
         property url iconSource: ""
         property string iconText: ""
         property string subtitleText: ""
 
-        width: ListView.view.width
+        width: row.list ? row.list.width : 0
         height: Theming.rowHeightTall
 
         // Selection / hover / press tint.
@@ -194,7 +201,7 @@ Item {
             color: {
                 if (rowMouse.pressed)
                     return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
-                if (row.index === ListView.view.currentIndex)
+                if (row.list && row.index === row.list.currentIndex)
                     return Theming.withAlpha(Theming.primary, Theming.opacityHover);
                 if (rowMouse.containsMouse)
                     return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
@@ -263,10 +270,12 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             onClicked: {
-                ListView.view.currentIndex = row.index;
+                if (row.list)
+                    row.list.currentIndex = row.index;
                 root.activateCurrent();
             }
-            onEntered: ListView.view.currentIndex = row.index
+            onEntered: if (row.list)
+                row.list.currentIndex = row.index
         }
     }
 }
