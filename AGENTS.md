@@ -126,7 +126,7 @@ Matushell/
 │   │   ├── BarContent.qml      # Bar host: widgets, sections, auto-hide (z2 in unified shell)
 │   │   ├── BarAutoHideEvents.qml # Hyprland event handlers for the bar (smart auto-hide debounce)
 │   │   ├── BarBackground.qml   # All bar-mode backgrounds (float/waterdrop/hugging), rendered inside ShellBackgrounds
-│   │   ├── Components/         # Bar widget shells (MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection)
+│   │   ├── Components/         # Bar widget shells (MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusBarColorAnimation)
 │   │   ├── Modal/              # Centered-modal panels (PowerMenu: hold-to-confirm power options)
 │   │   ├── Popout/             # Bar popout system
 │   │   │   ├── BarPopout.qml           # Popout host: content part of bar-widget panels (z4 in unified shell)

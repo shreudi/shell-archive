@@ -11,8 +11,6 @@ MatusBarWidget {
 
     // CPU + memory percentage readout with pie-fill rings
     RowLayout {
-        id: row
-
         spacing: Theming.spacingSm
 
         // CPU
@@ -32,7 +30,7 @@ MatusBarWidget {
 
         Rectangle {
             Layout.preferredWidth: 1
-            Layout.preferredHeight: 14
+            Layout.preferredHeight: Math.round(14 * Theming.paddingMultiplier)
             color: Theming.outlineVariant
         }
 
@@ -52,8 +50,8 @@ MatusBarWidget {
         }
     }
 
-    // "filled" pie-slice ring: a solid wedge fills clockwise from
-    // 12 o'clock proportional to `value`, over a dim full-circle track. The
+    // "Filled" pie-slice ring: a solid wedge fills clockwise from 12 o'clock
+    // proportional to `value`, over a dim full-circle track.
     component FilledRing: Item {
         id: ring
 

@@ -16,7 +16,7 @@ MatusBarPillWidget {
         if (!MatusPowerProfileService.available)
             return "";
 
-        var p = MatusPowerProfileService.activeProfile;
+        const p = MatusPowerProfileService.activeProfile;
         if (p === "power-saver")
             return "energy_savings_leaf";
 
@@ -35,7 +35,7 @@ MatusBarPillWidget {
         if (MatusBatteryService.isFull)
             return "battery_full";
 
-        var pct = MatusBatteryService.percentage;
+        const pct = MatusBatteryService.percentage;
         if (pct <= 10)
             return "battery_alert";
 
@@ -64,7 +64,9 @@ MatusBarPillWidget {
     }
     readonly property color profileIconColor: MatusPowerProfileService.available ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
-    visible: MatusBatteryService.isPresent || MatusPowerProfileService.available
+    // --- Layout ---
+    readonly property real batteryBodyWidth: Math.round(32 * Theming.paddingMultiplier)
+
     onClicked: MatusOverlays.togglePowerProfile()
 
     // Custom battery pill with percentage text overlay.
@@ -80,13 +82,13 @@ MatusBarPillWidget {
         Item {
             id: batteryBodyMask
 
-            width: Math.round(32 * Theming.paddingMultiplier)
+            width: root.batteryBodyWidth
             height: batteryPill.height
             visible: false
             layer.enabled: true
 
             Rectangle {
-                width: Math.round(32 * Theming.paddingMultiplier)
+                width: root.batteryBodyWidth
                 height: batteryPill.height
                 radius: Theming.radiusTrack
             }
@@ -95,7 +97,7 @@ MatusBarPillWidget {
         Item {
             id: roundedBattery
 
-            width: Math.round(32 * Theming.paddingMultiplier)
+            width: root.batteryBodyWidth
             height: batteryPill.height
             layer.enabled: true
             layer.effect: MultiEffect {
@@ -106,7 +108,7 @@ MatusBarPillWidget {
             }
 
             Rectangle {
-                width: Math.round(32 * Theming.paddingMultiplier)
+                width: root.batteryBodyWidth
                 height: batteryPill.height
                 color: Theming.outline
             }
@@ -115,15 +117,11 @@ MatusBarPillWidget {
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                width: Math.round(32 * Theming.paddingMultiplier) * (MatusBatteryService.percentage / 100)
+                width: root.batteryBodyWidth * (MatusBatteryService.percentage / 100)
                 color: root.batteryIconColor
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.motionDurationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
-                    }
+                    MatusBarColorAnimation {}
                 }
             }
         }
@@ -144,7 +142,7 @@ MatusBarPillWidget {
             anchors.verticalCenter: parent.verticalCenter
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.horizontalCenterOffset: Math.round(-1 * Theming.paddingMultiplier)
-            width: Math.round(32 * Theming.paddingMultiplier)
+            width: root.batteryBodyWidth
             height: parent.height
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -204,11 +202,7 @@ MatusBarPillWidget {
         color: root.profileIconColor
 
         Behavior on color {
-            ColorAnimation {
-                duration: Theming.motionDurationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
-            }
+            MatusBarColorAnimation {}
         }
     }
 }

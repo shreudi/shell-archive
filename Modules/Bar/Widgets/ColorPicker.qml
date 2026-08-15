@@ -8,7 +8,7 @@ MatusBarIconWidget {
 
     function pickColor() {
         if (pickerProc.running)
-            return ;
+            return;
 
         pickerProc.running = true;
     }
@@ -32,11 +32,11 @@ MatusBarIconWidget {
         running: false
         command: ["hyprpicker", "-a", "-l"]
         onExited: function(exitCode) {
-            var hex = pickerCollector.text.trim();
+            const hex = pickerCollector.text.trim();
             // Escape/cancel exits non-zero or with no output — skip feedback.
             if (exitCode !== 0 || hex.length === 0) {
                 MatusLogger.log("Pick", "Cancelled (exit " + exitCode + ")");
-                return ;
+                return;
             }
             MatusLogger.log("Pick", "Picked " + hex);
             MatusOverlays.showTextOsd("palette", "Copied " + hex);

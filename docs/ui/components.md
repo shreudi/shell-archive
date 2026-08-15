@@ -20,14 +20,17 @@ Pill-shaped base container for status bar widgets (e.g., ControlCenterToggle, Me
 ### 1.3 `MatusBarIconWidget`
 Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions (`buttonSize: iconCircleSize * 0.82`, `iconSize: fontSizeNormal`). Used by SettingsToggle, ThemeToggle, IdleToggle, etc. No additional properties beyond `MatusIconButton`.
 
-### 1.4 `MatusBarSection`
+### 1.4 `MatusBarColorAnimation`
+Preset `ColorAnimation` root (fast-effects duration + curve) for the standard icon/color state transition used across bar widgets. Usage: `Behavior on color { MatusBarColorAnimation {} }`.
+
+### 1.5 `MatusBarSection`
 `Repeater`-based bar section that dynamically loads widgets from a layout model array. The caller sets anchors (left/right/horizontalCenter) and `verticalCenter`.
 *   **Properties:**
     *   `bar` (`var`): Must provide `isWidgetVisible(widgetId)` and `getWidgetUrl(widgetId)`.
     *   `layout` (`var`, Default: `[]`): Array of widget ID strings (e.g., `["clock", "weather"]`).
 *   **Pattern:** Each entry is loaded via a `Loader` whose `active` property is gated by `bar.isWidgetVisible()` for hardware guards (e.g., hiding `powerProfileToggle` on desktops).
 
-### 1.5 `OsIcon` (bar widget)
+### 1.6 `OsIcon` (bar widget)
 Bar widget that displays the OS/distro logo and fires the Launcher toggle. Lives in `Modules/Bar/Widgets/OsIcon.qml` (a bar widget, not a `Modules/Bar/Components/` primitive) and extends `MatusBarWidget`.
 *   **Modes:** Driven by `MatusConfig.osIconMode`:
     *   `"auto"` — uses `MatusSystemService.osLogo`, which resolves from the `/etc/os-release` `LOGO=` field (space-separated list per spec; first token present in the icon theme wins, checked via `Quickshell.hasThemeIcon()`) at service-load time. The icon is tinted via `MultiEffect.colorization: 1` to `Theming.primary`.

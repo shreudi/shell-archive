@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Shapes
+import qs.Modules.Bar.Components
 
 Item {
     id: root
@@ -28,12 +29,9 @@ Item {
     // --- Derived State ---
     // ponytail: simplified material workspaces — count up to maxWorkspaceId with uniform cells, sliding active pill sibling
     readonly property int activeWsId: {
-        var all = Hyprland.workspaces.values;
-        for (let i = 0; i < all.length; i++) {
-            if (all[i].active)
-                return all[i].id;
-        }
-        return 1;
+        const all = Hyprland.workspaces.values;
+        const active = all.find(ws => ws.active);
+        return active ? active.id : 1;
     }
     readonly property int activeWsIndex: root.activeWsId - 1
 
@@ -106,15 +104,9 @@ Item {
                 width: root.cellWidth
                 height: root.cellHeight
 
-                onIsActiveChanged: wsDot.applyShape()
+                onIsActiveChanged: applyShape()
 
-                onIsOccupiedChanged: {
-                    if (!isActive) {
-                        currentShape = isOccupied ? MaterialShape.Shape.Square : MaterialShape.Shape.Circle;
-                    }
-                }
-
-                Component.onCompleted: wsDot.applyShape()
+                Component.onCompleted: applyShape()
 
                 // Morphing shape glyph — fun shape when active, square when occupied, circle when empty
                 MaterialShape {
@@ -127,11 +119,7 @@ Item {
                     color: wsDot.isActive ? Theming.primaryOn : (wsDot.isOccupied ? Theming.withAlpha(Theming.primary, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint))
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: Theming.motionDurationFastEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
-                        }
+                        MatusBarColorAnimation {}
                     }
 
                     Behavior on scale {

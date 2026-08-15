@@ -41,10 +41,10 @@ MatusBarPillWidget {
             Rectangle {
                 width: root.dotSize
                 height: {
-                    var data = MatusCavaService.cavaData;
+                    const data = MatusCavaService.cavaData;
                     if (data.length === 0)
                         return root.dotSize;
-                    var srcIdx = Math.floor(slot.index * data.length / root.barCount);
+                    const srcIdx = Math.floor(slot.index * data.length / root.barCount);
                     return Math.max(root.dotSize, data[Math.min(srcIdx, data.length - 1)] * root.maxBarHeight);
                 }
                 anchors.horizontalCenter: parent.horizontalCenter

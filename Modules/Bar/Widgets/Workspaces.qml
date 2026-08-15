@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
 import qs.Core
+import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets
 import "WorkspacesWheel.js" as WheelHelper
 
@@ -19,16 +20,16 @@ Item {
     // --- Workspace Data ---
     // ponytail: map rebuilt on values change, O(N) total instead of O(M*N) per-dot scan
     property var wsMap: {
-        var map = {};
-        var all = Hyprland.workspaces.values;
+        const map = {};
+        const all = Hyprland.workspaces.values;
         for (let i = 0; i < all.length; i++)
             map[all[i].id] = all[i];
         return map;
     }
 
     property int maxWorkspaceId: {
-        var maxId = 0;
-        var all = Hyprland.workspaces.values;
+        let maxId = 0;
+        const all = Hyprland.workspaces.values;
         for (let i = 0; i < all.length; i++)
             if (all[i].id > maxId)
                 maxId = all[i].id;
@@ -98,11 +99,7 @@ Item {
                     }
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: Theming.motionDurationFastEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
-                        }
+                        MatusBarColorAnimation {}
                     }
 
                     MouseArea {

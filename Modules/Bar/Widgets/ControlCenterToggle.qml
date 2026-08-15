@@ -18,11 +18,7 @@ MatusBarPillWidget {
         color: (MatusNetworkService.wifiConnected || MatusNetworkService.ethernetConnected) ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
         Behavior on color {
-            ColorAnimation {
-                duration: Theming.motionDurationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
-            }
+            MatusBarColorAnimation {}
         }
     }
 
@@ -34,11 +30,7 @@ MatusBarPillWidget {
         color: MatusBluetoothService.btEnabled ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
         Behavior on color {
-            ColorAnimation {
-                duration: Theming.motionDurationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
-            }
+            MatusBarColorAnimation {}
         }
     }
 
@@ -50,11 +42,7 @@ MatusBarPillWidget {
         color: (MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0) ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint) : Theming.primary
 
         Behavior on color {
-            ColorAnimation {
-                duration: Theming.motionDurationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
-            }
+            MatusBarColorAnimation {}
         }
     }
 }

@@ -38,24 +38,25 @@ Item {
     readonly property int compactPad: Math.round(padH * 0.5)
     readonly property int padV: Math.round(Theming.spacingSm * s)
     readonly property int itemSpacing: Math.round(Theming.spacingSm * s)
+    // Width of the tray items row alone (without pill padding or arrow)
+    readonly property real itemsWidth: SystemTray.items.values.length === 0 ? 0 : SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing
     readonly property real targetWidth: {
         if (SystemTray.items.values.length === 0)
             return 0;
 
-        const itemsWidth = SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing;
         if (!MatusConfig.barTrayCompact)
             return itemsWidth + padH * 2;
 
         const arrowWidth = Theming.barPillHeight;
         return expanded ? (arrowWidth + itemSpacing + itemsWidth + compactPad * 2) : Theming.barPillHeight;
     }
-    property real currentLeftMargin: {
+    readonly property real currentLeftMargin: {
         if (!MatusConfig.barTrayCompact)
             return padH;
 
         return expanded ? compactPad : 0;
     }
-    property real arrowContainerWidth: {
+    readonly property real arrowContainerWidth: {
         if (!MatusConfig.barTrayCompact)
             return Theming.iconSizeSm;
 
@@ -221,11 +222,10 @@ Item {
             height: parent.height
             clip: true
             width: {
-                const totalW = SystemTray.items.values.length * (Theming.barPillHeight + root.itemSpacing) - root.itemSpacing;
                 if (!MatusConfig.barTrayCompact)
-                    return totalW;
+                    return root.itemsWidth;
 
-                return root.expanded ? totalW : 0;
+                return root.expanded ? root.itemsWidth : 0;
             }
             opacity: {
                 if (!MatusConfig.barTrayCompact)
