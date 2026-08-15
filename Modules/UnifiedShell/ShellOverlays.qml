@@ -22,7 +22,7 @@ Item {
 
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
     // Without this, the click-outside scrim in BarPopout collapses to 0×0 and
-    // clicks outside an open popup fall through instead of triggering closeRequested.
+    // clicks outside an open popup are swallowed by the shell surface instead of triggering closeRequested.
     anchors.fill: parent
 
     // Notification preloaded to catch incoming events on boot.
