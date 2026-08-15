@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Core
 import qs.Components.Visual
@@ -5,16 +7,19 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
+    // --- Public API ---
     property string iconName: ""
     property string text: ""
     property bool showIcon: true
     property bool showText: true
-    readonly property real _paddingHorizontal: Math.round(18 * Theming.paddingMultiplier)
-    readonly property real _paddingVertical: Math.round(10 * Theming.paddingMultiplier)
-    readonly property real _iconTextSpacing: Theming.spacing
 
-    implicitHeight: contentRow.implicitHeight + _paddingVertical * 2
-    implicitWidth: contentRow.implicitWidth + _paddingHorizontal * 2
+    // --- Local State ---
+    readonly property real paddingHorizontal: Math.round(18 * Theming.paddingMultiplier)
+    readonly property real paddingVertical: Math.round(10 * Theming.paddingMultiplier)
+    readonly property real iconTextSpacing: Theming.spacing
+
+    implicitHeight: contentRow.implicitHeight + paddingVertical * 2
+    implicitWidth: contentRow.implicitWidth + paddingHorizontal * 2
     radius: height / 2
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.baseTransparency)
 
@@ -22,11 +27,9 @@ Rectangle {
         id: contentRow
 
         anchors.centerIn: parent
-        spacing: root._iconTextSpacing
+        spacing: root.iconTextSpacing
 
         MatusIcon {
-            id: iconText
-
             visible: root.showIcon && root.iconName !== ""
             text: root.iconName
             color: Theming.primary
@@ -35,8 +38,6 @@ Rectangle {
         }
 
         Text {
-            id: labelText
-
             visible: root.showText && root.text !== ""
             text: root.text
             color: Theming.surfaceOn

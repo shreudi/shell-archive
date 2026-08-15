@@ -102,9 +102,6 @@ Matushell/
 │   │   ├── MatusDestroyableLoader # Loader with toggle/pending/timer pattern + retainOnClose modes
 │   │   ├── MatusDetailHost       # Animated detail panel host with retained state
 │   │   └── MatusFloatingWindow   # Styled xdg toplevel window (Hub) with focus-restore handling
-│   ├── Osd/                  # On-screen display overlays
-│   │   ├── MatusOsdProgress      # Progress bar OSD overlay
-│   │   └── MatusOsdText          # Text-only OSD overlay
 │   ├── Shapes/              # M3 Expressive shape library
 │   │   ├── MaterialShape         # Wrapper exposing 35 shape presets
 │   │   └── vendor/               # Vendored end-4/rounded-polygon-qmljs (Apache 2.0, verbatim; refresh via scripts/update-material-shapes.sh; excluded from check.sh + convention linter)
@@ -151,6 +148,7 @@ Matushell/
 │   ├── Hub/            # Settings hub (regular xdg toplevel window; Tabs/ + Shared/)
 │   ├── Lockscreen/     # Lock screen (WlSessionLock + PAM authentication)
 │   ├── Osd/            # On-screen display (volume, brightness)
+│   │   └── Components/     # OSD content cards (OsdProgress, OsdText)
 │   ├── Polkit/         # Polkit authentication dialog (wraps Quickshell PolkitAgent)
 │   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
 │   └── UnifiedShell/   # Single matushell:shell surface (caelestia-style: one window, everything else is an Item)

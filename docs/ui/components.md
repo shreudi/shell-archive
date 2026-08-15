@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOsdProgress, MatusOsdText, MatusOverlays, MatusFocusGrab, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOverlays, MatusFocusGrab, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -297,19 +297,9 @@ Styled xdg toplevel window (`Components/Overlays/MatusFloatingWindow.qml`) used 
 
 ---
 
-## 6. OSD (`Components/Osd/`)
+## 6. Visual (`Components/Visual/`)
 
-### 6.1 `MatusOsdProgress`
-Progress bar OSD overlay. Shows icon + animated progress bar + label text. Uses fixed `implicitWidth: 400`.
-
-### 6.2 `MatusOsdText`
-Text-only OSD overlay. Shows icon + label text (suspend countdown, notifications).
-
----
-
-## 7. Visual (`Components/Visual/`)
-
-### 7.0 `MatusIcon`
+### 6.0 `MatusIcon`
 Material Symbols icon text element with variable-font axes. Extends `Text`. All icons must use `MatusIcon` instead of bare `Text` — see [font-rendering.md](font-rendering.md).
 *   **Properties:**
     *   `fill` (`real`, Default: `0`): 0 = outlined, 1 = filled icon variant.
@@ -317,7 +307,7 @@ Material Symbols icon text element with variable-font axes. Extends `Text`. All 
 *   **Built-in:** Sets `font.family: Theming.fontFamilyIcon`, `font.hintingPreference: Font.PreferNoHinting`, and `font.variableAxes` with `FILL`/`GRAD`/`opsz`/`wght` (opsz tracks pixel size, wght mirrors inherited weight).
 *   **Usage:** Override `text`, `color`, `font.pixelSize`, `Layout.*` as needed. Use `fill: 1` for filled icons.
 
-### 7.1 `RoundCorner`
+### 6.1 `RoundCorner`
 Shape that renders a precise 90-degree quarter circle. Used for hugging panels.
 *   **Properties:**
     *   `corner` (`enum`, Options: `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`).
@@ -325,15 +315,15 @@ Shape that renders a precise 90-degree quarter circle. Used for hugging panels.
     *   `color` (`color`): Fill color.
 *   **Rule:** Always uses `Shape.CurveRenderer` for anti-aliasing. Do not use `layer.enabled` to clip corners.
 
-### 7.2 `MatusRipple`
+### 6.2 `MatusRipple`
 Shader-driven circular ink ripple overlay.
 *   **Pattern:** Attach as `anchors.fill: parent`, call `triggerRipple(mouse.x, mouse.y)` on click. Uses `Shaders/qsb/ripple.frag.qsb`.
 
-### 7.3 `MatusCircularProgress`
+### 6.3 `MatusCircularProgress`
 Determinate or indeterminate circular progress indicator.
 *   **Features:** Uses anti-aliased SVG arc parsing. Indeterminate mode uses infinite spinning loop. Center slot customizable via `contentItem` alias.
 
-### 7.4 `MatusLinearProgress`
+### 6.4 `MatusLinearProgress`
 Linear **indeterminate** progress bar — the Material Android "disjoint" linear indicator (matching MDC-Android's `LinearIndeterminateDisjointAnimatorDelegate`, the same look Caelestia's nexus Wi-Fi page uses). Two `primary` segments sweep left→right with staggered timing over an 1800ms cycle on a `secondaryContainer` track. Used for the Control Center Wi-Fi scanning state.
 *   **Properties:**
     *   `running` (`bool`, Default: `false`): Gates the master 0→1 progress animation and fades the content out when `false`. Height is a constant `barHeight` slot (the surrounding layout never shifts when scanning starts/stops).
@@ -342,13 +332,13 @@ Linear **indeterminate** progress bar — the Material Android "disjoint" linear
     *   `barHeight` (`real`, Default: `Theming.spacingSm` = 4px): Track/segment height.
 *   **Implementation:** A single `NumberAnimation` drives `_progress` 0→1 (1800ms, linear, looping). Each of the four segment edges (seg1 left/right, seg2 left/right) is computed per-frame from `_progress` via a JS cubic-bezier solver (WebKit `UnitBezier` Newton-Raphson) using the exact MDC constants — durations `[533, 567, 850, 750]`, delays `[1267, 1000, 333, 0]`, curves `[(0.2,0,0.8,1), (0.4,0,1,1), (0.0,0,0.65,1), (0.1,0,0.45,1)]`. This is a pure-QML port (no native plugin). Set `Layout.fillWidth: true` at the use site.
 
-### 7.5 `MatusSpinner`
+### 6.5 `MatusSpinner`
 Rotating "sync" icon for loading/scanning states. Inherits from `Text`, so `color`, `font.pixelSize`, `opacity`, and `Layout.*` properties can be overridden directly.
 *   **Properties:**
     *   `running` (`bool`, Default: `true`): Starts/stops the rotation animation.
     *   `speed` (`int`, Default: `1500`): Full rotation duration in ms.
 
-### 7.6 `MaterialLoadingIndicator`
+### 6.6 `MaterialLoadingIndicator`
 Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 Expressive shapes (`SoftBurst → Cookie9Sided → Pill → Sunny → Cookie4Sided → Oval`) every 650ms. Pentagon is excluded — its centroid is off-center (AABB-centered ≠ centroid-centered), causing wobble during rotation (Caelestia drops it for the same reason in icon contexts). The shape morph uses `ShapeCanvas`'s built-in auto-morph (350ms M3 Expressive fast spatial curve). A continuous linear base rotation (0→360 over 4666ms) plus a per-leap underdamped spring (stiffness=180, ζ=0.6) drive the twist (`pos * 60°`) and scale pulse (`1 + vel * 0.14 / v_max`) concurrently (Caelestia approach). Uses `MaterialShape` internally. **No `Matus` prefix** — deliberate exception matching the upstream component name (same convention as `MaterialShape` itself). Heavier than `MatusSpinner`; prefer the spinner for compact/list-row contexts and this one for larger placeholder areas (thumbnail grids, media art loading, full-panel loading states).
 *   **Properties:**
     *   `loading` (`bool`, Default: `true`): Gates all animations. Set to `false` to stop spin/leap.
@@ -357,14 +347,14 @@ Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 
     *   `shapeColor` (`color`, Default: `Theming.primaryContainerOn`): Inner morphing shape fill.
 *   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `Modules/Hub/Tabs/Wallpaper/WallpaperPicker.qml` delegate grid for the reference wiring inside a thumbnail loader).
 
-### 7.7 `MatusDivider`
+### 6.7 `MatusDivider`
 Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVariant`. Override `width` or `visible` for special cases. Used between sections in the Control Center and Hub.
 
 ---
 
-## 8. Shapes (`Components/Shapes/`)
+## 7. Shapes (`Components/Shapes/`)
 
-### 8.1 `MaterialShape`
+### 7.1 `MaterialShape`
 Wrapper exposing all 35 M3 Expressive shape presets from the vendored `rounded-polygon-qmljs` library. **No `Matus` prefix** — deliberate, since the wrapper is literally a Material shape. Extends upstream's `ShapeCanvas` (a `Canvas`-based renderer that draws cubic Béziers via `bezierCurveTo`).
 *   **Renderer note:** Canvas-based (CPU rasterization). Fine for static widgets (badges, toggles, icons, settings rows). For frequently-animating shapes, prefer the GPU `QtQuick.Shapes` pattern used by `RoundCorner`/`MatusCircularProgress`.
 *   **Morph animation:** `ShapeCanvas` automatically animates between shapes over 350ms (M3 Expressive fast spatial curve) when `shape`/`shapeString` changes. Driven by the upstream `shapes/morph.js` `Morph` class.
@@ -385,7 +375,7 @@ Wrapper exposing all 35 M3 Expressive shape presets from the vendored `rounded-p
     ```
 *   **35 available shapes** (enum value / shapeString): `Circle`, `Square`, `Slanted`, `Arch`, `Fan`, `Arrow`, `SemiCircle`, `Oval`, `Pill`, `Triangle`, `Diamond`, `ClamShell`, `Pentagon`, `Gem`, `Sunny`, `VerySunny`, `Cookie4Sided`, `Cookie6Sided`, `Cookie7Sided`, `Cookie9Sided`, `Cookie12Sided`, `Ghostish`, `Clover4Leaf`, `Clover8Leaf`, `Burst`, `SoftBurst`, `Boom`, `SoftBoom`, `Flower`, `Puffy`, `PuffyDiamond`, `PixelCircle`, `PixelTriangle`, `Bun`, `Heart`.
 
-### 8.2 Vendored library (`Components/Shapes/vendor/`)
+### 7.2 Vendored library (`Components/Shapes/vendor/`)
 The `vendor/` subfolder contains the upstream [`end-4/rounded-polygon-qmljs`](https://github.com/end-4/rounded-polygon-qmljs) library (Apache 2.0), tracked verbatim — no local modifications.
 *   **Pinned commit + refresh:** `vendor/UPSTREAM_SHA` records the current commit SHA. Refresh via `./scripts/update-material-shapes.sh [ref]` (default ref: `main`).
 *   **Do not edit files under `vendor/`.** Contribute fixes upstream and re-run the update script.
@@ -395,7 +385,7 @@ The `vendor/` subfolder contains the upstream [`end-4/rounded-polygon-qmljs`](ht
 
 ---
 
-## 9. Related: `MatusOverlays` (Core Singleton)
+## 8. Related: `MatusOverlays` (Core Singleton)
 
 Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouples bar toggle widgets from their target panels. Instead of injecting panel references into widgets, widgets emit signals via `MatusOverlays` and the shell root wires them to the appropriate panel's `toggle()`.
 *   **Properties:** `barContent` (`var`), `drawersContent` (`var`) — registry slots filled by each module's `Component.onCompleted`; `activePopups` (`int`) — open-panel counter driving bar auto-reveal. `shellReady` (`readonly bool`) — composite readiness gate (`configLoaded && barContent && drawersContent`) that visible shell surfaces gate their reveal on. See [startup-and-boot.md](../architecture/startup-and-boot.md).
@@ -404,7 +394,7 @@ Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouple
 
 ---
 
-## 10. Related: `MatusFocusGrab` (Core Singleton)
+## 9. Related: `MatusFocusGrab` (Core Singleton)
 
 Shared input focus grabber (`qs.Core`, file `Core/MatusFocusGrab.qml`) managing compositor-side focus grabs via the `hyprland_focus_grab_v1` Wayland protocol (Quickshell's `HyprlandFocusGrab` type). Centralizes overlay panel click-outside dismissal and handles active toplevel focus snapshot/restore to bypass Hyprland's MRU fallback bug.
 *   **Properties:**

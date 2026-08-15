@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
@@ -7,12 +9,14 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
+    // --- Public API ---
     property string iconName: ""
     property real value: 0
     property string label: ""
     property bool showIcon: true
     property bool showLabel: true
 
+    // Raw-pixel panel size convention
     implicitWidth: 400
     implicitHeight: 50
     radius: height / 2
@@ -37,8 +41,6 @@ Rectangle {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             value: root.value
-            enabled: true
-            active: true
             variant: MatusSlider.Variant.XXS
             leftPadding: 0
             rightPadding: 0
