@@ -8,7 +8,8 @@ import qs.Core
 import qs.Services
 
 // Per-screen audio frequency mountain-wave visualizer.
-// Sits at WlrLayer.Bottom — above the wallpaper (Background layer) but below
+// Sits at WlrLayer.Bottom
+// Rended above the wallpaper (Background layer) but below
 // all application windows and the rest of the shell (Top/Overlay layers).
 // Fully click-through: a Region XOR mask removes all input capture.
 //
@@ -80,11 +81,11 @@ Variants {
                     if (data.length < 2)
                         return;
 
-                    var inset = vis.frameInset;
-                    var drawWidth = width - 2 * inset;
-                    var visibleHeight = height - inset;
-                    var drawHeight = visibleHeight * amplitudeScale;
-                    var baseY = visibleHeight;
+                    const inset = vis.frameInset;
+                    const drawWidth = width - 2 * inset;
+                    const visibleHeight = height - inset;
+                    const drawHeight = visibleHeight * amplitudeScale;
+                    const baseY = visibleHeight;
 
                     ctx.beginPath();
 
@@ -126,7 +127,7 @@ Variants {
 
                 anchors.fill: parent
                 onPaint: {
-                    var ctx = getContext("2d");
+                    const ctx = getContext("2d");
                     ctx.clearRect(0, 0, width, height);
                     drawMountainWave(ctx, MatusCavaService.cavaData, true);
                     drawMountainWave(ctx, MatusCavaService.cavaData, false);

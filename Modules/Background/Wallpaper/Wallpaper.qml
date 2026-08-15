@@ -8,8 +8,7 @@ Item {
     id: root
 
     LazyLoader {
-        // Wait for config to load before evaluating wallpaperEnabled — defaults are true,
-        // so without this guard a disabled wallpaper would still load on startup.
+        // Only load if wallpaper enabled in config
         activeAsync: MatusConfig.configLoaded && MatusConfig.wallpaperEnabled
 
         WallpaperContent {}

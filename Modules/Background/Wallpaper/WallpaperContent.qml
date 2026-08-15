@@ -23,6 +23,8 @@ Variants {
 
         required property var modelData
 
+        // --- Local State ---
+
         // Empty until config loads so the bundled default isn't shown when a saved
         // path exists (avoids default→saved wallpaper flash at boot).
         property string currentPath: {
@@ -30,13 +32,14 @@ Variants {
                 return "";
             if (MatusConfig.wallpaperPath.length > 0)
                 return MatusConfig.wallpaperPath;
-            return Qt.resolvedUrl("../../assets/wallpaper/matushell.png");
+            return defaultWallpaper;
         }
+        readonly property url defaultWallpaper: Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
         property string currentTransitionMode: "fade"
         readonly property var transitionModes: ["fade", "zoomIn", "zoomOut"]
 
         function resolveTransitionMode() {
-            var pref = MatusConfig.wallpaperTransition;
+            const pref = MatusConfig.wallpaperTransition;
             if (pref === "fade")
                 return "fade";
             if (pref === "zoom")
@@ -44,6 +47,28 @@ Variants {
             if (transitionModes.includes(pref))
                 return pref;
             return transitionModes[Math.floor(Math.random() * transitionModes.length)];
+        }
+
+        function scaleForMode(mode) {
+            return mode === "zoomIn" ? 0.9 : mode === "zoomOut" ? 1.1 : 1.0;
+        }
+
+        // Swap to the hidden image layer: set source, then crossfade once decoded
+        // (immediately if cached, otherwise after statusChanged fires Ready).
+        function crossfadeTo(image) {
+            const anim = image === wallpaper1 ? transAnim1 : transAnim2;
+            image.source = currentPath;
+            if (image.status === Image.Ready) {
+                anim.restart();
+                return;
+            }
+            const conn = status => {
+                if (image.status === Image.Ready) {
+                    anim.restart();
+                    image.statusChanged.disconnect(conn);
+                }
+            };
+            image.statusChanged.connect(conn);
         }
 
         screen: modelData
@@ -67,34 +92,7 @@ Variants {
                 return;
 
             currentTransitionMode = resolveTransitionMode();
-
-            if (wallpaper1.visible) {
-                wallpaper2.source = currentPath;
-                if (wallpaper2.status === Image.Ready)
-                    transAnim2.restart();
-                else {
-                    const conn = status => {
-                        if (wallpaper2.status === Image.Ready) {
-                            transAnim2.restart();
-                            wallpaper2.statusChanged.disconnect(conn);
-                        }
-                    };
-                    wallpaper2.statusChanged.connect(conn);
-                }
-            } else {
-                wallpaper1.source = currentPath;
-                if (wallpaper1.status === Image.Ready)
-                    transAnim1.restart();
-                else {
-                    const conn = status => {
-                        if (wallpaper1.status === Image.Ready) {
-                            transAnim1.restart();
-                            wallpaper1.statusChanged.disconnect(conn);
-                        }
-                    };
-                    wallpaper1.statusChanged.connect(conn);
-                }
-            }
+            crossfadeTo(wallpaper1.visible ? wallpaper2 : wallpaper1);
         }
 
         // Fallback behind the wallpaper (loading, decode error, no image picked yet).
@@ -106,120 +104,102 @@ Variants {
             z: -1
         }
 
+        // Dual image layers; visibility/z swapped by the crossfade animations.
         Item {
             id: staticWallpaperContainer
 
             anchors.fill: parent
             z: 1
 
-            Image {
+            WallpaperImage {
                 id: wallpaper1
 
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectCrop
+                fallbackSource: bgRoot.defaultWallpaper
                 visible: true
-                z: 1
                 opacity: 1
-                scale: 1.0
-                transformOrigin: Item.Center
-                onStatusChanged: if (status === Image.Error) {
-                    var dp = Qt.resolvedUrl("../../assets/wallpaper/matushell.png");
-                    if (source !== dp)
-                        source = dp;
-                }
             }
 
-            Image {
+            WallpaperImage {
                 id: wallpaper2
 
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectCrop
+                fallbackSource: bgRoot.defaultWallpaper
                 visible: false
-                z: 1
                 opacity: 0
-                scale: 1.0
-                transformOrigin: Item.Center
-                onStatusChanged: if (status === Image.Error) {
-                    var dp = Qt.resolvedUrl("../../assets/wallpaper/matushell.png");
-                    if (source !== dp)
-                        source = dp;
-                }
             }
         }
 
-        // Hardcoded transition timings (500ms opacity OutCubic, 700ms spatial OutExpo).
-        // Intentionally not tokenized — unique to wallpaper crossfade, only appears here.
-        SequentialAnimation {
+        CrossfadeAnimation {
             id: transAnim1
 
-            ScriptAction {
-                script: {
-                    wallpaper1.visible = true;
-                    wallpaper1.z = 2;
-                    wallpaper2.z = 1;
-                }
-            }
-            ParallelAnimation {
-                NumberAnimation {
-                    target: wallpaper1
-                    property: "opacity"
-                    from: 0
-                    to: 1
-                    duration: 500
-                    easing.type: Easing.OutCubic
-                }
-                NumberAnimation {
-                    target: wallpaper1
-                    property: "scale"
-                    from: bgRoot.currentTransitionMode === "zoomIn" ? 0.9 : (bgRoot.currentTransitionMode === "zoomOut" ? 1.1 : 1.0)
-                    to: 1.0
-                    duration: 700
-                    easing.type: Easing.OutExpo
-                }
-            }
-            ScriptAction {
-                script: {
-                    wallpaper2.visible = false;
-                    wallpaper2.opacity = 0;
-                    wallpaper2.scale = 1.0;
-                }
-            }
+            incoming: wallpaper1
+            outgoing: wallpaper2
+            startScale: bgRoot.scaleForMode(bgRoot.currentTransitionMode)
         }
 
-        SequentialAnimation {
+        CrossfadeAnimation {
             id: transAnim2
 
-            ScriptAction {
-                script: {
-                    wallpaper2.visible = true;
-                    wallpaper2.z = 2;
-                    wallpaper1.z = 1;
-                }
+            incoming: wallpaper2
+            outgoing: wallpaper1
+            startScale: bgRoot.scaleForMode(bgRoot.currentTransitionMode)
+        }
+    }
+
+    // Wallpaper layer with built-in fallback to the bundled default on decode error.
+    component WallpaperImage: Image {
+        id: wallpaperImage
+
+        required property url fallbackSource
+
+        anchors.fill: parent
+        fillMode: Image.PreserveAspectCrop
+        z: 1
+        scale: 1.0
+        onStatusChanged: if (status === Image.Error && source !== wallpaperImage.fallbackSource)
+            source = wallpaperImage.fallbackSource
+    }
+
+    // Hardcoded transition timings (500ms opacity OutCubic, 700ms spatial OutExpo).
+    // Intentionally not tokenized — unique to wallpaper crossfade, only appears here.
+    // Raises `incoming` above `outgoing`, animates opacity + zoom scale, resets `outgoing`.
+    component CrossfadeAnimation: SequentialAnimation {
+        id: crossfade
+
+        required property Item incoming
+        required property Item outgoing
+        // Zoom start scale: 0.9 zoomIn / 1.1 zoomOut / 1.0 plain fade.
+        required property real startScale
+
+        ScriptAction {
+            script: {
+                crossfade.incoming.visible = true;
+                crossfade.incoming.z = 2;
+                crossfade.outgoing.z = 1;
             }
-            ParallelAnimation {
-                NumberAnimation {
-                    target: wallpaper2
-                    property: "opacity"
-                    from: 0
-                    to: 1
-                    duration: 500
-                    easing.type: Easing.OutCubic
-                }
-                NumberAnimation {
-                    target: wallpaper2
-                    property: "scale"
-                    from: bgRoot.currentTransitionMode === "zoomIn" ? 0.9 : (bgRoot.currentTransitionMode === "zoomOut" ? 1.1 : 1.0)
-                    to: 1.0
-                    duration: 700
-                    easing.type: Easing.OutExpo
-                }
+        }
+        ParallelAnimation {
+            NumberAnimation {
+                target: crossfade.incoming
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: 500
+                easing.type: Easing.OutCubic
             }
-            ScriptAction {
-                script: {
-                    wallpaper1.visible = false;
-                    wallpaper1.opacity = 0;
-                    wallpaper1.scale = 1.0;
-                }
+            NumberAnimation {
+                target: crossfade.incoming
+                property: "scale"
+                from: crossfade.startScale
+                to: 1.0
+                duration: 700
+                easing.type: Easing.OutExpo
+            }
+        }
+        ScriptAction {
+            script: {
+                crossfade.outgoing.visible = false;
+                crossfade.outgoing.opacity = 0;
+                crossfade.outgoing.scale = 1.0;
             }
         }
     }

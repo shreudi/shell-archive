@@ -81,7 +81,7 @@ Connections {
 
 ## 5. Black Boot Backdrop
 
-The `Wallpaper` PanelWindow uses `color: "black"` (`WallpaperContent.qml:56`) for a true black first frame. The in-card `baseColor` Rectangle (`Theming.surface`) handles normal crossfade fallback only.
+The `Wallpaper` PanelWindow uses `color: "black"` (`WallpaperContent.qml:81`) for a true black first frame. The in-card `baseColor` Rectangle (`Theming.surface`) handles normal crossfade fallback only.
 
 ---
 
