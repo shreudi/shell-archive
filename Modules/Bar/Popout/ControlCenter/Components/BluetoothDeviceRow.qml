@@ -25,7 +25,7 @@ Rectangle {
     property string busyStatus: ""
     property string signalStrength: ""
 
-    readonly property string _subtitleText: {
+    readonly property string subtitleText: {
         if (root.isBusy) {
             if (root.busyStatus === "pairing")
                 return "Pairing...";
@@ -89,7 +89,7 @@ Rectangle {
             }
 
             Text {
-                text: root._subtitleText
+                text: root.subtitleText
                 color: root.isBusy ? Theming.primary : (root.isConnected ? Theming.primaryContainerOn : Theming.surfaceVariantOn)
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmall

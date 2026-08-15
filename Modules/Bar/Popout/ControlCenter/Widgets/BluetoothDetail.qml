@@ -134,8 +134,6 @@ Rectangle {
             bottomRightRadius: Theming.radiusSm
 
             Text {
-                id: btHeaderLabel
-
                 anchors.left: parent.left
                 anchors.leftMargin: Theming.spacingLg
                 anchors.verticalCenter: parent.verticalCenter
@@ -154,8 +152,6 @@ Rectangle {
             }
 
             MouseArea {
-                id: btHeaderMA
-
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor

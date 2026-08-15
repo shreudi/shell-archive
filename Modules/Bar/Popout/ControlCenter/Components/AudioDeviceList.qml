@@ -61,8 +61,6 @@ Rectangle {
 
         // Device scrollable list
         Flickable {
-            id: deviceFlickable
-
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: width
@@ -84,7 +82,7 @@ Rectangle {
                         if (!Pipewire.ready)
                             return [];
 
-                        var devices = root.filterNodes(Pipewire.nodes.values);
+                        const devices = root.filterNodes(Pipewire.nodes.values);
                         var def = root.defaultNode;
                         if (def) {
                             var idx = devices.findIndex(n => {

@@ -29,8 +29,6 @@ Rectangle {
         spacing: Theming.spacing
 
         MatusIcon {
-            id: statusIcon
-
             text: root.isError ? "error" : "check_circle"
             color: root.isError ? Theming.error : Theming.primary
             font.pixelSize: Theming.iconSize

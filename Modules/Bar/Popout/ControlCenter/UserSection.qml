@@ -30,8 +30,6 @@ Rectangle {
 
         // Profile picture with circular clip
         Item {
-            id: avatarContainer
-
             width: Theming.iconCircleSize * 1.2
             height: Theming.iconCircleSize * 1.2
 

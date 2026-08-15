@@ -2,12 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Overlays
-import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.ControlCenter.Components
 
@@ -115,8 +113,6 @@ Rectangle {
             bottomRightRadius: Theming.radiusSm
 
             Text {
-                id: wifiHeaderLabel
-
                 anchors.left: parent.left
                 anchors.leftMargin: Theming.spacingLg
                 anchors.verticalCenter: parent.verticalCenter
@@ -135,8 +131,6 @@ Rectangle {
             }
 
             MouseArea {
-                id: scanHeaderMA
-
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor

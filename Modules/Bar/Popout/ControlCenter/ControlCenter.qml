@@ -20,16 +20,11 @@ Item {
     readonly property int popupWidth: 380
     readonly property int popupMaxMargin: 80
     property real collapsedContentHeight: 400
+    readonly property real maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - popupMaxMargin)
     // Headroom for detail-host expand overshoot during rapid crossfade.
     // See docs/ui/motion-and-shapes.md section 3.5.
     readonly property real detailCrossOvershootBuffer: Theming.panelPaddingLg * 4
     readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + getDetailHeightForSection("network") + detailCrossOvershootBuffer + overlay.overshootBuffer)
-    readonly property real maxHeight: {
-        if (!bar || !bar.screen)
-            return 600;
-
-        return Math.max(300, bar.screen.height - popupMaxMargin);
-    }
 
     // --- Local State ---
     property string expandedSection: ""
@@ -121,6 +116,13 @@ Item {
             anchors.margins: Theming.panelPadding
             spacing: Theming.spacingMd
             focus: true
+
+            // Track collapsed height for panel sizing (debounced below)
+            onImplicitHeightChanged: {
+                if (root.expandedSection === "")
+                    heightUpdateTimer.restart();
+            }
+
             Keys.onPressed: function (event) {
                 if (event.key === Qt.Key_Escape) {
                     if (root.expandedSection !== "")
@@ -176,16 +178,6 @@ Item {
                 onCloseRequested: root.close()
             }
         }
-    }
-
-    // Track collapsed height for panel sizing
-    Connections {
-        function onImplicitHeightChanged() {
-            if (root.expandedSection === "")
-                heightUpdateTimer.restart();
-        }
-
-        target: contentInner
     }
 
     Timer {
