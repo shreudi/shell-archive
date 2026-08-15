@@ -104,83 +104,94 @@ Item {
                     MatusIconButton {
                         Layout.alignment: Qt.AlignVCenter
                         iconName: "expand_more"
+                        iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                        rotation: root.expanded ? 180 : 0
+                        onClicked: root.expanded = !root.expanded
+
+                        Behavior on rotation {
+                            NumberAnimation {
+                                duration: Theming.motionDurationFastEffects
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Theming.motionCurveFastEffects
+                            }
+                        }
+                    }
+                }
+            }
+
+            // --- Expandable detail wrapper ---
+            Item {
+                width: parent.width
+                height: root.expanded ? detailLayout.implicitHeight : 0
+                visible: root.expanded || height > 0.5
+                clip: true
+
+                Behavior on height {
+                    NumberAnimation {
+                        duration: root.expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: root.expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
                     }
                 }
 
-                // --- Expandable detail wrapper ---
-                Item {
-                    width: parent.width
-                    height: root.expanded ? detailLayout.implicitHeight : 0
-                    visible: root.expanded || height > 0.5
-                    clip: true
+                // Detail content: body text, action buttons, bottom spacer
+                Column {
+                    id: detailLayout
 
-                    Behavior on height {
-                        NumberAnimation {
-                            duration: root.expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: root.expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+                    x: Theming.panelPaddingSm
+                    width: parent.width - Theming.panelPaddingSm * 2
+                    spacing: Theming.spacingMd
+
+                    Text {
+                        x: Theming.iconCircleSize + Theming.spacingMd
+                        width: parent.width - x
+                        topPadding: Theming.spacingSm
+                        text: root.notifData ? root.notifData.body : ""
+                        visible: text !== ""
+                        color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmall
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 5
+                        elide: Text.ElideRight
+                        textFormat: (root.notifData && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
+                        onLinkActivated: function (link) {
+                            if (link.startsWith("http://") || link.startsWith("https://"))
+                                Qt.openUrlExternally(link);
+
+                            root.linkClicked();
                         }
                     }
 
-                    // Detail content: body text, action buttons, bottom spacer
-                    Column {
-                        id: detailLayout
+                    RowLayout {
+                        width: parent.width
+                        spacing: Theming.spacing
+                        visible: root.notifData && root.notifData.actions && root.notifData.actions.length > 0
+                        height: visible ? implicitHeight : 0
 
-                        x: Theming.panelPaddingSm
-                        width: parent.width - Theming.panelPaddingSm * 2
-                        spacing: Theming.spacingMd
+                        NotificationActions {
+                            id: notifActions
 
-                        Text {
-                            x: Theming.iconCircleSize + Theming.spacingMd
-                            width: parent.width - x
-                            topPadding: Theming.spacingSm
-                            text: root.notifData ? root.notifData.body : ""
-                            visible: text !== ""
-                            color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            wrapMode: Text.WordWrap
-                            maximumLineCount: 5
-                            elide: Text.ElideRight
-                            textFormat: (root.notifData && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
-                            onLinkActivated: function (link) {
-                                if (link.startsWith("http://") || link.startsWith("https://"))
-                                    Qt.openUrlExternally(link);
-
-                                root.linkClicked();
-                            }
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
+                            notifData: root.notifData
+                            onInvoked: root.actionInvoked()
                         }
 
-                        RowLayout {
-                            width: parent.width
-                            spacing: Theming.spacing
-                            visible: root.notifData && root.notifData.actions && root.notifData.actions.length > 0
-                            height: visible ? implicitHeight : 0
-
-                            NotificationActions {
-                                id: notifActions
-
-                                Layout.fillWidth: true
-                                Layout.alignment: Qt.AlignVCenter
-                                notifData: root.notifData
-                                onInvoked: root.actionInvoked()
-                            }
-
-                            MatusButton {
-                                Layout.alignment: Qt.AlignVCenter
-                                size: MatusButton.Size.XS
-                                showText: false
-                                iconName: "close"
-                                customColor: notifActions.btnColor
-                                customTextColor: notifActions.labelColor
-                                onClicked: exitAnim.start()
-                            }
+                        MatusButton {
+                            Layout.alignment: Qt.AlignVCenter
+                            size: MatusButton.Size.XS
+                            showText: false
+                            iconName: "close"
+                            customColor: notifActions.btnColor
+                            customTextColor: notifActions.labelColor
+                            onClicked: exitAnim.start()
                         }
+                    }
 
-                        Item {
-                            width: parent.width
-                            height: Theming.spacing
-                        }
+                    Item {
+                        width: parent.width
+                        height: Theming.spacing
                     }
                 }
             }
