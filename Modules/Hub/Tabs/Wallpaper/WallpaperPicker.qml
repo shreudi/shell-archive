@@ -10,6 +10,7 @@ import qs.Services
 import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Hub
+import qs.Modules.Hub.Shared
 
 HubPageBase {
     id: root
