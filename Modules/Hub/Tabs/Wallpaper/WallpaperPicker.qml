@@ -155,6 +155,10 @@ HubPageBase {
                             anchors.fill: parent
                             clip: true
                             flickableDirection: Flickable.VerticalFlick
+                            layer.enabled: true
+                            layer.effect: MatusFadeEffect {
+                                view: grid
+                            }
                             leftMargin: Theming.spacingMd
                             //rightMargin: Theming.spacingMd (Dont use right margin, because the scrollbar hidden makes it looks like extra padding)
                             topMargin: Theming.spacingMd
