@@ -21,6 +21,12 @@ Item {
     property int lastPageIdx: 0
 
     // --- Functions ---
+    // Visual nav order for slide direction: the user page sits above the tab
+    // list (sidebar header), so it maps to -1 regardless of registry index.
+    function navOrder(idx: int): int {
+        return idx === PageRegistry.userPageIdx ? -1 : idx;
+    }
+
     function loadPage(idx: int): void {
         if (root.currentPage) {
             root.currentPage.destroy();
@@ -83,7 +89,7 @@ Item {
         ScriptAction {
             script: {
                 const nextIdx = root.hubState.currentPageIdx;
-                slide.y = (nextIdx > root.lastPageIdx ? 1 : -1) * Theming.spacingXl * 2;
+                slide.y = (root.navOrder(nextIdx) > root.navOrder(root.lastPageIdx) ? 1 : -1) * Theming.spacingXl * 2;
                 root.lastPageIdx = nextIdx;
                 root.loadPage(nextIdx);
             }
