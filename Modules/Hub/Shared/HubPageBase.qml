@@ -18,7 +18,6 @@ ColumnLayout {
     id: root
 
     // --- Public API ---
-    required property HubState hubState
     required property string title
     property string titleIconName: ""
     property bool isSubPage: false
@@ -29,6 +28,10 @@ ColumnLayout {
 
     // Reach the enclosing Hub window (WindowInterface) for window controls.
     readonly property var hubWindow: QsWindow.window
+
+    // Resolved from the window scope instead of push initial properties —
+    // required properties on StackView-pushed components fail to apply.
+    readonly property HubState hubState: hubWindow?.hubState ?? null
 
     // --- Signals ---
     signal backClicked

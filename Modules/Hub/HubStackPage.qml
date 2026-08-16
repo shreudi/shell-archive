@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
+import Quickshell
 import qs.Core
 import qs.Modules.Hub
 
@@ -9,22 +10,40 @@ import qs.Modules.Hub
 // stack in HubState survives page destruction, so Component.onCompleted
 // replays the full navigation depth (without animation) when this StackPage
 // is re-created after a top-level tab switch.
+//
+// hubState is resolved from the Hub window scope instead of being passed via
+// incubateObject/push initial properties — required properties on dynamically
+// incubated components fail to apply and warn at runtime.
 StackView {
     id: root
 
     // --- Public API ---
-    required property HubState hubState
     default property list<Component> pages
+
+    // --- Local State ---
+    readonly property HubState hubState: QsWindow.window?.hubState ?? null
 
     // --- Functions ---
     function openSubPage(idx: int, immediate: bool): void {
         const page = root.pages[idx];
         if (!page) {
             MatusLogger.warn("Hub", "HubStackPage: invalid sub-page index " + idx);
-            root.hubState.closeSubPage();
+            root.hubState?.closeSubPage();
             return;
         }
-        push(page, { hubState: root.hubState }, immediate ? StackView.Immediate : StackView.PushTransition);
+        push(page, immediate ? StackView.Immediate : StackView.PushTransition);
+    }
+
+    function replayFromState(): void {
+        if (root.depth > 1 || !root.hubState)
+            return;
+
+        // Push index 0 (the home view) immediately, then replay any sub-pages
+        // from the state stack — restoring depth after a tab switch recreation.
+        root.openSubPage(0, true);
+        for (const idx of root.hubState.subPageIdxStack) {
+            root.openSubPage(idx, true);
+        }
     }
 
     // --- Bindings ---
@@ -97,14 +116,10 @@ StackView {
     }
 
     // --- Child Objects ---
-    Component.onCompleted: {
-        // Push index 0 (the home view) immediately, then replay any sub-pages
-        // from the state stack — restoring depth after a tab switch recreation.
-        openSubPage(0, true);
-        for (const idx of root.hubState.subPageIdxStack) {
-            openSubPage(idx, true);
-        }
-    }
+    Component.onCompleted: root.replayFromState()
+
+    // Window scope can resolve after completion — replay once it does.
+    onHubStateChanged: root.replayFromState()
 
     Connections {
         function onSubPageOpened(idx: int) {

@@ -2,10 +2,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Nexus-style navigation state. One instance lives per Hub window, threaded
-// down via required properties — never a singleton. The subPageIdxStack
-// outlives top-level page destruction so HubStackPage can replay the exact
-// navigation depth when a page is re-created after a tab switch.
+// Nexus-style navigation state. One instance lives on the Hub window, resolved
+// by HubPageBase/HubStackPage via the window scope (QsWindow.window.hubState)
+// — never a singleton. The subPageIdxStack outlives top-level page destruction
+// so HubStackPage can replay the exact navigation depth when a page is
+// re-created after a tab switch.
 QtObject {
     id: root
 

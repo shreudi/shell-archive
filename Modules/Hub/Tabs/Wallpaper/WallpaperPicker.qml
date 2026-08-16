@@ -15,8 +15,6 @@ import qs.Modules.Hub.Shared
 HubPageBase {
     id: root
 
-    required property HubState hubState
-
     property int activeProvider: 0
 
     title: "Select wallpaper"

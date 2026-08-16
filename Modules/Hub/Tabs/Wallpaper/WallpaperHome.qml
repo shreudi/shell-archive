@@ -13,8 +13,6 @@ import qs.Modules.Hub.Shared
 HubPageBase {
     id: root
 
-    required property HubState hubState
-
     title: "Wallpaper & Theming"
     titleIconName: "wallpaper"
 

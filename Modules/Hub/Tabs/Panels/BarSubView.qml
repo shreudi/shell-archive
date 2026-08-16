@@ -9,8 +9,6 @@ import qs.Modules.Hub.Shared
 HubPageBase {
     id: root
 
-    required property HubState hubState
-
     // --- Functions ---
     function resetDropdowns() {
         barSettings.resetDropdowns();

@@ -33,7 +33,7 @@ Item {
             return;
         }
 
-        const incubator = comp.incubateObject(container, { hubState: root.hubState });
+        const incubator = comp.incubateObject(container);
         const attach = () => {
             incubator.object.anchors.fill = container;
             root.currentPage = incubator.object;

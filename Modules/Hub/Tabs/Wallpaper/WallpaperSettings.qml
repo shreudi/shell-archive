@@ -10,8 +10,6 @@ import qs.Modules.Hub.Shared
 HubPageBase {
     id: root
 
-    required property HubState hubState
-
     function typeLabel(value) {
         var map = {
             "scheme-tonal-spot": "Tonal spot",

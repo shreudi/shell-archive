@@ -8,8 +8,6 @@ import qs.Modules.Hub.Shared
 HubPageBase {
     id: root
 
-    required property HubState hubState
-
     title: "Appearance Settings"
     isSubPage: true
 
