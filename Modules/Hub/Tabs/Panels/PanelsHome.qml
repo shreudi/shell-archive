@@ -5,13 +5,10 @@ import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Shared
 
-HubView {
+HubPageBase {
     id: root
 
-    signal barSubViewRequested
-    signal traySubViewRequested
-    signal workspaceSubViewRequested
-    signal dockSubViewRequested
+    required property HubState hubState
 
     title: "Panels"
     titleIconName: "splitscreen"
@@ -22,7 +19,7 @@ HubView {
         iconName: "splitscreen"
         title: "Bar Settings"
         subtitle: "Customize bar shape, height, width, and widgets layout"
-        onClicked: root.barSubViewRequested()
+        onClicked: root.hubState.openSubPage(1)
     }
 
     HubNavRow {
@@ -31,7 +28,7 @@ HubView {
         iconName: "grid_view"
         title: "System Tray Settings"
         subtitle: "Configure compact tray view, hover reveal, and icon tint styling"
-        onClicked: root.traySubViewRequested()
+        onClicked: root.hubState.openSubPage(3)
     }
 
     HubNavRow {
@@ -40,7 +37,7 @@ HubView {
         iconName: "apps"
         title: "Workspace Settings"
         subtitle: "Configure workspace indicator padding and minimum slots count"
-        onClicked: root.workspaceSubViewRequested()
+        onClicked: root.hubState.openSubPage(4)
     }
 
     MatusDivider {}
@@ -51,6 +48,6 @@ HubView {
         iconName: "dock"
         title: "Dock & Launcher"
         subtitle: "Customize application dock pinning, icon styling, and launcher"
-        onClicked: root.dockSubViewRequested()
+        onClicked: root.hubState.openSubPage(2)
     }
 }

@@ -65,8 +65,9 @@ MatusFloatingWindow {
     onCloseRequested: close()
     onClosed: close()
     onCloseFinished: {
-        // Forward dropdown cleanup to the Panels page if it is currently active
-        pagesHost.currentItem?.resetDropdowns?.();
+        // Drill through the HubStackPage (StackView) to reach the active sub-page,
+        // then call resetDropdowns() if available (only BarSubView exposes this).
+        pagesHost.currentItem?.currentItem?.resetDropdowns?.();
     }
 
     // --- Child Objects ---

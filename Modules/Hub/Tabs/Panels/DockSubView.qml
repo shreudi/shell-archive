@@ -2,16 +2,15 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Modules.Hub
+import qs.Modules.Hub.Shared
 
-HubView {
+HubPageBase {
     id: root
 
-    signal backRequested
+    required property HubState hubState
 
     title: "Dock & Launcher"
-    showBackButton: true
-
-    onBackClicked: backRequested()
+    isSubPage: true
 
     DockSettings {
         width: parent.width

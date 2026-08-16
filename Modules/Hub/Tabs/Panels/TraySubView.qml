@@ -2,16 +2,15 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Modules.Hub
+import qs.Modules.Hub.Shared
 
-HubView {
+HubPageBase {
     id: root
 
-    signal backRequested
+    required property HubState hubState
 
     title: "System Tray Settings"
-    showBackButton: true
-
-    onBackClicked: backRequested()
+    isSubPage: true
 
     TraySettings {
         width: parent.width

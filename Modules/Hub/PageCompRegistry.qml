@@ -60,7 +60,27 @@ Singleton {
         },
         // 4 — Panels
         Component {
-            PanelsTab {}
+            HubStackPage {
+                Component {
+                    PanelsHome {}
+                }
+
+                Component {
+                    BarSubView {}
+                }
+
+                Component {
+                    DockSubView {}
+                }
+
+                Component {
+                    TraySubView {}
+                }
+
+                Component {
+                    WorkspaceSubView {}
+                }
+            }
         },
         // 5 — Services
         Component {
