@@ -5,11 +5,10 @@ import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Shared
 
-HubView {
+HubPageBase {
     id: root
 
-    signal nightLightSubViewRequested
-    signal idleSubViewRequested
+    required property HubState hubState
 
     title: "Services"
     titleIconName: "settings"
@@ -32,7 +31,7 @@ HubView {
         iconName: "bedtime"
         title: "Night Light Settings"
         subtitle: "Configure night temperature, day temperature, and scheduled starts"
-        onClicked: root.nightLightSubViewRequested()
+        onClicked: root.hubState.openSubPage(1)
     }
 
     HubNavRow {
@@ -41,6 +40,6 @@ HubView {
         iconName: "schedule"
         title: "Idle Settings"
         subtitle: "Configure auto lock timer, screen off timeout, and auto suspend settings"
-        onClicked: root.idleSubViewRequested()
+        onClicked: root.hubState.openSubPage(2)
     }
 }

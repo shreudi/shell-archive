@@ -64,7 +64,19 @@ Singleton {
         },
         // 5 — Services
         Component {
-            ServicesTab {}
+            HubStackPage {
+                Component {
+                    ServicesHome {}
+                }
+
+                Component {
+                    NightLightSubView {}
+                }
+
+                Component {
+                    IdleSubView {}
+                }
+            }
         },
         // 6 — Plugins (WIP)
         Component {
