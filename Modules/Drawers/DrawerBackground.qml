@@ -5,7 +5,7 @@ import Quickshell.Widgets
 import qs.Core
 import qs.Components.Visual
 
-// Drawer island background shape: mirrors DrawersContent's animated geometry
+// Drawer background shape: mirrors DrawersContent's animated geometry
 // The background morphs in parallel with the content
 // parallel animation prevents 1-frame cross-FBO lag during launcher -> dock transitions.
 Item {
@@ -18,9 +18,9 @@ Item {
     // Mirrors sourced from the content host so the geometry formulas live once.
     readonly property int frameInset: drawers ? drawers.frameInset : 0
     readonly property int overshootBuffer: drawers ? drawers.overshootBuffer : 0
-    readonly property real drawerBulge: drawers ? drawers.bulge : Theming.radiusLg
+    readonly property real roundedCornerRadius: drawers ? drawers.roundedCornerRadius : Theming.bulgeSizeSm
     readonly property real drawerRadius: Theming.radiusLg
-    readonly property real drawerIslandHeight: Math.max(drawerRadius + drawerBulge, drawerHeight)
+    readonly property real drawerShapeHeight: Math.max(drawerRadius + roundedCornerRadius, drawerHeight)
     property real drawerWidth: drawers ? drawers.targetWidth : 0
     property real drawerHeight: drawers ? drawers.targetHeight : 0
     property real drawerRevealProgress: drawers ? drawers.targetRevealProgress : 0
@@ -54,12 +54,12 @@ Item {
         }
     }
 
-    // Island visuals — clipped container sized to the animated island geometry.
+    // Drawer visuals — clipped container sized to the animated drawer geometry.
     Item {
-        id: islandVisuals
+        id: drawerVisuals
 
-        width: root.drawerWidth + (root.drawerBulge * 2)
-        height: root.drawerIslandHeight + root.overshootBuffer
+        width: root.drawerWidth + (root.roundedCornerRadius * 2)
+        height: root.drawerShapeHeight + root.overshootBuffer
         anchors.bottom: parent.bottom
         // Overlap the frame ring by 1px so the dock's opaque flat bottom covers the ring's AA-softened inner edge.
         anchors.bottomMargin: root.frameInset - 1
@@ -67,15 +67,17 @@ Item {
         clip: true
 
         Item {
-            id: islandShapes
+            id: drawerShapes
 
             x: 0
-            y: root.overshootBuffer + (root.drawerIslandHeight * (1 - root.drawerRevealProgress))
+            y: root.overshootBuffer + (root.drawerShapeHeight * (1 - root.drawerRevealProgress))
             width: parent.width
-            height: root.drawerIslandHeight
+            height: root.drawerShapeHeight
 
+            // Main body: ClippingRectangle with two rounded top corners,
+            // flanked by two RoundCorners extending the bottom edge into the screen.
             ClippingRectangle {
-                id: islandMainBody
+                id: drawerBody
 
                 width: root.drawerWidth
                 height: parent.height
@@ -91,19 +93,19 @@ Item {
 
             RoundCorner {
                 corner: RoundCorner.CornerEnum.BottomRight
-                implicitSize: root.drawerBulge
+                implicitSize: root.roundedCornerRadius
                 color: Theming.surfaceContainer
                 anchors.bottom: parent.bottom
-                anchors.right: islandMainBody.left
+                anchors.right: drawerBody.left
                 anchors.rightMargin: -1
             }
 
             RoundCorner {
                 corner: RoundCorner.CornerEnum.BottomLeft
-                implicitSize: root.drawerBulge
+                implicitSize: root.roundedCornerRadius
                 color: Theming.surfaceContainer
                 anchors.bottom: parent.bottom
-                anchors.left: islandMainBody.right
+                anchors.left: drawerBody.right
                 anchors.leftMargin: -1
             }
         }

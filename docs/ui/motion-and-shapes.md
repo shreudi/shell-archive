@@ -152,7 +152,7 @@ Control points for the left curves are defined as:
 
 ## 5. Drawers Panel Animation
 
-The Drawers content (`Modules/Drawers/DrawersContent.qml`) is a bottom-anchored dynamic island that hosts the Dock and Launcher widgets on the unified `matushell:shell` surface. The panel reveals and hides using a bottom-anchored "sliding curtain" clipping viewport. This section covers the animation architecture discovered and refined during the dock/launcher refactor.
+The Drawers content (`Modules/Drawers/DrawersContent.qml`) is a bottom-anchored drawer that hosts the Dock and Launcher widgets on the unified `matushell:shell` surface. The panel reveals and hides using a bottom-anchored "sliding curtain" clipping viewport. This section covers the animation architecture discovered and refined during the dock/launcher refactor.
 
 ### 5.1 Asymmetric Open/Close Curves
 > **RULE:** Bottom drawer panels use clipping-based height reveal with a "sliding curtain" Y-position offset. The reveal progress uses the Default effects curve (no overshoot) for the dock, but the Launcher open retains the Default spatial curve (mild overshoot) to keep its signature bouncy feel.
@@ -160,14 +160,14 @@ The Drawers content (`Modules/Drawers/DrawersContent.qml`) is a bottom-anchored 
 *   **Animation settings:** All size animations share `motionDurationDefaultSpatial` while reveal uses motionDurationFastSpatial, to be faster and match bar reveal.
 
 ### 5.3 Single-Animation Height Chain
-> **RULE:** The outer clip container must NOT have a height `Behavior`. The inner content (`islandContent`) slides physically by keeping a constant Y-position offset relative to the viewport's top edge.
+> **RULE:** The outer clip container must NOT have a height `Behavior`. The inner content (`drawerContent`) slides physically by keeping a constant Y-position offset relative to the viewport's top edge.
 *   **Problem:** If the outer container has a Behavior on height, typing inside the launcher or morphing sizes would cause double animation and lag. Additionally, reading animated values across FBO boundaries introduces a 1-frame binding lag, causing content to temporarily spill out of the background card during overshoot.
-*   **Pattern:** Expose the instant target dimensions (`targetWidth` and `targetHeight`) and the instant reveal target as `targetRevealProgress` to the island background. To prevent 1-frame binding lag, both `DrawersContent.qml` and `Modules/Drawers/DrawerBackground.qml` (hosted by `ShellBackgrounds`) run parallel, identical Behaviors (sharing the same duration and curves) driven by these target values. The outer clip container `islandContainer` uses a plain computed binding `islandContent.height + Theming.panelOvershootBuffer` (no Behavior), and the inner `islandContent` is positioned at `y: Theming.panelOvershootBuffer + (islandContent.height * (1 - revealProgress))`, causing it to physically slide up and down in sync with the viewport top. Only the inner `islandContent` height Behavior is active.
+*   **Pattern:** Expose the instant target dimensions (`targetWidth` and `targetHeight`) and the instant reveal target as `targetRevealProgress` to the drawer background. To prevent 1-frame binding lag, both `DrawersContent.qml` and `Modules/Drawers/DrawerBackground.qml` (hosted by `ShellBackgrounds`) run parallel, identical Behaviors (sharing the same duration and curves) driven by these target values. The outer clip container `drawerViewport` uses a plain computed binding `drawerContent.height + Theming.panelOvershootBuffer` (no Behavior), and the inner `drawerContent` is positioned at `y: Theming.panelOvershootBuffer + (drawerContent.height * (1 - revealProgress))`, causing it to physically slide up and down in sync with the viewport top. Only the inner `drawerContent` height Behavior is active.
 
 ### 5.4 Always-Enabled Height Animation
 > **RULE:** The inner content height `Behavior` is always enabled to smoothly animate all transitions (open/close, morphs, and search filtering).
 *   **Problem:** On state changes (dock ↔ launcher), `targetHeight` jumps instantly (e.g. from 52px to ~400px during open). Without animation, the panel snaps instantly while content is crossfading — visually jarring.
-*   **Pattern:** Keep the height Behavior on `islandContent` always active. During open (`pendingOpen` is true), the curve is set to `motionCurveDefaultEffects` (no overshoot) for a clean expansion. During close and search filtering, the curve dynamically switches to `motionCurveDefaultSpatial` (with overshoot) to allow springy bounce-back.
+*   **Pattern:** Keep the height Behavior on `drawerContent` always active. During open (`pendingOpen` is true), the curve is set to `motionCurveDefaultEffects` (no overshoot) for a clean expansion. During close and search filtering, the curve dynamically switches to `motionCurveDefaultSpatial` (with overshoot) to allow springy bounce-back.
 
 ### 5.5 Synchronous Initial Open Population
 > **RULE:** The open height transition from dock to launcher is animated smoothly by the always-enabled height `Behavior`, bypassing the repopulate delay.
@@ -175,7 +175,7 @@ The Drawers content (`Modules/Drawers/DrawersContent.qml`) is a bottom-anchored 
 *   **Result:** The `Behavior on height` animates a single, continuous, smooth expansion from dock height (52px) to full launcher height (~400px) with effects easing, avoiding any layout discontinuities or double height jumps.
 
 ### 5.7 Standalone Close Height Retention
-*   **Problem:** On standalone launcher close, the active state goes from launcher to hidden (both launcher and dock inactive). The target height instantly jumps from launcher height (~400px) to `Theming.dockHeight` (52px). If targetHeight drops instantly while `revealProgress` is mid-animation, the Y offset `islandContent.height * (1 - revealProgress)` drops discontinuously, causing a visual jump/glitch.
+*   **Problem:** On standalone launcher close, the active state goes from launcher to hidden (both launcher and dock inactive). The target height instantly jumps from launcher height (~400px) to `Theming.dockHeight` (52px). If targetHeight drops instantly while `revealProgress` is mid-animation, the Y offset `drawerContent.height * (1 - revealProgress)` drops discontinuously, causing a visual jump/glitch.
 *   **Pattern:** Track whether the launcher is specifically closing using `closingLauncher` set in `onLauncherActiveChanged` when transitioning to an inactive dock. If `closingLauncher` is true and close is in progress (`revealProgress > 0`), the `targetHeight` binding continues to return the launcher's open height. This ensures a smooth, continuous clip to 0. Once fully closed (`revealProgress === 0`), reset the flag to restore default dock height behavior.
 
 ---
@@ -185,7 +185,7 @@ The Drawers content (`Modules/Drawers/DrawersContent.qml`) is a bottom-anchored 
 The `BarPopout` supports a `connectedMode` where the panel visually merges with the status bar instead of floating. This mode utilizes a specialized "Sliding Curtain" animation to create a seamless physical connection.
 
 ### 6.1 The Sliding Curtain Pattern
-> **RULE:** Never translate (`y` animate) a connected panel to slide it open. Translating the panel physically detaches its top anchor points (the concave blobs) from the bar, leaving a visible gap during the animation.
+> **RULE:** Never translate (`y` animate) a connected panel to slide it open. Translating the panel physically detaches its top anchor points (the concave rounded corners) from the bar, leaving a visible gap during the animation.
 *   **Pattern:** Instead of moving the panel, lock the container's Y-position (`animatedWrapper.y = 0`) so the top anchor remains perfectly glued to the bar. To create the slide effect, animate the container's `height` from `0` to `contentHeight`. 
 *   Simultaneously, animate the inner content (`contentSlot.y`) from `-contentHeight` to `0` inside a clipped viewport. This creates the exact illusion of the content sliding down in sync with the growing bottom edge of the panel.
 

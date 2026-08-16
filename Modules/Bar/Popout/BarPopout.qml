@@ -27,7 +27,7 @@ Item {
     readonly property bool isLeft: root.anchorWidget === null && anchorSection === "left"
     readonly property bool isMiddle: root.anchorWidget !== null || anchorSection === "middle"
     readonly property bool isConnected: connectedMode
-    readonly property int roundedCornerRadius: Theming.radiusBulge
+    readonly property int roundedCornerRadius: Theming.bulgeSize
     readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (bar && !bar.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
     readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"

@@ -38,7 +38,7 @@ Reference repositories:
 | Axenide/Ambxst | `npx opensrc fetch https://github.com/Axenide/Ambxst` | **Unified Shell** — Use when building unified shell, docks, connected bar widgets. |
 | pctrade/end4-pC | `npx opensrc fetch https://github.com/pctrade/end4-pC` | **M3 Expressive component reference** — chips, checkboxes, connected buttons, material shapes, and full M3 UI patterns. Use when building any M3-styled component. |
 | AvengeMedia/DankMaterialShell | `npx opensrc fetch https://github.com/AvengeMedia/DankMaterialShell` | **Architecture & service best practices** — service structuring, process patterns, data flow. Use when designing new services or refactoring architecture. |
-| caelestia-dots/shell | `npx opensrc fetch https://github.com/caelestia-dots/shell` | **Unique design patterns** — blob frag features, jelly-drop hugging panels, creative panel shapes. Use when building panels with curved screen-edge transitions. |
+| caelestia-dots/shell | `npx opensrc fetch https://github.com/caelestia-dots/shell` | **Unique design patterns** — rounded-corner frag features, jelly-drop hugging panels, creative panel shapes. Use when building panels with curved screen-edge transitions. |
 
 Rules:
 - **ALWAYS spawn subagents (the `explore` agent via the Task tool) when exploring `opensrc` repositories.** Do not clutter your main context window by reading massive external files. Delegate the grep/glob/read search tasks to an explore subagent and ask it to report back exact API signatures or component patterns.
@@ -137,9 +137,9 @@ Matushell/
 │   │   │   ├── PowerProfile/   # CPU governor and power profiles manager
 │   │   │   └── SystemTray/     # System tray popup
 │   │   └── Widgets/            # Bar-specific widgets (Clock, Date, Workspaces, etc.)
-│   ├── Drawers/        # Dock + launcher dynamic island
-│   │   ├── DrawersContent.qml  # Island host: reveal geometry + hitboxes (z4 in unified shell)
-│   │   ├── DrawerBackground.qml # Island background shape, rendered inside ShellBackgrounds
+│   ├── Drawers/        # Dock + launcher drawer
+│   │   ├── DrawersContent.qml  # Drawer host: reveal geometry + hitboxes (z4 in unified shell)
+│   │   ├── DrawerBackground.qml # Drawer background shape, rendered inside ShellBackgrounds
 │   │   └── Widgets/            # Drawer widgets (each is a self-contained content module)
 │   │       ├── Dock/                # Dock widget (app pins, running apps, reveal logic)
 │   │       └── Launcher/            # Launcher widget (app search + commands)

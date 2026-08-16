@@ -74,9 +74,9 @@ Item {
 
             readonly property real pillWidth: root.barWidth + 2
 
-            width: pillWidth + 2 * Theming.radiusLg
-            // add Theming.radiusLg padding so bottom rounded corners aren't clipped by FBO boundaries when fully revealed
-            height: (root.barContentHeight + Theming.radiusLg) * root.barRevealProgress
+            width: pillWidth + 2 * Theming.bulgeSizeSm
+            // add Theming.bulgeSizeSm padding so bottom rounded corners aren't clipped by FBO boundaries when fully revealed
+            height: (root.barContentHeight + Theming.bulgeSizeSm) * root.barRevealProgress
             x: (parent.width - width) / 2
             y: 0
             clip: true
@@ -96,7 +96,7 @@ Item {
                 ClippingRectangle {
                     id: waterdropMainBody
 
-                    x: Theming.radiusLg - 1
+                    x: Theming.bulgeSizeSm - 1
                     y: 0
                     width: waterdropBarClip.pillWidth + 2
                     height: parent.height
@@ -107,20 +107,20 @@ Item {
                     bottomRightRadius: root.barContentHeight / 2
                 }
 
-                // Left concave blob bridging pill to frame ring
+                // Left concave rounded corner bridging pill to frame ring
                 RoundCorner {
                     x: 0
                     y: root.topThickness - 1
-                    implicitSize: Theming.radiusLg
+                    implicitSize: Theming.bulgeSizeSm
                     corner: RoundCorner.CornerEnum.TopRight
                     color: root.barColor
                 }
 
-                // Right concave blob bridging pill to frame ring
+                // Right concave rounded corner bridging pill to frame ring
                 RoundCorner {
-                    x: parent.width - Theming.radiusLg
+                    x: parent.width - Theming.bulgeSizeSm
                     y: root.topThickness - 1
-                    implicitSize: Theming.radiusLg
+                    implicitSize: Theming.bulgeSizeSm
                     corner: RoundCorner.CornerEnum.TopLeft
                     color: root.barColor
                 }

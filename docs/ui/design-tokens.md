@@ -76,6 +76,8 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 *   `radius` (12px): Cards, buttons, panel elements.
 *   `radiusMd` (16px): Medium cards, concave swoops.
 *   `radiusLg` (20px): Windows, popups, settings sheets.
+*   `bulgeSize` (24px): RoundCorner curvature for bar popout corner transitions (largest concave arcs).
+*   `bulgeSizeSm` (22px): RoundCorner curvature for waterdrop bar and drawer corner transitions.
 *   `radiusLockCard` (75px): Lockscreen card (fixed, ignores multiplier).
 *   `radiusPill` (999px): Static pill shape (ignores multiplier).
 

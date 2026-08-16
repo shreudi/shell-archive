@@ -33,7 +33,7 @@ Item {
         color: Theming.surfaceContainer
     }
 
-    // Connected-mode card (ClippingRectangle with rounded corners blobs)
+    // Connected-mode card (ClippingRectangle body flanked by RoundCorners)
     Item {
         id: connectedBg
 
@@ -41,7 +41,7 @@ Item {
         readonly property var popout: root.activeOverlay
         // Height eaten by the hugging-mode outer bottom corner as it grows in
         readonly property real bottomInset: popout ? popout.bottomCornerSize * popout.contentSpatialProgress : 0
-        // Body x: inset one blob radius when the left side connects with a concave corner
+        // Body x: inset one rounded corner radius when the left side connects with a concave corner
         readonly property real bodyX: popout && (popout.isRight || popout.doubleRoundedCorners) ? popout.roundedCornerRadius - 1 : 0
 
         visible: root.hasOverlay && root.activeOverlay.isConnected
@@ -59,7 +59,7 @@ Item {
             bottomRightRadius: (connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isBarHugging) ? 0 : Theming.radiusLg
         }
 
-        // Left rounded corner blob at top-left to the bar
+        // Left concave rounded corner connecting to the bar
         RoundCorner {
             visible: !!connectedBg.popout && (connectedBg.popout.isRight || connectedBg.popout.doubleRoundedCorners)
             x: 0
@@ -69,10 +69,10 @@ Item {
             color: Theming.surface
         }
 
-        // Right rounded corner blob at top-right to the bar
+        // Right concave rounded corner connecting to the bar
         RoundCorner {
             visible: !!connectedBg.popout && (connectedBg.popout.isLeft || connectedBg.popout.doubleRoundedCorners)
-            // tuckLeft shifts the whole bg item 1px into the frame, so this blob
+            // tuckLeft shifts the whole bg item 1px into the frame, so this rounded corner
             // (which must stay aligned with the content's right edge) re-aligns +1.
             x: connectedBg.popout ? (connectedBg.popout.doubleRoundedCorners ? connectedBg.popout.popupWidth + connectedBg.popout.roundedCornerRadius : connectedBg.popout.popupWidth + (connectedBg.popout.tuckLeft ? 1 : 0)) : 0
             y: 0
@@ -85,7 +85,7 @@ Item {
         // For if on right section, extra round corner on bottom right
         RoundCorner {
             visible: !!connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isBarHugging
-            // tuckRight extends the body 1px into the frame — keep this bulge flush with the body's right edge.
+            // tuckRight extends the body 1px into the frame — keep this rounded corner flush with the body's right edge.
             x: connectedBg.popout ? (connectedBg.popout.doubleRoundedCorners ? connectedBg.popout.popupWidth + connectedBg.popout.roundedCornerRadius : connectedBg.popout.popupWidth + (connectedBg.popout.tuckRight ? 1 : 0)) : 0
             y: connectedBg.height - connectedBg.bottomInset
             implicitSize: connectedBg.popout ? connectedBg.popout.roundedCornerRadius : 0

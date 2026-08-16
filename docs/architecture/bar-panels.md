@@ -77,7 +77,7 @@ function getSectionAnchorX(section, panelWidth, overshootBuffer) {
 When a panel is in `connectedMode` and anchored to a float bar (which does not touch the screen edges and has rounded bottom corners), simply anchoring to the screen edge or the physical bar edge will cause visual overlapping with the bar's curved corners, leaving an ugly gap where the desktop shows through.
 
 *   **Flat Safe Margin:** To solve this, `BarPopout` dynamically forces an inset margin (`barLeft + MatusConfig.barFloatRadius`). This ensures the panel connects seamlessly to the purely flat horizontal segment of the bar, avoiding the corner curves entirely. 
-*   **Forced Double Blobs:** Because this safe margin forces the panel inward and away from the screen edge, float bar connected panels *always* render concave blobs on both their left and right sides (acting like `middle` anchored panels geometrically) to smoothly bridge the bar and the panel.
+*   **Forced Double Rounded Corners:** Because this safe margin forces the panel inward and away from the screen edge, float bar connected panels *always* render concave rounded corners on both their left and right sides (acting like `middle` anchored panels geometrically) to smoothly bridge the bar and the panel.
 
 ### 3.3 Overshoot Direction Adjustment
 Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `BarPopout` using `overshootBuffer` (sourced from `Theming.panelOvershootBuffer`):
@@ -122,7 +122,7 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 
 1. **Frame ring** (`ShellBackgrounds`, z:1) — `MultiEffect` with `maskInverted: true` cuts a rounded-rect hole in a `surfaceContainer` fill, leaving the border ring. Thickness animates to 0 on fullscreen and ramps back on bar/dock hover.
 2. **Bar backgrounds** (`BarBackground`, z:1, hosted by `ShellBackgrounds`) — all 3 bar modes (float/waterdrop/hugging) with shadows. Reads live geometry via the `bar` property (`MatusOverlays.barContent`: `contentHeight`, `revealTranslateY`, etc.).
-3. **Dock background** (`DrawerBackground`, z:1, hosted by `ShellBackgrounds`) — dynamic island shape synced from the `drawers` property (`targetWidth`, `targetHeight`).
+3. **Dock background** (`DrawerBackground`, z:1, hosted by `ShellBackgrounds`) — drawer shape synced from the `drawers` property (`targetWidth`, `targetHeight`).
 4. **Bar content** (`BarContent` from `Modules/Bar/`, z:2) — widgets, hover areas, sub-panel launchers. Single instance, gated to primary screen via `Loader { active: modelData === barScreen }`.
 5. **Overlay panels** (`ShellOverlays`, z:3) — Control Center + notification toasts (preloaded `LazyLoader`), notification panel / media player / power profile (warm `MatusDestroyableLoader`s), tray popup / power menu / Hub (destroy-on-close loaders). Single instance, gated to primary screen.
 6. **Drawers content** (`DrawersContent` from `Modules/Drawers/`, z:4) — dock + launcher. Single instance, gated to primary screen. Stacked above bar so launcher click-catcher intercepts clicks with z-priority.

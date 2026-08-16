@@ -15,8 +15,8 @@ This directory contains the developer documentation and design constraints for M
     *   *Keywords:* bar, hugging mode, flat mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray.
     *   *Focus:* Status bar layout dynamics, widget loading, and window positioning rules.
 *   **[drawers.md](architecture/drawers.md)**
-    *   *Keywords:* drawers, dynamic island, dock, launcher, PanelWindow, hugging shape, input mask, exclusive zone, Wayland.
-    *   *Focus:* Unification of the Dock and Launcher into a fluid, bottom-anchored dynamic island.
+    *   *Keywords:* drawers, dock, launcher, PanelWindow, hugging shape, input mask, exclusive zone, Wayland.
+    *   *Focus:* Unification of the Dock and Launcher into a fluid, bottom-anchored drawer.
 *   **[imports-and-vfs.md](architecture/imports-and-vfs.md)**
     *   *Keywords:* imports, VFS, scanner, qmldir, qmlls, module not installed, scanner anchor, dynamic loading, Loader, Repeater, VSCode, linting, qmlformat.
     *   *Focus:* How Quickshell's import-driven scanner resolves `qs.*` modules from directory paths, synthesizes qmldirs, and the anchor-import rule for dynamically-loaded modules.

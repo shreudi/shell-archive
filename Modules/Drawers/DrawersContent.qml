@@ -4,7 +4,7 @@ import qs.Components.Overlays
 import qs.Modules.Drawers.Widgets.Dock
 import qs.Modules.Drawers.Widgets.Launcher
 
-// Dock + launcher island content on the unified "matushell:shell" surface.
+// Dock + launcher drawer content on the unified "matushell:shell" surface.
 // Owns reveal geometry and exposes hover hitboxes consumed by ShellMask.
 // Single instance, gated to the primary screen by the Loader in UnifiedShell.
 Item {
@@ -17,7 +17,7 @@ Item {
     // --- Hitbox Aliases (consumed by ShellMask) ---
     readonly property alias launcherHitbox: outsideClickCatcher
     readonly property alias dockEdgeHitbox: bottomEdgeArea
-    readonly property alias dockContentHitbox: islandContainer
+    readonly property alias dockContentHitbox: drawerViewport
     readonly property alias dockBufferHitbox: topBufferArea
     readonly property alias dockWidget: dockInstance
 
@@ -26,14 +26,14 @@ Item {
     readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight : -1)
 
     // --- Layout & Reveal State ---
-    // Lifts the island off the screen edge in connected mode so it clears the frame ring.
+    // Lifts the drawer off the screen edge in connected mode so it clears the frame ring.
     readonly property int frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
-    // Hidden travel below the visible island so overshoot animations never clip.
+    // Hidden travel below the visible drawer so overshoot animations never clip.
     readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
     readonly property bool showDock: !launcherActive && dockInstance.isActive
     readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && (!MatusConfig.dockPinned || (MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock))
-    readonly property real bulge: Theming.radiusLg
+    readonly property real roundedCornerRadius: Theming.bulgeSizeSm
 
     // Instant reveal target — DrawerBackground binds an animated mirror to this
     // (see its drawerRevealProgress Behavior for the cross-FBO rationale).
@@ -48,7 +48,7 @@ Item {
             return Theming.dockHeight;
         } else {
             // Standalone close retention: keep the launcher height while the
-            // slide-down plays so the island doesn't snap to dock size mid-flight.
+            // slide-down plays so the drawer doesn't snap to dock size mid-flight.
             if (closingLauncher && revealProgress > 0)
                 return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
 
@@ -147,12 +147,12 @@ Item {
         }
     }
 
-    // Clipped island viewport — hosts dock + launcher, slides content by revealProgress.
+    // Clipped drawer viewport — hosts dock + launcher, slides content by revealProgress.
     Item {
-        id: islandContainer
+        id: drawerViewport
 
         width: root.targetWidth
-        height: islandContent.height + root.overshootBuffer
+        height: drawerContent.height + root.overshootBuffer
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.frameInset
         anchors.horizontalCenter: parent.horizontalCenter
@@ -164,10 +164,10 @@ Item {
         }
 
         Item {
-            id: islandContent
+            id: drawerContent
 
             x: 0
-            y: root.overshootBuffer + (islandContent.height * (1 - root.revealProgress))
+            y: root.overshootBuffer + (drawerContent.height * (1 - root.revealProgress))
             width: parent.width
             height: root.targetHeight
             clip: true
@@ -234,7 +234,7 @@ Item {
 
         visible: root.dockHoverZoneActive && root.reveal
         z: 9999
-        anchors.bottom: islandContainer.top
+        anchors.bottom: drawerViewport.top
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.targetWidth
         height: Math.round(Theming.dockHeight / 2)
