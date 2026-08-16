@@ -133,9 +133,7 @@ Item {
     MatusDestroyableLoader {
         id: hubLoader
 
-        sourceComponent: Hub {
-            bar: root.bar
-        }
+        sourceComponent: Hub {}
     }
 
     // To toggle overlays
