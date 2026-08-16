@@ -1,0 +1,125 @@
+import QtQuick
+import Quickshell.Hyprland
+import qs.Core
+import qs.Services
+
+// Global shortcuts for everything in the unified shell:
+// - bar
+// - bar widgets
+// - drawers
+Item {
+    id: root
+
+    // Drawer shortcuts route through the drawers host once it has registered.
+    function toggleDrawers(fn) {
+        var drawers = MatusOverlays.drawersContent;
+        if (drawers)
+            fn(drawers);
+    }
+
+    // -- Bar widget shortcuts --
+    // Loader-gated: the theme toggle widget doesn't load when using a custom generator.
+    Loader {
+        active: !MatusConfig.useCustomGenerator
+        sourceComponent: GlobalShortcut {
+            appid: "matushell"
+            name: "themeToggle"
+            description: "Toggle light/dark theme"
+            onPressed: Theming.toggleTheme()
+        }
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "wallpaperPicker"
+        description: "Toggle wallpaper picker"
+        onPressed: MatusOverlays.toggleWallpaperPicker()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "notificationPanel"
+        description: "Toggle notification panel"
+        onPressed: MatusOverlays.toggleNotifPanel()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "controlCenter"
+        description: "Toggle control center"
+        onPressed: MatusOverlays.toggleControlCenter()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "powerMenu"
+        description: "Toggle power menu"
+        onPressed: MatusOverlays.togglePowerMenu()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "mediaPlayer"
+        description: "Toggle media player"
+        onPressed: MatusOverlays.toggleMediaPlayer()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "colorPicker"
+        description: "Pick a screen color with hyprpicker"
+        onPressed: MatusOverlays.pickColor()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "hub"
+        description: "Toggle settings hub"
+        onPressed: MatusOverlays.toggleHub()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "toggleDnd"
+        description: "Toggle Do Not Disturb"
+        onPressed: MatusNotificationService.toggleDnd()
+    }
+
+    // -- Drawer widget shortcuts --
+    GlobalShortcut {
+        appid: "matushell"
+        name: "launcher"
+        description: "Toggle app launcher"
+        onPressed: toggleDrawers(drawers => drawers.toggleLauncher())
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "clipboard"
+        description: "Toggle clipboard manager"
+        onPressed: toggleDrawers(drawers => drawers.toggleClipboard())
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "calculator"
+        description: "Toggle calculator"
+        onPressed: toggleDrawers(drawers => drawers.toggleCalculator())
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "emoji"
+        description: "Toggle emoji picker"
+        onPressed: toggleDrawers(drawers => drawers.toggleEmoji())
+    }
+
+    // -- Misc shortcuts --
+    // technically not part of bar widget and unified shell, might need to be moved later
+    GlobalShortcut {
+        appid: "matushell"
+        name: "toggleVisualizer"
+        description: "Toggle background visualizer"
+        onPressed: MatusConfig.visualizerEnabled = !MatusConfig.visualizerEnabled
+    }
+}

@@ -1,0 +1,262 @@
+import QtQuick
+import qs.Core
+import qs.Components.Overlays
+import qs.Modules.Drawers.Widgets.Dock
+import qs.Modules.Drawers.Widgets.Launcher
+
+// Dock + launcher drawer content on the unified "matushell:shell" surface.
+// Owns reveal geometry and exposes hover hitboxes consumed by ShellMask.
+// Single instance, gated to the primary screen by the Loader in UnifiedShell.
+Item {
+    id: root
+
+    // --- Public API ---
+    property var shellPanel: null
+    property var screen: null
+
+    // --- Hitbox Aliases (consumed by ShellMask) ---
+    readonly property alias launcherHitbox: outsideClickCatcher
+    readonly property alias dockEdgeHitbox: bottomEdgeArea
+    readonly property alias dockContentHitbox: drawerViewport
+    readonly property alias dockBufferHitbox: topBufferArea
+    readonly property alias dockWidget: dockInstance
+
+    // --- Keyboard & Space Reservation ---
+    property bool needsKeyboardFocus: launcherActive || pendingOpen
+    readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight : -1)
+
+    // --- Layout & Reveal State ---
+    // Lifts the drawer off the screen edge in connected mode so it clears the frame ring.
+    readonly property int frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
+    // Hidden travel below the visible drawer so overshoot animations never clip.
+    readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
+    readonly property bool showDock: !launcherActive && dockInstance.isActive
+    readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && (!MatusConfig.dockPinned || (MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock))
+    readonly property real roundedCornerRadius: Theming.bulgeSizeSm
+
+    // Instant reveal target — DrawerBackground binds an animated mirror to this
+    // (see its drawerRevealProgress Behavior for the cross-FBO rationale).
+    readonly property bool reveal: launcherActive || showDock
+    property real revealProgress: 0
+    readonly property real targetRevealProgress: reveal ? 1 : 0
+    readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockInstance.desiredWidth
+    readonly property int targetHeight: {
+        if (launcherActive) {
+            return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
+        } else if (dockInstance.isActive) {
+            return Theming.dockHeight;
+        } else {
+            // Standalone close retention: keep the launcher height while the
+            // slide-down plays so the drawer doesn't snap to dock size mid-flight.
+            if (closingLauncher && revealProgress > 0)
+                return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
+
+            return Theming.dockHeight;
+        }
+    }
+
+    // --- Local State ---
+    property bool pendingOpen: false
+    property bool closingLauncher: false
+    readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered
+
+    // --- Functions ---
+    function toggleLauncher() {
+        launcherLoader.toggle();
+    }
+
+    function toggleClipboard() {
+        launcherLoader.toggleAs("toggleClipboard");
+    }
+
+    function toggleCalculator() {
+        launcherLoader.toggleAs("toggleCalculator");
+    }
+
+    function toggleEmoji() {
+        launcherLoader.toggleAs("toggleEmoji");
+    }
+
+    // --- Event Handlers & Connections ---
+    onRevealProgressChanged: {
+        if (revealProgress === 0)
+            closingLauncher = false;
+    }
+
+    onLauncherActiveChanged: {
+        if (launcherActive) {
+            pendingOpen = true;
+            closingLauncher = false;
+            MatusFocusGrab.register(shellPanel);
+            Qt.callLater(function () {
+                root.pendingOpen = false;
+            });
+        } else {
+            closingLauncher = !dockInstance.isActive;
+            MatusFocusGrab.unregister(shellPanel);
+        }
+    }
+
+    onRevealChanged: {
+        revealProgress = reveal ? 1 : 0;
+    }
+
+    Component.onCompleted: {
+        MatusOverlays.drawersContent = root;
+    }
+
+    anchors.fill: parent
+    z: 3
+
+    Connections {
+        function onDismissed() {
+            if (root.launcherActive && launcherLoader.item) {
+                launcherLoader.item.close();
+            }
+        }
+
+        target: MatusFocusGrab
+    }
+
+    // Full-screen click catcher — active only while the launcher is open.
+    MouseArea {
+        id: outsideClickCatcher
+
+        anchors.fill: parent
+        visible: root.launcherActive
+        onClicked: {
+            if (launcherLoader.item)
+                launcherLoader.item.close();
+        }
+    }
+
+    // Bottom-edge reveal trigger strip, sized to the frame-ring zone only.
+    Item {
+        id: bottomEdgeArea
+
+        visible: root.dockHoverZoneActive
+        z: 9999
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: root.targetWidth
+        height: root.reveal ? root.frameInset : (root.frameInset + 6)
+
+        HoverHandler {
+            id: bottomEdgeZone
+        }
+    }
+
+    // Clipped drawer viewport — hosts dock + launcher, slides content by revealProgress.
+    Item {
+        id: drawerViewport
+
+        width: root.targetWidth
+        height: drawerContent.height + root.overshootBuffer
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: root.frameInset
+        anchors.horizontalCenter: parent.horizontalCenter
+        clip: true
+        focus: true
+
+        HoverHandler {
+            id: contentHoverZone
+        }
+
+        Item {
+            id: drawerContent
+
+            x: 0
+            y: root.overshootBuffer + (drawerContent.height * (1 - root.revealProgress))
+            width: parent.width
+            height: root.targetHeight
+            clip: true
+
+            Dock {
+                id: dockInstance
+
+                anchors.fill: parent
+                panelScreen: root.screen
+                hovered: root.dockHovered
+                opacity: (root.launcherActive || !dockInstance.isActive) ? 0 : 1
+                visible: opacity > 0.01
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theming.motionDurationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
+                    }
+                }
+            }
+
+            MatusDestroyableLoader {
+                id: launcherLoader
+
+                retainOnClose: true
+                asynchronous: true
+                anchors.fill: parent
+                opacity: root.launcherActive ? 1 : 0
+                visible: opacity > 0.01
+                focus: true
+                sourceComponent: Launcher {}
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theming.motionDurationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
+                    }
+                }
+            }
+
+            Behavior on height {
+                NumberAnimation {
+                    duration: Theming.motionDurationDefaultSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: (root.reveal && root.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+                }
+            }
+        }
+
+        Behavior on width {
+            NumberAnimation {
+                duration: Theming.motionDurationDefaultSpatial
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: (root.launcherActive && dockInstance.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+            }
+        }
+    }
+
+    // Anti-close buffer above the dock — prevents accidental close on upward drift.
+    Item {
+        id: topBufferArea
+
+        visible: root.dockHoverZoneActive && root.reveal
+        z: 9999
+        anchors.bottom: drawerViewport.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: root.targetWidth
+        height: Math.round(Theming.dockHeight / 2)
+
+        HoverHandler {
+            id: topBufferZone
+        }
+    }
+
+    Connections {
+        function onToggleLauncher() {
+            root.toggleLauncher();
+        }
+
+        target: MatusOverlays
+    }
+
+    Behavior on revealProgress {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root.launcherActive ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
+        }
+    }
+}

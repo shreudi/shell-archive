@@ -8,7 +8,7 @@ import QtQuick
 //     re-opens are instant; the caller frees it via flush() on sleep/screen-off.
 //     For frequently-accessed panels (ControlCenter, NotificationPanel,
 //     MediaPlayer, PowerProfile).
-// Usage: MatusDestroyableLoader { id: foo; sourceComponent: SomePanel { barWindow: root } }
+// Usage: MatusDestroyableLoader { id: foo; sourceComponent: SomePanel { bar: root } }
 Loader {
     id: root
 

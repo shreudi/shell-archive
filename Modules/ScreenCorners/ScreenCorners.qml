@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import qs.Core
 
+// Screen corner loader, destroy if disabled in config
 Item {
     id: root
 

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Inputs
+import qs.Components.Overlays
 
 Item {
     id: root
@@ -14,8 +15,8 @@ Item {
     }
 
     // --- Public API ---
-    property var barWindow: null
-    property alias isOpen: overlay.isOpen
+    property var bar: null
+    readonly property bool isOpen: popupLoader.item ? popupLoader.item.isOpen : false
     property string title: ""
     property string subtitle: ""
     property string description: ""
@@ -34,20 +35,20 @@ Item {
     // --- Mode-Derived States ---
     property bool showInput: mode === MatusConfirmPopup.Mode.Password || mode === MatusConfirmPopup.Mode.Credentials
     property string inputLabel: ""
-    property alias inputText: inputField.text
+    property string inputText: ""
     property bool inputPasswordToggle: mode === MatusConfirmPopup.Mode.Password || mode === MatusConfirmPopup.Mode.Credentials
     property bool inputPasswordVisible: false
 
     // --- Credentials Mode States ---
     property bool showIdentityInput: mode === MatusConfirmPopup.Mode.Credentials
     property string identityLabel: ""
-    property alias identityText: identityField.text
+    property string identityText: ""
 
     signal confirmed
     signal cancelled
 
     function show(t, sub, desc, btnLabel) {
-        if (!barWindow)
+        if (!bar)
             return;
 
         if (t !== undefined)
@@ -68,206 +69,270 @@ Item {
         }
         if (showIdentityInput)
             identityText = "";
-        overlay.open();
-        if (showInput || showIdentityInput)
-            forceFocusInput();
+
+        // The Loader is synchronous, so the item exists right after activation.
+        if (!popupLoader.active)
+            popupLoader.active = true;
+
+        if (popupLoader.item)
+            popupLoader.item.openPopup();
     }
 
     function close() {
-        overlay.close();
+        if (popupLoader.item)
+            popupLoader.item.closePopup();
     }
 
-    function forceFocusInput() {
-        if (showInput || showIdentityInput)
-            Qt.callLater(() => {
-                // Focus identity first when present; password otherwise.
-                if (showIdentityInput)
-                    identityField.forceActiveFocus();
-                else
-                    inputField.forceActiveFocus();
-            });
-    }
-
-    MatusCenteredOverlay {
-        id: overlay
-
-        barWindow: root.barWindow
-        windowNamespace: "matushell:cc:popup"
-        modalWidth: Math.min((barWindow && barWindow.screen) ? barWindow.screen.width - 80 : root.modalWidth, root.modalWidth)
-        modalHeight: modalContent.implicitHeight + Theming.spacingXl * 2
-        onCloseRequested: {
-            root.cancelled();
-            root.close();
+    // Destroy the modal after its close animation — these are rare-action
+    // popups. All consumer-facing state lives on this stable root, so a fresh
+    // body picks it up on the next show().
+    Connections {
+        function onCloseFinished() {
+            popupLoader.active = false;
         }
 
-        ColumnLayout {
-            id: modalContent
+        target: popupLoader.item
+    }
 
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: Theming.spacingXl
-            spacing: Theming.spacingMd
+    Loader {
+        id: popupLoader
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Theming.spacingSm
+        active: false
+        sourceComponent: popupBody
+    }
 
-                Text {
-                    Layout.fillWidth: true
-                    text: root.title
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeHuge
-                    font.variableAxes: Theming.fontAxesDemiBold
-                    wrapMode: Text.WordWrap
-                }
+    Component {
+        id: popupBody
 
-                Text {
-                    Layout.fillWidth: true
-                    visible: root.subtitle !== ""
-                    text: root.subtitle
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    elide: Text.ElideRight
-                }
+        Item {
+            id: body
+
+            readonly property bool isOpen: overlay.isOpen
+
+            signal closeFinished
+
+            function openPopup() {
+                overlay.open();
+                if (root.showInput || root.showIdentityInput)
+                    Qt.callLater(body.focusInput);
             }
 
-            Text {
-                Layout.fillWidth: true
-                visible: root.description !== ""
-                text: root.description
-                textFormat: Text.PlainText
-                color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie
-                wrapMode: Text.WordWrap
+            function closePopup() {
+                overlay.close();
             }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: root.showIdentityInput
-                spacing: Theming.spacingSm
+            function focusInput() {
+                // Focus identity first when present; password otherwise.
+                if (root.showIdentityInput)
+                    identityField.forceActiveFocus();
+                else if (root.showInput)
+                    inputField.forceActiveFocus();
+            }
 
-                Text {
-                    Layout.fillWidth: true
-                    visible: root.identityLabel !== ""
-                    text: root.identityLabel
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+            MatusCenteredModal {
+                id: overlay
+
+                bar: root.bar
+                windowNamespace: "matushell:cc:popup"
+                modalWidth: Math.min((root.bar && root.bar.screen) ? root.bar.screen.width - 80 : root.modalWidth, root.modalWidth)
+                modalHeight: modalContent.implicitHeight + Theming.spacingXl * 2
+                onCloseRequested: {
+                    root.cancelled();
+                    overlay.close();
                 }
+                onCloseFinished: body.closeFinished()
 
-                StyledTextInput {
-                    id: identityField
+                ColumnLayout {
+                    id: modalContent
 
-                    Layout.fillWidth: true
-                    onAccepted: {
-                        if (root.showInput)
-                            inputField.forceActiveFocus();
-                    }
-                    onTabPressed: event => {
-                        if (root.showInput) {
-                            event.accepted = true;
-                            inputField.forceActiveFocus();
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: Theming.spacingXl
+                    spacing: Theming.spacingMd
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: Theming.spacingSm
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: root.title
+                            color: Theming.surfaceOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeHuge
+                            font.variableAxes: Theming.fontAxesDemiBold
+                            wrapMode: Text.WordWrap
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            visible: root.subtitle !== ""
+                            text: root.subtitle
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmallie
+                            elide: Text.ElideRight
                         }
                     }
-                    onBacktabPressed: event => {
-                        if (root.showInput) {
-                            event.accepted = true;
-                            inputField.forceActiveFocus();
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: root.description !== ""
+                        text: root.description
+                        textFormat: Text.PlainText
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmallie
+                        wrapMode: Text.WordWrap
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        visible: root.showIdentityInput
+                        spacing: Theming.spacingSm
+
+                        Text {
+                            Layout.fillWidth: true
+                            visible: root.identityLabel !== ""
+                            text: root.identityLabel
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmallie
+                        }
+
+                        StyledTextInput {
+                            id: identityField
+
+                            Layout.fillWidth: true
+                            onTextEdited: text => root.identityText = text
+                            onAccepted: {
+                                if (root.showInput)
+                                    inputField.forceActiveFocus();
+                            }
+                            onTabPressed: event => {
+                                if (root.showInput) {
+                                    event.accepted = true;
+                                    inputField.forceActiveFocus();
+                                }
+                            }
+                            onBacktabPressed: event => {
+                                if (root.showInput) {
+                                    event.accepted = true;
+                                    inputField.forceActiveFocus();
+                                }
+                            }
                         }
                     }
-                }
-            }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: root.showInput
-                spacing: Theming.spacingSm
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        visible: root.showInput
+                        spacing: Theming.spacingSm
 
-                Text {
-                    Layout.fillWidth: true
-                    visible: root.inputLabel !== ""
-                    text: root.inputLabel
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                }
+                        Text {
+                            Layout.fillWidth: true
+                            visible: root.inputLabel !== ""
+                            text: root.inputLabel
+                            color: Theming.surfaceVariantOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmallie
+                        }
 
-                StyledTextInput {
-                    id: inputField
+                        StyledTextInput {
+                            id: inputField
 
-                    Layout.fillWidth: true
-                    passwordToggle: root.inputPasswordToggle
-                    passwordVisible: root.inputPasswordVisible
-                    onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible
-                    onAccepted: {
-                        if (root.confirmEnabled) {
-                            root.confirmed();
-                            if (root.closeOnConfirm)
+                            Layout.fillWidth: true
+                            passwordToggle: root.inputPasswordToggle
+                            onTextEdited: text => root.inputText = text
+                            onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible
+                            onAccepted: {
+                                if (root.confirmEnabled) {
+                                    root.confirmed();
+                                    if (root.closeOnConfirm)
+                                        root.close();
+                                }
+                            }
+                            onTabPressed: event => {
+                                if (root.showIdentityInput) {
+                                    event.accepted = true;
+                                    identityField.forceActiveFocus();
+                                }
+                            }
+                            onBacktabPressed: event => {
+                                if (root.showIdentityInput) {
+                                    event.accepted = true;
+                                    identityField.forceActiveFocus();
+                                }
+                            }
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: root.errorText !== ""
+                        text: root.errorText
+                        color: Theming.error
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmallie
+                        wrapMode: Text.WordWrap
+                    }
+
+                    RowLayout {
+                        Layout.alignment: Qt.AlignRight
+                        spacing: Theming.spacingSm
+
+                        MatusButton {
+                            id: cancelButton
+
+                            visible: root.showCancel
+                            text: root.cancelLabel
+                            buttonHeight: 32
+                            textAlignment: Text.AlignHCenter
+                            onClicked: {
+                                root.cancelled();
                                 root.close();
+                            }
                         }
-                    }
-                    onTabPressed: event => {
-                        if (root.showIdentityInput) {
-                            event.accepted = true;
-                            identityField.forceActiveFocus();
-                        }
-                    }
-                    onBacktabPressed: event => {
-                        if (root.showIdentityInput) {
-                            event.accepted = true;
-                            identityField.forceActiveFocus();
+
+                        MatusButton {
+                            id: confirmButton
+
+                            visible: root.showConfirm
+                            text: root.confirmLabel
+                            enabled: root.confirmEnabled
+                            customColor: root.confirmColor
+                            customTextColor: root.confirmTextColor
+                            buttonHeight: 32
+                            textAlignment: Text.AlignHCenter
+                            onClicked: {
+                                root.confirmed();
+                                if (root.closeOnConfirm)
+                                    root.close();
+                            }
                         }
                     }
                 }
             }
 
-            Text {
-                Layout.fillWidth: true
-                visible: root.errorText !== ""
-                text: root.errorText
-                color: Theming.error
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie
-                wrapMode: Text.WordWrap
-            }
-
-            RowLayout {
-                Layout.alignment: Qt.AlignRight
-                spacing: Theming.spacingSm
-
-                MatusButton {
-                    id: cancelButton
-
-                    visible: root.showCancel
-                    text: root.cancelLabel
-                    buttonHeight: 32
-                    textAlignment: Text.AlignHCenter
-                    onClicked: {
-                        root.cancelled();
-                        root.close();
-                    }
+            // Keep body fields in sync when root state resets while the popup is open.
+            Connections {
+                function onInputTextChanged() {
+                    if (inputField.text !== root.inputText)
+                        inputField.text = root.inputText;
                 }
 
-                MatusButton {
-                    id: confirmButton
-
-                    visible: root.showConfirm
-                    text: root.confirmLabel
-                    enabled: root.confirmEnabled
-                    customColor: root.confirmColor
-                    customTextColor: root.confirmTextColor
-                    buttonHeight: 32
-                    textAlignment: Text.AlignHCenter
-                    onClicked: {
-                        root.confirmed();
-                        if (root.closeOnConfirm)
-                            root.close();
-                    }
+                function onIdentityTextChanged() {
+                    if (identityField.text !== root.identityText)
+                        identityField.text = root.identityText;
                 }
+
+                function onInputPasswordVisibleChanged() {
+                    if (inputField.passwordVisible !== root.inputPasswordVisible)
+                        inputField.passwordVisible = root.inputPasswordVisible;
+                }
+
+                target: root
             }
         }
     }

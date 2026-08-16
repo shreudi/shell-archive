@@ -3,9 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 
+// Scrollable results list capped to maxVisibleItems rows — shared by all
+// launcher views.
 Rectangle {
     id: root
 
+    // --- Public API ---
     property var model
     property Component delegate
     property int maxVisibleItems: 8

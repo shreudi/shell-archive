@@ -11,7 +11,7 @@ Setting `layer.enabled: true` allocates an offscreen GPU texture.
 *   **Rule (Animations):** Only enable layers during spatial transforms (scale/opacity animations): `layer.enabled: panelAnim._animating`.
 *   **Rule (Static / Simple Items):** Never use `layer.enabled` on solid rectangles, scrims, or simple container items.
 *   **Rule (Resizing Items):** Never use layers on components whose size is animating (e.g., detail expansion, list filtering). The GPU texture is re-allocated every frame as size changes, causing frame drops and visual artifacts.
-*   **Exception (Self-Masking Panels):** The rule above is overridden by panels that follow the [`ShaderEffectSource` self-masking architecture](../ui/advanced-masking.md) (e.g., the Drawers dynamic island). There `layer.enabled` must stay `true` permanently — even while the shape group's size animates — because the flattened FBO *is* the mask texture; without it `MultiEffect` has nothing to cut against and nothing renders. The per-frame reallocation is the cost of seam-free transparency. If such a panel ever janks during morph, switch to a fixed-max-size bounding box; never disable the layer.
+*   **Exception (Self-Masking Panels):** The rule above is overridden by panels that follow the [`ShaderEffectSource` self-masking architecture](../ui/advanced-masking.md) (e.g., the Drawers panel). There `layer.enabled` must stay `true` permanently — even while the shape group's size animates — because the flattened FBO *is* the mask texture; without it `MultiEffect` has nothing to cut against and nothing renders. The per-frame reallocation is the cost of seam-free transparency. If such a panel ever janks during morph, switch to a fixed-max-size bounding box; never disable the layer.
 
 ---
 
@@ -84,19 +84,19 @@ Use reactive APIs instead of spawning shell tools on intervals:
 *   **Rule:** Never assign a large JavaScript array (whether from a `.pragma library` or dynamically parsed from a `Process` like `cliphist`) into a strictly-typed `list<var>` property. QML will deeply iterate and wrap every single item inside a QML wrapper on assignment, freezing the UI. Always use a generic `property var` reference instead:
 ```qml
 // WRONG: O(N) deep QML wrapping, freezes engine
-property list<var> _entries: []
-_entries = parsedLargeArray
+property list<var> entries: []
+entries = parsedLargeArray
 
 // CORRECT: O(1) JavaScript pointer assignment, zero lag
-property var _entries: []
-_entries = parsedLargeArray
+property var entries: []
+entries = parsedLargeArray
 ```
 
 ### 6.2 Filtering Optimizations
 Filtering large lists (like search queries) on every keystroke blocks the QML thread. Combine these two patterns:
 1.  **Early Bailout Loop:** Avoid standard `Array.prototype.filter()`. Use a `for` loop that breaks once the result count reaches a visible threshold (e.g., 50 items):
     ```qml
-    function _updateFilteredEmojis() {
+    function updateFilteredEmojis() {
         var query = filterText.toLowerCase().trim()
         var results = []
         var source = EmojiDB.data
@@ -106,7 +106,7 @@ Filtering large lists (like search queries) on every keystroke blocks the QML th
                 if (results.length >= 50) break
             }
         }
-        _filteredEmojis = results
+        filteredEmojis = results
     }
     ```
 2.  **Debounce Keystrokes:** Run the filtering logic inside a debounced `Timer` (e.g., 60ms) to prevent executing queries for intermediate keystrokes during rapid typing.

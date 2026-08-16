@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components.Bar
 import qs.Components.Visual
+import qs.Modules.Bar.Components
 
 MatusBarPillWidget {
     id: root
@@ -23,11 +23,7 @@ MatusBarPillWidget {
         color: root.hasPlayer && root.player.isPlaying ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
         Behavior on color {
-            ColorAnimation {
-                duration: Theming.motionDurationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
-            }
+            MatusBarColorAnimation {}
         }
     }
 

@@ -34,7 +34,7 @@ Behavior on revealOpacity {
 }
 // each content child: opacity: <panel>.revealOpacity
 ```
-Used by `UnifiedShell` (`UnifiedShell.qml:26`).
+Used by `ShellWindow` (`Modules/UnifiedShell/ShellWindow.qml`).
 
 ### 2.2 Visible-gate (surface only reserves exclusive zone)
 Use for invisible space-reservation windows. A hidden layer surface reserves NO exclusive zone, so gating `visible` until ready prevents the compositor from reserving default-config space then jumping to saved space (visible tiling reflow).
@@ -54,7 +54,7 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 ### 3.1 Wallpaper manager disable (`wallpaperEnabled`)
 
 `MatusConfig.wallpaperEnabled` (default `true`) is the master switch for the wallpaper manager. When `false`:
-- `Wallpaper {}` is instantiated unconditionally in `shell.qml` (`shell.qml:19`). A `LazyLoader` gated by `activeAsync: MatusConfig.wallpaperEnabled` lives inside `Modules/Wallpaper/Wallpaper.qml:10` — so no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated when disabled (its boot anchor, `wpServiceAnchor`, lives in `WallpaperContent.qml:17`). Setting `wallpaperEnabled` to `false` at runtime destroys the loaded component and reclaims its RAM.
+- `Wallpaper {}` is instantiated unconditionally in `shell.qml` (`shell.qml:24`). A `LazyLoader` gated by `activeAsync: MatusConfig.configLoaded && MatusConfig.wallpaperEnabled` lives inside `Modules/Background/Wallpaper/Wallpaper.qml:10` — so no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated when disabled (its boot anchor, `wpServiceAnchor`, lives in `WallpaperContent.qml:17`). Setting `wallpaperEnabled` to `false` at runtime destroys the loaded component and reclaims its RAM.
 - `MatusWallpaperService.maybeStartupMatugen()` / `recolor()` / `runMatugen()` early-return — Matushell never spawns `matugen image`.
 - The bar widget (`isWidgetVisible` case in `BarContent.qml`), the picker `GlobalShortcut` (Loader-gated), and dependent `WallpaperSettings` rows are hidden.
 
@@ -64,14 +64,14 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 
 ## 4. Deferred Pre-Registration
 
-`MatusAnchoredOverlay` pre-registers its bg + content windows at boot for a lag-free first toggle. Defer it until `shellReady` with a `_preRegDone` guard and a `Connections` fallback so it fires whether the overlay constructs before or after readiness:
+`BarPopout` pre-registers its content items at boot for a lag-free first toggle. Defer it until `shellReady` with an `isPreRegistered` guard and a `Connections` fallback so it fires whether the overlay constructs before or after readiness:
 ```qml
 Component.onCompleted: if (MatusOverlays.shellReady)
-    _preRegister()
+    preRegister()
 Connections {
     function onShellReadyChanged() {
         if (MatusOverlays.shellReady)
-            root._preRegister();
+            root.preRegister();
     }
     target: MatusOverlays
 }
@@ -81,7 +81,7 @@ Connections {
 
 ## 5. Black Boot Backdrop
 
-The `Wallpaper` PanelWindow uses `color: "black"` (`WallpaperContent.qml:56`) for a true black first frame. The in-card `baseColor` Rectangle (`Theming.surface`) handles normal crossfade fallback only.
+The `Wallpaper` PanelWindow uses `color: "black"` (`WallpaperContent.qml:81`) for a true black first frame. The in-card `baseColor` Rectangle (`Theming.surface`) handles normal crossfade fallback only.
 
 ---
 

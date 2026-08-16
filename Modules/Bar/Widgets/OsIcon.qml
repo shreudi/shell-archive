@@ -4,8 +4,8 @@ import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
-import qs.Components.Bar
 import qs.Components.Visual
+import qs.Modules.Bar.Components
 
 MatusBarWidget {
     id: root
@@ -14,7 +14,7 @@ MatusBarWidget {
     readonly property int iconSize: Theming.iconSizeLg
 
     readonly property string resolvedIconPath: {
-        var p = MatusConfig.osIconPath;
+        const p = MatusConfig.osIconPath;
         return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p;
     }
 
@@ -24,18 +24,13 @@ MatusBarWidget {
         width: root.iconSize
         height: root.iconSize
 
-        // Auto mode: distro icon tinted to theme color via MultiEffect
-        // colorization. Preserves internal luminance/gradient detail (vs an
-        // alpha-mask which flattens to a silhouette). Brightness lift
+        // Auto mode: distro icon tinted to theme color. Brightness lift
         // approximates Caelestia's `1 - dominantHslLightness` heuristic for
         // the common case of dark-on-transparent distro SVGs.
         Item {
             id: tintedIcon
 
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
+            anchors.fill: parent
             anchors.topMargin: -0.3
 
             visible: MatusConfig.osIconMode === "auto" && MatusSystemService.osLogoResolved
@@ -44,11 +39,7 @@ MatusBarWidget {
                 anchors.fill: parent
                 source: MatusSystemService.osLogo
                 layer.enabled: true
-                layer.effect: MultiEffect {
-                    colorization: 1.0
-                    colorizationColor: Theming.primary
-                    brightness: 0.5
-                }
+                layer.effect: TintEffect {}
             }
         }
 
@@ -56,10 +47,7 @@ MatusBarWidget {
         Image {
             id: customImage
 
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
+            anchors.fill: parent
             anchors.topMargin: -0.3
 
             visible: MatusConfig.osIconMode === "custom" && MatusConfig.osIconPath !== ""
@@ -67,11 +55,7 @@ MatusBarWidget {
             fillMode: Image.PreserveAspectFit
             sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
             layer.enabled: MatusConfig.osIconTint
-            layer.effect: MultiEffect {
-                colorization: 1.0
-                colorizationColor: Theming.primary
-                brightness: 0.5
-            }
+            layer.effect: TintEffect {}
         }
 
         // Fallback: Material Symbol glyph when auto has no icon or custom has no path.
@@ -84,5 +68,13 @@ MatusBarWidget {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
+    }
+
+    // Shared theme tint — colorization preserves internal luminance/gradient
+    // detail (vs an alpha-mask which flattens to a silhouette).
+    component TintEffect: MultiEffect {
+        colorization: 1.0
+        colorizationColor: Theming.primary
+        brightness: 0.5
     }
 }

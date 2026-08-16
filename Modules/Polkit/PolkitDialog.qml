@@ -4,13 +4,14 @@ import QtQuick
 import qs.Services
 import qs.Components.Overlays
 
+// Polkit dialog is a floating window
 Item {
     id: root
 
+    // Destroyable loader, destroy on close and load on demand
     MatusDestroyableLoader {
         id: polkitLoader
 
-        initInterval: 0
         sourceComponent: PolkitDialogContent {}
 
         Connections {

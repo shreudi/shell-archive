@@ -1,29 +1,29 @@
 pragma ComponentBehavior: Bound
 
-import "../../../../../assets/emojis.js" as EmojiDB
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Core
 import qs.Modules.Drawers.Widgets.Launcher.Components
+import "../../../../../assets/emojis.js" as EmojiDB
 
+// Emoji/symbol search view — copies the selected entry with wl-copy.
 Item {
     id: root
 
-    readonly property int _maxResults: 50
-
+    // --- Public API ---
     property string filterText: ""
     property var launcherContent: null
     property int maxVisibleItems: 8
-    property var _filteredEmojis: []
+
+    // --- Local State ---
+    readonly property int maxResults: 50
+    property var filteredEmojis: []
 
     signal closeRequested
 
-    function refresh() {
-        _updateFilteredEmojis();
-    }
-
+    // --- Selection & Search ---
     function selectUp() {
         emojiList.decrementCurrentIndex();
     }
@@ -34,7 +34,7 @@ Item {
 
     function activateCurrent() {
         if (emojiList.currentIndex >= 0 && emojiList.currentIndex < emojiList.count) {
-            var entry = _filteredEmojis[emojiList.currentIndex];
+            const entry = filteredEmojis[emojiList.currentIndex];
             if (!entry)
                 return;
             copyProc.command = ["wl-copy", entry.u];
@@ -44,46 +44,44 @@ Item {
         }
     }
 
-    function _updateFilteredEmojis() {
-        var query = filterText.toLowerCase().trim();
+    function updateFilteredEmojis() {
+        const query = filterText.toLowerCase().trim();
 
         if (query.length === 0) {
-            _filteredEmojis = EmojiDB.data;
-            emojiList.currentIndex = _filteredEmojis.length > 0 ? 0 : -1;
-            emojiList.positionViewAtIndex(0, ListView.Beginning);
-            return;
-        }
-
-        var results = [];
-        var source = EmojiDB.data;
-        for (var i = 0; i < source.length; i++) {
-            if (source[i].s.indexOf(query) !== -1) {
-                results.push(source[i]);
-                if (results.length >= _maxResults)
-                    break;
+            filteredEmojis = EmojiDB.data;
+        } else {
+            // Early-bailout loop — cap results to keep filtering off the QML thread.
+            const results = [];
+            const source = EmojiDB.data;
+            for (let i = 0; i < source.length; i++) {
+                if (source[i].s.indexOf(query) !== -1) {
+                    results.push(source[i]);
+                    if (results.length >= maxResults)
+                        break;
+                }
             }
+            filteredEmojis = results;
         }
 
-        _filteredEmojis = results;
-        emojiList.currentIndex = results.length > 0 ? 0 : -1;
+        emojiList.currentIndex = filteredEmojis.length > 0 ? 0 : -1;
         emojiList.positionViewAtIndex(0, ListView.Beginning);
+    }
+
+    function refresh() {
+        updateFilteredEmojis();
     }
 
     onFilterTextChanged: searchDebounce.restart()
 
-    implicitHeight: {
-        if (_filteredEmojis.length === 0) {
-            return emptyText.height;
-        }
-        return emojiList.height;
-    }
+    implicitHeight: filteredEmojis.length === 0 ? emptyText.height : emojiList.height
 
+    // Debounces keystrokes before re-filtering.
     Timer {
         id: searchDebounce
 
         interval: 60
         repeat: false
-        onTriggered: root._updateFilteredEmojis()
+        onTriggered: root.updateFilteredEmojis()
     }
 
     Process {
@@ -96,6 +94,7 @@ Item {
         }
     }
 
+    // Emoji/symbol results list.
     LauncherList {
         id: emojiList
 
@@ -103,7 +102,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
-        model: root._filteredEmojis
+        model: root.filteredEmojis
 
         delegate: Item {
             id: emojiDelegate
@@ -208,6 +207,7 @@ Item {
         }
     }
 
+    // Empty state label — shown while the emoji DB loads or on no matches.
     Text {
         id: emptyText
 
@@ -215,7 +215,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         height: Theming.rowHeightTall
-        visible: root._filteredEmojis.length === 0
+        visible: root.filteredEmojis.length === 0
         text: EmojiDB.data.length === 0 ? "Loading emojis..." : "No emojis found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily

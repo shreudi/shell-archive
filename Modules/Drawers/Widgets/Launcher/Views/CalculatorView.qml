@@ -6,89 +6,92 @@ import Quickshell.Io
 import qs.Core
 import qs.Components.Visual
 
-/**
- * Calculator command view for the launcher.
- * Evaluates expressions via qalc and copies results with wl-copy.
- */
-
+// Calculator command view: evaluates expressions via qalc and copies results
+// with wl-copy.
 Item {
     id: root
 
+    // --- Public API ---
     property string filterText: ""
 
-    property string _expression: ""
-    property string _resultText: ""
-    property string _rawResult: ""
-    property string _errorText: ""
-    property bool _hasError: false
-    property bool _busy: false
-    property string _requestedExpression: ""
-    property bool _queued: false
-    property string _stdoutText: ""
-    property string _stderrText: ""
+    // --- Local State ---
+    property string expression: ""
+    property string resultText: ""
+    property string rawResult: ""
+    property string errorText: ""
+    property bool hasError: false
+    property bool busy: false
+    // The expression the running qalc process was started with — stale results
+    // (user kept typing) are dropped by comparing against `expression`.
+    property string requestedExpression: ""
+    property bool queued: false
+    property string stdoutText: ""
+    property string stderrText: ""
 
     signal closeRequested
 
+    // --- Activation ---
     function activateCurrent() {
-        if (_busy || _hasError || _rawResult.length === 0)
+        if (busy || hasError || rawResult.length === 0)
             return;
 
-        copyProc.command = ["wl-copy", _rawResult];
+        copyProc.command = ["wl-copy", rawResult];
         copyProc.running = true;
-        MatusLogger.log("Calc", "Copied result: " + _rawResult);
+        MatusLogger.log("Calc", "Copied result: " + rawResult);
         closeRequested();
     }
 
-    function _firstLine(text) {
-        var lines = text.split("\n");
-        for (var i = 0; i < lines.length; i++) {
-            var line = lines[i].trim();
+    // --- Evaluation ---
+    function firstLine(text) {
+        const lines = text.split("\n");
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
             if (line.length > 0)
                 return line;
         }
         return "";
     }
 
-    function _queueEvaluation(expr) {
+    function queueEvaluation(expr) {
         if (expr.length === 0)
             return;
 
         if (evalProc.running) {
-            _queued = true;
+            queued = true;
             return;
         }
-        _startEvaluation(expr);
+        startEvaluation(expr);
     }
 
-    function _startEvaluation(expr) {
-        _requestedExpression = expr;
-        _stdoutText = "";
-        _stderrText = "";
-        _busy = true;
+    function startEvaluation(expr) {
+        requestedExpression = expr;
+        stdoutText = "";
+        stderrText = "";
+        busy = true;
         evalProc.command = ["qalc", "-t", "--", expr];
         evalProc.running = true;
     }
 
-    function _resetState() {
-        _resultText = "";
-        _rawResult = "";
-        _errorText = "";
-        _hasError = false;
-        _busy = false;
-        _queued = false;
+    function resetState() {
+        resultText = "";
+        rawResult = "";
+        errorText = "";
+        hasError = false;
+        busy = false;
+        queued = false;
     }
 
     onFilterTextChanged: {
-        var expr = filterText.trim();
-        _expression = expr;
-        _resultText = "";
-        _rawResult = "";
-        _errorText = "";
-        _hasError = false;
+        const expr = filterText.trim();
+        expression = expr;
+        resultText = "";
+        rawResult = "";
+        errorText = "";
+        hasError = false;
 
         if (expr.length === 0) {
             debounceTimer.stop();
-            _resetState();
+            resetState();
             return;
         }
 
@@ -103,7 +106,7 @@ Item {
 
         interval: Theming.plainDurationMedium2
         repeat: false
-        onTriggered: root._queueEvaluation(root._expression)
+        onTriggered: root.queueEvaluation(root.expression)
     }
 
     // qalc evaluation process — runs on debounced input change.
@@ -113,49 +116,49 @@ Item {
         running: false
 
         stdout: StdioCollector {
-            onStreamFinished: root._stdoutText = text
+            onStreamFinished: root.stdoutText = text
         }
 
         stderr: StdioCollector {
-            onStreamFinished: root._stderrText = text
+            onStreamFinished: root.stderrText = text
         }
 
-        onExited: function(exitCode) {
-            var stdoutText = root._stdoutText;
-            var stderrText = root._stderrText.trim();
-            var raw = root._firstLine(stdoutText);
+        onExited: function (exitCode) {
+            const stdoutText = root.stdoutText;
+            const stderrText = root.stderrText.trim();
+            const raw = root.firstLine(stdoutText);
 
-            root._busy = false;
+            root.busy = false;
 
-            if (root._requestedExpression !== root._expression) {
-                if (root._queued) {
-                    root._queued = false;
-                    root._queueEvaluation(root._expression);
+            if (root.requestedExpression !== root.expression) {
+                if (root.queued) {
+                    root.queued = false;
+                    root.queueEvaluation(root.expression);
                 }
                 return;
             }
 
             if (exitCode !== 0 || raw.length === 0) {
-                root._hasError = true;
-                root._errorText = stderrText.length > 0 ? stderrText : "Invalid expression";
-                root._resultText = "";
-                root._rawResult = "";
+                root.hasError = true;
+                root.errorText = stderrText.length > 0 ? stderrText : "Invalid expression";
+                root.resultText = "";
+                root.rawResult = "";
                 if (stderrText.length > 0)
                     MatusLogger.warn("Calc", "qalc error: " + stderrText);
                 else
                     MatusLogger.warn("Calc", "qalc exited with code " + exitCode);
             } else {
-                root._rawResult = raw;
-                root._resultText = root._requestedExpression + " = " + raw;
-                root._hasError = false;
-                root._errorText = "";
+                root.rawResult = raw;
+                root.resultText = root.requestedExpression + " = " + raw;
+                root.hasError = false;
+                root.errorText = "";
                 if (stderrText.length > 0)
                     MatusLogger.warn("Calc", "qalc warning: " + stderrText);
             }
 
-            if (root._queued) {
-                root._queued = false;
-                root._queueEvaluation(root._expression);
+            if (root.queued) {
+                root.queued = false;
+                root.queueEvaluation(root.expression);
             }
         }
     }
@@ -255,17 +258,17 @@ Item {
 
                 Text {
                     text: {
-                        if (root._expression.length === 0)
+                        if (root.expression.length === 0)
                             return "Type a math expression...";
-                        if (root._busy)
+                        if (root.busy)
                             return "Calculating...";
-                        if (root._hasError)
-                            return root._errorText;
-                        if (root._resultText.length > 0)
-                            return root._resultText;
+                        if (root.hasError)
+                            return root.errorText;
+                        if (root.resultText.length > 0)
+                            return root.resultText;
                         return "Calculating...";
                     }
-                    color: root._hasError ? Theming.error : Theming.surfaceOn
+                    color: root.hasError ? Theming.error : Theming.surfaceOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeNormal
                     font.variableAxes: Theming.fontAxesDemiBold
@@ -275,7 +278,7 @@ Item {
 
                 Text {
                     text: "Press Enter to copy"
-                    visible: !root._busy && !root._hasError && root._rawResult.length > 0
+                    visible: !root.busy && !root.hasError && root.rawResult.length > 0
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmallie
@@ -290,7 +293,7 @@ Item {
 
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: root._rawResult.length > 0 && !root._busy && !root._hasError
+            cursorShape: root.rawResult.length > 0 && !root.busy && !root.hasError
                 ? Qt.PointingHandCursor
                 : Qt.ArrowCursor
             onClicked: root.activateCurrent()

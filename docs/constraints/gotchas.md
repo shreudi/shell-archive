@@ -1,5 +1,5 @@
 # Quickshell & Wayland Gotchas
-`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha, HoverHandler, MouseArea, hover shadow, z-order, activePopups, mid-close reversal, special workspace, HyprlandFocusGrab, focus restoration, toplevel activation`
+`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha, HoverHandler, MouseArea, hover shadow, z-order, activePopups, mid-close reversal, special workspace, HyprlandFocusGrab, focus restoration, toplevel activation, LazyLoader, incubation, force-complete`
 
 This document captures critical architectural quirks, race conditions, and silent failures within Quickshell and Wayland APIs, along with proven workarounds.
 
@@ -114,7 +114,7 @@ Connections {
 ---
 
 ## 9. Centered Overlays vs Exclusive Zones (`ExclusionMode.Ignore`)
-*   **Problem:** Using `exclusiveZone: 0` on a full-screen `PanelWindow` (like a modal dialog or `MatusCenteredOverlay`) causes the window to respect the exclusive zones of *other* panels. If your top bar has `exclusiveZone: 36`, the compositor shrinks your modal's usable area by 36px from the top. Consequently, `anchors.centerIn: parent` places the modal in the center of the *remaining* space, resulting in it looking physically pushed down and off-center relative to the actual monitor boundaries.
+*   **Problem:** Using `exclusiveZone: 0` on a full-screen `PanelWindow` (like a modal dialog or `MatusCenteredModal`) causes the window to respect the exclusive zones of *other* panels. If your top bar has `exclusiveZone: 36`, the compositor shrinks your modal's usable area by 36px from the top. Consequently, `anchors.centerIn: parent` places the modal in the center of the *remaining* space, resulting in it looking physically pushed down and off-center relative to the actual monitor boundaries.
 *   **Rule:** Never use `exclusiveZone: 0` for overlays that need to span the absolute physical screen edges.
 *   **Pattern:** Use `exclusionMode: ExclusionMode.Ignore` (maps to `-1` in the Wayland protocol). This completely detaches the panel from the compositor's usable-area logic, ensuring its bounding box matches the true physical monitor resolution.
 
@@ -135,7 +135,7 @@ height: (root._mergedWithFrame ? 0 : root._frameInset) + root._topPad + Math.flo
 ## 11. `activePopups` Leak on Mid-Close Reversal
 *   **Problem:** When a panel defers its `MatusOverlays.activePopups--` to `onCloseFinished` (after the close animation), a rapid `open → close → open` toggle within the close animation window causes a permanent `activePopups` leak of +1. The interrupted close's `onCloseFinished` never fires (because `isOpen` flips back to `true` before the animation ends), but the second open already incremented `activePopups++`. The bar stays stuck revealed.
 *   **Rule:** Any panel that decrements `activePopups` in `onCloseFinished` must track whether it has already incremented, and skip the increment on mid-close reversal.
-*   **Pattern:** Use a `_popupCounted` flag. `MatusAnchoredOverlay` guards via `contentWindow.visible` check in `open()`; `SystemTrayPopup` uses an explicit boolean:
+*   **Pattern:** Use a `_popupCounted` flag. `BarPopout` guards via `contentWindow.visible` check in `open()`; `SystemTrayPopup` uses an explicit boolean:
 ```qml
 property bool _popupCounted: false
 
@@ -162,3 +162,17 @@ onPopupOpenChanged: {
 *   **Empty-workspace gap (toplevel-restore is insufficient):** The toplevel-restore above is a no-op when the active workspace has no windows — exactly the precondition that triggers this gotcha. `ToplevelManager.activeToplevel` is `null`, so the `if (toplevel)` guard skips `toplevel.activate()` and Hyprland still falls back to MRU. **Always pair the toplevel restore with a `workspace.activate()`** (snapshotted from `Hyprland.focusedWorkspace` on open): anchoring the workspace before the grab release / unmap is what actually suppresses the fallback on an empty workspace. This is also why `compositorCleared` (dismiss path) must not skip the workspace anchor — only the toplevel restore. See `Core/MatusFocusGrab.qml` (`onWantedChanged` dispatches the anchor; `releaseTimer` destroys the grab) and the local restore in `Components/Overlays/MatusFloatingWindow.qml` (FloatingWindow has no grab, so it restores on `visible=false`).
 *   **IPC-vs-Wayland ordering trap (why `ws.activate()` can't share a callback with the grab release):** `workspace.activate()` is Hyprland **IPC** — Quickshell opens a fresh `QLocalSocket` per call and the write+flush only happen in a `connected` callback on a later event-loop iteration (`src/wayland/hyprland/ipc/connection.cpp`). The grab destroy (`hyprland_focus_grab_v1.destroy`) and the layer surface unmap are **Wayland protocol** requests on `wl_display`, flushed in the current iteration. Calling `ws.activate()` and `grab.active = false` (or `visible = false`) in the same QML callback therefore always loses the race: Hyprland receives and processes the grab release / unmap before the IPC is even written, runs seat refocus, and falls back to MRU. **Dispatch `ws.activate()` one timer-window earlier** (in `onWantedChanged`, before `releaseTimer.restart()`) so the IPC connects, writes, and lands at Hyprland during the ~50ms timer + close-animation window before the grab destroy commits. A single `Qt.callLater` is **not** sufficient — the IPC socket connection itself is the latency.
 *   **FloatingWindow caveat:** `FloatingWindow`-based overlays (Hub, Polkit) are xdg toplevels, not layer surfaces, and historically were assumed incompatible with `HyprlandFocusGrab`. They are fully compatible (`HyprlandFocusGrab.windows` is `QList<QObject*>` resolving any `WindowInterface`; the class header documents the combo). Even so, the gotcha mitigation for FloatingWindows is implemented as a local snapshot/restore in `MatusFloatingWindow` (no grab needed — the unmap itself is the trigger) rather than via the singleton grab.
+
+---
+
+## 13. `LazyLoader` Force-Completing `item` Getter
+*   **Problem:** Quickshell's `LazyLoader` (unlike QtQuick's `Loader`) has no `loaded` signal — the completion hooks are `itemChanged`/`activeChanged`. Worse, its `item` getter **force-completes asynchronous incubation synchronously** when read mid-load (`LazyLoader::item()` calls `setActive(true)` → `forceCompletion`, `src/core/lazyloader.cpp`): touching `loader.item` from a binding or signal handler during incubation blocks the frame for the remainder of a potentially expensive component creation (Control Center is the known slow case), causing a visible hitch.
+*   **Rule:** Don't build a pending-toggle queue for `LazyLoader`-hosted panels — reading `item` cannot observe a "still loading" state, because the read itself self-completes the load. The only window where `item` is genuinely `null` is before the config-reload pass finishes (incubation is gated on `reloadComplete`), i.e. the first milliseconds of boot.
+*   **Pattern:** A plain guard is sufficient (`ShellOverlays.qml`):
+```qml
+function onToggleControlCenter() {
+    if (controlCenterLoader.item)
+        controlCenterLoader.item.toggle();
+}
+```
+*   **Note:** `MatusDestroyableLoader` wraps QtQuick's `Loader`, which does *not* force-complete on `item` access — that is why the tray loader legitimately uses the pending-args + `onLoaded` queue pattern for toggles arriving during incubation.

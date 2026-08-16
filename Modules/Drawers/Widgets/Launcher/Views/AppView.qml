@@ -7,59 +7,60 @@ import qs.Core
 import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Components
 
+// Apps view: application search results plus ">command" suggestions.
 Item {
     id: root
 
+    // --- Public API ---
     property string filterText: ""
     property var launcherContent: null
     property int maxVisibleItems: 8
 
+    // --- Local State ---
     property var foundEntries: DesktopEntries.applications.values
     property var filteredCommands: []
 
-    readonly property bool _isCommandMode: filterText.length > 0 && filterText.charAt(0) === '>'
+    readonly property bool commandMode: filterText.length > 0 && filterText.charAt(0) === '>'
 
     signal closeRequested
     signal commandActivated(var cmd)
 
+    // --- Selection ---
     function selectUp() {
-        if (_isCommandMode) {
+        if (commandMode)
             commandList.decrementCurrentIndex();
-        } else {
+        else
             entriesList.decrementCurrentIndex();
-        }
     }
 
     function selectDown() {
-        if (_isCommandMode) {
+        if (commandMode)
             commandList.incrementCurrentIndex();
-        } else {
+        else
             entriesList.incrementCurrentIndex();
-        }
     }
 
     function activateCurrent() {
-        if (_isCommandMode) {
-            if (commandList.currentIndex >= 0 && commandList.currentIndex < filteredCommands.length) {
+        if (commandMode) {
+            if (commandList.currentIndex >= 0 && commandList.currentIndex < filteredCommands.length)
                 commandActivated(filteredCommands[commandList.currentIndex]);
-            }
-        } else {
-            if (entriesList.currentIndex >= 0 && entriesList.currentIndex < foundEntries.length) {
-                const entry = foundEntries[entriesList.currentIndex];
-                if (entry) {
-                    entry.execute();
-                    MatusLogger.log("Launcher", "Launched: " + entry.name);
-                    closeRequested();
-                }
+        } else if (entriesList.currentIndex >= 0 && entriesList.currentIndex < foundEntries.length) {
+            const entry = foundEntries[entriesList.currentIndex];
+            if (entry) {
+                entry.execute();
+                MatusLogger.log("Launcher", "Launched: " + entry.name);
+                closeRequested();
             }
         }
     }
 
-    function _updateFoundEntries() {
-        var query = filterText.toLowerCase().trim();
+    // --- Search ---
+    function updateFoundEntries() {
+        const query = filterText.toLowerCase().trim();
         if (query.length === 0) {
             foundEntries = DesktopEntries.applications.values;
         } else {
+            // Early-bailout loop — cap results to keep filtering off the QML thread.
             const results = [];
             const source = DesktopEntries.applications.values;
             for (let i = 0; i < source.length; i++) {
@@ -79,13 +80,13 @@ Item {
         entriesList.positionViewAtIndex(0, ListView.Beginning);
     }
 
-    function _updateCommandSuggestions() {
-        var query = filterText.length > 0 && filterText.charAt(0) === '>' ? filterText.substring(1).toLowerCase().trim() : "";
+    function updateCommandSuggestions() {
+        const query = commandMode ? filterText.substring(1).toLowerCase().trim() : "";
         if (!launcherContent || !launcherContent.commands)
             return;
         filteredCommands = launcherContent.commands.filter(function (c) {
-            var nameMatch = c.name.toLowerCase().indexOf(query) !== -1;
-            var shorthandMatch = (c.shorthands || []).some(function (s) {
+            const nameMatch = c.name.toLowerCase().indexOf(query) !== -1;
+            const shorthandMatch = (c.shorthands || []).some(function (s) {
                 return s.toLowerCase().indexOf(query) !== -1;
             });
             return nameMatch || shorthandMatch;
@@ -96,8 +97,8 @@ Item {
 
     onFilterTextChanged: searchDebounceTimer.restart()
     implicitHeight: {
-        var h = 0;
-        if (_isCommandMode) {
+        let h = 0;
+        if (commandMode) {
             if (filteredCommands.length > 0)
                 h = commandList.height;
         } else {
@@ -109,19 +110,20 @@ Item {
         return h;
     }
 
+    // Debounces keystrokes before re-filtering.
     Timer {
         id: searchDebounceTimer
 
         interval: 60
         onTriggered: {
-            if (root._isCommandMode) {
-                root._updateCommandSuggestions();
-            } else {
-                root._updateFoundEntries();
-            }
+            if (root.commandMode)
+                root.updateCommandSuggestions();
+            else
+                root.updateFoundEntries();
         }
     }
 
+    // Application search results.
     LauncherList {
         id: entriesList
 
@@ -129,92 +131,15 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
-        model: root._isCommandMode ? [] : root.foundEntries
-        delegate: Item {
-            id: entryDelegate
-
-            required property int index
-            required property DesktopEntry modelData
-
-            width: ListView.view.width
-            height: Theming.rowHeightTall
-
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 1
-                radius: Theming.radiusSm
-                color: {
-                    if (entryMouseArea.pressed)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
-                    if (entryDelegate.index === entriesList.currentIndex)
-                        return Theming.withAlpha(Theming.primary, Theming.opacityHover);
-                    if (entryMouseArea.containsMouse)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
-                    return "transparent";
-                }
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.plainDurationShort2
-                    }
-                }
-            }
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Theming.spacingMd
-                anchors.rightMargin: Theming.spacingMd
-                spacing: Theming.spacingMd
-
-                Image {
-                    source: entryDelegate.modelData ? Quickshell.iconPath(entryDelegate.modelData.icon, true) : ""
-                    sourceSize.width: Theming.iconSizeXl
-                    sourceSize.height: Theming.iconSizeXl
-                    visible: source !== ""
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    spacing: 0
-
-                    Text {
-                        text: entryDelegate.modelData ? entryDelegate.modelData.name : ""
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-
-                    Text {
-                        text: entryDelegate.modelData ? (entryDelegate.modelData.genericName || "") : ""
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        elide: Text.ElideRight
-                        visible: text.length > 0
-                        Layout.fillWidth: true
-                    }
-                }
-            }
-
-            MouseArea {
-                id: entryMouseArea
-
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: {
-                    entriesList.currentIndex = entryDelegate.index;
-                    root.activateCurrent();
-                }
-                onEntered: entriesList.currentIndex = entryDelegate.index
-            }
+        model: root.commandMode ? [] : root.foundEntries
+        delegate: ResultRow {
+            list: entriesList
+            iconSource: modelData ? Quickshell.iconPath(modelData.icon, true) : ""
+            subtitleText: modelData ? (modelData.genericName || "") : ""
         }
     }
 
+    // Empty state when a query matches nothing.
     Text {
         id: noResultsText
 
@@ -222,7 +147,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         height: Theming.rowHeightTall
-        visible: !root._isCommandMode && root.foundEntries.length === 0 && root.filterText.length > 0
+        visible: !root.commandMode && root.foundEntries.length === 0 && root.filterText.length > 0
         text: "No applications found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         font.family: Theming.fontFamily
@@ -232,6 +157,7 @@ Item {
         verticalAlignment: Text.AlignVCenter
     }
 
+    // ">command" suggestions.
     LauncherList {
         id: commandList
 
@@ -239,88 +165,117 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
-        model: root._isCommandMode ? root.filteredCommands : []
-        delegate: Item {
-            id: cmdDelegate
+        model: root.commandMode ? root.filteredCommands : []
+        delegate: ResultRow {
+            list: commandList
+            iconText: modelData ? modelData.icon : ""
+            subtitleText: modelData ? (modelData.description || "") : ""
+        }
+    }
 
-            required property int index
-            required property var modelData
+    // Shared result row: app icon or command symbol, name, subtitle, and the
+    // selection/hover tint. Activation routes through root.activateCurrent().
+    component ResultRow: Item {
+        id: row
 
-            width: ListView.view.width
-            height: Theming.rowHeightTall
+        required property int index
+        required property var modelData
 
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 1
-                radius: Theming.radiusSm
-                color: {
-                    if (cmdMouseArea.pressed)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
-                    if (cmdDelegate.index === commandList.currentIndex)
-                        return Theming.withAlpha(Theming.primary, Theming.opacityHover);
-                    if (cmdMouseArea.containsMouse)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
-                    return "transparent";
-                }
+        // Owning list — the ListView.view attached property resolves to null
+        // in nested children (and during teardown), so the wrapper is
+        // referenced directly instead (same pattern as Emoji/Clipboard views).
+        property LauncherList list
 
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.plainDurationShort2
-                    }
-                }
+        property url iconSource: ""
+        property string iconText: ""
+        property string subtitleText: ""
+
+        width: row.list ? row.list.width : 0
+        height: Theming.rowHeightTall
+
+        // Selection / hover / press tint.
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: Theming.radiusSm
+            color: {
+                if (rowMouse.pressed)
+                    return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
+                if (row.list && row.index === row.list.currentIndex)
+                    return Theming.withAlpha(Theming.primary, Theming.opacityHover);
+                if (rowMouse.containsMouse)
+                    return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
+                return "transparent";
             }
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Theming.spacingMd
-                anchors.rightMargin: Theming.spacingMd
-                spacing: Theming.spacingMd
-
-                MatusIcon {
-                    text: cmdDelegate.modelData ? cmdDelegate.modelData.icon : ""
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    font.pixelSize: Theming.iconSizeLg
-                    Layout.alignment: Qt.AlignVCenter
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theming.plainDurationShort2
                 }
+            }
+        }
 
-                ColumnLayout {
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: Theming.spacingMd
+            anchors.rightMargin: Theming.spacingMd
+            spacing: Theming.spacingMd
+
+            Image {
+                source: row.iconSource
+                sourceSize.width: Theming.iconSizeXl
+                sourceSize.height: Theming.iconSizeXl
+                visible: source !== ""
+                Layout.alignment: Qt.AlignVCenter
+            }
+
+            MatusIcon {
+                text: row.iconText
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                font.pixelSize: Theming.iconSizeLg
+                visible: text !== ""
+                Layout.alignment: Qt.AlignVCenter
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 0
+
+                Text {
+                    text: row.modelData ? row.modelData.name : ""
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeNormal
+                    font.variableAxes: Theming.fontAxesDemiBold
+                    elide: Text.ElideRight
                     Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    spacing: 0
+                }
 
-                    Text {
-                        text: cmdDelegate.modelData ? cmdDelegate.modelData.name : ""
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-
-                    Text {
-                        text: cmdDelegate.modelData ? (cmdDelegate.modelData.description || "") : ""
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        elide: Text.ElideRight
-                        visible: text.length > 0
-                        Layout.fillWidth: true
-                    }
+                Text {
+                    text: row.subtitleText
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmall
+                    elide: Text.ElideRight
+                    visible: text.length > 0
+                    Layout.fillWidth: true
                 }
             }
+        }
 
-            MouseArea {
-                id: cmdMouseArea
+        MouseArea {
+            id: rowMouse
 
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: {
-                    commandList.currentIndex = cmdDelegate.index;
-                    root.activateCurrent();
-                }
-                onEntered: commandList.currentIndex = cmdDelegate.index
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: {
+                if (row.list)
+                    row.list.currentIndex = row.index;
+                root.activateCurrent();
             }
+            onEntered: if (row.list)
+                row.list.currentIndex = row.index
         }
     }
 }

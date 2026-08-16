@@ -5,11 +5,11 @@ import qs.Core
 
 // Shared PanelWindow shell for OSD overlays.
 // Encapsulates the namespace, layer, keyboard focus, top anchor, and screen binding.
-// Inner content (MatusOsdProgress/MatusOsdText) is provided by the caller.
+// Inner content (OsdProgress/OsdText) is provided by the caller.
 PanelWindow {
     id: root
 
-    property var barWindowRef: null
+    property var barRef: null
 
     signal closeFinished
 
@@ -20,7 +20,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     anchors.top: true
-    margins.top: (barWindowRef ? barWindowRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd
+    margins.top: (root.barRef ? root.barRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd
 
     onVisibleChanged: if (!visible)
         closeFinished()
@@ -28,6 +28,6 @@ PanelWindow {
     Binding {
         target: root
         property: "screen"
-        value: barWindowRef ? barWindowRef.screen : null
+        value: root.barRef ? root.barRef.screen : null
     }
 }

@@ -1,22 +1,18 @@
 import QtQuick
 import qs.Core
 
+// Launcher panel: hosts LauncherContent and exposes the open/close/toggle
+// entry points consumed by the drawers host and MatusDestroyableLoader.toggleAs().
 Item {
     id: root
 
     property bool isOpen: false
-    // view with titles has tighter top margin and spacing (clipboard and calculator)
+    // Clipboard and calculator views have their own title rows — tighter top margin.
     readonly property int topMargin: (launcherContent.mode === "clipboard" || launcherContent.mode === "calculator") ? Theming.spacingMd : Theming.panelPaddingLg
     readonly property int bottomMargin: Theming.spacing
 
     function open() {
-        isOpen = true;
-        // reset(true) instantly prepares content for opening without repopulate delay.
-        launcherContent.reset(true);
-        Qt.callLater(function () {
-            launcherContent.forceSearchFocus();
-        });
-        MatusLogger.log("Launcher", "Opened");
+        present("", "");
     }
 
     function close() {
@@ -28,50 +24,36 @@ Item {
         isOpen ? close() : open();
     }
 
-    function openClipboard() {
-        openCommand("clipboard", "");
-    }
-
     function toggleClipboard() {
         toggleCommand("clipboard");
-    }
-
-    function openCalculator() {
-        openCommand("calculator", "");
     }
 
     function toggleCalculator() {
         toggleCommand("calculator");
     }
 
-    function openEmoji() {
-        openCommand("emoji", "");
-    }
-
     function toggleEmoji() {
         toggleCommand("emoji");
     }
 
-    function openCommand(commandName, initialText) {
+    // Shared open path: mark open, prepare content instantly (avoids repopulate
+    // delay), then focus the search field once layout settles.
+    function present(commandName, initialText) {
         isOpen = true;
-        // reset(true) instantly prepares content for opening without repopulate delay.
         launcherContent.reset(true);
-        launcherContent.openCommand(commandName, initialText || "", true);
+        if (commandName !== "")
+            launcherContent.openCommand(commandName, initialText || "", true);
         Qt.callLater(function () {
             launcherContent.forceSearchFocus();
         });
-        MatusLogger.log("Launcher", "Opened " + commandName);
+        MatusLogger.log("Launcher", commandName !== "" ? "Opened " + commandName : "Opened");
     }
 
     function toggleCommand(commandName) {
         if (isOpen && launcherContent.mode === commandName)
             close();
         else
-            openCommand(commandName, "");
-    }
-
-    function forceSearchFocus() {
-        launcherContent.forceSearchFocus();
+            present(commandName, "");
     }
 
     implicitHeight: launcherContent.implicitHeight + topMargin + bottomMargin

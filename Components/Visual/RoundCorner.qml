@@ -17,7 +17,7 @@ Item {
     }
 
     property int corner: RoundCorner.CornerEnum.TopLeft
-    property int implicitSize: Theming.radiusLg
+    property int implicitSize: Theming.bulgeSize
     property color color: Theming.surface
     readonly property bool _isTopLeft: corner === RoundCorner.CornerEnum.TopLeft
     readonly property bool _isBottomLeft: corner === RoundCorner.CornerEnum.BottomLeft

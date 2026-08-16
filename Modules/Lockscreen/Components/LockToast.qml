@@ -1,16 +1,16 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
 
+// Error toast pill shown above the card on failed authentication.
 Rectangle {
     id: root
 
+    // --- Public API ---
     property bool isOpen: false
-    readonly property real _hPad: Theming.spacingMd
-    readonly property real _vPad: Theming.spacingMd
-
-    signal dismissed
 
     function show() {
         root.isOpen = true;
@@ -21,8 +21,9 @@ Rectangle {
         root.isOpen = false;
     }
 
-    implicitWidth: contentRow.implicitWidth + root._hPad * 2
-    implicitHeight: contentRow.implicitHeight + root._vPad * 2
+    // --- Layout ---
+    implicitWidth: contentRow.implicitWidth + Theming.spacingMd * 2
+    implicitHeight: contentRow.implicitHeight + Theming.spacingMd * 2
     width: implicitWidth
     height: implicitHeight
     color: Theming.withAlpha(Theming.error, 0.95)
@@ -41,7 +42,7 @@ Rectangle {
 
         MatusIcon {
             font.pixelSize: Math.round(Theming.iconSize * 1.1)
-            text: "\ue000"
+            text: "error"
             color: Theming.errorOn
         }
 
@@ -59,16 +60,6 @@ Rectangle {
 
         interval: 3000
         onTriggered: root.dismiss()
-    }
-
-    Connections {
-        function onIsOpenChanged() {
-            if (!root.isOpen)
-                root.dismissed();
-
-        }
-
-        target: root
     }
 
     Behavior on opacity {

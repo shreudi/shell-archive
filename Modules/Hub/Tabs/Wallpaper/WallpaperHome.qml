@@ -13,7 +13,7 @@ import qs.Modules.Hub.Shared
 HubView {
     id: root
 
-    property var barWindow: null
+    property var bar: null
 
     signal changeWallpaperRequested
     signal wallpaperSettingsRequested

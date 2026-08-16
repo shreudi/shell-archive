@@ -5,7 +5,7 @@ import Quickshell.Services.SystemTray
 import qs.Core
 import qs.Components.Shapes
 import qs.Components.Visual
-import qs.Modules.SystemTray
+import qs.Modules.Bar.Popout.SystemTray
 
 Item {
     id: root
@@ -38,11 +38,12 @@ Item {
     readonly property int compactPad: Math.round(padH * 0.5)
     readonly property int padV: Math.round(Theming.spacingSm * s)
     readonly property int itemSpacing: Math.round(Theming.spacingSm * s)
+    // Width of the tray items row alone (without pill padding or arrow)
+    readonly property real itemsWidth: SystemTray.items.values.length === 0 ? 0 : SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing
     readonly property real targetWidth: {
         if (SystemTray.items.values.length === 0)
             return 0;
 
-        const itemsWidth = SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing;
         if (!MatusConfig.barTrayCompact)
             return itemsWidth + padH * 2;
 
@@ -221,11 +222,10 @@ Item {
             height: parent.height
             clip: true
             width: {
-                const totalW = SystemTray.items.values.length * (Theming.barPillHeight + root.itemSpacing) - root.itemSpacing;
                 if (!MatusConfig.barTrayCompact)
-                    return totalW;
+                    return root.itemsWidth;
 
-                return root.expanded ? totalW : 0;
+                return root.expanded ? root.itemsWidth : 0;
             }
             opacity: {
                 if (!MatusConfig.barTrayCompact)

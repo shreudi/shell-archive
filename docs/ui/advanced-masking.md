@@ -1,7 +1,7 @@
 # Advanced Masking & Seamless Transparency
 `Keywords: masking, MultiEffect, transparency, alpha blending, FBO, white edge artifact, drop shadow, ClippingRectangle, RoundCorner, seamless, layer.effect, shadow-flatten, hole-cutting mask, maskInverted, unified shell, shellBackground`
 
-When building complex panel shapes (e.g., dynamic islands, hugging docks, frame rings) from multiple QML primitives, combining them with semi-transparent colors and drop shadows natively causes severe visual artifacts in Quickshell/Wayland:
+When building complex panel shapes (e.g., drawers, hugging docks, frame rings) from multiple QML primitives, combining them with semi-transparent colors and drop shadows natively causes severe visual artifacts in Quickshell/Wayland:
 1. **Lego Brick Seams:** Two adjacent semi-transparent shapes will double-blend their anti-aliased edge pixels, creating a dark seam.
 2. **White Fringing:** Qt's FBO (Frame Buffer Object) alpha-premultiplication often leaves white halos around curved edges on transparent Wayland surfaces.
 3. **Hidden Geometry Bugs:** Complex shapes (`Shape`, `ClippingRectangle`) silently fail to render to FBOs if their parent is `visible: false`.
@@ -12,7 +12,7 @@ To fix this uniformly, all shell surfaces use one of two `MultiEffect` masking p
 
 ## Pattern 1: Shadow-Flatten (the shell backgrounds)
 
-Used by the unified shell background (`shellBackground` in `Modules/UnifiedShell/ScreenFrameContent.qml`) and the connected-overlay panel background (`panelBackground` in `Components/Overlays/MatusAnchoredOverlay.qml`). This is the pattern for a group of opaque shapes that share one drop shadow and one user-transparency.
+Used by the unified shell background (`shellBackground` in `Modules/UnifiedShell/ShellBackgrounds.qml`) and the connected-overlay panel background (`BarPopoutBackground` in `Modules/Bar/Popout/BarPopoutBackground.qml`, rendered inside `ShellBackgrounds`). This is the pattern for a group of opaque shapes that share one drop shadow and one user-transparency.
 
 ### Steps
 
@@ -52,7 +52,7 @@ Item {
 
 ## Pattern 2: Hole-Cutting Mask (the frame ring)
 
-Used by the frame ring (`frameFill` in `ScreenFrameContent.qml`). This is the pattern when you need a solid fill with a transparent *hole* cut through its center — i.e. a border ring around the screen.
+Used by the frame ring (`frameFill` in `ShellBackgrounds.qml`). This is the pattern when you need a solid fill with a transparent *hole* cut through its center — i.e. a border ring around the screen.
 
 ### Steps
 
@@ -93,7 +93,7 @@ Item {
 }
 ```
 
-> **Never use a `visible:` binding to gate the mask child's *dimensions*.** `visible: false` on the mask *Item* itself is fine (it only hides the source from the scene, the FBO is still captured via `layer.enabled`), but a `visible: false` binding on the inner white `Rectangle` stops its geometry from propagating through the parent's layer — the mask texture goes stale and only recovers after a manual property change. Use conditional *dimensions* (width/height → 0) instead of conditional visibility. This is a real trap hit during the frame-ring build (`ScreenFrameContent.qml:146-150`).
+> **Never use a `visible:` binding to gate the mask child's *dimensions*.** `visible: false` on the mask *Item* itself is fine (it only hides the source from the scene, the FBO is still captured via `layer.enabled`), but a `visible: false` binding on the inner white `Rectangle` stops its geometry from propagating through the parent's layer — the mask texture goes stale and only recovers after a manual property change. Use conditional *dimensions* (width/height → 0) instead of conditional visibility. This is a real trap hit during the frame-ring build (`ShellBackgrounds.qml:146-150`).
 
 ---
 

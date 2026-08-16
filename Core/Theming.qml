@@ -303,8 +303,10 @@ Item {
     readonly property int radius: Math.round(12 * radiusMultiplier)
     readonly property int radiusMd: Math.round(16 * radiusMultiplier)
     readonly property int radiusLg: Math.round(20 * radiusMultiplier)
-    readonly property int radiusBulge: Math.round(24 * radiusMultiplier)
-    readonly property int radiusLockCard: Math.round(75 * radiusMultiplier)
+    readonly property int bulgeSize: Math.round(24 * radiusMultiplier)
+    readonly property int bulgeSizeSm: Math.round(22 * radiusMultiplier)
+    // Fixed (ignores multiplier) — lockscreen keeps a consistent look regardless of roundness scale
+    readonly property int radiusLockCard: 75
     readonly property int radiusPill: 999
 
     // --- Padding / Dimension Tokens (scaled by paddingMultiplier) ---
@@ -478,6 +480,12 @@ Item {
 
     function withAlpha(baseColor, alpha) {
         return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha);
+    }
+
+    function mix(c1, c2, ratio) {
+        var a = Qt.color(c1);
+        var b = Qt.color(c2);
+        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
     }
 
     // Scales RGB channels uniformly to darken/saturate container colors in light theme
