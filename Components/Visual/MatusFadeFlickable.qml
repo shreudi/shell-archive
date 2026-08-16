@@ -13,8 +13,9 @@ Flickable {
     property real fadeAmount: 0.15
 
     // --- Local State ---
-    readonly property real topFadeOpacity: fadeActive(true) ? 0.0 : 1.0
-    readonly property real bottomFadeOpacity: fadeActive(false) ? 0.0 : 1.0
+    // Not readonly so Behavior can animate between binding updates.
+    property real topFadeOpacity: fadeActive(true) ? 0.0 : 1.0
+    property real bottomFadeOpacity: fadeActive(false) ? 0.0 : 1.0
 
     // --- Functions ---
     function fadeActive(isTop: bool): bool {
