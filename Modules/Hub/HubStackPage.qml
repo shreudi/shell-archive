@@ -58,7 +58,7 @@ StackView {
                 property: "opacity"
                 from: 0
                 to: 1
-                duration: Theming.motionDurationFastEffects
+                duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theming.motionCurveFastEffects
             }
@@ -67,9 +67,9 @@ StackView {
                 property: "x"
                 from: Theming.spacingXl * 2
                 to: 0
-                duration: Theming.motionDurationDefaultEffects
+                duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveDefaultEffects
+                easing.bezierCurve: Theming.motionCurveFastEffects
             }
         }
     }
@@ -79,7 +79,7 @@ StackView {
             property: "opacity"
             from: 1
             to: 0
-            duration: Theming.motionDurationFastEffects
+            duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastEffects
         }
@@ -91,7 +91,7 @@ StackView {
                 property: "opacity"
                 from: 0
                 to: 1
-                duration: Theming.motionDurationFastEffects
+                duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theming.motionCurveFastEffects
             }
@@ -100,7 +100,7 @@ StackView {
                 property: "x"
                 from: -(Theming.spacingXl * 2)
                 to: 0
-                duration: Theming.motionDurationDefaultEffects
+                duration: Theming.motionDurationDefaultSpatial
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theming.motionCurveDefaultEffects
             }
@@ -112,7 +112,7 @@ StackView {
             property: "opacity"
             from: 1
             to: 0
-            duration: Theming.motionDurationFastEffects
+            duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastEffects
         }

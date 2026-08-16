@@ -1,8 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
 import qs.Core
 import qs.Modules.Hub
 
@@ -100,7 +98,7 @@ Item {
                 target: container
                 property: "opacity"
                 to: 1
-                duration: Theming.motionDurationFastEffects
+                duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theming.motionCurveFastEffects
             }
@@ -109,9 +107,9 @@ Item {
                 target: slide
                 property: "y"
                 to: 0
-                duration: Theming.motionDurationDefaultEffects
+                duration: Theming.motionDurationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveDefaultEffects
+                easing.bezierCurve: Theming.motionCurveFastEffects
             }
         }
     }
