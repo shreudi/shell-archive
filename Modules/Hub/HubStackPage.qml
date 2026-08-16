@@ -49,15 +49,28 @@ StackView {
     // --- Bindings ---
     clip: busy
 
-    // Effects-only fades — no spatial slide on view transitions.
+    // Forward/backward navigation: horizontal slide + fade. Effects curves on
+    // the x animation too — spatial tokens overshoot in Expressive mode and
+    // a sliding page must not overshoot (Caelestia uses the same approach).
     pushEnter: Transition {
-        NumberAnimation {
-            property: "opacity"
-            from: 0
-            to: 1
-            duration: Theming.motionDurationDefaultEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
+        ParallelAnimation {
+            NumberAnimation {
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: Theming.motionDurationFastEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveFastEffects
+            }
+
+            NumberAnimation {
+                property: "x"
+                from: Theming.spacingXl * 2
+                to: 0
+                duration: Theming.motionDurationDefaultEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveDefaultEffects
+            }
         }
     }
 
@@ -66,20 +79,31 @@ StackView {
             property: "opacity"
             from: 1
             to: 0
-            duration: Theming.motionDurationDefaultEffects
+            duration: Theming.motionDurationFastEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
+            easing.bezierCurve: Theming.motionCurveFastEffects
         }
     }
 
     popEnter: Transition {
-        NumberAnimation {
-            property: "opacity"
-            from: 0
-            to: 1
-            duration: Theming.motionDurationDefaultEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
+        ParallelAnimation {
+            NumberAnimation {
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: Theming.motionDurationFastEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveFastEffects
+            }
+
+            NumberAnimation {
+                property: "x"
+                from: -(Theming.spacingXl * 2)
+                to: 0
+                duration: Theming.motionDurationDefaultEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveDefaultEffects
+            }
         }
     }
 
@@ -88,9 +112,9 @@ StackView {
             property: "opacity"
             from: 1
             to: 0
-            duration: Theming.motionDurationDefaultEffects
+            duration: Theming.motionDurationFastEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
+            easing.bezierCurve: Theming.motionCurveFastEffects
         }
     }
 

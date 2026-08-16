@@ -52,14 +52,22 @@ Item {
     // --- Child Objects ---
     Component.onCompleted: root.loadPage(root.hubState.currentPageIdx)
 
-    // Container that fades during page transitions
+    // Container that fades during page transitions. The Translate transform
+    // carries the directional slide offset without touching layout position.
     Item {
         id: container
 
         anchors.fill: parent
+        layer.enabled: opacity < 1
+
+        transform: Translate {
+            id: slide
+        }
     }
 
-    // Crossfade animation on top-level page switch
+    // Top-level navigation: fade out, swap page, fade in with a directional
+    // vertical slide — later tabs enter from below, earlier from above.
+    // Effects curves throughout (no overshoot, matching Caelestia).
     SequentialAnimation {
         id: switchAnim
 
@@ -73,16 +81,32 @@ Item {
         }
 
         ScriptAction {
-            script: root.loadPage(root.hubState.currentPageIdx)
+            script: {
+                const nextIdx = root.hubState.currentPageIdx;
+                slide.y = (nextIdx > root.lastPageIdx ? 1 : -1) * Theming.spacingXl * 2;
+                root.lastPageIdx = nextIdx;
+                root.loadPage(nextIdx);
+            }
         }
 
-        NumberAnimation {
-            target: container
-            property: "opacity"
-            to: 1
-            duration: Theming.motionDurationFastEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+        ParallelAnimation {
+            NumberAnimation {
+                target: container
+                property: "opacity"
+                to: 1
+                duration: Theming.motionDurationFastEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveFastEffects
+            }
+
+            NumberAnimation {
+                target: slide
+                property: "y"
+                to: 0
+                duration: Theming.motionDurationDefaultEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveDefaultEffects
+            }
         }
     }
 
