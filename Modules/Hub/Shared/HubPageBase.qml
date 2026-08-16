@@ -1,0 +1,158 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Hyprland
+import qs.Core
+import qs.Components.Buttons
+import qs.Components.Visual
+import qs.Modules.Hub
+
+// Nexus PageBase equivalent: the layout skeleton every Hub page builds on.
+// Header card (back button when sub-page) + scrollable body card with
+// top/bottom edge-fading. Content declared inside is injected into the
+// body's scroll column via the default property.
+ColumnLayout {
+    id: root
+
+    // --- Public API ---
+    required property HubState hubState
+    required property string title
+    property string titleIconName: ""
+    property bool isSubPage: false
+    property bool useScrollView: true
+    readonly property alias flickable: bodyFlickable
+    property alias bodyChildren: bodyArea.data
+    default property alias contentData: contentCol.data
+
+    // Reach the enclosing Hub window (WindowInterface) for window controls.
+    readonly property var hubWindow: QsWindow.window
+
+    // --- Signals ---
+    signal backClicked
+
+    // --- Bindings ---
+    Layout.fillWidth: true
+    Layout.fillHeight: true
+    spacing: Theming.spacingLg
+
+    // Header card
+    Rectangle {
+        id: headerBg
+
+        Layout.fillWidth: true
+        implicitHeight: headerRow.implicitHeight + Theming.spacingMd * 2
+        radius: Theming.radius
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+
+        RowLayout {
+            id: headerRow
+
+            anchors.fill: parent
+            anchors.margins: Theming.spacingMd
+            spacing: Theming.spacingSm
+
+            // Back button (sub-pages only)
+            MatusIconButton {
+                visible: root.isSubPage
+                iconName: "arrow_back"
+                Layout.alignment: Qt.AlignVCenter
+                onClicked: {
+                    root.backClicked();
+                    root.hubState.closeSubPage();
+                }
+            }
+
+            // Icon + title
+            RowLayout {
+                spacing: Theming.spacingMd
+
+                MatusIcon {
+                    visible: !root.isSubPage && root.titleIconName !== ""
+                    text: root.titleIconName
+                    color: Theming.primary
+                    font.pixelSize: Theming.fontSizeHuge
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
+                    text: root.title
+                    color: Theming.primary
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeHuge
+                    font.variableAxes: Theming.fontAxesDemiBold
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                }
+            }
+
+            // Window controls (floating window only)
+            MatusIconButton {
+                visible: root.hubWindow !== null
+                iconName: root.hubWindow?.isFloating ? "fullscreen" : "close_fullscreen"
+                Layout.alignment: Qt.AlignVCenter
+                onClicked: {
+                    if (root.hubWindow)
+                        Hyprland.dispatch("hl.dsp.window.float({ action = 'toggle' })");
+                }
+            }
+
+            MatusIconButton {
+                visible: root.hubWindow !== null
+                iconName: "close"
+                Layout.alignment: Qt.AlignVCenter
+                onClicked: {
+                    if (root.hubWindow)
+                        root.hubWindow.closeRequested();
+                }
+            }
+        }
+    }
+
+    // Body card
+    Rectangle {
+        id: bodyBg
+
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        radius: Theming.radius
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+        clip: true
+
+        Item {
+            id: bodyArea
+
+            anchors.fill: parent
+            anchors.margins: Theming.spacingMd
+
+            // Scrollable content with top/bottom edge fading
+            MatusFadeFlickable {
+                id: bodyFlickable
+
+                anchors.fill: parent
+                visible: root.useScrollView
+                contentWidth: width
+                contentHeight: contentCol.implicitHeight
+
+                // Focus-stealer: click on empty body area blurs active text inputs
+                MouseArea {
+                    width: contentCol.width
+                    height: contentCol.implicitHeight
+                    onClicked: bodyFlickable.forceActiveFocus()
+                }
+
+                Column {
+                    id: contentCol
+
+                    width: parent.width
+                    spacing: Theming.spacingLg
+                }
+
+                ScrollBar.vertical: MatusScrollBar {
+                    flickable: bodyFlickable
+                }
+            }
+        }
+    }
+}
