@@ -7,6 +7,10 @@ import Quickshell
 // Page metadata for the Hub sidebar and window title.
 // Index-correlated with PageCompRegistry.pageComps — keep both lists in sync.
 Singleton {
+    // Index of the user-account page. Reached via the sidebar user button,
+    // hidden from the regular tab list via its userOnly flag.
+    readonly property int userPageIdx: pages.length - 1
+
     readonly property list<var> pages: [
         {
             icon: "wallpaper",
@@ -55,6 +59,12 @@ Singleton {
             title: "Updates",
             subtitle: "System updates",
             wip: true
+        },
+        {
+            icon: "person",
+            title: "User Account",
+            subtitle: "Profile picture, session info",
+            userOnly: true
         }
     ]
 }

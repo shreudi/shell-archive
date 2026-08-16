@@ -109,6 +109,10 @@ Singleton {
             WipView {
                 title: "Updates"
             }
+        },
+        // 8 — User Account (sidebar user button only, not in the tab list)
+        Component {
+            UserAccountView {}
         }
     ]
 }

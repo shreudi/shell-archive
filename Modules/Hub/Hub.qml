@@ -7,7 +7,6 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
 import qs.Modules.Hub
-import qs.Modules.Hub.Tabs.User
 
 MatusFloatingWindow {
     id: root
@@ -42,11 +41,10 @@ MatusFloatingWindow {
     }
 
     function toggleWallpaperPicker() {
-        const onWallpaperPicker = !sidebar.showUserView && hubState.currentPageIdx === 0 && hubState.subPageIdxStack.length > 0 && hubState.subPageIdxStack[hubState.subPageIdxStack.length - 1] === 1;
+        const onWallpaperPicker = hubState.currentPageIdx === 0 && hubState.subPageIdxStack.length > 0 && hubState.subPageIdxStack[hubState.subPageIdxStack.length - 1] === 1;
         if (isOpen && onWallpaperPicker) {
             close();
         } else {
-            sidebar.showUserView = false;
             hubState.currentPageIdx = 0;
             hubState.openSubPage(1);
             if (!isOpen)
@@ -103,28 +101,18 @@ MatusFloatingWindow {
             color: "transparent"
 
             HubSidebar {
-                id: sidebar
-
                 anchors.fill: parent
                 hubState: root.hubState
             }
         }
 
-        // Right content: incubated pages or user account view
-        StackLayout {
+        // Right content: incubated page host (incl. user account page)
+        HubPages {
+            id: pagesHost
+
             Layout.fillWidth: true
             Layout.fillHeight: true
-            currentIndex: sidebar.showUserView ? 1 : 0
-
-            // Nexus-style incubated page host
-            HubPages {
-                id: pagesHost
-
-                hubState: root.hubState
-            }
-
-            // User account (always loaded, opened via sidebar user button)
-            UserAccountView {}
+            hubState: root.hubState
         }
     }
 }

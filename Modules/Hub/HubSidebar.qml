@@ -12,8 +12,6 @@ Rectangle {
     // --- Public API ---
     required property HubState hubState
 
-    property bool showUserView: false
-
     // --- Bindings ---
     implicitWidth: 260
     Layout.fillHeight: true
@@ -35,11 +33,11 @@ Rectangle {
         spacing: Theming.spacingLg
 
         HubUserButton {
-            active: root.showUserView
-            onClicked: root.showUserView = true
+            active: root.hubState.currentPageIdx === PageRegistry.userPageIdx
+            onClicked: root.hubState.currentPageIdx = PageRegistry.userPageIdx
         }
 
-        // Scrollable tab button list
+        // Scrollable tab button list (user-account page excluded)
         Flickable {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -53,17 +51,14 @@ Rectangle {
                 spacing: Theming.spacingLg
 
                 Repeater {
-                    model: PageRegistry.pages
+                    model: PageRegistry.pages.filter(page => !page.userOnly)
 
                     HubTabButton {
-                        active: !root.showUserView && root.hubState.currentPageIdx === index
+                        active: root.hubState.currentPageIdx === index
                         enabled: !modelData.wip
                         opacity: enabled ? 1.0 : Theming.opacityDisabled
 
-                        onClicked: {
-                            root.showUserView = false;
-                            root.hubState.currentPageIdx = index;
-                        }
+                        onClicked: root.hubState.currentPageIdx = index
                     }
                 }
             }

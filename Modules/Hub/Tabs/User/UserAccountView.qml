@@ -8,12 +8,13 @@ import qs.Core
 import qs.Services
 import qs.Components.Visual
 import qs.Modules.Hub
+import qs.Modules.Hub.Shared
 
 // Centralized user account view: large PFP (click to change via yad picker),
 // username title, uptime + distro subtitle.
 // PFP visual pattern adapted from LockscreenSurface.qml (ClippingRectangle +
 // border ring); hover-darken + edit icon adapted from WallpaperHome.qml.
-HubView {
+HubPageBase {
     id: root
 
     title: "User Account"
