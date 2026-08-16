@@ -4,70 +4,23 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Modules.Hub
 
 Rectangle {
     id: root
 
-    property int activeTab: 0
+    // --- Public API ---
+    required property HubState hubState
 
     property bool showUserView: false
 
-    property var tabModel: [
-        {
-            icon: "wallpaper",
-            title: "Wallpaper & Theming",
-            subtitle: "Wallpaper, fonts, colours",
-            wip: false
-        },
-        {
-            icon: "wifi",
-            title: "Network",
-            subtitle: "Wi-Fi, ethernet, VPN",
-            wip: true
-        },
-        {
-            icon: "devices",
-            title: "Connected devices",
-            subtitle: "Bluetooth, pairing",
-            wip: true
-        },
-        {
-            icon: "volume_up",
-            title: "Audio",
-            subtitle: "App volumes, devices",
-            wip: true
-        },
-        {
-            icon: "splitscreen",
-            title: "Panels",
-            subtitle: "Layouts, sizes, toggles",
-            wip: false
-        },
-        {
-            icon: "settings",
-            title: "Services",
-            subtitle: "System services",
-            wip: false
-        },
-        {
-            icon: "extension",
-            title: "Plugins",
-            subtitle: "Manage plugins",
-            wip: true
-        },
-        {
-            icon: "update",
-            title: "Updates",
-            subtitle: "System updates",
-            wip: true
-        }
-    ]
-
+    // --- Bindings ---
     implicitWidth: 260
     Layout.fillHeight: true
     radius: Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
+    // Window drag handle (entire sidebar body)
     MouseArea {
         anchors.fill: parent
         onPressed: {
@@ -100,16 +53,16 @@ Rectangle {
                 spacing: Theming.spacingLg
 
                 Repeater {
-                    model: root.tabModel
+                    model: PageRegistry.pages
 
                     HubTabButton {
-                        active: !root.showUserView && root.activeTab === index
+                        active: !root.showUserView && root.hubState.currentPageIdx === index
                         enabled: !modelData.wip
                         opacity: enabled ? 1.0 : Theming.opacityDisabled
 
                         onClicked: {
                             root.showUserView = false;
-                            root.activeTab = index;
+                            root.hubState.currentPageIdx = index;
                         }
                     }
                 }

@@ -18,7 +18,27 @@ Singleton {
     readonly property list<Component> pageComps: [
         // 0 — Wallpaper & Theming
         Component {
-            WallpaperTab {}
+            HubStackPage {
+                Component {
+                    WallpaperHome {}
+                }
+
+                Component {
+                    WallpaperPicker {}
+                }
+
+                Component {
+                    AppearanceSubView {}
+                }
+
+                Component {
+                    VisualizerSubView {}
+                }
+
+                Component {
+                    WallpaperSettings {}
+                }
+            }
         },
         // 1 — Network (WIP)
         Component {

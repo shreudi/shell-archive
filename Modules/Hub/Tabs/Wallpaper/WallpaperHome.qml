@@ -10,15 +10,10 @@ import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Shared
 
-HubView {
+HubPageBase {
     id: root
 
-    property var bar: null
-
-    signal changeWallpaperRequested
-    signal wallpaperSettingsRequested
-    signal appearanceSettingsRequested
-    signal backgroundWidgetsRequested
+    required property HubState hubState
 
     title: "Wallpaper & Theming"
     titleIconName: "wallpaper"
@@ -88,7 +83,7 @@ HubView {
                 enabled: MatusConfig.wallpaperEnabled
                 opacity: (previewMA.containsMouse && enabled) ? 1.0 : 0.0
                 visible: opacity > 0.01
-                onClicked: root.changeWallpaperRequested()
+                onClicked: root.hubState.openSubPage(1)
 
                 Behavior on opacity {
                     NumberAnimation {
@@ -143,7 +138,7 @@ HubView {
             iconName: "wallpaper"
             title: "Wallpaper Settings"
             subtitle: "Configure wallpaper transition effects, colors and color generator"
-            onClicked: root.wallpaperSettingsRequested()
+            onClicked: root.hubState.openSubPage(4)
         }
     }
 
@@ -153,7 +148,7 @@ HubView {
         iconName: "palette"
         title: "Appearance Settings"
         subtitle: "Customize transparency, blur, animations, and scaling"
-        onClicked: root.appearanceSettingsRequested()
+        onClicked: root.hubState.openSubPage(2)
     }
 
     MatusDivider {}
@@ -162,6 +157,6 @@ HubView {
         iconName: "graphic_eq"
         title: "Background Widget Settings"
         subtitle: "Configure audio visualizer mountain-wave settings"
-        onClicked: root.backgroundWidgetsRequested()
+        onClicked: root.hubState.openSubPage(3)
     }
 }

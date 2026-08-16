@@ -11,18 +11,16 @@ import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Hub
 
-HubView {
+HubPageBase {
     id: root
+
+    required property HubState hubState
 
     property int activeProvider: 0
 
-    signal backRequested
-
     title: "Select wallpaper"
-    showBackButton: true
+    isSubPage: true
     useScrollView: false
-
-    onBackClicked: root.backRequested()
 
     bodyChildren: [
         // Main column: provider pills, provider stack

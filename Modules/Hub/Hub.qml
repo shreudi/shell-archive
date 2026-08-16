@@ -7,20 +7,18 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
 import qs.Modules.Hub
-import qs.Modules.Hub.Tabs.Panels
-import qs.Modules.Hub.Tabs.Services
 import qs.Modules.Hub.Tabs.User
-import qs.Modules.Hub.Tabs.Wallpaper
 
 MatusFloatingWindow {
     id: root
 
     // --- Public API ---
-    property var bar: null
     property bool isOpen: visible
     property bool isFloating: true
 
     // --- Local State ---
+    readonly property HubState hubState: HubState {}
+
     // Hyprland window address — captured from the openwindow event on first open.
     // Used to match changefloatingmode events so external keybinds update the icon.
     property string windowAddress: ""
@@ -44,22 +42,19 @@ MatusFloatingWindow {
     }
 
     function toggleWallpaperPicker() {
-        if (isOpen && sidebar.activeTab === 0 && !sidebar.showUserView && wallpaperView.subViewIndex === 1) {
+        const onWallpaperPicker = !sidebar.showUserView && hubState.currentPageIdx === 0 && hubState.subPageIdxStack.length > 0 && hubState.subPageIdxStack[hubState.subPageIdxStack.length - 1] === 1;
+        if (isOpen && onWallpaperPicker) {
             close();
         } else {
             sidebar.showUserView = false;
-            sidebar.activeTab = 0;
-            // Deferred so the onActiveTabChanged reset (if any) runs first; the
-            // explicit set then wins regardless of signal timing.
-            Qt.callLater(function () {
-                wallpaperView.subViewIndex = 1;
-            });
+            hubState.currentPageIdx = 0;
+            hubState.openSubPage(1);
             if (!isOpen)
                 open();
         }
     }
 
-    // --- Bindings & Window Config ---
+    // --- Bindings ---
     title: "matushell:hub"
     visible: false
     implicitWidth: 1190
@@ -70,7 +65,8 @@ MatusFloatingWindow {
     onCloseRequested: close()
     onClosed: close()
     onCloseFinished: {
-        panelsView.resetDropdowns();
+        // Forward dropdown cleanup to the Panels page if it is currently active
+        pagesHost.currentItem?.resetDropdowns?.();
     }
 
     // --- Child Objects ---
@@ -93,17 +89,7 @@ MatusFloatingWindow {
         target: Hyprland
     }
 
-    Connections {
-        function onActiveTabChanged() {
-            wallpaperView.subViewIndex = 0;
-            panelsView.subViewIndex = 0;
-            servicesView.subViewIndex = 0;
-        }
-
-        target: sidebar
-    }
-
-    // Root layout: sidebar + content stack
+    // Root layout: sidebar + content area
     RowLayout {
         anchors.fill: parent
         anchors.margins: Theming.spacingLg
@@ -119,51 +105,24 @@ MatusFloatingWindow {
                 id: sidebar
 
                 anchors.fill: parent
+                hubState: root.hubState
             }
         }
 
-        // Right content stack
+        // Right content: incubated pages or user account view
         StackLayout {
-            id: viewStack
-
             Layout.fillWidth: true
             Layout.fillHeight: true
-            currentIndex: sidebar.showUserView ? 8 : sidebar.activeTab
+            currentIndex: sidebar.showUserView ? 1 : 0
 
-            WallpaperTab {
-                id: wallpaperView
+            // Nexus-style incubated page host
+            HubPages {
+                id: pagesHost
 
-                bar: root.bar
+                hubState: root.hubState
             }
 
-            WipView {
-                title: "Network Settings"
-            }
-
-            WipView {
-                title: "Connected Devices"
-            }
-
-            WipView {
-                title: "Audio Settings"
-            }
-
-            PanelsTab {
-                id: panelsView
-            }
-
-            ServicesTab {
-                id: servicesView
-            }
-
-            WipView {
-                title: "Plugins"
-            }
-
-            WipView {
-                title: "Updates"
-            }
-
+            // User account (always loaded, opened via sidebar user button)
             UserAccountView {}
         }
     }

@@ -3,16 +3,15 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Components.Visual
 import qs.Modules.Hub
+import qs.Modules.Hub.Shared
 
-HubView {
+HubPageBase {
     id: root
 
-    signal backRequested
+    required property HubState hubState
 
     title: "Appearance Settings"
-    showBackButton: true
-
-    onBackClicked: backRequested()
+    isSubPage: true
 
     AppearanceSettings {
         width: parent.width

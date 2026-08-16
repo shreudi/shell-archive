@@ -5,11 +5,12 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub
+import qs.Modules.Hub.Shared
 
-HubView {
+HubPageBase {
     id: root
 
-    signal backRequested
+    required property HubState hubState
 
     function typeLabel(value) {
         var map = {
@@ -34,9 +35,7 @@ HubView {
     }
 
     title: "Wallpaper Settings"
-    showBackButton: true
-
-    onBackClicked: backRequested()
+    isSubPage: true
 
     MatusSettingsRow {
         enabled: MatusConfig.wallpaperEnabled
