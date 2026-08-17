@@ -13,7 +13,7 @@ import qs.Modules.Hub.Shared
 HubPageBase {
     id: root
 
-    title: "Wallpaper & Theming"
+    title: "Style & Theming"
     titleIconName: "wallpaper"
 
     // Wallpaper preview

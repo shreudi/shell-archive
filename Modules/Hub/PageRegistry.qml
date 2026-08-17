@@ -14,8 +14,8 @@ Singleton {
     readonly property list<var> pages: [
         {
             icon: "wallpaper",
-            title: "Wallpaper & Theming",
-            subtitle: "Wallpaper, fonts, colours",
+            title: "Style & Theming",
+            subtitle: "Wallpaper, appearance, colours",
             wip: false
         },
         {

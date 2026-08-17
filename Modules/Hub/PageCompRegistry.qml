@@ -7,7 +7,7 @@ import qs.Modules.Hub
 import qs.Modules.Hub.Tabs.Panels
 import qs.Modules.Hub.Tabs.Services
 import qs.Modules.Hub.Tabs.User
-import qs.Modules.Hub.Tabs.Wallpaper
+import qs.Modules.Hub.Tabs.Style
 
 // Per-page Component list for the Hub. Index-correlated with PageRegistry.pages
 // — keep both lists in the same order. Every entry is a Component so no page
@@ -16,11 +16,11 @@ import qs.Modules.Hub.Tabs.Wallpaper
 Singleton {
     // --- Public API ---
     readonly property list<Component> pageComps: [
-        // 0 — Wallpaper & Theming
+        // 0 — Style & Theming
         Component {
             HubStackPage {
                 Component {
-                    WallpaperHome {}
+                    StyleHome {}
                 }
 
                 Component {

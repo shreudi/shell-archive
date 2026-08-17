@@ -13,7 +13,7 @@ import qs.Modules.Hub.Shared
 // Centralized user account view: large PFP (click to change via yad picker),
 // username title, uptime + distro subtitle.
 // PFP visual pattern adapted from LockscreenSurface.qml (ClippingRectangle +
-// border ring); hover-darken + edit icon adapted from WallpaperHome.qml.
+// border ring); hover-darken + edit icon adapted from StyleHome.qml.
 HubPageBase {
     id: root
 
@@ -65,7 +65,7 @@ HubPageBase {
                     }
                 }
 
-                // Hover-darken overlay (matches WallpaperHome literal 0.35)
+                // Hover-darken overlay (matches StyleHome literal 0.35)
                 Rectangle {
                     anchors.fill: parent
                     radius: width / 2
