@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
 import qs.Modules.Hub
+import qs.Modules.Hub.Components
 
 MatusFloatingWindow {
     id: root

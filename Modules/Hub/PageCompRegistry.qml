@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Modules.Hub
+import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.Panels
 import qs.Modules.Hub.Pages.Services
 import qs.Modules.Hub.Pages.Style
@@ -45,19 +46,19 @@ Singleton {
         },
         // 1 — Network (WIP)
         Component {
-            WipView {
+            WipPage {
                 title: "Network Settings"
             }
         },
         // 2 — Connected Devices (WIP)
         Component {
-            WipView {
+            WipPage {
                 title: "Connected Devices"
             }
         },
         // 3 — Audio (WIP)
         Component {
-            WipView {
+            WipPage {
                 title: "Audio Settings"
             }
         },
@@ -103,13 +104,13 @@ Singleton {
         },
         // 6 — Plugins (WIP)
         Component {
-            WipView {
+            WipPage {
                 title: "Plugins"
             }
         },
         // 7 — Updates (WIP)
         Component {
-            WipView {
+            WipPage {
                 title: "Updates"
             }
         },
