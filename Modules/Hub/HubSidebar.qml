@@ -12,6 +12,10 @@ Rectangle {
     // --- Public API ---
     required property HubState hubState
 
+    // --- Local State ---
+    // User tile first, then regular tabs — all through one unified button.
+    readonly property list<var> navItems: [PageRegistry.pages[PageRegistry.userPageIdx], ...PageRegistry.pages.filter(page => !page.userOnly)]
+
     // --- Bindings ---
     implicitWidth: 260
     Layout.fillHeight: true
@@ -27,39 +31,38 @@ Rectangle {
         }
     }
 
-    ColumnLayout {
+    // Scrollable nav list: user tile + tab buttons in a single Repeater
+    Flickable {
         anchors.fill: parent
         anchors.margins: Theming.spacingMd
-        spacing: Theming.spacingLg
+        contentHeight: buttonCol.implicitHeight
+        clip: true
 
-        HubUserButton {
-            active: root.hubState.currentPageIdx === PageRegistry.userPageIdx
-            onClicked: root.hubState.currentPageIdx = PageRegistry.userPageIdx
-        }
+        ColumnLayout {
+            id: buttonCol
 
-        // Scrollable tab button list (user-account page excluded)
-        Flickable {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            contentHeight: buttonCol.implicitHeight
-            clip: true
+            anchors.fill: parent
+            spacing: Theming.spacingLg
 
-            ColumnLayout {
-                id: buttonCol
+            Repeater {
+                model: root.navItems
 
-                anchors.fill: parent
-                spacing: Theming.spacingLg
+                HubTabButton {
+                    required property int index
+                    required property var modelData
 
-                Repeater {
-                    model: PageRegistry.pages.filter(page => !page.userOnly)
+                    // Registry index for tabs; the user tile sits above the tab list.
+                    readonly property int pageIdx: modelData.userOnly ? PageRegistry.userPageIdx : index - 1
 
-                    HubTabButton {
-                        active: root.hubState.currentPageIdx === index
-                        enabled: !modelData.wip
-                        opacity: enabled ? 1.0 : Theming.opacityDisabled
+                    showAvatar: modelData.userOnly === true
+                    iconName: modelData.icon
+                    title: modelData.title
+                    subtitle: modelData.subtitle
+                    active: root.hubState.currentPageIdx === pageIdx
+                    enabled: !modelData.wip
+                    opacity: enabled ? 1 : Theming.opacityDisabled
 
-                        onClicked: root.hubState.currentPageIdx = index
-                    }
+                    onClicked: root.hubState.currentPageIdx = pageIdx
                 }
             }
         }
