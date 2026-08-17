@@ -28,6 +28,9 @@ Rectangle {
     property var defaultValue: undefined
     property bool expandable: false
     property bool expanded: false
+    property bool first: false
+    property bool last: false
+    property bool connected: first || last
     property bool iconClickable: false
     property int sliderIconMode: MatusSlider.IconMode.None
     property string trackIcon: ""
@@ -43,6 +46,12 @@ Rectangle {
     readonly property bool _hideLeftIcon: root.sliderIconMode === MatusSlider.IconMode.Inset
     // Expand uses the spatial (overshoot) curve, collapse the effects curve.
     property bool _expanding: false
+    readonly property real _effectiveRadius: {
+        if (root.first && root.last) {
+            return root.height / 2;
+        }
+        return Theming.radiusLg;
+    }
     readonly property real _compactHeight: {
         switch (root.sliderVariant) {
         case MatusSlider.Variant.XXS:
@@ -76,11 +85,46 @@ Rectangle {
 
     height: layoutColumn.implicitHeight
     implicitHeight: height
-    radius: Theming.radius
+    topLeftRadius: root.connected ? (root.first ? root._effectiveRadius : Theming.radiusTrack) : Theming.radius
+    topRightRadius: root.connected ? (root.first ? root._effectiveRadius : Theming.radiusTrack) : Theming.radius
+    bottomLeftRadius: root.connected ? (root.last ? root._effectiveRadius : Theming.radiusTrack) : Theming.radius
+    bottomRightRadius: root.connected ? (root.last ? root._effectiveRadius : Theming.radiusTrack) : Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
     opacity: root.sliderEnabled ? 1 : Theming.opacityDisabled
 
     onExpandedChanged: root._expanding = root.expanded
+
+    Behavior on topLeftRadius {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
+    Behavior on topRightRadius {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
+    Behavior on bottomLeftRadius {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
+    Behavior on bottomRightRadius {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
 
     Column {
         id: layoutColumn

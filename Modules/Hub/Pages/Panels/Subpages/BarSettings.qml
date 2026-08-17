@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
@@ -8,7 +9,7 @@ import qs.Components.Visual
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.Panels.Components
 
-Column {
+ColumnLayout {
     id: root
 
     // --- Public API ---
@@ -106,8 +107,10 @@ Column {
     ]
 
     // --- Internal State ---
-    // Accordion: opening one card collapses any others. Reset when Settings closes.
     property string expandedSection: ""
+
+    readonly property bool barHeightSliderLast: !barWidthSlider.visible && !barTopMarginSlider.visible && !barBottomMarginSlider.visible && !barFloatRadiusSlider.visible
+    readonly property bool barWidthSliderLast: !barTopMarginSlider.visible && !barBottomMarginSlider.visible && !barFloatRadiusSlider.visible
 
     function availableFor() {
         var used = [].concat(MatusConfig.barLeftLayout, MatusConfig.barMiddleLayout, MatusConfig.barRightLayout);
@@ -134,7 +137,6 @@ Column {
         return w ? w.icon : "";
     }
 
-    // Open yad file picker at $HOME for custom OS icon.
     function pickOsIcon() {
         MatusYadService.pick({
             "title": "Pick OS icon",
@@ -147,20 +149,24 @@ Column {
     }
 
     width: parent.width
-    spacing: Theming.spacingLg
+    spacing: Math.round(2 * Theming.spacingMultiplier)
 
-    // Bar layout settings
-    Column {
-        width: parent.width
-        spacing: Theming.spacing
+    // --- Section: Bar Geometry ---
+    HubSectionHeader {
+        first: true
+        text: "Bar Geometry"
+    }
 
-        // Bar shape mode: Float vs Connected
-        MatusSettingsRow {
-            iconName: "crop_square"
-            title: "Bar shape"
-            active: true
-            subtitle: MatusConfig.barMode === "connected" ? "Connected to screen frame" : "Float floating pill"
+    MatusConnectedRow {
+        first: true
+        last: false
+        interactive: false
+        iconName: "crop_square"
+        title: "Bar shape"
+        active: true
+        subtitle: MatusConfig.barMode === "connected" ? "Connected to screen frame" : "Float floating pill"
 
+        rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Float", "Connected"]
@@ -171,16 +177,20 @@ Column {
                     MatusLogger.log("Set", "Bar mode: " + mode);
                 }
             }
-        }
+        ]
+    }
 
-        // Connected style: Hugging vs Waterdrop (visible only when Connected)
-        MatusSettingsRow {
-            iconName: "category"
-            title: "Connected style"
-            visible: MatusConfig.barMode === "connected"
-            active: true
-            subtitle: MatusConfig.barConnectedShape === "waterdrop" ? "Flush with top bezel" : "Merged with frame edges"
+    MatusConnectedRow {
+        visible: MatusConfig.barMode === "connected"
+        first: false
+        last: false
+        interactive: false
+        iconName: "category"
+        title: "Connected style"
+        active: true
+        subtitle: MatusConfig.barConnectedShape === "waterdrop" ? "Flush with top bezel" : "Merged with frame edges"
 
+        rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Hugging", "Waterdrop"]
@@ -191,15 +201,19 @@ Column {
                     MatusLogger.log("Set", "Bar connected shape: " + shape);
                 }
             }
-        }
+        ]
+    }
 
-        // Auto-hide mode: Off / Always / Smart
-        MatusSettingsRow {
-            iconName: "keyboard_capslock"
-            title: "Auto-hide bar"
-            active: MatusConfig.barAutoHide !== "off"
-            subtitle: MatusConfig.barAutoHide === "smart" ? "Hide when windows are on screen" : MatusConfig.barAutoHide === "always" ? "Always hide when not in use" : "Disabled"
+    MatusConnectedRow {
+        first: false
+        last: false
+        interactive: false
+        iconName: "keyboard_capslock"
+        title: "Auto-hide bar"
+        active: MatusConfig.barAutoHide !== "off"
+        subtitle: MatusConfig.barAutoHide === "smart" ? "Hide when windows are on screen" : MatusConfig.barAutoHide === "always" ? "Always hide when not in use" : "Disabled"
 
+        rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Off", "Always", "Smart"]
@@ -210,170 +224,141 @@ Column {
                     MatusLogger.log("Set", "Bar auto-hide: " + mode);
                 }
             }
+        ]
+    }
+
+    MatusSliderRow {
+        id: barHeightSlider
+
+        first: false
+        last: root.barHeightSliderLast
+        connected: true
+        width: parent.width
+        title: "Bar height"
+        subtitle: "Inner height of the status bar"
+        iconName: "height"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: MatusConfig.barHeight
+        minValue: 20
+        maxValue: 50
+        unit: " px"
+        defaultValue: MatusConfig.defaults.barHeight
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.barHeight = newValue;
+            MatusLogger.log("Set", "Bar height: " + newValue + "px");
         }
-
-        // Bar height slider (available in both modes)
-        MatusSliderRow {
-            id: barHeightSlider
-
-            width: parent.width
-            title: "Bar height"
-            subtitle: "Inner height of the status bar"
-            iconName: "height"
-            sliderVariant: MatusSlider.Variant.XXS
-            mode: MatusSliderRow.Mode.Title
-            value: MatusConfig.barHeight
-            minValue: 20
-            maxValue: 50
-            unit: " px"
-            defaultValue: MatusConfig.defaults.barHeight
-            onSliderValueChanged: function (newValue) {
-                MatusConfig.barHeight = newValue;
-                MatusLogger.log("Set", "Bar height: " + newValue + "px");
-            }
-            onResetClicked: {
-                MatusConfig.barHeight = MatusConfig.defaults.barHeight;
-                barHeightSlider.value = Qt.binding(function () {
-                    return MatusConfig.barHeight;
-                });
-                MatusLogger.log("Set", "Bar height reset to " + MatusConfig.defaults.barHeight + "px");
-            }
-        }
-
-        // Float/Waterdrop-mode: bar width percentage
-        MatusSliderRow {
-            id: barWidthSlider
-
-            width: parent.width
-            visible: MatusConfig.barMode === "float" || (MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "waterdrop")
-            title: "Bar width"
-            subtitle: "Percentage of screen width"
-            iconName: "unfold_less"
-            sliderVariant: MatusSlider.Variant.XXS
-            mode: MatusSliderRow.Mode.Title
-            value: MatusConfig.barWidth
-            minValue: 20
-            maxValue: 100
-            unit: "%"
-            defaultValue: MatusConfig.defaults.barWidth
-            onSliderValueChanged: function (newValue) {
-                MatusConfig.barWidth = newValue;
-                MatusLogger.log("Set", "Bar width: " + newValue + "%");
-            }
-            onResetClicked: {
-                MatusConfig.barWidth = MatusConfig.defaults.barWidth;
-                barWidthSlider.value = Qt.binding(function () {
-                    return MatusConfig.barWidth;
-                });
-                MatusLogger.log("Set", "Bar width reset to " + MatusConfig.defaults.barWidth + "%");
-            }
-        }
-
-        // Float-mode: top margin from screen edge
-        MatusSliderRow {
-            id: barTopMarginSlider
-
-            width: parent.width
-            visible: MatusConfig.barMode === "float"
-            title: "Top margin"
-            subtitle: "Shift the bar down from the screen edge"
-            iconName: "vertical_align_top"
-            sliderVariant: MatusSlider.Variant.XXS
-            mode: MatusSliderRow.Mode.Title
-            value: MatusConfig.barFloatTopMargin
-            minValue: 0
-            maxValue: 30
-            unit: " px"
-            defaultValue: MatusConfig.defaults.barFloatTopMargin
-            onSliderValueChanged: function (newValue) {
-                MatusConfig.barFloatTopMargin = newValue;
-                MatusLogger.log("Set", "Bar top margin: " + newValue + "px");
-            }
-            onResetClicked: {
-                MatusConfig.barFloatTopMargin = MatusConfig.defaults.barFloatTopMargin;
-                barTopMarginSlider.value = Qt.binding(function () {
-                    return MatusConfig.barFloatTopMargin;
-                });
-                MatusLogger.log("Set", "Bar top margin reset to " + MatusConfig.defaults.barFloatTopMargin + "px");
-            }
-        }
-
-        // Float-mode: bottom margin to windows below
-        MatusSliderRow {
-            id: barBottomMarginSlider
-
-            width: parent.width
-            visible: MatusConfig.barMode === "float"
-            title: "Bottom margin"
-            subtitle: "Gap between the bar and windows below it"
-            iconName: "vertical_align_bottom"
-            sliderVariant: MatusSlider.Variant.XXS
-            mode: MatusSliderRow.Mode.Title
-            value: MatusConfig.barFloatBottomMargin
-            minValue: 0
-            maxValue: 30
-            unit: " px"
-            defaultValue: MatusConfig.defaults.barFloatBottomMargin
-            onSliderValueChanged: function (newValue) {
-                MatusConfig.barFloatBottomMargin = newValue;
-                MatusLogger.log("Set", "Bar bottom margin: " + newValue + "px");
-            }
-            onResetClicked: {
-                MatusConfig.barFloatBottomMargin = MatusConfig.defaults.barFloatBottomMargin;
-                barBottomMarginSlider.value = Qt.binding(function () {
-                    return MatusConfig.barFloatBottomMargin;
-                });
-                MatusLogger.log("Set", "Bar bottom margin reset to " + MatusConfig.defaults.barFloatBottomMargin + "px");
-            }
-        }
-
-        // Float-mode: rounded corners slider
-        MatusSliderRow {
-            id: barFloatRadiusSlider
-
-            width: parent.width
-            visible: MatusConfig.barMode === "float"
-            title: "Corner radius"
-            subtitle: "Rounding size of the bar corners"
-            iconName: "rounded_corner"
-            sliderVariant: MatusSlider.Variant.XXS
-            mode: MatusSliderRow.Mode.Title
-            value: MatusConfig.barFloatRadius
-            minValue: 0
-            maxValue: 30
-            unit: " px"
-            defaultValue: MatusConfig.defaults.barFloatRadius
-            onSliderValueChanged: function (newValue) {
-                MatusConfig.barFloatRadius = newValue;
-                MatusLogger.log("Set", "Bar float corner radius: " + newValue + "px");
-            }
-            onResetClicked: {
-                MatusConfig.barFloatRadius = MatusConfig.defaults.barFloatRadius;
-                barFloatRadiusSlider.value = Qt.binding(function () {
-                    return MatusConfig.barFloatRadius;
-                });
-                MatusLogger.log("Set", "Bar float corner radius reset to " + MatusConfig.defaults.barFloatRadius + "px");
-            }
+        onResetClicked: {
+            MatusConfig.barHeight = MatusConfig.defaults.barHeight;
+            barHeightSlider.value = Qt.binding(function () {
+                return MatusConfig.barHeight;
+            });
+            MatusLogger.log("Set", "Bar height reset to " + MatusConfig.defaults.barHeight + "px");
         }
     }
 
-    MatusDivider {}
+    MatusConnectedStepperRow {
+        id: barWidthSlider
 
-    // Bar widget settings
-    Column {
-        width: parent.width
-        spacing: Theming.spacing
-
-        HubSectionHeader {
-            text: "Bar Widgets"
+        visible: MatusConfig.barMode === "float" || (MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "waterdrop")
+        first: false
+        last: root.barWidthSliderLast
+        title: "Bar width"
+        subtitle: "Percentage of screen width"
+        iconName: "unfold_less"
+        value: MatusConfig.barWidth
+        from: 20
+        to: 100
+        stepSize: 5
+        suffix: "%"
+        onValueModified: function (newValue) {
+            MatusConfig.barWidth = newValue;
+            MatusLogger.log("Set", "Bar width: " + newValue + "%");
         }
+    }
 
-        MatusSettingsRow {
-            iconName: "link"
-            title: "Connected overlays"
-            active: MatusConfig.connectedOverlay
-            subtitle: MatusConfig.connectedOverlay ? "Panels emerge from the bar" : "Panels float below the bar"
+    MatusConnectedStepperRow {
+        visible: MatusConfig.barMode === "float"
+        first: false
+        last: false
+        title: "Top margin"
+        subtitle: "Shift the bar down from the screen edge"
+        iconName: "vertical_align_top"
+        value: MatusConfig.barFloatTopMargin
+        from: 0
+        to: 30
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.barFloatTopMargin = newValue;
+            MatusLogger.log("Set", "Bar top margin: " + newValue + "px");
+        }
+    }
 
+    MatusConnectedStepperRow {
+        visible: MatusConfig.barMode === "float"
+        first: false
+        last: false
+        title: "Bottom margin"
+        subtitle: "Gap between the bar and windows below it"
+        iconName: "vertical_align_bottom"
+        value: MatusConfig.barFloatBottomMargin
+        from: 0
+        to: 30
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.barFloatBottomMargin = newValue;
+            MatusLogger.log("Set", "Bar bottom margin: " + newValue + "px");
+        }
+    }
+
+    MatusSliderRow {
+        id: barFloatRadiusSlider
+
+        visible: MatusConfig.barMode === "float"
+        first: false
+        last: true
+        connected: true
+        width: parent.width
+        title: "Corner radius"
+        subtitle: "Rounding size of the bar corners"
+        iconName: "rounded_corner"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        value: MatusConfig.barFloatRadius
+        minValue: 0
+        maxValue: 30
+        unit: " px"
+        defaultValue: MatusConfig.defaults.barFloatRadius
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.barFloatRadius = newValue;
+            MatusLogger.log("Set", "Bar float corner radius: " + newValue + "px");
+        }
+        onResetClicked: {
+            MatusConfig.barFloatRadius = MatusConfig.defaults.barFloatRadius;
+            barFloatRadiusSlider.value = Qt.binding(function () {
+                return MatusConfig.barFloatRadius;
+            });
+            MatusLogger.log("Set", "Bar float corner radius reset to " + MatusConfig.defaults.barFloatRadius + "px");
+        }
+    }
+
+    // --- Section: Bar Widgets ---
+    HubSectionHeader {
+        text: "Bar Widgets"
+    }
+
+    MatusConnectedRow {
+        first: true
+        last: false
+        interactive: false
+        iconName: "link"
+        title: "Connected overlays"
+        active: MatusConfig.connectedOverlay
+        subtitle: MatusConfig.connectedOverlay ? "Panels emerge from the bar" : "Panels float below the bar"
+
+        rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Popup", "Connected"]
@@ -383,15 +368,21 @@ Column {
                     MatusLogger.log("Set", "Connected overlay: " + MatusConfig.connectedOverlay);
                 }
             }
-        }
+        ]
+    }
 
-        // OS icon mode: auto-detect from distro or custom path
-        MatusSettingsRow {
-            iconName: "dvr"
-            title: "OS icon"
-            active: true
-            subtitle: MatusConfig.osIconMode === "custom" ? "Custom icon path" : "Auto-detect from distro"
+    MatusConnectedRow {
+        id: osIconRow
 
+        first: false
+        last: !iconPathRow.visible && !tintIconRow.visible
+        interactive: false
+        iconName: "dvr"
+        title: "OS icon"
+        active: true
+        subtitle: MatusConfig.osIconMode === "custom" ? "Custom icon path" : "Auto-detect from distro"
+
+        rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Auto", "Custom"]
@@ -401,17 +392,22 @@ Column {
                     MatusLogger.log("Set", "OS icon mode: " + MatusConfig.osIconMode);
                 }
             }
-        }
+        ]
+    }
 
-        // Custom OS icon path (visible only in custom mode) — Browse button
-        // opens the yad picker; the full path is shown in the row subtitle.
-        MatusSettingsRow {
-            iconName: "image"
-            title: "Icon path"
-            active: MatusConfig.osIconPath !== MatusConfig.defaults.osIconPath
-            visible: MatusConfig.osIconMode === "custom"
-            subtitle: MatusConfig.osIconPath.length > 0 ? MatusConfig.osIconPath : "Pick an SVG or PNG"
+    MatusConnectedRow {
+        id: iconPathRow
 
+        visible: MatusConfig.osIconMode === "custom"
+        first: false
+        last: !tintIconRow.visible
+        interactive: false
+        iconName: "image"
+        title: "Icon path"
+        active: MatusConfig.osIconPath !== MatusConfig.defaults.osIconPath
+        subtitle: MatusConfig.osIconPath.length > 0 ? MatusConfig.osIconPath : "Pick an SVG or PNG"
+
+        rightChildren: [
             MatusButton {
                 iconName: "folder_open"
                 text: "Browse"
@@ -420,77 +416,72 @@ Column {
                 customTextColor: Theming.primaryOn
                 onClicked: root.pickOsIcon()
             }
-        }
+        ]
+    }
 
-        // Tint the custom icon using the theme primary color (same colorization
-        // pipeline as auto mode). Off by default — full-color custom icons.
-        MatusSettingsRow {
-            iconName: "format_color_fill"
-            title: "Tint icon"
-            active: MatusConfig.osIconTint
-            visible: MatusConfig.osIconMode === "custom" && MatusConfig.osIconPath !== ""
-            subtitle: MatusConfig.osIconTint ? "Colorized with theme primary color" : "Shown in original colors"
+    MatusConnectedToggleRow {
+        id: tintIconRow
 
-            MatusToggleSwitch {
-                checked: MatusConfig.osIconTint
-                onToggled: {
-                    MatusConfig.osIconTint = !MatusConfig.osIconTint;
-                    MatusLogger.log("Set", "OS icon tint: " + MatusConfig.osIconTint);
-                }
-            }
+        visible: MatusConfig.osIconMode === "custom" && MatusConfig.osIconPath !== ""
+        first: false
+        last: true
+        iconName: "format_color_fill"
+        title: "Tint icon"
+        active: MatusConfig.osIconTint
+        subtitle: MatusConfig.osIconTint ? "Colorized with theme primary color" : "Shown in original colors"
+        checked: MatusConfig.osIconTint
+        onToggled: {
+            MatusConfig.osIconTint = !MatusConfig.osIconTint;
+            MatusLogger.log("Set", "OS icon tint: " + MatusConfig.osIconTint);
         }
     }
 
-    MatusDivider {}
+    // --- Section: Widget Layout ---
+    HubSectionHeader {
+        text: "Widget Layout"
+    }
 
-    // Bar widget layout
-    Column {
-        width: parent.width
-        spacing: Theming.spacing
-
-        HubSectionHeader {
-            text: "Widget Layout"
+    BarWidgetPicker {
+        Layout.fillWidth: true
+        sectionTitle: "Left"
+        layout: MatusConfig.barLeftLayout
+        availableWidgets: root.availableFor()
+        getWidgetName: root.getWidgetName
+        getWidgetIcon: root.getWidgetIcon
+        expandedSection: root.expandedSection
+        onToggleRequest: root.expandedSection = root.expandedSection === "Left" ? "" : "Left"
+        onUpdate: function (list) {
+            MatusConfig.barLeftLayout = list;
         }
+    }
 
-        // Each BarWidgetPicker card manages the widgets for one bar position
-        // Accordion: opening one collapses any others via shared expandedSection
-        BarWidgetPicker {
-            sectionTitle: "Left"
-            layout: MatusConfig.barLeftLayout
-            availableWidgets: root.availableFor()
-            getWidgetName: root.getWidgetName
-            getWidgetIcon: root.getWidgetIcon
-            expandedSection: root.expandedSection
-            onToggleRequest: root.expandedSection = root.expandedSection === "Left" ? "" : "Left"
-            onUpdate: function (list) {
-                MatusConfig.barLeftLayout = list;
-            }
+    BarWidgetPicker {
+        Layout.fillWidth: true
+        Layout.topMargin: Theming.spacing
+        sectionTitle: "Middle"
+        layout: MatusConfig.barMiddleLayout
+        availableWidgets: root.availableFor()
+        getWidgetName: root.getWidgetName
+        getWidgetIcon: root.getWidgetIcon
+        expandedSection: root.expandedSection
+        onToggleRequest: root.expandedSection = root.expandedSection === "Middle" ? "" : "Middle"
+        onUpdate: function (list) {
+            MatusConfig.barMiddleLayout = list;
         }
+    }
 
-        BarWidgetPicker {
-            sectionTitle: "Middle"
-            layout: MatusConfig.barMiddleLayout
-            availableWidgets: root.availableFor()
-            getWidgetName: root.getWidgetName
-            getWidgetIcon: root.getWidgetIcon
-            expandedSection: root.expandedSection
-            onToggleRequest: root.expandedSection = root.expandedSection === "Middle" ? "" : "Middle"
-            onUpdate: function (list) {
-                MatusConfig.barMiddleLayout = list;
-            }
-        }
-
-        BarWidgetPicker {
-            sectionTitle: "Right"
-            layout: MatusConfig.barRightLayout
-            availableWidgets: root.availableFor()
-            getWidgetName: root.getWidgetName
-            getWidgetIcon: root.getWidgetIcon
-            expandedSection: root.expandedSection
-            onToggleRequest: root.expandedSection = root.expandedSection === "Right" ? "" : "Right"
-            onUpdate: function (list) {
-                MatusConfig.barRightLayout = list;
-            }
+    BarWidgetPicker {
+        Layout.fillWidth: true
+        Layout.topMargin: Theming.spacing
+        sectionTitle: "Right"
+        layout: MatusConfig.barRightLayout
+        availableWidgets: root.availableFor()
+        getWidgetName: root.getWidgetName
+        getWidgetIcon: root.getWidgetIcon
+        expandedSection: root.expandedSection
+        onToggleRequest: root.expandedSection = root.expandedSection === "Right" ? "" : "Right"
+        onUpdate: function (list) {
+            MatusConfig.barRightLayout = list;
         }
     }
 }

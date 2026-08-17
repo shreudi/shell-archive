@@ -8,22 +8,25 @@ HubPageBase {
     title: "Dock & Launcher"
     isSubPage: true
 
-    MatusSettingsRow {
+    MatusConnectedToggleRow {
+        first: true
+        last: !MatusConfig.dockEnabled
         iconName: "dock"
         title: "Enable dock"
         subtitle: "Show applications dock at the bottom of the screen"
         active: MatusConfig.dockEnabled
-
-        MatusToggleSwitch {
-            checked: MatusConfig.dockEnabled
-            onToggled: {
-                MatusConfig.dockEnabled = !MatusConfig.dockEnabled;
-                MatusLogger.log("Set", "Dock enabled: " + MatusConfig.dockEnabled);
-            }
+        checked: MatusConfig.dockEnabled
+        onToggled: {
+            MatusConfig.dockEnabled = !MatusConfig.dockEnabled;
+            MatusLogger.log("Set", "Dock enabled: " + MatusConfig.dockEnabled);
         }
     }
 
-    MatusSettingsRow {
+    MatusConnectedRow {
+        visible: MatusConfig.dockEnabled
+        first: false
+        last: false
+        interactive: false
         iconName: "palette"
         title: "Dock Icon Style"
         active: MatusConfig.dockIconStyle !== 0
@@ -36,40 +39,42 @@ HubPageBase {
 
             return "Render dock icons in high-contrast monochrome tint";
         }
-        visible: MatusConfig.dockEnabled
 
-        MatusConnectedButton {
-            mode: MatusConnectedButton.Mode.TextOnly
-            model: ["Normal", "Tint", "Mono"]
-            currentIndex: MatusConfig.dockIconStyle
-            onSelected: function (index) {
-                MatusConfig.dockIconStyle = index;
-                MatusLogger.log("Set", "Dock icon style: " + index);
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Normal", "Tint", "Mono"]
+                currentIndex: MatusConfig.dockIconStyle
+                onSelected: function (index) {
+                    MatusConfig.dockIconStyle = index;
+                    MatusLogger.log("Set", "Dock icon style: " + index);
+                }
             }
-        }
+        ]
     }
 
-    MatusSettingsRow {
+    MatusConnectedToggleRow {
+        visible: MatusConfig.dockEnabled
+        first: false
+        last: false
         iconName: "push_pin"
         title: "Pin dock"
         subtitle: "Keep the dock always visible instead of auto-hiding"
         active: MatusConfig.dockPinned
-        visible: MatusConfig.dockEnabled
-
-        MatusToggleSwitch {
-            checked: MatusConfig.dockPinned
-            onToggled: {
-                MatusConfig.dockPinned = !MatusConfig.dockPinned;
-                MatusLogger.log("Set", "Dock pinned: " + MatusConfig.dockPinned);
-            }
+        checked: MatusConfig.dockPinned
+        onToggled: {
+            MatusConfig.dockPinned = !MatusConfig.dockPinned;
+            MatusLogger.log("Set", "Dock pinned: " + MatusConfig.dockPinned);
         }
     }
 
     MatusTextInputRow {
         id: pinnedAppsRow
 
-        width: parent.width
         visible: MatusConfig.dockEnabled
+        first: false
+        last: true
+        width: parent.width
         iconName: "apps"
         title: "Pinned applications"
         subtitle: "Comma-separated list of application desktop IDs"

@@ -9,22 +9,24 @@ HubPageBase {
     title: "Appearance Settings"
     isSubPage: true
 
-    MatusSettingsRow {
+    MatusConnectedToggleRow {
+        first: true
+        last: false
         iconName: "blur_on"
         title: "Background blur"
         subtitle: "Blur wallpaper behind panels"
         active: MatusConfig.blurEnabled
-
-        MatusToggleSwitch {
-            checked: MatusConfig.blurEnabled
-            onToggled: {
-                MatusConfig.blurEnabled = !MatusConfig.blurEnabled;
-                MatusLogger.log("Set", "Blur enabled: " + MatusConfig.blurEnabled);
-            }
+        checked: MatusConfig.blurEnabled
+        onToggled: {
+            MatusConfig.blurEnabled = !MatusConfig.blurEnabled;
+            MatusLogger.log("Set", "Blur enabled: " + MatusConfig.blurEnabled);
         }
     }
 
-    MatusSettingsRow {
+    MatusConnectedRow {
+        first: false
+        last: !cornerRadiusSlider.visible
+        interactive: false
         iconName: "crop_square"
         title: "Screen corners"
         active: true
@@ -40,20 +42,25 @@ HubPageBase {
             return "Unknown";
         }
 
-        MatusConnectedButton {
-            mode: MatusConnectedButton.Mode.TextOnly
-            model: ["Off", "Always", "Auto"]
-            currentIndex: MatusConfig.screenCornerMode
-            onSelected: function (index) {
-                MatusConfig.screenCornerMode = index;
-                MatusLogger.log("Set", "Screen corner mode: " + index);
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Off", "Always", "Auto"]
+                currentIndex: MatusConfig.screenCornerMode
+                onSelected: function (index) {
+                    MatusConfig.screenCornerMode = index;
+                    MatusLogger.log("Set", "Screen corner mode: " + index);
+                }
             }
-        }
+        ]
     }
 
     MatusSliderRow {
         id: cornerRadiusSlider
 
+        first: false
+        last: true
+        connected: true
         width: parent.width
         visible: MatusConfig.screenCornerMode !== 0
         title: "Corner radius"

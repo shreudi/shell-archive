@@ -15,17 +15,15 @@ HubPageBase {
         width: parent.width
     }
 
-    MatusDivider {}
-
     WeatherSettings {
         width: parent.width
     }
 
-    MatusDivider {}
-
     HubNavRow {
         id: nightLightRow
 
+        first: true
+        last: false
         iconName: "bedtime"
         title: "Night Light Settings"
         subtitle: "Configure night temperature, day temperature, and scheduled starts"
@@ -35,6 +33,8 @@ HubPageBase {
     HubNavRow {
         id: idleRow
 
+        first: false
+        last: true
         iconName: "schedule"
         title: "Idle Settings"
         subtitle: "Configure auto lock timer, screen off timeout, and auto suspend settings"

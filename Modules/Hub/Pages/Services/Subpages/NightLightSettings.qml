@@ -1,9 +1,7 @@
 import QtQuick
 import qs.Core
 import qs.Services
-import qs.Components.Buttons
 import qs.Components.Rows
-import qs.Components.Sliders
 import qs.Modules.Hub.Components
 
 HubPageBase {
@@ -12,93 +10,68 @@ HubPageBase {
     title: "Night Light Settings"
     isSubPage: true
 
-    MatusSettingsRow {
+    MatusConnectedToggleRow {
+        first: true
+        last: false
         iconName: "bedtime_off"
         iconActiveName: "bedtime"
         title: "Night Light"
         subtitle: MatusNightLightService.available ? (MatusNightLightService.nightLightEnabled ? MatusNightLightService.currentTemp + "K" : "Disabled") : "Hyprsunset not found"
         active: MatusNightLightService.nightLightEnabled
-
-        MatusToggleSwitch {
-            checked: MatusNightLightService.nightLightEnabled
-            onToggled: MatusNightLightService.toggle()
-        }
+        checked: MatusNightLightService.nightLightEnabled
+        onToggled: MatusNightLightService.toggle()
     }
 
-    MatusSettingsRow {
+    MatusConnectedToggleRow {
         visible: MatusNightLightService.nightLightEnabled && MatusNightLightService.currentMode === "day"
+        first: false
+        last: false
         iconName: "bedtime"
         title: "Enable Now"
         subtitle: MatusNightLightService.scheduleOverride ? "Returns at next scheduled night" : "Apply night temperature now"
         active: MatusNightLightService.scheduleOverride
-
-        MatusToggleSwitch {
-            checked: MatusNightLightService.scheduleOverride
-            onToggled: MatusNightLightService.scheduleOverride ? MatusNightLightService.clearOverride() : MatusNightLightService.enableNow()
-        }
+        checked: MatusNightLightService.scheduleOverride
+        onToggled: MatusNightLightService.scheduleOverride ? MatusNightLightService.clearOverride() : MatusNightLightService.enableNow()
     }
 
-    MatusSliderRow {
-        id: nightTempSlider
-
-        width: parent.width
-        mode: MatusSliderRow.Mode.Title
+    MatusConnectedStepperRow {
+        first: false
+        last: false
         title: "Night Temperature"
         iconName: "bedtime"
-        sliderVariant: MatusSlider.Variant.XXS
         value: MatusConfig.nightLightNightTemp
-        minValue: 2500
-        maxValue: 6500
-        sliderEnabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
-        active: MatusNightLightService.nightLightEnabled
-        unit: "K"
-        defaultValue: MatusConfig.defaults.nightLightNightTemp
-        updateOnRelease: true
-        onSliderValueChanged: function (v) {
+        from: 2500
+        to: 6500
+        stepSize: 100
+        suffix: "K"
+        enabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
+        onValueModified: function (v) {
             MatusConfig.nightLightNightTemp = v;
             MatusNightLightService.applySettings();
         }
-        onResetClicked: {
-            MatusConfig.nightLightNightTemp = MatusConfig.defaults.nightLightNightTemp;
-            nightTempSlider.value = Qt.binding(function () {
-                return MatusConfig.nightLightNightTemp;
-            });
-            MatusNightLightService.applySettings();
-            MatusLogger.log("Set", "Reset night temperature to " + MatusConfig.defaults.nightLightNightTemp + "K");
-        }
     }
 
-    MatusSliderRow {
-        id: dayTempSlider
-
-        width: parent.width
-        mode: MatusSliderRow.Mode.Title
+    MatusConnectedStepperRow {
+        first: false
+        last: false
         title: "Day Temperature"
         iconName: "light_mode"
-        sliderVariant: MatusSlider.Variant.XXS
         value: MatusConfig.nightLightDayTemp
-        minValue: 2500
-        maxValue: 6500
-        sliderEnabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
-        active: MatusNightLightService.nightLightEnabled
-        unit: "K"
-        defaultValue: MatusConfig.defaults.nightLightDayTemp
-        updateOnRelease: true
-        onSliderValueChanged: function (v) {
+        from: 2500
+        to: 6500
+        stepSize: 100
+        suffix: "K"
+        enabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
+        onValueModified: function (v) {
             MatusConfig.nightLightDayTemp = v;
             MatusNightLightService.applySettings();
-        }
-        onResetClicked: {
-            MatusConfig.nightLightDayTemp = MatusConfig.defaults.nightLightDayTemp;
-            dayTempSlider.value = Qt.binding(function () {
-                return MatusConfig.nightLightDayTemp;
-            });
-            MatusNightLightService.applySettings();
-            MatusLogger.log("Set", "Reset day temperature to " + MatusConfig.defaults.nightLightDayTemp + "K");
         }
     }
 
     MatusTextInputRow {
+        first: false
+        last: false
+        connected: true
         title: "Night Starts At"
         showIconCircle: false
         enabled: MatusNightLightService.nightLightEnabled
@@ -122,6 +95,8 @@ HubPageBase {
     }
 
     MatusTextInputRow {
+        first: false
+        last: true
         title: "Day Starts At"
         showIconCircle: false
         enabled: MatusNightLightService.nightLightEnabled

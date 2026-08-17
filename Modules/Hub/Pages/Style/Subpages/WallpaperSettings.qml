@@ -35,8 +35,11 @@ HubPageBase {
     title: "Wallpaper Settings"
     isSubPage: true
 
-    MatusSettingsRow {
+    MatusConnectedRow {
         enabled: MatusConfig.wallpaperEnabled
+        first: true
+        last: false
+        interactive: false
         iconName: "animation"
         title: "Transition"
         active: true
@@ -53,143 +56,159 @@ HubPageBase {
             }
         }
 
-        MatusSplitButton {
-            mode: MatusSplitButton.Mode.TextOnly
-            model: [
-                {
-                    text: "Random",
-                    value: "random"
-                },
-                {
-                    text: "Fade",
-                    value: "fade"
-                },
-                {
-                    text: "Zoom in",
-                    value: "zoomIn"
-                },
-                {
-                    text: "Zoom out",
-                    value: "zoomOut"
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: [
+                    {
+                        text: "Random",
+                        value: "random"
+                    },
+                    {
+                        text: "Fade",
+                        value: "fade"
+                    },
+                    {
+                        text: "Zoom in",
+                        value: "zoomIn"
+                    },
+                    {
+                        text: "Zoom out",
+                        value: "zoomOut"
+                    }
+                ]
+                currentIndex: ["random", "fade", "zoomIn", "zoomOut"].indexOf(MatusConfig.wallpaperTransition)
+                onSelected: function (index) {
+                    MatusConfig.wallpaperTransition = model[index].value;
+                    MatusLogger.log("Set", "Wallpaper transition: " + model[index].value);
                 }
-            ]
-            currentIndex: ["random", "fade", "zoomIn", "zoomOut"].indexOf(MatusConfig.wallpaperTransition)
-            onSelected: function (index) {
-                MatusConfig.wallpaperTransition = model[index].value;
-                MatusLogger.log("Set", "Wallpaper transition: " + model[index].value);
             }
-        }
+        ]
     }
 
-    MatusSettingsRow {
+    MatusConnectedRow {
         enabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
+        visible: !MatusConfig.useCustomGenerator
+        first: false
+        last: false
+        interactive: false
         iconName: "palette"
         title: "Theme mode"
         active: true
         subtitle: MatusConfig.colorScheme === "smart" ? "Smart · " + (Theming.currentTheme === "dark" ? "Dark" : "Light") : MatusConfig.colorScheme === "light" ? "Light" : "Dark"
 
-        MatusSplitButton {
-            mode: MatusSplitButton.Mode.TextOnly
-            model: [
-                {
-                    text: "Dark",
-                    value: "dark"
-                },
-                {
-                    text: "Light",
-                    value: "light"
-                },
-                {
-                    text: "Smart",
-                    value: "smart"
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: [
+                    {
+                        text: "Dark",
+                        value: "dark"
+                    },
+                    {
+                        text: "Light",
+                        value: "light"
+                    },
+                    {
+                        text: "Smart",
+                        value: "smart"
+                    }
+                ]
+                currentIndex: ["dark", "light", "smart"].indexOf(MatusConfig.colorScheme)
+                onSelected: function (index) {
+                    Theming.setThemeMode(model[index].value);
                 }
-            ]
-            currentIndex: ["dark", "light", "smart"].indexOf(MatusConfig.colorScheme)
-            onSelected: function (index) {
-                Theming.setThemeMode(model[index].value);
             }
-        }
+        ]
     }
 
-    MatusSettingsRow {
+    MatusConnectedRow {
         enabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
+        visible: !MatusConfig.useCustomGenerator
+        first: false
+        last: false
+        interactive: false
         iconName: "invert_colors"
         title: "Scheme type"
         active: true
         subtitle: root.typeLabel(MatusConfig.matugenType)
 
-        MatusSplitButton {
-            mode: MatusSplitButton.Mode.TextOnly
-            model: [
-                {
-                    text: "Tonal spot",
-                    value: "scheme-tonal-spot"
-                },
-                {
-                    text: "Content",
-                    value: "scheme-content"
-                },
-                {
-                    text: "Expressive",
-                    value: "scheme-expressive"
-                },
-                {
-                    text: "Fidelity",
-                    value: "scheme-fidelity"
-                },
-                {
-                    text: "Fruit salad",
-                    value: "scheme-fruit-salad"
-                },
-                {
-                    text: "Monochrome",
-                    value: "scheme-monochrome"
-                },
-                {
-                    text: "Neutral",
-                    value: "scheme-neutral"
-                },
-                {
-                    text: "Rainbow",
-                    value: "scheme-rainbow"
-                },
-                {
-                    text: "Vibrant",
-                    value: "scheme-vibrant"
-                },
-                {
-                    text: "Smart",
-                    value: "scheme-smart"
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: [
+                    {
+                        text: "Tonal spot",
+                        value: "scheme-tonal-spot"
+                    },
+                    {
+                        text: "Content",
+                        value: "scheme-content"
+                    },
+                    {
+                        text: "Expressive",
+                        value: "scheme-expressive"
+                    },
+                    {
+                        text: "Fidelity",
+                        value: "scheme-fidelity"
+                    },
+                    {
+                        text: "Fruit salad",
+                        value: "scheme-fruit-salad"
+                    },
+                    {
+                        text: "Monochrome",
+                        value: "scheme-monochrome"
+                    },
+                    {
+                        text: "Neutral",
+                        value: "scheme-neutral"
+                    },
+                    {
+                        text: "Rainbow",
+                        value: "scheme-rainbow"
+                    },
+                    {
+                        text: "Vibrant",
+                        value: "scheme-vibrant"
+                    },
+                    {
+                        text: "Smart",
+                        value: "scheme-smart"
+                    }
+                ]
+                currentIndex: root.typeIndex(MatusConfig.matugenType)
+                onSelected: function (index) {
+                    MatusConfig.matugenType = model[index].value;
+                    MatusLogger.log("Set", "Matugen scheme type: " + model[index].value);
+                    Theming.recolorRequested();
                 }
-            ]
-            currentIndex: root.typeIndex(MatusConfig.matugenType)
-            onSelected: function (index) {
-                MatusConfig.matugenType = model[index].value;
-                MatusLogger.log("Set", "Matugen scheme type: " + model[index].value);
-                Theming.recolorRequested();
             }
-        }
+        ]
     }
 
-    MatusSettingsRow {
+    MatusConnectedToggleRow {
         enabled: MatusConfig.wallpaperEnabled
+        first: false
+        last: !MatusConfig.useCustomGenerator
         iconName: "settings"
         title: "Use custom generator"
         subtitle: "Use a custom command instead of matugen"
         active: MatusConfig.useCustomGenerator
-
-        MatusToggleSwitch {
-            checked: MatusConfig.useCustomGenerator
-            onToggled: {
-                MatusConfig.useCustomGenerator = !MatusConfig.useCustomGenerator;
-                MatusLogger.log("Set", "Use custom generator: " + MatusConfig.useCustomGenerator);
-                Theming.recolorRequested();
-            }
+        checked: MatusConfig.useCustomGenerator
+        onToggled: {
+            MatusConfig.useCustomGenerator = !MatusConfig.useCustomGenerator;
+            MatusLogger.log("Set", "Use custom generator: " + MatusConfig.useCustomGenerator);
+            Theming.recolorRequested();
         }
     }
 
     MatusTextInputRow {
         enabled: MatusConfig.wallpaperEnabled && MatusConfig.useCustomGenerator
+        visible: MatusConfig.useCustomGenerator
+        first: false
+        last: true
         title: "Color generator"
         subtitle: "Placeholders: $wallpaper, $mode, $output"
         iconName: "terminal"

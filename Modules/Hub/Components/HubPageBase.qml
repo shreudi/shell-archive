@@ -146,11 +146,11 @@ ColumnLayout {
                     onClicked: bodyFlickable.forceActiveFocus()
                 }
 
-                Column {
+                ColumnLayout {
                     id: contentCol
 
                     width: parent.width
-                    spacing: Theming.spacingLg
+                    spacing: Math.round(2 * Theming.spacingMultiplier)
                 }
 
                 ScrollBar.vertical: MatusScrollBar {

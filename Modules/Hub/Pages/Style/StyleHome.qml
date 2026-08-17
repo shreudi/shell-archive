@@ -90,12 +90,6 @@ HubPageBase {
                 }
             }
 
-            // Sits ABOVE the FAB on purpose so hover tracking spans the whole
-            // preview (incl. the FAB — the FAB opacity binds to containsMouse).
-            // Clicks pass through via propagateComposedEvents. Do NOT reorder:
-            // putting the FAB on top makes containsMouse false over its bounds
-            // (MatusButton has its own hover-enabled MouseArea) and the FAB fades
-            // out while hovered.
             MouseArea {
                 id: previewMA
 
@@ -109,49 +103,46 @@ HubPageBase {
         }
     }
 
-    // Settings list
-    Column {
-        width: parent.width
-        spacing: Theming.spacingMd
-
-        MatusSettingsRow {
-            iconName: "wallpaper"
-            title: "Wallpaper manager"
-            subtitle: "Manage wallpapers from Matushell"
-            active: MatusConfig.wallpaperEnabled
-
-            MatusToggleSwitch {
-                checked: MatusConfig.wallpaperEnabled
-                onToggled: {
-                    MatusConfig.wallpaperEnabled = !MatusConfig.wallpaperEnabled;
-                    MatusLogger.log("Set", "Wallpaper manager: " + MatusConfig.wallpaperEnabled);
-                }
-            }
-        }
-
-        HubNavRow {
-            id: wpSettingsRow
-
-            enabled: MatusConfig.wallpaperEnabled
-            iconName: "wallpaper"
-            title: "Wallpaper Settings"
-            subtitle: "Configure wallpaper transition effects, colors and color generator"
-            onClicked: root.hubState.openSubPage(4)
+    // Wallpaper Settings Card
+    MatusConnectedToggleRow {
+        first: true
+        last: false
+        iconName: "wallpaper"
+        title: "Wallpaper manager"
+        subtitle: "Manage wallpapers from Matushell"
+        active: MatusConfig.wallpaperEnabled
+        checked: MatusConfig.wallpaperEnabled
+        onToggled: {
+            MatusConfig.wallpaperEnabled = !MatusConfig.wallpaperEnabled;
+            MatusLogger.log("Set", "Wallpaper manager: " + MatusConfig.wallpaperEnabled);
         }
     }
 
-    MatusDivider {}
-
     HubNavRow {
+        id: wpSettingsRow
+
+        first: false
+        last: true
+        enabled: MatusConfig.wallpaperEnabled
+        iconName: "wallpaper"
+        title: "Wallpaper Settings"
+        subtitle: "Configure wallpaper transition effects, colors and color generator"
+        onClicked: root.hubState.openSubPage(4)
+    }
+
+    // Style & Appearance Card
+    HubNavRow {
+        first: true
+        last: false
         iconName: "palette"
         title: "Appearance Settings"
         subtitle: "Customize transparency, blur, animations, and scaling"
         onClicked: root.hubState.openSubPage(2)
     }
 
-    MatusDivider {}
-
     HubNavRow {
+        first: false
+        last: true
         iconName: "graphic_eq"
         title: "Background Widget Settings"
         subtitle: "Configure audio visualizer mountain-wave settings"

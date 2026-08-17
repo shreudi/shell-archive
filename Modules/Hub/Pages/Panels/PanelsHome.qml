@@ -14,6 +14,8 @@ HubPageBase {
     HubNavRow {
         id: barRow
 
+        first: true
+        last: false
         iconName: "splitscreen"
         title: "Bar Settings"
         subtitle: "Customize bar shape, height, width, and widgets layout"
@@ -23,6 +25,8 @@ HubPageBase {
     HubNavRow {
         id: trayRow
 
+        first: false
+        last: false
         iconName: "grid_view"
         title: "System Tray Settings"
         subtitle: "Configure compact tray view, hover reveal, and icon tint styling"
@@ -32,17 +36,19 @@ HubPageBase {
     HubNavRow {
         id: workspaceRow
 
+        first: false
+        last: true
         iconName: "apps"
         title: "Workspace Settings"
         subtitle: "Configure workspace indicator padding and minimum slots count"
         onClicked: root.hubState.openSubPage(4)
     }
 
-    MatusDivider {}
-
     HubNavRow {
         id: dockRow
 
+        first: true
+        last: true
         iconName: "dock"
         title: "Dock & Launcher"
         subtitle: "Customize application dock pinning, icon styling, and launcher"

@@ -6,13 +6,15 @@ import qs.Modules.Hub.Components
 
 Column {
     width: parent.width
-    spacing: Theming.spacing
+    spacing: 0
 
     HubSectionHeader {
         text: "Weather"
     }
 
     MatusTextInputRow {
+        first: true
+        last: true
         iconName: "location_on"
         title: "Weather location"
         subtitle: "Leave empty to auto-detect, or enter a city name"
