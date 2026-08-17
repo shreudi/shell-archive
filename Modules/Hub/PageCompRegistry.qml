@@ -4,10 +4,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Modules.Hub
-import qs.Modules.Hub.Tabs.Panels
-import qs.Modules.Hub.Tabs.Services
-import qs.Modules.Hub.Tabs.User
-import qs.Modules.Hub.Tabs.Style
+import qs.Modules.Hub.Pages.Panels
+import qs.Modules.Hub.Pages.Services
+import qs.Modules.Hub.Pages.Style
+import qs.Modules.Hub.Pages.User
+import qs.Modules.Hub.Pages.Panels.Subpages
+import qs.Modules.Hub.Pages.Services.Subpages
+import qs.Modules.Hub.Pages.Style.Subpages
 
 // Per-page Component list for the Hub. Index-correlated with PageRegistry.pages
 // — keep both lists in the same order. Every entry is a Component so no page
