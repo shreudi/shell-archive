@@ -63,7 +63,7 @@ Rectangle {
         anchors.fill: parent
         anchors.leftMargin: Theming.spacingMd
         anchors.rightMargin: Theming.spacingMd
-        spacing: Theming.spacingSm
+        spacing: Theming.spacingMd
         z: 1
 
         // Tab icon
@@ -71,7 +71,7 @@ Rectangle {
             visible: !root.showAvatar
             text: root.iconName
             color: root.active ? Theming.primaryContainerOn : Theming.surfaceOn
-            font.pixelSize: Theming.iconSize
+            font.pixelSize: Theming.iconSizeMd
             Layout.alignment: Qt.AlignVCenter
         }
 

@@ -57,21 +57,21 @@ ColumnLayout {
             anchors.margins: Theming.spacingMd
             spacing: Theming.spacingSm
 
-            // Back button (sub-pages only)
-            MatusIconButton {
-                visible: root.isSubPage
-                iconName: "arrow_back"
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: {
-                    root.backClicked();
-                    root.hubState.closeSubPage();
-                }
-            }
-
-            // Icon + title
             RowLayout {
                 spacing: Theming.spacingMd
 
+                // Back button (sub-pages only)
+                MatusIconButton {
+                    visible: root.isSubPage
+                    iconName: "arrow_back"
+                    Layout.alignment: Qt.AlignVCenter
+                    onClicked: {
+                        root.backClicked();
+                        root.hubState.closeSubPage();
+                    }
+                }
+
+                // Icon + title
                 MatusIcon {
                     visible: !root.isSubPage && root.titleIconName !== ""
                     text: root.titleIconName
