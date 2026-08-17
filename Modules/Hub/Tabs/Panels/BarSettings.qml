@@ -5,7 +5,7 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
 import qs.Components.Visual
-import qs.Modules.Hub.Shared
+import qs.Modules.Hub.Components
 import qs.Modules.Hub.Tabs.Panels.Components
 
 Column {

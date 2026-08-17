@@ -4,7 +4,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
-import qs.Modules.Hub.Shared
+import qs.Modules.Hub.Components
 
 Column {
     id: root

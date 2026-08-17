@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Modules.Hub
-import qs.Modules.Hub.Shared
+import qs.Modules.Hub.Components
 
 // BarSubView exposes resetDropdowns() so Hub can clean up open split-button
 // menus when the window closes, even if this sub-page is currently active.

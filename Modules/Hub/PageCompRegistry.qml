@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Modules.Hub
+import qs.Modules.Hub.Components
 import qs.Modules.Hub.Tabs.Panels
 import qs.Modules.Hub.Tabs.Services
 import qs.Modules.Hub.Tabs.User
@@ -28,11 +29,25 @@ Singleton {
                 }
 
                 Component {
-                    AppearanceSubView {}
+                    HubPageBase {
+                        title: "Appearance Settings"
+                        isSubPage: true
+
+                        AppearanceSettings {
+                            width: parent.width
+                        }
+                    }
                 }
 
                 Component {
-                    VisualizerSubView {}
+                    HubPageBase {
+                        title: "Background Widget Settings"
+                        isSubPage: true
+
+                        VisualizerSettings {
+                            width: parent.width
+                        }
+                    }
                 }
 
                 Component {
@@ -70,15 +85,36 @@ Singleton {
                 }
 
                 Component {
-                    DockSubView {}
+                    HubPageBase {
+                        title: "Dock & Launcher"
+                        isSubPage: true
+
+                        DockSettings {
+                            width: parent.width
+                        }
+                    }
                 }
 
                 Component {
-                    TraySubView {}
+                    HubPageBase {
+                        title: "System Tray Settings"
+                        isSubPage: true
+
+                        TraySettings {
+                            width: parent.width
+                        }
+                    }
                 }
 
                 Component {
-                    WorkspaceSubView {}
+                    HubPageBase {
+                        title: "Workspace Settings"
+                        isSubPage: true
+
+                        WorkspaceSettings {
+                            width: parent.width
+                        }
+                    }
                 }
             }
         },
@@ -90,11 +126,25 @@ Singleton {
                 }
 
                 Component {
-                    NightLightSubView {}
+                    HubPageBase {
+                        title: "Night Light Settings"
+                        isSubPage: true
+
+                        NightLightSettings {
+                            width: parent.width
+                        }
+                    }
                 }
 
                 Component {
-                    IdleSubView {}
+                    HubPageBase {
+                        title: "Idle Settings"
+                        isSubPage: true
+
+                        IdleSettings {
+                            width: parent.width
+                        }
+                    }
                 }
             }
         },

@@ -8,7 +8,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Visual
 import qs.Modules.Hub
-import qs.Modules.Hub.Shared
+import qs.Modules.Hub.Components
 
 // Centralized user account view: large PFP (click to change via yad picker),
 // username title, uptime + distro subtitle.

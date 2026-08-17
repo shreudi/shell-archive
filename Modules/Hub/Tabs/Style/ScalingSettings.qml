@@ -1,7 +1,7 @@
 import QtQuick
 import qs.Core
 import qs.Components.Sliders
-import qs.Modules.Hub.Shared
+import qs.Modules.Hub.Components
 
 Column {
     width: parent.width
