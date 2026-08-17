@@ -2,10 +2,11 @@ import QtQuick
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
+import qs.Modules.Hub.Components
 
-Column {
-    width: parent.width
-    spacing: Theming.spacing
+HubPageBase {
+    title: "System Tray Settings"
+    isSubPage: true
 
     MatusSettingsRow {
         iconName: "expand"

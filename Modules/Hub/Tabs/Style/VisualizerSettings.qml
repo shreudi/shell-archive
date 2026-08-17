@@ -6,7 +6,7 @@ import qs.Components.Rows
 import qs.Components.Sliders
 import qs.Modules.Hub.Components
 
-Column {
+HubPageBase {
     id: root
 
     // Build device model from PipeWire sinks. "auto" follows the default sink;
@@ -40,8 +40,8 @@ Column {
         return 0;
     }
 
-    width: parent.width
-    spacing: Theming.spacing
+    title: "Background Widget Settings"
+    isSubPage: true
 
     HubSectionHeader {
         text: "Audio Visualizer"

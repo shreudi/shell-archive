@@ -4,12 +4,13 @@ import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
+import qs.Modules.Hub.Components
 
-Column {
+HubPageBase {
     id: root
 
-    width: parent.width
-    spacing: Theming.spacing
+    title: "Night Light Settings"
+    isSubPage: true
 
     MatusSettingsRow {
         iconName: "bedtime_off"

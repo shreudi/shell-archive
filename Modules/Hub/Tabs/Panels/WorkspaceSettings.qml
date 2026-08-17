@@ -3,10 +3,11 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
+import qs.Modules.Hub.Components
 
-Column {
-    width: parent.width
-    spacing: Theming.spacing
+HubPageBase {
+    title: "Workspace Settings"
+    isSubPage: true
 
     MatusSettingsRow {
         iconName: "palette"
