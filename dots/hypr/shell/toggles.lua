@@ -26,7 +26,7 @@ hl.bind("SUPER + ALT + O", function()
 	local current = switcher.active_shell()
 	if current == "off" then
 		fn.write_state(hypr .. "/state/current-shell", "matus")
-		hl.exec_cmd("qs -c Matushell -d")
+		hl.exec_cmd("qs -c matushell -d")
 	else
 		if current == "matus" then
 			hl.exec_cmd("qs -c matushell kill")

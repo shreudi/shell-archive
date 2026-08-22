@@ -20,7 +20,7 @@ return {
 	superMod = "SUPER",
 
 	-- Cursor
-	cursorTheme = "Anya",
+	cursorTheme = "Bibata-Modern-Ice",
 	cursorSize = 26,
 
 	-- Blur
@@ -30,7 +30,7 @@ return {
 	blurInputMethods = true,
 	blurSize = 10,
 	blurPasses = 3,
-	blurXray = true,
+	blurXray = false,
 	blurNoise = 0.04,
 	blurBrightness = 1,
 	blurContrast = 0.89,

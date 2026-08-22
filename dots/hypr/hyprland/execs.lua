@@ -57,7 +57,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("systemctl --user start hyprland-session.target")
 
 	-- Keyring and auth
-	hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
+	hl.exec_cmd("gnome-keyring-daemon --start --components=secrets,ssh")
 
 	-- Clipboard history
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
@@ -70,10 +70,13 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("mpris-proxy")
 
 	-- Keyboard sounds
-	hl.exec_cmd(hypr .. "/scripts/wayvibes.sh")
+	--hl.exec_cmd(hypr .. "/scripts/wayvibes.sh")
 
 	-- Audio effects
-	hl.exec_cmd("easyeffects -w --service-mode")
+	hl.exec_cmd("sleep 2 & easyeffects --gapplication-service")
+
+	-- wallpaper engine
+	hl.exec_cmd("sleep 2 & linux-wallpaperengine-gui --minimized")
 
 	-- Start the active shell ("off" starts nothing)
 	local shell = switcher.active_shell()

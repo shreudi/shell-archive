@@ -10,15 +10,13 @@ local vars = require("variables")
 hl.layer_rule({ match = { namespace = "^matushell:.*" }, no_anim = true })
 -- Disable Hyprland blur Matushell controls their own blur.
 hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }, blur = false, ignore_alpha = 0.0 })
-hl.window_rule({ match = { class = "org\\.quickshell" }, float = true, no_anim = true })
-hl.window_rule({ match = { class = "org\\.quickshell", title = "^matushell:hub$" }, center = true, decorate = false, drop_shadow = true })
 
 -----------------------------
 ---- Matushell global binds ----
 -----------------------------
 
 hl.bind("SUPER + H", hl.dsp.global("matushell:hub"))
-hl.bind("SUPER + N", hl.dsp.global("matushell:notificationPanel"))
+hl.bind("SUPER + N", hl.dsp.global("matushell:notifications"))
 hl.bind("SUPER + C", hl.dsp.global("matushell:controlCenter"))
 hl.bind("SUPER + L", hl.dsp.global("matushell:lock"))
 hl.bind("SUPER + V", hl.dsp.global("matushell:clipboard"))
