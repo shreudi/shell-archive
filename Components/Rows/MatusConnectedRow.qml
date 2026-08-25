@@ -55,7 +55,10 @@ MatusConnectedRect {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: root.topLeftRadius
+        topLeftRadius: root.topLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        bottomRightRadius: root.bottomRightRadius
         clip: true
         enabled: root.interactive
     }
