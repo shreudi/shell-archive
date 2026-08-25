@@ -45,6 +45,7 @@ HubPageBase {
         stepSize: 100
         suffix: "K"
         enabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
+        active: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         onValueModified: function (v) {
             MatusConfig.nightLightNightTemp = v;
             MatusNightLightService.applySettings();
@@ -62,6 +63,7 @@ HubPageBase {
         stepSize: 100
         suffix: "K"
         enabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
+        active: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         onValueModified: function (v) {
             MatusConfig.nightLightDayTemp = v;
             MatusNightLightService.applySettings();

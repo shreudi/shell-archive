@@ -9,6 +9,12 @@ HubPageBase {
     title: "Idle Settings"
     isSubPage: true
 
+    // Lock Section
+    HubSectionHeader {
+        first: true
+        text: "Lock Settings"
+    }
+
     MatusConnectedToggleRow {
         first: true
         last: false
@@ -25,7 +31,7 @@ HubPageBase {
 
     MatusConnectedStepperRow {
         first: false
-        last: true
+        last: false
         title: "Lock Timeout"
         iconName: "schedule"
         value: MatusConfig.idleLockTimeout
@@ -38,6 +44,26 @@ HubPageBase {
             MatusConfig.idleLockTimeout = v;
             MatusLogger.log("Set", "Lock timeout set to " + v + " seconds");
         }
+    }
+
+    MatusConnectedToggleRow {
+        first: false
+        last: true
+        iconName: "lock_clock"
+        title: "Lock Before Sleep"
+        subtitle: MatusConfig.idleLockBeforeSleep ? "Locks screen on suspend and screen off" : "Disabled"
+        active: MatusConfig.idleLockBeforeSleep
+        checked: MatusConfig.idleLockBeforeSleep
+        onToggled: {
+            MatusConfig.idleLockBeforeSleep = !MatusConfig.idleLockBeforeSleep;
+            MatusLogger.log("Set", "Lock before sleep " + (MatusConfig.idleLockBeforeSleep ? "enabled" : "disabled"));
+        }
+    }
+
+    // Screen Off Section
+    HubSectionHeader {
+        first: false
+        text: "Screen Off Settings"
     }
 
     MatusConnectedToggleRow {
@@ -71,6 +97,12 @@ HubPageBase {
         }
     }
 
+    // Suspend Section
+    HubSectionHeader {
+        first: false
+        text: "Suspend Settings"
+    }
+
     MatusConnectedToggleRow {
         first: true
         last: false
@@ -100,20 +132,6 @@ HubPageBase {
         onValueModified: function (v) {
             MatusConfig.idleSuspendTimeout = v;
             MatusLogger.log("Set", "Suspend timeout set to " + v + " seconds");
-        }
-    }
-
-    MatusConnectedToggleRow {
-        first: true
-        last: true
-        iconName: "lock_clock"
-        title: "Lock Before Sleep"
-        subtitle: MatusConfig.idleLockBeforeSleep ? "Locks screen on suspend and screen off" : "Disabled"
-        active: MatusConfig.idleLockBeforeSleep
-        checked: MatusConfig.idleLockBeforeSleep
-        onToggled: {
-            MatusConfig.idleLockBeforeSleep = !MatusConfig.idleLockBeforeSleep;
-            MatusLogger.log("Set", "Lock before sleep " + (MatusConfig.idleLockBeforeSleep ? "enabled" : "disabled"));
         }
     }
 }

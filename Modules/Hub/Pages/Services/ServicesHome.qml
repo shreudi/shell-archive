@@ -1,8 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.Components.Visual
-import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
 HubPageBase {
@@ -15,13 +13,14 @@ HubPageBase {
         width: parent.width
     }
 
-    MatusDivider {}
-
     WeatherSettings {
         width: parent.width
     }
 
-    MatusDivider {}
+    HubSectionHeader {
+        first: false
+        text: "System Services"
+    }
 
     HubNavRow {
         id: nightLightRow
