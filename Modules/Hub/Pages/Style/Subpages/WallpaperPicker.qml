@@ -8,6 +8,7 @@ import Qt.labs.folderlistmodel
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
+import qs.Components.Inputs
 import qs.Components.Visual
 import qs.Modules.Hub.Components
 
@@ -15,12 +16,20 @@ HubPageBase {
     id: root
 
     property int activeProvider: 0
+    property string searchQuery: ""
+    property string typedQuery: ""
 
     title: "Select wallpaper"
     isSubPage: true
     useScrollView: false
 
     bodyChildren: [
+        // Focus-stealer background MouseArea
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.forceActiveFocus()
+        },
+
         // Main column: provider pills, provider stack
         ColumnLayout {
             id: mainCol
@@ -84,14 +93,68 @@ HubPageBase {
                         Layout.fillWidth: true
                         spacing: Theming.spacingSm
 
-                        Text {
-                            text: "Local wallpapers"
-                            color: Theming.surfaceOn
-                            opacity: Theming.opacitySecondary
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
-                            font.variableAxes: Theming.fontAxesMedium
+                        StyledTextInput {
+                            id: searchInput
+
                             Layout.fillWidth: true
+                            inputRadius: searchInput.implicitHeight / 2
+                            showUnfocusedBorder: false
+                            text: root.typedQuery
+                            textInput.anchors.leftMargin: Theming.spacingLg
+                            textInput.anchors.rightMargin: root.typedQuery !== "" ? Math.round(36 * Theming.paddingMultiplier) : Theming.spacingLg
+                            onTextEdited: function (newText) {
+                                root.typedQuery = newText;
+                                searchDebounce.schedule();
+                            }
+
+                            Keys.onEscapePressed: function (event) {
+                                searchDebounce.stop();
+                                root.typedQuery = "";
+                                root.searchQuery = "";
+                                searchInput.text = "";
+                                root.forceActiveFocus();
+                                event.accepted = true;
+                            }
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: Theming.spacingLg
+                                anchors.rightMargin: Theming.spacingLg
+                                spacing: Theming.spacingSm
+                                visible: searchInput.text === "" && !searchInput.textInput.activeFocus
+
+                                MatusIcon {
+                                    text: "search"
+                                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                    font.pixelSize: Theming.iconSize
+                                    Layout.alignment: Qt.AlignVCenter
+                                }
+
+                                Text {
+                                    text: "Search wallpapers..."
+                                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                    font.family: Theming.fontFamily
+                                    font.pixelSize: Theming.fontSizeNormal
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignVCenter
+                                }
+                            }
+
+                            MatusIconButton {
+                                visible: root.typedQuery !== ""
+                                iconName: "close"
+                                anchors.right: parent.right
+                                anchors.rightMargin: Theming.spacingSm
+                                anchors.verticalCenter: parent.verticalCenter
+                                buttonSize: Theming.iconSizeXXl
+                                iconSize: Theming.iconSize
+                                onClicked: {
+                                    searchDebounce.stop();
+                                    root.typedQuery = "";
+                                    root.searchQuery = "";
+                                    searchInput.text = "";
+                                }
+                            }
                         }
 
                         // Folder selector — shows all added folders; click to switch grid source.
@@ -197,9 +260,44 @@ HubPageBase {
                             cellWidth: Math.floor((width - leftMargin - rightMargin) / 3)
                             cellHeight: Math.floor(cellWidth * 0.6)
 
+                            add: Transition {
+                                NumberAnimation {
+                                    properties: "opacity,scale"
+                                    from: 0.0
+                                    duration: Theming.motionDurationFastEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theming.motionCurveFastEffects
+                                }
+                            }
+
+                            remove: Transition {
+                                NumberAnimation {
+                                    properties: "opacity,scale"
+                                    to: 0.0
+                                    duration: Theming.motionDurationFastEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theming.motionCurveFastEffects
+                                }
+                            }
+
+                            displaced: Transition {
+                                NumberAnimation {
+                                    properties: "x,y"
+                                    duration: Theming.motionDurationFastSpatial
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theming.motionCurveFastSpatial
+                                }
+                            }
+
                             model: FolderListModel {
                                 folder: MatusWallpaperService.effectiveDirectory
-                                nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"]
+                                nameFilters: {
+                                    var q = root.searchQuery.trim();
+                                    if (q === "") {
+                                        return ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"];
+                                    }
+                                    return ["*" + q + "*.jpg", "*" + q + "*.jpeg", "*" + q + "*.png", "*" + q + "*.webp", "*" + q + "*.avif"];
+                                }
                                 showDirs: false
                                 showDotAndDotDot: false
                                 sortCaseSensitive: false
@@ -321,8 +419,8 @@ HubPageBase {
                         // Empty-state label when no images found
                         Text {
                             anchors.centerIn: parent
-                            visible: grid.count === 0
-                            text: "No images found in\n" + MatusWallpaperService.effectiveDirectory
+                            visible: grid.count === 0 && MatusConfig.wallpaperEnabled
+                            text: root.searchQuery.trim() !== "" ? "No wallpapers match \"" + root.searchQuery + "\"" : "No images found in\n" + MatusWallpaperService.effectiveDirectory
                             color: Theming.surfaceVariantOn
                             horizontalAlignment: Text.AlignHCenter
                             font.family: Theming.fontFamily
@@ -348,6 +446,15 @@ HubPageBase {
             }
         }
     ]
+
+    MatusDebounce {
+        id: searchDebounce
+
+        interval: 150
+        onTriggered: {
+            root.searchQuery = root.typedQuery;
+        }
+    }
 
     // Local WIP placeholder for not-yet-implemented providers (Wallhaven, etc.).
     component WipProvider: Item {
