@@ -37,41 +37,26 @@ HubPageBase {
             anchors.fill: parent
             spacing: Theming.spacingMd
 
-            // General section with Provider select pills
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Theming.spacingSm
-
-                RowLayout {
-                    spacing: Theming.spacingSm
-
-                    MatusButton {
-                        text: "Local"
-                        iconName: "folder_open"
-                        active: root.activeProvider === 0
-                        onClicked: root.activeProvider = 0
+            // General section with Provider select pills (centered)
+            MatusConnectedButton {
+                Layout.alignment: Qt.AlignHCenter
+                model: [
+                    {
+                        text: "Local",
+                        icon: "folder_open"
+                    },
+                    {
+                        text: "Wallhaven",
+                        icon: "explore"
+                    },
+                    {
+                        text: "Wallpaper Engine",
+                        icon: "animation"
                     }
-
-                    MatusButton {
-                        text: "Wallhaven"
-                        iconName: "explore"
-                        active: root.activeProvider === 1
-                        onClicked: root.activeProvider = 1
-                    }
-
-                    MatusButton {
-                        text: "Wallpaper Engine"
-                        iconName: "animation"
-                        active: root.activeProvider === 2
-                        onClicked: root.activeProvider = 2
-                    }
-
-                    MatusButton {
-                        text: "Random"
-                        iconName: "shuffle"
-                        active: root.activeProvider === 3
-                        onClicked: root.activeProvider = 3
-                    }
+                ]
+                currentIndex: root.activeProvider
+                onSelected: function (index) {
+                    root.activeProvider = index;
                 }
             }
 
