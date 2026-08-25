@@ -28,7 +28,7 @@ Rectangle {
     height: implicitHeight
     color: Theming.withAlpha(Theming.error, 0.95)
     // Pill-shaped toast: radius follows height/2 at default scale (full pill),
-    // and scales down with the Appearance > Corner roundness setting.
+    // and scales down with the Style > Scaling > Corner roundness setting.
     radius: Math.min(Theming.radiusMultiplier * height / 2, height / 2)
     opacity: isOpen ? 1 : 0
     scale: isOpen ? 1 : 0.6

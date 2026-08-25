@@ -136,16 +136,43 @@ HubPageBase {
         last: false
         iconName: "palette"
         title: "Appearance Settings"
-        subtitle: "Customize transparency, blur, animations, and scaling"
+        subtitle: "Customize background blur and screen corner rounding"
         onClicked: root.hubState.openSubPage(2)
     }
 
     HubNavRow {
         first: false
-        last: true
+        last: false
         iconName: "graphic_eq"
         title: "Background Widget Settings"
         subtitle: "Configure audio visualizer mountain-wave settings"
         onClicked: root.hubState.openSubPage(3)
+    }
+
+    HubNavRow {
+        first: false
+        last: false
+        iconName: "format_size"
+        title: "Scaling Settings"
+        subtitle: "Scale fonts, padding, spacing, and corner roundness"
+        onClicked: root.hubState.openSubPage(5)
+    }
+
+    HubNavRow {
+        first: false
+        last: false
+        iconName: "opacity"
+        title: "Transparency Settings"
+        subtitle: "Tune lock screen, base, and layer transparency"
+        onClicked: root.hubState.openSubPage(6)
+    }
+
+    HubNavRow {
+        first: false
+        last: true
+        iconName: "animation"
+        title: "Animation Settings"
+        subtitle: "Expressive motion, overshoot strength, and animation speed"
+        onClicked: root.hubState.openSubPage(7)
     }
 }

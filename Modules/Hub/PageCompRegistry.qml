@@ -42,6 +42,18 @@ Singleton {
                 Component {
                     WallpaperSettings {}
                 }
+
+                Component {
+                    ScalingSettings {}
+                }
+
+                Component {
+                    TransparencySettings {}
+                }
+
+                Component {
+                    AnimationSettings {}
+                }
             }
         },
         // 1 — Network (WIP)
