@@ -41,7 +41,7 @@ Item {
     property alias dndEnabled: adapter.dndEnabled
     property alias blurEnabled: adapter.blurEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
-    property alias connectedOverlay: adapter.connectedOverlay
+    property alias popoutMode: adapter.popoutMode
     property alias wsMinCount: adapter.wsMinCount
     property alias wsStyle: adapter.wsStyle
     property alias lockTransparency: adapter.lockTransparency
@@ -120,6 +120,7 @@ Item {
         readonly property bool blurEnabled: true
         readonly property bool notifFullscreenPopups: false
         readonly property bool connectedOverlay: true
+        readonly property string popoutMode: "connected"
         readonly property int wsMinCount: 3
         readonly property string wsStyle: "material"
         readonly property real lockTransparency: 0.85
@@ -288,6 +289,7 @@ Item {
             property bool blurEnabled: root.defaults.blurEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
             property bool connectedOverlay: root.defaults.connectedOverlay
+            property string popoutMode: root.defaults.popoutMode
             property int wsMinCount: root.defaults.wsMinCount
             property string wsStyle: root.defaults.wsStyle
             property real lockTransparency: root.defaults.lockTransparency

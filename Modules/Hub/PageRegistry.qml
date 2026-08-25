@@ -39,7 +39,7 @@ Singleton {
         {
             icon: "splitscreen",
             title: "Panels",
-            subtitle: "Layouts, sizes, toggles",
+            subtitle: "Bar, dock, launcher",
             wip: false
         },
         {

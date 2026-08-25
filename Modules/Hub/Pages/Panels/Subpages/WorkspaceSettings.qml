@@ -12,6 +12,7 @@ HubPageBase {
         first: true
         last: false
         interactive: false
+        active: true
         iconName: "palette"
         title: "Workspace indicator style"
         subtitle: {

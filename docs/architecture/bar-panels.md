@@ -242,6 +242,6 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `dockPinned`          | `bool` | `false` | — | Keep dock always visible (not reveal-on-hover) |
 | `dockPinnedApps`      | `var`  | `[…]`   | — | List of pinned app desktop IDs |
 | `dockIconStyle`       | `int`  | `0`     | — | Dock icon style (0=Normal, 1=Tint, 2=Monochrome) |
-| `connectedOverlay`   | `bool` | `false` | — | Connected overlay mode (panels merge with bar edge) |
+| `popoutMode`         | `string` | `"connected"` | — | Widget popout mode (`"float"` = popouts float below bar, `"connected"` = popouts emerge from bar edge) |
 | `blurEnabled`         | `bool` | `true`  | — | Hyprland blur on matushell layer surfaces |
 | `barAutoHide`         | `string` | `"off"` | — | Bar auto-hide mode (`"off"` = always visible, `"always"` = slide up and reveal on hover, `"smart"` = hide only when a window/special workspace is present) |

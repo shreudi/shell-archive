@@ -16,7 +16,7 @@ Item {
     property int popupWidth: 380
     property int popupHeight: 500
     property int contentHeight: 400
-    property bool connectedMode: MatusConfig.connectedOverlay
+    property bool connectedMode: MatusConfig.popoutMode === "connected"
     property bool fastOpen: false
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data

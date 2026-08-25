@@ -2,9 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Rows
 import qs.Components.Visual
 
-Rectangle {
+MatusConnectedRect {
     id: root
 
     // --- Public API ---
@@ -19,12 +20,13 @@ Rectangle {
     }
     property var onUpdate: function (list) {}
     property string expandedSection: ""
-    // --- Internal state ---
+
+    // --- Local State ---
     readonly property bool dropdownOpen: expandedSection === sectionTitle
     readonly property int innerPad: Theming.spacingMd
     readonly property int pillHPad: Theming.spacingMd
     readonly property int pillVPad: Theming.spacing
-    readonly property int pillSpacing: Theming.spacingSm
+    readonly property int pillSpacing: Theming.spacingMd
 
     signal toggleRequest
 
@@ -32,11 +34,8 @@ Rectangle {
         toggleRequest();
     }
 
-    // --- Card root ---
-    width: parent.width
+    width: parent ? parent.width : 200
     height: contentCol.implicitHeight + innerPad * 2
-    radius: Theming.radiusLg
-    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
     Column {
         id: contentCol
@@ -47,7 +46,7 @@ Rectangle {
         anchors.margins: root.innerPad
         spacing: root.pillSpacing
 
-        // --- Header: section title + add button (pushed right) ---
+        // Section title + toggle button
         RowLayout {
             width: parent.width
             spacing: Theming.spacing
@@ -68,8 +67,8 @@ Rectangle {
 
             MatusIconButton {
                 iconName: root.dropdownOpen ? "close" : "add"
-                buttonSize: Math.round(Theming.iconCircleSize * 0.75)
-                iconSize: Theming.iconSizeSm
+                buttonSize: Theming.iconCircleSize
+                iconSize: Theming.iconSizeMd
                 active: root.dropdownOpen
                 Layout.rightMargin: Theming.spacing
                 Layout.alignment: Qt.AlignVCenter
@@ -77,14 +76,14 @@ Rectangle {
             }
         }
 
-        // Wrap widget pills + DetailHost in Column { spacing: 0 } to prevent
-        // a layout jump during collapse when DetailHost becomes visible: false.
+        // Wrap widget pills + picker dropdown in a zero-spacing Column to prevent
+        // a layout jump during collapse when the dropdown becomes visible: false.
         // The outer contentCol's pillSpacing is permanently applied to this wrapper,
-        // so no spacing suddenly disappears when DetailHost visibility toggles.
+        // so no spacing suddenly disappears when dropdown visibility toggles.
         Item {
             width: parent.width
             // childrenRect.height reports the true physical height of all children,
-            // including MatusDetailHost whose animated height is not reflected in
+            // including the animated dropdown whose height is not reflected in
             // implicitHeight. Without this, contentCol.implicitHeight underreports
             // causing the card background to shrink and eat the bottom padding.
             height: childrenRect.height
@@ -94,7 +93,7 @@ Rectangle {
                 width: parent.width
                 spacing: 0
 
-                // --- Placed widget pills (Flow wraps when it hits the edge) ---
+                // Placed widget pills (Flow wraps when it hits the edge)
                 // Wrapper Item isolates the Flow from the drop indicator overlay so the
                 // indicator's manual x/y positioning doesn't conflict with Flow layout.
                 Item {
@@ -112,7 +111,7 @@ Rectangle {
 
                             model: root.layout
 
-                            // --- Individual placed widget chip ---
+                            // Individual placed widget chip
                             delegate: Rectangle {
                                 required property string modelData
                                 required property int index
@@ -139,7 +138,7 @@ Rectangle {
                                     }
                                 }
 
-                                // --- Drag to reorder ---
+                                // Drag to reorder
                                 DragHandler {
                                     id: dragHandler
 
@@ -207,7 +206,7 @@ Rectangle {
                                     }
                                 }
 
-                                // --- Pill content: drag handle, icon, name, close button ---
+                                // Pill content: drag handle, icon, name, close button
                                 RowLayout {
                                     id: placedRow
 
@@ -277,7 +276,7 @@ Rectangle {
                         }
                     }
 
-                    // --- Drop position indicator (blue line with dots) ---
+                    // Drop position indicator (blue line with dots)
                     // Sibling of the Flow, not a child — positioners (Flow) control x/y of
                     // their children, and the indicator would participate in Flow layout when
                     // visible, breaking manual positioning and shifting pills during drag.
@@ -331,13 +330,13 @@ Rectangle {
 
                 // Permanent spacer to maintain the consistent visual gap.
                 // Because it's always here and Column spacing is 0, there is no jump
-                // when the DetailHost becomes visible: false.
+                // when the picker dropdown becomes visible: false.
                 Item {
                     width: parent.width
                     height: root.innerPad
                 }
 
-                // --- Widget picker dropdown (animated detail panel) ---
+                // Widget picker dropdown (animated)
                 Item {
                     id: pickerDropdown
 
@@ -367,7 +366,7 @@ Rectangle {
                         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency + 0.1)
                         implicitHeight: availFlow.implicitHeight + innerPad * 2
 
-                        // --- Available widgets (wraps to new rows) ---
+                        // Available widgets (wraps to new rows)
                         Flow {
                             id: availFlow
 
@@ -381,7 +380,7 @@ Rectangle {
                             Repeater {
                                 model: root.availableWidgets
 
-                                // --- Clickable "add this widget" chip ---
+                                // Clickable "add this widget" chip
                                 delegate: Rectangle {
                                     id: pill
 
@@ -440,7 +439,7 @@ Rectangle {
                                 }
                             }
 
-                            // --- Empty state ---
+                            // Empty state
                             Text {
                                 text: "No widgets available"
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)

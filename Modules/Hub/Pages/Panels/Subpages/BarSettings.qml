@@ -1,15 +1,12 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
-import qs.Components.Sliders
-import qs.Components.Visual
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.Panels.Components
 
-ColumnLayout {
+Column {
     id: root
 
     // --- Public API ---
@@ -109,8 +106,8 @@ ColumnLayout {
     // --- Internal State ---
     property string expandedSection: ""
 
-    readonly property bool barHeightSliderLast: !barWidthSlider.visible && !barTopMarginSlider.visible && !barBottomMarginSlider.visible && !barFloatRadiusSlider.visible
-    readonly property bool barWidthSliderLast: !barTopMarginSlider.visible && !barBottomMarginSlider.visible && !barFloatRadiusSlider.visible
+    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barTopMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
+    readonly property bool barWidthStepperLast: !barTopMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
 
     function availableFor() {
         var used = [].concat(MatusConfig.barLeftLayout, MatusConfig.barMiddleLayout, MatusConfig.barRightLayout);
@@ -227,42 +224,31 @@ ColumnLayout {
         ]
     }
 
-    MatusSliderRow {
-        id: barHeightSlider
+    MatusConnectedStepperRow {
+        id: barHeightStepper
 
         first: false
-        last: root.barHeightSliderLast
-        connected: true
-        width: parent.width
+        last: root.barHeightStepperLast
         title: "Bar height"
         subtitle: "Inner height of the status bar"
         iconName: "height"
-        sliderVariant: MatusSlider.Variant.XXS
-        mode: MatusSliderRow.Mode.Title
         value: MatusConfig.barHeight
-        minValue: 20
-        maxValue: 50
-        unit: " px"
-        defaultValue: MatusConfig.defaults.barHeight
-        onSliderValueChanged: function (newValue) {
+        from: 20
+        to: 50
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
             MatusConfig.barHeight = newValue;
             MatusLogger.log("Set", "Bar height: " + newValue + "px");
-        }
-        onResetClicked: {
-            MatusConfig.barHeight = MatusConfig.defaults.barHeight;
-            barHeightSlider.value = Qt.binding(function () {
-                return MatusConfig.barHeight;
-            });
-            MatusLogger.log("Set", "Bar height reset to " + MatusConfig.defaults.barHeight + "px");
         }
     }
 
     MatusConnectedStepperRow {
-        id: barWidthSlider
+        id: barWidthStepper
 
         visible: MatusConfig.barMode === "float" || (MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "waterdrop")
         first: false
-        last: root.barWidthSliderLast
+        last: root.barWidthStepperLast
         title: "Bar width"
         subtitle: "Percentage of screen width"
         iconName: "unfold_less"
@@ -278,7 +264,7 @@ ColumnLayout {
     }
 
     MatusConnectedStepperRow {
-        id: barTopMarginSlider
+        id: barTopMarginStepper
 
         visible: MatusConfig.barMode === "float"
         first: false
@@ -298,7 +284,7 @@ ColumnLayout {
     }
 
     MatusConnectedStepperRow {
-        id: barBottomMarginSlider
+        id: barBottomMarginStepper
 
         visible: MatusConfig.barMode === "float"
         first: false
@@ -317,34 +303,23 @@ ColumnLayout {
         }
     }
 
-    MatusSliderRow {
-        id: barFloatRadiusSlider
+    MatusConnectedStepperRow {
+        id: barFloatRadiusStepper
 
         visible: MatusConfig.barMode === "float"
         first: false
         last: true
-        connected: true
-        width: parent.width
         title: "Corner radius"
         subtitle: "Rounding size of the bar corners"
         iconName: "rounded_corner"
-        sliderVariant: MatusSlider.Variant.XXS
-        mode: MatusSliderRow.Mode.Title
         value: MatusConfig.barFloatRadius
-        minValue: 0
-        maxValue: 30
-        unit: " px"
-        defaultValue: MatusConfig.defaults.barFloatRadius
-        onSliderValueChanged: function (newValue) {
+        from: 0
+        to: 30
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
             MatusConfig.barFloatRadius = newValue;
             MatusLogger.log("Set", "Bar float corner radius: " + newValue + "px");
-        }
-        onResetClicked: {
-            MatusConfig.barFloatRadius = MatusConfig.defaults.barFloatRadius;
-            barFloatRadiusSlider.value = Qt.binding(function () {
-                return MatusConfig.barFloatRadius;
-            });
-            MatusLogger.log("Set", "Bar float corner radius reset to " + MatusConfig.defaults.barFloatRadius + "px");
         }
     }
 
@@ -357,19 +332,19 @@ ColumnLayout {
         first: true
         last: false
         interactive: false
-        iconName: "link"
-        title: "Connected overlays"
-        active: MatusConfig.connectedOverlay
-        subtitle: MatusConfig.connectedOverlay ? "Panels emerge from the bar" : "Panels float below the bar"
+        iconName: "splitscreen"
+        title: "Widget popout mode"
+        active: true
+        subtitle: MatusConfig.popoutMode === "connected" ? "Popouts emerge from the bar edge" : "Popouts float below the bar"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Popup", "Connected"]
-                currentIndex: MatusConfig.connectedOverlay ? 1 : 0
+                model: ["Float", "Connected"]
+                currentIndex: MatusConfig.popoutMode === "connected" ? 1 : 0
                 onSelected: function (index) {
-                    MatusConfig.connectedOverlay = index === 1;
-                    MatusLogger.log("Set", "Connected overlay: " + MatusConfig.connectedOverlay);
+                    MatusConfig.popoutMode = index === 1 ? "connected" : "float";
+                    MatusLogger.log("Set", "Popout mode: " + MatusConfig.popoutMode);
                 }
             }
         ]
@@ -446,44 +421,48 @@ ColumnLayout {
     }
 
     BarWidgetPicker {
-        Layout.fillWidth: true
-        sectionTitle: "Left"
+        first: true
+        last: false
+        width: parent.width
+        sectionTitle: "Left Section"
         layout: MatusConfig.barLeftLayout
         availableWidgets: root.availableFor()
         getWidgetName: root.getWidgetName
         getWidgetIcon: root.getWidgetIcon
         expandedSection: root.expandedSection
-        onToggleRequest: root.expandedSection = root.expandedSection === "Left" ? "" : "Left"
+        onToggleRequest: root.expandedSection = root.expandedSection === "Left Section" ? "" : "Left Section"
         onUpdate: function (list) {
             MatusConfig.barLeftLayout = list;
         }
     }
 
     BarWidgetPicker {
-        Layout.fillWidth: true
-        Layout.topMargin: Theming.spacing
-        sectionTitle: "Middle"
+        first: false
+        last: false
+        width: parent.width
+        sectionTitle: "Middle Section"
         layout: MatusConfig.barMiddleLayout
         availableWidgets: root.availableFor()
         getWidgetName: root.getWidgetName
         getWidgetIcon: root.getWidgetIcon
         expandedSection: root.expandedSection
-        onToggleRequest: root.expandedSection = root.expandedSection === "Middle" ? "" : "Middle"
+        onToggleRequest: root.expandedSection = root.expandedSection === "Middle Section" ? "" : "Middle Section"
         onUpdate: function (list) {
             MatusConfig.barMiddleLayout = list;
         }
     }
 
     BarWidgetPicker {
-        Layout.fillWidth: true
-        Layout.topMargin: Theming.spacing
-        sectionTitle: "Right"
+        first: false
+        last: true
+        width: parent.width
+        sectionTitle: "Right Section"
         layout: MatusConfig.barRightLayout
         availableWidgets: root.availableFor()
         getWidgetName: root.getWidgetName
         getWidgetIcon: root.getWidgetIcon
         expandedSection: root.expandedSection
-        onToggleRequest: root.expandedSection = root.expandedSection === "Right" ? "" : "Right"
+        onToggleRequest: root.expandedSection = root.expandedSection === "Right Section" ? "" : "Right Section"
         onUpdate: function (list) {
             MatusConfig.barRightLayout = list;
         }

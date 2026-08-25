@@ -1,8 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.Components.Visual
-import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
 HubPageBase {
@@ -10,6 +8,12 @@ HubPageBase {
 
     title: "Panels"
     titleIconName: "splitscreen"
+
+    // Bar Section
+    HubSectionHeader {
+        first: true
+        text: "Bar Settings"
+    }
 
     HubNavRow {
         id: barRow
@@ -42,6 +46,12 @@ HubPageBase {
         title: "Workspace Settings"
         subtitle: "Configure workspace indicator padding and minimum slots count"
         onClicked: root.hubState.openSubPage(4)
+    }
+
+    // Drawer Section
+    HubSectionHeader {
+        first: false
+        text: "Drawer Settings"
     }
 
     HubNavRow {

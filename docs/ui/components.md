@@ -246,7 +246,7 @@ Bar popout host that centralizes anchor-widget/section-aware positioning, oversh
     *   `toggleWidgetId` (`string`): Widget ID used to determine which bar section ("left"/"middle"/"right") the panel anchors to (fallback when no `anchorWidget`).
     *   `isOpen` (`bool`): Open state.
     *   `popupWidth` / `popupHeight` / `contentHeight` (`int`): Content dimensions; `contentHeight` drives the visible card height, `popupHeight` the clip viewport.
-    *   `connectedMode` (`bool`, Default: `MatusConfig.connectedOverlay`): When true, the panel visually merges with the bar edge (concave rounded-corner bridges) instead of floating with a drop shadow. Drives the sliding-curtain open animation — see [motion-and-shapes.md section 6](motion-and-shapes.md).
+    *   `connectedMode` (`bool`, Default: `MatusConfig.popoutMode === "connected"`): When true, the panel visually merges with the bar edge (concave rounded-corner bridges) instead of floating with a drop shadow. Drives the sliding-curtain open animation — see [motion-and-shapes.md section 6](motion-and-shapes.md).
     *   `fastOpen` (`bool`, Default: `false`): Uses the fast spatial duration for small panels (tray popup, power profile).
     *   `contentRect` (alias): Direct access to the inner content `Item` for advanced cases.
 *   **Default property:** `contentData` — place your panel's root layout directly inside the `BarPopout {}` block.
