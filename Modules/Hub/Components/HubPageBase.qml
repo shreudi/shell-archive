@@ -32,6 +32,10 @@ ColumnLayout {
     // Resolved from the window scope instead of push initial properties —
     // required properties on StackView-pushed components fail to apply.
     readonly property HubState hubState: hubWindow?.hubState ?? null
+    readonly property bool revealActive: completed && root.visible && (hubWindow ? hubWindow.isOpen : false)
+
+    // --- Local State ---
+    property bool completed: false
 
     // --- Signals ---
     signal backClicked
@@ -40,6 +44,12 @@ ColumnLayout {
     Layout.fillWidth: true
     Layout.fillHeight: true
     spacing: Theming.spacingLg
+
+    Component.onCompleted: {
+        Qt.callLater(() => {
+            completed = true;
+        });
+    }
 
     // Header card
     Rectangle {

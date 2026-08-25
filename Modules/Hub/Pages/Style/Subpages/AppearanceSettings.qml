@@ -6,6 +6,8 @@ import qs.Components.Sliders
 import qs.Modules.Hub.Components
 
 HubPageBase {
+    id: root
+
     title: "Appearance Settings"
     isSubPage: true
 
@@ -74,6 +76,7 @@ HubPageBase {
         iconName: "rounded_corner"
         sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
+        revealActive: root.revealActive
         value: MatusConfig.screenCornerRadius
         minValue: 5
         maxValue: 50
@@ -180,6 +183,7 @@ HubPageBase {
         iconName: "lock"
         sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
+        revealActive: root.revealActive
         value: Math.round(MatusConfig.lockTransparency * 100)
         minValue: 50
         maxValue: 100
@@ -210,6 +214,7 @@ HubPageBase {
         iconName: "dashboard"
         sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
+        revealActive: root.revealActive
         // update on release to not overload hypr eval exec
         updateOnRelease: true
         value: Math.round(MatusConfig.baseTransparency * 100)
@@ -243,6 +248,7 @@ HubPageBase {
         iconName: "layers"
         sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
+        revealActive: root.revealActive
         value: Math.round(MatusConfig.layerTransparency * 100)
         minValue: 0
         maxValue: 100
@@ -294,6 +300,7 @@ HubPageBase {
         subtitle: "How bouncy the expressive motion feels"
         iconName: "motion_blur"
         sliderVariant: MatusSlider.Variant.XXS
+        revealActive: root.revealActive
         value: MatusConfig.animOvershootStrength
         minValue: 0
         maxValue: 200
@@ -323,6 +330,7 @@ HubPageBase {
         subtitle: "Lower is faster animation, higher is slower animation"
         iconName: "speed"
         sliderVariant: MatusSlider.Variant.XXS
+        revealActive: root.revealActive
         value: MatusConfig.animSpeedScale
         minValue: 50
         maxValue: 200
