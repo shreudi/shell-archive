@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusConnectedRow, MatusConnectedToggleRow, MatusConnectedStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOverlays, MatusFocusGrab, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusConnectedRow, MatusConnectedToggleRow, MatusConnectedStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -407,7 +407,21 @@ Wrapper exposing all 35 M3 Expressive shape presets from the vendored `rounded-p
     ```
 *   **35 available shapes** (enum value / shapeString): `Circle`, `Square`, `Slanted`, `Arch`, `Fan`, `Arrow`, `SemiCircle`, `Oval`, `Pill`, `Triangle`, `Diamond`, `ClamShell`, `Pentagon`, `Gem`, `Sunny`, `VerySunny`, `Cookie4Sided`, `Cookie6Sided`, `Cookie7Sided`, `Cookie9Sided`, `Cookie12Sided`, `Ghostish`, `Clover4Leaf`, `Clover8Leaf`, `Burst`, `SoftBurst`, `Boom`, `SoftBoom`, `Flower`, `Puffy`, `PuffyDiamond`, `PixelCircle`, `PixelTriangle`, `Bun`, `Heart`.
 
-### 7.2 Vendored library (`Components/Shapes/vendor/`)
+### 7.2 `MaterialWatermark`
+The M3 "nothing" empty-state watermark — a static cluster of three `MaterialShape`s (Arrow top-center, SoftBurst bottom-left, mirrored and slightly rotated Slanted bottom-right). Used as a decorative placeholder above empty-state text (e.g. disabled wallpaper preview in StyleHome and WallpaperPicker). **No `Matus` prefix** — matches the `MaterialShape` family naming.
+*   **Properties:**
+    *   `color` (`color`): Cluster tint. Defaults to `Theming.withAlpha(Theming.surfaceVariantOn, 0.08)` — keep low-contrast against the host surface.
+*   **Geometry:** Implicit size `120 × 96` scaled by `Theming.paddingMultiplier`; individual shapes scale with the same multiplier.
+*   **Usage:**
+    ```qml
+    import qs.Components.Shapes
+
+    MaterialWatermark {
+        Layout.alignment: Qt.AlignHCenter
+    }
+    ```
+
+### 7.3 Vendored library (`Components/Shapes/vendor/`)
 The `vendor/` subfolder contains the upstream [`end-4/rounded-polygon-qmljs`](https://github.com/end-4/rounded-polygon-qmljs) library (Apache 2.0), tracked verbatim — no local modifications.
 *   **Pinned commit + refresh:** `vendor/UPSTREAM_SHA` records the current commit SHA. Refresh via `./scripts/update-material-shapes.sh [ref]` (default ref: `main`).
 *   **Do not edit files under `vendor/`.** Contribute fixes upstream and re-run the update script.

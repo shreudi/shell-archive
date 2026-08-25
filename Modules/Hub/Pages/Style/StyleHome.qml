@@ -7,6 +7,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub.Components
 
@@ -83,15 +84,13 @@ HubPageBase {
                     }
                 }
 
-                MatusIcon {
-                    text: "sentiment_very_dissatisfied"
-                    color: Theming.surfaceVariantOn
-                    font.pixelSize: Theming.iconSizeXXl
+                // Default "nothing" watermark cluster — M3 empty-state composition
+                MaterialWatermark {
                     Layout.alignment: Qt.AlignHCenter
                 }
 
                 Text {
-                    text: "Wallpaper manager is disabled :("
+                    text: "Wallpaper manager is disabled"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmall

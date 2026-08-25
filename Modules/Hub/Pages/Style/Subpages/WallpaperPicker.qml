@@ -9,6 +9,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Inputs
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub.Components
 
@@ -201,15 +202,12 @@ HubPageBase {
                             visible: !MatusConfig.wallpaperEnabled
                             spacing: Theming.spacingMd
 
-                            MatusIcon {
-                                text: "sentiment_very_dissatisfied"
-                                color: Theming.surfaceVariantOn
-                                font.pixelSize: Theming.iconSizeXXl * 2
+                            MaterialWatermark {
                                 Layout.alignment: Qt.AlignHCenter
                             }
 
                             Text {
-                                text: "Wallpaper manager is disabled :("
+                                text: "Wallpaper manager is disabled"
                                 color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeLarge
