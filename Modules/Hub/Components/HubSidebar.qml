@@ -22,11 +22,16 @@ Rectangle {
     radius: Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
-    // Window drag handle (entire sidebar body)
-    MouseArea {
-        anchors.fill: parent
-        onPressed: {
-            if (root.QsWindow.window)
+    // Window drag handle (entire sidebar body). A Flickable accepts all
+    // left-button presses, so a MouseArea below it never fires — DragHandler
+    // only activates past the drag threshold and can take over from items.
+    // Vertical drags stay reserved for scrolling the nav list.
+    DragHandler {
+        target: null
+        yAxis.enabled: false
+        grabPermissions: PointerHandler.CanTakeOverFromItems | PointerHandler.CanTakeOverFromHandlersOfDifferentType
+        onActiveChanged: {
+            if (active && root.QsWindow.window)
                 root.QsWindow.window.startSystemMove();
         }
     }

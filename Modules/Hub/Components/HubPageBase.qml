@@ -50,6 +50,18 @@ ColumnLayout {
         radius: Theming.radius
         color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
+        // Title-bar drag: any drag on the header card moves the window.
+        // DragHandler (not MouseArea) so the header buttons keep their clicks
+        // and only activate the move once the drag threshold is exceeded.
+        DragHandler {
+            target: null
+            grabPermissions: PointerHandler.CanTakeOverFromItems | PointerHandler.CanTakeOverFromHandlersOfDifferentType
+            onActiveChanged: {
+                if (active && root.hubWindow)
+                    root.hubWindow.startSystemMove();
+            }
+        }
+
         RowLayout {
             id: headerRow
 
