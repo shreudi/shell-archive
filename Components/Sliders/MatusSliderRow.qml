@@ -5,7 +5,7 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Visual
 
-Rectangle {
+MatusConnectedRect {
     id: root
 
     enum Mode {
@@ -28,9 +28,6 @@ Rectangle {
     property var defaultValue: undefined
     property bool expandable: false
     property bool expanded: false
-    property bool first: false
-    property bool last: false
-    property bool connected: first || last
     property bool iconClickable: false
     property int sliderIconMode: MatusSlider.IconMode.None
     property string trackIcon: ""
@@ -41,18 +38,12 @@ Rectangle {
     property alias innerContent: contentLoader.sourceComponent
     // Expose the internal slider directly for advanced/direct layout logic
     property alias slider: slider
-    readonly property bool _hasTitle: root.mode !== MatusSliderRow.Mode.Compact && root.title !== ""
-    readonly property bool _hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
-    readonly property bool _hideLeftIcon: root.sliderIconMode === MatusSlider.IconMode.Inset
+    readonly property bool hasTitle: root.mode !== MatusSliderRow.Mode.Compact && root.title !== ""
+    readonly property bool hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
+    readonly property bool hideLeftIcon: root.sliderIconMode === MatusSlider.IconMode.Inset
     // Expand uses the spatial (overshoot) curve, collapse the effects curve.
-    property bool _expanding: false
-    readonly property real _effectiveRadius: {
-        if (root.first && root.last) {
-            return root.height / 2;
-        }
-        return Theming.radiusLg;
-    }
-    readonly property real _compactHeight: {
+    property bool expanding: false
+    readonly property real compactHeight: {
         switch (root.sliderVariant) {
         case MatusSlider.Variant.XXS:
             return Math.round(40 * Theming.paddingMultiplier);
@@ -66,11 +57,11 @@ Rectangle {
             return Math.round(52 * Theming.paddingMultiplier);
         }
     }
-    readonly property real _headerHeight: root.rowHeightOverride > 0 ? root.rowHeightOverride : root._computedHeight
-    readonly property real _computedHeight: {
+    readonly property real headerHeight: root.rowHeightOverride > 0 ? root.rowHeightOverride : root.computedHeight
+    readonly property real computedHeight: {
         switch (root.mode) {
         case MatusSliderRow.Mode.Compact:
-            return root._compactHeight;
+            return root.compactHeight;
         case MatusSliderRow.Mode.TitleSubtitle:
             return Theming.rowHeightSliderXtall;
         default:
@@ -87,46 +78,11 @@ Rectangle {
     implicitWidth: parent ? parent.width : 0
     height: layoutColumn.implicitHeight
     implicitHeight: height
-    topLeftRadius: root.connected ? (root.first ? root._effectiveRadius : Theming.radiusTrack) : Theming.radius
-    topRightRadius: root.connected ? (root.first ? root._effectiveRadius : Theming.radiusTrack) : Theming.radius
-    bottomLeftRadius: root.connected ? (root.last ? root._effectiveRadius : Theming.radiusTrack) : Theming.radius
-    bottomRightRadius: root.connected ? (root.last ? root._effectiveRadius : Theming.radiusTrack) : Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+    // Participates in group rounding only when part of a connected group.
+    connected: root.first || root.last
     opacity: root.sliderEnabled ? 1 : Theming.opacityDisabled
 
-    onExpandedChanged: root._expanding = root.expanded
-
-    Behavior on topLeftRadius {
-        NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
-        }
-    }
-
-    Behavior on topRightRadius {
-        NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
-        }
-    }
-
-    Behavior on bottomLeftRadius {
-        NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
-        }
-    }
-
-    Behavior on bottomRightRadius {
-        NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
-        }
-    }
+    onExpandedChanged: root.expanding = root.expanded
 
     Column {
         id: layoutColumn
@@ -139,14 +95,14 @@ Rectangle {
             id: headerItem
 
             width: parent.width
-            height: root._headerHeight
+            height: root.headerHeight
 
             MatusRowLayout {
-                title: root._hasTitle ? root.title : ""
-                subtitle: root._hasSubtitle ? root.subtitle : ""
+                title: root.hasTitle ? root.title : ""
+                subtitle: root.hasSubtitle ? root.subtitle : ""
                 iconName: root.iconName
                 active: root.active
-                showIcon: !root._hideLeftIcon && root.iconName !== ""
+                showIcon: !root.hideLeftIcon && root.iconName !== ""
                 iconClickable: root.iconClickable
                 onIconClicked: {
                     if (root.iconClickable) {
@@ -275,7 +231,7 @@ Rectangle {
                 NumberAnimation {
                     duration: Theming.motionDurationFastSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+                    easing.bezierCurve: root.expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
                 }
             }
 
