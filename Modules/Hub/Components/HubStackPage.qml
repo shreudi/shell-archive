@@ -140,8 +140,10 @@ StackView {
         }
 
         // Ignore navigation while a top-level page swap is in flight — the
-        // outgoing page must not react before it is destroyed.
-        enabled: !root.hubState.pageTransitioning
+        // outgoing page must not react before it is destroyed. Null-safe:
+        // hubState resolves from the window scope, which may not exist yet
+        // during incubation (enabled stays true; target is null anyway).
+        enabled: !root.hubState?.pageTransitioning
         target: root.hubState
     }
 }

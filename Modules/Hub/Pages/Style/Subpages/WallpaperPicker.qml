@@ -285,6 +285,7 @@ HubPageBase {
                                 }
                                 showDirs: false
                                 showDotAndDotDot: false
+                                caseSensitive: false
                                 sortCaseSensitive: false
                             }
 
@@ -422,11 +423,6 @@ HubPageBase {
                 // Provider 2: Wallpaper Engine (WIP)
                 WipProvider {
                     description: "Wallpaper Engine integration is currently under development."
-                }
-
-                // Provider 3: Random (WIP)
-                WipProvider {
-                    description: "Random wallpaper selection is currently under development."
                 }
             }
         }

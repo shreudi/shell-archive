@@ -17,6 +17,9 @@ Item {
     // --- Local State ---
     property Item currentPage: null
     property int lastPageIdx: 0
+    // Bumped on every loadPage call so late-completing incubators from a
+    // previous load can detect they were superseded and discard their page.
+    property int loadGeneration: 0
 
     // --- Functions ---
     // Visual nav order for slide direction: the user page sits above the tab
@@ -26,6 +29,8 @@ Item {
     }
 
     function loadPage(idx: int): void {
+        root.loadGeneration++;
+
         if (root.currentPage) {
             root.currentPage.destroy();
             root.currentPage = null;
@@ -38,7 +43,14 @@ Item {
         }
 
         const incubator = comp.incubateObject(container);
+        const generation = root.loadGeneration;
         const attach = () => {
+            // A newer loadPage call superseded this incubation — discard the
+            // page instead of parenting a second child to the container.
+            if (generation !== root.loadGeneration) {
+                incubator.object.destroy();
+                return;
+            }
             incubator.object.anchors.fill = container;
             root.currentPage = incubator.object;
         };
@@ -81,7 +93,6 @@ Item {
         // Guard the outgoing page from navigation signals fired mid-swap
         // (e.g. deep links calling openSubPage right after a tab change).
         onStarted: root.hubState.pageTransitioning = true
-        onStopped: root.hubState.pageTransitioning = false
 
         NumberAnimation {
             target: container
@@ -98,6 +109,10 @@ Item {
                 slide.y = (root.navOrder(nextIdx) > root.navOrder(root.lastPageIdx) ? 1 : -1) * Theming.spacingXl * 2;
                 root.lastPageIdx = nextIdx;
                 root.loadPage(nextIdx);
+                // Release the guard once the outgoing page is destroyed — the
+                // incoming page must handle navigation during its fade-in, or
+                // clicks only mutate the state stack and desync from the view.
+                root.hubState.pageTransitioning = false;
             }
         }
 
