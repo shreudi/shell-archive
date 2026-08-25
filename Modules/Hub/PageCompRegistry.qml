@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.Modules.Hub
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.Panels
 import qs.Modules.Hub.Pages.Services
@@ -27,32 +26,24 @@ Singleton {
                     StyleHome {}
                 }
 
+                // id: 1
                 Component {
                     WallpaperPicker {}
                 }
 
+                // id: 2
+                Component {
+                    ThemeSettings {}
+                }
+
+                // id: 3
                 Component {
                     AppearanceSettings {}
                 }
 
+                // id: 4
                 Component {
                     VisualizerSettings {}
-                }
-
-                Component {
-                    WallpaperSettings {}
-                }
-
-                Component {
-                    ScalingSettings {}
-                }
-
-                Component {
-                    TransparencySettings {}
-                }
-
-                Component {
-                    AnimationSettings {}
                 }
             }
         },

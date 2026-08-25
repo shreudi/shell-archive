@@ -1,5 +1,4 @@
 import QtQuick
-import qs.Core
 import qs.Components.Inputs
 
 MatusConnectedRow {
@@ -15,6 +14,7 @@ MatusConnectedRow {
     signal valueModified(real newValue)
 
     interactive: false
+    active: true
 
     rightChildren: [
         MatusStepper {

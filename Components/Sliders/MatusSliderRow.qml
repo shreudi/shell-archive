@@ -155,7 +155,7 @@ MatusConnectedRect {
                         // Keep visible as long as reset exists for this row, but fade it/disable it.
                         visible: root.defaultValue !== undefined
                         opacity: isModified ? (hovered ? 1 : Theming.opacityHint) : 0
-                        enabled: isModified
+                        enabled: isModified && root.enabled
                     },
                     MatusIcon {
                         visible: root.expandable
@@ -192,7 +192,10 @@ MatusConnectedRect {
                     from: root.minValue
                     to: root.maxValue
                     stepSize: 1
-                    enabled: root.sliderEnabled
+                    // Gate the inner slider on the row's own enabled state so
+                    // dimmed rows (e.g. gated by a parent toggle) can't be
+                    // scrubbed through the faded track.
+                    enabled: root.sliderEnabled && root.enabled
                     active: root.active
                     icon: root.trackIcon
                     iconMode: root.sliderIconMode

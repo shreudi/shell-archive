@@ -6,8 +6,6 @@ import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
-import qs.Components.Visual
-import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
 HubPageBase {
@@ -103,6 +101,17 @@ HubPageBase {
         }
     }
 
+    // Spacer between the wallpaper preview and the section list.
+    Item {
+        implicitHeight: 16 * Theming.spacingMultiplier
+    }
+
+    // Wallpaper & Theming Section
+    HubSectionHeader {
+        first: true
+        text: "Wallpaper & Theming"
+    }
+
     // Wallpaper Settings Card
     MatusConnectedToggleRow {
         first: true
@@ -118,16 +127,72 @@ HubPageBase {
         }
     }
 
+    MatusConnectedRow {
+        enabled: MatusConfig.wallpaperEnabled
+        active: MatusConfig.wallpaperEnabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "animation"
+        title: "Transition"
+        subtitle: {
+            switch (MatusConfig.wallpaperTransition) {
+            case "fade":
+                return "Cross-fade";
+            case "zoomIn":
+                return "Zoom in";
+            case "zoomOut":
+                return "Zoom out";
+            default:
+                return "Random mix of all effects";
+            }
+        }
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: [
+                    {
+                        text: "Random",
+                        value: "random"
+                    },
+                    {
+                        text: "Fade",
+                        value: "fade"
+                    },
+                    {
+                        text: "Zoom in",
+                        value: "zoomIn"
+                    },
+                    {
+                        text: "Zoom out",
+                        value: "zoomOut"
+                    }
+                ]
+                currentIndex: ["random", "fade", "zoomIn", "zoomOut"].indexOf(MatusConfig.wallpaperTransition)
+                onSelected: function (index) {
+                    MatusConfig.wallpaperTransition = model[index].value;
+                    MatusLogger.log("Set", "Wallpaper transition: " + model[index].value);
+                }
+            }
+        ]
+    }
+
     HubNavRow {
-        id: wpSettingsRow
+        id: themeSettingsRow
 
         first: false
         last: true
-        enabled: MatusConfig.wallpaperEnabled
         iconName: "wallpaper"
-        title: "Wallpaper Settings"
-        subtitle: "Configure wallpaper transition effects, colors and color generator"
-        onClicked: root.hubState.openSubPage(4)
+        title: "Theme Settings"
+        subtitle: "Configure theme mode, color scheme and color generator"
+        onClicked: root.hubState.openSubPage(2)
+    }
+
+    // Style & Appearance Section
+    HubSectionHeader {
+        first: false
+        text: "Style & Appearance"
     }
 
     // Style & Appearance Card
@@ -136,43 +201,16 @@ HubPageBase {
         last: false
         iconName: "palette"
         title: "Appearance Settings"
-        subtitle: "Customize background blur and screen corner rounding"
-        onClicked: root.hubState.openSubPage(2)
-    }
-
-    HubNavRow {
-        first: false
-        last: false
-        iconName: "graphic_eq"
-        title: "Background Widget Settings"
-        subtitle: "Configure audio visualizer mountain-wave settings"
+        subtitle: "Customise appearance, scaling and animations "
         onClicked: root.hubState.openSubPage(3)
     }
 
     HubNavRow {
         first: false
-        last: false
-        iconName: "format_size"
-        title: "Scaling Settings"
-        subtitle: "Scale fonts, padding, spacing, and corner roundness"
-        onClicked: root.hubState.openSubPage(5)
-    }
-
-    HubNavRow {
-        first: false
-        last: false
-        iconName: "opacity"
-        title: "Transparency Settings"
-        subtitle: "Tune lock screen, base, and layer transparency"
-        onClicked: root.hubState.openSubPage(6)
-    }
-
-    HubNavRow {
-        first: false
         last: true
-        iconName: "animation"
-        title: "Animation Settings"
-        subtitle: "Expressive motion, overshoot strength, and animation speed"
-        onClicked: root.hubState.openSubPage(7)
+        iconName: "graphic_eq"
+        title: "Background Widget Settings"
+        subtitle: "Configure background widgets"
+        onClicked: root.hubState.openSubPage(4)
     }
 }

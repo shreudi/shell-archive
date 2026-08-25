@@ -9,7 +9,6 @@ import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Visual
-import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
 HubPageBase {

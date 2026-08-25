@@ -4,9 +4,10 @@ import QtQuick
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
-import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
+// Note this is temporarily disabled if wallpaper is disabled, but later in future will be enabled regardless of state
+// When support for custom color scheme is added (Non Dynamic - Wallpaper independent) this will be enabled regardless of wallpaper state.
 HubPageBase {
     id: root
 
@@ -32,69 +33,17 @@ HubPageBase {
         return idx >= 0 ? idx : 0;
     }
 
-    title: "Wallpaper Settings"
+    title: "Theming Settings"
     isSubPage: true
 
     MatusConnectedRow {
-        enabled: MatusConfig.wallpaperEnabled
-        first: true
-        last: false
-        interactive: false
-        iconName: "animation"
-        title: "Transition"
-        active: true
-        subtitle: {
-            switch (MatusConfig.wallpaperTransition) {
-            case "fade":
-                return "Cross-fade";
-            case "zoomIn":
-                return "Zoom in";
-            case "zoomOut":
-                return "Zoom out";
-            default:
-                return "Random mix of all effects";
-            }
-        }
-
-        rightChildren: [
-            MatusSplitButton {
-                mode: MatusSplitButton.Mode.TextOnly
-                model: [
-                    {
-                        text: "Random",
-                        value: "random"
-                    },
-                    {
-                        text: "Fade",
-                        value: "fade"
-                    },
-                    {
-                        text: "Zoom in",
-                        value: "zoomIn"
-                    },
-                    {
-                        text: "Zoom out",
-                        value: "zoomOut"
-                    }
-                ]
-                currentIndex: ["random", "fade", "zoomIn", "zoomOut"].indexOf(MatusConfig.wallpaperTransition)
-                onSelected: function (index) {
-                    MatusConfig.wallpaperTransition = model[index].value;
-                    MatusLogger.log("Set", "Wallpaper transition: " + model[index].value);
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
         enabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
-        visible: !MatusConfig.useCustomGenerator
-        first: false
+        active: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
+        first: true
         last: false
         interactive: false
         iconName: "palette"
         title: "Theme mode"
-        active: true
         subtitle: MatusConfig.colorScheme === "smart" ? "Smart · " + (Theming.currentTheme === "dark" ? "Dark" : "Light") : MatusConfig.colorScheme === "light" ? "Light" : "Dark"
 
         rightChildren: [
@@ -124,13 +73,12 @@ HubPageBase {
 
     MatusConnectedRow {
         enabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
-        visible: !MatusConfig.useCustomGenerator
+        active: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
         first: false
         last: false
         interactive: false
         iconName: "invert_colors"
         title: "Scheme type"
-        active: true
         subtitle: root.typeLabel(MatusConfig.matugenType)
 
         rightChildren: [
@@ -191,7 +139,7 @@ HubPageBase {
     MatusConnectedToggleRow {
         enabled: MatusConfig.wallpaperEnabled
         first: false
-        last: !MatusConfig.useCustomGenerator
+        last: false
         iconName: "settings"
         title: "Use custom generator"
         subtitle: "Use a custom command instead of matugen"
@@ -206,13 +154,12 @@ HubPageBase {
 
     MatusTextInputRow {
         enabled: MatusConfig.wallpaperEnabled && MatusConfig.useCustomGenerator
-        visible: MatusConfig.useCustomGenerator
         first: false
         last: true
         title: "Color generator"
         subtitle: "Placeholders: $wallpaper, $mode, $output"
         iconName: "terminal"
-        active: MatusConfig.wallpaperGenerator.length > 0
+        active: MatusConfig.useCustomGenerator
         inputText: MatusConfig.wallpaperGenerator
         inputWidth: 240
         isModified: MatusConfig.wallpaperGenerator.length > 0
