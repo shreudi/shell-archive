@@ -8,7 +8,10 @@ layout(std140, binding = 0) uniform buf {
     float qt_Opacity;
     float widthPx;
     float heightPx;
-    float cornerRadiusPx;
+    float radiusTL;
+    float radiusTR;
+    float radiusBL;
+    float radiusBR;
     float rippleCenterX;
     float rippleCenterY;
     float rippleRadius;
@@ -41,11 +44,18 @@ void main() {
         return;
     }
 
+    // Per-corner rounded-rect mask: pick the radius by quadrant. The quadrant
+    // sample is a good approximation of the true variable-radius SDF while
+    // adjacent radii sums stay well below the rect width (true for the row
+    // family: track radius + large radius << row width).
     float rrMask = 1.0;
-    if (ubuf.cornerRadiusPx > 0.0) {
+    if (ubuf.radiusTL > 0.0 || ubuf.radiusTR > 0.0 || ubuf.radiusBL > 0.0 || ubuf.radiusBR > 0.0) {
         vec2 halfSize = vec2(ubuf.parentWidth, ubuf.parentHeight) * 0.5;
-        float r = clamp(ubuf.cornerRadiusPx, 0.0, min(halfSize.x, halfSize.y));
-        float rrD = sdRoundRect(px - halfSize, halfSize, r);
+        vec2 p = px - halfSize;
+        float r = p.x < 0.0 ? (p.y < 0.0 ? ubuf.radiusTL : ubuf.radiusBL)
+                            : (p.y < 0.0 ? ubuf.radiusTR : ubuf.radiusBR);
+        r = clamp(r, 0.0, min(halfSize.x, halfSize.y));
+        float rrD = sdRoundRect(p, halfSize, r);
         float aaRR = max(fwidth(rrD), 0.001);
         rrMask = 1.0 - smoothstep(-aaRR, aaRR, rrD);
     }

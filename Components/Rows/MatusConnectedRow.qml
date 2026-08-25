@@ -1,0 +1,78 @@
+import QtQuick
+import qs.Core
+import qs.Components.Rows
+import qs.Components.Visual
+
+MatusConnectedRect {
+    id: root
+
+    // --- Public API ---
+    property alias title: rowLayout.title
+    property alias subtitle: rowLayout.subtitle
+    property alias iconName: rowLayout.iconName
+    property alias iconActiveName: rowLayout.iconActiveName
+    property alias active: rowLayout.active
+    property alias showIconCircle: rowLayout.showIconCircle
+    property bool interactive: true
+
+    default property alias middleChildren: rowLayout.middleChildren
+    property alias rightChildren: rowLayout.rightChildren
+
+    signal clicked
+
+    // --- Layout & Geometry ---
+    // Implicit mirrors keep ColumnLayout-managed instances sized from live
+    // bindings (fallback-hint capture collapses after StackView hide/show).
+    width: parent ? parent.width : 200
+    implicitWidth: parent ? parent.width : 200
+    implicitHeight: subtitle !== "" ? Theming.rowHeightTall : Theming.rowHeight
+
+    MatusRowLayout {
+        id: rowLayout
+
+        anchors.fill: parent
+    }
+
+    // Hover background overlay
+    Rectangle {
+        anchors.fill: parent
+        topLeftRadius: root.topLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        bottomRightRadius: root.bottomRightRadius
+        color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
+        visible: root.interactive && ma.containsMouse
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Theming.plainDurationShort3
+            }
+        }
+    }
+
+    // Click ripple
+    MatusRipple {
+        id: ripple
+
+        anchors.fill: parent
+        topLeftRadius: root.topLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        bottomRightRadius: root.bottomRightRadius
+        clip: true
+        enabled: root.interactive
+    }
+
+    MouseArea {
+        id: ma
+
+        anchors.fill: parent
+        hoverEnabled: root.interactive
+        cursorShape: (root.interactive && root.enabled) ? Qt.PointingHandCursor : Qt.ArrowCursor
+        enabled: root.interactive && root.enabled
+        onPressed: function (mouse) {
+            ripple.triggerRipple(mouse.x, mouse.y);
+        }
+        onClicked: root.clicked()
+    }
+}

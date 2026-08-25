@@ -7,7 +7,7 @@ import Quickshell.Io
 
 // System identity: username, uptime, distro info.
 // Single source of truth for the data previously duplicated across
-// UserSection, HubUserButton, UserAccountView, and OsIcon.
+// UserSection, HubTabButton, UserAccountView, and OsIcon.
 // Uptime is read once at startup (/proc/uptime) and refreshed on the minute
 // via SystemClock; boot time is fixed so no polling is needed.
 // /etc/os-release is parsed once for PRETTY_NAME/ID/LOGO.

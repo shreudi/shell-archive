@@ -5,7 +5,7 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Visual
 
-Rectangle {
+MatusConnectedRect {
     id: root
 
     enum Mode {
@@ -38,12 +38,12 @@ Rectangle {
     property alias innerContent: contentLoader.sourceComponent
     // Expose the internal slider directly for advanced/direct layout logic
     property alias slider: slider
-    readonly property bool _hasTitle: root.mode !== MatusSliderRow.Mode.Compact && root.title !== ""
-    readonly property bool _hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
-    readonly property bool _hideLeftIcon: root.sliderIconMode === MatusSlider.IconMode.Inset
+    readonly property bool hasTitle: root.mode !== MatusSliderRow.Mode.Compact && root.title !== ""
+    readonly property bool hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
+    readonly property bool hideLeftIcon: root.sliderIconMode === MatusSlider.IconMode.Inset
     // Expand uses the spatial (overshoot) curve, collapse the effects curve.
-    property bool _expanding: false
-    readonly property real _compactHeight: {
+    property bool expanding: false
+    readonly property real compactHeight: {
         switch (root.sliderVariant) {
         case MatusSlider.Variant.XXS:
             return Math.round(40 * Theming.paddingMultiplier);
@@ -57,11 +57,11 @@ Rectangle {
             return Math.round(52 * Theming.paddingMultiplier);
         }
     }
-    readonly property real _headerHeight: root.rowHeightOverride > 0 ? root.rowHeightOverride : root._computedHeight
-    readonly property real _computedHeight: {
+    readonly property real headerHeight: root.rowHeightOverride > 0 ? root.rowHeightOverride : root.computedHeight
+    readonly property real computedHeight: {
         switch (root.mode) {
         case MatusSliderRow.Mode.Compact:
-            return root._compactHeight;
+            return root.compactHeight;
         case MatusSliderRow.Mode.TitleSubtitle:
             return Theming.rowHeightSliderXtall;
         default:
@@ -74,13 +74,17 @@ Rectangle {
     signal resetClicked
     signal expandClicked
 
+    // Live width hint for ColumnLayout parents (no fallback-hint capture).
+    implicitWidth: parent ? parent.width : 0
     height: layoutColumn.implicitHeight
     implicitHeight: height
-    radius: Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
-    opacity: root.sliderEnabled ? 1 : Theming.opacityDisabled
+    // Participates in group rounding only when part of a connected group.
+    connected: root.first || root.last
+    // Standardized row dimming; sliderEnabled additionally dims when only the
+    // track is unusable (e.g. missing audio device).
+    opacity: root.enabled && root.sliderEnabled ? 1 : Theming.opacityDisabled
 
-    onExpandedChanged: root._expanding = root.expanded
+    onExpandedChanged: root.expanding = root.expanded
 
     Column {
         id: layoutColumn
@@ -93,14 +97,14 @@ Rectangle {
             id: headerItem
 
             width: parent.width
-            height: root._headerHeight
+            height: root.headerHeight
 
             MatusRowLayout {
-                title: root._hasTitle ? root.title : ""
-                subtitle: root._hasSubtitle ? root.subtitle : ""
+                title: root.hasTitle ? root.title : ""
+                subtitle: root.hasSubtitle ? root.subtitle : ""
                 iconName: root.iconName
                 active: root.active
-                showIcon: !root._hideLeftIcon && root.iconName !== ""
+                showIcon: !root.hideLeftIcon && root.iconName !== ""
                 iconClickable: root.iconClickable
                 onIconClicked: {
                     if (root.iconClickable) {
@@ -151,7 +155,7 @@ Rectangle {
                         // Keep visible as long as reset exists for this row, but fade it/disable it.
                         visible: root.defaultValue !== undefined
                         opacity: isModified ? (hovered ? 1 : Theming.opacityHint) : 0
-                        enabled: isModified
+                        enabled: isModified && root.enabled
                     },
                     MatusIcon {
                         visible: root.expandable
@@ -188,7 +192,10 @@ Rectangle {
                     from: root.minValue
                     to: root.maxValue
                     stepSize: 1
-                    enabled: root.sliderEnabled
+                    // Gate the inner slider on the row's own enabled state so
+                    // dimmed rows (e.g. gated by a parent toggle) can't be
+                    // scrubbed through the faded track.
+                    enabled: root.sliderEnabled && root.enabled
                     active: root.active
                     icon: root.trackIcon
                     iconMode: root.sliderIconMode
@@ -229,7 +236,7 @@ Rectangle {
                 NumberAnimation {
                     duration: Theming.motionDurationFastSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+                    easing.bezierCurve: root.expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
                 }
             }
 

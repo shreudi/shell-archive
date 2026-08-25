@@ -145,7 +145,7 @@ Matushell/
 │   │       └── Launcher/            # Launcher widget (app search + commands)
 │   │           ├── Components/      # Launcher sub-components (LauncherList)
 │   │           └── Views/           # Dedicated view modes (App, Calculator, Clipboard, Emojis)
-│   ├── Hub/            # Settings hub (regular xdg toplevel window; Tabs/ + Shared/)
+│   ├── Hub/            # Settings hub (regular xdg toplevel window; Pages/<Page>/{Home + Subpages/} + Components/)
 │   ├── Lockscreen/     # Lock screen (WlSessionLock + PAM authentication)
 │   ├── Osd/            # On-screen display (volume, brightness)
 │   │   └── Components/     # OSD content cards (OsdProgress, OsdText)

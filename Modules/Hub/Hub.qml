@@ -7,20 +7,18 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Overlays
 import qs.Modules.Hub
-import qs.Modules.Hub.Tabs.Panels
-import qs.Modules.Hub.Tabs.Services
-import qs.Modules.Hub.Tabs.User
-import qs.Modules.Hub.Tabs.Wallpaper
+import qs.Modules.Hub.Components
 
 MatusFloatingWindow {
     id: root
 
     // --- Public API ---
-    property var bar: null
     property bool isOpen: visible
     property bool isFloating: true
 
     // --- Local State ---
+    readonly property HubState hubState: HubState {}
+
     // Hyprland window address — captured from the openwindow event on first open.
     // Used to match changefloatingmode events so external keybinds update the icon.
     property string windowAddress: ""
@@ -44,22 +42,26 @@ MatusFloatingWindow {
     }
 
     function toggleWallpaperPicker() {
-        if (isOpen && sidebar.activeTab === 0 && !sidebar.showUserView && wallpaperView.subViewIndex === 1) {
+        const stack = hubState.subPageIdxStack;
+        const onWallpaperPicker = hubState.currentPageIdx === 0 && stack.length > 0 && stack[stack.length - 1] === 1;
+        if (isOpen && onWallpaperPicker) {
             close();
         } else {
-            sidebar.showUserView = false;
-            sidebar.activeTab = 0;
-            // Deferred so the onActiveTabChanged reset (if any) runs first; the
-            // explicit set then wins regardless of signal timing.
-            Qt.callLater(function () {
-                wallpaperView.subViewIndex = 1;
-            });
+            // Deep link starts from the Style home view so Back from the
+            // picker returns home instead of whatever sub-page was open.
+            // Cross-tab, the swap guard keeps the outgoing page from
+            // reacting to the openSubPage broadcast during the fade-out.
+            if (hubState.currentPageIdx === 0)
+                hubState.resetSubPages();
+            else
+                hubState.currentPageIdx = 0;
+            hubState.openSubPage(1);
             if (!isOpen)
                 open();
         }
     }
 
-    // --- Bindings & Window Config ---
+    // --- Bindings ---
     title: "matushell:hub"
     visible: false
     implicitWidth: 1190
@@ -70,7 +72,9 @@ MatusFloatingWindow {
     onCloseRequested: close()
     onClosed: close()
     onCloseFinished: {
-        panelsView.resetDropdowns();
+        // Drill through the HubStackPage (StackView) to reach the active sub-page,
+        // then call resetDropdowns() if available (only BarSubView exposes this).
+        pagesHost.currentItem?.currentItem?.resetDropdowns?.();
     }
 
     // --- Child Objects ---
@@ -93,17 +97,7 @@ MatusFloatingWindow {
         target: Hyprland
     }
 
-    Connections {
-        function onActiveTabChanged() {
-            wallpaperView.subViewIndex = 0;
-            panelsView.subViewIndex = 0;
-            servicesView.subViewIndex = 0;
-        }
-
-        target: sidebar
-    }
-
-    // Root layout: sidebar + content stack
+    // Root layout: sidebar + content area
     RowLayout {
         anchors.fill: parent
         anchors.margins: Theming.spacingLg
@@ -116,55 +110,18 @@ MatusFloatingWindow {
             color: "transparent"
 
             HubSidebar {
-                id: sidebar
-
                 anchors.fill: parent
+                hubState: root.hubState
             }
         }
 
-        // Right content stack
-        StackLayout {
-            id: viewStack
+        // Right content: incubated page host (incl. user account page)
+        HubPages {
+            id: pagesHost
 
             Layout.fillWidth: true
             Layout.fillHeight: true
-            currentIndex: sidebar.showUserView ? 8 : sidebar.activeTab
-
-            WallpaperTab {
-                id: wallpaperView
-
-                bar: root.bar
-            }
-
-            WipView {
-                title: "Network Settings"
-            }
-
-            WipView {
-                title: "Connected Devices"
-            }
-
-            WipView {
-                title: "Audio Settings"
-            }
-
-            PanelsTab {
-                id: panelsView
-            }
-
-            ServicesTab {
-                id: servicesView
-            }
-
-            WipView {
-                title: "Plugins"
-            }
-
-            WipView {
-                title: "Updates"
-            }
-
-            UserAccountView {}
+            hubState: root.hubState
         }
     }
 }

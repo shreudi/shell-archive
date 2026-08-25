@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOverlays, MatusFocusGrab, MaterialShape, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusConnectedRow, MatusConnectedToggleRow, MatusConnectedStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusLinearProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -200,10 +200,39 @@ Settings row extending `MatusSettingsRow` with a styled text input box and optio
     *   `textInput` (alias): Direct access to the inner `TextInput` for advanced focus management.
 *   **Signals:** `textSubmitted(string text)`, `resetClicked()`.
 *   **Submit behavior:** `onAccepted` (Enter/Return) commits the value and releases focus so the focus border clears. Only fires `textSubmitted` when input passes `inputValidator` (if set).
-*   **Click-to-Blur Gotcha:** `TextInput` does not lose focus automatically when clicking non-interactive areas inside a `Flickable` — the Flickable's exclusive pointer grab blocks ancestor handlers from seeing the press. The host panel must place a `MouseArea` **inside** the Flickable content (behind the content column, `preventStealing` defaults to `false` so scrolling still works) that calls `forceActiveFocus()` on click. See `Modules/Hub/HubView.qml` for the reference pattern. Non-Flickable overlays (e.g. `MatusConfirmPopup`) handle this via `MatusCenteredModal`'s consume-clicks `MouseArea`.
+*   **Click-to-Blur Gotcha:** `TextInput` does not lose focus automatically when clicking non-interactive areas inside a `Flickable` — the Flickable's exclusive pointer grab blocks ancestor handlers from seeing the press. The host panel must place a `MouseArea` **inside** the Flickable content (behind the content column, `preventStealing` defaults to `false` so scrolling still works) that calls `forceActiveFocus()` on click. See `Modules/Hub/Components/HubPageBase.qml` for the reference pattern. Non-Flickable overlays (e.g. `MatusConfirmPopup`) handle this via `MatusCenteredModal`'s consume-clicks `MouseArea`.
 
 ### 4.5 `StyledTextInput` (`Components/Inputs/`)
 Standalone styled text input with border-on-focus styling — the input primitive used by `MatusTextInputRow` and `MatusConfirmPopup`.
+
+### 4.6 `MatusStepper` (`Components/Inputs/`)
+Value stepper input control: `[−] value [+]` pill.
+*   **Properties:** `value`/`from`/`to`/`stepSize` (`real`), `suffix` (`string`), `enabled` (`bool`).
+*   **Signals:** `valueModified(real newValue)`.
+*   **Visual:** RowLayout in a `secondaryContainer` pill. Decrement and increment are `MatusIconButton`s, value is elidable text. Disabled automatically at bounds (`from`/`to`).
+
+### 4.7 `MatusConnectedRect` (`Components/Rows/`)
+Base `Rectangle` for list-card row elements that dynamically adjusts its corner radii based on its position in a list.
+*   **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`). When `connected` is false the row keeps the plain card radius (`Theming.radius`) instead of group rounding — `MatusSettingsRow`/`MatusSliderRow` derive it as `first || last` so standalone rows stay plain cards.
+*   **Radii:** When both are true (single row), renders as a pill (`radius: height/2`). When `first` is true, top corners get `Theming.radiusLg`, bottom corners get `Theming.radiusTrack`. When `last` is true, bottom corners get `Theming.radiusLg`, top corners get `Theming.radiusTrack`. Otherwise (middle elements), all corners get `Theming.radiusTrack`. All corner transitions are animated.
+*   **Disabled standard:** The whole row family dims via `opacity: enabled ? 1 : Theming.opacityDisabled` set here — disabled rows dim as one unit. Embedded controls must not add their own enabled-based opacity dimming (opacities compound: 0.38 × 0.38 ≈ 0.14). Use color-alpha dimming instead when a control needs its own disabled state (see `MatusSplitButton._disabledFg`).
+
+### 4.8 `MatusConnectedRow` (`Components/Rows/`)
+Basic connected card row button wrapping `MatusConnectedRect` and `MatusRowLayout`.
+*   **Properties:** `title`/`subtitle`/`iconName`/`iconActiveName`/`active`/`showIconCircle`, `interactive` (`bool`, Default: `true`).
+*   **Visual:** Normal interactive row button. Click is forwarded via `clicked` signal with a radial ripple overlay and hover opacity scrim. Setting `interactive: false` turns off the mouse interaction (acting as a static info row).
+
+### 4.9 `MatusConnectedToggleRow` (`Components/Rows/`)
+Connected list card row containing a toggle switch. Clicking anywhere on the row toggles the switch.
+*   **Properties:** `checked` (`bool`).
+*   **Signals:** `toggled`.
+*   **Visual:** Extends `MatusConnectedRow`, embedding a `MatusToggleSwitch` in the `rightChildren` slot.
+
+### 4.10 `MatusConnectedStepperRow` (`Components/Rows/`)
+Connected list card row containing a value stepper.
+*   **Properties:** Stepper properties are forwarded to the internal `MatusStepper` (`value`/`from`/`to`/`stepSize`/`suffix`).
+*   **Signals:** `valueModified(real newValue)`.
+*   **Visual:** Extends `MatusConnectedRow` (non-interactive row body), embedding a `MatusStepper` in the `rightChildren` slot.
 
 ---
 
@@ -217,7 +246,7 @@ Bar popout host that centralizes anchor-widget/section-aware positioning, oversh
     *   `toggleWidgetId` (`string`): Widget ID used to determine which bar section ("left"/"middle"/"right") the panel anchors to (fallback when no `anchorWidget`).
     *   `isOpen` (`bool`): Open state.
     *   `popupWidth` / `popupHeight` / `contentHeight` (`int`): Content dimensions; `contentHeight` drives the visible card height, `popupHeight` the clip viewport.
-    *   `connectedMode` (`bool`, Default: `MatusConfig.connectedOverlay`): When true, the panel visually merges with the bar edge (concave rounded-corner bridges) instead of floating with a drop shadow. Drives the sliding-curtain open animation — see [motion-and-shapes.md section 6](motion-and-shapes.md).
+    *   `connectedMode` (`bool`, Default: `MatusConfig.popoutMode === "connected"`): When true, the panel visually merges with the bar edge (concave rounded-corner bridges) instead of floating with a drop shadow. Drives the sliding-curtain open animation — see [motion-and-shapes.md section 6](motion-and-shapes.md).
     *   `fastOpen` (`bool`, Default: `false`): Uses the fast spatial duration for small panels (tray popup, power profile).
     *   `contentRect` (alias): Direct access to the inner content `Item` for advanced cases.
 *   **Default property:** `contentData` — place your panel's root layout directly inside the `BarPopout {}` block.
@@ -348,7 +377,7 @@ Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 
     *   `implicitSize` (`real`, Default: `48`): Sets both `implicitWidth` and `implicitHeight`. Inner shape auto-scales to 0.7× this value, pulsing up to ±14% during each leap.
     *   `containerColor` (`color`, Default: `Theming.primaryContainer`): Background circle fill.
     *   `shapeColor` (`color`, Default: `Theming.primaryContainerOn`): Inner morphing shape fill.
-*   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `Modules/Hub/Tabs/Wallpaper/WallpaperPicker.qml` delegate grid for the reference wiring inside a thumbnail loader).
+*   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `Modules/Hub/Pages/Style/Subpages/WallpaperPicker.qml` delegate grid for the reference wiring inside a thumbnail loader).
 
 ### 6.7 `MatusDivider`
 Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVariant`. Override `width` or `visible` for special cases. Used between sections in the Control Center and Hub.
@@ -378,7 +407,21 @@ Wrapper exposing all 35 M3 Expressive shape presets from the vendored `rounded-p
     ```
 *   **35 available shapes** (enum value / shapeString): `Circle`, `Square`, `Slanted`, `Arch`, `Fan`, `Arrow`, `SemiCircle`, `Oval`, `Pill`, `Triangle`, `Diamond`, `ClamShell`, `Pentagon`, `Gem`, `Sunny`, `VerySunny`, `Cookie4Sided`, `Cookie6Sided`, `Cookie7Sided`, `Cookie9Sided`, `Cookie12Sided`, `Ghostish`, `Clover4Leaf`, `Clover8Leaf`, `Burst`, `SoftBurst`, `Boom`, `SoftBoom`, `Flower`, `Puffy`, `PuffyDiamond`, `PixelCircle`, `PixelTriangle`, `Bun`, `Heart`.
 
-### 7.2 Vendored library (`Components/Shapes/vendor/`)
+### 7.2 `MaterialWatermark`
+The M3 "nothing" empty-state watermark — a static cluster of three `MaterialShape`s (Arrow top-center, SoftBurst bottom-left, mirrored and slightly rotated Slanted bottom-right). Used as a decorative placeholder above empty-state text (e.g. disabled wallpaper preview in StyleHome and WallpaperPicker). **No `Matus` prefix** — matches the `MaterialShape` family naming.
+*   **Properties:**
+    *   `color` (`color`): Cluster tint. Defaults to `Theming.withAlpha(Theming.surfaceVariantOn, 0.08)` — keep low-contrast against the host surface.
+*   **Geometry:** Implicit size `120 × 96` scaled by `Theming.paddingMultiplier`; individual shapes scale with the same multiplier.
+*   **Usage:**
+    ```qml
+    import qs.Components.Shapes
+
+    MaterialWatermark {
+        Layout.alignment: Qt.AlignHCenter
+    }
+    ```
+
+### 7.3 Vendored library (`Components/Shapes/vendor/`)
 The `vendor/` subfolder contains the upstream [`end-4/rounded-polygon-qmljs`](https://github.com/end-4/rounded-polygon-qmljs) library (Apache 2.0), tracked verbatim — no local modifications.
 *   **Pinned commit + refresh:** `vendor/UPSTREAM_SHA` records the current commit SHA. Refresh via `./scripts/update-material-shapes.sh [ref]` (default ref: `main`).
 *   **Do not edit files under `vendor/`.** Contribute fixes upstream and re-run the update script.

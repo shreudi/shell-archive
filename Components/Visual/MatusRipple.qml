@@ -5,7 +5,14 @@ Item {
     id: root
 
     property color rippleColor: Theming.primary
+    // Uniform radius fallback for hosts with a single corner radius.
     property real cornerRadius: 0
+    // Optional per-corner radii (uniform-radius hosts only set cornerRadius).
+    // Unset corners fall back to cornerRadius, keeping existing usages valid.
+    property real topLeftRadius: root.cornerRadius
+    property real topRightRadius: root.cornerRadius
+    property real bottomLeftRadius: root.cornerRadius
+    property real bottomRightRadius: root.cornerRadius
     property bool rippleEnabled: true
     property real _rippleMaxRadius: 0
     // Guard against duplicate press events synthesized during Wayland focus
@@ -41,7 +48,10 @@ Item {
         property real rippleOpacity: 0
         property real widthPx: root.width
         property real heightPx: root.height
-        property real cornerRadiusPx: root.cornerRadius
+        property real radiusTL: root.topLeftRadius
+        property real radiusTR: root.topRightRadius
+        property real radiusBL: root.bottomLeftRadius
+        property real radiusBR: root.bottomRightRadius
         property real offsetX: 0
         property real offsetY: 0
         property real parentWidth: root.width

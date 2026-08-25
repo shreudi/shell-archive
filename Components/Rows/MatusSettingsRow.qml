@@ -1,9 +1,10 @@
 import QtQuick
 import qs.Core
 
-Rectangle {
+MatusConnectedRect {
     id: root
 
+    // --- Public API ---
     property string iconName: ""
     property string iconActiveName: ""
     property string title: ""
@@ -12,11 +13,17 @@ Rectangle {
     property bool showIconCircle: true
     default property alias contentChildren: rowLayout.rightChildren
 
+    // --- Layout & Geometry ---
+    // Participates in group rounding only when part of a connected group.
+    connected: root.first || root.last
+
+    // Implicit mirrors keep ColumnLayout-managed instances sized from live
+    // bindings — without them the layout captures a one-shot fallback hint
+    // that silently collapses after StackView hide/show cycles.
     width: parent.width
+    implicitWidth: parent ? parent.width : 0
     height: Theming.rowHeightTall
-    radius: Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
-    opacity: root.enabled ? 1.0 : Theming.opacityDisabled
+    implicitHeight: Theming.rowHeightTall
 
     MatusRowLayout {
         id: rowLayout
