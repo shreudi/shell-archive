@@ -47,8 +47,11 @@ Item {
             attach();
         } else {
             incubator.onStatusChanged = status => {
-                if (status === Component.Ready)
+                if (status === Component.Ready) {
                     attach();
+                } else if (status === Component.Error) {
+                    MatusLogger.error("Hub", "HubPages: failed to incubate page " + idx + " — " + incubator.errorString());
+                }
             };
         }
     }

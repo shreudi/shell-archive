@@ -164,7 +164,7 @@ ColumnLayout {
         iconName: "crop_square"
         title: "Bar shape"
         active: true
-        subtitle: MatusConfig.barMode === "connected" ? "Connected to screen frame" : "Float floating pill"
+        subtitle: MatusConfig.barMode === "connected" ? "Connected to screen frame" : "Floating pill"
 
         rightChildren: [
             MatusConnectedButton {

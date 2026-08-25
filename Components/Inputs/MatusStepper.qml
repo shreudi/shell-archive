@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 
+// No root-level disabled dimming — the embedding row owns the standardized
+// dimming, and a second opacity here would compound it (0.38 x 0.38).
 Rectangle {
     id: root
 
@@ -32,24 +34,22 @@ Rectangle {
     }
 
     // --- Layout & Geometry ---
-    // No root-level disabled dimming here — the embedding row owns the
-    // standardized dimming (compounding opocities would over-dim).
     implicitHeight: Theming.rowHeightSlim
-    implicitWidth: 140
+    implicitWidth: Math.round(140 * Theming.paddingMultiplier)
     radius: height / 2
     color: Theming.secondaryContainer
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 2
-        anchors.rightMargin: 2
-        spacing: 4
+        anchors.leftMargin: Math.round(2 * Theming.spacingMultiplier)
+        anchors.rightMargin: Math.round(2 * Theming.spacingMultiplier)
+        spacing: Math.round(4 * Theming.spacingMultiplier)
 
         MatusIconButton {
             id: decBtn
 
             iconName: "remove"
-            buttonSize: root.height - 4
+            buttonSize: root.height - Math.round(4 * Theming.paddingMultiplier)
             iconColor: Theming.secondaryContainerOn
             enabled: root.enabled && root.value > root.from
             opacity: enabled ? 1.0 : Theming.opacityDisabled
@@ -73,7 +73,7 @@ Rectangle {
             id: incBtn
 
             iconName: "add"
-            buttonSize: root.height - 4
+            buttonSize: root.height - Math.round(4 * Theming.paddingMultiplier)
             iconColor: Theming.secondaryContainerOn
             enabled: root.enabled && root.value < root.to
             opacity: enabled ? 1.0 : Theming.opacityDisabled

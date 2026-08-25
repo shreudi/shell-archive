@@ -109,7 +109,9 @@ HubPageBase {
         value: MatusConfig.visualizerBars
         from: 20
         to: 120
-        stepSize: 8
+        // Step of 5 keeps the range endpoints and the 60 default reachable
+        // (a step of 8 topped out at 116).
+        stepSize: 5
         onValueModified: function (newValue) {
             MatusConfig.visualizerBars = newValue;
             MatusLogger.log("Set", "Visualizer bars: " + newValue);
