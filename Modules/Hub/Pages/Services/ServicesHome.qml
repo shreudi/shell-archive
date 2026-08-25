@@ -15,9 +15,13 @@ HubPageBase {
         width: parent.width
     }
 
+    MatusDivider {}
+
     WeatherSettings {
         width: parent.width
     }
+
+    MatusDivider {}
 
     HubNavRow {
         id: nightLightRow
