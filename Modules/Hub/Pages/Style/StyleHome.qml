@@ -2,10 +2,12 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
+import qs.Components.Visual
 import qs.Modules.Hub.Components
 
 HubPageBase {
@@ -50,9 +52,51 @@ HubPageBase {
 
                 Image {
                     anchors.fill: parent
+                    visible: MatusConfig.wallpaperEnabled
+                    opacity: MatusConfig.wallpaperEnabled ? 1.0 : 0.0
                     source: "file://" + MatusWallpaperService.resolvedPath()
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Theming.motionDurationDefaultEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveDefaultEffects
+                        }
+                    }
+                }
+            }
+
+            // Disabled placeholder centered inside the preview card
+            ColumnLayout {
+                anchors.centerIn: parent
+                visible: !MatusConfig.wallpaperEnabled
+                opacity: !MatusConfig.wallpaperEnabled ? 1.0 : 0.0
+                spacing: Theming.spacingMd
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Theming.motionDurationDefaultEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveDefaultEffects
+                    }
+                }
+
+                MatusIcon {
+                    text: "sentiment_very_dissatisfied"
+                    color: Theming.surfaceVariantOn
+                    font.pixelSize: Theming.iconSizeXXl
+                    Layout.alignment: Qt.AlignHCenter
+                }
+
+                Text {
+                    text: "Wallpaper manager is disabled :("
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmall
+                    font.variableAxes: Theming.fontAxesMedium
+                    Layout.alignment: Qt.AlignHCenter
                 }
             }
 

@@ -147,10 +147,42 @@ HubPageBase {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
 
+                        // Disabled placeholder — wallpaper manager is off
+                        ColumnLayout {
+                            anchors.centerIn: parent
+                            visible: !MatusConfig.wallpaperEnabled
+                            spacing: Theming.spacingMd
+
+                            MatusIcon {
+                                text: "sentiment_very_dissatisfied"
+                                color: Theming.surfaceVariantOn
+                                font.pixelSize: Theming.iconSizeXXl * 2
+                                Layout.alignment: Qt.AlignHCenter
+                            }
+
+                            Text {
+                                text: "Wallpaper manager is disabled :("
+                                color: Theming.surfaceOn
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeLarge
+                                font.variableAxes: Theming.fontAxesDemiBold
+                                Layout.alignment: Qt.AlignHCenter
+                            }
+
+                            Text {
+                                text: "Enable the wallpaper manager in Style & Theming settings"
+                                color: Theming.surfaceVariantOn
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSmall
+                                Layout.alignment: Qt.AlignHCenter
+                            }
+                        }
+
                         // Wallpaper thumbnail grid
                         GridView {
                             id: grid
 
+                            visible: MatusConfig.wallpaperEnabled
                             anchors.fill: parent
                             clip: true
                             flickableDirection: Flickable.VerticalFlick
