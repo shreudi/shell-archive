@@ -134,6 +134,14 @@ StackView {
                 root.pop();
         }
 
+        function onSubPagesReset() {
+            if (root.depth > 1)
+                root.pop(null, StackView.Immediate);
+        }
+
+        // Ignore navigation while a top-level page swap is in flight — the
+        // outgoing page must not react before it is destroyed.
+        enabled: !root.hubState.pageTransitioning
         target: root.hubState
     }
 }

@@ -42,11 +42,19 @@ MatusFloatingWindow {
     }
 
     function toggleWallpaperPicker() {
-        const onWallpaperPicker = hubState.currentPageIdx === 0 && hubState.subPageIdxStack.length > 0 && hubState.subPageIdxStack[hubState.subPageIdxStack.length - 1] === 1;
+        const stack = hubState.subPageIdxStack;
+        const onWallpaperPicker = hubState.currentPageIdx === 0 && stack.length > 0 && stack[stack.length - 1] === 1;
         if (isOpen && onWallpaperPicker) {
             close();
         } else {
-            hubState.currentPageIdx = 0;
+            // Deep link starts from the Style home view so Back from the
+            // picker returns home instead of whatever sub-page was open.
+            // Cross-tab, the swap guard keeps the outgoing page from
+            // reacting to the openSubPage broadcast during the fade-out.
+            if (hubState.currentPageIdx === 0)
+                hubState.resetSubPages();
+            else
+                hubState.currentPageIdx = 0;
             hubState.openSubPage(1);
             if (!isOpen)
                 open();

@@ -75,6 +75,11 @@ Item {
     SequentialAnimation {
         id: switchAnim
 
+        // Guard the outgoing page from navigation signals fired mid-swap
+        // (e.g. deep links calling openSubPage right after a tab change).
+        onStarted: root.hubState.pageTransitioning = true
+        onStopped: root.hubState.pageTransitioning = false
+
         NumberAnimation {
             target: container
             property: "opacity"
