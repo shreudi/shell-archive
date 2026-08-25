@@ -22,8 +22,13 @@ Rectangle {
         return Theming.radiusLg;
     }
 
+    // Implicit mirrors keep ColumnLayout-managed instances sized from live
+    // bindings — without them the layout captures a one-shot fallback hint
+    // that silently collapses after StackView hide/show cycles.
     width: parent.width
+    implicitWidth: parent ? parent.width : 0
     height: Theming.rowHeightTall
+    implicitHeight: Theming.rowHeightTall
     topLeftRadius: root.connected ? (root.first ? root._effectiveRadius : Theming.radiusTrack) : Theming.radius
     topRightRadius: root.connected ? (root.first ? root._effectiveRadius : Theming.radiusTrack) : Theming.radius
     bottomLeftRadius: root.connected ? (root.last ? root._effectiveRadius : Theming.radiusTrack) : Theming.radius

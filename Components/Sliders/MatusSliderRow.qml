@@ -83,6 +83,8 @@ Rectangle {
     signal resetClicked
     signal expandClicked
 
+    // Live width hint for ColumnLayout parents (no fallback-hint capture).
+    implicitWidth: parent ? parent.width : 0
     height: layoutColumn.implicitHeight
     implicitHeight: height
     topLeftRadius: root.connected ? (root.first ? root._effectiveRadius : Theming.radiusTrack) : Theming.radius

@@ -278,6 +278,8 @@ ColumnLayout {
     }
 
     MatusConnectedStepperRow {
+        id: barTopMarginSlider
+
         visible: MatusConfig.barMode === "float"
         first: false
         last: false
@@ -296,6 +298,8 @@ ColumnLayout {
     }
 
     MatusConnectedStepperRow {
+        id: barBottomMarginSlider
+
         visible: MatusConfig.barMode === "float"
         first: false
         last: false

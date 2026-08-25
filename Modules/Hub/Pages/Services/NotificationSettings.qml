@@ -1,10 +1,13 @@
 import QtQuick
+import QtQuick.Layouts
 import qs.Core
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
+// fillWidth sizes the section from the layout column — a plain width binding
+// would circularize against the positioner's implicit-width computation.
 Column {
-    width: parent.width
+    Layout.fillWidth: true
     spacing: 0
 
     HubSectionHeader {

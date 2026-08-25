@@ -22,8 +22,8 @@ HubPageBase {
 
     // --- Centered profile card ---
     Item {
-        width: parent.width
-        height: childrenRect.height
+        implicitWidth: parent ? parent.width : 0
+        implicitHeight: childrenRect.height
 
         ColumnLayout {
             anchors.horizontalCenter: parent.horizontalCenter

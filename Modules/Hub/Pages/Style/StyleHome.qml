@@ -18,8 +18,8 @@ HubPageBase {
 
     // Wallpaper preview
     Item {
-        width: parent.width
-        height: 292 * Theming.spacingMultiplier
+        implicitWidth: parent ? parent.width : 0
+        implicitHeight: 292 * Theming.spacingMultiplier
 
         Rectangle {
             id: previewContainer
