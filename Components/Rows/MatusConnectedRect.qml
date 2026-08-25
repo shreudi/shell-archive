@@ -15,6 +15,10 @@ Rectangle {
     readonly property real effectiveRadius: root.first && root.last ? root.height / 2 : Theming.radiusLg
 
     // --- Bindings ---
+    // Standardized disabled affordance for the whole row family — rows dim
+    // as one unit; embedded controls must not add their own opacity dimming
+    // or it compounds.
+    opacity: root.enabled ? 1.0 : Theming.opacityDisabled
     topLeftRadius: root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius
     topRightRadius: root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius
     bottomLeftRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius

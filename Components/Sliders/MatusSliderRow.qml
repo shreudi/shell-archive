@@ -80,7 +80,9 @@ MatusConnectedRect {
     implicitHeight: height
     // Participates in group rounding only when part of a connected group.
     connected: root.first || root.last
-    opacity: root.sliderEnabled ? 1 : Theming.opacityDisabled
+    // Standardized row dimming; sliderEnabled additionally dims when only the
+    // track is unusable (e.g. missing audio device).
+    opacity: root.enabled && root.sliderEnabled ? 1 : Theming.opacityDisabled
 
     onExpandedChanged: root.expanding = root.expanded
 

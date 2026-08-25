@@ -24,7 +24,6 @@ MatusConnectedRow {
             to: root.to
             stepSize: root.stepSize
             suffix: root.suffix
-            enabled: root.enabled
             onValueModified: function (v) {
                 root.valueModified(v);
             }

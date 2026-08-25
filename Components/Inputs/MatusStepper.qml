@@ -32,11 +32,12 @@ Rectangle {
     }
 
     // --- Layout & Geometry ---
+    // No root-level disabled dimming here — the embedding row owns the
+    // standardized dimming (compounding opocities would over-dim).
     implicitHeight: Theming.rowHeightSlim
     implicitWidth: 140
     radius: height / 2
     color: Theming.secondaryContainer
-    opacity: root.enabled ? 1.0 : Theming.opacityDisabled
 
     RowLayout {
         anchors.fill: parent

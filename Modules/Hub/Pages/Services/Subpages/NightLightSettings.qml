@@ -75,7 +75,6 @@ HubPageBase {
         title: "Night Starts At"
         showIconCircle: false
         enabled: MatusNightLightService.nightLightEnabled
-        opacity: MatusNightLightService.nightLightEnabled ? 1 : Theming.opacityDisabled
         inputText: MatusConfig.nightLightNightTime
         inputEnabled: MatusNightLightService.nightLightEnabled
         isModified: MatusConfig.nightLightNightTime !== MatusConfig.defaults.nightLightNightTime
@@ -100,7 +99,6 @@ HubPageBase {
         title: "Day Starts At"
         showIconCircle: false
         enabled: MatusNightLightService.nightLightEnabled
-        opacity: MatusNightLightService.nightLightEnabled ? 1 : Theming.opacityDisabled
         inputText: MatusConfig.nightLightDayTime
         inputEnabled: MatusNightLightService.nightLightEnabled
         isModified: MatusConfig.nightLightDayTime !== MatusConfig.defaults.nightLightDayTime

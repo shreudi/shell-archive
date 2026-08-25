@@ -213,8 +213,9 @@ Value stepper input control: `[−] value [+]` pill.
 
 ### 4.7 `MatusConnectedRect` (`Components/Rows/`)
 Base `Rectangle` for list-card row elements that dynamically adjusts its corner radii based on its position in a list.
-*   **Properties:** `first`/`last` (`bool`).
+*   **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`). When `connected` is false the row keeps the plain card radius (`Theming.radius`) instead of group rounding — `MatusSettingsRow`/`MatusSliderRow` derive it as `first || last` so standalone rows stay plain cards.
 *   **Radii:** When both are true (single row), renders as a pill (`radius: height/2`). When `first` is true, top corners get `Theming.radiusLg`, bottom corners get `Theming.radiusTrack`. When `last` is true, bottom corners get `Theming.radiusLg`, top corners get `Theming.radiusTrack`. Otherwise (middle elements), all corners get `Theming.radiusTrack`. All corner transitions are animated.
+*   **Disabled standard:** The whole row family dims via `opacity: enabled ? 1 : Theming.opacityDisabled` set here — disabled rows dim as one unit. Embedded controls must not add their own enabled-based opacity dimming (opacities compound: 0.38 × 0.38 ≈ 0.14). Use color-alpha dimming instead when a control needs its own disabled state (see `MatusSplitButton._disabledFg`).
 
 ### 4.8 `MatusConnectedRow` (`Components/Rows/`)
 Basic connected card row button wrapping `MatusConnectedRect` and `MatusRowLayout`.
