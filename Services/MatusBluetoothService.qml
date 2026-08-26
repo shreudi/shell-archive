@@ -75,6 +75,8 @@ Item {
     // Terminal statuses show transient feedback (detail status bar, OSD) and are
     // auto-cleared by statusClearTimer. Mirrors MatusNetworkService.hasTerminalStatus.
     readonly property bool hasTerminalStatus: connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed"
+    // One deferred reconnect is allowed when a fresh bond's first connect fails
+    property bool pairConnectRetried: false
 
     function sortDevices(a, b) {
         const aConnected = a.connected;
@@ -354,6 +356,11 @@ Item {
         connectionStatus = "connecting";
         operationTimeout.restart();
         device.trusted = true;
+        // A device holding its own post-bond self-connect reports Connecting —
+        // piling a second Connect() on top trips quickshell's "already
+        // connecting" guard, so let the in-flight attempt resolve on its own
+        if (device.state === BluetoothDeviceState.Connecting)
+            return;
         device.connect();
     }
 
@@ -370,6 +377,7 @@ Item {
         connectingDeviceAddress = "";
         activeDevice = null;
         isPairing = false;
+        pairConnectRetried = false;
     }
 
     onConnectionStatusChanged: {
@@ -387,10 +395,17 @@ Item {
         }
     }
 
+    // Hot-plugged adapters sync their persisted flags during construction —
+    // enabled/pairable never emit changed signals for those initial values,
+    // so normalize explicitly on every adapter swap
+    onAdapterChanged: normalizeAdapterCapabilities()
+
     // Native connect/disconnect completion tracking on the active device.
     // connectedChanged covers success; stateChanged reverting to a settled
     // state without a connected flip covers DBus failure (the API reports no
-    // errors to QML, only the optimistic state rollback).
+    // errors to QML, only the optimistic state rollback). Fresh bonds get a
+    // single deferred reconnect before surfacing the failure — see
+    // pairConnectRetry.
     Connections {
         function onConnectedChanged() {
             if (root.activeDevice.connected && root.connectionStatus === "connecting") {
@@ -401,10 +416,19 @@ Item {
         }
 
         function onStateChanged() {
-            if (root.connectionStatus === "connecting" && root.activeDevice.state === BluetoothDeviceState.Disconnected)
+            if (root.connectionStatus === "connecting" && root.activeDevice.state === BluetoothDeviceState.Disconnected) {
+                // BlueZ needs a beat to register a fresh bond's profiles, so
+                // the first post-bond connect can fail transiently — retry
+                // once before reporting the failure to the user
+                if (root.isPairing && !root.pairConnectRetried) {
+                    root.pairConnectRetried = true;
+                    pairConnectRetry.restart();
+                    return;
+                }
                 root.finishOperation("failed");
-            else if (root.connectionStatus === "disconnecting" && root.activeDevice.state === BluetoothDeviceState.Connected)
+            } else if (root.connectionStatus === "disconnecting" && root.activeDevice.state === BluetoothDeviceState.Connected) {
                 root.finishOperation("failed");
+            }
         }
 
         target: root.activeDevice
@@ -430,7 +454,7 @@ Item {
 
             // Exit 0 does not imply a bond — verify against BlueZ before trusting
             MatusLogger.log("BT", "Pair command finished, verifying bond for " + root.connectingDevice);
-            pairVerify.triesLeft = 12; // ~3s at the 250ms interval
+            pairVerify.triesLeft = 32; // ~8s at the 250ms interval
             pairVerify.restart();
         }
     }
@@ -468,6 +492,28 @@ Item {
         }
     }
 
+    // Deferred reconnect for the fresh-bond transient failure window —
+    // Connect() issued immediately after bonding can fail while BlueZ is
+    // still registering the bond's profiles; one retry covers it
+    Timer {
+        id: pairConnectRetry
+
+        interval: 1000
+        repeat: false
+        onTriggered: {
+            // Operation may have been finished elsewhere while waiting
+            if (root.connectingDeviceAddress === "" || root.connectionStatus !== "connecting")
+                return;
+            const dev = root.findDevice(root.connectingDeviceAddress);
+            if (!dev || !dev.paired || dev.connected || dev.state === BluetoothDeviceState.Connecting)
+                return;
+            MatusLogger.log("BT", "Retrying post-bond connect: " + root.connectingDevice);
+            root.operationTimeout.restart();
+            dev.trusted = true;
+            dev.connect();
+        }
+    }
+
     // Client-side cap on each connect/pair/disconnect stage — the native
     // API has no timeout of its own and bluetoothctl pair can hang on
     // unavailable devices. Pair gets a longer cap because interactive
@@ -498,13 +544,19 @@ Item {
     }
 
     // Safety valve for the discovery latch: if StartDiscovery errored,
-    // Discovering never flips true and the latch must clear itself
+    // Discovering never flips true and the latch must clear itself —
+    // including releasing the discoverability it borrowed
     Timer {
         id: discoveryPendingFallback
 
         interval: 2000
         repeat: false
-        onTriggered: root.discoveryPending = false
+        onTriggered: {
+            if (root.adapter && root.adapter.discovering)
+                return; // confirmation raced in late — latch already cleared
+            root.discoveryPending = false;
+            root.retractDiscoverability();
+        }
     }
 
     // Adapter change handling: clears the discovery latch once BlueZ confirms

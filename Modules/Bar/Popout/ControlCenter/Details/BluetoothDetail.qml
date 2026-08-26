@@ -46,10 +46,10 @@ Rectangle {
             offCookie.triggerLeap();
             return;
         }
+        // Discovery kept running while warm — revive visuals only
         if (MatusBluetoothService.discovering)
             progressShowDelay.restart();
         else
-            // discovery kept running while warm — revive visuals only
             MatusBluetoothService.startDiscovery();
     }
 
@@ -270,6 +270,10 @@ Rectangle {
                             canInteract: !isConnected && !isBusy
 
                             onPairRequested: MatusBluetoothService.pairDevice(modelData)
+                            // Unbonded rows can transiently report connected
+                            // (implicit-pair attempts) — keep their disconnect
+                            // affordance functional too
+                            onDisconnectRequested: MatusBluetoothService.disconnectDevice(modelData)
                         }
                     }
                 }
