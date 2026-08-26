@@ -22,6 +22,8 @@ MatusBarWidget {
     readonly property color tempAccent: tempWarning ? Theming.error : Theming.tertiary
     readonly property color diskAccent: diskWarning ? Theming.error : Theming.primary
 
+    onClicked: MatusOverlays.toggleSystemMonitor()
+
     // Resource monitor slots — rings plus optional percentage readouts
     RowLayout {
         spacing: Math.round(6 * Theming.spacingMultiplier)

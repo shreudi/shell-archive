@@ -17,11 +17,30 @@ Item {
     property int memUsage: 0
     property int diskUsage: 0
     property int cpuTemp: 0
+    property int memUsedMb: 0
+    property int memTotalMb: 0
+
+    // Rolling usage histories (0-100 samples) for the monitor popout sparkline.
+    // CPU/mem push on the fast path, temp/disk on the slow one.
+    readonly property int historySize: 60
+    property var cpuHistory: []
+    property var memHistory: []
+    property var tempHistory: []
+    property var diskHistory: []
 
     // --- Local State ---
     property int _lastIdle: 0
     property int _lastTotal: 0
     property bool _sensorsWarned: false
+
+    // Ring-buffer push: newest sample last, capped at historySize.
+    function pushHistory(array, value) {
+        var next = array.slice();
+        next.push(value);
+        if (next.length > root.historySize)
+            next.shift();
+        return next;
+    }
 
     // --- Bindings ---
     Component.onCompleted: {
@@ -48,6 +67,7 @@ Item {
             }, 0);
             if (root._lastTotal > 0)
                 root.cpuUsage = Math.round(100 * (1 - (idle - root._lastIdle) / (total - root._lastTotal)));
+            root.cpuHistory = root.pushHistory(root.cpuHistory, root.cpuUsage);
 
             root._lastTotal = total;
             root._lastIdle = idle;
@@ -77,6 +97,9 @@ Item {
             }
             if (total > 0)
                 root.memUsage = Math.round(100 * (1 - available / total));
+            root.memTotalMb = Math.round(total / 1024);
+            root.memUsedMb = Math.round((total - available) / 1024);
+            root.memHistory = root.pushHistory(root.memHistory, root.memUsage);
         }
     }
 
@@ -95,13 +118,16 @@ Item {
 
                 if (tempRaw.length > 0 && !isNaN(parseFloat(tempRaw))) {
                     root.cpuTemp = Math.round(parseFloat(tempRaw));
+                    root.tempHistory = root.pushHistory(root.tempHistory, root.cpuTemp);
                 } else if (!root._sensorsWarned) {
                     root._sensorsWarned = true;
                     MatusLogger.warn("Res", "lm-sensors unavailable or no CPU temperature sensor found");
                 }
 
-                if (diskRaw.endsWith("%") && !isNaN(parseInt(diskRaw)))
+                if (diskRaw.endsWith("%") && !isNaN(parseInt(diskRaw))) {
                     root.diskUsage = parseInt(diskRaw);
+                    root.diskHistory = root.pushHistory(root.diskHistory, root.diskUsage);
+                }
             }
         }
     }

@@ -66,6 +66,13 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
+        name: "systemMonitor"
+        description: "Toggle system monitor popout"
+        onPressed: MatusOverlays.toggleSystemMonitor()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
         name: "colorPicker"
         description: "Pick a screen color with hyprpicker"
         onPressed: MatusOverlays.pickColor()

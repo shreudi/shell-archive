@@ -25,6 +25,7 @@ hl.bind("SUPER + SHIFT + C", hl.dsp.global("matushell:colorPicker"))
 hl.bind("CTRL + ALT + Delete", hl.dsp.global("matushell:powerMenu"))
 hl.bind("SUPER + ALT + D", hl.dsp.global("matushell:toggleDnd"))
 hl.bind("SUPER + ALT + M", hl.dsp.global("matushell:mediaPlayer"))
+hl.bind("SUPER + ALT + S", hl.dsp.global("matushell:systemMonitor"))
 hl.bind("SUPER + ALT + T", hl.dsp.global("matushell:themeToggle"))
 
 -- Super_L release: hl.dsp.global does not fire on Super_L due to a Hyprland

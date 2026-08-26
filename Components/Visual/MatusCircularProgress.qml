@@ -7,6 +7,7 @@ Item {
 
     property real value: 0
     property bool indeterminate: false
+    property bool revealActive: true
     property real size: Theming.progressSize
     property real thickness: Theming.progressThickness
     property color indicatorColor: Theming.primary
@@ -20,6 +21,9 @@ Item {
         if (indeterminate)
             return 270;
 
+        if (!revealActive)
+            return 0;
+
         return Math.max(0, Math.min(360, value * 360));
     }
     property real _sweepAngle: _targetSweep
@@ -30,12 +34,10 @@ Item {
     on_TargetSweepChanged: {
         if (!indeterminate)
             _sweepAngle = _targetSweep;
-
     }
     onIndeterminateChanged: {
         if (indeterminate)
             _sweepAngle = 270;
-
     }
 
     Shape {
@@ -125,9 +127,9 @@ Item {
         enabled: !indeterminate
 
         NumberAnimation {
-            duration: Theming.plainDurationMedium2
+            duration: Theming.motionDurationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.plainEasingStandard
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
         }
     }
 }

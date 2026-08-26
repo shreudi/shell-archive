@@ -32,6 +32,7 @@ QtObject {
     signal toggleNotifPanel
     signal toggleMediaPlayer
     signal togglePowerProfile
+    signal toggleSystemMonitor
     signal toggleLauncher
     signal toggleWallpaperPicker
     signal toggleHub

@@ -24,7 +24,7 @@ The unified shell entry lives in `Modules/UnifiedShell/`; the two content module
 | `ShellWindow.qml` (`Modules/UnifiedShell/`) | `ContentWindow.qml` | The ONE `PanelWindow`: namespace, layer, `ExclusionMode.Ignore`, keyboard-focus escalation, input mask, and the z-stack of Loaders below. |
 | `ShellMask.qml` (`Modules/UnifiedShell/`) | `Regions.qml` | Input `Region` tree: union of interactive hitboxes exposed by `BarContent`/`DrawersContent`. Everything else passes through to windows below. |
 | `ShellBackgrounds.qml` (`Modules/UnifiedShell/`) | `PanelBg` background layer | All visual backgrounds in one shadowed layer (single blur sample): frame ring, plus the hosted background modules — `BarBackground` (`Modules/Bar/BarBackground.qml`: float/waterdrop/hugging), `DrawerBackground` (`Modules/Drawers/DrawerBackground.qml`: dock drawer), `BarPopoutBackground` (`Modules/Bar/Popout/BarPopoutBackground.qml`: active popout). |
-| `ShellOverlays.qml` (`Modules/UnifiedShell/`) | `Panels.qml` | Hosts every overlay panel behind warm/cold `MatusDestroyableLoader`s (CC + notification toasts preloaded via `LazyLoader`, notification panel/media/power profile warm, tray/power menu/Hub cold) and consumes the `MatusOverlays` toggle signals. |
+| `ShellOverlays.qml` (`Modules/UnifiedShell/`) | `Panels.qml` | Hosts every overlay panel behind warm/cold `MatusDestroyableLoader`s (CC + notification toasts preloaded via `LazyLoader`, notification panel/media/power profile warm, system monitor/tray/power menu/Hub cold) and consumes the `MatusOverlays` toggle signals. |
 | `ShellShortcuts.qml` (`Modules/UnifiedShell/`) | `Shortcuts.qml` | All `GlobalShortcut`s (appid `matushell`); each emits the same `MatusOverlays` toggle signal as the corresponding bar widget click. |
 | `ReservationWindows.qml` (`Modules/UnifiedShell/`) | `Exclusions.qml` | 4 invisible 1px-ish `PanelWindow`s per screen (`matushell:reservation`, `ExclusionMode.Normal`) claiming edge space the unified window cannot (it uses `ExclusionMode.Ignore`). |
 | `BarContent.qml` (`Modules/Bar/`) | `BarWrapper` + `Bar` | Bar host: sections, widgets, auto-hide reveal state, section anchoring API (`getSectionForWidget`, `getSectionAnchorX`, `barBottomY`), plus `BarBackground.qml` and `BarAutoHideEvents.qml` siblings. Publishes itself to `MatusOverlays.barContent`. Primary-screen only. |
@@ -56,7 +56,7 @@ Caelestia equivalent: `ShellState` + per-screen `ScreenState`. `MatusOverlays` i
 
 ## 4. Popouts: the two-part render contract
 
-Bar-widget panels (Control Center, notification panel, media player, power profile, tray menu) use `Modules/Bar/Popout/BarPopout.qml` — a bar-anchored popout host with anchor-widget/section positioning, pending-bar-reveal parking, and the sliding-curtain animation, rendered as a plain `Item` at z3.
+Bar-widget panels (Control Center, notification panel, media player, power profile, system monitor, tray menu) use `Modules/Bar/Popout/BarPopout.qml` — a bar-anchored popout host with anchor-widget/section positioning, pending-bar-reveal parking, and the sliding-curtain animation, rendered as a plain `Item` at z3.
 
 Rendering is split across the z-stack on purpose (both parts inside the same surface):
 
