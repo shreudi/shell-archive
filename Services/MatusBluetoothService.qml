@@ -389,13 +389,14 @@ Item {
         }
     }
 
-    // Client-side cap on the whole connect/pair/disconnect chain — the native
+    // Client-side cap on each connect/pair/disconnect stage — the native
     // API has no timeout of its own and bluetoothctl pair can hang on
-    // unavailable devices.
+    // unavailable devices. Pair/trust get a longer cap because interactive
+    // PIN/passkey confirmation routinely outlasts BlueZ's ~30s agent window.
     Timer {
         id: operationTimeout
 
-        interval: 20000
+        interval: root.connectionStatus === "pairing" || root.connectionStatus === "trusting" ? 60000 : 20000
         repeat: false
         onTriggered: {
             if (root.connectionStatus === "connecting" || root.connectionStatus === "pairing" || root.connectionStatus === "trusting" || root.connectionStatus === "disconnecting") {
