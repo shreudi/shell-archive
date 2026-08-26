@@ -247,7 +247,7 @@ Item {
                         },
                         {
                             "text": MatusBatteryService.isPresent ? "Balanced" : "",
-                            "icon": "cable"
+                            "icon": "airwave"
                         },
                         {
                             "text": MatusBatteryService.isPresent ? "Perf" : "",

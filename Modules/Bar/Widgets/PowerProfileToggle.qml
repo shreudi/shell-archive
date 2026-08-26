@@ -23,7 +23,7 @@ MatusBarPillWidget {
         if (p === "performance")
             return "rocket_launch";
 
-        return "cable";
+        return "airwave";
     }
     readonly property string batteryIcon: {
         if (!MatusBatteryService.isPresent)
