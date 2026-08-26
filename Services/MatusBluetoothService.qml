@@ -75,8 +75,8 @@ Item {
     // Terminal statuses show transient feedback (detail status bar, OSD) and are
     // auto-cleared by statusClearTimer. Mirrors MatusNetworkService.hasTerminalStatus.
     readonly property bool hasTerminalStatus: connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed"
-    // One deferred reconnect is allowed when a fresh bond's first connect fails
-    property bool pairConnectRetried: false
+    // Deferred reconnect attempts used on the current fresh-bond connect (max 3)
+    property int connectRetriesUsed: 0
 
     function sortDevices(a, b) {
         const aConnected = a.connected;
@@ -347,15 +347,25 @@ Item {
     // already connected" critical and the status machine would time out into
     // a false "failed". Trust is a native writable property — no process.
     function continuePairAfterBond(device) {
+        // Many devices open a bare post-bond ACL link with no profiles
+        // attached (audio sinks/sources never come up) and drop it moments
+        // later — quickshell refuses connect() on a connected device, so the
+        // link can't be upgraded in place. Hold the status open and confirm
+        // the link survives before declaring success.
         if (device.connected || device.state === BluetoothDeviceState.Connected) {
-            MatusLogger.log("BT", "Already connected after bonding: " + getDisplayName(device));
-            finishOperation("connected");
+            MatusLogger.log("BT", "Connected after bonding, verifying link holds: " + getDisplayName(device));
+            bondHoldVerify.restart();
             return;
         }
+        beginPostBondConnect(device);
+    }
+
+    function beginPostBondConnect(device) {
         MatusLogger.log("BT", "Bonded, trusting and connecting " + connectingDevice);
         connectionStatus = "connecting";
         operationTimeout.restart();
         device.trusted = true;
+        connectRetriesUsed = 0;
         // A device holding its own post-bond self-connect reports Connecting —
         // piling a second Connect() on top trips quickshell's "already
         // connecting" guard, so let the in-flight attempt resolve on its own
@@ -377,7 +387,7 @@ Item {
         connectingDeviceAddress = "";
         activeDevice = null;
         isPairing = false;
-        pairConnectRetried = false;
+        connectRetriesUsed = 0;
     }
 
     onConnectionStatusChanged: {
@@ -403,9 +413,9 @@ Item {
     // Native connect/disconnect completion tracking on the active device.
     // connectedChanged covers success; stateChanged reverting to a settled
     // state without a connected flip covers DBus failure (the API reports no
-    // errors to QML, only the optimistic state rollback). Fresh bonds get a
-    // single deferred reconnect before surfacing the failure — see
-    // pairConnectRetry.
+    // errors to QML, only the optimistic state rollback). Fresh bonds get
+    // deferred reconnect attempts with backoff before surfacing the failure —
+    // see pairConnectRetry.
     Connections {
         function onConnectedChanged() {
             if (root.activeDevice.connected && root.connectionStatus === "connecting") {
@@ -418,10 +428,11 @@ Item {
         function onStateChanged() {
             if (root.connectionStatus === "connecting" && root.activeDevice.state === BluetoothDeviceState.Disconnected) {
                 // BlueZ needs a beat to register a fresh bond's profiles, so
-                // the first post-bond connect can fail transiently — retry
-                // once before reporting the failure to the user
-                if (root.isPairing && !root.pairConnectRetried) {
-                    root.pairConnectRetried = true;
+                // early post-bond connects can fail transiently — retry with
+                // backoff before reporting the failure to the user
+                if (root.isPairing && root.connectRetriesUsed < 3) {
+                    pairConnectRetry.interval = [1000, 3000, 5000][root.connectRetriesUsed];
+                    root.connectRetriesUsed++;
                     pairConnectRetry.restart();
                     return;
                 }
@@ -446,13 +457,12 @@ Item {
             if (root.connectingDeviceAddress === "")
                 return;
 
-            if (exitCode !== 0) {
-                MatusLogger.warn("BT", "Pairing failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
-                root.finishOperation("failed");
-                return;
-            }
+            // A bond can land even when bluetoothctl reports failure (agent
+            // noise) — let the bond gate decide instead of failing instantly
+            if (exitCode !== 0)
+                MatusLogger.warn("BT", "Pair command exited " + exitCode + " for " + root.connectingDevice + ", verifying bond anyway");
 
-            // Exit 0 does not imply a bond — verify against BlueZ before trusting
+            // Exit 0 does not imply a bond either — verify against BlueZ before trusting
             MatusLogger.log("BT", "Pair command finished, verifying bond for " + root.connectingDevice);
             pairVerify.triesLeft = 32; // ~8s at the 250ms interval
             pairVerify.restart();
@@ -492,13 +502,13 @@ Item {
         }
     }
 
-    // Deferred reconnect for the fresh-bond transient failure window —
+    // Deferred reconnects for the fresh-bond transient failure window —
     // Connect() issued immediately after bonding can fail while BlueZ is
-    // still registering the bond's profiles; one retry covers it
+    // still registering the bond's profiles; backoff retries cover it.
+    // interval is set per attempt in onStateChanged before each restart
     Timer {
         id: pairConnectRetry
 
-        interval: 1000
         repeat: false
         onTriggered: {
             // Operation may have been finished elsewhere while waiting
@@ -511,6 +521,28 @@ Item {
             root.operationTimeout.restart();
             dev.trusted = true;
             dev.connect();
+        }
+    }
+
+    // Confirms a device's own post-bond self-connect actually holds — bare
+    // ACL links without profiles drop within seconds, and the drop must be
+    // caught inside the pair operation (before the row ever shows "Saved")
+    Timer {
+        id: bondHoldVerify
+
+        interval: 5000
+        repeat: false
+        onTriggered: {
+            const dev = root.findDevice(root.connectingDeviceAddress);
+            if (!dev || !dev.paired)
+                return; // operation finished or device vanished while holding
+            if (dev.connected || dev.state === BluetoothDeviceState.Connected) {
+                MatusLogger.log("BT", "Post-bond link held: " + root.connectingDevice);
+                root.finishOperation("connected");
+                return;
+            }
+            MatusLogger.log("BT", "Post-bond link dropped, connecting properly: " + root.connectingDevice);
+            root.beginPostBondConnect(dev);
         }
     }
 
