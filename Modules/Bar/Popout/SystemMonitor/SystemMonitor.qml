@@ -122,7 +122,7 @@ Item {
 
     function labelFor(key) {
         if (key === "cpu")
-            return "CPU";
+            return "CPU Usage";
         if (key === "memory")
             return "Memory";
         if (key === "temp")
