@@ -36,27 +36,26 @@ Item {
         }
     }
 
-    // Control center is preloaded because it's slow to load.
-    LazyLoader {
+    // These retain itself on close in ram, so can be toggled quickly as its often used.
+    MatusDestroyableLoader {
         id: controlCenterLoader
 
-        loading: true
+        anchors.fill: parent
+        retainOnClose: true
+        asynchronous: true
 
-        ControlCenter {
-            id: controlCenter
-
-            parent: root
+        sourceComponent: ControlCenter {
             bar: root.bar
             hubToggleFn: () => hubLoader.toggle()
         }
     }
 
-    // These retain itself on close in ram, so can be toggled quickly as its often used.
     MatusDestroyableLoader {
         id: notificationPanelLoader
 
         anchors.fill: parent
         retainOnClose: true
+        asynchronous: true
 
         sourceComponent: NotificationPanel {
             bar: root.bar
@@ -68,6 +67,7 @@ Item {
 
         anchors.fill: parent
         retainOnClose: true
+        asynchronous: true
 
         sourceComponent: PowerProfile {
             bar: root.bar
@@ -79,6 +79,7 @@ Item {
 
         anchors.fill: parent
         retainOnClose: true
+        asynchronous: true
 
         sourceComponent: MediaPlayer {
             bar: root.bar
@@ -138,11 +139,8 @@ Item {
 
     // To toggle overlays
     Connections {
-        // LazyLoader.item force-completes async incubation on access,
-        // so this is only null before boot reload finishes no pending queue needed.
         function onToggleControlCenter() {
-            if (controlCenterLoader.item)
-                controlCenterLoader.item.toggle();
+            controlCenterLoader.toggle();
         }
 
         function onTogglePowerMenu() {
@@ -179,6 +177,7 @@ Item {
     // To flush warm loaders when going sleep or screen is off
     Connections {
         function onSleepRequested() {
+            controlCenterLoader.flush();
             notificationPanelLoader.flush();
             mediaPlayerLoader.flush();
             powerProfileLoader.flush();
@@ -186,6 +185,7 @@ Item {
 
         function onScreenIsOffChanged() {
             if (MatusIdleService.screenIsOff) {
+                controlCenterLoader.flush();
                 notificationPanelLoader.flush();
                 mediaPlayerLoader.flush();
                 powerProfileLoader.flush();

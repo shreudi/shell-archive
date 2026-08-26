@@ -12,4 +12,7 @@ QtObject {
     readonly property var powerProfile: MatusPowerProfileService
     readonly property var idle: MatusIdleService
     readonly property var nightLight: MatusNightLightService
+    readonly property var display: MatusDisplayService
+    readonly property var face: MatusFaceService
+    readonly property var system: MatusSystemService
 }
