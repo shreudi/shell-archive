@@ -3,21 +3,53 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Services.UPower
+import qs.Core
 
 Item {
     id: root
 
+    // --- Test Mode ---
+    // Fake battery states so the UI can be tweaked on machines without one.
+    // Toggle like MatusLogger.debug — flip one line:
+    // Low = test1 (error color) | Normal = test2 | Charging = test3 (bolt overlay)
+    enum TestMode {
+        Off,
+        Low,
+        Normal,
+        Charging
+    }
+    property int testMode: MatusBatteryService.TestMode.Off
+
+    // Fixture readings served while test mode is active; percentages chosen to
+    // exercise specific UI branches (icon bars, error color, bolt overlay).
+    readonly property bool testActive: testMode !== MatusBatteryService.TestMode.Off
+    readonly property bool testCharging: testMode === MatusBatteryService.TestMode.Charging
+    readonly property int testPercentage: testMode === MatusBatteryService.TestMode.Low ? 15 : testMode === MatusBatteryService.TestMode.Normal ? 72 : 58
+    readonly property int testHealth: testMode === MatusBatteryService.TestMode.Low ? 82 : 92
+    readonly property string testStatus: testCharging ? "Charging" : "Discharging"
+    readonly property string testTime: testMode === MatusBatteryService.TestMode.Low ? "18m" : testCharging ? "32m" : "3h 46m"
+
     property var _device: UPower.displayDevice
 
-    property bool isPresent: _device != null && _device.ready && _device.isLaptopBattery
+    property bool isPresent: testActive || (_device != null && _device.ready && _device.isLaptopBattery)
 
     // Multiply the float by 100 before rounding to get a 0-100 integer
-    property int percentage: _device && _device.ready ? Math.round(_device.percentage * 100) : 0
+    property int percentage: {
+        if (testActive)
+            return testPercentage;
 
-    property bool isCharging: _device ? _device.state === UPowerDeviceState.Charging : false
-    property bool isFull: _device ? _device.state === UPowerDeviceState.FullyCharged : false
+        return _device && _device.ready ? Math.round(_device.percentage * 100) : 0;
+    }
+
+    property bool isCharging: testActive ? testCharging : (_device ? _device.state === UPowerDeviceState.Charging : false)
+
+    // Never fake "full" — no test mode targets that state today.
+    property bool isFull: testActive ? false : (_device ? _device.state === UPowerDeviceState.FullyCharged : false)
 
     property string status: {
+        if (testActive)
+            return testStatus;
+
         if (!_device || !_device.ready)
             return "Unknown";
 
@@ -47,9 +79,12 @@ Item {
         return null;
     }
 
-    property bool healthSupported: _batteryDevice != null && _batteryDevice.healthSupported
+    property bool healthSupported: testActive || (_batteryDevice != null && _batteryDevice.healthSupported)
 
     property int healthPercentage: {
+        if (testActive)
+            return testHealth;
+
         if (!_batteryDevice || !_batteryDevice.healthSupported)
             return 0;
 
@@ -61,6 +96,9 @@ Item {
     }
 
     property string timeRemaining: {
+        if (testActive)
+            return testTime;
+
         if (!_device || !_device.ready)
             return "--";
 
@@ -82,5 +120,11 @@ Item {
             return h + "h";
 
         return h + "h " + m + "m";
+    }
+
+    // Startup warning so a test mode left on is obvious
+    Component.onCompleted: {
+        if (testActive)
+            MatusLogger.warn("Bat", "Test mode active — battery data is fake");
     }
 }

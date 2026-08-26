@@ -247,7 +247,7 @@ Item {
         Component.onCompleted: batteryConn.prevCharging = MatusBatteryService.isCharging
 
         function onIsChargingChanged() {
-            if (root.suppressOsd || !MatusBatteryService.isPresent)
+            if (root.suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent)
                 return;
 
             const charging = MatusBatteryService.isCharging;
@@ -262,7 +262,7 @@ Item {
         }
 
         function onPercentageChanged() {
-            if (root.suppressOsd || !MatusBatteryService.isPresent || MatusBatteryService.isCharging)
+            if (root.suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent || MatusBatteryService.isCharging)
                 return;
 
             const pct = MatusBatteryService.percentage;
