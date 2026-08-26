@@ -100,6 +100,18 @@ Column {
             "id": "audioVisualizer",
             "name": "Audio Visualizer",
             "icon": "graphic_eq"
+        },
+        {
+            "id": "dotSpacer",
+            "name": "Dot Spacer",
+            "icon": "lens",
+            "repeatable": true
+        },
+        {
+            "id": "verticalSpacer",
+            "name": "Vertical Spacer",
+            "icon": "align_self_stretch",
+            "repeatable": true
         }
     ]
 
@@ -112,7 +124,7 @@ Column {
     function availableFor() {
         var used = [].concat(MatusConfig.barLeftLayout, MatusConfig.barMiddleLayout, MatusConfig.barRightLayout);
         return root.allWidgets.filter(function (w) {
-            return !used.includes(w.id);
+            return w.repeatable || !used.includes(w.id);
         });
     }
 
