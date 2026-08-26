@@ -96,7 +96,7 @@ Item {
                 id: batterySection
 
                 // Dynamic color by battery state, shared by gauge + percentage
-                readonly property color iconColor: MatusBatteryService.status === "Discharging" && MatusBatteryService.percentage < 20 ? Theming.error : MatusBatteryService.isFull ? Theming.tertiary : MatusBatteryService.isCharging ? Theming.secondary : Theming.primary
+                readonly property color iconColor: MatusBatteryService.status === "Discharging" && MatusBatteryService.percentage < 20 ? Theming.error : MatusBatteryService.isFull ? Theming.tertiary : Theming.primary
 
                 width: parent.width
                 spacing: Theming.spacingSm

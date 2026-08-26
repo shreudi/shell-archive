@@ -103,6 +103,7 @@ Item {
             radius: Math.max(0, Theming.radius - 2)
             visible: false
             layer.enabled: true
+            layer.smooth: true
         }
 
         // Masked wave fill
@@ -111,6 +112,7 @@ Item {
             anchors.margins: 2
             clip: true
             layer.enabled: true
+            layer.smooth: true
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: waveMask
