@@ -15,6 +15,9 @@ Item {
     // --- Public API ---
     property int cpuUsage: 0
     property int memUsage: 0
+    // Disk metrics are currently unconsumed — the disk ring/card were retired
+    // in favor of GPU metrics (MatusGpuService) — but collection stays intact
+    // for a future revival.
     property int diskUsage: 0
     property int cpuTemp: 0
     property int memUsedMb: 0

@@ -143,10 +143,14 @@ Rectangle {
             font.pixelSize: Theming.fontSizeSmaller
         }
 
+        // Subtext elides so long one-liners (e.g. GPU names) never overflow.
         Text {
             Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
             visible: root.subtext !== ""
             text: root.subtext
+            elide: Text.ElideRight
+            horizontalAlignment: Text.AlignHCenter
             color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeSmallest

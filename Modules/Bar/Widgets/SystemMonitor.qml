@@ -16,15 +16,19 @@ MatusBarWidget {
     readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.barMonitorCpuWarningThreshold
     readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold
     readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.barMonitorTempWarningThreshold
-    readonly property bool diskWarning: MatusResourceService.diskUsage >= MatusConfig.barMonitorDiskWarningThreshold
+    readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.barMonitorGpuWarningThreshold
+    readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.barMonitorGpuTempWarningThreshold
     readonly property color cpuAccent: cpuWarning ? Theming.error : Theming.primary
     readonly property color memoryAccent: memoryWarning ? Theming.error : Theming.secondary
     readonly property color tempAccent: tempWarning ? Theming.error : Theming.tertiary
-    readonly property color diskAccent: diskWarning ? Theming.error : Theming.primary
+    readonly property color gpuAccent: gpuWarning ? Theming.error : Theming.primary
+    readonly property color gpuTempAccent: gpuTempWarning ? Theming.error : Theming.tertiary
 
     onClicked: MatusOverlays.toggleSystemMonitor()
 
-    // Resource monitor slots — rings plus optional percentage readouts
+    // Resource monitor slots — rings plus optional percentage readouts.
+    // The disk ring was retired when GPU metrics landed; MatusResourceService
+    // still tracks diskUsage/diskHistory for a future revival.
     RowLayout {
         spacing: Math.round(6 * Theming.spacingMultiplier)
 
@@ -51,10 +55,18 @@ MatusBarWidget {
         }
 
         MonitorSlot {
-            shown: MatusConfig.barMonitorShowDisk
-            value: MatusResourceService.diskUsage / 100
-            iconName: "hard_drive"
-            accent: root.diskAccent
+            shown: MatusConfig.barMonitorShowGpu
+            value: MatusGpuService.gpuUsage / 100
+            iconName: "developer_board"
+            accent: root.gpuAccent
+        }
+
+        MonitorSlot {
+            shown: MatusConfig.barMonitorShowGpuTemp
+            value: MatusGpuService.gpuTemp / 100
+            iconName: "device_thermostat"
+            accent: root.gpuTempAccent
+            labelSuffix: "°"
         }
     }
 

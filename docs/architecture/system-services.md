@@ -81,6 +81,21 @@ Matushell integrates with system services using a strict priority ladder. Native
     *   **Slow path (5s, staggered):** ONE merged `sh -c` subprocess emitting both CPU temperature (`sensors`, first of `Package id 0` / `Tctl` / `Tdie`) and root disk usage (`df -k /`), separated by a `---` marker and parsed in a single `StdioCollector.onStreamFinished`.
 *   **Properties:** `cpuUsage`, `memUsage`, `diskUsage` (int %), `cpuTemp` (int °C).
 *   **Rule:** Do not split the slow-path metrics into separate processes or timers — one spawn per tick is the budget. If lm-sensors is missing or exposes no package sensor, warn once (`_sensorsWarned`) and leave `cpuTemp` at 0; never spam per-tick.
+*   **Note:** Disk metrics (`diskUsage`/`diskHistory`) are currently unconsumed — the disk ring/card were retired in favor of GPU metrics — but collection stays intact for a future revival.
+
+### 2.9 GPU (`MatusGpuService`)
+*   **Backend:** Pure-QML port of caelestia's C++ `Gpu` plugin service (`plugin/src/Caelestia/Services/gpu.cpp`), extended with multi-GPU enumeration:
+    *   **Detection (once at boot):** `nvidia-smi --query-gpu=index,name` answers → NVIDIA (one entry per GPU, key = nvidia-smi index); otherwise `/sys/class/drm/card*/device/gpu_busy_percent` files exist → generic (amdgpu/i915, one entry per DRM card, key = card name; names resolved per-card via one `lspci` spawn matched on the sysfs PCI slot); otherwise unavailable (warn once).
+    *   **Selection:** `gpuList` (`[{key, name, slot}]`) feeds the Hub's "Monitored GPU" split-button row; the choice persists as `MatusConfig.barMonitorGpuSelection` (clamped read-side against the list). Switching flushes histories and re-polls immediately.
+    *   **NVIDIA tick:** ONE `nvidia-smi --id=<key> --query-gpu=utilization.gpu,temperature.gpu` spawn.
+    *   **Generic tick:** ONE merged `sh -c` spawn — the selected card's busy percent, a `---` marker, then the full `sensors` dump; GPU temp is parsed in JS with caelestia's label semantics (PCI-bus chips only; primary labels `temp<N>`/`GPU core`/`edge`; fallback `junction`/`mem`), scoped to the selected card's PCI slot via the libsensors `bus+device` chip suffix (e.g. `amdgpu-pci-0300`) with an all-PCI average as fallback.
+*   **Polling:** 5s, kicked off after a 2500ms one-shot stagger so the spawn cycle stays phase-offset from the resource slow path (performance.md §3). A re-entrancy guard skips ticks while the previous query is still in flight (no process pileup).
+*   **Properties:** `gpuUsage` (int %), `gpuTemp` (int °C), `gpuList`/`gpuCount`/`selectedIndex`/`selectedGpu`/`gpuName`, `gpuType` (`"nvidia"`/`"generic"`/`"none"`/`"detecting"`), `gpuAvailable`, plus 60-sample histories.
+
+### 2.10 Network Usage (`MatusNetworkUsageService`)
+*   **Backend:** Pure-QML port of caelestia's C++ `NetworkUsage` plugin service (`plugin/src/Caelestia/Services/networkusage.cpp`). `FileView` reload of `/proc/net/dev` every 1s — zero process spawns. Sums rx/tx (fields 0/8) across all non-loopback interfaces; speeds are wrap-safe byte deltas over real elapsed milliseconds (robust against timer drift).
+*   **Properties:** `downloadSpeed`/`uploadSpeed` (bytes/s), `downloadTotal`/`uploadTotal` (session-cumulative), `formatBytes`/`formatBytesRate` invokables (1024-threshold B/KB/MB/GB), and 61-sample speed histories — the one extra sample lets the popout's `NetworkGraph` slide the oldest point fully off-canvas before dropping it.
+*   **Rule:** Do not split the poll into per-interface FileViews or add process spawns — one whole-file read + JS sum per tick is the budget.
 
 ---
 

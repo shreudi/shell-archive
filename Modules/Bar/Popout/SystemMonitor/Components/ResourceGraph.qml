@@ -6,6 +6,12 @@ import qs.Core
 // Sparkline of a rolling usage history: antialiased polyline over a faint
 // area fill. Canvas 2D, single paint pass per sample batch — repaints only
 // when the history array instance is replaced.
+//
+// RETIRED from the system monitor popout: the metric-selection sparkline was
+// replaced by NetworkGraph when the bottom row became a live network graph.
+// Kept for future reuse — feed it a 0..maxValue history array (e.g.
+// MatusResourceService cpuHistory or MatusGpuService gpuUsageHistory) plus
+// line/fill colors.
 Canvas {
     id: root
 

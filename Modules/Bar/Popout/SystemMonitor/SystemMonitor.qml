@@ -5,12 +5,14 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Shapes
+import qs.Components.Visual
 import qs.Modules.Bar.Popout
 import qs.Modules.Bar.Popout.SystemMonitor.Components
 
 // System resource popout behind the bar monitor rings: liquid-shape metric
-// cards over a selectable sparkline fed by MatusResourceService histories.
-// Loaded destroy-on-close inside ShellOverlays.
+// cards (CPU/memory/temperature top row, GPU usage bottom row) over a live
+// scrolling network graph, fed by MatusResourceService, MatusGpuService and
+// MatusNetworkUsageService. Loaded destroy-on-close inside ShellOverlays.
 Item {
     id: root
 
@@ -29,38 +31,15 @@ Item {
     // Shared by the content layout and estimateContentHeight so the curtain
     // viewport never undersizes.
     readonly property int cardHeight: Math.round(148 * Theming.paddingMultiplier)
-    readonly property int graphCanvasHeight: Math.round(92 * Theming.paddingMultiplier)
-
-    // Graph card height when it defines its own row (temperature hidden).
-    readonly property int graphMinHeight: Theming.spacingMd * 2 + Theming.fontSizeNormal + Theming.spacing + graphCanvasHeight
 
     // --- Local State ---
-    property string selectedKey: "cpu"
     readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.barMonitorCpuWarningThreshold
     readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold
     readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.barMonitorTempWarningThreshold
-    readonly property bool diskWarning: MatusResourceService.diskUsage >= MatusConfig.barMonitorDiskWarningThreshold
+    readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.barMonitorGpuWarningThreshold
 
-    // Selected-metric derivations for the graph card.
-    readonly property color selectedAccent: accentFor(selectedKey)
-    readonly property color selectedAccentOn: accentOnFor(selectedKey)
-    readonly property string selectedLabel: labelFor(selectedKey)
-    readonly property string selectedValueText: valueTextFor(selectedKey)
-    readonly property var selectedHistory: historyFor(selectedKey)
-
-    // Metrics enabled in bar config, in display order.
-    readonly property var shownKeys: {
-        var keys = [];
-        if (MatusConfig.barMonitorShowCpu)
-            keys.push("cpu");
-        if (MatusConfig.barMonitorShowMemory)
-            keys.push("memory");
-        if (MatusConfig.barMonitorShowTemp)
-            keys.push("temp");
-        if (MatusConfig.barMonitorShowDisk)
-            keys.push("disk");
-        return keys;
-    }
+    // Whether the top metric row renders anything at all.
+    readonly property bool anyTopCard: MatusConfig.barMonitorShowCpu || MatusConfig.barMonitorShowMemory || MatusConfig.barMonitorShowTemp
 
     signal closeFinished
 
@@ -80,9 +59,10 @@ Item {
 
     function estimateContentHeight() {
         var h = Theming.panelPadding * 2;   // popout outer padding
-        h += cardHeight;                    // usage cards row
+        if (root.anyTopCard)
+            h += root.cardHeight;           // CPU/memory/temperature cards row
         h += Theming.spacingMd;             // rows gap
-        h += MatusConfig.barMonitorShowTemp ? cardHeight : graphMinHeight;  // temp + graph row
+        h += root.cardHeight;               // GPU + network row
         return h;
     }
 
@@ -93,7 +73,7 @@ Item {
             return root.memoryWarning;
         if (key === "temp")
             return root.tempWarning;
-        return root.diskWarning;
+        return root.gpuWarning;
     }
 
     function baseAccentFor(key) {
@@ -127,7 +107,7 @@ Item {
             return "Memory";
         if (key === "temp")
             return "CPU Temp";
-        return "Disk";
+        return "GPU Usage";
     }
 
     function usageFor(key) {
@@ -137,7 +117,7 @@ Item {
             return MatusResourceService.memUsage;
         if (key === "temp")
             return MatusResourceService.cpuTemp;
-        return MatusResourceService.diskUsage;
+        return MatusGpuService.gpuUsage;
     }
 
     function fillLevelFor(key) {
@@ -148,32 +128,12 @@ Item {
         return key === "temp" ? Math.round(root.usageFor(key)) + "°" : Math.round(root.usageFor(key)) + "%";
     }
 
-    function historyFor(key) {
-        if (key === "cpu")
-            return MatusResourceService.cpuHistory;
-        if (key === "memory")
-            return MatusResourceService.memHistory;
-        if (key === "temp")
-            return MatusResourceService.tempHistory;
-        return MatusResourceService.diskHistory;
-    }
-
     // Memory card subtext: used/total GB from the service's meminfo parse.
     function memorySubtext() {
         if (MatusResourceService.memTotalMb <= 0)
             return "";
         return (MatusResourceService.memUsedMb / 1024).toFixed(1) + "/" + Math.round(MatusResourceService.memTotalMb / 1024) + " GB";
     }
-
-    // Snap the selection forward when bar config hides the selected metric.
-    function ensureValidSelection() {
-        if (shownKeys.length > 0 && shownKeys.indexOf(selectedKey) < 0)
-            selectedKey = shownKeys[0];
-    }
-
-    Component.onCompleted: ensureValidSelection()
-
-    onShownKeysChanged: ensureValidSelection()
 
     anchors.fill: parent
 
@@ -199,7 +159,7 @@ Item {
             spacing: Theming.spacingMd
             focus: true
 
-            // Usage cards row: CPU, memory, disk
+            // Usage cards row: CPU, memory, CPU temperature
             RowLayout {
                 width: parent.width
                 spacing: Theming.spacingSm
@@ -217,7 +177,6 @@ Item {
                     iconName: "monitoring"
                     accent: root.accentFor("cpu")
                     accentOn: root.accentOnFor("cpu")
-                    onClicked: root.selectedKey = "cpu"
                 }
 
                 MetricCard {
@@ -234,30 +193,7 @@ Item {
                     iconName: "memory_alt"
                     accent: root.accentFor("memory")
                     accentOn: root.accentOnFor("memory")
-                    onClicked: root.selectedKey = "memory"
                 }
-
-                MetricCard {
-                    visible: MatusConfig.barMonitorShowDisk
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    height: root.cardHeight
-                    active: root.isOpen
-                    label: root.labelFor("disk")
-                    valueText: root.valueTextFor("disk")
-                    fillLevel: root.fillLevelFor("disk")
-                    shape: MaterialShape.Shape.ClamShell
-                    iconName: "hard_drive"
-                    accent: root.accentFor("disk")
-                    accentOn: root.accentOnFor("disk")
-                    onClicked: root.selectedKey = "disk"
-                }
-            }
-
-            // Temperature + sparkline row
-            RowLayout {
-                width: parent.width
-                spacing: Theming.spacingSm
 
                 MetricCard {
                     visible: MatusConfig.barMonitorShowTemp
@@ -272,67 +208,218 @@ Item {
                     iconName: "thermostat"
                     accent: root.accentFor("temp")
                     accentOn: root.accentOnFor("temp")
-                    onClicked: root.selectedKey = "temp"
+                }
+            }
+
+            // GPU usage + live network graph row
+            RowLayout {
+                width: parent.width
+                spacing: Theming.spacingSm
+
+                MetricCard {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    height: root.cardHeight
+                    active: root.isOpen
+                    label: root.labelFor("gpu")
+                    valueText: root.valueTextFor("gpu")
+                    fillLevel: root.fillLevelFor("gpu")
+                    shape: MaterialShape.Shape.Clover4Leaf
+                    iconName: "developer_board"
+                    accent: root.accentFor("gpu")
+                    accentOn: root.accentOnFor("gpu")
                 }
 
-                // Sparkline card for the selected metric — stretches to the
-                // temperature card's height when temp is shown.
+                // Live throughput card (caelestia performance-dashboard
+                // NetworkCard port): dual-line scrolling graph, current
+                // rates, session totals in the header.
                 Rectangle {
-                    id: graphCard
+                    id: networkCard
 
-                    visible: root.shownKeys.length > 0
+                    // --- Local State ---
+                    // Dynamic axis: floored at 1 KB/s, growing to the larger
+                    // direction peak; smoothMax eases toward the target.
+                    property real targetMax: 1024
+                    property real smoothMax: targetMax
+
+                    function retargetAxis() {
+                        var peak = 1024;
+                        var down = MatusNetworkUsageService.downHistory;
+                        for (var i = 0; i < down.length; i++)
+                            peak = Math.max(peak, down[i]);
+                        var up = MatusNetworkUsageService.upHistory;
+                        for (var j = 0; j < up.length; j++)
+                            peak = Math.max(peak, up[j]);
+                        targetMax = peak;
+                    }
+
                     Layout.fillWidth: true
                     Layout.preferredWidth: 2
-                    Layout.fillHeight: true
+                    height: root.cardHeight
                     radius: Theming.radius
                     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
-                    implicitHeight: root.graphMinHeight
 
-                    Column {
-                        id: graphInner
+                    Connections {
+                        function onDownHistoryChanged() {
+                            networkCard.retargetAxis();
+                            slideAnim.restart();
+                        }
 
+                        target: MatusNetworkUsageService
+                    }
+
+                    Behavior on smoothMax {
+                        NumberAnimation {
+                            duration: Theming.motionDurationDefaultEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveDefaultEffects
+                        }
+                    }
+
+                    // Scrolls the graph left by one sample step per tick,
+                    // exactly synced to the service's poll interval.
+                    NumberAnimation {
+                        id: slideAnim
+
+                        target: netGraph
+                        property: "slideProgress"
+                        from: 0
+                        to: 1
+                        duration: MatusNetworkUsageService.pollIntervalMs
+                        easing.type: Easing.Linear
+                    }
+
+                    ColumnLayout {
                         anchors.fill: parent
                         anchors.margins: Theming.spacingMd
                         spacing: Theming.spacing
 
-                        // Header: metric name left, live value right
-                        Item {
-                            id: graphHeader
+                        // Header: title left, session totals right
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Theming.spacingSm
 
-                            width: parent.width
-                            height: Math.max(graphTitle.implicitHeight, graphValue.implicitHeight)
-
-                            Text {
-                                id: graphTitle
-
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: root.selectedLabel
-                                color: Theming.surfaceVariantOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeNormal
-                                font.variableAxes: Theming.fontAxesMedium
+                            MatusIcon {
+                                text: "swap_vert"
+                                color: Theming.primary
+                                font.pixelSize: Theming.iconSizeSm
                             }
 
                             Text {
-                                id: graphValue
-
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: root.selectedValueText
-                                color: root.selectedAccent
+                                Layout.fillWidth: true
+                                text: "Network"
+                                color: Theming.surfaceOn
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeLarger
+                                font.pixelSize: Theming.fontSizeSmaller
+                                font.variableAxes: Theming.fontAxesMedium
+                            }
+
+                            MatusIcon {
+                                text: "download"
+                                color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                                font.pixelSize: Theming.fontSizeSmaller
+                            }
+
+                            Text {
+                                text: MatusNetworkUsageService.formatBytes(MatusNetworkUsageService.downloadTotal)
+                                color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSmallest
+                            }
+
+                            MatusIcon {
+                                text: "upload"
+                                color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                                font.pixelSize: Theming.fontSizeSmaller
+                            }
+
+                            Text {
+                                text: MatusNetworkUsageService.formatBytes(MatusNetworkUsageService.uploadTotal)
+                                color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSmallest
+                            }
+                        }
+
+                        // Graph area with the collecting-data placeholder
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+
+                            NetworkGraph {
+                                id: netGraph
+
+                                anchors.fill: parent
+                                upHistory: MatusNetworkUsageService.upHistory
+                                downHistory: MatusNetworkUsageService.downHistory
+                                historyLength: MatusNetworkUsageService.historySize
+                                maxValue: networkCard.smoothMax
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                visible: MatusNetworkUsageService.downHistory.length < 2
+                                text: "Collecting data..."
+                                color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSmallest
+                            }
+                        }
+
+                        // Download row: live rate
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Theming.spacingSm
+
+                            MatusIcon {
+                                text: "download"
+                                color: Theming.tertiary
+                                font.pixelSize: Theming.iconSizeSm
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: "Download"
+                                color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSmaller
+                            }
+
+                            Text {
+                                text: MatusNetworkUsageService.formatBytesRate(MatusNetworkUsageService.downloadSpeed)
+                                color: Theming.tertiary
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSmaller
                                 font.variableAxes: Theming.fontAxesDemiBold
                             }
                         }
 
-                        ResourceGraph {
-                            width: parent.width
-                            height: graphInner.height - graphHeader.height - graphInner.spacing
-                            history: root.selectedHistory
-                            lineColor: root.selectedAccent
-                            fillColor: root.selectedAccent
+                        // Upload row: live rate
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Theming.spacingSm
+
+                            MatusIcon {
+                                text: "upload"
+                                color: Theming.secondary
+                                font.pixelSize: Theming.iconSizeSm
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: "Upload"
+                                color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSmaller
+                            }
+
+                            Text {
+                                text: MatusNetworkUsageService.formatBytesRate(MatusNetworkUsageService.uploadSpeed)
+                                color: Theming.secondary
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSmaller
+                                font.variableAxes: Theming.fontAxesDemiBold
+                            }
                         }
                     }
                 }
