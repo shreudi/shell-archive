@@ -40,10 +40,10 @@ HubPageBase {
         first: false
         last: true
         title: "Minimum workspaces"
-        subtitle: "Always-visible workspace slots"
+        subtitle: MatusConfig.wsStyle === "material" ? "Always-visible workspace slots (material style shows at most 6)" : "Always-visible workspace slots"
         iconName: "apps"
         value: MatusConfig.wsMinCount
-        from: 0
+        from: 1
         to: 9
         stepSize: 1
         onValueModified: function (newValue) {

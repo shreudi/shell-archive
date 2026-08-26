@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.Core
 import qs.Components.Visual
 
@@ -72,7 +71,7 @@ Rectangle {
 
             Text {
                 text: root.ssid || "Hidden Network"
-                color: Theming.surfaceOn
+                color: root.isConnected ? Theming.primaryContainerOn : Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
                 font.variableAxes: root.isConnected ? Theming.fontAxesMedium : Theming.fontAxesRegular
@@ -101,7 +100,7 @@ Rectangle {
 
                 Text {
                     text: "\u2022"
-                    color: Theming.surfaceVariantOn
+                    color: root.isConnected ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmall
                     visible: root.saved
@@ -117,14 +116,14 @@ Rectangle {
 
                 Text {
                     text: "\u2022"
-                    color: Theming.surfaceVariantOn
+                    color: root.isConnected ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmall
                 }
 
                 Text {
                     text: root.signal + "%"
-                    color: Theming.surfaceVariantOn
+                    color: root.isConnected ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmall
                 }
@@ -169,7 +168,7 @@ Rectangle {
             MatusIcon {
                 visible: root.isConnected && !root.isConnectingNetwork
                 text: "link_off"
-                color: disconnectBtnMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
+                color: disconnectBtnMA.containsMouse ? Theming.error : Theming.primaryContainerOn
                 font.pixelSize: Theming.iconSizeSm
                 Layout.alignment: Qt.AlignVCenter
 

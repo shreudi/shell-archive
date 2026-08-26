@@ -2,8 +2,8 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Modules.Bar.Popout
-import qs.Modules.Bar.Popout.ControlCenter.Components as CCComp // scanner anchor: loaded dynamically via MatusDetailHost (IGNORE UNUSED IMPORTS)
-import qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails // scanner anchor: detail panels loaded via MatusDetailHost (IGNORE UNUSED IMPORTS)
+import qs.Modules.Bar.Popout.ControlCenter.Components as CCComp // scanner anchor: loaded dynamically via warm detail hosts (IGNORE UNUSED IMPORTS)
+import qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails // scanner anchor: detail panels loaded via row innerContent (IGNORE UNUSED IMPORTS)
 
 // Control center popout: BarPopout wrapper composing the user,
 // connectivity, media, and quick-action sections. Preloaded (slow to load)
@@ -152,6 +152,7 @@ Item {
                 width: parent.width
                 detailHeightForSection: root.getDetailHeightForSection
                 expandedSection: root.expandedSection
+                holderOpen: root.isOpen
                 bar: root.bar
                 onExpandRequested: function (section) {
                     root.toggleExpand(section);
@@ -164,6 +165,7 @@ Item {
                 revealActive: root.isOpen
                 detailHeightForSection: root.getDetailHeightForSection
                 expandedSection: root.expandedSection
+                holderOpen: root.isOpen
                 onExpandRequested: function (section) {
                     root.toggleExpand(section);
                 }

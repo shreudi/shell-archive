@@ -36,6 +36,10 @@ Item {
         return maxId;
     }
 
+    // Material pager slots: never below wsMinCount, grows with real workspaces, hard-capped at 6.
+    // Min (always-visible floor) and max (pager wrap width) stay independent concerns.
+    readonly property int wsShownCount: Math.min(6, Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId))
+
     implicitWidth: MatusConfig.wsStyle === "material" ? materialView.implicitWidth : gnomeView.implicitWidth
     implicitHeight: MatusConfig.wsStyle === "material" ? materialView.implicitHeight : gnomeView.implicitHeight
 
@@ -134,7 +138,7 @@ Item {
         anchors.fill: parent
         visible: MatusConfig.wsStyle === "material"
         wsMap: root.wsMap
-        maxWorkspaceId: root.maxWorkspaceId
+        shownCount: root.wsShownCount
     }
 
     // Scroll-to-cycle workspaces (delegates the filtering/sort/wrap logic to WorkspacesWheel.js)
@@ -144,12 +148,23 @@ Item {
         z: 1
 
         onWheel: wheel => {
-            let target = WheelHelper.nextVisibleWorkspace(Hyprland.workspaces.values, wheel.angleDelta.y);
-            if (!target)
+            // Material mode walks workspaces sequentially; display positions wrap via the pager offset
+            if (MatusConfig.wsStyle === "material") {
+                const target = WheelHelper.nextSequentialWorkspaceId(Hyprland.workspaces.values, wheel.angleDelta.y);
+                if (!target)
+                    return;
+
+                MatusLogger.log("Ws", "Scroll: " + target);
+                Hyprland.dispatch("hl.dsp.focus({ workspace = " + target + " })");
+                return;
+            }
+
+            let targetWs = WheelHelper.nextVisibleWorkspace(Hyprland.workspaces.values, wheel.angleDelta.y);
+            if (!targetWs)
                 return;
 
-            MatusLogger.log("Ws", "Scroll: " + target.name);
-            target.activate();
+            MatusLogger.log("Ws", "Scroll: " + targetWs.name);
+            targetWs.activate();
         }
     }
 }

@@ -36,6 +36,32 @@ Rectangle {
 
     readonly property var errorStatuses: ["invalid_password", "invalid_credentials", "timeout", "failed"]
 
+    // Warm-detail expansion hook (called by MatusDetailHost on every expand).
+    function detailExpanded() {
+        root.openLifecycle();
+    }
+
+    // Open-time lifecycle — run on cold load (Component.onCompleted) AND on
+    // every expand. A quick popout reopen cancels MatusDetailHost's flush, so
+    // warm content survives holder closes and Component.onCompleted never
+    // re-runs; without this hook the detail would keep the previous session's
+    // stale scan results and terminal status feedback ("Connected", errors).
+    function openLifecycle() {
+        if (MatusNetworkService.hasTerminalStatus)
+            MatusNetworkService.connectionStatus = "";
+        if (root.showEthernet)
+            return;
+        if (!MatusNetworkService.wifiEnabled) {
+            offCookie.triggerLeap();
+            return;
+        }
+        root.scanStarted = true;
+        if (MatusNetworkService.isScanning)
+            progressShowDelay.restart(); // scan kept running while warm — revive visuals only
+        else
+            MatusNetworkService.scanWifi();
+    }
+
     function showPasswordPopup(targetSsid, targetBssid) {
         pendingPasswordSsid = targetSsid;
         pendingPasswordBssid = targetBssid;
@@ -51,17 +77,11 @@ Rectangle {
     color: "transparent"
     clip: true
 
-    // Scan lifecycle: start scan on open, stop on close
+    // Scan lifecycle: start scan on first open; it keeps running while the
+    // detail stays warm and is stopped when the holder flushes the content.
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail opened, triggering scan");
-        if (!root.showEthernet) {
-            if (MatusNetworkService.wifiEnabled) {
-                root.scanStarted = true;
-                MatusNetworkService.scanWifi();
-            } else {
-                offCookie.triggerLeap();
-            }
-        }
+        root.openLifecycle();
     }
 
     Component.onDestruction: {

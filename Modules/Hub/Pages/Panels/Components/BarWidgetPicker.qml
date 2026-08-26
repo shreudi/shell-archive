@@ -1,7 +1,10 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Overlays
 import qs.Components.Rows
 import qs.Components.Visual
 
@@ -113,6 +116,8 @@ MatusConnectedRect {
 
                             // Individual placed widget chip
                             delegate: Rectangle {
+                                id: chip
+
                                 required property string modelData
                                 required property int index
                                 readonly property string icon: root.getWidgetIcon(modelData)
@@ -129,7 +134,7 @@ MatusConnectedRect {
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: parent.radius
-                                    color: Theming.withAlpha(Theming.primary, stateOpacity)
+                                    color: Theming.withAlpha(Theming.primary, chip.stateOpacity)
 
                                     Behavior on color {
                                         ColorAnimation {
@@ -144,20 +149,20 @@ MatusConnectedRect {
 
                                     // Finds the nearest sibling pill centroid to determine drop position
                                     function findNewIndex(dragX, dragY) {
-                                        var newIndex = index;
-                                        var minDist = Infinity;
-                                        for (var i = 0; i < widgetRepeater.count; i++) {
-                                            if (i === index)
+                                        let newIndex = chip.index;
+                                        let minDist = Infinity;
+                                        for (let i = 0; i < widgetRepeater.count; i++) {
+                                            if (i === chip.index)
                                                 continue;
 
-                                            var child = widgetRepeater.itemAt(i);
+                                            const child = widgetRepeater.itemAt(i);
                                             if (!child)
                                                 continue;
 
-                                            var childCenter = child.mapToItem(null, child.width / 2, child.height / 2);
-                                            var dx = dragX - childCenter.x;
-                                            var dy = dragY - childCenter.y;
-                                            var dist = Math.sqrt(dx * dx + dy * dy);
+                                            const childCenter = child.mapToItem(null, child.width / 2, child.height / 2);
+                                            const dx = dragX - childCenter.x;
+                                            const dy = dragY - childCenter.y;
+                                            const dist = Math.sqrt(dx * dx + dy * dy);
                                             if (dist < minDist) {
                                                 minDist = dist;
                                                 newIndex = i;
@@ -171,13 +176,13 @@ MatusConnectedRect {
                                         if (!active) {
                                             dropIndicator.visible = false;
                                             dropIndicator.targetIndex = -1;
-                                            var dragX = dragHandler.centroid.scenePosition.x;
-                                            var dragY = dragHandler.centroid.scenePosition.y;
-                                            var newIndex = findNewIndex(dragX, dragY);
-                                            if (newIndex !== index) {
-                                                var list = root.layout.slice();
-                                                var item = list.splice(index, 1)[0];
-                                                list.splice(newIndex, 0, item);
+                                            const dragX = dragHandler.centroid.scenePosition.x;
+                                            const dragY = dragHandler.centroid.scenePosition.y;
+                                            const newIndex = findNewIndex(dragX, dragY);
+                                            if (newIndex !== chip.index) {
+                                                const list = root.layout.slice();
+                                                const moved = list.splice(chip.index, 1)[0];
+                                                list.splice(newIndex, 0, moved);
                                                 root.onUpdate(list);
                                             }
                                         }
@@ -186,14 +191,14 @@ MatusConnectedRect {
                                         if (!active)
                                             return;
 
-                                        var dragX2 = dragHandler.centroid.scenePosition.x;
-                                        var dragY2 = dragHandler.centroid.scenePosition.y;
-                                        var newIndex2 = findNewIndex(dragX2, dragY2);
-                                        if (newIndex2 !== index) {
-                                            var refChild = widgetRepeater.itemAt(newIndex2);
+                                        const dragX2 = dragHandler.centroid.scenePosition.x;
+                                        const dragY2 = dragHandler.centroid.scenePosition.y;
+                                        const newIndex2 = findNewIndex(dragX2, dragY2);
+                                        if (newIndex2 !== chip.index) {
+                                            const refChild = widgetRepeater.itemAt(newIndex2);
                                             if (refChild) {
-                                                var refLocal = refChild.mapToItem(widgetFlow, 0, 0);
-                                                dropIndicator.x = newIndex2 < index ? refLocal.x - Math.round(5 * Theming.paddingMultiplier) : refLocal.x + refChild.width + Math.round(1 * Theming.paddingMultiplier);
+                                                const refLocal = refChild.mapToItem(widgetFlow, 0, 0);
+                                                dropIndicator.x = newIndex2 < chip.index ? refLocal.x - Math.round(5 * Theming.paddingMultiplier) : refLocal.x + refChild.width + Math.round(1 * Theming.paddingMultiplier);
                                                 dropIndicator.y = refLocal.y;
                                                 dropIndicator.height = refChild.height;
                                                 dropIndicator.visible = true;
@@ -221,15 +226,15 @@ MatusConnectedRect {
                                     }
 
                                     MatusIcon {
-                                        visible: icon !== ""
-                                        text: icon
+                                        visible: chip.icon !== ""
+                                        text: chip.icon
                                         color: Theming.primary
                                         font.pixelSize: Theming.iconSizeSm
                                         Layout.alignment: Qt.AlignVCenter
                                     }
 
                                     Text {
-                                        text: name
+                                        text: chip.name
                                         color: Theming.surfaceOn
                                         font.family: Theming.fontFamily
                                         font.pixelSize: Theming.fontSizeSmall
@@ -250,8 +255,8 @@ MatusConnectedRect {
                                             anchors.margins: -Theming.spacingMd
                                             cursorShape: Qt.PointingHandCursor
                                             onClicked: {
-                                                var list = root.layout.slice();
-                                                list.splice(index, 1);
+                                                const list = root.layout.slice();
+                                                list.splice(chip.index, 1);
                                                 root.onUpdate(list);
                                             }
                                         }
@@ -336,118 +341,32 @@ MatusConnectedRect {
                     height: root.innerPad
                 }
 
-                // Widget picker dropdown (animated)
-                Item {
-                    id: pickerDropdown
+                // Widget picker dropdown (warm detail host, auto-height tracks
+                // the loaded flow's implicitHeight)
+                MatusDetailHost {
+                    id: pickerHost
 
-                    width: parent.width
-                    height: root.dropdownOpen ? pickerContent.implicitHeight : 0
-                    clip: true
-                    visible: height > 0.5
+                    expanded: root.dropdownOpen
+                    detailHeight: -1
+                    source: Qt.resolvedUrl("AvailableWidgetFlow.qml")
 
-                    Behavior on height {
-                        NumberAnimation {
-                            duration: Theming.motionDurationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: root.dropdownOpen ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
-                        }
+                    // Source-loaded content gets no outer-scope bindings — data
+                    // goes in via Binding, events come out via Connections.
+                    Binding {
+                        target: pickerHost.item
+                        property: "availableWidgets"
+                        value: root.availableWidgets
                     }
 
-                    Rectangle {
-                        id: pickerContent
-
-                        readonly property int innerPad: Theming.spacing
-                        readonly property int pillHPad: Theming.spacingMd
-                        readonly property int pillVPad: Theming.spacing
-                        readonly property int pillSpacing: Theming.spacingSm
-
-                        width: parent.width
-                        radius: Theming.radius
-                        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency + 0.1)
-                        implicitHeight: availFlow.implicitHeight + innerPad * 2
-
-                        // Available widgets (wraps to new rows)
-                        Flow {
-                            id: availFlow
-
-                            spacing: pickerContent.pillSpacing
-
-                            anchors {
-                                fill: parent
-                                margins: pickerContent.innerPad
-                            }
-
-                            Repeater {
-                                model: root.availableWidgets
-
-                                // Clickable "add this widget" chip
-                                delegate: Rectangle {
-                                    id: pill
-
-                                    required property var modelData
-                                    readonly property string addIcon: modelData.icon
-                                    readonly property string addName: modelData.name
-
-                                    implicitWidth: addRow.implicitWidth + pickerContent.pillHPad * 2
-                                    implicitHeight: addRow.implicitHeight + pickerContent.pillVPad * 2
-                                    radius: Theming.radiusPill
-                                    color: addMa.containsPress ? Theming.surfaceContainerHighest : addMa.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
-
-                                    Row {
-                                        id: addRow
-
-                                        anchors.centerIn: parent
-                                        spacing: Theming.spacingSm
-
-                                        MatusIcon {
-                                            visible: pill.addIcon !== ""
-                                            text: pill.addIcon
-                                            color: Theming.primary
-                                            font.pixelSize: Theming.iconSizeSm
-                                            anchors.verticalCenter: parent.verticalCenter
-                                        }
-
-                                        Text {
-                                            text: pill.addName
-                                            color: Theming.surfaceOn
-                                            font.family: Theming.fontFamily
-                                            font.pixelSize: Theming.fontSizeSmall
-                                            font.variableAxes: Theming.fontAxesMedium
-                                            elide: Text.ElideRight
-                                            anchors.verticalCenter: parent.verticalCenter
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        id: addMa
-
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            var list = root.layout.slice();
-                                            list.push(modelData.id);
-                                            root.onUpdate(list);
-                                        }
-                                    }
-
-                                    Behavior on color {
-                                        ColorAnimation {
-                                            duration: Theming.plainDurationShort3
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Empty state
-                            Text {
-                                text: "No widgets available"
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeNormal
-                                visible: root.availableWidgets.length === 0
-                            }
+                    Connections {
+                        function onWidgetPicked(id) {
+                            let list = root.layout.slice();
+                            list.push(id);
+                            root.onUpdate(list);
                         }
+
+                        ignoreUnknownSignals: true
+                        target: pickerHost.item
                     }
                 }
             }

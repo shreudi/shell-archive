@@ -2,87 +2,76 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
 import qs.Core
 
+// Bluetooth service backed by the Quickshell.Bluetooth API (reactive BlueZ
+// DBus bindings). Device lists are exposed as identity-diffed ScriptModels so
+// delegates are reused instead of rebuilt on every state change. bluetoothctl
+// is only used for pair/trust — Quickshell's Bluetooth API has no pairing
+// agent yet, so interactive PIN pairing must go through bluetoothctl.
 Item {
     id: root
 
-    // Adapter properties (Quickshell API - works fine)
+    // --- Adapter State ---
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property bool available: adapter !== null
     readonly property bool btEnabled: (adapter && adapter.enabled) ?? false
     readonly property bool discovering: (adapter && adapter.discovering) ?? false
+    readonly property bool connected: devices?.values.some(dev => dev && dev.connected) ?? false
 
-    // bluetoothctl-backed state
-    property var connectedAddresses: ({})
-    property var pairedAddresses: ({})
-
-    // Derived from Quickshell API device list + bluetoothctl state
-    readonly property bool connected: {
-        return Object.keys(root.connectedAddresses).length > 0;
-    }
-
+    // All device objects known to BlueZ. Paired devices persist here with
+    // their real names while disconnected and even while the adapter is
+    // powered off — they leave only when forgotten or culled by BlueZ.
     readonly property var devices: adapter ? adapter.devices : null
 
-    readonly property var pairedDevices: {
-        if (!adapter || !adapter.devices)
-            return [];
-
-        return adapter.devices.values.filter(dev => {
-            if (!dev)
-                return false;
-
-            return dev.address in root.pairedAddresses;
-        }).sort(sortDevices);
+    // --- Device Lists ---
+    // Identity-diffed ScriptModels: the values bindings re-evaluate
+    // reactively on device add/remove and paired/connected/name flips, and
+    // the identity diff reuses, moves, or updates delegates in place — never
+    // mass-recreates them (unlike assigning a fresh JS array to a Repeater).
+    property ScriptModel pairedDevicesModel: ScriptModel {
+        comparisonMode: ObjectComparison.Identity
+        values: {
+            if (!root.devices)
+                return [];
+            return root.devices.values.filter(dev => dev && dev.paired).sort(root.sortDevices);
+        }
     }
 
-    readonly property var availableDevices: {
-        if (!adapter || !adapter.devices || !discovering)
-            return [];
-
-        return adapter.devices.values.filter(dev => {
-            if (!dev)
-                return false;
-
-            return !(dev.address in root.pairedAddresses);
-        }).sort(sortDevices);
+    property ScriptModel availableDevicesModel: ScriptModel {
+        comparisonMode: ObjectComparison.Identity
+        values: {
+            if (!root.devices || !root.discovering)
+                return [];
+            return root.devices.values.filter(dev => dev && !dev.paired).sort(root.sortDevices);
+        }
     }
 
-    readonly property var connectedDevices: {
-        if (!adapter || !adapter.devices)
-            return [];
-
-        return adapter.devices.values.filter(dev => {
-            if (!dev)
-                return false;
-
-            return dev.address in root.connectedAddresses;
-        }).sort(sortDevices);
-    }
-
-    // Device state tracking
+    // --- Connection State ---
+    // Single-operation state machine: one connect/pair/disconnect at a time,
+    // tracked via activeDevice. Native connect()/disconnect() report no
+    // errors to QML — success arrives as a connected flip, failure as a
+    // state revert without one, both watched in activeDeviceConnections.
+    property var activeDevice: null
     property string connectingDevice: ""
     property string connectingDeviceAddress: ""
     property bool isPairing: false
     property string connectionStatus: ""
-    property string lastConnectingDevice: ""
+    // Terminal statuses show transient feedback (detail status bar, OSD) and are
+    // auto-cleared by statusClearTimer. Mirrors MatusNetworkService.hasTerminalStatus.
+    readonly property bool hasTerminalStatus: connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed"
 
-    signal stateRefreshed
-
-    // Helper functions
     function sortDevices(a, b) {
-        const aConnected = a.address in root.connectedAddresses;
-        const bConnected = b.address in root.connectedAddresses;
+        const aConnected = a.connected;
+        const bConnected = b.connected;
         if (aConnected !== bConnected)
             return aConnected ? -1 : 1;
 
         const aName = a.name || a.deviceName || "";
         const bName = b.name || b.deviceName || "";
-        const aAddr = a.address || "";
-        const bAddr = b.address || "";
-
         const aHasRealName = aName.includes(" ") && aName.length > 3;
         const bHasRealName = bName.includes(" ") && bName.length > 3;
 
@@ -94,15 +83,11 @@ Item {
         if (aHasRealName && bHasRealName)
             return aName.localeCompare(bName);
 
-        return aAddr.localeCompare(bAddr);
+        return (a.address || "").localeCompare(b.address || "");
     }
 
-    function isDeviceConnected(address) {
-        return address in root.connectedAddresses;
-    }
-
-    function isDevicePaired(address) {
-        return address in root.pairedAddresses;
+    function getDisplayName(device) {
+        return device.name || device.deviceName || device.address || "Unknown Device";
     }
 
     function getDeviceIcon(device) {
@@ -147,40 +132,15 @@ Item {
         return "bluetooth";
     }
 
-    function getSignalStrength(device) {
-        if (!device || device.signalStrength === undefined || device.signalStrength <= 0)
-            return "Unknown";
-
-        const signal = device.signalStrength;
-        if (signal >= 80)
-            return "Excellent";
-
-        if (signal >= 60)
-            return "Good";
-
-        if (signal >= 40)
-            return "Fair";
-
-        if (signal >= 20)
-            return "Poor";
-
-        return "Very Poor";
+    function findDevice(address) {
+        const list = devices?.values ?? [];
+        for (const dev of list) {
+            if (dev && dev.address === address)
+                return dev;
+        }
+        return null;
     }
 
-    function getDeviceDisplayName(device) {
-        if (!device)
-            return "Unknown Device";
-
-        const name = device.name || device.deviceName || "";
-        const address = device.address || "";
-
-        if (name && name !== address)
-            return name;
-
-        return address || "Unknown Device";
-    }
-
-    // Control functions
     function toggle() {
         if (!adapter) {
             MatusLogger.warn("BT", "No adapter available");
@@ -231,20 +191,27 @@ Item {
         if (!addr)
             return;
 
+        if (device.connected) {
+            MatusLogger.warn("BT", "Device already connected: " + getDisplayName(device));
+            return;
+        }
+        if (device.state === BluetoothDeviceState.Connecting || device.state === BluetoothDeviceState.Disconnecting) {
+            MatusLogger.warn("BT", "Device busy: " + getDisplayName(device));
+            return;
+        }
         if (connectingDevice !== "") {
             MatusLogger.warn("BT", "Already connecting to " + connectingDevice);
             return;
         }
 
-        connectingDevice = getDeviceDisplayName(device);
+        connectingDevice = getDisplayName(device);
         connectingDeviceAddress = addr;
+        activeDevice = device;
         isPairing = false;
         connectionStatus = "connecting";
+        operationTimeout.restart();
         MatusLogger.log("BT", "Connecting to " + connectingDevice);
-
-        // using bluetoothctl for better compatibility instead of QS API
-        btConnect.command = ["bluetoothctl", "connect", addr];
-        btConnect.running = true;
+        device.connect();
     }
 
     function disconnectDevice(device) {
@@ -257,12 +224,23 @@ Item {
         if (!addr)
             return;
 
-        MatusLogger.log("BT", "Disconnecting from " + getDeviceDisplayName(device));
-        connectionStatus = "disconnecting";
+        if (!device.connected) {
+            MatusLogger.warn("BT", "Device not connected: " + getDisplayName(device));
+            return;
+        }
+        if (connectingDevice !== "") {
+            MatusLogger.warn("BT", "Already connecting to " + connectingDevice);
+            return;
+        }
 
-        // using bluetoothctl for better compatibility instead of QS API
-        btDisconnect.command = ["bluetoothctl", "disconnect", addr];
-        btDisconnect.running = true;
+        connectingDevice = getDisplayName(device);
+        connectingDeviceAddress = addr;
+        activeDevice = device;
+        isPairing = false;
+        connectionStatus = "disconnecting";
+        operationTimeout.restart();
+        MatusLogger.log("BT", "Disconnecting from " + connectingDevice);
+        device.disconnect();
     }
 
     function pairDevice(device) {
@@ -275,117 +253,93 @@ Item {
         if (!addr)
             return;
 
-        if (addr in pairedAddresses) {
-            MatusLogger.log("BT", "Device already paired: " + getDeviceDisplayName(device));
+        if (device.paired) {
+            MatusLogger.log("BT", "Device already paired: " + getDisplayName(device));
             connectDevice(device);
             return;
         }
-
         if (connectingDevice !== "") {
             MatusLogger.warn("BT", "Already connecting to " + connectingDevice);
             return;
         }
 
-        connectingDevice = getDeviceDisplayName(device);
+        connectingDevice = getDisplayName(device);
         connectingDeviceAddress = addr;
+        activeDevice = device;
         isPairing = true;
         connectionStatus = "pairing";
+        operationTimeout.restart();
         MatusLogger.log("BT", "Pairing with " + connectingDevice);
 
-        // using bluetoothctl for better compatibility instead of QS API
+        // bluetoothctl owns the pairing agent, so interactive PIN flows work
         btPair.command = ["bluetoothctl", "pair", addr];
         btPair.running = true;
     }
 
-    function unpairDevice(device) {
-        if (!device) {
-            MatusLogger.warn("BT", "Cannot unpair null device");
+    function unpairDevice(address) {
+        const dev = findDevice(address);
+        if (!dev) {
+            MatusLogger.warn("BT", "Cannot unpair unknown device: " + address);
             return;
         }
 
-        const addr = device.address || "";
-        if (!addr)
-            return;
-
-        MatusLogger.log("BT", "Unpairing " + getDeviceDisplayName(device));
-
-        btRemove.command = ["bluetoothctl", "remove", addr];
-        btRemove.running = true;
+        MatusLogger.log("BT", "Unpairing " + getDisplayName(dev));
+        dev.forget();
     }
 
-    // State refresh
-    function refreshDeviceState() {
-        btStateConnected.running = true;
-        btStatePaired.running = true;
+    function finishOperation(status) {
+        MatusLogger.log("BT", "Operation finished: " + status);
+        operationTimeout.stop();
+        // Status first — Osd reads connectingDevice while handling the change
+        connectionStatus = status;
+        clearOperation();
     }
 
-    function refreshSingleDevice(addr) {
-        btDeviceInfo.command = ["bluetoothctl", "info", addr];
-        btDeviceInfo.running = true;
+    function clearOperation() {
+        connectingDevice = "";
+        connectingDeviceAddress = "";
+        activeDevice = null;
+        isPairing = false;
     }
 
     onConnectionStatusChanged: {
-        if (connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed") {
+        if (hasTerminalStatus)
             statusClearTimer.restart();
-        }
-        if (connectionStatus === "connecting" || connectionStatus === "pairing" || connectionStatus === "trusting") {
-            lastConnectingDevice = connectingDevice;
-        }
     }
 
-    // Component initialization
     Component.onCompleted: {
         MatusLogger.log("BT", "Bluetooth service initialized");
         if (!adapter) {
             MatusLogger.warn("BT", "No bluetooth adapter available");
         } else {
-            MatusLogger.log("BT", "Adapter available: " + (adapter.name || adapter.address || "Unknown"));
+            MatusLogger.log("BT", "Adapter available: " + (adapter.name || adapter.adapterId || "Unknown"));
         }
-        refreshDeviceState();
     }
 
-    // --- bluetoothctl processes ---
-
-    Process {
-        id: btConnect
-
-        running: false
-
-        onExited: function (exitCode) {
-            if (exitCode === 0) {
-                MatusLogger.log("BT", "Connected " + root.connectingDevice);
-                root.connectionStatus = "connected";
-            } else {
-                MatusLogger.warn("BT", "Connect failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
-                root.connectionStatus = "failed";
+    // Native connect/disconnect completion tracking on the active device.
+    // connectedChanged covers success; stateChanged reverting to a settled
+    // state without a connected flip covers DBus failure (the API reports no
+    // errors to QML, only the optimistic state rollback).
+    Connections {
+        function onConnectedChanged() {
+            if (root.connectionStatus === "connecting" && root.activeDevice.connected) {
+                root.finishOperation("connected");
+            } else if (root.connectionStatus === "disconnecting" && !root.activeDevice.connected) {
+                root.finishOperation("disconnected");
             }
-            const addr = root.connectingDeviceAddress;
-            root.connectingDevice = "";
-            root.connectingDeviceAddress = "";
-            root.isPairing = false;
-            if (addr)
-                refreshSingleDevice(addr);
         }
+
+        function onStateChanged() {
+            if (root.connectionStatus === "connecting" && root.activeDevice.state === BluetoothDeviceState.Disconnected)
+                root.finishOperation("failed");
+            else if (root.connectionStatus === "disconnecting" && root.activeDevice.state === BluetoothDeviceState.Connected)
+                root.finishOperation("failed");
+        }
+
+        target: root.activeDevice
     }
 
-    Process {
-        id: btDisconnect
-
-        running: false
-
-        onExited: function (exitCode) {
-            if (exitCode === 0) {
-                MatusLogger.log("BT", "Disconnected successfully");
-                root.connectionStatus = "disconnected";
-            } else {
-                MatusLogger.warn("BT", "Disconnect failed (exit=" + exitCode + ")");
-                root.connectionStatus = "failed";
-            }
-            root.connectingDevice = "";
-            root.connectingDeviceAddress = "";
-            refreshDeviceState();
-        }
-    }
+    // --- bluetoothctl processes (pair/trust only) ---
 
     Process {
         id: btPair
@@ -393,17 +347,19 @@ Item {
         running: false
 
         onExited: function (exitCode) {
+            // Stale if the operation was already finished (timeout)
+            if (root.connectingDeviceAddress === "")
+                return;
+
             if (exitCode === 0) {
                 MatusLogger.log("BT", "Pairing succeeded, trusting " + root.connectingDevice);
                 root.connectionStatus = "trusting";
+                operationTimeout.restart();
                 btTrust.command = ["bluetoothctl", "trust", root.connectingDeviceAddress];
                 btTrust.running = true;
             } else {
                 MatusLogger.warn("BT", "Pairing failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
-                root.connectionStatus = "failed";
-                root.connectingDevice = "";
-                root.connectingDeviceAddress = "";
-                root.isPairing = false;
+                root.finishOperation("failed");
             }
         }
     }
@@ -414,156 +370,40 @@ Item {
         running: false
 
         onExited: function (exitCode) {
+            if (root.connectingDeviceAddress === "")
+                return;
+
             if (exitCode === 0) {
                 MatusLogger.log("BT", "Trusted, connecting " + root.connectingDevice);
-                root.connectionStatus = "connecting";
-                btConnectAfterPair.command = ["bluetoothctl", "connect", root.connectingDeviceAddress];
-                btConnectAfterPair.running = true;
+                if (root.activeDevice) {
+                    root.connectionStatus = "connecting";
+                    operationTimeout.restart();
+                    root.activeDevice.connect();
+                } else {
+                    root.finishOperation("failed");
+                }
             } else {
                 MatusLogger.warn("BT", "Trust failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
-                root.connectionStatus = "failed";
-                root.connectingDevice = "";
-                root.connectingDeviceAddress = "";
-                root.isPairing = false;
+                root.finishOperation("failed");
             }
         }
     }
 
-    Process {
-        id: btConnectAfterPair
-
-        running: false
-
-        onExited: function (exitCode) {
-            if (exitCode === 0) {
-                MatusLogger.log("BT", "Connected after pair: " + root.connectingDevice);
-                root.connectionStatus = "connected";
-            } else {
-                MatusLogger.warn("BT", "Connect after pair failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
-                root.connectionStatus = "failed";
-            }
-            const addr = root.connectingDeviceAddress;
-            root.connectingDevice = "";
-            root.connectingDeviceAddress = "";
-            root.isPairing = false;
-            refreshDeviceState();
-        }
-    }
-
-    Process {
-        id: btRemove
-
-        running: false
-
-        onExited: function (exitCode) {
-            if (exitCode === 0) {
-                MatusLogger.log("BT", "Device removed successfully");
-            } else {
-                MatusLogger.warn("BT", "Failed to remove device (exit=" + exitCode + ")");
-            }
-            refreshDeviceState();
-        }
-    }
-
-    // Parse single device info for immediate state update
-    Process {
-        id: btDeviceInfo
-
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = text.trim().split('\n');
-                let addr = "";
-                let isConnected = false;
-                let isPaired = false;
-
-                for (const line of lines) {
-                    const trimmed = line.trim();
-                    if (trimmed.startsWith("Device "))
-                        addr = trimmed.split(" ")[1] || "";
-                    else if (trimmed.startsWith("Connected:"))
-                        isConnected = trimmed.split(":")[1].trim() === "yes";
-                    else if (trimmed.startsWith("Paired:"))
-                        isPaired = trimmed.split(":")[1].trim() === "yes";
-                }
-
-                if (addr) {
-                    const newConnected = Object.assign({}, root.connectedAddresses);
-                    if (isConnected)
-                        newConnected[addr] = true;
-                    else
-                        delete newConnected[addr];
-                    root.connectedAddresses = newConnected;
-
-                    const newPaired = Object.assign({}, root.pairedAddresses);
-                    if (isPaired)
-                        newPaired[addr] = true;
-                    else
-                        delete newPaired[addr];
-                    root.pairedAddresses = newPaired;
-
-                    root.stateRefreshed();
-                }
-            }
-        }
-    }
-
-    // Poll connected devices
-    Process {
-        id: btStateConnected
-
-        // using direct bluetoothctl command instead of adapter API since its unreliable atm
-        command: ["bluetoothctl", "devices", "Connected"]
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const newConnected = {};
-                const lines = text.trim().split('\n');
-                for (const line of lines) {
-                    const match = line.match(/^Device\s+([0-9A-F:]+)/i);
-                    if (match)
-                        newConnected[match[1]] = true;
-                }
-                root.connectedAddresses = newConnected;
-                root.stateRefreshed();
-            }
-        }
-    }
-
-    // Poll paired devices
-    Process {
-        id: btStatePaired
-
-        // using direct bluetoothctl command instead of adapter API since its unreliable atm
-        command: ["bluetoothctl", "devices", "Paired"]
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const newPaired = {};
-                const lines = text.trim().split('\n');
-                for (const line of lines) {
-                    const match = line.match(/^Device\s+([0-9A-F:]+)/i);
-                    if (match)
-                        newPaired[match[1]] = true;
-                }
-                root.pairedAddresses = newPaired;
-                root.stateRefreshed();
-            }
-        }
-    }
-
-    // Periodic state poll (detects external changes like device turned off)
+    // Client-side cap on each connect/pair/disconnect stage — the native
+    // API has no timeout of its own and bluetoothctl pair can hang on
+    // unavailable devices. Pair/trust get a longer cap because interactive
+    // PIN/passkey confirmation routinely outlasts BlueZ's ~30s agent window.
     Timer {
-        id: statePollTimer
+        id: operationTimeout
 
-        interval: 10000
-        repeat: true
-        running: root.btEnabled
-
-        onTriggered: root.refreshDeviceState()
+        interval: root.connectionStatus === "pairing" || root.connectionStatus === "trusting" ? 60000 : 20000
+        repeat: false
+        onTriggered: {
+            if (root.connectionStatus === "connecting" || root.connectionStatus === "pairing" || root.connectionStatus === "trusting" || root.connectionStatus === "disconnecting") {
+                MatusLogger.warn("BT", "Operation timed out: " + root.connectionStatus);
+                root.finishOperation("failed");
+            }
+        }
     }
 
     // Auto-clear transient status
@@ -573,19 +413,15 @@ Item {
         interval: 3000
         repeat: false
         onTriggered: {
-            if (root.connectionStatus === "connected" || root.connectionStatus === "disconnected" || root.connectionStatus === "failed") {
+            if (root.hasTerminalStatus)
                 root.connectionStatus = "";
-                root.lastConnectingDevice = "";
-            }
         }
     }
 
-    // Monitor adapter changes (Quickshell API - works fine)
+    // Adapter change logging (state itself is consumed via bindings)
     Connections {
         function onEnabledChanged() {
             MatusLogger.log("BT", "Adapter enabled: " + root.adapter.enabled);
-            if (root.adapter.enabled)
-                refreshDeviceState();
         }
 
         function onDiscoveringChanged() {

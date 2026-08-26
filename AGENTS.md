@@ -100,7 +100,7 @@ Matushell/
 │   │   ├── MatusCenteredModal    # Own-PanelWindow centered modal (confirm popup, power menu)
 │   │   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog (lazy body, destroyed after close)
 │   │   ├── MatusDestroyableLoader # Loader with toggle/pending/timer pattern + retainOnClose modes
-│   │   ├── MatusDetailHost       # Animated detail panel host with retained state
+│   │   ├── MatusDetailHost       # Warm detail viewport host (warm loader, flushes on holder close)
 │   │   └── MatusFloatingWindow   # Styled xdg toplevel window (Hub) with focus-restore handling
 │   ├── Shapes/              # M3 Expressive shape library
 │   │   ├── MaterialShape         # Wrapper exposing 35 shape presets
@@ -194,14 +194,14 @@ QML code MUST follow the `refactor-readability` skill (`.opencode/skills/refacto
 ### Lazy loading
 
 - Rarely accessed modules (Hub) use a `Loader` with `active: false`, a `pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `Components/Overlays/MatusDestroyableLoader.qml` for the reference pattern.
-- Frequently accessed panels are preloaded asynchronously during idle frames at startup using Quickshell `LazyLoader` with `loading: true`.
+- Notification toasts are preloaded asynchronously during idle frames at startup using Quickshell `LazyLoader` with `loading: true` (they must catch incoming events on boot). Frequently-toggled panels (ControlCenter, NotificationPanel, MediaPlayer, PowerProfile) use warm `MatusDestroyableLoader { retainOnClose: true }` — loaded on first toggle, retained on close, flushed on sleep/screen-off. The ControlCenter loader sets `asynchronous: true` (it is the known slow case) so incubation spreads across frames instead of blocking one.
 
 ### Service startup
 
 Services are `pragma Singleton` and only instantiated when first referenced. Boot-critical services (those whose hosting panels are destroy-on-close) are force-instantiated in one place — `Services/MatusStartService.qml` — referenced from `shell.qml`. Services already anchored by always-loaded modules are NOT duplicated there:
-- **Audio, Display**: referenced by `Osd.qml` (always loaded)
+- **Audio**: referenced by `Osd.qml` (always loaded — a `Connections { target: ... }` binding; JS-only references do NOT instantiate singletons)
 - **Weather, CPU, Memory**: referenced by bar widgets (always loaded)
-- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, NightLight**: anchored by `MatusStartService.qml` (their panels — ControlCenter, MediaPlayer, PowerProfile — are destroy-on-close or preloaded, so they'd otherwise load late)
+- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, NightLight, Display, Face, System**: anchored by `MatusStartService.qml` (their panels — ControlCenter, MediaPlayer, PowerProfile — are warm/destroy-on-close, so they'd otherwise construct mid-open: Display's ddcutil detection chain and Face/System reads were visibly stalling CC's first open)
 
 When adding a new service that needs to run at startup, add a reference to it in `Services/MatusStartService.qml`.
 

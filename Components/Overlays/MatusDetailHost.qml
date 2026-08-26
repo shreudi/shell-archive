@@ -1,55 +1,95 @@
 import QtQuick
 import qs.Core
+import qs.Components.Overlays
 
+// Warm detail viewport: animates its height open/closed and keeps the detail
+// content instantiated after first open (MatusDestroyableLoader warm-cache) so
+// re-expands are instant. When the hosting panel closes (holderOpen flips
+// false) the content is flushed itself after a delay that covers the holder's
+// close and collapse animations.
 Item {
     id: root
 
-    property string section: ""
-    property string expandedSection: ""
+    // --- Public API ---
+    property bool expanded: false
+    // Fixed viewport height, or -1 to auto-track the loaded item's implicitHeight.
     property real detailHeight: 300
-    property alias source: detailLoader.source
-    // Prefer source: (URL) over sourceComponent: to avoid Quickshell Loader
-    // scoping issues with Repeater delegates — see docs/components.md.
-    property alias item: detailLoader.item
-    property string _retainedSection: ""
-    readonly property bool _isActive: section !== "" && expandedSection === section
-    property bool _expanding: false
+    // Open state of the hosting panel — closing it flushes the warm content.
+    property bool holderOpen: true
+    // Set exactly one. Prefer source: (URL) over sourceComponent: to avoid
+    // Quickshell Loader scoping issues with Repeater delegates — see docs/components.md.
+    property url source: ""
+    property Component sourceComponent: null
+    readonly property alias item: detailLoader.item
 
-    function _retainActiveDetail() {
-        if (_isActive && section !== "")
-            _retainedSection = section;
+    // --- Local State ---
+    // Loaded content stays alive while warm; first expand warms it, holder
+    // close cools it via flushTimer. Warmth also keeps content visible
+    // through the collapse animation (no blank flash).
+    property bool warm: false
+    property bool expanding: false
+    readonly property real effectiveDetailHeight: detailHeight >= 0 ? detailHeight : (detailLoader.item ? detailLoader.item.implicitHeight : 0)
 
+    function flush() {
+        flushTimer.stop();
+        warm = false;
     }
 
     width: parent ? parent.width : 0
-    height: _isActive ? detailHeight : 0
+    height: expanded ? effectiveDetailHeight : 0
     clip: true
-    visible: _isActive || height > 0.5
-    on_IsActiveChanged: {
-        _expanding = _isActive;
-        _retainActiveDetail();
-    }
-    onExpandedSectionChanged: _retainActiveDetail()
-    onSectionChanged: _retainActiveDetail()
-    onHeightChanged: {
-        if (!_isActive && height <= 0.5)
-            _retainedSection = "";
+    visible: expanded || height > 0.5
 
+    onExpandedChanged: {
+        expanding = expanded;
+        if (expanded) {
+            warm = true;
+            // Optional hook on the loaded content: re-run open-time visuals
+            // (e.g. scan progress) on every expand — Component.onCompleted
+            // only covers the cold first load while content stays warm.
+            if (detailLoader.item && typeof detailLoader.item.detailExpanded === "function")
+                detailLoader.item.detailExpanded();
+        }
     }
 
-    Loader {
+    onHolderOpenChanged: {
+        if (holderOpen) {
+            // Reopened before the flush timer fired — keep content warm.
+            flushTimer.stop();
+            // Re-warm details still expanded across the close (e.g. persisted lyrics).
+            if (expanded)
+                warm = true;
+        } else if (warm) {
+            flushTimer.start();
+        }
+    }
+
+    MatusDestroyableLoader {
         id: detailLoader
 
+        // Binding-driven warm-cache; the toggle/pending pattern stays unused.
+        retainOnClose: true
+        active: root.warm
         width: parent.width
-        height: root.detailHeight
-        active: root._retainedSection !== "" || root._isActive
+        height: root.effectiveDetailHeight
+        source: root.source
+        sourceComponent: root.sourceComponent
     }
 
     Behavior on height {
         NumberAnimation {
             duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+            easing.bezierCurve: root.expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
         }
+    }
+
+    Timer {
+        id: flushTimer
+
+        // Sized to cover the holder's close animation plus a detail collapse
+        // animation so content stays visible until both finish.
+        interval: Theming.motionDurationFastSpatial + Theming.plainDurationShort4
+        onTriggered: root.warm = false
     }
 }

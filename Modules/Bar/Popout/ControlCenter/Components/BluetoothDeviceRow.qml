@@ -23,7 +23,6 @@ Rectangle {
     property bool isPaired: true
     property bool canInteract: false
     property string busyStatus: ""
-    property string signalStrength: ""
 
     readonly property string subtitleText: {
         if (root.isBusy) {
@@ -38,7 +37,7 @@ Rectangle {
         if (root.isConnected)
             return "Connected";
 
-        return root.isPaired ? "Paired" : (root.signalStrength || "Available");
+        return root.isPaired ? "Saved" : "Available";
     }
 
     // --- Signals ---
@@ -80,7 +79,7 @@ Rectangle {
 
             Text {
                 text: root.deviceName
-                color: Theming.surfaceOn
+                color: root.isConnected ? Theming.primaryContainerOn : Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
                 font.variableAxes: root.isConnected ? Theming.fontAxesMedium : Theming.fontAxesRegular
@@ -118,7 +117,7 @@ Rectangle {
             MatusIcon {
                 visible: root.isConnected && !root.isBusy
                 text: "link_off"
-                color: disconnectMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
+                color: disconnectMA.containsMouse ? Theming.error : Theming.primaryContainerOn
                 font.pixelSize: Theming.iconSizeSm
                 Layout.alignment: Qt.AlignVCenter
 

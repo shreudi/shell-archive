@@ -133,7 +133,7 @@ Rectangle {
 
                             Text {
                                 text: deviceDelegate.modelData.description || deviceDelegate.modelData.name || "Unknown Device"
-                                color: Theming.surfaceOn
+                                color: deviceDelegate.isDefault ? Theming.primaryContainerOn : Theming.surfaceOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeNormal
                                 font.variableAxes: deviceDelegate.isDefault ? Theming.fontAxesMedium : Theming.fontAxesRegular

@@ -49,8 +49,10 @@ Matushell integrates with system services using a strict priority ladder. Native
 
 ### 2.5 Bluetooth (`MatusBluetoothService`)
 *   **Backend:** Hybrid:
-    *   `Quickshell.Bluetooth` API for adapter state and device enumeration.
-    *   `Process` running `bluetoothctl` to handle connections and query device connection state.
+    *   `Quickshell.Bluetooth` API for adapter state, device enumeration, reactive paired/connected/name tracking (BlueZ DBus `PropertiesChanged` pushes), connect/disconnect, and forget. Paired devices stay in `adapter.devices` with their real names while disconnected and even while the adapter is powered off — BlueZ only removes them on forget.
+    *   `Process` running `bluetoothctl` for pair/trust only — Quickshell's Bluetooth API has no pairing agent, so interactive PIN pairing must go through bluetoothctl's agent.
+*   **Rule:** Never poll `bluetoothctl devices Paired/Connected` — `device.paired`/`device.connected`/`device.name` are fully reactive. Expose filtered device lists as `ScriptModel`s with `comparisonMode: ObjectComparison.Identity` so delegates are reused (identity diffing) instead of rebuilt on every state change.
+*   **Rule:** Native `connect()`/`disconnect()` report no errors to QML (only a log + optimistic state rollback). Detect failure by watching `stateChanged` revert to a settled state without a `connected` flip, plus a client-side timeout `Timer`.
 
 ### 2.6 System Clock (`Clock.qml`, `DateWidget.qml`)
 *   **Backend:** `Quickshell.SystemClock`.
@@ -86,7 +88,8 @@ To prevent duplicate keypresses on laptop media keys (where `XF86Audio*` is hand
 | Read Audio Volume / Mute | **Pipewire API** | `Connections { target: Pipewire.defaultAudioSink.audio }` |
 | Set Audio Volume / Mute | **Pipewire API** | `sink.audio.volume = val` |
 | List Bluetooth Devices | **Bluetooth API** | `Bluetooth.defaultAdapter.devices` |
-| Connect Bluetooth Device | **Process (One-shot)** | `Quickshell.execDetached(["bluetoothctl", "connect", addr])` |
+| Connect Bluetooth Device | **Bluetooth API** | `device.connect()` (reactive state) |
+| Pair/Trust Bluetooth Device | **Process (One-shot)** | `["bluetoothctl", "pair/trust", addr]` (no pairing agent in QS API) |
 | Read Laptop Backlight | **FileView (watchChanges)** | `FileView { path: "/sys/class/backlight/..."; watchChanges: true }` |
 | Set Backlight Brightness | **Process (One-shot)** | `Quickshell.execDetached(["brightnessctl", "s", val + "%"])` |
 | Read DDC/Studio Display | **Process (One-shot)** | Query *once* at startup; store in local property |

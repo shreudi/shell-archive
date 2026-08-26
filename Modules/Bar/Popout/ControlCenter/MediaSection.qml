@@ -12,6 +12,8 @@ Rectangle {
     property var detailHeightForSection: null
     property string expandedSection: ""
     property bool revealActive: true
+    // Open state of the control center popout, forwarded to the warm detail hosts.
+    property bool holderOpen: true
 
     // --- Signals ---
     signal expandRequested(string section)
@@ -46,6 +48,7 @@ Rectangle {
             expandable: true
             expanded: root.expandedSection === "audioOutput"
             innerContentHeight: root.detailHeightForSection ? root.detailHeightForSection("audioOutput") : 250
+            holderOpen: root.holderOpen
             onSliderValueChanged: function (v) {
                 MatusAudioService.suppressOsd();
                 MatusAudioService.setOutputVolume(v);
@@ -79,6 +82,7 @@ Rectangle {
             expandable: true
             expanded: root.expandedSection === "audioInput"
             innerContentHeight: root.detailHeightForSection ? root.detailHeightForSection("audioInput") : 250
+            holderOpen: root.holderOpen
             onSliderValueChanged: function (v) {
                 MatusAudioService.suppressOsd();
                 MatusAudioService.setInputVolume(v);

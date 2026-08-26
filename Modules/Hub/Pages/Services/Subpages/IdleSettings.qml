@@ -40,6 +40,7 @@ HubPageBase {
         stepSize: 30
         suffix: "s"
         enabled: MatusConfig.idleLockEnabled
+        active: MatusConfig.idleLockEnabled
         onValueModified: function (v) {
             MatusConfig.idleLockTimeout = v;
             MatusLogger.log("Set", "Lock timeout set to " + v + " seconds");
@@ -91,6 +92,7 @@ HubPageBase {
         stepSize: 30
         suffix: "s"
         enabled: MatusConfig.idleScreenOffEnabled
+        active: MatusConfig.idleScreenOffEnabled
         onValueModified: function (v) {
             MatusConfig.idleScreenOffTimeout = v;
             MatusLogger.log("Set", "Screen off timeout set to " + v + " seconds");
@@ -129,6 +131,7 @@ HubPageBase {
         stepSize: 30
         suffix: "s"
         enabled: MatusConfig.idleSuspendEnabled
+        active: MatusConfig.idleSuspendEnabled
         onValueModified: function (v) {
             MatusConfig.idleSuspendTimeout = v;
             MatusLogger.log("Set", "Suspend timeout set to " + v + " seconds");

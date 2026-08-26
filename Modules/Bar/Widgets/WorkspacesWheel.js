@@ -33,3 +33,21 @@ function nextVisibleWorkspace(allWorkspaces, delta) {
 
     return visible[nextIdx];
 }
+
+// Returns the workspace id adjacent to the focused one in scroll direction,
+// or null if no switch should occur. Unbounded upward — the widget wraps
+// display positions via its pager offset, not by clamping navigation.
+function nextSequentialWorkspaceId(allWorkspaces, delta) {
+    let focused = -1;
+    for (let i = 0; i < allWorkspaces.length; ++i) {
+        let ws = allWorkspaces[i];
+        if (ws.focused && ws.id > -1) {
+            focused = ws.id;
+            break;
+        }
+    }
+    if (focused === -1)
+        return null;
+
+    return Math.max(1, focused + (delta < 0 ? 1 : -1));
+}

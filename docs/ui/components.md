@@ -124,13 +124,14 @@ Material 3 Android-style slider component.
     *   `iconClicked()`: Emitted when the track icon is clicked.
 
 ### 3.2 `MatusSliderRow`
-Row container bundling a title, subtitle, track icon, value label, and reset button around a `MatusSlider`. Owns its background and, when `expandable`, an embedded detail viewport (no outer `Rectangle`/`Column`/`MatusDetailHost` bubble needed).
-*   **Expandable detail (self-contained):** When `expandable: true`, the row stretches its single rounded card to reveal a clipped, height-animated detail area driven by `innerContent`. Root `height` tracks the inner `Column.implicitHeight`, so the card grows seamlessly — the "outer bubble" ceremony (transparent row + wrapper `Rectangle` + `MatusDetailHost`) is no longer required.
-    *   `innerContentHeight` (`real`, Default: `250`): Height of the expandable detail area. Consumer controls this (typically the parent's `detailHeightForSection` result).
-    *   `innerContent` (alias → detail `Loader.sourceComponent`): Inline detail content, e.g. `innerContent: CCDetails.AudioOutputDetail { }`. Self-contained detail files (own `id: root`, singletons, `required property` delegates) load safely via `sourceComponent`.
+Row container bundling a title, subtitle, track icon, value label, and reset button around a `MatusSlider`. Owns its background and, when `expandable`, an embedded warm detail viewport (no outer `Rectangle`/`Column` bubble needed).
+*   **Expandable detail (delegated to `MatusDetailHost`):** When `expandable: true`, the row embeds a `MatusDetailHost` (§5.4) that owns the expand/collapse animation and warm content lifecycle. Root `height` tracks the inner `Column.implicitHeight`, so the card grows seamlessly — the "outer bubble" ceremony (transparent row + wrapper `Rectangle` + sibling host) is never required.
+    *   `innerContentHeight` (`real`, Default: `250`): Height of the detail area. Consumer controls this (typically the parent's `detailHeightForSection` result).
+    *   `innerContent` (alias → host `sourceComponent`): Inline detail content, e.g. `innerContent: CCDetails.AudioOutputDetail { }`. Self-contained detail files (own `id: root`, singletons, `required property` delegates) load safely via `sourceComponent`.
+    *   `holderOpen` (`bool`, Default: `true`): Open state of the hosting panel, forwarded to the host — the warm detail content is flushed when the holder closes (§5.4).
     *   `expandable` / `expanded` (`bool`): Gate the chevron + detail viewport.
     *   `expandClicked()` signal: Consumer wires this to its single-active-section state.
-    *   Animation: expand uses `motionCurveFastSpatial` (overshoot), collapse uses `motionCurveFastEffects` (settles to zero).
+    *   Detail content stays warm across collapse for instant re-expand within the holder's session.
 *   **Layout Heights:**
     *   `Compact` mode: Header heights follow slider variant (XXS=40px, XS=44px, S=52px, M=56px).
     *   `Title` mode: Hardcoded to `Theming.rowHeightSliderTall` (60px).
@@ -183,8 +184,8 @@ Shared `RowLayout` primitive providing an icon circle (with active/inactive styl
 Icon + title/subtitle row with a right-side content slot. Used in the Hub settings views.
 
 ### 4.3 `MatusControlRow`
-Toggle + expandable detail row. Used in the Control Center for network/bluetooth sections. Owns its background and, when `expandable`, an embedded detail viewport — no outer `Rectangle`/`Column`/`MatusDetailHost` bubble needed (the card stretches seamlessly via the inner `Column.implicitHeight`).
-*   **Expandable detail (self-contained):** Mirrors `MatusSliderRow` (§3.2): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → detail `Loader.sourceComponent`) holds the detail content (e.g. `innerContent: CCDetails.NetworkDetail { bar: root.bar }`). `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state. Expand/collapse uses the spatial/effects curve split.
+Toggle + expandable detail row. Used in the Control Center for network/bluetooth sections. Owns its background and, when `expandable`, an embedded warm detail viewport delegating to `MatusDetailHost` (§5.4) — no outer `Rectangle`/`Column` bubble needed (the card stretches seamlessly via the inner `Column.implicitHeight`).
+*   **Expandable detail:** Mirrors `MatusSliderRow` (§3.2): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → host `sourceComponent`) holds the detail content (e.g. `innerContent: CCDetails.NetworkDetail { bar: root.bar }`), `holderOpen` (`bool`, Default: `true`) forwards the hosting panel's open state so the warm content flushes on holder close. `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state.
 *   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
 
 ### 4.4 `MatusTextInputRow`
@@ -276,13 +277,21 @@ Self-contained modal dialog built on `MatusCenteredModal`. Handles text entries,
 *   **Lazy body:** The dialog body lives in an internal `Loader` activated by `show(title, subtitle, description, btnLabel)` and destroyed after the close animation — always drive it through `show()`, never `isOpen`, and keep consumer state on the root, not inside the popup's children.
 
 ### 5.4 `MatusDetailHost`
-Viewport-revealing animator for detail modules. **Note:** For Control Center rows, `MatusControlRow`/`MatusSliderRow` now embed their own expandable detail viewport (`innerContentHeight` + `innerContent`), so this component and the Pattern A bubble ceremony are no longer needed there (see §3.2 / §4.3). `MatusDetailHost` remains available for other standalone detail hosts.
-*   **Viewport Pattern:** Animates its own height to match `detailHeight` while keeping the loaded child size stable. Prevents squishing children.
-*   **Timing Pattern:** Uses **spatial** curve for expand (overshoots) and **effects** curve for collapse (reaches zero smoothly without clamping dead zones).
-*   **Quickshell Caveat:** Always load content using `source: "file.qml"` rather than `sourceComponent: Component`. Component scopes break bindings inside delegate repeaters in Quickshell.
+Warm detail viewport: animates its height open/closed and manages the detail content's lifecycle as a **warm loader** — an embedded `MatusDestroyableLoader { retainOnClose: true }` whose `active` is binding-driven by an internal `warm` flag (the toggle/pending pattern stays unused). The single implementation behind every expandable detail in the shell: embedded in `MatusControlRow`/`MatusSliderRow` (CC row details), and standalone (MediaPlayer lyrics via `source`, Hub `BarWidgetPicker` dropdown via `source` + auto-height).
+*   **Warm lifecycle:** First expand loads the content; collapse keeps it instantiated so re-expands are instant. Warmth also keeps content visible through the collapse animation (no blank flash mid-animation).
+*   **Holder flush:** Wire the hosting panel's open state to `holderOpen` (e.g. `holderOpen: root.isOpen` from a `BarPopout`). When it flips false, the host flushes itself after a delay sized to cover the holder's close plus a detail collapse animation (`motionDurationFastSpatial + plainDurationShort4`) — reopening before the timer fires keeps the content warm, and reopening while still `expanded` (e.g. persisted lyrics) re-warms it automatically. `flush()` forces an immediate release. Holders that are destroyed on close (Hub subpages) get an implicit flush via destruction — no wiring needed.
+*   **Properties:**
+    *   `expanded` (`bool`): Open state. Callers own single-active-section coordination (e.g. `expanded: root.expandedSection === "network"`).
+    *   `detailHeight` (`real`, Default: `300`): Fixed viewport height, or `-1` to auto-track the loaded item's `implicitHeight` (used by `BarWidgetPicker`; item must derive its implicitHeight from width only, no height loops).
+    *   `holderOpen` (`bool`, Default: `true`): Hosting panel's open state — the self-flush trigger.
+    *   `source` (`url`) / `sourceComponent` (`Component`): Content to load; set exactly one.
+    *   `item` (readonly alias): The loaded item, for `Connections`-based signal forwarding (see `BarWidgetPicker`).
+*   **Expansion hook:** loaded content may define an optional `detailExpanded()` function — the host invokes it on *every* expand (cold and warm). Use it to re-run open-time visuals (e.g. the CC network/bluetooth scan progress bars) that `Component.onCompleted` can't cover once content stays warm; the dispatch is `typeof`-guarded, so content without the hook is unaffected.
+*   **Timing Pattern:** Expand uses the **spatial** curve (overshoots), collapse the **effects** curve (settles to zero without clamping dead zones).
+*   **Quickshell Caveat:** Prefer `source: "file.qml"` over `sourceComponent:` — component scopes break bindings inside delegate repeaters in Quickshell. `sourceComponent` is safe for self-contained detail files (own `id: root`, singletons, `required property` delegates — the CC row details) and for content with no delegate-repeater bindings into outer scope. When inline content references outer state through a Repeater (e.g. widget pill grids), extract it to a self-contained file loaded via `source` (see `AvailableWidgetFlow.qml`). Source-loaded content gets **no outer-scope bindings**: forward data in with `Binding { target: host.item; property: ...; value: ... }` (null-target safe while unloaded) and events out with `Connections { target: host.item }`.
 *   **Spacing Jump Gotcha:**
     When `MatusDetailHost` is placed inside a `Column` with `spacing`, the parent Column instantly removes the spacing when `MatusDetailHost` becomes `visible: false` at the end of collapse, causing a layout jump.
-    *   **Pattern A — Outer Rectangle Bubble (for CC rows):** Replace the wrapper `Column` with a single `Rectangle` whose `height` tracks the inner `Column`'s `implicitHeight`. This gives one seamless rounded card that stretches as the detail animates. Set `color: "transparent"` on the row and detail content:
+    *   **Pattern A — Outer Rectangle Bubble (custom expandable rows):** Replace the wrapper `Column` with a single `Rectangle` whose `height` tracks the inner `Column`'s `implicitHeight`. This gives one seamless rounded card that stretches as the detail animates. Set `color: "transparent"` on the row and detail content. (Rows embedding the host internally — `MatusControlRow`/`MatusSliderRow` — already provide this; use Pattern A only when composing custom rows.)
         ```qml
         Rectangle {
             width: parent.width
@@ -323,6 +332,7 @@ Reusable panel loader with two modes, selected by `retainOnClose`. Extends `Load
     *   **Dynamic dispatch caveat:** `item[methodName]()` resolves at call time; a typo'd method name fails silently with `undefined is not a function`. Internal component with one current caller, so no schema validation — add a `MatusLogger` trace if more `toggleAs` callers appear.
     *   `retainOnClose: false` (default) — **destroy-on-close.** The instance is freed when it emits `closeFinished`. For rarely-accessed panels (PowerMenu, Hub). Hub uses this so each open is a fresh `FloatingWindow` — a destroyed surface can't accumulate user-resize state, so the Hub always reopens at default dimensions (mirrors caelestia nexus `WindowFactory.qml`). Don't apply destroy-on-close to panels whose state should persist across toggles.
     *   `retainOnClose: true` — **warm-cache.** The instance survives `closeFinished` so re-opens are instant. For frequently-accessed panels (ControlCenter, NotificationPanel, MediaPlayer, PowerProfile). The caller frees it via `flush()`, which sets `active = false` only if the panel is not currently open (`!item.isOpen`). `flush()` is hooked to `MatusIdleService` (`onSleepRequested`, `onScreenIsOffChanged`) so warm panels are reclaimed on suspend/screen-off.
+    *   **Detail hosts:** `MatusDetailHost` (§5.4) embeds this type with `retainOnClose: true` as the warm-loader standard for detail content — but drives `active` via binding on its internal `warm` flag instead of `toggle()`/`flush()`, so a detail flushes on holder close rather than panel `closeFinished`.
 
 ### 5.6 `MatusFloatingWindow`
 Styled xdg toplevel window (`Components/Overlays/MatusFloatingWindow.qml`) used by the Hub — rounded card, optional shadow, themed surface color, with built-in focus-restore handling: snapshots the focused workspace/toplevel on open and re-anchors the workspace before unmap to bypass Hyprland's MRU fallback on empty workspaces (gotcha #12). Matched by Hyprland window rules (class + title), not a layer surface.

@@ -137,6 +137,7 @@ Item {
                 MediaPlayerContent {
                     width: parent.width
                     revealActive: root.isOpen
+                    holderOpen: root.isOpen
                     onFocusRequested: {
                         if (root.isOpen)
                             root.close();

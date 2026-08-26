@@ -11,6 +11,8 @@ Rectangle {
     // --- Public API ---
     property var detailHeightForSection: null
     property string expandedSection: ""
+    // Open state of the control center popout, forwarded to the warm detail hosts.
+    property bool holderOpen: true
     property var bar: null
 
     signal expandRequested(string section)
@@ -39,6 +41,7 @@ Rectangle {
             expandable: true
             expanded: root.expandedSection === "network"
             innerContentHeight: root.detailHeightForSection ? root.detailHeightForSection("network") : 300
+            holderOpen: root.holderOpen
             onToggleClicked: MatusNetworkService.toggleWifi()
             onExpandClicked: root.expandRequested("network")
             onIconClicked: MatusNetworkService.toggleWifi()
@@ -65,6 +68,7 @@ Rectangle {
             expandable: true
             expanded: root.expandedSection === "bluetooth"
             innerContentHeight: root.detailHeightForSection ? root.detailHeightForSection("bluetooth") : 300
+            holderOpen: root.holderOpen
             onToggleClicked: MatusBluetoothService.toggle()
             onExpandClicked: root.expandRequested("bluetooth")
             onIconClicked: MatusBluetoothService.toggle()
