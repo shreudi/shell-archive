@@ -100,7 +100,7 @@ Matushell/
 │   │   ├── MatusCenteredModal    # Own-PanelWindow centered modal (confirm popup, power menu)
 │   │   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog (lazy body, destroyed after close)
 │   │   ├── MatusDestroyableLoader # Loader with toggle/pending/timer pattern + retainOnClose modes
-│   │   ├── MatusDetailHost       # Animated detail panel host with retained state
+│   │   ├── MatusDetailHost       # Warm detail viewport host (warm loader, flushes on holder close)
 │   │   └── MatusFloatingWindow   # Styled xdg toplevel window (Hub) with focus-restore handling
 │   ├── Shapes/              # M3 Expressive shape library
 │   │   ├── MaterialShape         # Wrapper exposing 35 shape presets

@@ -36,6 +36,14 @@ Rectangle {
 
     readonly property var errorStatuses: ["invalid_password", "invalid_credentials", "timeout", "failed"]
 
+    // Warm-detail expansion hook (called by MatusDetailHost on every expand):
+    // re-trigger the scan progress visuals — Component.onCompleted only runs
+    // on the cold first load, and the scan itself keeps running while warm.
+    function detailExpanded() {
+        if (!root.showEthernet && MatusNetworkService.wifiEnabled && MatusNetworkService.isScanning)
+            progressShowDelay.restart();
+    }
+
     function showPasswordPopup(targetSsid, targetBssid) {
         pendingPasswordSsid = targetSsid;
         pendingPasswordBssid = targetBssid;
@@ -51,7 +59,8 @@ Rectangle {
     color: "transparent"
     clip: true
 
-    // Scan lifecycle: start scan on open, stop on close
+    // Scan lifecycle: start scan on first open; it keeps running while the
+    // detail stays warm and is stopped when the holder flushes the content.
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail opened, triggering scan");
         if (!root.showEthernet) {

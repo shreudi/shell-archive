@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Overlays
 import qs.Components.Rows
 import qs.Components.Visual
 
@@ -35,14 +36,15 @@ MatusConnectedRect {
     property int rowHeightOverride: 0
     property bool updateOnRelease: false
     property real innerContentHeight: 250
-    property alias innerContent: contentLoader.sourceComponent
+    property alias innerContent: detailHost.sourceComponent
+    // Open state of the hosting panel — forwarded to the warm detail host,
+    // which flushes its content when the holder closes.
+    property bool holderOpen: true
     // Expose the internal slider directly for advanced/direct layout logic
     property alias slider: slider
     readonly property bool hasTitle: root.mode !== MatusSliderRow.Mode.Compact && root.title !== ""
     readonly property bool hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
     readonly property bool hideLeftIcon: root.sliderIconMode === MatusSlider.IconMode.Inset
-    // Expand uses the spatial (overshoot) curve, collapse the effects curve.
-    property bool expanding: false
     readonly property real compactHeight: {
         switch (root.sliderVariant) {
         case MatusSlider.Variant.XXS:
@@ -83,8 +85,6 @@ MatusConnectedRect {
     // Standardized row dimming; sliderEnabled additionally dims when only the
     // track is unusable (e.g. missing audio device).
     opacity: root.enabled && root.sliderEnabled ? 1 : Theming.opacityDisabled
-
-    onExpandedChanged: root.expanding = root.expanded
 
     Column {
         id: layoutColumn
@@ -221,32 +221,16 @@ MatusConnectedRect {
             }
         }
 
-        // Expandable detail viewport: clip + height animation + lazy Loader.
-        // The root Rectangle height tracks layoutColumn.implicitHeight, so the
-        // single rounded card stretches seamlessly as the detail animates open.
-        Item {
-            id: contentWrapper
+        // Warm detail viewport: expand/collapse animation and content
+        // retention are owned by MatusDetailHost. The root height tracks
+        // layoutColumn.implicitHeight, so the single rounded card stretches
+        // seamlessly as the detail animates open.
+        MatusDetailHost {
+            id: detailHost
 
-            width: parent.width
-            height: root.expandable && root.expanded ? root.innerContentHeight : 0
-            visible: (root.expandable && root.expanded) || height > 0.5
-            clip: true
-
-            Behavior on height {
-                NumberAnimation {
-                    duration: Theming.motionDurationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root.expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
-                }
-            }
-
-            Loader {
-                id: contentLoader
-
-                width: parent.width
-                height: root.innerContentHeight
-                active: (root.expandable && root.expanded) || contentWrapper.height > 0.5
-            }
+            expanded: root.expandable && root.expanded
+            detailHeight: root.innerContentHeight
+            holderOpen: root.holderOpen
         }
     }
 }

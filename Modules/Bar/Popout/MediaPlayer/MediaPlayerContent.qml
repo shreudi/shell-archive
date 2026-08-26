@@ -21,6 +21,8 @@ Item {
     readonly property string artUrl: player ? player.trackArtUrl : ""
     readonly property bool lyricsActive: MatusLyricsService.lyricsVisible
     property bool revealActive: true
+    // Open state of the media player popout, forwarded to the warm lyrics host.
+    property bool holderOpen: true
 
     signal focusRequested
 
@@ -360,9 +362,9 @@ Item {
 
                 MatusDetailHost {
                     width: parent.width
-                    section: "lyrics"
-                    expandedSection: root.lyricsActive ? "lyrics" : ""
+                    expanded: root.lyricsActive
                     detailHeight: 250 * Theming.paddingMultiplier
+                    holderOpen: root.holderOpen
                     source: Qt.resolvedUrl("LyricsView.qml")
                 }
 

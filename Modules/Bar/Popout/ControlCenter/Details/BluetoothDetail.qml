@@ -28,11 +28,20 @@ Rectangle {
 
     readonly property var errorStatuses: ["failed"]
 
+    // Warm-detail expansion hook (called by MatusDetailHost on every expand):
+    // re-trigger the discovery progress visuals — Component.onCompleted only
+    // runs on the cold first load, and discovery keeps running while warm.
+    function detailExpanded() {
+        if (MatusBluetoothService.btEnabled && MatusBluetoothService.discovering)
+            progressShowDelay.restart();
+    }
+
     anchors.fill: parent
     color: "transparent"
     clip: true
 
-    // Discovery lifecycle: start on open, stop on close
+    // Discovery lifecycle: start on first open; it keeps running while the
+    // detail stays warm and is stopped when the holder flushes the content.
     Component.onCompleted: {
         MatusLogger.log("BtDetail", "Bluetooth detail opened, starting discovery");
         if (MatusBluetoothService.btEnabled) {
