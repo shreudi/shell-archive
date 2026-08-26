@@ -10,8 +10,6 @@ Item {
 
     // --- Test Mode ---
     // Fake battery states so the UI can be tweaked on machines without one.
-    // Toggle like MatusLogger.debug — flip one line:
-    // Low = test1 (error color) | Normal = test2 | Charging = test3 (bolt overlay)
     enum TestMode {
         Off,
         Low,
@@ -24,7 +22,7 @@ Item {
     // exercise specific UI branches (icon bars, error color, bolt overlay).
     readonly property bool testActive: testMode !== MatusBatteryService.TestMode.Off
     readonly property bool testCharging: testMode === MatusBatteryService.TestMode.Charging
-    readonly property int testPercentage: testMode === MatusBatteryService.TestMode.Low ? 15 : testMode === MatusBatteryService.TestMode.Normal ? 72 : 58
+    readonly property int testPercentage: testMode === MatusBatteryService.TestMode.Low ? 15 : testMode === MatusBatteryService.TestMode.Normal ? 85 : 50
     readonly property int testHealth: testMode === MatusBatteryService.TestMode.Low ? 82 : 92
     readonly property string testStatus: testCharging ? "Charging" : "Discharging"
     readonly property string testTime: testMode === MatusBatteryService.TestMode.Low ? "18m" : testCharging ? "32m" : "3h 46m"
