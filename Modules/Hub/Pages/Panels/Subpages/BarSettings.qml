@@ -99,7 +99,8 @@ Column {
         {
             "id": "audioVisualizer",
             "name": "Audio Visualizer",
-            "icon": "graphic_eq"
+            "icon": "graphic_eq",
+            "repeatable": true
         },
         {
             "id": "dotSpacer",
@@ -415,7 +416,7 @@ Column {
 
         visible: MatusConfig.osIconMode === "custom" && MatusConfig.osIconPath !== ""
         first: false
-        last: true
+        last: false
         iconName: "format_color_fill"
         title: "Tint icon"
         active: MatusConfig.osIconTint
@@ -424,6 +425,20 @@ Column {
         onToggled: {
             MatusConfig.osIconTint = !MatusConfig.osIconTint;
             MatusLogger.log("Set", "OS icon tint: " + MatusConfig.osIconTint);
+        }
+    }
+
+    MatusConnectedToggleRow {
+        first: false
+        last: true
+        iconName: "graphic_eq"
+        title: "Visualizer opens media player"
+        active: MatusConfig.visualizerOpensMediaPlayer
+        subtitle: MatusConfig.visualizerOpensMediaPlayer ? "Clicking the visualizer toggles the media player" : "Visualizer is purely visual"
+        checked: MatusConfig.visualizerOpensMediaPlayer
+        onToggled: {
+            MatusConfig.visualizerOpensMediaPlayer = !MatusConfig.visualizerOpensMediaPlayer;
+            MatusLogger.log("Set", "Visualizer opens media player: " + MatusConfig.visualizerOpensMediaPlayer);
         }
     }
 

@@ -162,8 +162,11 @@ Item {
             notificationPanelLoader.toggle();
         }
 
-        function onToggleMediaPlayer() {
-            mediaPlayerLoader.toggle();
+        function onToggleMediaPlayer(anchorWidget) {
+            if (anchorWidget)
+                mediaPlayerLoader.toggleAs("toggleWithAnchor", [anchorWidget]);
+            else
+                mediaPlayerLoader.toggle();
         }
 
         function onTogglePowerProfile() {

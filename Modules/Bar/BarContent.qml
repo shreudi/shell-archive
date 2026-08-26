@@ -91,6 +91,26 @@ Item {
         return "right";
     }
 
+    // Resolve which bar section a widget Item belongs to by walking its parent
+    // chain — layout-config lookup can't distinguish repeatable widgets (e.g.
+    // multiple visualizers placed across sections).
+    function getSectionForWidgetItem(item) {
+        let node = item;
+        while (node) {
+            if (node === leftSection)
+                return "left";
+
+            if (node === middleSection)
+                return "middle";
+
+            if (node === rightSection)
+                return "right";
+
+            node = node.parent;
+        }
+        return "right";
+    }
+
     function getWidgetUrl(widgetId) {
         const formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
         return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
@@ -184,6 +204,8 @@ Item {
             }
 
             MatusBarSection {
+                id: leftSection
+
                 bar: root
                 layout: MatusConfig.barLeftLayout
                 anchors.left: parent.left
@@ -192,6 +214,8 @@ Item {
             }
 
             MatusBarSection {
+                id: middleSection
+
                 bar: root
                 layout: MatusConfig.barMiddleLayout
                 pinCenterWidget: true
@@ -200,6 +224,8 @@ Item {
             }
 
             MatusBarSection {
+                id: rightSection
+
                 bar: root
                 layout: MatusConfig.barRightLayout
                 anchors.right: parent.right

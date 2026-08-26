@@ -12,7 +12,7 @@ MatusBarPillWidget {
     readonly property bool hasPlayer: root.player !== null
     readonly property bool hasTrack: root.hasPlayer && (root.player.trackTitle || root.player.trackArtist)
 
-    onClicked: MatusOverlays.toggleMediaPlayer()
+    onClicked: MatusOverlays.toggleMediaPlayer(root)
 
     MatusIcon {
         Layout.alignment: Qt.AlignVCenter

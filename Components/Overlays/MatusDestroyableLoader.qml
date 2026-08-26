@@ -20,22 +20,24 @@ Loader {
     // --- Local State ---
     property bool pendingToggle: false
     property string pendingMethod: "toggle"
+    property var pendingArgs: null
 
     function toggle() {
         toggleAs("toggle");
     }
 
     // Deep-link entry: invoke a non-default method on the loaded item (e.g.
-    // "toggleWallpaperPicker") instead of the default "toggle".
-    function toggleAs(methodName) {
+    // "toggleWallpaperPicker") instead of the default "toggle". Optional args
+    // are stored and forwarded once the item finishes loading.
+    function toggleAs(methodName, args) {
+        pendingMethod = methodName;
+        pendingArgs = args !== undefined ? args : null;
         if (!active) {
-            pendingMethod = methodName;
             pendingToggle = true;
             active = true;
         } else if (item) {
             initTimer.stop();
-            pendingMethod = methodName;
-            item[methodName]();
+            item[methodName].apply(null, pendingArgs || []);
         }
     }
 
@@ -70,9 +72,10 @@ Loader {
         interval: root.initInterval
         onTriggered: {
             if (root.item)
-                root.item[root.pendingMethod]();
+                root.item[root.pendingMethod].apply(null, root.pendingArgs || []);
 
             root.pendingMethod = "toggle";
+            root.pendingArgs = null;
         }
     }
 }

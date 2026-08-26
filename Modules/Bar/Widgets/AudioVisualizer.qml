@@ -24,6 +24,11 @@ MatusBarPillWidget {
     Component.onCompleted: MatusCavaService.retain()
     Component.onDestruction: MatusCavaService.release()
 
+    onClicked: {
+        if (MatusConfig.visualizerOpensMediaPlayer)
+            MatusOverlays.toggleMediaPlayer(root);
+    }
+
     // Each delegate is a fixed-height slot (maxBarHeight) so the row stays vertically stable;
     // the inner rect is center-pinned and grows symmetrically (no per-frame recentering bounce).
     Repeater {

@@ -104,6 +104,7 @@ Item {
     property alias visualizerBars: adapter.visualizerBars
     property alias visualizerAutoHideDock: adapter.visualizerAutoHideDock
     property alias visualizerSource: adapter.visualizerSource
+    property alias visualizerOpensMediaPlayer: adapter.visualizerOpensMediaPlayer
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -185,6 +186,7 @@ Item {
         readonly property int visualizerBars: 60
         readonly property bool visualizerAutoHideDock: false
         readonly property string visualizerSource: "auto"
+        readonly property bool visualizerOpensMediaPlayer: false
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -364,6 +366,7 @@ Item {
             property int visualizerBars: root.defaults.visualizerBars
             property bool visualizerAutoHideDock: root.defaults.visualizerAutoHideDock
             property string visualizerSource: root.defaults.visualizerSource
+            property bool visualizerOpensMediaPlayer: root.defaults.visualizerOpensMediaPlayer
         }
     }
 }

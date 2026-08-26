@@ -26,11 +26,11 @@ QtObject {
     readonly property bool shellReady: MatusConfig.configLoaded && barContent !== null && drawersContent !== null
 
     // --- Toggle Signals (emitted by widgets + shortcuts, consumed by hosts) ---
+    signal toggleSystemTray(var anchorWidget, var trayItemData)
+    signal toggleMediaPlayer(var anchorWidget)
     signal toggleControlCenter
     signal togglePowerMenu
-    signal toggleSystemTray(var anchorWidget, var trayItemData)
     signal toggleNotifPanel
-    signal toggleMediaPlayer
     signal togglePowerProfile
     signal toggleSystemMonitor
     signal toggleLauncher
