@@ -10,8 +10,10 @@ import qs.Core
 // Bluetooth service backed by the Quickshell.Bluetooth API (reactive BlueZ
 // DBus bindings). Device lists are exposed as identity-diffed ScriptModels so
 // delegates are reused instead of rebuilt on every state change. bluetoothctl
-// is only used for pair/trust — Quickshell's Bluetooth API has no pairing
-// agent yet, so interactive PIN pairing must go through bluetoothctl.
+// is only used to initiate pairing — Quickshell's Bluetooth API has no pairing
+// agent yet, so interactive PIN flows need bluetoothctl's agent. A pair exit
+// code of 0 is verified against BlueZ's paired flag before continuing —
+// one-shot bluetoothctl exits 0 even when bonding failed.
 Item {
     id: root
 
@@ -21,6 +23,16 @@ Item {
     readonly property bool btEnabled: (adapter && adapter.enabled) ?? false
     readonly property bool discovering: (adapter && adapter.discovering) ?? false
     readonly property bool connected: devices?.values.some(dev => dev && dev.connected) ?? false
+
+    // Latch between issuing discovering = true and BlueZ confirming it via
+    // PropertiesChanged — quickshell has no in-flight de-dup, so a second
+    // write in that window sends a duplicate StartDiscovery and gets
+    // org.bluez.Error.InProgress back.
+    property bool discoveryPending: false
+
+    // True while WE turned discoverability on for the scan/pairing window and
+    // must restore the previous (usually off) state afterwards
+    property bool discoverabilityLent: false
 
     // All device objects known to BlueZ. Paired devices persist here with
     // their real names while disconnected and even while the adapter is
@@ -155,8 +167,12 @@ Item {
             MatusLogger.warn("BT", "No adapter available");
             return;
         }
-        MatusLogger.log("BT", "Toggling discovery " + (!adapter.discovering ? "on" : "off"));
-        adapter.discovering = !adapter.discovering;
+        // A pending start counts as discovering — a stop issued mid-start races BlueZ
+        if (adapter.discovering || discoveryPending) {
+            stopDiscovery();
+        } else {
+            startDiscovery();
+        }
     }
 
     function startDiscovery() {
@@ -164,10 +180,13 @@ Item {
             MatusLogger.warn("BT", "No adapter available");
             return;
         }
-        if (!adapter.discovering) {
-            MatusLogger.log("BT", "Starting discovery");
-            adapter.discovering = true;
-        }
+        if (adapter.discovering || discoveryPending)
+            return;
+        MatusLogger.log("BT", "Starting discovery");
+        discoveryPending = true;
+        discoveryPendingFallback.restart();
+        lendDiscoverability();
+        adapter.discovering = true;
     }
 
     function stopDiscovery() {
@@ -175,10 +194,42 @@ Item {
             MatusLogger.warn("BT", "No adapter available");
             return;
         }
-        if (adapter.discovering) {
-            MatusLogger.log("BT", "Stopping discovery");
-            adapter.discovering = false;
+        if (!adapter.discovering && !discoveryPending)
+            return;
+        MatusLogger.log("BT", "Stopping discovery");
+        discoveryPending = false;
+        discoveryPendingFallback.stop();
+        retractDiscoverability();
+        adapter.discovering = false;
+    }
+
+    // BlueZ persists adapter capability flags — Pairable:no survives restarts
+    // and silently blocks pairing initiated from headsets. Pairable is
+    // required for bonding from either direction; force it on.
+    function normalizeAdapterCapabilities() {
+        if (!adapter || !adapter.enabled)
+            return;
+        if (!adapter.pairable) {
+            MatusLogger.log("BT", "Enabling pairability");
+            adapter.pairable = true;
         }
+    }
+
+    // Headset-initiated pairing needs the host visible — lend discoverability
+    // for the scan window only and restore afterwards (GNOME-style)
+    function lendDiscoverability() {
+        if (!adapter || !adapter.enabled || adapter.discoverable)
+            return;
+        discoverabilityLent = true;
+        adapter.discoverable = true;
+    }
+
+    function retractDiscoverability() {
+        if (!discoverabilityLent)
+            return;
+        discoverabilityLent = false;
+        if (adapter && adapter.discoverable)
+            adapter.discoverable = false;
     }
 
     function connectDevice(device) {
@@ -211,6 +262,8 @@ Item {
         connectionStatus = "connecting";
         operationTimeout.restart();
         MatusLogger.log("BT", "Connecting to " + connectingDevice);
+        // Native pre-trust (DMS pattern): trusted bonds auto-reconnect and skip service authorization prompts
+        device.trusted = true;
         device.connect();
     }
 
@@ -287,6 +340,23 @@ Item {
         dev.forget();
     }
 
+    // Post-bond continuation of the pair chain. Devices routinely self-connect
+    // right after bonding — calling connect() then trips quickshell's "is
+    // already connected" critical and the status machine would time out into
+    // a false "failed". Trust is a native writable property — no process.
+    function continuePairAfterBond(device) {
+        if (device.connected || device.state === BluetoothDeviceState.Connected) {
+            MatusLogger.log("BT", "Already connected after bonding: " + getDisplayName(device));
+            finishOperation("connected");
+            return;
+        }
+        MatusLogger.log("BT", "Bonded, trusting and connecting " + connectingDevice);
+        connectionStatus = "connecting";
+        operationTimeout.restart();
+        device.trusted = true;
+        device.connect();
+    }
+
     function finishOperation(status) {
         MatusLogger.log("BT", "Operation finished: " + status);
         operationTimeout.stop();
@@ -313,6 +383,7 @@ Item {
             MatusLogger.warn("BT", "No bluetooth adapter available");
         } else {
             MatusLogger.log("BT", "Adapter available: " + (adapter.name || adapter.adapterId || "Unknown"));
+            normalizeAdapterCapabilities();
         }
     }
 
@@ -322,9 +393,9 @@ Item {
     // errors to QML, only the optimistic state rollback).
     Connections {
         function onConnectedChanged() {
-            if (root.connectionStatus === "connecting" && root.activeDevice.connected) {
+            if (root.activeDevice.connected && root.connectionStatus === "connecting") {
                 root.finishOperation("connected");
-            } else if (root.connectionStatus === "disconnecting" && !root.activeDevice.connected) {
+            } else if (!root.activeDevice.connected && root.connectionStatus === "disconnecting") {
                 root.finishOperation("disconnected");
             }
         }
@@ -339,7 +410,7 @@ Item {
         target: root.activeDevice
     }
 
-    // --- bluetoothctl processes (pair/trust only) ---
+    // --- bluetoothctl process (pair initiation only) ---
 
     Process {
         id: btPair
@@ -351,39 +422,47 @@ Item {
             if (root.connectingDeviceAddress === "")
                 return;
 
-            if (exitCode === 0) {
-                MatusLogger.log("BT", "Pairing succeeded, trusting " + root.connectingDevice);
-                root.connectionStatus = "trusting";
-                operationTimeout.restart();
-                btTrust.command = ["bluetoothctl", "trust", root.connectingDeviceAddress];
-                btTrust.running = true;
-            } else {
+            if (exitCode !== 0) {
                 MatusLogger.warn("BT", "Pairing failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
                 root.finishOperation("failed");
+                return;
             }
+
+            // Exit 0 does not imply a bond — verify against BlueZ before trusting
+            MatusLogger.log("BT", "Pair command finished, verifying bond for " + root.connectingDevice);
+            pairVerify.triesLeft = 12; // ~3s at the 250ms interval
+            pairVerify.restart();
         }
     }
 
-    Process {
-        id: btTrust
+    // Confirms the pair command produced a real BlueZ bond before the chain
+    // continues — polling findDevice().paired reads reactive state,
+    // no bluetoothctl output parsing. The immediate first tick catches bonds
+    // that landed before process exit; exhausting the ticks means the device
+    // never bonded (typically: not in pairing mode).
+    Timer {
+        id: pairVerify
 
-        running: false
+        property int triesLeft: 0
 
-        onExited: function (exitCode) {
-            if (root.connectingDeviceAddress === "")
+        interval: 250
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            // Operation may have been finished elsewhere while polling
+            if (root.connectingDeviceAddress === "") {
+                pairVerify.stop();
                 return;
+            }
 
-            if (exitCode === 0) {
-                MatusLogger.log("BT", "Trusted, connecting " + root.connectingDevice);
-                if (root.activeDevice) {
-                    root.connectionStatus = "connecting";
-                    operationTimeout.restart();
-                    root.activeDevice.connect();
-                } else {
-                    root.finishOperation("failed");
-                }
-            } else {
-                MatusLogger.warn("BT", "Trust failed for " + root.connectingDevice + " (exit=" + exitCode + ")");
+            triesLeft--;
+            const dev = root.findDevice(root.connectingDeviceAddress);
+            if (dev && dev.paired) {
+                pairVerify.stop();
+                root.continuePairAfterBond(dev);
+            } else if (triesLeft <= 0) {
+                pairVerify.stop();
+                MatusLogger.warn("BT", "No bond after pair command for " + root.connectingDevice + " — is the device in pairing mode?");
                 root.finishOperation("failed");
             }
         }
@@ -391,15 +470,15 @@ Item {
 
     // Client-side cap on each connect/pair/disconnect stage — the native
     // API has no timeout of its own and bluetoothctl pair can hang on
-    // unavailable devices. Pair/trust get a longer cap because interactive
+    // unavailable devices. Pair gets a longer cap because interactive
     // PIN/passkey confirmation routinely outlasts BlueZ's ~30s agent window.
     Timer {
         id: operationTimeout
 
-        interval: root.connectionStatus === "pairing" || root.connectionStatus === "trusting" ? 60000 : 20000
+        interval: root.connectionStatus === "pairing" ? 60000 : 20000
         repeat: false
         onTriggered: {
-            if (root.connectionStatus === "connecting" || root.connectionStatus === "pairing" || root.connectionStatus === "trusting" || root.connectionStatus === "disconnecting") {
+            if (root.connectionStatus === "connecting" || root.connectionStatus === "pairing" || root.connectionStatus === "disconnecting") {
                 MatusLogger.warn("BT", "Operation timed out: " + root.connectionStatus);
                 root.finishOperation("failed");
             }
@@ -418,13 +497,30 @@ Item {
         }
     }
 
-    // Adapter change logging (state itself is consumed via bindings)
+    // Safety valve for the discovery latch: if StartDiscovery errored,
+    // Discovering never flips true and the latch must clear itself
+    Timer {
+        id: discoveryPendingFallback
+
+        interval: 2000
+        repeat: false
+        onTriggered: root.discoveryPending = false
+    }
+
+    // Adapter change handling: clears the discovery latch once BlueZ confirms
+    // the session (state itself is consumed via bindings)
     Connections {
         function onEnabledChanged() {
             MatusLogger.log("BT", "Adapter enabled: " + root.adapter.enabled);
+            if (root.adapter.enabled)
+                normalizeAdapterCapabilities();
         }
 
         function onDiscoveringChanged() {
+            if (root.discoveryPending && root.adapter.discovering) {
+                root.discoveryPending = false;
+                discoveryPendingFallback.stop();
+            }
             MatusLogger.log("BT", "Adapter discovering: " + root.adapter.discovering);
         }
 

@@ -50,10 +50,14 @@ Matushell integrates with system services using a strict priority ladder. Native
 
 ### 2.5 Bluetooth (`MatusBluetoothService`)
 *   **Backend:** Hybrid:
-    *   `Quickshell.Bluetooth` API for adapter state, device enumeration, reactive paired/connected/name tracking (BlueZ DBus `PropertiesChanged` pushes), connect/disconnect, and forget. Paired devices stay in `adapter.devices` with their real names while disconnected and even while the adapter is powered off — BlueZ only removes them on forget.
-    *   `Process` running `bluetoothctl` for pair/trust only — Quickshell's Bluetooth API has no pairing agent, so interactive PIN pairing must go through bluetoothctl's agent.
+    *   `Quickshell.Bluetooth` API for adapter state, capability flags (`pairable`/`discoverable`), device enumeration, reactive paired/connected/name tracking (BlueZ DBus `PropertiesChanged` pushes), trust (`device.trusted = true`), connect/disconnect, and forget. Paired devices stay in `adapter.devices` with their real names while disconnected and even while the adapter is powered off — BlueZ only removes them on forget.
+    *   `Process` running `bluetoothctl pair` **only to initiate pairing** — Quickshell's Bluetooth API has no pairing agent, so interactive PIN flows need bluetoothctl's agent.
 *   **Rule:** Never poll `bluetoothctl devices Paired/Connected` — `device.paired`/`device.connected`/`device.name` are fully reactive. Expose filtered device lists as `ScriptModel`s with `comparisonMode: ObjectComparison.Identity` so delegates are reused (identity diffing) instead of rebuilt on every state change.
-*   **Rule:** Native `connect()`/`disconnect()` report no errors to QML (only a log + optimistic state rollback). Detect failure by watching `stateChanged` revert to a settled state without a `connected` flip, plus a client-side timeout `Timer`.
+*   **Rule (bond gate):** One-shot `bluetoothctl pair` exits 0 even when bonding fails (e.g. the headset was not in pairing mode). After the pair process exits, poll `findDevice(addr).paired` (~3s cap) and only continue once BlueZ confirms the bond — otherwise you build `Trusted: yes / Paired: no` zombies whose connect attempts loop forever without linking profiles.
+*   **Rule (pre-trust):** Set `device.trusted = true` natively immediately before every `connect()` (DankMaterialShell pattern). Trusted bonds reconnect automatically and authorize services without prompts — no `bluetoothctl trust` process stage needed.
+*   **Rule (failure detection):** Native `connect()`/`disconnect()` report no errors to QML (only a log + optimistic state rollback). Detect failure by watching `stateChanged` revert to a settled state without a `connected` flip, plus a client-side timeout `Timer`. Devices routinely self-connect right after bonding — check `device.connected` before issuing the post-bond connect or quickshell logs an `is already connected` critical followed by a false timeout failure.
+*   **Rule (adapter capabilities):** BlueZ persists `Pairable`/`Discoverable` across restarts — a stored `Pairable: no` blocks headset-initiated pairing entirely (host invisible, incoming pairing refused). Force `pairable = true` whenever the adapter appears/enables, and lend `discoverable = true` only during scan windows (restored by stopDiscovery).
+*   **Rule (discovery dedupe):** quickshell's `adapter.discovering` updates only via BlueZ `PropertiesChanged`, so rapid double-writes send duplicate `StartDiscovery()` calls that get `org.bluez.Error.InProgress`. Gate writes behind a `discoveryPending` latch cleared when `discovering` flips true (with a fallback timer covering StartDiscovery errors).
 
 ### 2.6 System Clock (`Clock.qml`, `DateWidget.qml`)
 *   **Backend:** `Quickshell.SystemClock`.
@@ -89,8 +93,9 @@ To prevent duplicate keypresses on laptop media keys (where `XF86Audio*` is hand
 | Read Audio Volume / Mute | **Pipewire API** | `Connections { target: Pipewire.defaultAudioSink.audio }` |
 | Set Audio Volume / Mute | **Pipewire API** | `sink.audio.volume = val` |
 | List Bluetooth Devices | **Bluetooth API** | `Bluetooth.defaultAdapter.devices` |
-| Connect Bluetooth Device | **Bluetooth API** | `device.connect()` (reactive state) |
-| Pair/Trust Bluetooth Device | **Process (One-shot)** | `["bluetoothctl", "pair/trust", addr]` (no pairing agent in QS API) |
+| Connect Bluetooth Device | **Bluetooth API** | `device.trusted = true` then `device.connect()` (reactive state) |
+| Initiate Bluetooth Pairing | **Process (One-shot)** | `["bluetoothctl", "pair", addr]` (no pairing agent in QS API; verify bond via `device.paired` after) |
+| Trust Bluetooth Device | **Native API** | `device.trusted = true` |
 | Read Laptop Backlight | **FileView (watchChanges)** | `FileView { path: "/sys/class/backlight/..."; watchChanges: true }` |
 | Set Backlight Brightness | **Process (One-shot)** | `Quickshell.execDetached(["brightnessctl", "s", val + "%"])` |
 | Read DDC/Studio Display | **Process (One-shot)** | Query *once* at startup; store in local property |
