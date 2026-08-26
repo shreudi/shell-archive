@@ -75,6 +75,13 @@ Matushell integrates with system services using a strict priority ladder. Native
 *   **Write Pattern (thumbnails):** djb2 hash of the absolute path (pure JS, zero spawns) keys the cache at `~/.cache/matushell/wallthumbs`. `ensureThumb` is fire-and-forget; `wallthumb.sh` does an atomic `tmp → mv`. Wallpapers are write-once — `rm -rf` the dir to force regen.
 *   **Resilience symlink:** `~/.config/Matushell/current` (config artifact, not cache) lets external tools grab the last-used wallpaper without parsing `settings.json`.
 
+### 2.8 Resources (`MatusResourceService`)
+*   **Backend:** Two-tier polling, merged to respect timer convergence (performance.md §3):
+    *   **Fast path (2s):** `/proc/stat` (CPU deltas) and `/proc/meminfo` via `FileView` reloads — zero process spawns.
+    *   **Slow path (5s, staggered):** ONE merged `sh -c` subprocess emitting both CPU temperature (`sensors`, first of `Package id 0` / `Tctl` / `Tdie`) and root disk usage (`df -k /`), separated by a `---` marker and parsed in a single `StdioCollector.onStreamFinished`.
+*   **Properties:** `cpuUsage`, `memUsage`, `diskUsage` (int %), `cpuTemp` (int °C).
+*   **Rule:** Do not split the slow-path metrics into separate processes or timers — one spawn per tick is the budget. If lm-sensors is missing or exposes no package sensor, warn once (`_sensorsWarned`) and leave `cpuTemp` at 0; never spam per-tick.
+
 ---
 
 ## 3. Keyboard & OSD Architecture

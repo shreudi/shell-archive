@@ -13,32 +13,50 @@ MatusBarWidget {
 
     // --- Local State ---
     // Ring accents flip to error past the user's warning thresholds.
-    readonly property bool cpuWarning: MatusCpuService.cpuUsage >= MatusConfig.barMonitorCpuWarningThreshold
-    readonly property bool memoryWarning: MatusMemoryService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold
+    readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.barMonitorCpuWarningThreshold
+    readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold
+    readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.barMonitorTempWarningThreshold
+    readonly property bool diskWarning: MatusResourceService.diskUsage >= MatusConfig.barMonitorDiskWarningThreshold
     readonly property color cpuAccent: cpuWarning ? Theming.error : Theming.primary
     readonly property color memoryAccent: memoryWarning ? Theming.error : Theming.secondary
+    readonly property color tempAccent: tempWarning ? Theming.error : Theming.tertiary
+    readonly property color diskAccent: diskWarning ? Theming.error : Theming.primary
 
-    // CPU + memory monitor slots — rings plus optional percentage readouts
+    // Resource monitor slots — rings plus optional percentage readouts
     RowLayout {
         spacing: Math.round(6 * Theming.spacingMultiplier)
 
         MonitorSlot {
             shown: MatusConfig.barMonitorShowCpu
-            value: MatusCpuService.cpuUsage / 100
+            value: MatusResourceService.cpuUsage / 100
             iconName: "memory"
             accent: root.cpuAccent
         }
 
         MonitorSlot {
             shown: MatusConfig.barMonitorShowMemory
-            value: MatusMemoryService.memUsage / 100
+            value: MatusResourceService.memUsage / 100
             iconName: "memory_alt"
             accent: root.memoryAccent
         }
+
+        MonitorSlot {
+            shown: MatusConfig.barMonitorShowTemp
+            value: MatusResourceService.cpuTemp / 100
+            iconName: "thermostat"
+            accent: root.tempAccent
+            labelSuffix: "°"
+        }
+
+        MonitorSlot {
+            shown: MatusConfig.barMonitorShowDisk
+            value: MatusResourceService.diskUsage / 100
+            iconName: "hard_drive"
+            accent: root.diskAccent
+        }
     }
 
-    // One metric slot: style-switchable ring + optional % label pinned to the
-    // width of "100%" so bar layout doesn't jitter between polls.
+    // One metric slot: style-switchable ring + optional usage label
     component MonitorSlot: RowLayout {
         id: slot
 
@@ -47,6 +65,7 @@ MatusBarWidget {
         property real value: 0
         property string iconName: ""
         property color accent: Theming.primary
+        property string labelSuffix: "%"
 
         visible: shown
         spacing: Theming.spacingSm
@@ -58,19 +77,8 @@ MatusBarWidget {
 
         Text {
             visible: MatusConfig.barMonitorShowValue
-            text: Math.round(slot.value * 100) + "%"
+            text: Math.round(slot.value * 100) + slot.labelSuffix
             color: slot.accent
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-            font.variableAxes: Theming.fontAxesMedium
-            Layout.preferredWidth: pctMetrics.width
-            horizontalAlignment: Text.AlignRight
-        }
-
-        TextMetrics {
-            id: pctMetrics
-
-            text: "100%"
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
             font.variableAxes: Theming.fontAxesMedium

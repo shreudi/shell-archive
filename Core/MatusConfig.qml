@@ -62,10 +62,14 @@ Item {
 
     property alias barMonitorShowCpu: adapter.barMonitorShowCpu
     property alias barMonitorShowMemory: adapter.barMonitorShowMemory
+    property alias barMonitorShowTemp: adapter.barMonitorShowTemp
+    property alias barMonitorShowDisk: adapter.barMonitorShowDisk
     property alias barMonitorShowValue: adapter.barMonitorShowValue
     property alias barMonitorRingStyle: adapter.barMonitorRingStyle
     property alias barMonitorCpuWarningThreshold: adapter.barMonitorCpuWarningThreshold
     property alias barMonitorMemoryWarningThreshold: adapter.barMonitorMemoryWarningThreshold
+    property alias barMonitorTempWarningThreshold: adapter.barMonitorTempWarningThreshold
+    property alias barMonitorDiskWarningThreshold: adapter.barMonitorDiskWarningThreshold
 
     property alias barLeftLayout: adapter.barLeftLayout
     property alias barMiddleLayout: adapter.barMiddleLayout
@@ -146,10 +150,14 @@ Item {
         readonly property int barTrayIconStyle: 0
         readonly property bool barMonitorShowCpu: true
         readonly property bool barMonitorShowMemory: true
+        readonly property bool barMonitorShowTemp: false
+        readonly property bool barMonitorShowDisk: false
         readonly property bool barMonitorShowValue: false
         readonly property string barMonitorRingStyle: "filled"
         readonly property int barMonitorCpuWarningThreshold: 90
         readonly property int barMonitorMemoryWarningThreshold: 95
+        readonly property int barMonitorTempWarningThreshold: 80
+        readonly property int barMonitorDiskWarningThreshold: 90
         readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
         readonly property var barRightLayout: ["systemTray", "colorPicker", "wallpaperToggle", "controlCenterToggle", "dateWidget", "notificationToggle", "audioVisualizer"]
@@ -321,10 +329,14 @@ Item {
             property int barTrayIconStyle: root.defaults.barTrayIconStyle
             property bool barMonitorShowCpu: root.defaults.barMonitorShowCpu
             property bool barMonitorShowMemory: root.defaults.barMonitorShowMemory
+            property bool barMonitorShowTemp: root.defaults.barMonitorShowTemp
+            property bool barMonitorShowDisk: root.defaults.barMonitorShowDisk
             property bool barMonitorShowValue: root.defaults.barMonitorShowValue
             property string barMonitorRingStyle: root.defaults.barMonitorRingStyle
             property int barMonitorCpuWarningThreshold: root.defaults.barMonitorCpuWarningThreshold
             property int barMonitorMemoryWarningThreshold: root.defaults.barMonitorMemoryWarningThreshold
+            property int barMonitorTempWarningThreshold: root.defaults.barMonitorTempWarningThreshold
+            property int barMonitorDiskWarningThreshold: root.defaults.barMonitorDiskWarningThreshold
             property var barLeftLayout: root.defaults.barLeftLayout
             property var barMiddleLayout: root.defaults.barMiddleLayout
             property var barRightLayout: root.defaults.barRightLayout

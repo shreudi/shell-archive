@@ -39,6 +39,34 @@ HubPageBase {
     MatusConnectedToggleRow {
         first: false
         last: false
+        iconName: "thermostat"
+        title: "Temperature ring"
+        active: MatusConfig.barMonitorShowTemp
+        subtitle: MatusConfig.barMonitorShowTemp ? "Show the CPU temperature ring on the bar" : "Hide the CPU temperature ring"
+        checked: MatusConfig.barMonitorShowTemp
+        onToggled: {
+            MatusConfig.barMonitorShowTemp = !MatusConfig.barMonitorShowTemp;
+            MatusLogger.log("Set", "Monitor show temperature: " + MatusConfig.barMonitorShowTemp);
+        }
+    }
+
+    MatusConnectedToggleRow {
+        first: false
+        last: false
+        iconName: "hard_drive"
+        title: "Disk ring"
+        active: MatusConfig.barMonitorShowDisk
+        subtitle: MatusConfig.barMonitorShowDisk ? "Show the root disk usage ring on the bar" : "Hide the disk usage ring"
+        checked: MatusConfig.barMonitorShowDisk
+        onToggled: {
+            MatusConfig.barMonitorShowDisk = !MatusConfig.barMonitorShowDisk;
+            MatusLogger.log("Set", "Monitor show disk: " + MatusConfig.barMonitorShowDisk);
+        }
+    }
+
+    MatusConnectedToggleRow {
+        first: false
+        last: false
         iconName: "percent"
         title: "Show percentage"
         active: MatusConfig.barMonitorShowValue
@@ -92,7 +120,7 @@ HubPageBase {
 
     MatusConnectedStepperRow {
         first: false
-        last: true
+        last: false
         title: "Memory warning threshold"
         subtitle: "Memory ring turns red above this usage"
         iconName: "warning"
@@ -104,6 +132,40 @@ HubPageBase {
         onValueModified: function (newValue) {
             MatusConfig.barMonitorMemoryWarningThreshold = newValue;
             MatusLogger.log("Set", "Memory warning threshold: " + newValue + "%");
+        }
+    }
+
+    MatusConnectedStepperRow {
+        first: false
+        last: false
+        title: "Temperature warning threshold"
+        subtitle: "Temperature ring turns red above this CPU temp"
+        iconName: "warning"
+        value: MatusConfig.barMonitorTempWarningThreshold
+        from: 50
+        to: 110
+        stepSize: 5
+        suffix: "°"
+        onValueModified: function (newValue) {
+            MatusConfig.barMonitorTempWarningThreshold = newValue;
+            MatusLogger.log("Set", "Temperature warning threshold: " + newValue + "°");
+        }
+    }
+
+    MatusConnectedStepperRow {
+        first: false
+        last: true
+        title: "Disk warning threshold"
+        subtitle: "Disk ring turns red above this usage"
+        iconName: "warning"
+        value: MatusConfig.barMonitorDiskWarningThreshold
+        from: 50
+        to: 100
+        stepSize: 5
+        suffix: "%"
+        onValueModified: function (newValue) {
+            MatusConfig.barMonitorDiskWarningThreshold = newValue;
+            MatusLogger.log("Set", "Disk warning threshold: " + newValue + "%");
         }
     }
 }
