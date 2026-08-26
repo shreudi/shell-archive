@@ -5,7 +5,7 @@ import qs.Modules.Bar.Components
 
 MatusBarIconWidget {
     iconName: MatusNotificationService.dndEnabled ? "do_not_disturb_on" : "notifications"
-    active: MatusNotificationService.dndEnabled
+    active: true
     onClicked: MatusOverlays.toggleNotifPanel()
 
     Rectangle {
