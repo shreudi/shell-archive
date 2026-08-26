@@ -161,6 +161,11 @@ Item {
 
         HoverHandler {
             id: contentHoverZone
+
+            // Mask region 6 only exposes the viewport while revealed; mirror that
+            // here so full-surface input during popups can't act as a phantom
+            // reveal zone (the mask drops to null while any popout is open).
+            enabled: root.reveal
         }
 
         Item {
