@@ -72,6 +72,7 @@ ListView {
     }
 }
 ```
+*   **Note (QObject lists):** For lists of QObject wrappers (e.g. `BluetoothDevice`), use `comparisonMode: ObjectComparison.Identity` instead of `objectProp`/`Structure` mode — structural comparison walks every exposed property, so a `name`/`connected` flip registers as remove+insert and recreates delegates. Identity mode diffs by QObject pointer: delegates are reused, moved, or updated in place. See `MatusBluetoothService.pairedDevicesModel`.
 
 ---
 

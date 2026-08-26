@@ -23,7 +23,6 @@ Rectangle {
     property bool isPaired: true
     property bool canInteract: false
     property string busyStatus: ""
-    property string signalStrength: ""
 
     readonly property string subtitleText: {
         if (root.isBusy) {
@@ -38,7 +37,7 @@ Rectangle {
         if (root.isConnected)
             return "Connected";
 
-        return root.isPaired ? "Paired" : (root.signalStrength || "Available");
+        return root.isPaired ? "Saved" : "Available";
     }
 
     // --- Signals ---
