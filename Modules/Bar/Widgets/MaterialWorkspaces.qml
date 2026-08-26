@@ -11,7 +11,7 @@ Item {
 
     // --- Public API ---
     required property var wsMap
-    required property int maxWorkspaceId
+    required property int shownCount
 
     // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
@@ -27,13 +27,15 @@ Item {
     readonly property var funShapes: [MaterialShape.Shape.Slanted, MaterialShape.Shape.Arch, MaterialShape.Shape.Oval, MaterialShape.Shape.Pill, MaterialShape.Shape.Triangle, MaterialShape.Shape.Arrow, MaterialShape.Shape.Diamond, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Gem, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Ghostish]
 
     // --- Derived State ---
-    // ponytail: simplified material workspaces — count up to maxWorkspaceId with uniform cells, sliding active pill sibling
+    // ponytail: material workspaces as a fixed-slot pager (caelestia-style groups):
+    // slot i shows workspace groupOffset + i + 1, so ids past shownCount wrap back to position 1
     readonly property int activeWsId: {
         const all = Hyprland.workspaces.values;
         const active = all.find(ws => ws.active);
         return active ? active.id : 1;
     }
-    readonly property int activeWsIndex: root.activeWsId - 1
+    readonly property int groupOffset: Math.floor((root.activeWsId - 1) / root.shownCount) * root.shownCount
+    readonly property int activeWsIndex: root.activeWsId - root.groupOffset - 1
 
     implicitWidth: row.implicitWidth + pillPadH * 2
     implicitHeight: row.implicitHeight + pillPadV * 2
@@ -56,7 +58,8 @@ Item {
         height: root.cellHeight
         radius: height / 2
         color: Theming.primary
-        visible: root.activeWsIndex >= 0 && root.activeWsIndex < Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId)
+        // Hidden on special workspaces — the page math only holds for positive ids
+        visible: root.activeWsId >= 1 && root.activeWsIndex >= 0 && root.activeWsIndex < root.shownCount
 
         Behavior on x {
             enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
@@ -78,14 +81,14 @@ Item {
         spacing: root.cellSpacing
 
         Repeater {
-            model: root.visible ? Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId) : 0
+            model: root.visible ? root.shownCount : 0
 
             // Per-workspace delegate: shape morphs on active/occupied state
             Item {
                 id: wsDot
 
                 required property int index
-                property int wsId: index + 1
+                property int wsId: root.groupOffset + index + 1
                 property var ws: root.wsMap[wsDot.wsId] || null
 
                 property bool isActive: ws ? ws.active : false
@@ -105,6 +108,8 @@ Item {
                 height: root.cellHeight
 
                 onIsActiveChanged: applyShape()
+                // Page flips swap ids under slots, so occupancy can change without an active flip
+                onIsOccupiedChanged: applyShape()
 
                 Component.onCompleted: applyShape()
 
