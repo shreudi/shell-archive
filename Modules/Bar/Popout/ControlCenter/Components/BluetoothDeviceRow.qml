@@ -29,9 +29,6 @@ Rectangle {
             if (root.busyStatus === "pairing")
                 return "Pairing...";
 
-            if (root.busyStatus === "trusting")
-                return "Trusting...";
-
             return "Connecting...";
         }
         if (root.isConnected)

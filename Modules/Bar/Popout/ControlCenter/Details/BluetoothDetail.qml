@@ -46,8 +46,9 @@ Rectangle {
             offCookie.triggerLeap();
             return;
         }
+        // Discovery kept running while warm — revive visuals only
         if (MatusBluetoothService.discovering)
-            progressShowDelay.restart(); // discovery kept running while warm — revive visuals only
+            progressShowDelay.restart();
         else
             MatusBluetoothService.startDiscovery();
     }
@@ -259,12 +260,20 @@ Rectangle {
                             deviceName: modelData.name || modelData.deviceName || modelData.address || "Unknown Device"
                             deviceIcon: MatusBluetoothService.getDeviceIcon(modelData)
                             isLast: index === availableRepeater.count - 1
+                            // Unbonded devices can transiently report connected
+                            // (implicit-pair attempts) — reflect it so the row
+                            // can't be tapped mid-connection
+                            isConnected: modelData.connected
                             isBusy: MatusBluetoothService.connectingDeviceAddress === modelData.address
                             busyStatus: isBusy ? MatusBluetoothService.connectionStatus : ""
                             isPaired: false
-                            canInteract: MatusBluetoothService.connectingDeviceAddress === ""
+                            canInteract: !isConnected && !isBusy
 
                             onPairRequested: MatusBluetoothService.pairDevice(modelData)
+                            // Unbonded rows can transiently report connected
+                            // (implicit-pair attempts) — keep their disconnect
+                            // affordance functional too
+                            onDisconnectRequested: MatusBluetoothService.disconnectDevice(modelData)
                         }
                     }
                 }

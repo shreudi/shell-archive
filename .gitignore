@@ -41,3 +41,6 @@ dist/
 .claw/
 .sandbox-*/
 .clawd-todos.json
+
+# Opencode artifacts
+.opencode/plans/
