@@ -270,8 +270,19 @@ Item {
                 height: Math.max(0, root.contentHeight * root.contentSpatialProgress)
 
                 // Consume clicks inside the card and return focus to the wrapper.
+                // hoverEnabled turns this into a full-card hover sink: every hover
+                // pass inside the popout then finds a hoverable leaf, keeping the
+                // delivery agent's hoveredLeafItemFound true. Without it, detail
+                // rows appearing under a stationary cursor (cursor resting on the
+                // expand chevron) trigger MouseArea's ItemVisibleHasChanged hover
+                // synthesis, which stamps an epoch-SECONDS timestamp and
+                // permanently poisons the pointing device's velocity tracker —
+                // killing flick momentum shell-wide until restart.
+                // See docs/constraints/gotchas.md §14
+                // CRAZY QT BUG WHO WOULDA THOUGHT :>>
                 MouseArea {
                     anchors.fill: parent
+                    hoverEnabled: true // DONT REMOVE THIS, SEE COMMENT ABOVE
                     onClicked: function (event) {
                         contentHost.forceActiveFocus();
                         event.accepted = true;
