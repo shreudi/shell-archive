@@ -36,12 +36,30 @@ Rectangle {
 
     readonly property var errorStatuses: ["invalid_password", "invalid_credentials", "timeout", "failed"]
 
-    // Warm-detail expansion hook (called by MatusDetailHost on every expand):
-    // re-trigger the scan progress visuals — Component.onCompleted only runs
-    // on the cold first load, and the scan itself keeps running while warm.
+    // Warm-detail expansion hook (called by MatusDetailHost on every expand).
     function detailExpanded() {
-        if (!root.showEthernet && MatusNetworkService.wifiEnabled && MatusNetworkService.isScanning)
-            progressShowDelay.restart();
+        root.openLifecycle();
+    }
+
+    // Open-time lifecycle — run on cold load (Component.onCompleted) AND on
+    // every expand. A quick popout reopen cancels MatusDetailHost's flush, so
+    // warm content survives holder closes and Component.onCompleted never
+    // re-runs; without this hook the detail would keep the previous session's
+    // stale scan results and terminal status feedback ("Connected", errors).
+    function openLifecycle() {
+        if (MatusNetworkService.hasTerminalStatus)
+            MatusNetworkService.connectionStatus = "";
+        if (root.showEthernet)
+            return;
+        if (!MatusNetworkService.wifiEnabled) {
+            offCookie.triggerLeap();
+            return;
+        }
+        root.scanStarted = true;
+        if (MatusNetworkService.isScanning)
+            progressShowDelay.restart(); // scan kept running while warm — revive visuals only
+        else
+            MatusNetworkService.scanWifi();
     }
 
     function showPasswordPopup(targetSsid, targetBssid) {
@@ -63,14 +81,7 @@ Rectangle {
     // detail stays warm and is stopped when the holder flushes the content.
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail opened, triggering scan");
-        if (!root.showEthernet) {
-            if (MatusNetworkService.wifiEnabled) {
-                root.scanStarted = true;
-                MatusNetworkService.scanWifi();
-            } else {
-                offCookie.triggerLeap();
-            }
-        }
+        root.openLifecycle();
     }
 
     Component.onDestruction: {

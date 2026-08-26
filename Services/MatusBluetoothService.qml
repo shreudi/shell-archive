@@ -60,6 +60,9 @@ Item {
     property string connectingDeviceAddress: ""
     property bool isPairing: false
     property string connectionStatus: ""
+    // Terminal statuses show transient feedback (detail status bar, OSD) and are
+    // auto-cleared by statusClearTimer. Mirrors MatusNetworkService.hasTerminalStatus.
+    readonly property bool hasTerminalStatus: connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed"
 
     function sortDevices(a, b) {
         const aConnected = a.connected;
@@ -300,7 +303,7 @@ Item {
     }
 
     onConnectionStatusChanged: {
-        if (connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed")
+        if (hasTerminalStatus)
             statusClearTimer.restart();
     }
 
@@ -409,7 +412,7 @@ Item {
         interval: 3000
         repeat: false
         onTriggered: {
-            if (root.connectionStatus === "connected" || root.connectionStatus === "disconnected" || root.connectionStatus === "failed")
+            if (root.hasTerminalStatus)
                 root.connectionStatus = "";
         }
     }

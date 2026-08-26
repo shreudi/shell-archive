@@ -28,12 +28,28 @@ Rectangle {
 
     readonly property var errorStatuses: ["failed"]
 
-    // Warm-detail expansion hook (called by MatusDetailHost on every expand):
-    // re-trigger the discovery progress visuals — Component.onCompleted only
-    // runs on the cold first load, and discovery keeps running while warm.
+    // Warm-detail expansion hook (called by MatusDetailHost on every expand).
     function detailExpanded() {
-        if (MatusBluetoothService.btEnabled && MatusBluetoothService.discovering)
-            progressShowDelay.restart();
+        root.openLifecycle();
+    }
+
+    // Open-time lifecycle — run on cold load (Component.onCompleted) AND on
+    // every expand. A quick popout reopen cancels MatusDetailHost's flush, so
+    // warm content survives holder closes and Component.onCompleted never
+    // re-runs; without this hook the detail would keep the previous session's
+    // terminal status feedback ("Connected", errors) and discovery would stay
+    // dead after BlueZ stops it, silently emptying the available-devices list.
+    function openLifecycle() {
+        if (MatusBluetoothService.hasTerminalStatus)
+            MatusBluetoothService.connectionStatus = "";
+        if (!MatusBluetoothService.btEnabled) {
+            offCookie.triggerLeap();
+            return;
+        }
+        if (MatusBluetoothService.discovering)
+            progressShowDelay.restart(); // discovery kept running while warm — revive visuals only
+        else
+            MatusBluetoothService.startDiscovery();
     }
 
     anchors.fill: parent
@@ -44,11 +60,7 @@ Rectangle {
     // detail stays warm and is stopped when the holder flushes the content.
     Component.onCompleted: {
         MatusLogger.log("BtDetail", "Bluetooth detail opened, starting discovery");
-        if (MatusBluetoothService.btEnabled) {
-            MatusBluetoothService.startDiscovery();
-        } else {
-            offCookie.triggerLeap();
-        }
+        root.openLifecycle();
     }
 
     Component.onDestruction: {
