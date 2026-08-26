@@ -237,6 +237,12 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `barTrayCompact` | `bool` | `true` | — | Hide tray icons behind toggle arrow |
 | `barTrayClickExpand` | `bool` | `false` | — | Expand tray on click instead of hover (compact mode only) |
 | `barTrayIconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) |
+| `barMonitorShowCpu` | `bool` | `true` | — | Show CPU ring in the system monitor widget |
+| `barMonitorShowMemory` | `bool` | `true` | — | Show memory ring in the system monitor widget |
+| `barMonitorShowValue` | `bool` | `false` | — | Show percentage readout next to monitor rings |
+| `barMonitorRingStyle` | `string` | `"filled"` | — | Monitor ring style (`"filled"` = pie disc, `"outline"` = gapped arcs) |
+| `barMonitorCpuWarningThreshold` | `int` | `90` | — | CPU % above which the monitor ring turns error color |
+| `barMonitorMemoryWarningThreshold` | `int` | `95` | — | Memory % above which the monitor ring turns error color |
 | `screenCornerMode`    | `int`  | `2`     | — | Bezel rounding mode (0=Off, 1=Always, 2=Auto) |
 | `screenCornerRadius`  | `int`  | `23`    | — | Bezel curve radius |
 | `dockEnabled`         | `bool` | `true`  | — | Show/hide the dock widget |

@@ -87,6 +87,10 @@ Singleton {
                 Component {
                     WorkspaceSettings {}
                 }
+
+                Component {
+                    SystemMonitorSettings {}
+                }
             }
         },
         // 5 — Services

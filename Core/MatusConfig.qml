@@ -60,6 +60,13 @@ Item {
     property alias barTrayClickExpand: adapter.barTrayClickExpand
     property alias barTrayIconStyle: adapter.barTrayIconStyle
 
+    property alias barMonitorShowCpu: adapter.barMonitorShowCpu
+    property alias barMonitorShowMemory: adapter.barMonitorShowMemory
+    property alias barMonitorShowValue: adapter.barMonitorShowValue
+    property alias barMonitorRingStyle: adapter.barMonitorRingStyle
+    property alias barMonitorCpuWarningThreshold: adapter.barMonitorCpuWarningThreshold
+    property alias barMonitorMemoryWarningThreshold: adapter.barMonitorMemoryWarningThreshold
+
     property alias barLeftLayout: adapter.barLeftLayout
     property alias barMiddleLayout: adapter.barMiddleLayout
     property alias barRightLayout: adapter.barRightLayout
@@ -137,6 +144,12 @@ Item {
         readonly property bool barTrayCompact: true
         readonly property bool barTrayClickExpand: false
         readonly property int barTrayIconStyle: 0
+        readonly property bool barMonitorShowCpu: true
+        readonly property bool barMonitorShowMemory: true
+        readonly property bool barMonitorShowValue: false
+        readonly property string barMonitorRingStyle: "filled"
+        readonly property int barMonitorCpuWarningThreshold: 90
+        readonly property int barMonitorMemoryWarningThreshold: 95
         readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
         readonly property var barRightLayout: ["systemTray", "colorPicker", "wallpaperToggle", "controlCenterToggle", "dateWidget", "notificationToggle", "audioVisualizer"]
@@ -306,6 +319,12 @@ Item {
             property bool barTrayCompact: root.defaults.barTrayCompact
             property bool barTrayClickExpand: root.defaults.barTrayClickExpand
             property int barTrayIconStyle: root.defaults.barTrayIconStyle
+            property bool barMonitorShowCpu: root.defaults.barMonitorShowCpu
+            property bool barMonitorShowMemory: root.defaults.barMonitorShowMemory
+            property bool barMonitorShowValue: root.defaults.barMonitorShowValue
+            property string barMonitorRingStyle: root.defaults.barMonitorRingStyle
+            property int barMonitorCpuWarningThreshold: root.defaults.barMonitorCpuWarningThreshold
+            property int barMonitorMemoryWarningThreshold: root.defaults.barMonitorMemoryWarningThreshold
             property var barLeftLayout: root.defaults.barLeftLayout
             property var barMiddleLayout: root.defaults.barMiddleLayout
             property var barRightLayout: root.defaults.barRightLayout

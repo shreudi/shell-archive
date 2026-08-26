@@ -41,11 +41,22 @@ HubPageBase {
         id: workspaceRow
 
         first: false
-        last: true
+        last: false
         iconName: "apps"
         title: "Workspace Settings"
         subtitle: "Configure workspace indicator padding and minimum slots count"
         onClicked: root.hubState.openSubPage(4)
+    }
+
+    HubNavRow {
+        id: systemMonitorRow
+
+        first: false
+        last: true
+        iconName: "memory"
+        title: "System Monitor Settings"
+        subtitle: "Configure monitor ring style, visibility, and warning thresholds"
+        onClicked: root.hubState.openSubPage(5)
     }
 
     // Drawer Section

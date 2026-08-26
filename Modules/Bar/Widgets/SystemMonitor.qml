@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -9,44 +11,89 @@ import qs.Modules.Bar.Components
 MatusBarWidget {
     id: root
 
-    // CPU + memory percentage readout with pie-fill rings
+    // --- Local State ---
+    // Ring accents flip to error past the user's warning thresholds.
+    readonly property bool cpuWarning: MatusCpuService.cpuUsage >= MatusConfig.barMonitorCpuWarningThreshold
+    readonly property bool memoryWarning: MatusMemoryService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold
+    readonly property color cpuAccent: cpuWarning ? Theming.error : Theming.primary
+    readonly property color memoryAccent: memoryWarning ? Theming.error : Theming.secondary
+
+    // CPU + memory monitor slots — rings plus optional percentage readouts
     RowLayout {
+        spacing: Math.round(6 * Theming.spacingMultiplier)
+
+        MonitorSlot {
+            shown: MatusConfig.barMonitorShowCpu
+            value: MatusCpuService.cpuUsage / 100
+            iconName: "memory"
+            accent: root.cpuAccent
+        }
+
+        MonitorSlot {
+            shown: MatusConfig.barMonitorShowMemory
+            value: MatusMemoryService.memUsage / 100
+            iconName: "memory_alt"
+            accent: root.memoryAccent
+        }
+    }
+
+    // One metric slot: style-switchable ring + optional % label pinned to the
+    // width of "100%" so bar layout doesn't jitter between polls.
+    component MonitorSlot: RowLayout {
+        id: slot
+
+        // --- Public API ---
+        property bool shown: true
+        property real value: 0
+        property string iconName: ""
+        property color accent: Theming.primary
+
+        visible: shown
         spacing: Theming.spacingSm
 
-        // CPU
-        FilledRing {
-            iconName: "memory"
-            value: MatusCpuService.cpuUsage / 100
-            primary: Theming.withAlpha(Theming.primary, 0.3)
+        Loader {
+            active: slot.shown
+            sourceComponent: MatusConfig.barMonitorRingStyle === "outline" ? outlineComp : filledComp
         }
 
         Text {
-            text: MatusCpuService.cpuUsage + "%"
-            color: Theming.primary
+            visible: MatusConfig.barMonitorShowValue
+            text: Math.round(slot.value * 100) + "%"
+            color: slot.accent
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSizeNormal
+            font.variableAxes: Theming.fontAxesMedium
+            Layout.preferredWidth: pctMetrics.width
+            horizontalAlignment: Text.AlignRight
+        }
+
+        TextMetrics {
+            id: pctMetrics
+
+            text: "100%"
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
             font.variableAxes: Theming.fontAxesMedium
         }
 
-        Rectangle {
-            Layout.preferredWidth: 1
-            Layout.preferredHeight: Math.round(14 * Theming.paddingMultiplier)
-            color: Theming.outlineVariant
+        Component {
+            id: filledComp
+
+            FilledRing {
+                value: slot.value
+                iconName: slot.iconName
+                accent: slot.accent
+            }
         }
 
-        // Memory
-        FilledRing {
-            iconName: "memory_alt"
-            value: MatusMemoryService.memUsage / 100
-            primary: Theming.withAlpha(Theming.secondary, 0.3)
-        }
+        Component {
+            id: outlineComp
 
-        Text {
-            text: MatusMemoryService.memUsage + "%"
-            color: Theming.secondary
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-            font.variableAxes: Theming.fontAxesMedium
+            OutlineRing {
+                value: slot.value
+                iconName: slot.iconName
+                accent: slot.accent
+            }
         }
     }
 
@@ -58,8 +105,7 @@ MatusBarWidget {
         // --- Public API ---
         property real value: 0
         property string iconName: ""
-        property color primary: Theming.withAlpha(Theming.primary, 0.3)
-        property color iconColor: Theming.primary
+        property color accent: Theming.primary
 
         // --- Geometry ---
         readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.74)
@@ -67,6 +113,7 @@ MatusBarWidget {
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
         readonly property real center: ringSize / 2
         readonly property real degree: Math.max(0, Math.min(360, value * 360))
+        readonly property color fillColor: Theming.withAlpha(ring.accent, 0.3)
 
         implicitWidth: ringSize
         implicitHeight: ringSize
@@ -74,8 +121,8 @@ MatusBarWidget {
         // Track: dim full-circle backdrop for the pie to read against.
         Rectangle {
             anchors.fill: parent
-            radius: ringSize / 2
-            color: Theming.withAlpha(ring.primary, 0.15)
+            radius: ring.ringSize / 2
+            color: Theming.withAlpha(ring.fillColor, 0.15)
         }
 
         // Active fill: pie wedge swept clockwise from 12 o'clock.
@@ -85,9 +132,9 @@ MatusBarWidget {
             preferredRendererType: Shape.CurveRenderer
 
             ShapePath {
-                strokeColor: ring.primary
+                strokeColor: ring.fillColor
                 strokeWidth: ring.lineWidth
-                fillColor: ring.primary
+                fillColor: ring.fillColor
                 capStyle: ShapePath.RoundCap
                 startX: ring.center
                 startY: ring.center
@@ -112,7 +159,80 @@ MatusBarWidget {
         MatusIcon {
             text: ring.iconName
             fill: 1
-            color: ring.iconColor
+            color: ring.accent
+            font.pixelSize: Theming.fontSizeLarge
+            anchors.fill: parent
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+    }
+
+    // Outline ring (end4 style): value arc + dimmed track arc, each inset by
+    // a gap angle so the round caps never touch at any fill level.
+    component OutlineRing: Item {
+        id: outline
+
+        // --- Public API ---
+        property real value: 0
+        property string iconName: ""
+        property color accent: Theming.primary
+
+        // --- Geometry ---
+        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.74)
+        readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
+        readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
+        readonly property real center: ringSize / 2
+        readonly property real gapAngle: 360 / 18
+        readonly property real degree: Math.max(0, Math.min(360, value * 360))
+
+        implicitWidth: ringSize
+        implicitHeight: ringSize
+
+        Shape {
+            anchors.fill: parent
+            asynchronous: true
+            preferredRendererType: Shape.CurveRenderer
+
+            // Value arc, inset by the gap on both ends.
+            ShapePath {
+                strokeColor: outline.accent
+                strokeWidth: outline.lineWidth
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+
+                PathAngleArc {
+                    centerX: outline.center
+                    centerY: outline.center
+                    radiusX: outline.arcRadius
+                    radiusY: outline.arcRadius
+                    startAngle: -90 + outline.gapAngle
+                    sweepAngle: Math.max(0, outline.degree - outline.gapAngle * 2)
+                }
+            }
+
+            // Track arc covering the remainder, inset by the gap.
+            ShapePath {
+                strokeColor: Theming.withAlpha(outline.accent, 0.5)
+                strokeWidth: outline.lineWidth
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+
+                PathAngleArc {
+                    centerX: outline.center
+                    centerY: outline.center
+                    radiusX: outline.arcRadius
+                    radiusY: outline.arcRadius
+                    startAngle: -90 + outline.degree + outline.gapAngle
+                    sweepAngle: Math.max(0, 360 - outline.degree - outline.gapAngle * 2)
+                }
+            }
+        }
+
+        // Centered glyph — mirrors MatusIconButton's centering (fill + h/v align).
+        MatusIcon {
+            text: outline.iconName
+            fill: 1
+            color: outline.accent
             font.pixelSize: Theming.fontSizeLarge
             anchors.fill: parent
             horizontalAlignment: Text.AlignHCenter
