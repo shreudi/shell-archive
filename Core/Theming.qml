@@ -215,6 +215,7 @@ Item {
     // --- Font Families ---
 
     readonly property string fontFamily: flexLoader.name
+    readonly property string fontFamilyDisplay: titanOneLoader.name
     readonly property string fontFamilyMono: "Google Sans Code"
     readonly property string fontFamilyNerd: "JetBrainsMono Nerd Font"
     readonly property string fontFamilyIcon: "Material Symbols Rounded"
@@ -555,5 +556,11 @@ Item {
         id: flexLoader
 
         source: Qt.resolvedUrl("../assets/fonts/GoogleSansFlex.ttf")
+    }
+
+    FontLoader {
+        id: titanOneLoader
+
+        source: Qt.resolvedUrl("../assets/fonts/TitanOne-Regular.ttf")
     }
 }
