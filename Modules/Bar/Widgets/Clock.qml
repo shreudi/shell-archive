@@ -200,7 +200,7 @@ MatusBarWidget {
 
                 // Optical lift — Titan One digits read slightly low at dead center
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: -Math.round(2 * Theming.fontMultiplier)
+                anchors.verticalCenterOffset: -Math.round(1 * Theming.fontMultiplier)
                 spacing: 0
 
                 DigitPair {
