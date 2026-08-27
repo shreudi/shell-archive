@@ -60,9 +60,9 @@ Matushell integrates with system services using a strict priority ladder. Native
 *   **Rule (adapter capabilities):** BlueZ persists `Pairable`/`Discoverable` across restarts — a stored `Pairable: no` blocks headset-initiated pairing entirely (host invisible, incoming pairing refused). Force `pairable = true` whenever the adapter appears/enables, and lend `discoverable = true` only during scan windows (restored by stopDiscovery).
 *   **Rule (discovery dedupe):** quickshell's `adapter.discovering` updates only via BlueZ `PropertiesChanged`, so rapid double-writes send duplicate `StartDiscovery()` calls that get `org.bluez.Error.InProgress`. Gate writes behind a `discoveryPending` latch cleared when `discovering` flips true (with a fallback timer covering StartDiscovery errors).
 
-### 2.6 System Clock (`Clock.qml`, `DateWidget.qml`)
+### 2.6 System Clock (`Clock.qml`)
 *   **Backend:** `Quickshell.SystemClock`.
-*   **Rule:** Do not use `new Date()` combined with a QML `Timer`. Bind directly to the `SystemClock.date` property. Specify appropriate precision (e.g., `Seconds` for Clock, `Hours` for Date).
+*   **Rule:** Do not use `new Date()` combined with a QML `Timer`. Bind directly to the `SystemClock.date` property. Specify appropriate precision (`Minutes` for the bar clock widget; `Hours` for date-only displays).
 
 ### 2.7 Wallpaper & Color Generation (`MatusWallpaperService`)
 *   **Backend:** Hybrid:

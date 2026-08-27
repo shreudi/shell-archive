@@ -60,6 +60,11 @@ Item {
     property alias barTrayClickExpand: adapter.barTrayClickExpand
     property alias barTrayIconStyle: adapter.barTrayIconStyle
 
+    property alias clockFormat: adapter.clockFormat
+    property alias clockShowDate: adapter.clockShowDate
+    property alias clockStyle: adapter.clockStyle
+    property alias clockPillBackground: adapter.clockPillBackground
+
     property alias barMonitorShowCpu: adapter.barMonitorShowCpu
     property alias barMonitorShowMemory: adapter.barMonitorShowMemory
     property alias barMonitorShowTemp: adapter.barMonitorShowTemp
@@ -152,6 +157,10 @@ Item {
         readonly property bool barTrayCompact: true
         readonly property bool barTrayClickExpand: false
         readonly property int barTrayIconStyle: 0
+        readonly property string clockFormat: "hh:mm"
+        readonly property bool clockShowDate: true
+        readonly property string clockStyle: "text"
+        readonly property bool clockPillBackground: false
         readonly property bool barMonitorShowCpu: true
         readonly property bool barMonitorShowMemory: true
         readonly property bool barMonitorShowTemp: false
@@ -167,7 +176,7 @@ Item {
         readonly property int barMonitorGpuTempWarningThreshold: 80
         readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
-        readonly property var barRightLayout: ["systemTray", "colorPicker", "wallpaperToggle", "controlCenterToggle", "dateWidget", "notificationToggle", "audioVisualizer"]
+        readonly property var barRightLayout: ["systemTray", "colorPicker", "wallpaperToggle", "controlCenterToggle", "notificationToggle", "audioVisualizer"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
         readonly property string lastPlayerIdentity: ""
@@ -335,6 +344,10 @@ Item {
             property bool barTrayCompact: root.defaults.barTrayCompact
             property bool barTrayClickExpand: root.defaults.barTrayClickExpand
             property int barTrayIconStyle: root.defaults.barTrayIconStyle
+            property string clockFormat: root.defaults.clockFormat
+            property bool clockShowDate: root.defaults.clockShowDate
+            property string clockStyle: root.defaults.clockStyle
+            property bool clockPillBackground: root.defaults.clockPillBackground
             property bool barMonitorShowCpu: root.defaults.barMonitorShowCpu
             property bool barMonitorShowMemory: root.defaults.barMonitorShowMemory
             property bool barMonitorShowTemp: root.defaults.barMonitorShowTemp

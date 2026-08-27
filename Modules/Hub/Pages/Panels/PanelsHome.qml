@@ -27,6 +27,17 @@ HubPageBase {
     }
 
     HubNavRow {
+        id: clockRow
+
+        first: false
+        last: false
+        iconName: "schedule"
+        title: "Clock Settings"
+        subtitle: "Time format, material pill style, and date display"
+        onClicked: root.hubState.openSubPage(2)
+    }
+
+    HubNavRow {
         id: trayRow
 
         first: false
@@ -34,7 +45,7 @@ HubPageBase {
         iconName: "grid_view"
         title: "System Tray Settings"
         subtitle: "Configure compact tray view, hover reveal, and icon tint styling"
-        onClicked: root.hubState.openSubPage(3)
+        onClicked: root.hubState.openSubPage(4)
     }
 
     HubNavRow {
@@ -45,7 +56,7 @@ HubPageBase {
         iconName: "apps"
         title: "Workspace Settings"
         subtitle: "Configure workspace indicator padding and minimum slots count"
-        onClicked: root.hubState.openSubPage(4)
+        onClicked: root.hubState.openSubPage(5)
     }
 
     HubNavRow {
@@ -56,7 +67,7 @@ HubPageBase {
         iconName: "memory"
         title: "System Monitor Settings"
         subtitle: "Configure monitor ring style, visibility, and warning thresholds"
-        onClicked: root.hubState.openSubPage(5)
+        onClicked: root.hubState.openSubPage(6)
     }
 
     // Drawer Section
@@ -73,6 +84,6 @@ HubPageBase {
         iconName: "dock"
         title: "Dock & Launcher"
         subtitle: "Customize application dock pinning, icon styling, and launcher"
-        onClicked: root.hubState.openSubPage(2)
+        onClicked: root.hubState.openSubPage(3)
     }
 }

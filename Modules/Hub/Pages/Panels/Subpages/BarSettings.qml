@@ -47,11 +47,6 @@ Column {
             "icon": "cloudy"
         },
         {
-            "id": "dateWidget",
-            "name": "Date",
-            "icon": "calendar_month"
-        },
-        {
             "id": "powerProfileToggle",
             "name": "Power Profile",
             "icon": "bolt"
@@ -367,7 +362,7 @@ Column {
         id: osIconRow
 
         first: false
-        last: !iconPathRow.visible && !tintIconRow.visible
+        last: false
         interactive: false
         iconName: "dvr"
         title: "OS icon"
@@ -392,7 +387,7 @@ Column {
 
         visible: MatusConfig.osIconMode === "custom"
         first: false
-        last: !tintIconRow.visible
+        last: false
         interactive: false
         iconName: "image"
         title: "Icon path"

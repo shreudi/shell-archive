@@ -10,7 +10,7 @@ Bar-widget shells (`MatusBarWidget` family) and the bar popout host (`BarPopout`
 ## 1. Bar Widget Shells (`Modules/Bar/Components/`)
 
 ### 1.1 `MatusBarWidget`
-Base `MouseArea` for info-display bar widgets (Clock, DateWidget, Weather, SystemMonitor). Provides built-in hover handling and click forwarding. For pill-shaped widgets use `MatusBarPillWidget`, for icon-only widgets use `MatusBarIconWidget`.
+Base `MouseArea` for info-display bar widgets (Clock, Weather, SystemMonitor). Provides built-in hover handling and click forwarding. For pill-shaped widgets use `MatusBarPillWidget`, for icon-only widgets use `MatusBarIconWidget`.
 
 ### 1.2 `MatusBarPillWidget`
 Pill-shaped base container for status bar widgets (e.g., ControlCenterToggle, MediaPlayer, PowerProfileToggle).

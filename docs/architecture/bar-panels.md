@@ -237,6 +237,10 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `barTrayCompact` | `bool` | `true` | — | Hide tray icons behind toggle arrow |
 | `barTrayClickExpand` | `bool` | `false` | — | Expand tray on click instead of hover (compact mode only) |
 | `barTrayIconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) |
+| `clockFormat` | `string` | `"hh:mm"` | — | Clock time format preset (`"hh:mm"` = 24h, `"h:mm ap"` = 12h am/pm, `"h:mm AP"` = 12h AM/PM) |
+| `clockShowDate` | `bool` | `true` | — | Show the date string before the time in the clock widget |
+| `clockStyle` | `string` | `"text"` | — | Clock widget form (`"text"` = plain, `"material"` = end4-style pill form) |
+| `clockPillBackground` | `bool` | `false` | Material | Wrap the whole date + time content in a background pill |
 | `barMonitorShowCpu` | `bool` | `true` | — | Show CPU ring in the system monitor widget |
 | `barMonitorShowMemory` | `bool` | `true` | — | Show memory ring in the system monitor widget |
 | `barMonitorShowTemp` | `bool` | `false` | — | Show CPU temperature ring in the system monitor widget |
