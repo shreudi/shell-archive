@@ -37,16 +37,16 @@ HubPageBase {
         interactive: false
         iconName: "interests"
         title: "Clock style"
-        active: MatusConfig.clockStyle === "material"
-        subtitle: MatusConfig.clockStyle === "material" ? "M3 pill form" : "Plain text"
+        active: MatusConfig.clockStyle !== "text"
+        subtitle: MatusConfig.clockStyle === "material" ? "M3 pill form" : MatusConfig.clockStyle === "pixel" ? "Google Pixel digits" : "Plain text"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Text", "Material"]
-                currentIndex: MatusConfig.clockStyle === "material" ? 1 : 0
+                model: ["Text", "Material", "Pixel"]
+                currentIndex: MatusConfig.clockStyle === "material" ? 1 : MatusConfig.clockStyle === "pixel" ? 2 : 0
                 onSelected: function (index) {
-                    const style = index === 1 ? "material" : "text";
+                    const style = index === 1 ? "material" : index === 2 ? "pixel" : "text";
                     MatusConfig.clockStyle = style;
                     MatusLogger.log("Set", "Clock style: " + style);
                 }

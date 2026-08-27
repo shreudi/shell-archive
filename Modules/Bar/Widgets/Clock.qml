@@ -1,11 +1,13 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Modules.Bar.Components
 
 // Unified clock widget — time (12/24h per clockFormat) with optional date, in
-// plain text form or end4-style material pill form (clockStyle).
+// plain text form, end4-style material pill form, or Nebula-style pixel form
+// (clockStyle).
 MatusBarWidget {
     id: root
 
@@ -25,6 +27,20 @@ MatusBarWidget {
     }
     readonly property string pillTime: timeParts.filter(part => !/^(am|pm)$/i.test(part)).join(":")
 
+    // Pixel form: leading-zero digit pairs from the hour/minute, honoring the
+    // clockFormat preset (12h converts the hour)
+    readonly property bool is12Hour: MatusConfig.clockFormat.toLowerCase().indexOf("ap") !== -1
+    readonly property string hourDigits: {
+        let h = systemClock.date.getHours();
+        if (is12Hour) {
+            h = h % 12;
+            if (h === 0)
+                h = 12;
+        }
+        return ("0" + h).slice(-2);
+    }
+    readonly property string minuteDigits: ("0" + systemClock.date.getMinutes()).slice(-2)
+
     SystemClock {
         id: systemClock
 
@@ -33,7 +49,7 @@ MatusBarWidget {
 
     // Only the active form is instantiated
     Loader {
-        sourceComponent: MatusConfig.clockStyle === "material" ? materialForm : textForm
+        sourceComponent: MatusConfig.clockStyle === "material" ? materialForm : MatusConfig.clockStyle === "pixel" ? pixelForm : textForm
     }
 
     // Plain text form: [date] • [time]
@@ -162,6 +178,149 @@ MatusBarWidget {
                     }
                 }
             }
+        }
+    }
+
+    // Pixel form (Nebula style): two-tone overlapping Titan One digits — the
+    // first digit is knocked out by an oversized mask of the second, which
+    // then tucks into the notch. Hours follow clockFormat; 12h adds a small
+    // bottom-aligned meridian. Date is hidden.
+    Component {
+        id: pixelForm
+
+        // Fixed-height wrapper (same as the material form) — the colon's
+        // bottomPadding nudge would otherwise inflate the row bounds at the
+        // bottom only, pushing the centered glyphs off the bar's midline
+        Item {
+            implicitWidth: pixelRow.implicitWidth
+            implicitHeight: Math.round(34 * Theming.paddingMultiplier)
+
+            RowLayout {
+                id: pixelRow
+
+                // Optical lift — Titan One digits read slightly low at dead center
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -Math.round(2 * Theming.fontMultiplier)
+                spacing: 0
+
+                DigitPair {
+                    digit1: root.hourDigits.charAt(0)
+                    digit2: root.hourDigits.charAt(1)
+                }
+
+                Text {
+                    Layout.leftMargin: Math.round(2 * Theming.fontMultiplier)
+                    Layout.rightMargin: Math.round(2 * Theming.fontMultiplier)
+                    text: ":"
+                    color: Theming.primary
+                    font.family: Theming.fontFamilyDisplay
+                    font.pixelSize: Math.round(30 * Theming.fontMultiplier)
+                    bottomPadding: Math.round(4 * Theming.fontMultiplier)
+                    style: Text.Raised
+                    styleColor: Theming.outline
+                    renderType: Text.NativeRendering
+                }
+
+                DigitPair {
+                    digit1: root.minuteDigits.charAt(0)
+                    digit2: root.minuteDigits.charAt(1)
+                }
+
+                Text {
+                    visible: root.meridian !== ""
+
+                    Layout.bottomMargin: Math.round(4 * Theming.fontMultiplier)
+                    Layout.alignment: Qt.AlignBottom
+                    text: root.meridian
+                    color: Theming.primary
+                    font.family: Theming.fontFamilyDisplay
+                    font.pixelSize: Math.round(12 * Theming.fontMultiplier)
+                    style: Text.Raised
+                    styleColor: Theming.outline
+                    renderType: Text.NativeRendering
+                }
+            }
+        }
+    }
+
+    // One overlapping digit pair (Nebula technique): the invisible source
+    // digit1 renders through a MultiEffect whose inverted mask is carved by an
+    // oversized white glyph of digit2; the visible digit2 then tucks into the
+    // carved notch.
+    component DigitPair: Item {
+        id: pair
+
+        // --- Public API ---
+        property string digit1
+        property string digit2
+
+        // --- Layout ---
+        readonly property int fontSize: Math.round(30 * Theming.fontMultiplier)
+        // How far digit2 tucks into digit1's box
+        readonly property int tuck: Math.round(3 * Theming.fontMultiplier)
+
+        implicitWidth: firstText.implicitWidth - tuck + secondText.implicitWidth
+        implicitHeight: firstText.implicitHeight
+
+        // Source digit — never rendered directly; only feeds the MultiEffect
+        Text {
+            id: firstText
+
+            text: pair.digit1
+            color: Theming.surfaceOn
+            font.family: Theming.fontFamilyDisplay
+            font.pixelSize: pair.fontSize
+            style: Text.Raised
+            styleColor: Theming.outline
+            renderType: Text.NativeRendering
+            layer.enabled: true
+            visible: false
+        }
+
+        // Mask — oversized digit2 glyph in white (alpha only), overlapping
+        // digit1's right edge; carves the notch the visible digit2 sits in
+        Item {
+            id: maskItem
+
+            width: firstText.implicitWidth
+            height: firstText.implicitHeight
+            layer.enabled: true
+            visible: false
+
+            Text {
+                text: pair.digit2
+                color: "white"
+                font.family: Theming.fontFamilyDisplay
+                font.pixelSize: pair.fontSize + Math.round(10 * Theming.fontMultiplier)
+                x: firstText.implicitWidth - Math.round(5 * Theming.fontMultiplier)
+                y: -Math.round(5 * Theming.fontMultiplier)
+                renderType: Text.NativeRendering
+            }
+        }
+
+        MultiEffect {
+            source: firstText
+            width: firstText.implicitWidth
+            height: firstText.implicitHeight
+            maskEnabled: true
+            maskSource: maskItem
+            maskInverted: true
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
+        }
+
+        // Second digit — visible, tucked into the carved notch
+        Text {
+            id: secondText
+
+            x: firstText.implicitWidth - tuck
+            text: pair.digit2
+            color: Theming.primary
+            font.family: Theming.fontFamilyDisplay
+            font.pixelSize: pair.fontSize
+            style: Text.Raised
+            styleColor: Theming.outline
+            renderType: Text.NativeRendering
         }
     }
 }
