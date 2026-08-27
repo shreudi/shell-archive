@@ -37,8 +37,79 @@ Item {
     readonly property int groupOffset: Math.floor((root.activeWsId - 1) / root.shownCount) * root.shownCount
     readonly property int activeWsIndex: root.activeWsId - root.groupOffset - 1
 
+    // --- Hover & Trailing State ---
+    // Hovered cell index, -1 once the pointer leaves the row so the hover
+    // pill collapses back onto the active cell.
+    property int hoveredIndex: -1
+    readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : root.activeWsIndex
+
+    // Dual-speed trailing indices per indicator (end4 AnimatedTabIndexPair
+    // pattern): the lead races ahead while the follow lags behind, so a pill
+    // anchored between the two stretches across the gap and contracts onto
+    // the target cell.
+    property real activeLead: root.activeWsIndex
+    property real activeFollow: root.activeWsIndex
+    property real hoverLead: root.hoverTargetIndex
+    property real hoverFollow: root.hoverTargetIndex
+
+    // Pill geometry from a trailing index pair: x pins to the trailing edge,
+    // width spans exactly from the first cell's start to the last cell's end.
+    function pillX(lead, follow) {
+        return row.x + Math.min(lead, follow) * (root.cellWidth + root.cellSpacing);
+    }
+
+    function pillWidth(lead, follow) {
+        return Math.abs(lead - follow) * (root.cellWidth + root.cellSpacing) + root.cellWidth;
+    }
+
+    // Nearest-cell mapping for the root hover area (end4 pattern): gap-free
+    // index lookup, clamped so the pill padding still targets the edge cells.
+    function cellIndexAt(mx) {
+        const pitch = root.cellWidth + root.cellSpacing;
+        const idx = Math.round((mx - row.x - root.cellWidth / 2) / pitch);
+        return Math.max(0, Math.min(root.shownCount - 1, idx));
+    }
+
     implicitWidth: row.implicitWidth + pillPadH * 2
     implicitHeight: row.implicitHeight + pillPadV * 2
+
+    // Trailing index glides — lead races (100ms), follow lags (300ms); both
+    // stay frozen until the bar reveal animation finishes.
+    Behavior on activeLead {
+        enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+
+        NumberAnimation {
+            duration: 100
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on activeFollow {
+        enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+
+        NumberAnimation {
+            duration: 300
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on hoverLead {
+        enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+
+        NumberAnimation {
+            duration: 100
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on hoverFollow {
+        enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+
+        NumberAnimation {
+            duration: 300
+            easing.type: Easing.OutSine
+        }
+    }
 
     // Pill background fill
     Rectangle {
@@ -47,29 +118,57 @@ Item {
         color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
     }
 
-    // Sliding highlight that tracks the active workspace cell
+    // Hover affordance pill (end4 interaction indicator): trails the pointer
+    // between cells carrying a subtle primary state-layer tint; collapses
+    // back onto the active cell when the pointer leaves the row.
+    Rectangle {
+        id: hoverPill
+
+        parent: root
+        x: Math.round(root.pillX(root.hoverLead, root.hoverFollow))
+        y: Math.round(row.y)
+        width: Math.round(root.pillWidth(root.hoverLead, root.hoverFollow))
+        height: root.cellHeight
+        radius: height / 2
+        color: "transparent"
+        // Same visibility rules as the active pill — page math only holds for positive ids
+        visible: root.activeWsId >= 1 && root.activeWsIndex >= 0 && root.activeWsIndex < root.shownCount
+
+        // The tint is the pill's whole fill (no separate card beneath), so it
+        // runs ~2x the standard M3 hover layer to actually read on the
+        // container background.
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: Theming.withAlpha(Theming.primary, 0.18)
+            opacity: root.hoveredIndex >= 0 ? 1 : 0
+
+            Behavior on opacity {
+                enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+
+                NumberAnimation {
+                    duration: Theming.motionDurationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
+                }
+            }
+        }
+    }
+
+    // Trailing highlight that stretches between cells and contracts onto the
+    // active workspace cell
     Rectangle {
         id: activePill
 
         parent: root
-        x: Math.round(row.x + (root.activeWsIndex * (root.cellWidth + root.cellSpacing)))
+        x: Math.round(root.pillX(root.activeLead, root.activeFollow))
         y: Math.round(row.y)
-        width: root.cellWidth
+        width: Math.round(root.pillWidth(root.activeLead, root.activeFollow))
         height: root.cellHeight
         radius: height / 2
         color: Theming.primary
         // Hidden on special workspaces — the page math only holds for positive ids
         visible: root.activeWsId >= 1 && root.activeWsIndex >= 0 && root.activeWsIndex < root.shownCount
-
-        Behavior on x {
-            enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
-
-            NumberAnimation {
-                duration: Theming.motionDurationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
-            }
-        }
     }
 
     // Workspace cells row
@@ -121,7 +220,7 @@ Item {
                     implicitSize: wsDot.width
                     scale: wsDot.shapeScale
                     shape: wsDot.currentShape
-                    color: wsDot.isActive ? Theming.primaryOn : (wsDot.isOccupied ? Theming.withAlpha(Theming.primary, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint))
+                    color: wsDot.isActive ? Theming.primaryOn : (wsDot.isOccupied ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint))
 
                     Behavior on color {
                         MatusBarColorAnimation {}
@@ -138,7 +237,8 @@ Item {
                     }
                 }
 
-                // Click hit area (oversized for easier targeting)
+                // Click hit area (oversized for easier targeting) — hover is
+                // owned by the root pointer area, which tracks it gap-free
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -Math.round(4 * root.s)
@@ -151,5 +251,19 @@ Item {
                 }
             }
         }
+    }
+
+    // Pointer tracking surface (end4 single-area pattern): spans the whole
+    // widget so the hand cursor shows and hover tracking works everywhere —
+    // no dead zones between cells from hit-area rounding. NoButton keeps
+    // clicks with the cell areas and wheel with the outer scroll handler.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onPositionChanged: mouse => root.hoveredIndex = root.cellIndexAt(mouse.x)
+        onContainsMouseChanged: if (!containsMouse)
+            root.hoveredIndex = -1
     }
 }
