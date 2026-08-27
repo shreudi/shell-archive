@@ -6,9 +6,10 @@ import qs.Core
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Clickable metric tile: usage visual up top, value + label beneath, optional
-// subtext line (e.g. the memory GB readout). Purely presentational — the
-// popout feeds it values and consumes clicks for graph selection.
+// Clickable metric tile: usage visual, value + label beneath, optional subtext
+// line (e.g. the memory GB readout), all vertically centered. Purely
+// presentational — the popout feeds it values and consumes clicks for graph
+// selection.
 Rectangle {
     id: root
 
@@ -37,6 +38,9 @@ Rectangle {
     // the sweep starts mid-animation instead of at the same instant.
     property bool ringRevealed: false
 
+    // Shared visual scale for the liquid shape / ring and its inner glyph.
+    readonly property int shapeSize: Math.round(52 * Theming.paddingMultiplier)
+
     signal clicked
 
     onActiveChanged: {
@@ -50,7 +54,7 @@ Rectangle {
 
     implicitHeight: Math.round(148 * Theming.paddingMultiplier)
     radius: Theming.radius
-    color: ma.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+    color: ma.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
     Behavior on color {
         ColorAnimation {
@@ -88,19 +92,17 @@ Rectangle {
         rippleColor: Theming.surfaceOn
     }
 
-    // Card body — anchored to the top so shapes stay aligned across cards
-    // with and without a subtext line.
+    // Card body — vertically centered; the subtext line rides inside the block
     ColumnLayout {
-        anchors.top: parent.top
+        anchors.verticalCenter: parent.verticalCenter
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.topMargin: Math.round(16 * Theming.paddingMultiplier)
         spacing: Theming.spacingSm
 
         LiquidShape {
             Layout.alignment: Qt.AlignHCenter
             visible: root.display === MetricCard.Display.Liquid
-            implicitSize: Math.round(46 * Theming.paddingMultiplier)
+            implicitSize: root.shapeSize
             fillLevel: root.fillLevel
             shape: root.shape
             iconName: root.iconName
@@ -114,15 +116,15 @@ Rectangle {
             visible: root.display === MetricCard.Display.Ring
             value: root.fillLevel
             revealActive: root.ringRevealed
-            size: Math.round(46 * Theming.paddingMultiplier)
-            thickness: Math.max(2, Math.round(3 * Theming.paddingMultiplier))
+            size: root.shapeSize
+            thickness: Math.max(3, Math.round(4 * Theming.paddingMultiplier))
             indicatorColor: root.accent
             trackColor: Theming.withAlpha(root.accent, 0.15)
             contentItem: MatusIcon {
                 text: root.iconName
                 fill: 1
                 color: root.accent
-                font.pixelSize: Theming.iconSize
+                font.pixelSize: Math.round(root.shapeSize * 0.38)
             }
         }
 
@@ -131,7 +133,7 @@ Rectangle {
             text: root.valueText
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
+            font.pixelSize: Theming.fontSizeLarger
             font.variableAxes: Theming.fontAxesDemiBold
         }
 
@@ -140,7 +142,7 @@ Rectangle {
             text: root.label
             color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmaller
+            font.pixelSize: Theming.fontSizeSmallie
         }
 
         // Subtext elides so long one-liners (e.g. GPU names) never overflow.
@@ -153,7 +155,7 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
             color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
             font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmallest
+            font.pixelSize: Theming.fontSizeSmaller
             font.variableAxes: Theming.fontAxesMedium
         }
     }

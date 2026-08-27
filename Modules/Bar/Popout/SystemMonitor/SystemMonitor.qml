@@ -224,7 +224,7 @@ Item {
                     label: root.labelFor("gpu")
                     valueText: root.valueTextFor("gpu")
                     fillLevel: root.fillLevelFor("gpu")
-                    shape: MaterialShape.Shape.Clover4Leaf
+                    shape: MaterialShape.Shape.Slanted
                     iconName: "developer_board"
                     accent: root.accentFor("gpu")
                     accentOn: root.accentOnFor("gpu")
@@ -257,7 +257,7 @@ Item {
                     Layout.preferredWidth: 2
                     height: root.cardHeight
                     radius: Theming.radius
-                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+                    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
                     Connections {
                         function onDownHistoryChanged() {

@@ -127,9 +127,9 @@ Item {
         enabled: !indeterminate
 
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: Theming.motionCurveFastSpatial
         }
     }
 }
