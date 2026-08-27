@@ -15,12 +15,12 @@ Item {
 
     // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
-    readonly property int pillPadH: Math.round(2 * s)
-    readonly property int pillPadV: Math.round(3 * s)
+    readonly property int pillPadLeft: Math.round(4 * root.s)
+    readonly property int pillPadRight: Math.round(4 * root.s)
 
-    readonly property real cellWidth: Math.round(24 * root.s)
+    readonly property real cellWidth: Math.round(25 * root.s)
     readonly property real cellSpacing: Math.round(8 * root.s)
-    readonly property real cellHeight: Math.round(24 * root.s)
+    readonly property real cellHeight: Math.round(25 * root.s)
 
     // --- Constants ---
     // Fun shapes cycled through when a workspace becomes active (single source of truth).
@@ -70,8 +70,9 @@ Item {
         return Math.max(0, Math.min(root.shownCount - 1, idx));
     }
 
-    implicitWidth: row.implicitWidth + pillPadH * 2
-    implicitHeight: row.implicitHeight + pillPadV * 2
+    implicitWidth: row.implicitWidth + pillPadLeft + pillPadRight
+    // Same pill height as the clock's material background pill
+    implicitHeight: Math.round(34 * root.s)
 
     // Trailing index glides — lead races (100ms), follow lags (300ms); both
     // stay frozen until the bar reveal animation finishes.
@@ -175,7 +176,7 @@ Item {
     Row {
         id: row
 
-        x: Math.round((parent.width - width) / 2)
+        x: root.pillPadLeft
         y: Math.round((parent.height - height) / 2)
         spacing: root.cellSpacing
 
@@ -194,7 +195,7 @@ Item {
                 property bool isOccupied: ws ? (!ws.active && ws.toplevels?.values?.length > 0) : false
 
                 property int currentShape: MaterialShape.Shape.Circle
-                property real shapeScale: isActive ? 0.70 : (isOccupied ? 0.45 : 1 / 3)
+                property real shapeScale: isActive ? 0.75 : (isOccupied ? 0.45 : 1 / 3)
 
                 function applyShape() {
                     if (isActive)
