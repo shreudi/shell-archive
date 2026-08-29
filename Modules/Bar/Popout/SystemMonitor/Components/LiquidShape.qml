@@ -11,8 +11,9 @@ import qs.Components.Visual
 // backdrop plus a live wave surface, masked by the shape silhouette via
 // MultiEffect (same mask stack as MediaShapeButton). While `active` the
 // surface undulates with an opening splash decay (WaveBatteryGauge pattern);
-// idle renders a static level. The glyph flips to its high-contrast "on"
-// tone once liquid covers most of the shape.
+// idle renders a static level. The glyph is dual-toned like the battery
+// percentage text: the submerged portion uses the fill's on-color, with the
+// split tracking the live liquid level.
 Item {
     id: root
 
@@ -25,19 +26,17 @@ Item {
     property color accentOn: Theming.primaryOn
     property bool active: false
 
-    // Fill fraction past which the glyph swaps to its "on" color.
-    property real iconSwapLevel: 0.55
-
     // --- Local State ---
     property real phase: 0
     property real splashAmplitude: 0
+    readonly property real clampedFill: Math.max(0, Math.min(1, root.fillLevel))
     readonly property real baseAmplitude: Theming.paddingMultiplier
     readonly property real currentAmplitude: baseAmplitude + splashAmplitude
 
     function updateWave() {
         var w = width;
         var h = height;
-        var yMid = h * (1 - Math.max(0, Math.min(1, root.fillLevel)));
+        var yMid = h * (1 - root.clampedFill);
         var amp = root.currentAmplitude;
         var ph = root.phase;
         var d = "M 0 " + h;
@@ -137,21 +136,63 @@ Item {
         }
     }
 
-    // Centered metric glyph — mirrors MatusIconButton's centering.
-    MatusIcon {
-        anchors.fill: parent
-        text: root.iconName
-        fill: 1
-        color: root.fillLevel > root.iconSwapLevel ? root.accentOn : root.accent
-        font.pixelSize: Math.round(root.implicitSize * 0.42)
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
+    // Centered metric glyph — dual-tone like the battery percentage text: the
+    // submerged portion uses the fill's on-color, the rest keeps the accent,
+    // so the glyph reads at any level. The split clips at the mean liquid
+    // level (the wave surface oscillates around it).
+    Item {
+        id: glyph
 
-        Behavior on color {
-            ColorAnimation {
-                duration: Theming.motionDurationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+        anchors.fill: parent
+
+        MatusIcon {
+            anchors.fill: parent
+            text: root.iconName
+            fill: 1
+            color: root.accent
+            font.pixelSize: Math.round(root.implicitSize * 0.42)
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theming.motionDurationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastEffects
+                }
+            }
+        }
+
+        // Liquid-covered copy, clipped exactly at the liquid surface
+        Item {
+            id: liquidClip
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            clip: true
+            height: glyph.height * root.clampedFill
+
+            MatusIcon {
+                // Full-size copy pinned to the clip's bottom edge so the
+                // submerged (lower) portion of the glyph shows through.
+                y: liquidClip.height - glyph.height
+                width: glyph.width
+                height: glyph.height
+                text: root.iconName
+                fill: 1
+                color: root.accentOn
+                font.pixelSize: Math.round(root.implicitSize * 0.42)
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theming.motionDurationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
+                    }
+                }
             }
         }
     }
