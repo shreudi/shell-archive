@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.Core
 import qs.Services
-import qs.Components.Visual
+import qs.Components.Shapes
 
 ListView {
     id: root

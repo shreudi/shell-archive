@@ -393,16 +393,7 @@ Rotating "sync" icon for loading/scanning states. Inherits from `Text`, so `colo
     *   `running` (`bool`, Default: `true`): Starts/stops the rotation animation.
     *   `speed` (`int`, Default: `1500`): Full rotation duration in ms.
 
-### 6.7 `MaterialLoadingIndicator`
-Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 Expressive shapes (`SoftBurst → Cookie9Sided → Pill → Sunny → Cookie4Sided → Oval`) every 650ms. Pentagon is excluded — its centroid is off-center (AABB-centered ≠ centroid-centered), causing wobble during rotation (Caelestia drops it for the same reason in icon contexts). The shape morph uses the M3Shapes plugin's built-in auto-morph (350ms spring-like easing). A continuous linear base rotation (0→360 over 4666ms) plus a per-leap underdamped spring (stiffness=180, ζ=0.6) drive the twist (`pos * 60°`) and scale pulse (`1 + vel * 0.14 / v_max`) concurrently (Caelestia approach). Uses `MaterialShape` internally. **No `Matus` prefix** — deliberate exception matching the upstream component name (same convention as `MaterialShape` itself). Heavier than `MatusSpinner`; prefer the spinner for compact/list-row contexts and this one for larger placeholder areas (thumbnail grids, media art loading, full-panel loading states).
-*   **Properties:**
-    *   `loading` (`bool`, Default: `true`): Gates all animations. Set to `false` to stop spin/leap.
-    *   `implicitSize` (`real`, Default: `48`): Sets both `implicitWidth` and `implicitHeight`. Inner shape auto-scales to 0.7× this value, pulsing up to ±14% during each leap.
-    *   `containerColor` (`color`, Default: `Theming.primaryContainer`): Background circle fill.
-    *   `shapeColor` (`color`, Default: `Theming.primaryContainerOn`): Inner morphing shape fill.
-*   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `Modules/Hub/Pages/Style/Subpages/WallpaperPicker.qml` delegate grid for the reference wiring inside a thumbnail loader).
-
-### 6.8 `MatusDivider`
+### 6.7 `MatusDivider`
 Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVariant`. Override `width` or `visible` for special cases. Used between sections in the Control Center and Hub.
 
 ---
@@ -443,7 +434,27 @@ The M3 "nothing" empty-state watermark — a static cluster of three `MaterialSh
     }
     ```
 
-### 7.3 Shape plugin dependency (`qt6-m3shapes-git`)
+### 7.3 `MaterialStateCookie`
+Big state-morphing cookie shape with centered icon/text content — the empty/disabled-state visual for Control Center details (Network, Bluetooth) and the notification panel. Root type is `MaterialShape`; the `ShapePreset` enum maps to shape values internally. **No `Matus` prefix** — part of the `MaterialShape` family.
+*   **Properties:**
+    *   `iconName` (`string`, Default: `""`), `labelText` (`string`, Default: `""`): Centered content; visibility gated by `contentMode`.
+    *   `shapePreset` (`ShapePreset` enum, Default: `Cookie9Sided`): `Cookie4Sided`, `Cookie6Sided`, `Cookie7Sided`, `Cookie9Sided`, `Cookie12Sided`, `Sunny`.
+    *   `contentMode` (`ContentMode` enum, Default: `IconAndText`): `IconOnly`, `TextOnly`, `IconAndText`.
+    *   `containerColor` / `iconColor` / `textColor` (`color`): Defaults follow `Theming.primaryContainer`(+On).
+    *   `size` (`real`, Default: `150 * Theming.paddingMultiplier`): Sets `implicitSize`.
+    *   `verticalCenterOffset` (`real`), `spacing` (`real`).
+*   **Leap animation:** `triggerLeap()` rotates the shape from −35° back to 0 via an underdamped spring (stiffness=180, ζ=0.99); the inner content counter-rotates to stay upright.
+
+### 7.4 `MaterialLoadingIndicator`
+Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 Expressive shapes (`SoftBurst → Cookie9Sided → Pill → Sunny → Cookie4Sided → Oval`) every 650ms. Pentagon is excluded — its centroid is off-center (AABB-centered ≠ centroid-centered), causing wobble during rotation (Caelestia drops it for the same reason in icon contexts). The shape morph uses the M3Shapes plugin's built-in auto-morph (350ms spring-like easing). A continuous linear base rotation (0→360 over 4666ms) plus a per-leap underdamped spring (stiffness=180, ζ=0.99) drive the twist (`pos * 60°`) and scale pulse (`1 + vel * 0.14 / v_max`) concurrently (Caelestia approach). Uses `MaterialShape` internally. **No `Matus` prefix** — deliberate exception matching the upstream component name (same convention as `MaterialShape` itself). Heavier than `MatusSpinner`; prefer the spinner for compact/list-row contexts and this one for larger placeholder areas (thumbnail grids, media art loading, full-panel loading states).
+*   **Properties:**
+    *   `loading` (`bool`, Default: `true`): Gates all animations. Set to `false` to stop spin/leap.
+    *   `implicitSize` (`real`, Default: `48`): Sets both `implicitWidth` and `implicitHeight`. Inner shape auto-scales to 0.7× this value, pulsing up to ±14% during each leap.
+    *   `containerColor` (`color`, Default: `Theming.primaryContainer`): Background circle fill.
+    *   `shapeColor` (`color`, Default: `Theming.primary`): Inner morphing shape fill.
+*   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `Modules/Hub/Pages/Style/Subpages/WallpaperPicker.qml` delegate grid for the reference wiring inside a thumbnail loader).
+
+### 7.5 Shape plugin dependency (`qt6-m3shapes-git`)
 Shape rendering is provided by the external [`M3Shapes`](https://github.com/soramanew/m3shapes) Qt QML plugin, installed from the AUR as `qt6-m3shapes-git` (Apache 2.0; listed in `scripts/install.sh`). It installs to `/usr/lib/qt6/qml/M3Shapes/` with a real `qmldir` + `m3shapes.qmltypes`, so both the QML engine and qmlls resolve `import M3Shapes` through the default system import path — no scanner involvement (Quickshell's scanner only tracks `qs.*` and quoted imports; bare module imports are left to the engine).
 *   **Import only inside the wrapper:** `MaterialShape.qml` imports it as `import M3Shapes as M3` — the alias avoids colliding with the wrapper's own type name. Consumers must keep importing `qs.Components.Shapes` instead.
 *   **Custom shapes:** the plugin exposes polygon factories directly on the item (`polygon()`, `regularPolygon()`, `star()`, `rectangle()`, `squircle()`, `point()`) for use with the `Custom` enum value and `customShape`/`customFromShape`/`customToShape` properties.

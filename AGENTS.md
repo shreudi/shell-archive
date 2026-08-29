@@ -104,10 +104,10 @@ Matushell/
 │   │   └── MatusFloatingWindow   # Styled xdg toplevel window (Hub) with focus-restore handling
 │   ├── Shapes/              # M3 Expressive shape library
 │   │   ├── MaterialShape         # Wrapper exposing 35 shape presets (M3Shapes plugin, AUR qt6-m3shapes-git)
+│   │   ├── MaterialStateCookie   # State morphing cookie shape
+│   │   ├── MaterialLoadingIndicator # Morphing M3 shape loading
 │   │   └── MaterialWatermark     # Decorative empty-state shape cluster
 │   └── Visual/               # Decorators & indicators
-│       ├── MaterialLoadingIndicator # Morphing M3 shape loading
-│       ├── MaterialStateCookie     # State morphing cookie shape
 │       ├── MatusCircularProgress   # M3-style circular progress indicator
 │       ├── MatusDivider            # Thin visual divider line
 │       ├── MatusIcon               # Material Symbols icon text with variable-font axes

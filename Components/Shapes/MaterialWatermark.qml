@@ -1,6 +1,6 @@
 // MaterialWatermark — the M3 "nothing" empty-state watermark: an Arrow /
 // SoftBurst / mirrored-Slanted shape cluster used as a decorative placeholder
-// above empty-state text. Canvas-based like MaterialShape — static by design.
+// above empty-state text. GPU-rendered like MaterialShape — static by design.
 
 import QtQuick
 import qs.Core
