@@ -43,11 +43,9 @@ Item {
     // show when the button is created with isPlaying: true).
     readonly property var playTransitionShape: root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie6Sided
 
-    // Canvas texture resolution (display size minus spacing). The Canvas rasterizes at
-    // baseTextureSize * superSample, then scale shrinks to the displayed size —
-    // supersampling keeps the SoftBurst spike tips sharp during slow continuous rotation.
+    // Shape texture size (display size minus spacing). The spring animates scale
+    // instead of geometry, so this layer-backed texture never resizes mid-animation.
     readonly property real baseTextureSize: (root.isPlaying ? 100 : 65) * root.paddingMultiplier - 2 * Theming.spacing
-    readonly property real superSample: 2.0
 
     property real startSize: 65 * root.paddingMultiplier
     property real targetSize: 65 * root.paddingMultiplier
@@ -160,29 +158,25 @@ Item {
         easing.bezierCurve: Theming.motionCurveDefaultSpatial
     }
 
-    // Background shape — rendered oversized (baseTextureSize × superSample) and
-    // scaled down so animated scale/rotation always samples a crisp edge; the
+    // Background shape — the plugin's analytic AA keeps edges crisp under
+    // scale/rotation, so no supersampling or multisampling is needed; the
     // spring animates a GPU-side scale factor instead of the geometry.
     // Layout stays pinned via x/y centering.
     MaterialShape {
         id: shapeBg
 
-        width: root.baseTextureSize * root.superSample
+        width: root.baseTextureSize
         height: width
-        implicitSize: width
 
-        scale: (root.animSize - 2 * Theming.spacing) / root.baseTextureSize / root.superSample
+        scale: (root.animSize - 2 * Theming.spacing) / root.baseTextureSize
 
         x: (root.width - width) / 2
         y: (root.height - height) / 2
 
-        // Layer + multisample renders into a pristine off-screen buffer before
-        // rotating/scaling — eliminates jagged straight edges.
-        antialiasing: true
-        smooth: true
+        // Layer kept only because the ripple's MultiEffect uses this item as
+        // maskSource, which Qt requires to be a flattened (layer-enabled) texture.
         layer.enabled: true
         layer.smooth: true
-        layer.samples: 4
 
         shape: root.playTransitionShape
         transformOrigin: Item.Center

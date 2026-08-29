@@ -7,6 +7,7 @@ A custom desktop shell for [Hyprland](https://hyprland.org/), built with [Quicks
 - [Quickshell](https://quickshell.outfoxxed.me/) (QML shell framework)
 - [Hyprland](https://hyprland.org/) (Wayland compositor)
 - [Matugen](https://github.com/InioX/matugen) (Material You color generator)
+- `qt6-m3shapes-git` (AUR; M3 shape rendering plugin — **hard dependency since the m3shapes migration: the shell fails to start without it**. Existing installs must install it before pulling)
 - `google-sans` font (or change `Theming.fontFamily`)
 - `material-symbols-rounded` font (or change `Theming.fontFamilyIcon`)
 

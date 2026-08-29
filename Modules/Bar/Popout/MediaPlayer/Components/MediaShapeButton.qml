@@ -61,15 +61,14 @@ Item {
         onTriggered: root.showPressed = false
     }
 
-    // Background shape — layer+multisample keeps straight edges smooth under rotation/scale
+    // Background shape — analytic AA needs no multisampling; the layer exists
+    // only because the ripple's MultiEffect uses this item as maskSource, which
+    // Qt requires to be a flattened (layer-enabled) texture.
     MaterialShape {
         id: shapeBg
 
-        antialiasing: true
-        smooth: true
         layer.enabled: true
         layer.smooth: true
-        layer.samples: 4
 
         anchors.centerIn: parent
         implicitSize: root.buttonSize - 2 * Theming.spacing
