@@ -33,11 +33,11 @@ HubPageBase {
 
     MatusConnectedRow {
         first: false
-        last: false
+        last: MatusConfig.clockStyle === "pixel"
         interactive: false
         iconName: "interests"
         title: "Clock style"
-        active: MatusConfig.clockStyle !== "text"
+        active: true
         subtitle: MatusConfig.clockStyle === "material" ? "M3 pill form" : MatusConfig.clockStyle === "pixel" ? "Google Pixel digits" : "Plain text"
 
         rightChildren: [
@@ -59,6 +59,7 @@ HubPageBase {
         last: !pillBackgroundRow.visible
         iconName: "date_range"
         title: "Show date in clock"
+        visible: MatusConfig.clockStyle !== "pixel"
         active: MatusConfig.clockShowDate
         subtitle: MatusConfig.clockShowDate ? "Date shown before the time" : "Time only"
         checked: MatusConfig.clockShowDate
