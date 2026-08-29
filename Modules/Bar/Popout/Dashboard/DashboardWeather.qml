@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
@@ -25,26 +26,13 @@ Item {
     readonly property int iconSize: Math.round(80 * Theming.paddingMultiplier)
 
     // --- Functions ---
-    // Stagger delay from the reference rhythm, honoring the user's anim speed
-    function scaledMs(base) {
-        return Math.max(1, Math.round(base * MatusConfig.animSpeedScale / 100));
-    }
-
     // Reset every element to its pre-entrance state — the warm loader keeps
     // this content alive between opens, so each open must restart cleanly
     function resetEntrance() {
-        shapeAnim.stop();
-        pillAnim.stop();
-        titleAnim.stop();
-        subtitleAnim.stop();
-
-        heroShape.scale = 0.8;
-        heroShape.rotation = -15;
-        pill.opacity = 0.0;
-        pillTranslate.x = Math.round(30 * Theming.paddingMultiplier);
-        titleText.opacity = 0.0;
-        titleText.scale = 0.9;
-        subtitleText.opacity = 0.0;
+        shapeAnim.reset();
+        pillAnim.reset();
+        titleAnim.reset();
+        subtitleAnim.reset();
     }
 
     function startEntrance() {
@@ -91,32 +79,10 @@ Item {
             scale: 0.8
             rotation: -15
 
-            SequentialAnimation {
+            ShapeSettleAnim {
                 id: shapeAnim
 
-                PauseAnimation {
-                    duration: root.scaledMs(80)
-                }
-
-                ParallelAnimation {
-                    NumberAnimation {
-                        target: heroShape
-                        property: "scale"
-                        to: 1.0
-                        duration: root.scaledMs(1120)
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastSpatial
-                    }
-
-                    NumberAnimation {
-                        target: heroShape
-                        property: "rotation"
-                        to: 0
-                        duration: root.scaledMs(1120)
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.plainEasingStandardDecel
-                    }
-                }
+                target: heroShape
             }
         }
 
@@ -152,33 +118,13 @@ Item {
             x: Math.round(30 * Theming.paddingMultiplier)
         }
 
-        SequentialAnimation {
+        SlideAnim {
             id: pillAnim
 
-            PauseAnimation {
-                duration: root.scaledMs(120)
-            }
-
-            ParallelAnimation {
-                NumberAnimation {
-                    target: pill
-                    property: "opacity"
-                    from: 0.0
-                    to: 1.0
-                    duration: Theming.motionDurationSlowEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveSlowEffects
-                }
-
-                NumberAnimation {
-                    target: pillTranslate
-                    property: "x"
-                    to: 0
-                    duration: Theming.motionDurationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.plainEasingStandardDecel
-                }
-            }
+            target: pill
+            slide: pillTranslate
+            offset: Math.round(30 * Theming.paddingMultiplier)
+            delayBase: 120
         }
 
         RowLayout {
@@ -253,33 +199,11 @@ Item {
                         verticalCenter: parent.verticalCenter
                     }
 
-                    SequentialAnimation {
+                    PopAnim {
                         id: titleAnim
 
-                        PauseAnimation {
-                            duration: root.scaledMs(160)
-                        }
-
-                        ParallelAnimation {
-                            NumberAnimation {
-                                target: titleText
-                                property: "opacity"
-                                from: 0.0
-                                to: 1.0
-                                duration: Theming.motionDurationSlowEffects
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.motionCurveSlowEffects
-                            }
-
-                            NumberAnimation {
-                                target: titleText
-                                property: "scale"
-                                to: 1.0
-                                duration: Theming.motionDurationFastSpatial
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.motionCurveFastSpatial
-                            }
-                        }
+                        target: titleText
+                        delayBase: 160
                     }
                 }
             }
@@ -302,22 +226,11 @@ Item {
 
                 Layout.fillWidth: true
 
-                SequentialAnimation {
+                FadeAnim {
                     id: subtitleAnim
 
-                    PauseAnimation {
-                        duration: root.scaledMs(200)
-                    }
-
-                    NumberAnimation {
-                        target: subtitleText
-                        property: "opacity"
-                        from: 0.0
-                        to: 1.0
-                        duration: Theming.motionDurationSlowEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveSlowEffects
-                    }
+                    target: subtitleText
+                    delayBase: 200
                 }
             }
         }

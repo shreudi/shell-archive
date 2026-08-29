@@ -5,6 +5,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Components.Animations
 
 // Dashboard clock card content, ported from pedro's ClockHeaderCard: an
 // oversized primary circle with 90 rotating ticks and a tertiary hand bleeding
@@ -35,32 +36,15 @@ Item {
     readonly property string displayTime: timeParts.filter(part => !/^(am|pm)$/i.test(part)).join(":")
 
     // --- Functions ---
-    // Stagger delay from the reference rhythm, honoring the user's anim speed
-    function entranceDelay(base) {
-        return Math.max(1, Math.round(base * MatusConfig.animSpeedScale / 100));
-    }
-
     // Reset every element to its pre-entrance state — the warm loader keeps
     // this content alive between opens, so each open must restart cleanly
     function resetEntrance() {
-        circleAnim.stop();
-        handAnim.stop();
-        timeAnim.stop();
-        ampmAnim.stop();
-        dayAnim.stop();
-        dateAnim.stop();
-
-        clockCircle.opacity = 0.0;
-        circleTranslate.x = -Math.round(50 * Theming.paddingMultiplier);
-        clockHand.opacity = 0.0;
-        timeText.opacity = 0.0;
-        timeText.scale = 0.9;
-        ampmText.opacity = 0.0;
-        ampmText.scale = 0.9;
-        dayText.opacity = 0.0;
-        dayTranslate.x = Math.round(20 * Theming.fontMultiplier);
-        dateText.opacity = 0.0;
-        dateTranslate.x = Math.round(20 * Theming.fontMultiplier);
+        circleAnim.reset();
+        handAnim.reset();
+        timeAnim.reset();
+        ampmAnim.reset();
+        dayAnim.reset();
+        dateAnim.reset();
     }
 
     function startEntrance() {
@@ -200,51 +184,20 @@ Item {
                 y: clockCircle.height / 2 - height / 2
             }
 
-            SequentialAnimation {
+            SlideAnim {
                 id: circleAnim
 
-                PauseAnimation {
-                    duration: root.entranceDelay(80)
-                }
-
-                ParallelAnimation {
-                    NumberAnimation {
-                        target: clockCircle
-                        property: "opacity"
-                        from: 0.0
-                        to: 1.0
-                        duration: Theming.motionDurationSlowEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveSlowEffects
-                    }
-
-                    NumberAnimation {
-                        target: circleTranslate
-                        property: "x"
-                        to: 0
-                        duration: Theming.motionDurationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.plainEasingStandardDecel
-                    }
-                }
+                target: clockCircle
+                slide: circleTranslate
+                offset: -Math.round(50 * Theming.paddingMultiplier)
+                delayBase: 80
             }
 
-            SequentialAnimation {
+            FadeAnim {
                 id: handAnim
 
-                PauseAnimation {
-                    duration: root.entranceDelay(200)
-                }
-
-                NumberAnimation {
-                    target: clockHand
-                    property: "opacity"
-                    from: 0.0
-                    to: 1.0
-                    duration: Theming.motionDurationSlowEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveSlowEffects
-                }
+                target: clockHand
+                delayBase: 200
             }
         }
     }
@@ -282,33 +235,11 @@ Item {
                 opacity: 0.0
                 scale: 0.9
 
-                SequentialAnimation {
+                PopAnim {
                     id: timeAnim
 
-                    PauseAnimation {
-                        duration: root.entranceDelay(160)
-                    }
-
-                    ParallelAnimation {
-                        NumberAnimation {
-                            target: timeText
-                            property: "opacity"
-                            from: 0.0
-                            to: 1.0
-                            duration: Theming.motionDurationSlowEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveSlowEffects
-                        }
-
-                        NumberAnimation {
-                            target: timeText
-                            property: "scale"
-                            to: 1.0
-                            duration: Theming.motionDurationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastSpatial
-                        }
-                    }
+                    target: timeText
+                    delayBase: 160
                 }
             }
 
@@ -326,33 +257,11 @@ Item {
                 opacity: 0.0
                 scale: 0.9
 
-                SequentialAnimation {
+                PopAnim {
                     id: ampmAnim
 
-                    PauseAnimation {
-                        duration: root.entranceDelay(220)
-                    }
-
-                    ParallelAnimation {
-                        NumberAnimation {
-                            target: ampmText
-                            property: "opacity"
-                            from: 0.0
-                            to: 1.0
-                            duration: Theming.motionDurationSlowEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveSlowEffects
-                        }
-
-                        NumberAnimation {
-                            target: ampmText
-                            property: "scale"
-                            to: 1.0
-                            duration: Theming.motionDurationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastSpatial
-                        }
-                    }
+                    target: ampmText
+                    delayBase: 220
                 }
             }
         }
@@ -379,33 +288,13 @@ Item {
                     x: Math.round(20 * Theming.fontMultiplier)
                 }
 
-                SequentialAnimation {
+                SlideAnim {
                     id: dayAnim
 
-                    PauseAnimation {
-                        duration: root.entranceDelay(280)
-                    }
-
-                    ParallelAnimation {
-                        NumberAnimation {
-                            target: dayText
-                            property: "opacity"
-                            from: 0.0
-                            to: 1.0
-                            duration: Theming.motionDurationSlowEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveSlowEffects
-                        }
-
-                        NumberAnimation {
-                            target: dayTranslate
-                            property: "x"
-                            to: 0
-                            duration: Theming.motionDurationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.plainEasingStandardDecel
-                        }
-                    }
+                    target: dayText
+                    slide: dayTranslate
+                    offset: Math.round(20 * Theming.fontMultiplier)
+                    delayBase: 280
                 }
             }
 
@@ -425,33 +314,13 @@ Item {
                     x: Math.round(20 * Theming.fontMultiplier)
                 }
 
-                SequentialAnimation {
+                SlideAnim {
                     id: dateAnim
 
-                    PauseAnimation {
-                        duration: root.entranceDelay(320)
-                    }
-
-                    ParallelAnimation {
-                        NumberAnimation {
-                            target: dateText
-                            property: "opacity"
-                            from: 0.0
-                            to: 1.0
-                            duration: Theming.motionDurationSlowEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveSlowEffects
-                        }
-
-                        NumberAnimation {
-                            target: dateTranslate
-                            property: "x"
-                            to: 0
-                            duration: Theming.motionDurationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.plainEasingStandardDecel
-                        }
-                    }
+                    target: dateText
+                    slide: dateTranslate
+                    offset: Math.round(20 * Theming.fontMultiplier)
+                    delayBase: 320
                 }
             }
         }

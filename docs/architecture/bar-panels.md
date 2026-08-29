@@ -48,7 +48,7 @@ Widgets that require specific hardware are conditionally bypassed using `isWidge
 *   `powerProfileToggle` → Bypassed if `!MatusBatteryService.isPresent && !MatusPowerProfileService.available`.
 
 ### 2.3 Widget Decoupling via `MatusOverlays`
-Bar widgets do not hold direct references to panels or services. Instead, toggle widgets call signals on the `MatusOverlays` singleton (e.g. `MatusOverlays.toggleControlCenter()`), and the `ShellOverlays` component routes each signal to the corresponding panel instance via `Connections`. See [components.md §8](../ui/components.md) for the full signal list.
+Bar widgets do not hold direct references to panels or services. Instead, toggle widgets call signals on the `MatusOverlays` singleton (e.g. `MatusOverlays.toggleControlCenter()`), and the `ShellOverlays` component routes each signal to the corresponding panel instance via `Connections`. See [components.md §9](../ui/components.md) for the full signal list.
 
 ---
 

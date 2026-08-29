@@ -1,7 +1,7 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusConnectedRow, MatusConnectedToggleRow, MatusConnectedStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusConnectedRow, MatusConnectedToggleRow, MatusConnectedStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, API`
 
-All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
+All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
 Bar-widget shells (`MatusBarWidget` family) and the bar popout host (`BarPopout`) are module-scoped rather than shared primitives — they live under `Modules/Bar/` (see §1 and §5.1) but are documented here because every bar panel uses them.
 
@@ -37,7 +37,7 @@ Bar widget that displays the OS/distro logo and fires the Launcher toggle. Lives
     *   `"custom"` — renders an image from `MatusConfig.osIconPath` (`~` expanded to `$HOME`). Full-color by default; enable `MatusConfig.osIconTint` to apply the same colorization pipeline as auto mode.
     *   Fallback — Material Symbol `dvr` glyph (color `Theming.primary`) if no icon resolves in auto mode, or when custom mode has an empty path.
 *   **Config:** `MatusConfig.osIconMode` (`"auto"` default | `"custom"`), `MatusConfig.osIconPath` (path for custom mode; `""` default), `MatusConfig.osIconTint` (`false` default; applies theme colorization to custom icons).
-*   **Action:** Fires `MatusOverlays.toggleLauncher()` on click (see [§8 MatusOverlays](#8-related-matusoverlays-core-singleton)).
+*   **Action:** Fires `MatusOverlays.toggleLauncher()` on click (see [§9 MatusOverlays](#9-related-matusoverlays-core-singleton)).
 
 ---
 
@@ -462,7 +462,29 @@ Shape rendering is provided by the external [`M3Shapes`](https://github.com/sora
 
 ---
 
-## 8. Related: `MatusOverlays` (Core Singleton)
+## 8. Animations (`Components/Animations/`)
+
+Staggered entrance animation presets for panel content. Each is a standalone `SequentialAnimation` taking an unscaled `delayBase` (ms, scaled by `MatusConfig.animSpeedScale` via `Theming.scaledMs()`) plus a `reset()` that stops the animation and restores the target's pre-entrance state. Hosts keep the warm-loader restart pattern: call `reset()` on every element, then `start()` — typically via `Qt.callLater` on open (see `DashboardClock`, `DashboardWeather`, and the SystemMonitor cards for reference wiring). **No `Matus` prefix** — short verb-noun names read best at animation call sites.
+
+### 8.1 `PopAnim`
+Text pop-in: opacity fade (slow effects) paired with a springy scale settle (fast spatial).
+*   **Properties:** `target` (`Item`), `delayBase` (`int`, Default: `0`), `fromScale` (`real`, Default: `0.9`).
+
+### 8.2 `SlideAnim`
+Slide-in: opacity fade paired with a horizontal `Translate` settle (fast spatial, decel). The offset sign sets the entry direction — negative slides in from the left, positive from the right.
+*   **Properties:** `target` (`Item`, the opacity target), `slide` (`Translate`, the x target), `offset` (`real`, Default: `0` — pre-entrance x), `delayBase` (`int`, Default: `0`).
+
+### 8.3 `ShapeSettleAnim`
+M3 shape settle: a long expressive scale spring paired with a rotation decel (~1120ms base — longer than any house motion token, so it stays a raw scaled value).
+*   **Properties:** `target` (`Item`), `delayBase` (`int`, Default: `80`), `settleBase` (`int`, Default: `1120`), `fromScale` (`real`, Default: `0.8`), `fromRotation` (`real`, Default: `-15`), `rotating` (`bool`, Default: `true`) — set `false` for scale-only hosts (e.g. RamDiskCard rings); the rotation leg collapses to zero duration.
+
+### 8.4 `FadeAnim`
+Opacity-only fade-in (slow effects) — the lightest entrance, for secondary text.
+*   **Properties:** `target` (`Item`), `delayBase` (`int`, Default: `0`).
+
+---
+
+## 9. Related: `MatusOverlays` (Core Singleton)
 
 Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouples bar toggle widgets from their target panels. Instead of injecting panel references into widgets, widgets emit signals via `MatusOverlays` and the shell root wires them to the appropriate panel's `toggle()`.
 *   **Properties:** `barContent` (`var`), `drawersContent` (`var`) — registry slots filled by each module's `Component.onCompleted`; `activePopups` (`int`) — open-panel counter driving bar auto-reveal. `shellReady` (`readonly bool`) — composite readiness gate (`configLoaded && barContent && drawersContent`) that visible shell surfaces gate their reveal on. See [startup-and-boot.md](../architecture/startup-and-boot.md).
@@ -471,7 +493,7 @@ Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouple
 
 ---
 
-## 9. Related: `MatusFocusGrab` (Core Singleton)
+## 10. Related: `MatusFocusGrab` (Core Singleton)
 
 Shared input focus grabber (`qs.Core`, file `Core/MatusFocusGrab.qml`) managing compositor-side focus grabs via the `hyprland_focus_grab_v1` Wayland protocol (Quickshell's `HyprlandFocusGrab` type). Centralizes overlay panel click-outside dismissal and handles active toplevel focus snapshot/restore to bypass Hyprland's MRU fallback bug.
 *   **Properties:**
