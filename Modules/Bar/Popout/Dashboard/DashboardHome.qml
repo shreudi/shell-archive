@@ -18,8 +18,8 @@ RowLayout {
     // --- Layout & Geometry ---
     readonly property int navHeight: Math.round(272 * Theming.paddingMultiplier)
     readonly property int navWidth: Math.round(64 * Theming.paddingMultiplier)
-    readonly property int narrowCardWidth: Math.round(185 * Theming.paddingMultiplier)
-    readonly property int wideCardMinWidth: Math.round(355 * Theming.paddingMultiplier)
+    readonly property int narrowCardWidth: Math.round(160 * Theming.paddingMultiplier)
+    readonly property int wideCardMinWidth: Math.round(300 * Theming.paddingMultiplier)
     readonly property int topRowHeight: Math.round(160 * Theming.paddingMultiplier)
     readonly property int bottomRowHeight: Math.round(160 * Theming.paddingMultiplier)
 
