@@ -63,6 +63,12 @@ RowLayout {
                 Layout.fillHeight: true
                 radius: Theming.radiusLg
                 color: Theming.surfaceContainerHigh
+
+                // Profile avatar content
+                DashboardProfile {
+                    anchors.fill: parent
+                    anchors.margins: Theming.panelPadding
+                }
             }
         }
 
