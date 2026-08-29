@@ -11,6 +11,7 @@ import qs.Modules.Bar.Popout.ControlCenter
 import qs.Modules.Bar.Popout.MediaPlayer
 import qs.Modules.Bar.Popout.Notifications
 import qs.Modules.Bar.Popout.PowerProfile
+import qs.Modules.Bar.Popout.SystemMonitor
 import qs.Modules.Bar.Popout.SystemTray as SystemTray
 
 // Host for every bar widget panels and overlays
@@ -88,6 +89,16 @@ Item {
 
     // These destroy on close to save memory, so they are loaded on demand.
     MatusDestroyableLoader {
+        id: systemMonitorLoader
+
+        anchors.fill: parent
+
+        sourceComponent: SystemMonitor {
+            bar: root.bar
+        }
+    }
+
+    MatusDestroyableLoader {
         id: systemTrayLoader
 
         // Store args so they can be forwarded once the component finishes loading.
@@ -151,12 +162,19 @@ Item {
             notificationPanelLoader.toggle();
         }
 
-        function onToggleMediaPlayer() {
-            mediaPlayerLoader.toggle();
+        function onToggleMediaPlayer(anchorWidget) {
+            if (anchorWidget)
+                mediaPlayerLoader.toggleAs("toggleWithAnchor", [anchorWidget]);
+            else
+                mediaPlayerLoader.toggle();
         }
 
         function onTogglePowerProfile() {
             powerProfileLoader.toggle();
+        }
+
+        function onToggleSystemMonitor() {
+            systemMonitorLoader.toggle();
         }
 
         function onToggleHub() {

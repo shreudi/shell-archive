@@ -116,6 +116,8 @@ FontLoader {
 ```
 `Theming.fontFamily` binds to `flexLoader.name`. This registers the font application-private (not system-wide).
 
+Titan One (single-weight display font for the pixel clock style) is bundled the same way (`TitanOne-Regular.ttf` + `TitanOne-OFL.txt`, SIL OFL 1.1) and exposed as `Theming.fontFamilyDisplay`. It has one weight — do not apply `font.variableAxes` or weight tokens to it.
+
 Material Symbols Rounded, Google Sans Code, and JetBrainsMono Nerd Font are system-installed and resolved via fontconfig by family name.
 
 ---

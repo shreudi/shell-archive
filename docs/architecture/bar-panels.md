@@ -107,7 +107,7 @@ All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffec
 
 *   **Hybrid Lifecycle Strategy:** Matushell separates panels into two performance tiers, both served by `MatusDestroyableLoader` (`Components/Overlays/MatusDestroyableLoader.qml`) via its `retainOnClose` flag:
     *   **Warm-Cache (Frequently-Toggled):** `ControlCenter`, `NotificationPanel`, `MediaPlayer`, and `PowerProfile` use `MatusDestroyableLoader { retainOnClose: true }`. Once opened, these panels remain instantiated in memory so subsequent opens are instant. They are destroyed only upon suspend (sleep) or screen off (dpms off) via `flush()` hooks on `MatusIdleService` (`onSleepRequested`, `onScreenIsOffChanged`).
-    *   **Destroyed-on-Close (Rarely-Accessed):** `SystemTrayPopup`, `PowerMenu`, and `Hub` use the default `MatusDestroyableLoader` and destroy themselves completely upon `closeFinished` to reclaim RAM.
+    *   **Destroyed-on-Close (Rarely-Accessed):** `SystemTrayPopup`, `PowerMenu`, `Hub`, and `SystemMonitor` use the default `MatusDestroyableLoader` and destroy themselves completely upon `closeFinished` to reclaim RAM.
     *   Each loader delegates to the panel's `open()` / `close()` / `toggle()` methods. Warm panels are guarded against premature flushing while open via `!item.isOpen`.
 *   **Detail-Content Warmth (one tier below the panels):** expandable detail content (CC network/bluetooth/audio details, media player lyrics, Hub bar-widget picker dropdown) is managed by `MatusDetailHost` (`Components/Overlays/`), which embeds a warm `MatusDestroyableLoader` keyed to the holder's open state (`holderOpen: panel.isOpen`): content loads on first expand, stays warm across collapse for instant re-expands, and flushes itself shortly after the holder closes (delayed so the close/collapse animations finish first). The preloaded CC therefore flushes its details on every popout close; Hub subpages get an implicit flush because `StackView` destroys them on navigate. See `docs/ui/components.md` §5.4.
 
@@ -125,9 +125,9 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 2. **Bar backgrounds** (`BarBackground`, z:1, hosted by `ShellBackgrounds`) — all 3 bar modes (float/waterdrop/hugging) with shadows. Reads live geometry via the `bar` property (`MatusOverlays.barContent`: `contentHeight`, `revealTranslateY`, etc.).
 3. **Dock background** (`DrawerBackground`, z:1, hosted by `ShellBackgrounds`) — drawer shape synced from the `drawers` property (`targetWidth`, `targetHeight`).
 4. **Bar content** (`BarContent` from `Modules/Bar/`, z:2) — widgets, hover areas, sub-panel launchers. Single instance, gated to primary screen via `Loader { active: modelData === barScreen }`.
-5. **Overlay panels** (`ShellOverlays`, z:3) — Control Center + notification toasts (preloaded `LazyLoader`), notification panel / media player / power profile (warm `MatusDestroyableLoader`s), tray popup / power menu / Hub (destroy-on-close loaders). Single instance, gated to primary screen.
+5. **Overlay panels** (`ShellOverlays`, z:3) — Control Center + notification toasts (preloaded `LazyLoader`), notification panel / media player / power profile (warm `MatusDestroyableLoader`s), system monitor / tray popup / power menu / Hub (destroy-on-close loaders). Single instance, gated to primary screen.
 6. **Drawers content** (`DrawersContent` from `Modules/Drawers/`, z:4) — dock + launcher. Single instance, gated to primary screen. Stacked above bar so launcher click-catcher intercepts clicks with z-priority.
-7. **Shortcuts** (`ShellShortcuts`, non-visual) — all 14 system-wide global shortcuts. Single instance, gated to primary screen.
+7. **Shortcuts** (`ShellShortcuts`, non-visual) — all 15 system-wide global shortcuts. Single instance, gated to primary screen.
 
 **Why unified:** Each `PanelWindow` is a separate Wayland surface. Hyprland blurs surfaces independently. When bar and dock backgrounds lived on separate surfaces, blur created visible seams at boundaries. One surface = one blur sample = seamless result.
 
@@ -237,6 +237,23 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `barTrayCompact` | `bool` | `true` | — | Hide tray icons behind toggle arrow |
 | `barTrayClickExpand` | `bool` | `false` | — | Expand tray on click instead of hover (compact mode only) |
 | `barTrayIconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) |
+| `clockFormat` | `string` | `"hh:mm"` | — | Clock time format preset (`"hh:mm"` = 24h, `"h:mm ap"` = 12h am/pm, `"h:mm AP"` = 12h AM/PM) |
+| `clockShowDate` | `bool` | `true` | — | Show the date string before the time in the clock widget |
+| `clockStyle` | `string` | `"text"` | — | Clock widget form (`"text"` = plain, `"material"` = end4-style pill form, `"pixel"` = Nebula-style overlapping Titan One digits) |
+| `clockPillBackground` | `bool` | `false` | Material | Wrap the whole date + time content in a background pill |
+| `barMonitorShowCpu` | `bool` | `true` | — | Show CPU ring in the system monitor widget |
+| `barMonitorShowMemory` | `bool` | `true` | — | Show memory ring in the system monitor widget |
+| `barMonitorShowTemp` | `bool` | `false` | — | Show CPU temperature ring in the system monitor widget |
+| `barMonitorShowGpu` | `bool` | `true` | — | Show GPU usage ring in the system monitor widget |
+| `barMonitorShowGpuTemp` | `bool` | `true` | — | Show GPU temperature ring in the system monitor widget |
+| `barMonitorGpuSelection` | `int` | `0` | — | Index of the monitored GPU (multi-GPU systems) |
+| `barMonitorShowValue` | `bool` | `false` | — | Show percentage readout next to monitor rings |
+| `barMonitorRingStyle` | `string` | `"filled"` | — | Monitor ring style (`"filled"` = pie disc, `"outline"` = gapped arcs) |
+| `barMonitorCpuWarningThreshold` | `int` | `90` | — | CPU % above which the monitor ring turns error color |
+| `barMonitorMemoryWarningThreshold` | `int` | `95` | — | Memory % above which the monitor ring turns error color |
+| `barMonitorTempWarningThreshold` | `int` | `80` | — | CPU °C above which the temperature ring turns error color |
+| `barMonitorGpuWarningThreshold` | `int` | `90` | — | GPU % above which the GPU ring turns error color |
+| `barMonitorGpuTempWarningThreshold` | `int` | `80` | — | GPU °C above which the GPU temperature ring turns error color |
 | `screenCornerMode`    | `int`  | `2`     | — | Bezel rounding mode (0=Off, 1=Always, 2=Auto) |
 | `screenCornerRadius`  | `int`  | `23`    | — | Bezel curve radius |
 | `dockEnabled`         | `bool` | `true`  | — | Show/hide the dock widget |

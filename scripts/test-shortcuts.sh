@@ -78,6 +78,13 @@ dispatch "wallpaperPicker"
 sleep 0.5
 
 echo ""
+echo "--- System monitor toggle ---"
+dispatch "systemMonitor"
+sleep 1.5
+dispatch "systemMonitor"
+sleep 0.5
+
+echo ""
 echo "--- Color picker (interactive: click a pixel, or press Esc to cancel) ---"
 dispatch "colorPicker"
 sleep 3

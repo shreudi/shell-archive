@@ -76,16 +76,29 @@ Singleton {
                     BarSubView {}
                 }
 
+                // id: 2
+                Component {
+                    ClockSettings {}
+                }
+
+                // id: 3
                 Component {
                     DockSettings {}
                 }
 
+                // id: 4
                 Component {
                     TraySettings {}
                 }
 
+                // id: 5
                 Component {
                     WorkspaceSettings {}
+                }
+
+                // id: 6
+                Component {
+                    SystemMonitorSettings {}
                 }
             }
         },

@@ -142,10 +142,14 @@ Item {
     }
 
     // Scroll-to-cycle workspaces (delegates the filtering/sort/wrap logic to WorkspacesWheel.js)
+    // Also carries the hand cursor: it sits topmost (z:1) over the widget, and
+    // every MouseArea registers an explicit cursor (Arrow by default) — so
+    // without a cursor here it would shadow the cursors of everything below.
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.NoButton
         z: 1
+        cursorShape: Qt.PointingHandCursor
 
         onWheel: wheel => {
             // Material mode walks workspaces sequentially; display positions wrap via the pager offset

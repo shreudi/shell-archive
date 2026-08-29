@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -9,64 +11,197 @@ import qs.Modules.Bar.Components
 MatusBarWidget {
     id: root
 
-    // CPU + memory percentage readout with pie-fill rings
+    // --- Local State ---
+    // Ring accents flip to error past the user's warning thresholds.
+    readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.barMonitorCpuWarningThreshold
+    readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold
+    readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.barMonitorTempWarningThreshold
+    readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.barMonitorGpuWarningThreshold
+    readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.barMonitorGpuTempWarningThreshold
+    readonly property color cpuAccent: cpuWarning ? Theming.error : Theming.primary
+    readonly property color memoryAccent: memoryWarning ? Theming.error : Theming.secondary
+    readonly property color tempAccent: tempWarning ? Theming.error : Theming.tertiary
+    readonly property color gpuAccent: gpuWarning ? Theming.error : Theming.primary
+    readonly property color gpuTempAccent: gpuTempWarning ? Theming.error : Theming.tertiary
+
+    onClicked: MatusOverlays.toggleSystemMonitor()
+
+    // Resource monitor slots — rings plus optional percentage readouts.
+    // The disk ring was retired when GPU metrics landed; MatusResourceService
+    // still tracks diskUsage/diskHistory for a future revival.
     RowLayout {
+        spacing: Math.round(6 * Theming.spacingMultiplier)
+
+        MonitorSlot {
+            slotIndex: 0
+            shown: MatusConfig.barMonitorShowCpu
+            value: MatusResourceService.cpuUsage / 100
+            iconName: "memory"
+            accent: root.cpuAccent
+        }
+
+        MonitorSlot {
+            slotIndex: 1
+            shown: MatusConfig.barMonitorShowMemory
+            value: MatusResourceService.memUsage / 100
+            iconName: "memory_alt"
+            accent: root.memoryAccent
+        }
+
+        MonitorSlot {
+            slotIndex: 2
+            shown: MatusConfig.barMonitorShowTemp
+            value: MatusResourceService.cpuTemp / 100
+            iconName: "thermostat"
+            accent: root.tempAccent
+            labelSuffix: "°"
+        }
+
+        MonitorSlot {
+            slotIndex: 3
+            shown: MatusConfig.barMonitorShowGpu
+            value: MatusGpuService.gpuUsage / 100
+            iconName: "developer_board"
+            accent: root.gpuAccent
+        }
+
+        MonitorSlot {
+            slotIndex: 4
+            shown: MatusConfig.barMonitorShowGpuTemp
+            value: MatusGpuService.gpuTemp / 100
+            iconName: "device_thermostat"
+            accent: root.gpuTempAccent
+            labelSuffix: "°"
+        }
+    }
+
+    // One metric slot: style-switchable ring + optional usage label
+    component MonitorSlot: RowLayout {
+        id: slot
+
+        // --- Public API ---
+        property int slotIndex: 0
+        property bool shown: true
+        property real value: 0
+        property string iconName: ""
+        property color accent: Theming.primary
+        property string labelSuffix: "%"
+
+        // --- Local State ---
+        // Animated sweep in degrees driving the ring arcs. Plain property kept
+        // in sync imperatively (MatusCircularProgress pattern) so live values
+        // glide between polls and hover replays can cut cleanly to zero.
+        property real sweep: 0
+        // Raised with the staggered hover replay, cleared instantly on exit —
+        // drives the icon fill morph so glyphs fill in with the wave.
+        property bool hoverActive: false
+        readonly property real degree: Math.max(0, Math.min(360, value * 360))
+
+        // Reset to zero with the Behavior off, then spring to the live value.
+        function replayReveal() {
+            sweepBehavior.enabled = false;
+            sweep = 0;
+            sweepBehavior.enabled = true;
+            sweep = degree;
+        }
+
+        visible: shown
         spacing: Theming.spacingSm
 
-        // CPU
-        FilledRing {
-            iconName: "memory"
-            value: MatusCpuService.cpuUsage / 100
-            primary: Theming.withAlpha(Theming.primary, 0.3)
+        onDegreeChanged: sweep = degree
+
+        // Startup reveal — replays the sweep once values and Behaviors exist.
+        Component.onCompleted: replayReveal()
+
+        Connections {
+            function onContainsMouseChanged() {
+                if (root.containsMouse) {
+                    replayTimer.restart();
+                } else {
+                    replayTimer.stop();
+                    slot.hoverActive = false;
+                }
+            }
+
+            target: root
+        }
+
+        Loader {
+            active: slot.shown
+            sourceComponent: MatusConfig.barMonitorRingStyle === "outline" ? outlineComp : filledComp
         }
 
         Text {
-            text: MatusCpuService.cpuUsage + "%"
-            color: Theming.primary
+            visible: MatusConfig.barMonitorShowValue
+            text: Math.round(slot.value * 100) + slot.labelSuffix
+            color: slot.accent
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
             font.variableAxes: Theming.fontAxesMedium
         }
 
-        Rectangle {
-            Layout.preferredWidth: 1
-            Layout.preferredHeight: Math.round(14 * Theming.paddingMultiplier)
-            color: Theming.outlineVariant
+        // Hover replay stagger — first ring fires immediately, the rest each a
+        // few frames apart so the reveal waves across the widget.
+        Timer {
+            id: replayTimer
+
+            interval: slot.slotIndex * 45
+            onTriggered: {
+                slot.hoverActive = true;
+                slot.replayReveal();
+            }
         }
 
-        // Memory
-        FilledRing {
-            iconName: "memory_alt"
-            value: MatusMemoryService.memUsage / 100
-            primary: Theming.withAlpha(Theming.secondary, 0.3)
+        Behavior on sweep {
+            id: sweepBehavior
+
+            NumberAnimation {
+                duration: Theming.motionDurationFastSpatial
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveFastSpatial
+            }
         }
 
-        Text {
-            text: MatusMemoryService.memUsage + "%"
-            color: Theming.secondary
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-            font.variableAxes: Theming.fontAxesMedium
+        Component {
+            id: filledComp
+
+            FilledRing {
+                sweep: slot.sweep
+                hovered: slot.hoverActive
+                iconName: slot.iconName
+                accent: slot.accent
+            }
+        }
+
+        Component {
+            id: outlineComp
+
+            OutlineRing {
+                sweep: slot.sweep
+                hovered: slot.hoverActive
+                iconName: slot.iconName
+                accent: slot.accent
+            }
         }
     }
 
     // "Filled" pie-slice ring: a solid wedge fills clockwise from 12 o'clock
-    // proportional to `value`, over a dim full-circle track.
+    // proportional to `sweep`, over a dim full-circle track.
     component FilledRing: Item {
         id: ring
 
         // --- Public API ---
-        property real value: 0
+        property real sweep: 0
+        property bool hovered: false
         property string iconName: ""
-        property color primary: Theming.withAlpha(Theming.primary, 0.3)
-        property color iconColor: Theming.primary
+        property color accent: Theming.primary
 
         // --- Geometry ---
         readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.74)
         readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
         readonly property real center: ringSize / 2
-        readonly property real degree: Math.max(0, Math.min(360, value * 360))
+        readonly property color fillColor: Theming.withAlpha(ring.accent, 0.3)
 
         implicitWidth: ringSize
         implicitHeight: ringSize
@@ -74,8 +209,8 @@ MatusBarWidget {
         // Track: dim full-circle backdrop for the pie to read against.
         Rectangle {
             anchors.fill: parent
-            radius: ringSize / 2
-            color: Theming.withAlpha(ring.primary, 0.15)
+            radius: ring.ringSize / 2
+            color: Theming.withAlpha(ring.fillColor, 0.15)
         }
 
         // Active fill: pie wedge swept clockwise from 12 o'clock.
@@ -85,9 +220,9 @@ MatusBarWidget {
             preferredRendererType: Shape.CurveRenderer
 
             ShapePath {
-                strokeColor: ring.primary
+                strokeColor: ring.fillColor
                 strokeWidth: ring.lineWidth
-                fillColor: ring.primary
+                fillColor: ring.fillColor
                 capStyle: ShapePath.RoundCap
                 startX: ring.center
                 startY: ring.center
@@ -99,7 +234,7 @@ MatusBarWidget {
                     radiusX: ring.arcRadius
                     radiusY: ring.arcRadius
                     startAngle: -90
-                    sweepAngle: ring.degree
+                    sweepAngle: ring.sweep
                 }
                 PathLine {
                     x: ring.center
@@ -109,14 +244,106 @@ MatusBarWidget {
         }
 
         // Centered glyph — mirrors MatusIconButton's centering (fill + h/v align).
+        // FILL axis morphs outlined → filled along the hover wave.
         MatusIcon {
             text: ring.iconName
-            fill: 1
-            color: ring.iconColor
+            fill: ring.hovered ? 1 : 0
+            color: ring.accent
             font.pixelSize: Theming.fontSizeLarge
             anchors.fill: parent
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
+
+            Behavior on fill {
+                NumberAnimation {
+                    duration: Theming.motionDurationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastSpatial
+                }
+            }
+        }
+    }
+
+    // Outline ring (end4 style): value arc + dimmed track arc, each inset by
+    // a gap angle so the round caps never touch at any fill level. Both arcs
+    // track the animated sweep so the track recedes as the value springs in.
+    component OutlineRing: Item {
+        id: outline
+
+        // --- Public API ---
+        property real sweep: 0
+        property bool hovered: false
+        property string iconName: ""
+        property color accent: Theming.primary
+
+        // --- Geometry ---
+        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.74)
+        readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
+        readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
+        readonly property real center: ringSize / 2
+        readonly property real gapAngle: 360 / 18
+
+        implicitWidth: ringSize
+        implicitHeight: ringSize
+
+        Shape {
+            anchors.fill: parent
+            asynchronous: true
+            preferredRendererType: Shape.CurveRenderer
+
+            // Value arc, inset by the gap on both ends.
+            ShapePath {
+                strokeColor: outline.accent
+                strokeWidth: outline.lineWidth
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+
+                PathAngleArc {
+                    centerX: outline.center
+                    centerY: outline.center
+                    radiusX: outline.arcRadius
+                    radiusY: outline.arcRadius
+                    startAngle: -90 + outline.gapAngle
+                    sweepAngle: Math.max(0, outline.sweep - outline.gapAngle * 2)
+                }
+            }
+
+            // Track arc covering the remainder, inset by the gap.
+            ShapePath {
+                strokeColor: Theming.withAlpha(outline.accent, 0.5)
+                strokeWidth: outline.lineWidth
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+
+                PathAngleArc {
+                    centerX: outline.center
+                    centerY: outline.center
+                    radiusX: outline.arcRadius
+                    radiusY: outline.arcRadius
+                    startAngle: -90 + outline.sweep + outline.gapAngle
+                    sweepAngle: Math.max(0, 360 - outline.sweep - outline.gapAngle * 2)
+                }
+            }
+        }
+
+        // Centered glyph — mirrors MatusIconButton's centering (fill + h/v align).
+        // FILL axis morphs outlined → filled along the hover wave.
+        MatusIcon {
+            text: outline.iconName
+            fill: outline.hovered ? 1 : 0
+            color: outline.accent
+            font.pixelSize: Theming.fontSizeLarge
+            anchors.fill: parent
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+
+            Behavior on fill {
+                NumberAnimation {
+                    duration: Theming.motionDurationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.motionCurveFastSpatial
+                }
+            }
         }
     }
 }

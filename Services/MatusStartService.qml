@@ -15,4 +15,6 @@ QtObject {
     readonly property var display: MatusDisplayService
     readonly property var face: MatusFaceService
     readonly property var system: MatusSystemService
+    readonly property var gpu: MatusGpuService
+    readonly property var networkUsage: MatusNetworkUsageService
 }

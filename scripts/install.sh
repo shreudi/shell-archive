@@ -107,18 +107,21 @@ install_aur() {
   fi
 }
 
-install_google_sans_flex() {
-  local src_font="$PROJECT_ROOT/assets/fonts/GoogleSansFlex.ttf"
-  local dest_dir="$HOME/.local/share/fonts/google-sans-flex"
+install_user_font() {
+  local display_name="$1"
+  local font_file="$2"
+  local dest_subdir="$3"
+  local src_font="$PROJECT_ROOT/assets/fonts/$font_file"
+  local dest_dir="$HOME/.local/share/fonts/$dest_subdir"
 
   if [ -f "$src_font" ]; then
-    info "Installing Google Sans Flex to user fonts..."
+    info "Installing $display_name to user fonts..."
     mkdir -p "$dest_dir"
-    cp "$src_font" "$dest_dir/GoogleSansFlex.ttf"
+    cp "$src_font" "$dest_dir/$font_file"
     fc-cache -f "$dest_dir"
-    ok "Google Sans Flex registered in font cache"
+    ok "$display_name registered in font cache"
   else
-    warn "GoogleSansFlex.ttf not found in assets/fonts/ (skipping system registration)"
+    warn "$font_file not found in assets/fonts/ (skipping system registration)"
   fi
 }
 
@@ -390,8 +393,9 @@ echo -e "${BOLD}--- AUR packages ---${NC}"
 install_aur "$AUR_HELPER" "${AUR_PACKAGES[@]}"
 echo ""
 
-echo -e "${BOLD}--- Google Sans Flex ---${NC}"
-install_google_sans_flex
+echo -e "${BOLD}--- Fonts ---${NC}"
+install_user_font "Google Sans Flex" "GoogleSansFlex.ttf" "google-sans-flex"
+install_user_font "Titan One" "TitanOne-Regular.ttf" "titan-one"
 echo ""
 
 echo -e "${BOLD}--- Dependency check ---${NC}"

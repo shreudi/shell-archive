@@ -143,7 +143,7 @@ Rectangle {
                 font.variableAxes: Theming.fontAxesDemiBold
             }
 
-            MatusLinearProgress {
+            MatusLoadingIndicator {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom

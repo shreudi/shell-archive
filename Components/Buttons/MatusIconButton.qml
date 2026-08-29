@@ -31,12 +31,24 @@ Rectangle {
 
     signal clicked
 
+    // Replays the cookie's spring leap (enter rotation). Shared by the
+    // show/hide transition and the always-on hover replay below.
+    function triggerLeap() {
+        materialBg.leapRotation = materialBg.leapStartAngle;
+        materialBg.springSettled = false;
+        materialSpringClock.restart();
+    }
+
     onShowCookieChanged: {
-        if ((root.variant === MatusIconButton.Variant.Cookie || root.variant === MatusIconButton.Variant.CookieAlways) && root.showCookie) {
-            materialBg.leapRotation = materialBg.leapStartAngle;
-            materialBg.springSettled = false;
-            materialSpringClock.restart();
-        }
+        if ((root.variant === MatusIconButton.Variant.Cookie || root.variant === MatusIconButton.Variant.CookieAlways) && root.showCookie)
+            root.triggerLeap();
+    }
+
+    // Always-on cookies never see a showCookie transition — replay the leap on
+    // hover enter so they feel as responsive as the show/hide variant.
+    onHoveredChanged: {
+        if (root.hovered && root.active && (root.variant === MatusIconButton.Variant.Cookie || root.variant === MatusIconButton.Variant.CookieAlways))
+            root.triggerLeap();
     }
 
     // width/implicitWidth both needed: width for standalone placement,

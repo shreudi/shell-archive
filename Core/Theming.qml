@@ -215,6 +215,7 @@ Item {
     // --- Font Families ---
 
     readonly property string fontFamily: flexLoader.name
+    readonly property string fontFamilyDisplay: titanOneLoader.name
     readonly property string fontFamilyMono: "Google Sans Code"
     readonly property string fontFamilyNerd: "JetBrainsMono Nerd Font"
     readonly property string fontFamilyIcon: "Material Symbols Rounded"
@@ -322,7 +323,7 @@ Item {
     readonly property int toggleHeight: Math.round(29 * paddingMultiplier)
     readonly property int toggleOutlineWidth: 2
     readonly property int barHeight: Math.round(MatusConfig.barHeight * paddingMultiplier)
-    readonly property int barPillHeight: Math.round(26 * paddingMultiplier)
+    readonly property int barPillHeight: Math.round(30 * paddingMultiplier)
     readonly property int barPadding: Math.round(8 * paddingMultiplier)
     readonly property int barMargin: Math.round(10 * paddingMultiplier)
     readonly property int barMarginSide: Math.round(20 * paddingMultiplier)
@@ -555,5 +556,11 @@ Item {
         id: flexLoader
 
         source: Qt.resolvedUrl("../assets/fonts/GoogleSansFlex.ttf")
+    }
+
+    FontLoader {
+        id: titanOneLoader
+
+        source: Qt.resolvedUrl("../assets/fonts/TitanOne-Regular.ttf")
     }
 }

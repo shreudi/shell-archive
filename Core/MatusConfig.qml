@@ -60,6 +60,25 @@ Item {
     property alias barTrayClickExpand: adapter.barTrayClickExpand
     property alias barTrayIconStyle: adapter.barTrayIconStyle
 
+    property alias clockFormat: adapter.clockFormat
+    property alias clockShowDate: adapter.clockShowDate
+    property alias clockStyle: adapter.clockStyle
+    property alias clockPillBackground: adapter.clockPillBackground
+
+    property alias barMonitorShowCpu: adapter.barMonitorShowCpu
+    property alias barMonitorShowMemory: adapter.barMonitorShowMemory
+    property alias barMonitorShowTemp: adapter.barMonitorShowTemp
+    property alias barMonitorShowGpu: adapter.barMonitorShowGpu
+    property alias barMonitorShowGpuTemp: adapter.barMonitorShowGpuTemp
+    property alias barMonitorGpuSelection: adapter.barMonitorGpuSelection
+    property alias barMonitorShowValue: adapter.barMonitorShowValue
+    property alias barMonitorRingStyle: adapter.barMonitorRingStyle
+    property alias barMonitorCpuWarningThreshold: adapter.barMonitorCpuWarningThreshold
+    property alias barMonitorMemoryWarningThreshold: adapter.barMonitorMemoryWarningThreshold
+    property alias barMonitorTempWarningThreshold: adapter.barMonitorTempWarningThreshold
+    property alias barMonitorGpuWarningThreshold: adapter.barMonitorGpuWarningThreshold
+    property alias barMonitorGpuTempWarningThreshold: adapter.barMonitorGpuTempWarningThreshold
+
     property alias barLeftLayout: adapter.barLeftLayout
     property alias barMiddleLayout: adapter.barMiddleLayout
     property alias barRightLayout: adapter.barRightLayout
@@ -93,6 +112,7 @@ Item {
     property alias visualizerBars: adapter.visualizerBars
     property alias visualizerAutoHideDock: adapter.visualizerAutoHideDock
     property alias visualizerSource: adapter.visualizerSource
+    property alias visualizerOpensMediaPlayer: adapter.visualizerOpensMediaPlayer
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -126,7 +146,7 @@ Item {
         readonly property real lockTransparency: 0.85
         readonly property real baseTransparency: 1.0
         readonly property real layerTransparency: 1.0
-        readonly property int barHeight: 36
+        readonly property int barHeight: 38
         readonly property string barMode: "connected"
         readonly property string barConnectedShape: "hugging"
         readonly property string barAutoHide: "off"
@@ -137,9 +157,26 @@ Item {
         readonly property bool barTrayCompact: true
         readonly property bool barTrayClickExpand: false
         readonly property int barTrayIconStyle: 0
+        readonly property string clockFormat: "hh:mm"
+        readonly property bool clockShowDate: true
+        readonly property string clockStyle: "text"
+        readonly property bool clockPillBackground: false
+        readonly property bool barMonitorShowCpu: true
+        readonly property bool barMonitorShowMemory: true
+        readonly property bool barMonitorShowTemp: false
+        readonly property bool barMonitorShowGpu: true
+        readonly property bool barMonitorShowGpuTemp: true
+        readonly property int barMonitorGpuSelection: 0
+        readonly property bool barMonitorShowValue: false
+        readonly property string barMonitorRingStyle: "filled"
+        readonly property int barMonitorCpuWarningThreshold: 90
+        readonly property int barMonitorMemoryWarningThreshold: 95
+        readonly property int barMonitorTempWarningThreshold: 80
+        readonly property int barMonitorGpuWarningThreshold: 90
+        readonly property int barMonitorGpuTempWarningThreshold: 80
         readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
         readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
-        readonly property var barRightLayout: ["systemTray", "colorPicker", "wallpaperToggle", "controlCenterToggle", "dateWidget", "notificationToggle", "audioVisualizer"]
+        readonly property var barRightLayout: ["systemTray", "colorPicker", "wallpaperToggle", "controlCenterToggle", "notificationToggle", "audioVisualizer"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
         readonly property string lastPlayerIdentity: ""
@@ -164,6 +201,7 @@ Item {
         readonly property int visualizerBars: 60
         readonly property bool visualizerAutoHideDock: false
         readonly property string visualizerSource: "auto"
+        readonly property bool visualizerOpensMediaPlayer: false
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -306,6 +344,23 @@ Item {
             property bool barTrayCompact: root.defaults.barTrayCompact
             property bool barTrayClickExpand: root.defaults.barTrayClickExpand
             property int barTrayIconStyle: root.defaults.barTrayIconStyle
+            property string clockFormat: root.defaults.clockFormat
+            property bool clockShowDate: root.defaults.clockShowDate
+            property string clockStyle: root.defaults.clockStyle
+            property bool clockPillBackground: root.defaults.clockPillBackground
+            property bool barMonitorShowCpu: root.defaults.barMonitorShowCpu
+            property bool barMonitorShowMemory: root.defaults.barMonitorShowMemory
+            property bool barMonitorShowTemp: root.defaults.barMonitorShowTemp
+            property bool barMonitorShowGpu: root.defaults.barMonitorShowGpu
+            property bool barMonitorShowGpuTemp: root.defaults.barMonitorShowGpuTemp
+            property int barMonitorGpuSelection: root.defaults.barMonitorGpuSelection
+            property bool barMonitorShowValue: root.defaults.barMonitorShowValue
+            property string barMonitorRingStyle: root.defaults.barMonitorRingStyle
+            property int barMonitorCpuWarningThreshold: root.defaults.barMonitorCpuWarningThreshold
+            property int barMonitorMemoryWarningThreshold: root.defaults.barMonitorMemoryWarningThreshold
+            property int barMonitorTempWarningThreshold: root.defaults.barMonitorTempWarningThreshold
+            property int barMonitorGpuWarningThreshold: root.defaults.barMonitorGpuWarningThreshold
+            property int barMonitorGpuTempWarningThreshold: root.defaults.barMonitorGpuTempWarningThreshold
             property var barLeftLayout: root.defaults.barLeftLayout
             property var barMiddleLayout: root.defaults.barMiddleLayout
             property var barRightLayout: root.defaults.barRightLayout
@@ -333,6 +388,7 @@ Item {
             property int visualizerBars: root.defaults.visualizerBars
             property bool visualizerAutoHideDock: root.defaults.visualizerAutoHideDock
             property string visualizerSource: root.defaults.visualizerSource
+            property bool visualizerOpensMediaPlayer: root.defaults.visualizerOpensMediaPlayer
         }
     }
 }

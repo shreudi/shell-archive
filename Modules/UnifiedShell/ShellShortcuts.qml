@@ -61,7 +61,14 @@ Item {
         appid: "matushell"
         name: "mediaPlayer"
         description: "Toggle media player"
-        onPressed: MatusOverlays.toggleMediaPlayer()
+        onPressed: MatusOverlays.toggleMediaPlayer(null)
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "systemMonitor"
+        description: "Toggle system monitor popout"
+        onPressed: MatusOverlays.toggleSystemMonitor()
     }
 
     GlobalShortcut {

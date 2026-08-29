@@ -111,7 +111,8 @@ Matushell/
 │       ├── MatusCircularProgress   # M3-style circular progress indicator
 │       ├── MatusDivider            # Thin visual divider line
 │       ├── MatusIcon               # Material Symbols icon text with variable-font axes
-│       ├── MatusLinearProgress     # Indeterminate M3 disjoint linear progress
+│       ├── MatusLoadingIndicator   # Indeterminate M3 disjoint linear loading
+│       ├── MatusProgressIndicator  # Determinate M3 linear progress (gap + stop dot)
 │       ├── MatusRipple             # Shared ripple overlay component
 │       ├── MatusScrollBar          # Styled scrollbar
 │       ├── MatusSpinner            # Rotating sync-icon spinner for loading/scanning states
@@ -135,6 +136,7 @@ Matushell/
 │   │   │   ├── MediaPlayer/    # Media player controller and lyrics viewer
 │   │   │   ├── Notifications/  # Notification toasts (own popup window) + notification panel
 │   │   │   ├── PowerProfile/   # CPU governor and power profiles manager
+│   │   │   ├── SystemMonitor/  # Resource monitor popout (liquid + ring metric cards, sparkline graph)
 │   │   │   └── SystemTray/     # System tray popup
 │   │   └── Widgets/            # Bar-specific widgets (Clock, Date, Workspaces, etc.)
 │   ├── Drawers/        # Dock + launcher drawer
@@ -200,8 +202,8 @@ QML code MUST follow the `refactor-readability` skill (`.opencode/skills/refacto
 
 Services are `pragma Singleton` and only instantiated when first referenced. Boot-critical services (those whose hosting panels are destroy-on-close) are force-instantiated in one place — `Services/MatusStartService.qml` — referenced from `shell.qml`. Services already anchored by always-loaded modules are NOT duplicated there:
 - **Audio**: referenced by `Osd.qml` (always loaded — a `Connections { target: ... }` binding; JS-only references do NOT instantiate singletons)
-- **Weather, CPU, Memory**: referenced by bar widgets (always loaded)
-- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, NightLight, Display, Face, System**: anchored by `MatusStartService.qml` (their panels — ControlCenter, MediaPlayer, PowerProfile — are warm/destroy-on-close, so they'd otherwise construct mid-open: Display's ddcutil detection chain and Face/System reads were visibly stalling CC's first open)
+- **Weather, Resources**: referenced by bar widgets (always loaded)
+- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, NightLight, Display, Face, System, Gpu, NetworkUsage**: anchored by `MatusStartService.qml` (their panels — ControlCenter, MediaPlayer, PowerProfile, SystemMonitor — are warm/destroy-on-close, so they'd otherwise construct mid-open: Display's ddcutil detection chain and Face/System reads were visibly stalling CC's first open; Gpu/NetworkUsage also pre-warm their detection and history buffers before the monitor popout's first open)
 
 When adding a new service that needs to run at startup, add a reference to it in `Services/MatusStartService.qml`.
 
