@@ -148,8 +148,10 @@ Item {
                 id: actionsRow
 
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.left: parent.left
-                anchors.leftMargin: actionsPillWidget.leftPad
+                anchors.horizontalCenter: parent.horizontalCenter
+                // Optical nudge matching PowerProfileToggle's segmented right pill;
+                // this pill only ever exists as the seam-side right segment.
+                anchors.horizontalCenterOffset: -1.5
                 spacing: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
 
                 // Night Light indicator

@@ -309,7 +309,9 @@ Item {
 
             MatusIcon {
                 anchors.centerIn: parent
-                anchors.horizontalCenterOffset: -1.5 // slightly to the left to make it centered
+                // Optical nudge for the asymmetric seam padding — segmented pill only;
+                // standalone pill has symmetric geometry and stays truly centered.
+                anchors.horizontalCenterOffset: root.hasBattery ? -1.5 : 0
                 font.pixelSize: Theming.fontSizeNormal
                 text: root.profileIcon
                 color: root.profileIconColor
