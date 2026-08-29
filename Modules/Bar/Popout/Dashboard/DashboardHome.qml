@@ -19,12 +19,11 @@ RowLayout {
     readonly property int navHeight: Math.round(272 * Theming.paddingMultiplier)
     readonly property int navWidth: Math.round(64 * Theming.paddingMultiplier)
     readonly property int narrowCardWidth: Math.round(185 * Theming.paddingMultiplier)
-    readonly property int calendarWidth: Math.round(300 * Theming.paddingMultiplier)
     readonly property int wideCardMinWidth: Math.round(355 * Theming.paddingMultiplier)
     readonly property int topRowHeight: Math.round(160 * Theming.paddingMultiplier)
     readonly property int bottomRowHeight: Math.round(160 * Theming.paddingMultiplier)
 
-    implicitWidth: navWidth + Theming.spacingMd * 3 + wideCardMinWidth + narrowCardWidth + calendarWidth
+    implicitWidth: navWidth + Theming.spacingMd * 3 + wideCardMinWidth + narrowCardWidth + calendar.implicitWidth + Theming.panelPadding * 2
     implicitHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
 
     spacing: Theming.spacingMd
@@ -98,11 +97,19 @@ RowLayout {
         }
     }
 
-    // Calendar column spanning both rows
+    // Calendar column spanning both rows — width hugs the grid exactly
     Rectangle {
-        Layout.preferredWidth: root.calendarWidth
+        Layout.preferredWidth: calendar.implicitWidth + Theming.panelPadding * 2
         Layout.fillHeight: true
         radius: Theming.radiusLg
         color: Theming.surfaceContainerHigh
+
+        // Month calendar content
+        DashboardCalendar {
+            id: calendar
+
+            anchors.fill: parent
+            anchors.margins: Theming.panelPadding
+        }
     }
 }
