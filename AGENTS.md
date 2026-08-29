@@ -111,7 +111,8 @@ Matushell/
 │       ├── MatusCircularProgress   # M3-style circular progress indicator
 │       ├── MatusDivider            # Thin visual divider line
 │       ├── MatusIcon               # Material Symbols icon text with variable-font axes
-│       ├── MatusLinearProgress     # Indeterminate M3 disjoint linear progress
+│       ├── MatusLoadingIndicator   # Indeterminate M3 disjoint linear loading
+│       ├── MatusProgressIndicator  # Determinate M3 linear progress (gap + stop dot)
 │       ├── MatusRipple             # Shared ripple overlay component
 │       ├── MatusScrollBar          # Styled scrollbar
 │       ├── MatusSpinner            # Rotating sync-icon spinner for loading/scanning states

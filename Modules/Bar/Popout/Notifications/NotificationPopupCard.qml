@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 import "MarkdownDetect.js" as MarkdownDetect
 
@@ -208,33 +209,20 @@ Item {
                 }
             }
 
-            // Timeout progress bar — shrinks as remaining time decreases
-            Rectangle {
-                height: 3
-                radius: 1.5
+            // Timeout progress indicator — shrinks as remaining time decreases
+            MatusProgressIndicator {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.leftMargin: Theming.panelPaddingLg
                 anchors.rightMargin: Theming.panelPaddingLg
                 anchors.bottomMargin: Theming.spacingMd
-                color: Theming.withAlpha(root.isCritical ? Theming.error : Theming.primary, Theming.opacityHover)
+                thickness: 3
+                gapSize: 3
+                progress: root.notifData ? root.notifData.timeoutProgress : 1.0
+                progressColor: root.isCritical ? Theming.error : Theming.primary
+                trackColor: Theming.withAlpha(progressColor, Theming.opacityHover)
                 visible: root.showProgressBar
-
-                Rectangle {
-                    height: parent.height
-                    radius: parent.radius
-                    anchors.left: parent.left
-                    width: parent.width * (root.notifData ? root.notifData.timeoutProgress : 1)
-                    color: root.isCritical ? Theming.error : Theming.primary
-
-                    Behavior on width {
-                        NumberAnimation {
-                            duration: 100
-                            easing.type: Easing.Linear
-                        }
-                    }
-                }
             }
         }
     }
