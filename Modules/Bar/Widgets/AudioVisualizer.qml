@@ -54,7 +54,6 @@ MatusBarPillWidget {
                 }
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: Math.round(2 * Theming.paddingMultiplier)
                 radius: root.dotSize / 2
                 color: Theming.primary
                 opacity: root.isSilent ? 0.3 : 0.85
