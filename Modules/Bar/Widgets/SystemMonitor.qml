@@ -19,10 +19,10 @@ MatusBarWidget {
     readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.barMonitorGpuWarningThreshold
     readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.barMonitorGpuTempWarningThreshold
     readonly property color cpuAccent: cpuWarning ? Theming.error : Theming.primary
-    readonly property color memoryAccent: memoryWarning ? Theming.error : Theming.secondary
-    readonly property color tempAccent: tempWarning ? Theming.error : Theming.tertiary
-    readonly property color gpuAccent: gpuWarning ? Theming.error : Theming.primary
-    readonly property color gpuTempAccent: gpuTempWarning ? Theming.error : Theming.tertiary
+    readonly property color memoryAccent: memoryWarning ? Theming.error : Theming.surfaceOn
+    readonly property color tempAccent: tempWarning ? Theming.error : Theming.primary
+    readonly property color gpuAccent: gpuWarning ? Theming.error : Theming.surfaceOn
+    readonly property color gpuTempAccent: gpuTempWarning ? Theming.error : Theming.primary
 
     onClicked: MatusOverlays.toggleSystemMonitor()
 
