@@ -9,6 +9,7 @@ Item {
     property real value: 0
     property bool indeterminate: false
     property bool revealActive: true
+    property int revealDelay: 0
     property real size: Theming.progressSize
     property real thickness: Theming.progressThickness
     property color indicatorColor: Theming.primary
@@ -24,17 +25,26 @@ Item {
     readonly property real _radius: (size - thickness) / 2
     readonly property real _cx: size / 2
     readonly property real _cy: size / 2
+    // Delayed reveal gate — true once revealActive has been held for revealDelay
+    property bool revealed: revealDelay === 0 && revealActive
     readonly property real _targetSweep: {
         if (indeterminate)
             return 120;
 
-        if (!revealActive)
+        if (!revealed)
             return 0;
 
         return Math.max(0, Math.min(360, value * 360));
     }
     property real _sweepAngle: _targetSweep
     property alias contentItem: centerLoader.sourceComponent
+
+    function startReveal() {
+        if (revealDelay > 0)
+            revealTimer.restart();
+        else
+            revealed = true;
+    }
 
     implicitWidth: size
     implicitHeight: size
@@ -45,6 +55,21 @@ Item {
     onIndeterminateChanged: {
         if (indeterminate)
             _sweepAngle = 120;
+    }
+    onRevealActiveChanged: {
+        if (revealActive)
+            startReveal();
+        else {
+            revealTimer.stop();
+            revealed = false;
+        }
+    }
+
+    // Construction while already open (delayed hosts) — the changed handler
+    // above never fires, so kick the reveal from here instead
+    Component.onCompleted: {
+        if (revealDelay > 0 && revealActive)
+            startReveal();
     }
 
     Shape {
@@ -151,5 +176,12 @@ Item {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastSpatial
         }
+    }
+
+    Timer {
+        id: revealTimer
+
+        interval: Theming.scaledMs(root.revealDelay)
+        onTriggered: root.revealed = true
     }
 }

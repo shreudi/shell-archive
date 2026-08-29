@@ -364,7 +364,7 @@ Shader-driven circular ink ripple overlay.
 ### 6.3 `MatusCircularProgress`
 Determinate or indeterminate circular progress indicator.
 *   **Features:** Uses anti-aliased SVG arc parsing. Indeterminate mode uses infinite spinning loop. Center slot customizable via `contentItem` alias.
-*   **Open reveal (`revealActive`, Default: `true`):** Slider-style reveal gate — while `false` the sweep holds at 0; flipping `true` sweeps the arc to its value with the fast spatial spring (`Behavior on _sweepAngle`, overshoots in the Expressive scheme), the same reveal `MatusSlider` plays via `revealActive` when its holder popout opens. Pass the holder's `isOpen` to replay the sweep on every open (used by the SystemMonitor temperature card).
+*   **Open reveal (`revealActive`, Default: `true`):** Slider-style reveal gate — while `false` the sweep holds at 0; flipping `true` sweeps the arc to its value with the fast spatial spring (`Behavior on _sweepAngle`, overshoots in the Expressive scheme), the same reveal `MatusSlider` plays via `revealActive` when its holder popout opens. Pass the holder's `isOpen` to replay the sweep on every open (used by the SystemMonitor rings). **`revealDelay` (`int`, Default: `0`):** ms (scaled by `animSpeedScale`) the gate waits after `revealActive` flips true before the sweep plays — set it past the hosting popout's open duration so the panel is visibly on screen first (SystemMonitor cards use `200`); `0` gates instantly. Also handles construction-while-open (delayed hosts kick the timer from `Component.onCompleted`).
 
 ### 6.4 `MatusLoadingIndicator`
 Linear **indeterminate** loading indicator — the Material Android "disjoint" linear progress (matching MDC-Android's `LinearIndeterminateDisjointAnimatorDelegate`, the same look Caelestia's nexus Wi-Fi page uses). Two `primary` segments sweep left→right with staggered timing over an 1800ms cycle on a `secondaryContainer` track. Used for the Control Center Wi-Fi/Bluetooth scanning state.
@@ -476,7 +476,7 @@ Slide-in: opacity fade paired with a horizontal `Translate` settle (fast spatial
 
 ### 8.3 `ShapeSettleAnim`
 M3 shape settle: a long expressive scale spring paired with a rotation decel (~1120ms base — longer than any house motion token, so it stays a raw scaled value).
-*   **Properties:** `target` (`Item`), `delayBase` (`int`, Default: `80`), `settleBase` (`int`, Default: `1120`), `fromScale` (`real`, Default: `0.8`), `fromRotation` (`real`, Default: `-15`), `rotating` (`bool`, Default: `true`) — set `false` for scale-only hosts (e.g. RamDiskCard rings); the rotation leg collapses to zero duration.
+*   **Properties:** `target` (`Item`), `delayBase` (`int`, Default: `80`), `settleBase` (`int`, Default: `1120`), `fromScale` (`real`, Default: `0.8`), `fromRotation` (`real`, Default: `-15`), `rotating` (`bool`, Default: `true`) — set `false` for scale-only hosts; the rotation leg collapses to zero duration.
 
 ### 8.4 `FadeAnim`
 Opacity-only fade-in (slow effects) — the lightest entrance, for secondary text.

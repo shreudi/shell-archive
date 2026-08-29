@@ -12,8 +12,6 @@ Rectangle {
     property bool isOpen: false
 
     function resetEntrance() {
-        ramShapeAnim.reset();
-        diskShapeAnim.reset();
         ramTextAnim.reset();
         diskTextAnim.reset();
         ramLabelAnim.reset();
@@ -21,8 +19,6 @@ Rectangle {
     }
 
     function startEntrance() {
-        ramShapeAnim.start();
-        diskShapeAnim.start();
         ramTextAnim.start();
         diskTextAnim.start();
         ramLabelAnim.start();
@@ -32,7 +28,8 @@ Rectangle {
     function getDiskText() {
         var used = MatusResourceService.diskUsedGb;
         var total = MatusResourceService.diskTotalGb;
-        if (total <= 0) return "";
+        if (total <= 0)
+            return "";
         var totalStr = total >= 900 ? Math.round(total / 1024) + "TB" : Math.round(total) + " GB";
         return used.toFixed(1) + " / " + totalStr;
     }
@@ -68,19 +65,18 @@ Rectangle {
                 anchors.centerIn: parent
                 spacing: Theming.spacingSm
 
-                // Ring wrapper — entrance settle drives scale only
+                // Metric ring — sweeps in from zero via its own reveal, delayed past
+                // the popout's open so the panel is visibly on screen first
                 Item {
-                    id: ramShapeWrap
-
                     Layout.preferredWidth: Math.round(52 * Theming.paddingMultiplier)
                     Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
                     Layout.alignment: Qt.AlignHCenter
-                    scale: 0.8
 
                     MatusCircularProgress {
                         anchors.fill: parent
                         value: MatusResourceService.memUsage / 100
                         revealActive: card.isOpen
+                        revealDelay: 160
                         size: Math.round(52 * Theming.paddingMultiplier)
                         thickness: Math.max(3, Math.round(4 * Theming.paddingMultiplier))
                         indicatorColor: (MatusResourceService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold) ? Theming.error : Theming.primary
@@ -98,7 +94,10 @@ Rectangle {
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeLarge
-                    font.variableAxes: ({ "wght": 900, "wdth": 100 })
+                    font.variableAxes: ({
+                            "wght": 900,
+                            "wdth": 100
+                        })
                     opacity: 0.0
                     scale: 0.9
                     Layout.alignment: Qt.AlignHCenter
@@ -126,19 +125,18 @@ Rectangle {
                 anchors.centerIn: parent
                 spacing: Theming.spacingSm
 
-                // Ring wrapper — entrance settle drives scale only
+                // Metric ring — sweeps in from zero via its own reveal, delayed past
+                // the popout's open so the panel is visibly on screen first
                 Item {
-                    id: diskShapeWrap
-
                     Layout.preferredWidth: Math.round(52 * Theming.paddingMultiplier)
                     Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
                     Layout.alignment: Qt.AlignHCenter
-                    scale: 0.8
 
                     MatusCircularProgress {
                         anchors.fill: parent
                         value: MatusResourceService.diskUsage / 100
                         revealActive: card.isOpen
+                        revealDelay: 160
                         size: Math.round(52 * Theming.paddingMultiplier)
                         thickness: Math.max(3, Math.round(4 * Theming.paddingMultiplier))
                         indicatorColor: Theming.primary
@@ -156,7 +154,10 @@ Rectangle {
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeLarge
-                    font.variableAxes: ({ "wght": 900, "wdth": 100 })
+                    font.variableAxes: ({
+                            "wght": 900,
+                            "wdth": 100
+                        })
                     opacity: 0.0
                     scale: 0.9
                     Layout.alignment: Qt.AlignHCenter
@@ -174,20 +175,6 @@ Rectangle {
                 }
             }
         }
-    }
-
-    ShapeSettleAnim {
-        id: ramShapeAnim
-
-        target: ramShapeWrap
-        rotating: false
-    }
-
-    ShapeSettleAnim {
-        id: diskShapeAnim
-
-        target: diskShapeWrap
-        rotating: false
     }
 
     PopAnim {
