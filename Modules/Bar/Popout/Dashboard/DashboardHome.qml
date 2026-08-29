@@ -7,12 +7,14 @@ import qs.Components.Shapes
 
 // Dashboard home view: nav rail on the left, asymmetric card grid to its
 // right (clock + profile on top, visualiser + weather below), and a full-height
-// calendar column on the far right. Containers only — content lands in each
-// card as the dashboard gets built out.
+// calendar column on the far right. Cards are populated with content modules
+// as the dashboard gets built out.
 RowLayout {
     id: root
 
     // --- Local State ---
+    property bool isOpen: false
+
     property int activeIndex: 0
 
     // --- Layout & Geometry ---
@@ -54,7 +56,14 @@ RowLayout {
                 Layout.fillHeight: true
                 Layout.minimumWidth: root.wideCardMinWidth
                 radius: Theming.radiusLg
-                color: Theming.secondaryContainer
+                color: Theming.primaryContainer
+
+                // Clock hero content
+                DashboardClock {
+                    isOpen: root.isOpen
+
+                    anchors.fill: parent
+                }
             }
 
             Rectangle {

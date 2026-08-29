@@ -47,6 +47,7 @@ Item {
         DashboardHome {
             id: home
 
+            isOpen: overlay.isOpen
             anchors.fill: parent
             anchors.margins: Theming.panelPadding
         }
