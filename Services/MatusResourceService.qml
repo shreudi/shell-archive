@@ -22,6 +22,8 @@ Item {
     property int cpuTemp: 0
     property int memUsedMb: 0
     property int memTotalMb: 0
+    property real diskTotalGb: 0
+    property real diskUsedGb: 0
 
     // Rolling usage histories (0-100 samples) for the monitor popout sparkline.
     // CPU/mem push on the fast path, temp/disk on the slow one.
@@ -111,7 +113,7 @@ Item {
     Process {
         id: resourceProc
 
-        command: ["sh", "-c", "sensors 2>/dev/null | grep -m1 -E 'Package id 0:|Tctl:|Tdie:' | grep -m1 -oE '\\+[0-9]+(\\.[0-9]+)?'; echo '---'; df -k / 2>/dev/null | awk 'NR==2 {print $5}'"]
+        command: ["sh", "-c", "sensors 2>/dev/null | grep -m1 -E 'Package id 0:|Tctl:|Tdie:' | grep -m1 -oE '\\+[0-9]+(\\.[0-9]+)?'; echo '---'; df -k / 2>/dev/null | awk 'NR==2 {print $2 \" \" $3 \" \" $5}'"]
 
         stdout: StdioCollector {
             onStreamFinished: {
@@ -127,9 +129,22 @@ Item {
                     MatusLogger.warn("Res", "lm-sensors unavailable or no CPU temperature sensor found");
                 }
 
-                if (diskRaw.endsWith("%") && !isNaN(parseInt(diskRaw))) {
-                    root.diskUsage = parseInt(diskRaw);
-                    root.diskHistory = root.pushHistory(root.diskHistory, root.diskUsage);
+                if (diskRaw.length > 0) {
+                    var diskParts = diskRaw.split(/\s+/);
+                    if (diskParts.length >= 3) {
+                        var totalKb = parseInt(diskParts[0]) || 0;
+                        var usedKb = parseInt(diskParts[1]) || 0;
+                        var pctRaw = diskParts[2];
+                        if (pctRaw.endsWith("%")) {
+                            root.diskUsage = parseInt(pctRaw) || 0;
+                            root.diskHistory = root.pushHistory(root.diskHistory, root.diskUsage);
+                        }
+                        root.diskTotalGb = totalKb / 1024 / 1024;
+                        root.diskUsedGb = usedKb / 1024 / 1024;
+                    } else if (diskRaw.endsWith("%") && !isNaN(parseInt(diskRaw))) {
+                        root.diskUsage = parseInt(diskRaw);
+                        root.diskHistory = root.pushHistory(root.diskHistory, root.diskUsage);
+                    }
                 }
             }
         }
