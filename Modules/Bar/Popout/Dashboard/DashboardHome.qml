@@ -107,7 +107,14 @@ RowLayout {
                 Layout.fillHeight: true
                 Layout.minimumWidth: root.wideCardMinWidth
                 radius: Theming.radiusLg
-                color: Theming.secondaryContainer
+                color: Theming.primaryContainer
+
+                // Weather hero content
+                DashboardWeather {
+                    isOpen: root.isOpen
+
+                    anchors.fill: parent
+                }
             }
         }
     }
