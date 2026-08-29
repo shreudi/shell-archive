@@ -146,7 +146,7 @@ Item {
         readonly property real lockTransparency: 0.85
         readonly property real baseTransparency: 1.0
         readonly property real layerTransparency: 1.0
-        readonly property int barHeight: 36
+        readonly property int barHeight: 38
         readonly property string barMode: "connected"
         readonly property string barConnectedShape: "hugging"
         readonly property string barAutoHide: "off"
