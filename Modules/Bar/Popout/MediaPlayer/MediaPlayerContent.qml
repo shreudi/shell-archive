@@ -217,7 +217,7 @@ Item {
             // Play/pause morphs Square (paused) ↔ SoftBurst (playing) with a Cookie-style
             // spring rotation leap on toggle. Skip buttons (Circle) morph Square on press.
             // Shuffle/Repeat (Square) morph Circle on press, and grow to a bigger size with
-            // a faster transition. All morphs use ShapeCanvas's built-in 350ms M3 morph.
+            // a faster transition. All morphs use the M3Shapes plugin's built-in 350ms M3 morph.
             Item {
                 id: controlsContainer
 

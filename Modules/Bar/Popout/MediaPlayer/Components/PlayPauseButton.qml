@@ -160,9 +160,10 @@ Item {
         easing.bezierCurve: Theming.motionCurveDefaultSpatial
     }
 
-    // Background shape — canvas texture is hardcoded to the final target sizes
-    // (prevents Canvas path-loop redraw thrash on the CPU); the spring animates
-    // a GPU-side scale factor instead. Layout stays pinned via x/y centering.
+    // Background shape — rendered oversized (baseTextureSize × superSample) and
+    // scaled down so animated scale/rotation always samples a crisp edge; the
+    // spring animates a GPU-side scale factor instead of the geometry.
+    // Layout stays pinned via x/y centering.
     MaterialShape {
         id: shapeBg
 
@@ -202,11 +203,9 @@ Item {
             }
         }
 
-        // Override the implicit Canvas path duration if it fights the spring scale
-        animation: NumberAnimation {
-            duration: 250
-            easing.type: Easing.OutCubic
-        }
+        // Override the default morph duration if it fights the spring scale
+        animationDuration: 250
+        animationEasing.type: Easing.OutCubic
 
         Behavior on color {
             ColorAnimation {

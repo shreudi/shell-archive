@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusConnectedRow, MatusConnectedToggleRow, MatusConnectedStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, ShapeCanvas, material-shapes, rounded-polygon, M3 shapes, vendor, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusConnectedRow, MatusConnectedToggleRow, MatusConnectedStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -394,7 +394,7 @@ Rotating "sync" icon for loading/scanning states. Inherits from `Text`, so `colo
     *   `speed` (`int`, Default: `1500`): Full rotation duration in ms.
 
 ### 6.7 `MaterialLoadingIndicator`
-Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 Expressive shapes (`SoftBurst → Cookie9Sided → Pill → Sunny → Cookie4Sided → Oval`) every 650ms. Pentagon is excluded — its centroid is off-center (AABB-centered ≠ centroid-centered), causing wobble during rotation (Caelestia drops it for the same reason in icon contexts). The shape morph uses `ShapeCanvas`'s built-in auto-morph (350ms M3 Expressive fast spatial curve). A continuous linear base rotation (0→360 over 4666ms) plus a per-leap underdamped spring (stiffness=180, ζ=0.6) drive the twist (`pos * 60°`) and scale pulse (`1 + vel * 0.14 / v_max`) concurrently (Caelestia approach). Uses `MaterialShape` internally. **No `Matus` prefix** — deliberate exception matching the upstream component name (same convention as `MaterialShape` itself). Heavier than `MatusSpinner`; prefer the spinner for compact/list-row contexts and this one for larger placeholder areas (thumbnail grids, media art loading, full-panel loading states).
+Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 Expressive shapes (`SoftBurst → Cookie9Sided → Pill → Sunny → Cookie4Sided → Oval`) every 650ms. Pentagon is excluded — its centroid is off-center (AABB-centered ≠ centroid-centered), causing wobble during rotation (Caelestia drops it for the same reason in icon contexts). The shape morph uses the M3Shapes plugin's built-in auto-morph (350ms spring-like easing). A continuous linear base rotation (0→360 over 4666ms) plus a per-leap underdamped spring (stiffness=180, ζ=0.6) drive the twist (`pos * 60°`) and scale pulse (`1 + vel * 0.14 / v_max`) concurrently (Caelestia approach). Uses `MaterialShape` internally. **No `Matus` prefix** — deliberate exception matching the upstream component name (same convention as `MaterialShape` itself). Heavier than `MatusSpinner`; prefer the spinner for compact/list-row contexts and this one for larger placeholder areas (thumbnail grids, media art loading, full-panel loading states).
 *   **Properties:**
     *   `loading` (`bool`, Default: `true`): Gates all animations. Set to `false` to stop spin/leap.
     *   `implicitSize` (`real`, Default: `48`): Sets both `implicitWidth` and `implicitHeight`. Inner shape auto-scales to 0.7× this value, pulsing up to ±14% during each leap.
@@ -410,14 +410,13 @@ Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVa
 ## 7. Shapes (`Components/Shapes/`)
 
 ### 7.1 `MaterialShape`
-Wrapper exposing all 35 M3 Expressive shape presets from the vendored `rounded-polygon-qmljs` library. **No `Matus` prefix** — deliberate, since the wrapper is literally a Material shape. Extends upstream's `ShapeCanvas` (a `Canvas`-based renderer that draws cubic Béziers via `bezierCurveTo`).
-*   **Renderer note:** Canvas-based (CPU rasterization). Fine for static widgets (badges, toggles, icons, settings rows). For frequently-animating shapes, prefer the GPU `QtQuick.Shapes` pattern used by `RoundCorner`/`MatusCircularProgress`.
-*   **Morph animation:** `ShapeCanvas` automatically animates between shapes over 350ms (M3 Expressive fast spatial curve) when `shape`/`shapeString` changes. Driven by the upstream `shapes/morph.js` `Morph` class.
+Thin wrapper around the [`M3Shapes`](https://github.com/soramanew/m3shapes) Qt QML plugin (AUR: `qt6-m3shapes-git`), exposing all 35 M3 Expressive shape presets. **No `Matus` prefix** — deliberate, since the wrapper is literally a Material shape. The plugin type is a GPU scene-graph item (`QQuickItem` with analytic-antialiased shaders), imported as `import M3Shapes as M3` inside the wrapper only — consumers keep using `import qs.Components.Shapes`.
+*   **Renderer note:** GPU scene-graph with analytic antialiasing (custom `.qsb` shaders) — safe for frequently-animating shapes. Canvas-era `layer.enabled`/`layer.samples` workarounds still present in some consumers are redundant but harmless.
+*   **Morph animation:** the plugin automatically morphs between shapes over 350ms (spring-like default easing) when `shape`/`shapeString` changes. Tunable via inherited `animationDuration`/`animationEasing`; manual morph control via `fromShape`/`toShape`/`morphProgress`.
 *   **Properties:**
-    *   `shape` (`var`): One of the 35 `MaterialShape.Shape.<Name>` enum values.
-    *   `shapeString` (`string`): Set shape by name (e.g. `"Pill"`, `"Ghostish"`). Mapped via internal `shapeMap`; falls back to `Circle` for unknown strings.
-    *   `implicitSize` (`real`): Sets both `implicitWidth` and `implicitHeight`.
-    *   *Inherited from `ShapeCanvas`*: `color`, `borderWidth`, `borderColor`, `xOffset`, `yOffset`, `debug`, `polygonIsNormalized` (hardcoded `true`).
+    *   `shape` (`Shape` enum): One of the 35 `MaterialShape.Shape.<Name>` enum values (plus plugin-only `Custom` for `customShape` polygons). The enum is inherited from the plugin's C++ type — always reference values symbolically, never as ints (`Custom = -1` shifts the numbering).
+    *   `shapeString` (`string`): Set shape by name (e.g. `"Pill"`, `"Ghostish"`). Mapped via the wrapper's `shapeMap`; falls back to `Circle` for unknown strings.
+    *   *Inherited from the plugin*: `color` (default black — always set it explicitly), `implicitSize` (sets both `implicitWidth` and `implicitHeight`), `strokeColor`, `strokeWidth`, `animationDuration`, `animationEasing`, `fromShape`, `toShape`, `morphProgress`.
 *   **Usage:**
     ```qml
     import qs.Components.Shapes
@@ -444,13 +443,11 @@ The M3 "nothing" empty-state watermark — a static cluster of three `MaterialSh
     }
     ```
 
-### 7.3 Vendored library (`Components/Shapes/vendor/`)
-The `vendor/` subfolder contains the upstream [`end-4/rounded-polygon-qmljs`](https://github.com/end-4/rounded-polygon-qmljs) library (Apache 2.0), tracked verbatim — no local modifications.
-*   **Pinned commit + refresh:** `vendor/UPSTREAM_SHA` records the current commit SHA. Refresh via `./scripts/update-material-shapes.sh [ref]` (default ref: `main`).
-*   **Do not edit files under `vendor/`.** Contribute fixes upstream and re-run the update script.
-*   **Lint exclusion:** Both `scripts/check.sh` and `scripts/qml-lint-conventions.py` skip any `*/vendor/*` path, so upstream code style (4-space indent, no Matushell conventions) doesn't trigger violations. This is the precedent for any future vendored library.
-*   **Scanner:** `MaterialShape.qml`'s own `import qs.Components.Shapes.vendor` self-anchors the directory — the scanner recurses into `vendor/` and synthesizes its qmldir as soon as any consumer does `import qs.Components.Shapes`. No separate anchor import needed.
-*   **Direct access (rare):** `import "vendor/material-shapes.js" as MaterialShapes` exposes the full upstream API (`MaterialShapes.getCircle()`, `MaterialShapes.customPolygon(...)`, `MaterialShapes.PointNRound`, etc.) for advanced use cases like the variable-sided cookie pattern. See upstream `README.md` for the algorithm API.
+### 7.3 Shape plugin dependency (`qt6-m3shapes-git`)
+Shape rendering is provided by the external [`M3Shapes`](https://github.com/soramanew/m3shapes) Qt QML plugin, installed from the AUR as `qt6-m3shapes-git` (Apache 2.0; listed in `scripts/install.sh`). It installs to `/usr/lib/qt6/qml/M3Shapes/` with a real `qmldir` + `m3shapes.qmltypes`, so both the QML engine and qmlls resolve `import M3Shapes` through the default system import path — no scanner involvement (Quickshell's scanner only tracks `qs.*` and quoted imports; bare module imports are left to the engine).
+*   **Import only inside the wrapper:** `MaterialShape.qml` imports it as `import M3Shapes as M3` — the alias avoids colliding with the wrapper's own type name. Consumers must keep importing `qs.Components.Shapes` instead.
+*   **Custom shapes:** the plugin exposes polygon factories directly on the item (`polygon()`, `regularPolygon()`, `star()`, `rectangle()`, `squircle()`, `point()`) for use with the `Custom` enum value and `customShape`/`customFromShape`/`customToShape` properties.
+*   **History:** previously vendored as `end-4/rounded-polygon-qmljs` (JS/Canvas port) under `Components/Shapes/vendor/`; replaced by the C++ GPU plugin. The `*/vendor/*` lint exclusions in `scripts/check.sh` + `scripts/qml-lint-conventions.py` remain as the precedent for any future vendored library.
 
 ---
 

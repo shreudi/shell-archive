@@ -103,8 +103,8 @@ Matushell/
 │   │   ├── MatusDetailHost       # Warm detail viewport host (warm loader, flushes on holder close)
 │   │   └── MatusFloatingWindow   # Styled xdg toplevel window (Hub) with focus-restore handling
 │   ├── Shapes/              # M3 Expressive shape library
-│   │   ├── MaterialShape         # Wrapper exposing 35 shape presets
-│   │   └── vendor/               # Vendored end-4/rounded-polygon-qmljs (Apache 2.0, verbatim; refresh via scripts/update-material-shapes.sh; excluded from check.sh + convention linter)
+│   │   ├── MaterialShape         # Wrapper exposing 35 shape presets (M3Shapes plugin, AUR qt6-m3shapes-git)
+│   │   └── MaterialWatermark     # Decorative empty-state shape cluster
 │   └── Visual/               # Decorators & indicators
 │       ├── MaterialLoadingIndicator # Morphing M3 shape loading
 │       ├── MaterialStateCookie     # State morphing cookie shape

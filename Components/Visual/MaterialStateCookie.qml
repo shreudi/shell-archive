@@ -56,7 +56,7 @@ MaterialShape {
     }
 
     // Maps the scoped enum to MaterialShape.Shape values (QML auto-increments
-    // enum ints from 0, so a raw pass-through would misroute roundedPolygon).
+    // enum ints from 0, so a raw pass-through would misroute the shape).
     function _resolveShape(preset) {
         switch (preset) {
         case MaterialStateCookie.ShapePreset.Cookie4Sided:
