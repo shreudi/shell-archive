@@ -106,6 +106,8 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             implicitWidth: gaugeWidth + leftPad + rightPad
             implicitHeight: Theming.barPillHeight
+            externalHovered: root.pillHovered
+            externalPressed: root.pillPressed
             // Left edge: fully rounded. Right edge: seam radius when profile pill is beside it.
             topLeftRadius: implicitHeight / 2
             bottomLeftRadius: implicitHeight / 2
@@ -296,6 +298,8 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             implicitWidth: Theming.fontSizeNormal + root.padInner + root.padOuter
             implicitHeight: Theming.barPillHeight
+            externalHovered: root.pillHovered
+            externalPressed: root.pillPressed
             // Left edge: seam radius when battery pill is beside it. Right edge: fully rounded.
             topLeftRadius: root.hasBattery ? root.seamRadius : implicitHeight / 2
             bottomLeftRadius: root.hasBattery ? root.seamRadius : implicitHeight / 2
@@ -326,7 +330,12 @@ Item {
         property real topRightRadius: height / 2
         property real bottomLeftRadius: height / 2
         property real bottomRightRadius: height / 2
-        readonly property real stateOpacity: pillMa.containsPress ? Theming.opacityPress : pillMa.containsMouse ? Theming.opacityHover : 0
+        // Shared hover/press state forwarded from the root so both pills respond together.
+        property bool externalHovered: false
+        property bool externalPressed: false
+        // Exposed so the root can check which pills are hovered when clearing shared state.
+        readonly property alias containsMouse: pillMa.containsMouse
+        readonly property real stateOpacity: (pillMa.containsPress || externalPressed) ? Theming.opacityPress : (pillMa.containsMouse || externalHovered) ? Theming.opacityHover : 0
 
         signal clicked
 
@@ -370,7 +379,10 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
+            onEntered: root.pillHovered = true
+            onExited: root.pillHovered = batteryPillWidget.containsMouse || powerPillWidget.containsMouse
             onPressed: function (mouse) {
+                root.pillPressed = true;
                 // Walk siblings to find the MatusRipple and trigger it.
                 for (let i = 0; i < pill.children.length; i++) {
                     const c = pill.children[i];
@@ -380,6 +392,7 @@ Item {
                     }
                 }
             }
+            onReleased: root.pillPressed = false
             onClicked: pill.clicked()
         }
     }
