@@ -127,7 +127,7 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 4. **Bar content** (`BarContent` from `Modules/Bar/`, z:2) — widgets, hover areas, sub-panel launchers. Single instance, gated to primary screen via `Loader { active: modelData === barScreen }`.
 5. **Overlay panels** (`ShellOverlays`, z:3) — Control Center + notification toasts (preloaded `LazyLoader`), notification panel / media player / power profile (warm `MatusDestroyableLoader`s), system monitor / tray popup / power menu / Hub (destroy-on-close loaders). Single instance, gated to primary screen.
 6. **Drawers content** (`DrawersContent` from `Modules/Drawers/`, z:4) — dock + launcher. Single instance, gated to primary screen. Stacked above bar so launcher click-catcher intercepts clicks with z-priority.
-7. **Shortcuts** (`ShellShortcuts`, non-visual) — all 14 system-wide global shortcuts. Single instance, gated to primary screen.
+7. **Shortcuts** (`ShellShortcuts`, non-visual) — all 15 system-wide global shortcuts. Single instance, gated to primary screen.
 
 **Why unified:** Each `PanelWindow` is a separate Wayland surface. Hyprland blurs surfaces independently. When bar and dock backgrounds lived on separate surfaces, blur created visible seams at boundaries. One surface = one blur sample = seamless result.
 
@@ -244,13 +244,16 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `barMonitorShowCpu` | `bool` | `true` | — | Show CPU ring in the system monitor widget |
 | `barMonitorShowMemory` | `bool` | `true` | — | Show memory ring in the system monitor widget |
 | `barMonitorShowTemp` | `bool` | `false` | — | Show CPU temperature ring in the system monitor widget |
-| `barMonitorShowDisk` | `bool` | `false` | — | Show root disk usage ring in the system monitor widget |
+| `barMonitorShowGpu` | `bool` | `true` | — | Show GPU usage ring in the system monitor widget |
+| `barMonitorShowGpuTemp` | `bool` | `true` | — | Show GPU temperature ring in the system monitor widget |
+| `barMonitorGpuSelection` | `int` | `0` | — | Index of the monitored GPU (multi-GPU systems) |
 | `barMonitorShowValue` | `bool` | `false` | — | Show percentage readout next to monitor rings |
 | `barMonitorRingStyle` | `string` | `"filled"` | — | Monitor ring style (`"filled"` = pie disc, `"outline"` = gapped arcs) |
 | `barMonitorCpuWarningThreshold` | `int` | `90` | — | CPU % above which the monitor ring turns error color |
 | `barMonitorMemoryWarningThreshold` | `int` | `95` | — | Memory % above which the monitor ring turns error color |
 | `barMonitorTempWarningThreshold` | `int` | `80` | — | CPU °C above which the temperature ring turns error color |
-| `barMonitorDiskWarningThreshold` | `int` | `90` | — | Disk % above which the disk ring turns error color |
+| `barMonitorGpuWarningThreshold` | `int` | `90` | — | GPU % above which the GPU ring turns error color |
+| `barMonitorGpuTempWarningThreshold` | `int` | `80` | — | GPU °C above which the GPU temperature ring turns error color |
 | `screenCornerMode`    | `int`  | `2`     | — | Bezel rounding mode (0=Off, 1=Always, 2=Auto) |
 | `screenCornerRadius`  | `int`  | `23`    | — | Bezel curve radius |
 | `dockEnabled`         | `bool` | `true`  | — | Show/hide the dock widget |

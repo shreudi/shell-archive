@@ -32,9 +32,9 @@ Item {
     property var diskHistory: []
 
     // --- Local State ---
-    property int _lastIdle: 0
-    property int _lastTotal: 0
-    property bool _sensorsWarned: false
+    property int lastIdle: 0
+    property int lastTotal: 0
+    property bool sensorsWarned: false
 
     // Ring-buffer push: newest sample last, capped at historySize.
     function pushHistory(array, value) {
@@ -68,12 +68,12 @@ Item {
             var total = p.slice(1, 8).reduce((a, b) => {
                 return a + parseInt(b);
             }, 0);
-            if (root._lastTotal > 0)
-                root.cpuUsage = Math.round(100 * (1 - (idle - root._lastIdle) / (total - root._lastTotal)));
+            if (root.lastTotal > 0)
+                root.cpuUsage = Math.round(100 * (1 - (idle - root.lastIdle) / (total - root.lastTotal)));
             root.cpuHistory = root.pushHistory(root.cpuHistory, root.cpuUsage);
 
-            root._lastTotal = total;
-            root._lastIdle = idle;
+            root.lastTotal = total;
+            root.lastIdle = idle;
         }
     }
 
@@ -122,8 +122,8 @@ Item {
                 if (tempRaw.length > 0 && !isNaN(parseFloat(tempRaw))) {
                     root.cpuTemp = Math.round(parseFloat(tempRaw));
                     root.tempHistory = root.pushHistory(root.tempHistory, root.cpuTemp);
-                } else if (!root._sensorsWarned) {
-                    root._sensorsWarned = true;
+                } else if (!root.sensorsWarned) {
+                    root.sensorsWarned = true;
                     MatusLogger.warn("Res", "lm-sensors unavailable or no CPU temperature sensor found");
                 }
 

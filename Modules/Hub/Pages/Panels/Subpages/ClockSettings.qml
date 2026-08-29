@@ -71,7 +71,7 @@ HubPageBase {
     MatusConnectedToggleRow {
         id: pillBackgroundRow
 
-        enabled: MatusConfig.clockStyle === "material"
+        visible: MatusConfig.clockStyle === "material"
         first: false
         last: true
         iconName: "calendar_month"

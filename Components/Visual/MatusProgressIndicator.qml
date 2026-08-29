@@ -18,8 +18,8 @@ Item {
 
     // --- Local State ---
     // Animated progress to smooth out discrete updates.
-    property real _progress: progress
-    readonly property real activeWidth: width * _progress
+    property real animatedProgress: progress
+    readonly property real activeWidth: width * animatedProgress
     readonly property bool dotVisible: showStopIndicator && (width - activeWidth >= dotSize + gapSize)
     readonly property real trackX: activeWidth > 0 ? (activeWidth + gapSize) : 0
     readonly property real trackWidth: Math.max(0, (showStopIndicator && dotVisible ? (width - dotSize - gapSize) : width) - trackX)
@@ -27,7 +27,7 @@ Item {
     implicitHeight: thickness
     implicitWidth: 200
 
-    Behavior on _progress {
+    Behavior on animatedProgress {
         enabled: root.animate
 
         NumberAnimation {
