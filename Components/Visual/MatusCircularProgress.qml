@@ -5,6 +5,7 @@ import qs.Core
 Item {
     id: root
 
+    // --- Public API ---
     property real value: 0
     property bool indeterminate: false
     property bool revealActive: true
@@ -13,13 +14,19 @@ Item {
     property color indicatorColor: Theming.primary
     property color trackColor: Theming.surfaceContainerHighest
     property color stopColor: indicatorColor
-    property bool showStopIndicator: true
+    property bool showStopIndicator: false
+    property string iconName: ""
+    property color iconColor: indicatorColor
+    property real gapAngle: 360 / 18
+    property real startAngle: -90
+
+    // --- Geometry & Calculations ---
     readonly property real _radius: (size - thickness) / 2
     readonly property real _cx: size / 2
     readonly property real _cy: size / 2
     readonly property real _targetSweep: {
         if (indeterminate)
-            return 270;
+            return 120;
 
         if (!revealActive)
             return 0;
@@ -37,11 +44,11 @@ Item {
     }
     onIndeterminateChanged: {
         if (indeterminate)
-            _sweepAngle = 270;
+            _sweepAngle = 120;
     }
 
     Shape {
-        id: trackShape
+        id: progressShape
 
         anchors.fill: parent
         asynchronous: true
@@ -49,9 +56,9 @@ Item {
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            id: trackPath
+            id: activePath
 
-            strokeColor: root.trackColor
+            strokeColor: root._sweepAngle > (root.gapAngle * 2) ? root.indicatorColor : "transparent"
             strokeWidth: root.thickness
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
@@ -61,15 +68,15 @@ Item {
                 centerY: root._cy
                 radiusX: root._radius
                 radiusY: root._radius
-                startAngle: -90
-                sweepAngle: 360
+                startAngle: root.startAngle + root.gapAngle
+                sweepAngle: Math.max(0, root._sweepAngle - root.gapAngle * 2)
             }
         }
 
         ShapePath {
-            id: activePath
+            id: trackPath
 
-            strokeColor: root._sweepAngle > 0 ? root.indicatorColor : "transparent"
+            strokeColor: (!root.indeterminate && (360 - root._sweepAngle) > (root.gapAngle * 2)) ? root.trackColor : "transparent"
             strokeWidth: root.thickness
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
@@ -79,8 +86,8 @@ Item {
                 centerY: root._cy
                 radiusX: root._radius
                 radiusY: root._radius
-                startAngle: -90
-                sweepAngle: root._sweepAngle
+                startAngle: root.startAngle + root._sweepAngle + root.gapAngle
+                sweepAngle: Math.max(0, 360 - root._sweepAngle - root.gapAngle * 2)
             }
         }
 
@@ -89,15 +96,15 @@ Item {
 
             strokeColor: "transparent"
             strokeWidth: 0
-            fillColor: root.showStopIndicator && root._sweepAngle > 0 && root._sweepAngle < 360 ? root.stopColor : "transparent"
+            fillColor: root.showStopIndicator && !root.indeterminate && root._sweepAngle > 0 && root._sweepAngle < 360 ? root.stopColor : "transparent"
 
             PathAngleArc {
                 centerX: {
-                    var angle = (-90 + root._sweepAngle) * Math.PI / 180;
+                    var angle = (root.startAngle + root._sweepAngle) * Math.PI / 180;
                     return root._cx + root._radius * Math.cos(angle);
                 }
                 centerY: {
-                    var angle = (-90 + root._sweepAngle) * Math.PI / 180;
+                    var angle = (root.startAngle + root._sweepAngle) * Math.PI / 180;
                     return root._cy + root._radius * Math.sin(angle);
                 }
                 radiusX: root.thickness / 2
@@ -114,6 +121,19 @@ Item {
             duration: Theming.plainDurationExtraLong2
             loops: Animation.Infinite
         }
+    }
+
+    MatusIcon {
+        id: innerIcon
+
+        visible: root.iconName !== "" && centerLoader.sourceComponent == null
+        text: root.iconName
+        fill: 1
+        color: root.iconColor
+        font.pixelSize: Math.round(root.size * 0.38)
+        anchors.fill: parent
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
     }
 
     Loader {
