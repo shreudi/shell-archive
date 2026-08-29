@@ -1,6 +1,6 @@
 // MediaShapeButton — shape-backed media control button for the MediaPlayer
-// control bar. Uses MaterialShape as the background with ShapeCanvas's built-in
-// morph. Color follows MatusConnectedButton: Theming.mix() blending.
+// control bar. Uses MaterialShape as the background with the M3Shapes plugin's
+// built-in morph. Color follows MatusConnectedButton: Theming.mix() blending.
 // Shape inset from hit-box by Theming.spacing per side.
 // ponytail: MediaShapeButton is simplified to skip/shuffle/repeat only.
 import QtQuick
@@ -61,15 +61,14 @@ Item {
         onTriggered: root.showPressed = false
     }
 
-    // Background shape — layer+multisample keeps straight edges smooth under rotation/scale
+    // Background shape — analytic AA needs no multisampling; the layer exists
+    // only because the ripple's MultiEffect uses this item as maskSource, which
+    // Qt requires to be a flattened (layer-enabled) texture.
     MaterialShape {
         id: shapeBg
 
-        antialiasing: true
-        smooth: true
         layer.enabled: true
         layer.smooth: true
-        layer.samples: 4
 
         anchors.centerIn: parent
         implicitSize: root.buttonSize - 2 * Theming.spacing
@@ -90,11 +89,10 @@ Item {
                 return Theming.secondaryContainer;
             }
         }
-        animation: NumberAnimation {
-            duration: root.morphDuration
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
-        }
+        // Morph timing — plugin-native override of the 350ms default
+        animationDuration: root.morphDuration
+        animationEasing.type: Easing.BezierSpline
+        animationEasing.bezierCurve: Theming.motionCurveFastSpatial
 
         Behavior on color {
             ColorAnimation {

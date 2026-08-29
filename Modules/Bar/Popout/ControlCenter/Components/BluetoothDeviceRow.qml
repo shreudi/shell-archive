@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Shapes
 import qs.Components.Visual
 
 Rectangle {

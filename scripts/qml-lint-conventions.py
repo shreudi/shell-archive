@@ -72,16 +72,18 @@ def import_group(module: str) -> tuple[int, int] | None:
         return (2, depth)
     if module == "Quickshell" or module.startswith("Quickshell."):
         return (3, depth)
-    if module == "qs.Core" or module.startswith("qs.Core."):
+    if module == "M3Shapes" or module.startswith("M3Shapes."):
         return (4, depth)
-    if module == "qs.Services" or module.startswith("qs.Services."):
+    if module == "qs.Core" or module.startswith("qs.Core."):
         return (5, depth)
-    if module == "qs.Components" or module.startswith("qs.Components."):
+    if module == "qs.Services" or module.startswith("qs.Services."):
         return (6, depth)
-    if module == "qs.Modules" or module.startswith("qs.Modules."):
+    if module == "qs.Components" or module.startswith("qs.Components."):
         return (7, depth)
-    if module.startswith("qs."):
+    if module == "qs.Modules" or module.startswith("qs.Modules."):
         return (8, depth)
+    if module.startswith("qs."):
+        return (9, depth)
     return None
 
 

@@ -380,6 +380,7 @@ AUR_PACKAGES=(
   ttf-material-symbols-variable
   papirus-folders
   qtengine
+  qt6-m3shapes-git
   darkly-bin
   bibata-cursor-theme-bin
   oh-my-zsh-git

@@ -6,7 +6,7 @@ import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
-import qs.Components.Visual
+import qs.Components.Shapes
 import qs.Modules.Bar.Popout
 
 // Notification history popout: BarPopout wrapper listing notifications
