@@ -479,6 +479,12 @@ Item {
         themeModeChanged();
     }
 
+    // Scales a raw animation duration/delay (ms) by the user's anim speed.
+    // Clamped to 1ms so scaled animations never degenerate into instant jumps.
+    function scaledMs(base) {
+        return Math.max(1, Math.round(base * MatusConfig.animSpeedScale / 100));
+    }
+
     function withAlpha(baseColor, alpha) {
         return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha);
     }

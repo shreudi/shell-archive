@@ -79,6 +79,11 @@ Matushell/
 ├── Core/               # Global singletons (Theming, MatusConfig, MatusLogger, MatusDebounce, MatusOverlays, MatusFocusGrab) — qs.Core
 ├── Services/           # System service singletons (Audio, Network, Polkit, etc.) + MatusStartService boot anchor — qs.Services
 ├── Components/         # Shared reusable UI building blocks — qs.Components.* (per-subfolder modules)
+│   ├── Animations/           # Entrance animation presets (no Matus prefix)
+│   │   ├── PopAnim                # Opacity fade + scale settle pop-in
+│   │   ├── SlideAnim              # Opacity fade + Translate slide-in
+│   │   ├── ShapeSettleAnim        # Long expressive shape scale + rotate settle
+│   │   └── FadeAnim               # Opacity-only fade-in
 │   ├── Buttons/              # Clickable primitives
 │   │   ├── MatusButton           # Icon + text button with active state
 │   │   ├── MatusIconButton       # Icon-only button

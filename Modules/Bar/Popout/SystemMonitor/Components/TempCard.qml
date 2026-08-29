@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 Rectangle {
@@ -13,23 +14,10 @@ Rectangle {
     property string iconName: "thermostat"
     property bool isWarning: false
 
-    // --- Local State ---
-    property real shapeScale: 0.8
-    property real shapeRotation: -15
-    property real textOpacity: 0.0
-    property real textScale: 0.9
-    property real labelOpacity: 0.0
-
     function resetEntrance() {
-        shapeAnim.stop();
-        textAnim.stop();
-        labelAnim.stop();
-
-        shapeScale = 0.8;
-        shapeRotation = -15;
-        textOpacity = 0.0;
-        textScale = 0.9;
-        labelOpacity = 0.0;
+        shapeAnim.reset();
+        textAnim.reset();
+        labelAnim.reset();
     }
 
     function startEntrance() {
@@ -60,24 +48,28 @@ Rectangle {
             spacing: 0
 
             Text {
+                id: valueText
+
                 text: Math.round(card.value) + "°"
                 color: card.isWarning ? Theming.error : Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Math.round(30 * Theming.fontMultiplier)
                 font.variableAxes: ({ "wght": 900, "wdth": 100 })
-                opacity: card.textOpacity
-                scale: card.textScale
+                opacity: 0.0
+                scale: 0.9
                 horizontalAlignment: Text.AlignRight
                 Layout.alignment: Qt.AlignRight
             }
 
             Text {
+                id: labelText
+
                 text: card.label
                 color: Theming.withAlpha(card.isWarning ? Theming.error : Theming.surfaceOn, 0.7)
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmaller
                 font.variableAxes: ({ "wght": 900, "wdth": 100 })
-                opacity: card.labelOpacity
+                opacity: 0.0
                 horizontalAlignment: Text.AlignRight
                 Layout.alignment: Qt.AlignRight
             }
@@ -88,10 +80,13 @@ Rectangle {
             Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
             Layout.alignment: Qt.AlignVCenter
 
+            // Ring wrapper — entrance settle drives scale + rotation
             Item {
+                id: shapeWrap
+
                 anchors.fill: parent
-                scale: card.shapeScale
-                rotation: card.shapeRotation
+                scale: 0.8
+                rotation: -15
 
                 MatusCircularProgress {
                     anchors.fill: parent
@@ -109,33 +104,23 @@ Rectangle {
         }
     }
 
-    SequentialAnimation {
+    ShapeSettleAnim {
         id: shapeAnim
 
-        PauseAnimation { duration: Math.max(1, Math.round(80 * MatusConfig.animSpeedScale / 100)) }
-
-        ParallelAnimation {
-            NumberAnimation { target: card; property: "shapeScale"; to: 1.0; duration: Math.max(1, Math.round(1120 * MatusConfig.animSpeedScale / 100)); easing.type: Easing.BezierSpline; easing.bezierCurve: Theming.motionCurveFastSpatial }
-            NumberAnimation { target: card; property: "shapeRotation"; to: 0; duration: Math.max(1, Math.round(1120 * MatusConfig.animSpeedScale / 100)); easing.type: Easing.BezierSpline; easing.bezierCurve: Theming.plainEasingStandardDecel }
-        }
+        target: shapeWrap
     }
 
-    SequentialAnimation {
+    PopAnim {
         id: textAnim
 
-        PauseAnimation { duration: Math.max(1, Math.round(160 * MatusConfig.animSpeedScale / 100)) }
-
-        ParallelAnimation {
-            NumberAnimation { target: card; property: "textOpacity"; to: 1.0; duration: Theming.motionDurationSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Theming.motionCurveSlowEffects }
-            NumberAnimation { target: card; property: "textScale"; to: 1.0; duration: Theming.motionDurationFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Theming.motionCurveFastSpatial }
-        }
+        target: valueText
+        delayBase: 160
     }
 
-    SequentialAnimation {
+    FadeAnim {
         id: labelAnim
 
-        PauseAnimation { duration: Math.max(1, Math.round(200 * MatusConfig.animSpeedScale / 100)) }
-
-        NumberAnimation { target: card; property: "labelOpacity"; to: 1.0; duration: Theming.motionDurationSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Theming.motionCurveSlowEffects }
+        target: labelText
+        delayBase: 200
     }
 }

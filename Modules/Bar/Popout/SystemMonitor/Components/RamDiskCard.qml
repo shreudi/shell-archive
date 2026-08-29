@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Visual
 
 Rectangle {
@@ -10,27 +11,22 @@ Rectangle {
     // --- Public API ---
     property bool isOpen: false
 
-    // --- Local State ---
-    property real shapeScale: 0.8
-    property real textOpacity: 0.0
-    property real textScale: 0.9
-    property real labelOpacity: 0.0
-
     function resetEntrance() {
-        shapeAnim.stop();
-        textAnim.stop();
-        labelAnim.stop();
-
-        shapeScale = 0.8;
-        textOpacity = 0.0;
-        textScale = 0.9;
-        labelOpacity = 0.0;
+        ramShapeAnim.reset();
+        diskShapeAnim.reset();
+        ramTextAnim.reset();
+        diskTextAnim.reset();
+        ramLabelAnim.reset();
+        diskLabelAnim.reset();
     }
 
     function startEntrance() {
-        shapeAnim.start();
-        textAnim.start();
-        labelAnim.start();
+        ramShapeAnim.start();
+        diskShapeAnim.start();
+        ramTextAnim.start();
+        diskTextAnim.start();
+        ramLabelAnim.start();
+        diskLabelAnim.start();
     }
 
     function getDiskText() {
@@ -72,11 +68,14 @@ Rectangle {
                 anchors.centerIn: parent
                 spacing: Theming.spacingSm
 
+                // Ring wrapper — entrance settle drives scale only
                 Item {
+                    id: ramShapeWrap
+
                     Layout.preferredWidth: Math.round(52 * Theming.paddingMultiplier)
                     Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
                     Layout.alignment: Qt.AlignHCenter
-                    scale: card.shapeScale
+                    scale: 0.8
 
                     MatusCircularProgress {
                         anchors.fill: parent
@@ -93,22 +92,26 @@ Rectangle {
                 }
 
                 Text {
+                    id: ramTitle
+
                     text: "RAM"
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeLarge
                     font.variableAxes: ({ "wght": 900, "wdth": 100 })
-                    opacity: card.textOpacity
-                    scale: card.textScale
+                    opacity: 0.0
+                    scale: 0.9
                     Layout.alignment: Qt.AlignHCenter
                 }
 
                 Text {
+                    id: ramValue
+
                     text: card.getMemoryText()
                     color: Theming.withAlpha(Theming.surfaceOn, 0.7)
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmaller
-                    opacity: card.labelOpacity
+                    opacity: 0.0
                     Layout.alignment: Qt.AlignHCenter
                 }
             }
@@ -123,11 +126,14 @@ Rectangle {
                 anchors.centerIn: parent
                 spacing: Theming.spacingSm
 
+                // Ring wrapper — entrance settle drives scale only
                 Item {
+                    id: diskShapeWrap
+
                     Layout.preferredWidth: Math.round(52 * Theming.paddingMultiplier)
                     Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
                     Layout.alignment: Qt.AlignHCenter
-                    scale: card.shapeScale
+                    scale: 0.8
 
                     MatusCircularProgress {
                         anchors.fill: parent
@@ -144,52 +150,71 @@ Rectangle {
                 }
 
                 Text {
+                    id: diskTitle
+
                     text: "DISK"
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeLarge
                     font.variableAxes: ({ "wght": 900, "wdth": 100 })
-                    opacity: card.textOpacity
-                    scale: card.textScale
+                    opacity: 0.0
+                    scale: 0.9
                     Layout.alignment: Qt.AlignHCenter
                 }
 
                 Text {
+                    id: diskValue
+
                     text: card.getDiskText()
                     color: Theming.withAlpha(Theming.surfaceOn, 0.7)
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmaller
-                    opacity: card.labelOpacity
+                    opacity: 0.0
                     Layout.alignment: Qt.AlignHCenter
                 }
             }
         }
     }
 
-    SequentialAnimation {
-        id: shapeAnim
+    ShapeSettleAnim {
+        id: ramShapeAnim
 
-        PauseAnimation { duration: Math.max(1, Math.round(80 * MatusConfig.animSpeedScale / 100)) }
-
-        NumberAnimation { target: card; property: "shapeScale"; to: 1.0; duration: Math.max(1, Math.round(1120 * MatusConfig.animSpeedScale / 100)); easing.type: Easing.BezierSpline; easing.bezierCurve: Theming.motionCurveFastSpatial }
+        target: ramShapeWrap
+        rotating: false
     }
 
-    SequentialAnimation {
-        id: textAnim
+    ShapeSettleAnim {
+        id: diskShapeAnim
 
-        PauseAnimation { duration: Math.max(1, Math.round(160 * MatusConfig.animSpeedScale / 100)) }
-
-        ParallelAnimation {
-            NumberAnimation { target: card; property: "textOpacity"; to: 1.0; duration: Theming.motionDurationSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Theming.motionCurveSlowEffects }
-            NumberAnimation { target: card; property: "textScale"; to: 1.0; duration: Theming.motionDurationFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Theming.motionCurveFastSpatial }
-        }
+        target: diskShapeWrap
+        rotating: false
     }
 
-    SequentialAnimation {
-        id: labelAnim
+    PopAnim {
+        id: ramTextAnim
 
-        PauseAnimation { duration: Math.max(1, Math.round(200 * MatusConfig.animSpeedScale / 100)) }
+        target: ramTitle
+        delayBase: 160
+    }
 
-        NumberAnimation { target: card; property: "labelOpacity"; to: 1.0; duration: Theming.motionDurationSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Theming.motionCurveSlowEffects }
+    PopAnim {
+        id: diskTextAnim
+
+        target: diskTitle
+        delayBase: 160
+    }
+
+    FadeAnim {
+        id: ramLabelAnim
+
+        target: ramValue
+        delayBase: 200
+    }
+
+    FadeAnim {
+        id: diskLabelAnim
+
+        target: diskValue
+        delayBase: 200
     }
 }
