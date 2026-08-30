@@ -46,12 +46,14 @@ Variants {
         // to a fixed offset along the image (direction is implicit in the mapping).
         readonly property bool parallaxActive: MatusConfig.wallpaperParallaxEnabled && MatusConfig.wallpaperParallaxZoom > 1.0
         readonly property real parallaxZoom: parallaxActive ? MatusConfig.wallpaperParallaxZoom : 1.0
-        // Fixed chunk of 10 — mirrors MaterialWorkspaces pager math, so the position
-        // stays stable no matter how many workspaces exist (end4 derived the total
+        // Fixed chunk of 10 workspace steps, deliberately decoupled from the
+        // MaterialWorkspaces pager (which wraps at 6): a fixed count keeps the pan
+        // step stable no matter how many workspaces exist (end4 derived the total
         // from the window list, which made the wallpaper jump on window events).
         readonly property int parallaxChunkSize: 10
-        // Half a workspace-step of shift when the launcher or a side popout opens.
-        readonly property real parallaxOpenNudge: parallaxZoom / parallaxChunkSize / 2
+        // Half a workspace-step of shift when the launcher or a side popout opens
+        // (in fraction space, so independent of zoom).
+        readonly property real parallaxOpenNudge: 1 / (parallaxChunkSize - 1) / 2
 
         // Per-screen active workspace; special/negative ids clamp to position 0.
         readonly property int parallaxWsId: {
@@ -60,12 +62,18 @@ Variants {
         }
         readonly property real parallaxWorkspaceFraction: ((parallaxWsId - 1) % parallaxChunkSize) / (parallaxChunkSize - 1)
 
+        // The overlay slot and drawers in MatusOverlays are global, but the unified
+        // shell hosts popouts and the launcher only on the bar screen — every other
+        // screen's wallpaper must ignore the nudge entirely.
+        readonly property bool parallaxIsBarScreen: MatusOverlays.barContent?.screen === modelData
+        readonly property real parallaxNudge: parallaxIsBarScreen ? parallaxOpenNudge : 0
+
         // Depth rule: foreground panels slide in from an edge, so the wallpaper
         // shifts the opposite way. Right popout -> +X, left popout -> -X; top-dropping
         // middle popouts -> +Y, the bottom-rising launcher -> -Y (both from the
         // centered 0.5 baseline that keeps vertical overscan symmetric).
-        readonly property real parallaxNudgeX: (MatusOverlays.activeOverlay?.isRight ? parallaxOpenNudge : 0) - (MatusOverlays.activeOverlay?.isLeft ? parallaxOpenNudge : 0)
-        readonly property real parallaxNudgeY: (MatusOverlays.activeOverlay?.isMiddle ? parallaxOpenNudge : 0) - (MatusOverlays.drawersContent?.launcherActive ? parallaxOpenNudge : 0)
+        readonly property real parallaxNudgeX: (MatusOverlays.activeOverlay?.isRight ? parallaxNudge : 0) - (MatusOverlays.activeOverlay?.isLeft ? parallaxNudge : 0)
+        readonly property real parallaxNudgeY: (MatusOverlays.activeOverlay?.isMiddle ? parallaxNudge : 0) - (MatusOverlays.drawersContent?.launcherActive ? parallaxNudge : 0)
 
         // Latched pan fractions: seeded by a binding for the boot position, then
         // written ONLY by the recompute handlers below so the slow-settle decision
@@ -76,8 +84,11 @@ Variants {
 
         // Slow drift back when a popout/launcher closes: a nudge magnitude decrease
         // means release (settle over the longer duration); an increase/equal nudge
-        // or a workspace switch keeps the regular pan.
-        property bool parallaxSettling: false
+        // or a workspace switch keeps the regular pan. Per-axis flags — a single
+        // shared flag gets overwritten when X and Y change in the same turn (e.g.
+        // a side popout swapped for a middle one), mis-timing the other axis.
+        property bool parallaxSettlingX: false
+        property bool parallaxSettlingY: false
         property real parallaxPrevNudgeX: 0
         property real parallaxPrevNudgeY: 0
         // Hardcoded like the crossfade timings — unique to wallpaper parallax.
@@ -120,19 +131,19 @@ Variants {
         // -> slow settle, anything else -> regular pan), then move the latched
         // pan fraction.
         onParallaxNudgeXChanged: {
-            parallaxSettling = Math.abs(parallaxNudgeX) < Math.abs(parallaxPrevNudgeX);
+            parallaxSettlingX = Math.abs(parallaxNudgeX) < Math.abs(parallaxPrevNudgeX);
             parallaxPrevNudgeX = parallaxNudgeX;
             parallaxFractionX = Math.max(0, Math.min(1, parallaxWorkspaceFraction + parallaxNudgeX));
         }
 
         onParallaxNudgeYChanged: {
-            parallaxSettling = Math.abs(parallaxNudgeY) < Math.abs(parallaxPrevNudgeY);
+            parallaxSettlingY = Math.abs(parallaxNudgeY) < Math.abs(parallaxPrevNudgeY);
             parallaxPrevNudgeY = parallaxNudgeY;
             parallaxFractionY = Math.max(0, Math.min(1, 0.5 + parallaxNudgeY));
         }
 
         onParallaxWorkspaceFractionChanged: {
-            parallaxSettling = false;
+            parallaxSettlingX = false;
             parallaxFractionX = Math.max(0, Math.min(1, parallaxWorkspaceFraction + parallaxNudgeX));
         }
 
@@ -150,7 +161,14 @@ Variants {
             left: true
             right: true
         }
-        Component.onCompleted: wallpaper1.source = currentPath
+        Component.onCompleted: {
+            wallpaper1.source = currentPath;
+            // Seed the release classifiers so a wallpaper window spawned while a
+            // popout is already open (monitor hotplug) doesn't misclassify its
+            // first close as a non-settle.
+            parallaxPrevNudgeX = parallaxNudgeX;
+            parallaxPrevNudgeY = parallaxNudgeY;
+        }
 
         onCurrentPathChanged: {
             if (currentPath === "" || currentPath === undefined)
@@ -188,7 +206,7 @@ Variants {
                 enabled: bgRoot.parallaxActive
 
                 NumberAnimation {
-                    duration: bgRoot.parallaxSettling ? bgRoot.parallaxSettleDuration : Theming.plainDurationLong4
+                    duration: bgRoot.parallaxSettlingX ? bgRoot.parallaxSettleDuration : Theming.plainDurationLong4
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theming.plainEasingStandardDecel
                 }
@@ -198,7 +216,7 @@ Variants {
                 enabled: bgRoot.parallaxActive
 
                 NumberAnimation {
-                    duration: bgRoot.parallaxSettling ? bgRoot.parallaxSettleDuration : Theming.plainDurationLong4
+                    duration: bgRoot.parallaxSettlingY ? bgRoot.parallaxSettleDuration : Theming.plainDurationLong4
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theming.plainEasingStandardDecel
                 }
