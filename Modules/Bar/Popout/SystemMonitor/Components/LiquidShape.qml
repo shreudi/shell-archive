@@ -152,7 +152,7 @@ Item {
             text: root.iconName
             fill: 1
             color: root.accent
-            font.pixelSize: Theming.iconSizeXXl
+            font.pixelSize: Math.round(Math.min(root.width, root.height) * 0.42)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
 
@@ -184,7 +184,7 @@ Item {
                 text: root.iconName
                 fill: 1
                 color: root.accentOn
-                font.pixelSize: Theming.iconSizeXXl
+                font.pixelSize: Math.round(Math.min(root.width, root.height) * 0.42)
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
 

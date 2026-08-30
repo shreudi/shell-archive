@@ -9,8 +9,8 @@ import qs.Modules.Bar.Popout
 import qs.Modules.Bar.Popout.SystemMonitor.Components
 
 // System resource popout behind the bar monitor rings: CPU/Memory/GPU/Temp metrics
-// arranged in a clean 3-column layout. Fed by MatusResourceService, MatusGpuService
-// and MatusNetworkUsageService. Loaded destroy-on-close inside ShellOverlays.
+// arranged in a clean 3-column layout. Fed by MatusResourceService and MatusGpuService.
+// Loaded destroy-on-close inside ShellOverlays.
 Item {
     id: root
 
@@ -33,6 +33,7 @@ Item {
     readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold
     readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.barMonitorTempWarningThreshold
     readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.barMonitorGpuWarningThreshold
+    readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.barMonitorGpuTempWarningThreshold
 
     signal closeFinished
 
@@ -62,7 +63,7 @@ Item {
         if (key === "temp")
             return root.tempWarning;
         if (key === "gpuTemp")
-            return MatusGpuService.gpuTemp >= MatusConfig.barMonitorTempWarningThreshold;
+            return root.gpuTempWarning;
         return root.gpuWarning;
     }
 

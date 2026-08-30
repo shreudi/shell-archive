@@ -15,9 +15,6 @@ Item {
     // --- Public API ---
     property int cpuUsage: 0
     property int memUsage: 0
-    // Disk metrics are currently unconsumed — the disk ring/card were retired
-    // in favor of GPU metrics (MatusGpuService) — but collection stays intact
-    // for a future revival.
     property int diskUsage: 0
     property int cpuTemp: 0
     property int memUsedMb: 0
@@ -25,7 +22,8 @@ Item {
     property real diskTotalGb: 0
     property real diskUsedGb: 0
 
-    // Rolling usage histories (0-100 samples) for the monitor popout sparkline.
+    // Rolling usage histories (0-100 samples), currently unconsumed — the popout
+    // sparkline was retired — but collection stays intact for a future revival.
     // CPU/mem push on the fast path, temp/disk on the slow one.
     readonly property int historySize: 60
     property var cpuHistory: []
