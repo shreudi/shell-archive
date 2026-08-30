@@ -75,7 +75,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
 
-            Layout.bottomMargin: 5 // slightly higher so it appears more centered
+            Layout.bottomMargin: Math.round(5 * Theming.spacingMultiplier) // slightly higher so it appears more centered
             spacing: 0
 
             Text {

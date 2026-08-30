@@ -141,7 +141,7 @@ Matushell/
 │   │   │   ├── MediaPlayer/    # Media player controller and lyrics viewer
 │   │   │   ├── Notifications/  # Notification toasts (own popup window) + notification panel
 │   │   │   ├── PowerProfile/   # CPU governor and power profiles manager
-│   │   │   ├── SystemMonitor/  # Resource monitor popout (liquid + ring metric cards, sparkline graph)
+│   │   │   ├── SystemMonitor/  # Resource monitor popout (liquid + ring metric cards)
 │   │   │   └── SystemTray/     # System tray popup
 │   │   └── Widgets/            # Bar-specific widgets (Clock, Date, Workspaces, etc.)
 │   ├── Drawers/        # Dock + launcher drawer

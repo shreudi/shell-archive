@@ -44,8 +44,8 @@ Rectangle {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
 
-            Layout.leftMargin: 5 // manually offset to the right so they look evenly spaced
-            Layout.bottomMargin: 5 // slightly higher so it appears more centered
+            Layout.leftMargin: Math.round(5 * Theming.spacingMultiplier) // manually offset to the right so they look evenly spaced
+            Layout.bottomMargin: Math.round(5 * Theming.spacingMultiplier) // slightly higher so it appears more centered
             spacing: 0
 
             Text {
@@ -85,7 +85,7 @@ Rectangle {
             Layout.preferredWidth: Math.round(72 * Theming.paddingMultiplier)
             Layout.preferredHeight: Math.round(72 * Theming.paddingMultiplier)
             Layout.alignment: Qt.AlignVCenter
-            Layout.rightMargin: -15 // manually offset to the right so they look evenly spaced
+            Layout.rightMargin: Math.round(-15 * Theming.spacingMultiplier) // manually offset to the right so they look evenly spaced
 
             MatusCircularProgress {
                 anchors.fill: parent

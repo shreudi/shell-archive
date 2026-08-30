@@ -30,7 +30,7 @@ Rectangle {
         var total = MatusResourceService.diskTotalGb;
         if (total <= 0)
             return "";
-        var totalStr = total >= 900 ? Math.round(total / 1024) + "TB" : Math.round(total) + " GB";
+        var totalStr = total >= 900 ? (total / 1024).toFixed(1) + " TB" : Math.round(total) + " GB";
         return used.toFixed(1) + " / " + totalStr;
     }
 
