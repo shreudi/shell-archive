@@ -197,7 +197,7 @@ MatusBarWidget {
         property color accent: Theming.primary
 
         // --- Geometry ---
-        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.74)
+        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.82) // match matus bar icon widget size
         readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
         readonly property real center: ringSize / 2
@@ -277,11 +277,11 @@ MatusBarWidget {
         property color accent: Theming.primary
 
         // --- Geometry ---
-        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.74)
+        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.82) // match matus bar icon widget size
         readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
         readonly property real center: ringSize / 2
-        readonly property real gapAngle: 360 / 18
+        readonly property real gapAngle: 10
 
         implicitWidth: ringSize
         implicitHeight: ringSize
