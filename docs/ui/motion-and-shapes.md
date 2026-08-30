@@ -1,5 +1,5 @@
 # UI Motion & Dynamic Shapes
-`Keywords: animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand, drawers, dock, launcher, reveal, animateHeight, asymmetric, close-only, ClippingRectangle, RoundCorner, MultiEffect, masking, shadow`
+`Keywords: animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand, drawers, dock, launcher, reveal, animateHeight, asymmetric, close-only, ClippingRectangle, RoundCorner, MultiEffect, masking, shadow, wallpaper, parallax, latched pan, settle, overscan`
 
 This document details the unified spring animation token system, layout height transition patterns, Wayland window sizing, and edge-hugging shape mathematics.
 
@@ -209,3 +209,32 @@ The `BarPopout` supports a `connectedMode` where the panel visually merges with 
 *   **Scope:** **Shell-wide** — affects *every* `Flickable` in the process (Control Center, Notifications, Media Player, Hub, bar lists, drawers), not just the surface it was added for. Qt's default is `1500`. The higher value makes wheel-flick scrolling come to rest faster (snappier stop, less coasting).
 *   **Why a `pragma Env` and not a token:** `QT_QUICK_FLICKABLE_WHEEL_DECELERATION` must be set before the QML engine boots; it cannot be read from a runtime QML property. The `//@` form lets Quickshell apply it on reload.
 *   **Tuning:** If a panel feels like it stops too abruptly (or coasts too long) after a mouse-wheel flick, this is the single knob. Changing it retunes all panels simultaneously — there is no per-Flickable override via this env var.
+
+---
+
+## 8. Wallpaper Parallax
+
+`WallpaperContent.qml` pans an oversized wallpaper container (`width/height = screen * parallaxZoom`) across its overscan slack as the user switches workspaces or opens foreground panels. All pan motion is expressed as **fractions (0–1)** of the slack, never pixels — fraction space stays zoom-independent and clamps naturally at the image edges.
+
+### 8.1 Fixed Workspace Chunk
+*   **Rule:** The workspace→fraction mapping uses a fixed `parallaxChunkSize` (10), deliberately **decoupled** from the MaterialWorkspaces pager (which wraps at 6). Deriving the total from live workspace/window state (end4's approach) makes the pan target jump on window events; a fixed count keeps the step stable regardless of how many workspaces exist.
+*   Per-screen workspace id comes from `Hyprland.monitorFor(modelData)?.activeWorkspace?.id`, with special/negative ids clamped to position 0.
+
+### 8.2 Latched Pan Fractions
+> **RULE:** Pan fractions are seeded by a binding once at creation, then written **only** by the `onParallaxNudge*Changed` / `onParallaxWorkspaceFractionChanged` handlers. Never leave them on a live binding.
+*   **Why:** The settle classification (below) must be decided *before* the pan target moves. On a live binding, QML gives no ordering guarantee between the fraction binding re-evaluating (which starts the Behavior animation) and the handler running (which classifies the motion) — the animation can start with the wrong duration.
+*   The handlers recompute the same expression the seed binding used, so the latch is a write-ordering device, not extra logic.
+
+### 8.3 Settle Classification (Per-Axis)
+*   **Rule:** A *decrease* in nudge magnitude means release (popout/launcher closing) → animate over the longer `parallaxSettleDuration` (900ms × `animSpeedScale`); an increase/equal nudge or a workspace switch keeps the regular `Theming.plainDurationLong4` pan.
+*   **Per-axis flags are mandatory** (`parallaxSettlingX` / `parallaxSettlingY`): a side popout can be swapped for a middle one synchronously (`BarPopout.qml` closes the old and opens the new in the same turn), changing X and Y together — a single shared flag gets overwritten by whichever handler runs last and mis-times the other axis's animation.
+*   `parallaxPrevNudgeX/Y` are seeded in `Component.onCompleted` so a wallpaper window spawned while a popout is already open (monitor hotplug) doesn't misclassify its first close.
+
+### 8.4 Non-Overshoot Curves + Snap Toggle
+*   **Rule:** Pan `Behavior`s use `Theming.plainEasingStandardDecel` — never an overshoot/spring curve. An overshoot pans past the overscan slack and reveals the wallpaper edge (base color) at the screen border.
+*   The `Behavior`s are `enabled: parallaxActive`, so toggling the feature snaps the container back to fill instantly instead of animating a zoom-out.
+
+### 8.5 Bar-Screen Nudge Gating
+*   `MatusOverlays.activeOverlay` and `drawersContent` are global singletons, but the unified shell hosts popouts and the launcher **only on the bar screen**. The nudge terms are therefore gated by `parallaxIsBarScreen: MatusOverlays.barContent?.screen === modelData` — without this gate, opening a popout nudges every monitor's wallpaper.
+*   **Engagement timing:** the nudge follows the overlay's *logical* open state (`activeOverlay.isOpen`), not the registry slot's lifetime. The slot survives until `finishSlide()` because the popout background still needs it through the close animation — keying the nudge off the slot would delay the wallpaper settle until the panel has fully disappeared, while opening engages the nudge instantly. `isOpen` flips at close-start, so the settle runs concurrently with the panel sliding away (the launcher path already works this way: `launcherActive` reads `launcherLoader.item.isOpen` directly).
+*   Overlay nudges are one *half workspace-step* (`1 / (parallaxChunkSize - 1) / 2` in fraction space), computed zoom-independently; direction follows the depth rule (wallpaper shifts opposite to the panel's entry edge, from the centered 0.5 Y baseline).
