@@ -68,12 +68,19 @@ Variants {
         readonly property bool parallaxIsBarScreen: MatusOverlays.barContent?.screen === modelData
         readonly property real parallaxNudge: parallaxIsBarScreen ? parallaxOpenNudge : 0
 
+        // Nudge engagement follows the overlay's logical open state, not the
+        // registry slot: the slot survives until finishSlide() so the popout
+        // background can animate out, but the wallpaper must start settling the
+        // moment the panel starts closing (isOpen flips at close-start),
+        // mirroring how opening engages the nudge immediately.
+        readonly property bool parallaxOverlayEngaged: MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.isOpen
+
         // Depth rule: foreground panels slide in from an edge, so the wallpaper
         // shifts the opposite way. Right popout -> +X, left popout -> -X; top-dropping
         // middle popouts -> +Y, the bottom-rising launcher -> -Y (both from the
         // centered 0.5 baseline that keeps vertical overscan symmetric).
-        readonly property real parallaxNudgeX: (MatusOverlays.activeOverlay?.isRight ? parallaxNudge : 0) - (MatusOverlays.activeOverlay?.isLeft ? parallaxNudge : 0)
-        readonly property real parallaxNudgeY: (MatusOverlays.activeOverlay?.isMiddle ? parallaxNudge : 0) - (MatusOverlays.drawersContent?.launcherActive ? parallaxNudge : 0)
+        readonly property real parallaxNudgeX: (parallaxOverlayEngaged && MatusOverlays.activeOverlay.isRight ? parallaxNudge : 0) - (parallaxOverlayEngaged && MatusOverlays.activeOverlay.isLeft ? parallaxNudge : 0)
+        readonly property real parallaxNudgeY: (parallaxOverlayEngaged && MatusOverlays.activeOverlay.isMiddle ? parallaxNudge : 0) - (MatusOverlays.drawersContent?.launcherActive ? parallaxNudge : 0)
 
         // Latched pan fractions: seeded by a binding for the boot position, then
         // written ONLY by the recompute handlers below so the slow-settle decision
