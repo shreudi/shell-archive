@@ -45,8 +45,8 @@ Rectangle {
         spacing: Theming.spacingMd
 
         Item {
-            Layout.preferredWidth: Math.round(52 * Theming.paddingMultiplier)
-            Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
+            Layout.preferredWidth: Math.round(72 * Theming.paddingMultiplier)
+            Layout.preferredHeight: Math.round(72 * Theming.paddingMultiplier)
             Layout.alignment: Qt.AlignVCenter
 
             // Shape silhouette wrapper — entrance settle drives scale + rotation
@@ -74,6 +74,8 @@ Rectangle {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
+
+            Layout.bottomMargin: 5 // slightly higher so it appears more centered
             spacing: 0
 
             Text {
@@ -82,7 +84,7 @@ Rectangle {
                 text: card.valueText
                 color: card.isWarning ? Theming.errorContainerOn : Theming.primaryContainerOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Math.round(30 * Theming.fontMultiplier)
+                font.pixelSize: Math.round(36 * Theming.fontMultiplier)
                 font.variableAxes: ({
                         "wght": 900,
                         "wdth": 100

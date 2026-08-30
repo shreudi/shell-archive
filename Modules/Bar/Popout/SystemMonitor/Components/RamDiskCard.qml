@@ -80,8 +80,8 @@ Rectangle {
                         size: Math.round(52 * Theming.paddingMultiplier)
                         thickness: Math.max(3, Math.round(4 * Theming.paddingMultiplier))
                         indicatorColor: (MatusResourceService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold) ? Theming.error : Theming.primary
-                        trackColor: Theming.withAlpha(Theming.surfaceOn, 0.75)
-                        showStopIndicator: false
+                        trackColor: Theming.withAlpha(Theming.primaryContainer, 0.75)
+                        showStopIndicator: true
                         iconName: "memory_alt"
                         iconColor: Theming.surfaceOn
                     }
@@ -140,7 +140,7 @@ Rectangle {
                         size: Math.round(52 * Theming.paddingMultiplier)
                         thickness: Math.max(3, Math.round(4 * Theming.paddingMultiplier))
                         indicatorColor: Theming.primary
-                        trackColor: Theming.withAlpha(Theming.surfaceOn, 0.75)
+                        trackColor: Theming.withAlpha(Theming.primaryContainer, 0.75)
                         showStopIndicator: false
                         iconName: "storage"
                         iconColor: Theming.surfaceOn
