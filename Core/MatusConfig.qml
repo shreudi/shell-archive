@@ -103,6 +103,8 @@ Item {
     property alias wallpaperDirectory: adapter.wallpaperDirectory
     property alias wallpaperDirectories: adapter.wallpaperDirectories
     property alias wallpaperTransition: adapter.wallpaperTransition
+    property alias wallpaperParallaxEnabled: adapter.wallpaperParallaxEnabled
+    property alias wallpaperParallaxZoom: adapter.wallpaperParallaxZoom
     property alias wallpaperGenerator: adapter.wallpaperGenerator
     property alias useCustomGenerator: adapter.useCustomGenerator
     property alias colorScheme: adapter.colorScheme
@@ -193,6 +195,8 @@ Item {
         readonly property string wallpaperDirectory: ""
         readonly property var wallpaperDirectories: []
         readonly property string wallpaperTransition: "random"
+        readonly property bool wallpaperParallaxEnabled: true
+        readonly property real wallpaperParallaxZoom: 1.07
         readonly property string colorScheme: "smart"
         readonly property string matugenType: "scheme-smart"
         readonly property string wallpaperGenerator: ""
@@ -380,6 +384,8 @@ Item {
             property string wallpaperDirectory: root.defaults.wallpaperDirectory
             property var wallpaperDirectories: root.defaults.wallpaperDirectories
             property string wallpaperTransition: root.defaults.wallpaperTransition
+            property bool wallpaperParallaxEnabled: root.defaults.wallpaperParallaxEnabled
+            property real wallpaperParallaxZoom: root.defaults.wallpaperParallaxZoom
             property string colorScheme: root.defaults.colorScheme
             property string matugenType: root.defaults.matugenType
             property string wallpaperGenerator: root.defaults.wallpaperGenerator

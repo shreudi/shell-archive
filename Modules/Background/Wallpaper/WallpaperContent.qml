@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
@@ -38,6 +39,50 @@ Variants {
         property string currentTransitionMode: "fade"
         readonly property var transitionModes: ["fade", "zoomIn", "zoomOut"]
 
+        // --- Parallax State ---
+
+        // end4-style workspace parallax: the wallpaper container is oversized by
+        // parallaxZoom and panned across the overscan slack, so each workspace maps
+        // to a fixed offset along the image (direction is implicit in the mapping).
+        readonly property bool parallaxActive: MatusConfig.wallpaperParallaxEnabled && MatusConfig.wallpaperParallaxZoom > 1.0
+        readonly property real parallaxZoom: parallaxActive ? MatusConfig.wallpaperParallaxZoom : 1.0
+        // Fixed chunk of 10 — mirrors MaterialWorkspaces pager math, so the position
+        // stays stable no matter how many workspaces exist (end4 derived the total
+        // from the window list, which made the wallpaper jump on window events).
+        readonly property int parallaxChunkSize: 10
+        // Half a workspace-step of shift when the launcher or a side popout opens.
+        readonly property real parallaxOpenNudge: parallaxZoom / parallaxChunkSize / 2
+
+        // Per-screen active workspace; special/negative ids clamp to position 0.
+        readonly property int parallaxWsId: {
+            const wsId = Hyprland.monitorFor(modelData)?.activeWorkspace?.id;
+            return wsId >= 1 ? wsId : 1;
+        }
+        readonly property real parallaxWorkspaceFraction: ((parallaxWsId - 1) % parallaxChunkSize) / (parallaxChunkSize - 1)
+
+        // Depth rule: foreground panels slide in from an edge, so the wallpaper
+        // shifts the opposite way. Right popout -> +X, left popout -> -X; top-dropping
+        // middle popouts -> +Y, the bottom-rising launcher -> -Y (both from the
+        // centered 0.5 baseline that keeps vertical overscan symmetric).
+        readonly property real parallaxNudgeX: (MatusOverlays.activeOverlay?.isRight ? parallaxOpenNudge : 0) - (MatusOverlays.activeOverlay?.isLeft ? parallaxOpenNudge : 0)
+        readonly property real parallaxNudgeY: (MatusOverlays.activeOverlay?.isMiddle ? parallaxOpenNudge : 0) - (MatusOverlays.drawersContent?.launcherActive ? parallaxOpenNudge : 0)
+
+        // Latched pan fractions: seeded by a binding for the boot position, then
+        // written ONLY by the recompute handlers below so the slow-settle decision
+        // is always made before the pan target moves (no reliance on QML handler
+        // vs binding evaluation order).
+        property real parallaxFractionX: Math.max(0, Math.min(1, parallaxWorkspaceFraction + parallaxNudgeX))
+        property real parallaxFractionY: Math.max(0, Math.min(1, 0.5 + parallaxNudgeY))
+
+        // Slow drift back when a popout/launcher closes: a nudge magnitude decrease
+        // means release (settle over the longer duration); an increase/equal nudge
+        // or a workspace switch keeps the regular pan.
+        property bool parallaxSettling: false
+        property real parallaxPrevNudgeX: 0
+        property real parallaxPrevNudgeY: 0
+        // Hardcoded like the crossfade timings — unique to wallpaper parallax.
+        readonly property int parallaxSettleDuration: Math.max(1, Math.round(900 * MatusConfig.animSpeedScale / 100))
+
         function resolveTransitionMode() {
             const pref = MatusConfig.wallpaperTransition;
             if (pref === "fade")
@@ -69,6 +114,26 @@ Variants {
                 }
             };
             image.statusChanged.connect(conn);
+        }
+
+        // Recompute-and-latch handlers: classify the change first (nudge release
+        // -> slow settle, anything else -> regular pan), then move the latched
+        // pan fraction.
+        onParallaxNudgeXChanged: {
+            parallaxSettling = Math.abs(parallaxNudgeX) < Math.abs(parallaxPrevNudgeX);
+            parallaxPrevNudgeX = parallaxNudgeX;
+            parallaxFractionX = Math.max(0, Math.min(1, parallaxWorkspaceFraction + parallaxNudgeX));
+        }
+
+        onParallaxNudgeYChanged: {
+            parallaxSettling = Math.abs(parallaxNudgeY) < Math.abs(parallaxPrevNudgeY);
+            parallaxPrevNudgeY = parallaxNudgeY;
+            parallaxFractionY = Math.max(0, Math.min(1, 0.5 + parallaxNudgeY));
+        }
+
+        onParallaxWorkspaceFractionChanged: {
+            parallaxSettling = false;
+            parallaxFractionX = Math.max(0, Math.min(1, parallaxWorkspaceFraction + parallaxNudgeX));
         }
 
         screen: modelData
@@ -104,12 +169,60 @@ Variants {
             z: -1
         }
 
-        // Dual image layers; visibility/z swapped by the crossfade animations.
+        // Dual image layers on an oversized, pannable plane: x/y pans the container
+        // across the overscan slack (parallax), while the crossfade visibility/z swap
+        // and zoom animations run on the images inside so both effects compose.
+        // Behaviors are non-overshoot — an overshoot curve could pan past the slack
+        // and reveal wallpaper edges — and only run while parallax is active, so
+        // toggling the feature snaps instead of animating.
         Item {
             id: staticWallpaperContainer
 
-            anchors.fill: parent
+            width: parent.width * bgRoot.parallaxZoom
+            height: parent.height * bgRoot.parallaxZoom
+            x: -(width - parent.width) * bgRoot.parallaxFractionX
+            y: -(height - parent.height) * bgRoot.parallaxFractionY
             z: 1
+
+            Behavior on x {
+                enabled: bgRoot.parallaxActive
+
+                NumberAnimation {
+                    duration: bgRoot.parallaxSettling ? bgRoot.parallaxSettleDuration : Theming.plainDurationLong4
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.plainEasingStandardDecel
+                }
+            }
+
+            Behavior on y {
+                enabled: bgRoot.parallaxActive
+
+                NumberAnimation {
+                    duration: bgRoot.parallaxSettling ? bgRoot.parallaxSettleDuration : Theming.plainDurationLong4
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.plainEasingStandardDecel
+                }
+            }
+
+            Behavior on width {
+                enabled: bgRoot.parallaxActive
+
+                NumberAnimation {
+                    duration: Theming.plainDurationLong4
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.plainEasingStandardDecel
+                }
+            }
+
+            Behavior on height {
+                enabled: bgRoot.parallaxActive
+
+                NumberAnimation {
+                    duration: Theming.plainDurationLong4
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theming.plainEasingStandardDecel
+                }
+            }
 
             WallpaperImage {
                 id: wallpaper1

@@ -170,6 +170,21 @@ HubPageBase {
         }
     }
 
+    MatusConnectedToggleRow {
+        enabled: MatusConfig.wallpaperEnabled
+        active: MatusConfig.wallpaperEnabled
+        checked: MatusConfig.wallpaperParallaxEnabled
+        first: false
+        last: false
+        iconName: "panorama"
+        title: "Wallpaper parallax"
+        subtitle: "Shift the wallpaper on workspace and panel changes"
+        onToggled: {
+            MatusConfig.wallpaperParallaxEnabled = !MatusConfig.wallpaperParallaxEnabled;
+            MatusLogger.log("Set", "Wallpaper parallax: " + MatusConfig.wallpaperParallaxEnabled);
+        }
+    }
+
     MatusConnectedRow {
         enabled: MatusConfig.wallpaperEnabled
         active: MatusConfig.wallpaperEnabled
