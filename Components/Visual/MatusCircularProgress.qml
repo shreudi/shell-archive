@@ -15,10 +15,10 @@ Item {
     property color indicatorColor: Theming.primary
     property color trackColor: Theming.surfaceContainerHighest
     property color stopColor: indicatorColor
-    property bool showStopIndicator: false
+    property bool showStopIndicator: true
     property string iconName: ""
     property color iconColor: indicatorColor
-    property real gapAngle: 360 / 18
+    property real gapAngle: 360 / 36
     property real startAngle: -90
 
     // --- Geometry & Calculations ---
@@ -125,11 +125,12 @@ Item {
 
             PathAngleArc {
                 centerX: {
-                    var angle = (root.startAngle + root._sweepAngle) * Math.PI / 180;
+                    // Align perfectly with the very end of the empty track path
+                    var angle = (root.startAngle - root.gapAngle) * Math.PI / 180;
                     return root._cx + root._radius * Math.cos(angle);
                 }
                 centerY: {
-                    var angle = (root.startAngle + root._sweepAngle) * Math.PI / 180;
+                    var angle = (root.startAngle - root.gapAngle) * Math.PI / 180;
                     return root._cy + root._radius * Math.sin(angle);
                 }
                 radiusX: root.thickness / 2
