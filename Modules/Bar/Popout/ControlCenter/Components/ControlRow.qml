@@ -61,16 +61,6 @@ Rectangle {
                         font.pixelSize: Theming.iconSizeSm
                         rotation: root.expanded ? 180 : 0
 
-                        MouseArea {
-                            anchors.fill: parent
-                            visible: root.expandable
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                MatusLogger.log("Row", root.title + " expand clicked");
-                                root.expandClicked();
-                            }
-                        }
-
                         Behavior on rotation {
                             NumberAnimation {
                                 duration: Theming.plainDurationShort3
@@ -87,9 +77,13 @@ Rectangle {
                 ]
             }
 
+            // Whole-header hit area — the z: -1 stacking keeps the icon
+            // circle and toggle switch receiving their own events on top.
             MouseArea {
                 anchors.fill: parent
                 z: -1
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     if (root.expandable) {
                         MatusLogger.log("Row", root.title + " expand clicked");

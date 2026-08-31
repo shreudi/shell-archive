@@ -119,21 +119,26 @@ Rectangle {
                     Layout.alignment: Qt.AlignVCenter
                     rotation: root.expanded ? 180 : 0
 
-                    MouseArea {
-                        anchors.fill: parent
-                        visible: root.expandable
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            MatusLogger.log("CC", "slider expand clicked");
-                            root.expandClicked();
-                        }
-                    }
-
                     Behavior on rotation {
                         NumberAnimation {
                             duration: Theming.plainDurationShort3
                         }
                     }
+                }
+            }
+
+            // Expand hit area covering the whole header except the slider,
+            // which handles its own events on top of this z: -1 area. Hidden
+            // entirely when not expandable so the row shows no pointer.
+            MouseArea {
+                anchors.fill: parent
+                z: -1
+                visible: root.expandable
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    MatusLogger.log("CC", "slider expand clicked");
+                    root.expandClicked();
                 }
             }
         }
