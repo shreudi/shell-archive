@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 import "calendar_layout.js" as CalendarLayout
 
@@ -14,6 +15,9 @@ import "calendar_layout.js" as CalendarLayout
 // system clock across midnight.
 Item {
     id: root
+
+    // --- Public API ---
+    property bool isOpen: false
 
     // --- Local State ---
     property int monthShift: 0
@@ -41,6 +45,29 @@ Item {
     // --- Functions ---
     function shiftMonth(delta) {
         monthShift += delta;
+    }
+
+    // Reset the title to its pre-entrance state — the warm loader keeps this
+    // content alive between opens, so each open must restart cleanly
+    function resetEntrance() {
+        titleAnim.reset();
+    }
+
+    function startEntrance() {
+        titleAnim.start();
+    }
+
+    onIsOpenChanged: {
+        if (!isOpen)
+            return;
+        resetEntrance();
+        Qt.callLater(startEntrance);
+    }
+
+    // Safety net in case construction happens while already open
+    Component.onCompleted: {
+        if (isOpen)
+            Qt.callLater(startEntrance);
     }
 
     implicitWidth: gridWidth
@@ -78,6 +105,12 @@ Item {
                 implicitWidth: titleText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
                 implicitHeight: titleText.implicitHeight + Math.round(4 * Theming.paddingMultiplier)
 
+                transform: Translate {
+                    id: titleTranslate
+
+                    x: Math.round(20 * Theming.fontMultiplier)
+                }
+
                 Rectangle {
                     anchors.fill: parent
                     radius: Theming.radiusSm
@@ -102,6 +135,15 @@ Item {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.monthShift = 0
+                }
+
+                SlideAnim {
+                    id: titleAnim
+
+                    target: titleButton
+                    slide: titleTranslate
+                    offset: Math.round(20 * Theming.fontMultiplier)
+                    delayBase: 220
                 }
             }
 
@@ -170,6 +212,7 @@ Item {
 
                             readonly property var cell: root.calendarLayout[weekRow.weekIndex][index]
 
+                            isOpen: root.isOpen
                             cellSize: root.cellSize
                             day: cell.day.toString()
                             todayState: cell.today

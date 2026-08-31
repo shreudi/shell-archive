@@ -2,11 +2,14 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
+import qs.Components.Shapes
 
 // Single calendar day cell: circular highlight on today, hover/press tint on
-// in-month days, faded when out-of-month (not clickable).
-Rectangle {
+// in-month days, faded when out-of-month (not clickable). Today's cell pops
+// in when the dashboard opens; other cells stay dormant.
+MaterialShape {
     id: root
 
     // --- Public API ---
@@ -14,6 +17,7 @@ Rectangle {
     // 1 = today, 0 = in-month, -1 = out-of-month filler
     property int todayState: 0
     property real cellSize: 0
+    property bool isOpen: false
 
     // --- Layout & Geometry ---
     readonly property bool isFaded: todayState === -1
@@ -22,9 +26,22 @@ Rectangle {
 
     signal clicked
 
+    onIsOpenChanged: {
+        if (isOpen && isToday) {
+            todayPop.reset();
+            Qt.callLater(todayPop.start);
+        }
+    }
+
+    // Safety net in case construction happens while already open
+    Component.onCompleted: {
+        if (isOpen && isToday)
+            Qt.callLater(todayPop.start);
+    }
+
     implicitWidth: cellSize
     implicitHeight: cellSize
-    radius: width / 2
+    shape: MaterialShape.Shape.Cookie9Sided
     color: isToday ? Theming.primary : Theming.withAlpha(Theming.primary, isFaded ? 0 : stateOpacity)
 
     Behavior on color {
@@ -68,5 +85,12 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onPressed: mouse => dayRipple.triggerRipple(mouse.x, mouse.y)
         onClicked: root.clicked()
+    }
+
+    PopAnim {
+        id: todayPop
+
+        target: root
+        delayBase: 260
     }
 }

@@ -132,6 +132,8 @@ RowLayout {
         DashboardCalendar {
             id: calendar
 
+            isOpen: root.isOpen
+
             anchors.fill: parent
             anchors.margins: Theming.panelPadding
         }
