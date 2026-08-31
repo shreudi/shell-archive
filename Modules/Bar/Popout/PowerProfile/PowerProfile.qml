@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Bar.Popout
@@ -51,7 +52,7 @@ Item {
     function estimateContentHeight() {
         var sections = 1;
         var h = Theming.panelPadding * 2;
-        h += Theming.fontSizeHuge + Theming.spacingMd + 1;
+        h += Math.round(20 * Theming.fontMultiplier) + Theming.spacingMd + 1;
         if (MatusBatteryService.isPresent) {
             h += Theming.iconCircleSize * 2.5;
             sections++;
@@ -65,6 +66,38 @@ Item {
         }
         h += Theming.spacingMd * Math.max(0, sections - 1);
         return h;
+    }
+
+    // --- Entrance ---
+    // Reset the hero texts to their pre-entrance state — the warm loader
+    // keeps this popout alive between opens, so each open must restart cleanly
+    function resetEntrance() {
+        percentageAnim.reset();
+        timeAnim.reset();
+        statusAnim.reset();
+        healthAnim.reset();
+        profileAnim.reset();
+    }
+
+    function startEntrance() {
+        percentageAnim.start();
+        timeAnim.start();
+        statusAnim.start();
+        healthAnim.start();
+        profileAnim.start();
+    }
+
+    onIsOpenChanged: {
+        if (!isOpen)
+            return;
+        resetEntrance();
+        Qt.callLater(startEntrance);
+    }
+
+    // Safety net in case construction happens while already open
+    Component.onCompleted: {
+        if (isOpen)
+            Qt.callLater(startEntrance);
     }
 
     anchors.fill: parent
@@ -134,8 +167,20 @@ Item {
                                 text: MatusBatteryService.percentage + "%"
                                 color: batterySection.iconColor
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeDisplay
-                                font.variableAxes: Theming.fontAxesDemiBold
+                                // Context-specific hero size — a step above fontSizeDisplay
+                                font.pixelSize: Math.round(34 * Theming.fontMultiplier)
+                                // wght 800 — same maximum-bold axes as the dashboard clock digits
+                                font.variableAxes: ({
+                                        "wght": 800,
+                                        "wdth": 100
+                                    })
+
+                                PopAnim {
+                                    id: percentageAnim
+
+                                    target: percentageText
+                                    delayBase: 160
+                                }
                             }
 
                             Text {
@@ -163,6 +208,21 @@ Item {
                                 color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
+
+                                transform: Translate {
+                                    id: timeTranslate
+
+                                    x: Math.round(20 * Theming.fontMultiplier)
+                                }
+
+                                SlideAnim {
+                                    id: timeAnim
+
+                                    target: timeText
+                                    slide: timeTranslate
+                                    offset: Math.round(20 * Theming.fontMultiplier)
+                                    delayBase: 220
+                                }
                             }
                         }
 
@@ -182,6 +242,13 @@ Item {
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeNormal
                                 font.variableAxes: Theming.fontAxesMedium
+
+                                PopAnim {
+                                    id: statusAnim
+
+                                    target: statusText
+                                    delayBase: 200
+                                }
                             }
 
                             Text {
@@ -210,6 +277,21 @@ Item {
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
                                 font.variableAxes: Theming.fontAxesMedium
+
+                                transform: Translate {
+                                    id: healthTranslate
+
+                                    x: Math.round(20 * Theming.fontMultiplier)
+                                }
+
+                                SlideAnim {
+                                    id: healthAnim
+
+                                    target: healthText
+                                    slide: healthTranslate
+                                    offset: Math.round(20 * Theming.fontMultiplier)
+                                    delayBase: 320
+                                }
                             }
                         }
                     }
@@ -228,13 +310,26 @@ Item {
                 visible: MatusPowerProfileService.available
 
                 Text {
+                    id: profileTitle
+
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: !MatusBatteryService.isPresent
                     text: MatusPowerProfileService.activeProfile === "power-saver" ? "Power Saver" : MatusPowerProfileService.activeProfile === "performance" ? "Performance" : "Balanced"
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeLarger
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    font.pixelSize: Math.round(20 * Theming.fontMultiplier)
+                    // wght 800 — same maximum-bold axes as the dashboard clock digits
+                    font.variableAxes: ({
+                            "wght": 800,
+                            "wdth": 100
+                        })
+
+                    PopAnim {
+                        id: profileAnim
+
+                        target: profileTitle
+                        delayBase: 160
+                    }
                 }
 
                 MatusConnectedButton {
