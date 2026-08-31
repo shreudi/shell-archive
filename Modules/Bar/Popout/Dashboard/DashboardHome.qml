@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components.Shapes
 
 // Dashboard home view: nav rail on the left, asymmetric card grid to its
 // right (clock + profile on top, visualiser + weather below), and a full-height
@@ -87,17 +86,18 @@ RowLayout {
             Layout.preferredHeight: root.bottomRowHeight
             spacing: Theming.spacingMd
 
-            Item {
-                // Audio visualiser slot — soft blob shape, no card background
+            Rectangle {
+                // Audio visualiser slot — no card background
                 Layout.preferredWidth: root.narrowCardWidth
                 Layout.fillHeight: true
+                radius: Theming.radiusLg
+                color: Theming.primaryContainer
 
-                MaterialShape {
-                    anchors.centerIn: parent
-                    width: Math.min(parent.width, parent.height)
-                    height: width
-                    shape: MaterialShape.Shape.Cookie12Sided
-                    color: Theming.secondaryContainer
+                // Cassette reel visualiser with radial audio halo
+                DashboardVisualiser {
+                    isOpen: root.isOpen
+
+                    anchors.fill: parent
                 }
             }
 
