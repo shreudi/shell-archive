@@ -103,31 +103,40 @@ Item {
             if (root.isOpen)
                 root.updateLevels();
         }
+
         target: MatusCavaService
     }
 
     // Radial halo
     Item {
         id: halo
+
         anchors.fill: parent
 
         FadeAnim {
             id: haloAnim
+
             target: halo
             delayBase: 300
         }
 
         Repeater {
             model: root.spokeCount
+
             delegate: Item {
                 id: spoke
+
                 required property int index
+
+                // Mirror mapping folds each spoke onto its left/right twin's bin
                 readonly property real value: root.levels.length > 0 ? root.levels[Math.min(spoke.index, root.spokeCount - 1 - spoke.index)] || 0 : 0
+
                 anchors.fill: parent
                 rotation: spoke.index * 360 / root.spokeCount
 
                 Rectangle {
                     id: spokeBar
+
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: parent.height / 2 - root.rootRadius - height
                     width: root.barWidth
@@ -143,12 +152,14 @@ Item {
     // Disc assembly
     Item {
         id: rotator
+
         anchors.centerIn: parent
         width: root.discSize
         height: root.discSize
 
         PopAnim {
             id: reelAnim
+
             target: rotator
             delayBase: 200
         }
@@ -165,6 +176,7 @@ Item {
         // Base disc for fallback color
         MaterialShape {
             id: baseDisc
+
             anchors.fill: parent
             shape: MaterialShape.Shape.Circle
             color: Theming.secondaryContainer
@@ -173,6 +185,7 @@ Item {
         // Full-size mask for the album art
         MaterialShape {
             id: discMask
+
             anchors.fill: parent
             visible: false
             layer.enabled: true
@@ -183,6 +196,7 @@ Item {
         // Full-disc cover art
         Item {
             id: artLayer
+
             anchors.fill: parent
             visible: root.hasArt
             layer.enabled: root.hasArt

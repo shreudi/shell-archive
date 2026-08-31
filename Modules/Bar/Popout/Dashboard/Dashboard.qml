@@ -12,7 +12,7 @@ Item {
     property var bar: null
     property alias isOpen: overlay.isOpen
 
-    signal closeFinished
+    signal closeFinished()
 
     // --- Functions ---
     function open() {
@@ -51,5 +51,7 @@ Item {
             anchors.fill: parent
             anchors.margins: Theming.panelPadding
         }
+
     }
+
 }
