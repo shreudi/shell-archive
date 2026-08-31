@@ -93,6 +93,7 @@ Item {
 
         anchors.fill: parent
         retainOnClose: true
+        asynchronous: true
 
         sourceComponent: Dashboard {
             bar: root.bar
