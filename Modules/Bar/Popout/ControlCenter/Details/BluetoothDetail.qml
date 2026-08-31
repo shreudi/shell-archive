@@ -2,12 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Overlays
 import qs.Components.Shapes
-import qs.Components.Visual
 import qs.Modules.Bar.Popout.ControlCenter.Components
 
 Rectangle {
@@ -146,42 +144,14 @@ Rectangle {
         spacing: Theming.spacingSm
 
         // Scan header with tap-to-rescan
-        ClippingRectangle {
-            Layout.fillWidth: true
+        DeviceListHeader {
             visible: MatusBluetoothService.btEnabled
-            implicitHeight: 50 * Theming.paddingMultiplier
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
-            topLeftRadius: height / 2
-            topRightRadius: height / 2
-            bottomLeftRadius: Theming.radiusSm
-            bottomRightRadius: Theming.radiusSm
-
-            Text {
-                anchors.left: parent.left
-                anchors.leftMargin: Theming.spacingLg
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Bluetooth Devices"
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.variableAxes: Theming.fontAxesDemiBold
-            }
-
-            MatusLoadingIndicator {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                running: root.progressVisible
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    root.manualScan = true;
-                    MatusBluetoothService.toggleDiscovery();
-                }
+            label: "Bluetooth Devices"
+            interactive: true
+            showProgress: root.progressVisible
+            onClicked: {
+                root.manualScan = true;
+                MatusBluetoothService.toggleDiscovery();
             }
         }
 
@@ -282,24 +252,9 @@ Rectangle {
                 // Bottom cap: closes the rounded container when the connected
                 // device's full-pill radius would float without a bottom closure,
                 // and serves as the "no results" placeholder when no devices found.
-                Rectangle {
+                DeviceListCap {
                     visible: MatusBluetoothService.btEnabled && ((!MatusBluetoothService.discovering && pairedRepeater.count === 0 && availableRepeater.count === 0) || (pairedRepeater.count === 1 && availableRepeater.count === 0 && MatusBluetoothService.connected))
-                    width: devicesColumn.width
-                    height: visible ? 50 * Theming.paddingMultiplier : 0
-                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
-                    topLeftRadius: Theming.radiusSm
-                    topRightRadius: Theming.radiusSm
-                    bottomLeftRadius: height / 2
-                    bottomRightRadius: height / 2
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: pairedRepeater.count === 0 ? "No devices found" : "No other devices found"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmaller
-                        opacity: Theming.opacityHint
-                    }
+                    text: pairedRepeater.count === 0 ? "No devices found" : "No other devices found"
                 }
 
                 // BT-off placeholder with cookie animation

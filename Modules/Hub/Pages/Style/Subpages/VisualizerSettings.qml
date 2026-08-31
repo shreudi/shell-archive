@@ -47,7 +47,7 @@ HubPageBase {
         text: "Audio Visualizer"
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: true
         last: !MatusConfig.visualizerEnabled
         iconName: "graphic_eq"
@@ -61,7 +61,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         visible: MatusConfig.visualizerEnabled
         first: false
         last: false
@@ -99,7 +99,7 @@ HubPageBase {
         ]
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         visible: MatusConfig.visualizerEnabled
         first: false
         last: true

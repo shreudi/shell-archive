@@ -145,6 +145,7 @@ Item {
                     width: parent.width
                     revealActive: root.isOpen
                     holderOpen: root.isOpen
+                    isOpen: root.isOpen
                     onFocusRequested: {
                         if (root.isOpen)
                             root.close();

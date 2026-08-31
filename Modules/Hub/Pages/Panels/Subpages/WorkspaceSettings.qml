@@ -36,7 +36,7 @@ HubPageBase {
         ]
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: true
         title: "Minimum workspaces"

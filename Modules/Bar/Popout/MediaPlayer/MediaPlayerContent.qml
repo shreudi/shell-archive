@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Shapes
@@ -23,8 +24,38 @@ Item {
     property bool revealActive: true
     // Open state of the media player popout, forwarded to the warm lyrics host.
     property bool holderOpen: true
+    // Open state used to replay the metadata entrance on every popout open.
+    property bool isOpen: false
 
     signal focusRequested
+
+    // --- Functions ---
+    // Reset the metadata texts to their pre-entrance state — the warm loader
+    // keeps this content alive between opens, so each open must restart cleanly
+    function resetEntrance() {
+        titleAnim.reset();
+        artistAnim.reset();
+        albumAnim.reset();
+    }
+
+    function startEntrance() {
+        titleAnim.start();
+        artistAnim.start();
+        albumAnim.start();
+    }
+
+    onIsOpenChanged: {
+        if (!isOpen)
+            return;
+        resetEntrance();
+        Qt.callLater(startEntrance);
+    }
+
+    // Safety net in case construction happens while already open
+    Component.onCompleted: {
+        if (isOpen)
+            Qt.callLater(startEntrance);
+    }
 
     implicitHeight: contentColumn.implicitHeight
 
@@ -94,35 +125,82 @@ Item {
                 spacing: Theming.spacingSm
 
                 Text {
+                    id: titleText
+
                     text: root.player ? (root.player.trackTitle || "Unknown Track") : "No Player"
                     color: Theming.surfaceOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeLarger
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    font.pixelSize: Theming.fontSizeHuge
+                    // wght 800 — same maximum-bold axes as the dashboard clock digits
+                    font.variableAxes: ({
+                            "wght": 800,
+                            "wdth": 100
+                        })
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     maximumLineCount: 2
                     wrapMode: Text.WordWrap
+
+                    PopAnim {
+                        id: titleAnim
+
+                        target: titleText
+                        delayBase: 160
+                    }
                 }
 
                 Text {
+                    id: artistText
+
                     text: root.player ? (root.player.trackArtist || "Unknown Artist") : ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeLarge
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+
+                    transform: Translate {
+                        id: artistTranslate
+
+                        x: Math.round(20 * Theming.fontMultiplier)
+                    }
+
+                    SlideAnim {
+                        id: artistAnim
+
+                        target: artistText
+                        slide: artistTranslate
+                        offset: Math.round(20 * Theming.fontMultiplier)
+                        delayBase: 220
+                    }
+                }
+
+                Text {
+                    id: albumText
+
+                    text: root.player ? (root.player.trackAlbum || "") : ""
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeNormal
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     visible: text.length > 0
-                }
 
-                Text {
-                    text: root.player ? (root.player.trackAlbum || "") : ""
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                    visible: text.length > 0
+                    transform: Translate {
+                        id: albumTranslate
+
+                        x: Math.round(20 * Theming.fontMultiplier)
+                    }
+
+                    SlideAnim {
+                        id: albumAnim
+
+                        target: albumText
+                        slide: albumTranslate
+                        offset: Math.round(20 * Theming.fontMultiplier)
+                        delayBase: 260
+                    }
                 }
             }
         }

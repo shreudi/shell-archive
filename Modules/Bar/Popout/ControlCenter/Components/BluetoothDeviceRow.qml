@@ -3,10 +3,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components.Shapes
 import qs.Components.Visual
 
-Rectangle {
+DeviceListRow {
     id: root
 
     // --- Model Data ---
@@ -44,140 +43,41 @@ Rectangle {
     signal forgetRequested
     signal pairRequested
 
-    width: parent.width
-    height: 50 * Theming.paddingMultiplier
-    radius: root.isConnected ? height / 2 : Theming.radiusSm
-    bottomLeftRadius: root.isLast ? height / 2 : radius
-    bottomRightRadius: root.isLast ? height / 2 : radius
-    color: root.isConnected ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency))
-
-    Rectangle {
-        anchors.fill: parent
-        radius: root.radius
-        visible: root.isConnected && deviceMouseArea.containsMouse
-        color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHover)
+    // --- Bindings ---
+    active: root.isConnected
+    last: root.isLast
+    busy: root.isBusy
+    interactable: root.canInteract
+    iconText: root.deviceIcon
+    title: root.deviceName
+    subtitle: root.subtitleText
+    onClicked: {
+        if (root.isPaired)
+            root.connectRequested();
+        else
+            root.pairRequested();
     }
 
-    RowLayout {
-        anchors.fill: parent
-        anchors.leftMargin: Theming.spacingMd
-        anchors.rightMargin: Theming.spacingMd
-        spacing: Theming.spacingSm
+    trailingChildren: [
+        DeviceListActionIcon {
+            visible: root.isConnected && !root.isBusy
+            text: "link_off"
+            restColor: Theming.primaryContainerOn
+            onClicked: root.disconnectRequested()
+        },
+
+        DeviceListActionIcon {
+            visible: root.isPaired && !root.isConnected && !root.isBusy
+            text: "delete"
+            onClicked: root.forgetRequested()
+        },
 
         MatusIcon {
-            text: root.deviceIcon
-            color: root.isConnected ? Theming.primaryContainerOn : Theming.surfaceOn
-            font.pixelSize: Theming.iconSize
+            visible: !root.isPaired && !root.isBusy
+            text: "add_circle_outline"
+            color: Theming.primary
+            font.pixelSize: Theming.iconSizeSm
             Layout.alignment: Qt.AlignVCenter
         }
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 0
-
-            Text {
-                text: root.deviceName
-                color: root.isConnected ? Theming.primaryContainerOn : Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.variableAxes: root.isConnected ? Theming.fontAxesMedium : Theming.fontAxesRegular
-                Layout.fillWidth: true
-                elide: Text.ElideRight
-            }
-
-            Text {
-                text: root.subtitleText
-                color: root.isBusy ? Theming.primary : (root.isConnected ? Theming.primaryContainerOn : Theming.surfaceVariantOn)
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
-            }
-        }
-
-        RowLayout {
-            Layout.alignment: Qt.AlignVCenter
-            spacing: Theming.spacingSm
-
-            MaterialLoadingIndicator {
-                visible: root.isBusy
-                loading: root.isBusy
-                implicitSize: 26
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            MatusIcon {
-                visible: root.isConnected && !root.isBusy
-                text: "check_circle"
-                color: Theming.primaryContainerOn
-                font.pixelSize: Theming.iconSizeSm
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            MatusIcon {
-                visible: root.isConnected && !root.isBusy
-                text: "link_off"
-                color: disconnectMA.containsMouse ? Theming.error : Theming.primaryContainerOn
-                font.pixelSize: Theming.iconSizeSm
-                Layout.alignment: Qt.AlignVCenter
-
-                MouseArea {
-                    id: disconnectMA
-
-                    anchors.fill: parent
-                    anchors.margins: -4
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: function (mouse) {
-                        mouse.accepted = true;
-                        root.disconnectRequested();
-                    }
-                }
-            }
-
-            MatusIcon {
-                visible: root.isPaired && !root.isConnected && !root.isBusy
-                text: "delete"
-                color: forgetMA.containsMouse ? Theming.error : Theming.surfaceVariantOn
-                font.pixelSize: Theming.iconSizeSm
-                Layout.alignment: Qt.AlignVCenter
-
-                MouseArea {
-                    id: forgetMA
-
-                    anchors.fill: parent
-                    anchors.margins: -4
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: function (mouse) {
-                        mouse.accepted = true;
-                        root.forgetRequested();
-                    }
-                }
-            }
-
-            MatusIcon {
-                visible: !root.isPaired && !root.isBusy
-                text: "add_circle_outline"
-                color: Theming.primary
-                font.pixelSize: Theming.iconSizeSm
-                Layout.alignment: Qt.AlignVCenter
-            }
-        }
-    }
-
-    MouseArea {
-        id: deviceMouseArea
-
-        z: -1
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: root.canInteract ? Qt.PointingHandCursor : Qt.ArrowCursor
-        enabled: root.canInteract
-        onClicked: function (mouse) {
-            mouse.accepted = true;
-            if (root.isPaired)
-                root.connectRequested();
-            else
-                root.pairRequested();
-        }
-    }
+    ]
 }

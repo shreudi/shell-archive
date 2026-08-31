@@ -8,6 +8,7 @@ import qs.Components.Overlays
 import qs.Modules.Hub
 import qs.Modules.Bar.Modal.PowerMenu
 import qs.Modules.Bar.Popout.ControlCenter
+import qs.Modules.Bar.Popout.Dashboard
 import qs.Modules.Bar.Popout.MediaPlayer
 import qs.Modules.Bar.Popout.Notifications
 import qs.Modules.Bar.Popout.PowerProfile
@@ -48,6 +49,8 @@ Item {
         sourceComponent: ControlCenter {
             bar: root.bar
             hubToggleFn: () => hubLoader.toggle()
+            // Destroy-on-close loader, so active tracks the Hub's open state.
+            settingsOpen: hubLoader.active
         }
     }
 
@@ -83,6 +86,18 @@ Item {
         asynchronous: true
 
         sourceComponent: MediaPlayer {
+            bar: root.bar
+        }
+    }
+
+    MatusDestroyableLoader {
+        id: dashboardLoader
+
+        anchors.fill: parent
+        retainOnClose: true
+        asynchronous: true
+
+        sourceComponent: Dashboard {
             bar: root.bar
         }
     }
@@ -169,6 +184,10 @@ Item {
                 mediaPlayerLoader.toggle();
         }
 
+        function onToggleDashboard() {
+            dashboardLoader.toggle();
+        }
+
         function onTogglePowerProfile() {
             powerProfileLoader.toggle();
         }
@@ -198,6 +217,7 @@ Item {
             controlCenterLoader.flush();
             notificationPanelLoader.flush();
             mediaPlayerLoader.flush();
+            dashboardLoader.flush();
             powerProfileLoader.flush();
         }
 
@@ -206,6 +226,7 @@ Item {
                 controlCenterLoader.flush();
                 notificationPanelLoader.flush();
                 mediaPlayerLoader.flush();
+                dashboardLoader.flush();
                 powerProfileLoader.flush();
             }
         }

@@ -8,7 +8,7 @@ HubPageBase {
     title: "Dock & Launcher"
     isSubPage: true
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: true
         last: !MatusConfig.dockEnabled
         iconName: "dock"
@@ -53,7 +53,7 @@ HubPageBase {
         ]
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         visible: MatusConfig.dockEnabled
         first: false
         last: false

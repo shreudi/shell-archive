@@ -15,7 +15,7 @@ HubPageBase {
         text: "Lock Settings"
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: true
         last: false
         iconName: "lock"
@@ -29,7 +29,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: false
         title: "Lock Timeout"
@@ -47,7 +47,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: false
         last: true
         iconName: "lock_clock"
@@ -67,7 +67,7 @@ HubPageBase {
         text: "Screen Off Settings"
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: true
         last: false
         iconName: "bedtime"
@@ -81,7 +81,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: true
         title: "Screen Off Timeout"
@@ -105,7 +105,7 @@ HubPageBase {
         text: "Suspend Settings"
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: true
         last: false
         iconName: "power_settings_new"
@@ -120,7 +120,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: true
         title: "Suspend Timeout"

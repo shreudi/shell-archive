@@ -17,7 +17,7 @@ HubPageBase {
         text: "General Appearance"
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: true
         last: false
         iconName: "blur_on"
@@ -101,7 +101,7 @@ HubPageBase {
         text: "Scaling Settings"
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: true
         last: false
         title: "Font size"
@@ -117,7 +117,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: false
         title: "Padding"
@@ -133,7 +133,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: false
         title: "Spacing"
@@ -149,7 +149,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: true
         title: "Corner roundness"
@@ -273,7 +273,7 @@ HubPageBase {
         text: "Animation Settings"
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: true
         last: false
         iconName: "animation"

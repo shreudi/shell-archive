@@ -5,12 +5,13 @@ import qs.Components.Buttons
 import qs.Components.Inputs
 
 // Settings row with a styled text input box and optional reset button.
-// Follows the MatusSettingsRow pattern: icon + title/subtitle + right content.
-// The input box has border-on-focus styling. On reset, the text binding is
-// automatically re-established from inputText.
-MatusSettingsRow {
+// Non-interactive MatusConnectedRow: icon + title/subtitle + right content,
+// no hover/ripple. The input box has border-on-focus styling. On reset, the
+// text binding is automatically re-established from inputText.
+MatusConnectedRow {
     id: root
 
+    // --- Public API ---
     property string inputText: ""
     property int inputWidth: 80
     property bool inputEnabled: true
@@ -20,51 +21,59 @@ MatusSettingsRow {
     property bool showReset: true
     property alias textInput: inputField
 
+    // --- Signals ---
     signal textSubmitted(string text)
     signal resetClicked
 
+    // --- Layout & Geometry ---
+    interactive: false
     enabled: root.inputEnabled
+    // Fixed tall height — the base's dynamic height would collapse to
+    // rowHeight when no subtitle is set.
+    height: Theming.rowHeightTall
+    implicitHeight: Theming.rowHeightTall
 
-    StyledTextInput {
-        id: inputField
+    rightChildren: [
+        StyledTextInput {
+            id: inputField
 
-        Layout.alignment: Qt.AlignVCenter
-        Layout.fillWidth: false
-        implicitWidth: root.inputWidth
-        inputRadius: Theming.radiusSm
-        showUnfocusedBorder: false
-        horizontalAlignment: Text.AlignHCenter
-        fontAxes: Theming.fontAxesDemiBold
-        validator: root.inputValidator
-        inputEnabled: root.inputEnabled
-        text: root.inputText
-        onAccepted: {
-            if (!root.inputValidator || acceptableInput)
-                root.textSubmitted(text.trim());
-
-            textInput.focus = false;
-        }
-        onFocusLost: {
-            if (root.commitOnFocusLoss) {
-                if (text.trim() !== root.inputText)
+            Layout.alignment: Qt.AlignVCenter
+            Layout.fillWidth: false
+            implicitWidth: root.inputWidth
+            inputRadius: Theming.radiusSm
+            showUnfocusedBorder: false
+            horizontalAlignment: Text.AlignHCenter
+            fontAxes: Theming.fontAxesDemiBold
+            validator: root.inputValidator
+            inputEnabled: root.inputEnabled
+            text: root.inputText
+            onAccepted: {
+                if (!root.inputValidator || acceptableInput)
                     root.textSubmitted(text.trim());
-            } else if (root.inputValidator && !acceptableInput) {
-                text = Qt.binding(function () {
+
+                textInput.focus = false;
+            }
+            onFocusLost: {
+                if (root.commitOnFocusLoss) {
+                    if (text.trim() !== root.inputText)
+                        root.textSubmitted(text.trim());
+                } else if (root.inputValidator && !acceptableInput) {
+                    text = Qt.binding(function () {
+                        return root.inputText;
+                    });
+                }
+            }
+        },
+        MatusResetButton {
+            Layout.alignment: Qt.AlignVCenter
+            isModified: root.isModified && root.showReset
+            enabled: root.inputEnabled
+            onClicked: {
+                root.resetClicked();
+                inputField.text = Qt.binding(function () {
                     return root.inputText;
                 });
             }
         }
-    }
-
-    MatusResetButton {
-        Layout.alignment: Qt.AlignVCenter
-        isModified: root.isModified && root.showReset
-        enabled: root.inputEnabled
-        onClicked: {
-            root.resetClicked();
-            inputField.text = Qt.binding(function () {
-                return root.inputText;
-            });
-        }
-    }
+    ]
 }

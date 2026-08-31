@@ -24,6 +24,8 @@ Item {
     property string iconName: ""
     property color accent: Theming.primary
     property color accentOn: Theming.primaryOn
+    property color waveColor: accent
+    property color backdropColor: Theming.withAlpha(accent, 0.15)
     property bool active: false
 
     // --- Local State ---
@@ -111,7 +113,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: Theming.withAlpha(root.accent, 0.15)
+            color: root.backdropColor
         }
 
         // Undulating liquid surface, filled down to the bottom edge.
@@ -125,7 +127,7 @@ Item {
             ShapePath {
                 strokeWidth: 0
                 strokeColor: "transparent"
-                fillColor: root.accent
+                fillColor: root.waveColor
 
                 PathSvg {
                     id: waveSvgPath
@@ -150,7 +152,7 @@ Item {
             text: root.iconName
             fill: 1
             color: root.accent
-            font.pixelSize: Math.round(root.implicitSize * 0.42)
+            font.pixelSize: Math.round(Math.min(root.width, root.height) * 0.42)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
 
@@ -182,7 +184,7 @@ Item {
                 text: root.iconName
                 fill: 1
                 color: root.accentOn
-                font.pixelSize: Math.round(root.implicitSize * 0.42)
+                font.pixelSize: Math.round(Math.min(root.width, root.height) * 0.42)
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
 

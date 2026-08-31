@@ -72,7 +72,7 @@ ListView {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeLarge
             renderType: Text.QtRendering // qt rendering because it's scaled and animated
-            scale: delegateRoot.isCurrent ? 1.0 : 0.85
+            scale: delegateRoot.isCurrent ? 1.05 : 0.85
             transformOrigin: Item.Center
             color: delegateRoot.isCurrent ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityScrim)
             font.variableAxes: delegateRoot.isCurrent ? Theming.fontAxesDemiBold : Theming.fontAxesRegular

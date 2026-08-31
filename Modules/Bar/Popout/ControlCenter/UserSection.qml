@@ -5,16 +5,53 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 
 Rectangle {
     id: root
 
+    // --- Public API ---
+    // Open state of the control center popout, used to replay the profile
+    // text entrance on every open.
+    property bool isOpen: false
+
     // --- Signals ---
     signal closeRequested
     signal lockRequested
     signal powerRequested
+
+    // --- Functions ---
+    // Reset the profile texts and session-button leap timers to their
+    // pre-entrance state — the warm loader keeps this popout alive between
+    // opens, so each open must restart cleanly
+    function resetEntrance() {
+        usernameAnim.reset();
+        uptimeAnim.reset();
+        lockIconRevealTimer.stop();
+        powerIconRevealTimer.stop();
+    }
+
+    function startEntrance() {
+        usernameAnim.start();
+        uptimeAnim.start();
+        lockIconRevealTimer.restart();
+        powerIconRevealTimer.restart();
+    }
+
+    onIsOpenChanged: {
+        if (!isOpen)
+            return;
+        resetEntrance();
+        Qt.callLater(startEntrance);
+    }
+
+    // Safety net in case construction happens while already open
+    Component.onCompleted: {
+        if (isOpen)
+            Qt.callLater(startEntrance);
+    }
 
     width: parent.width
     height: Theming.rowHeightTall
@@ -74,20 +111,46 @@ Rectangle {
             spacing: 0
 
             Text {
+                id: usernameText
+
                 Layout.fillWidth: true
                 text: MatusSystemService.username
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeLarge
-                font.variableAxes: Theming.fontAxesDemiBold
+                font.weight: Theming.fontWeightDemiBold
+
+                PopAnim {
+                    id: usernameAnim
+
+                    target: usernameText
+                    delayBase: 160
+                }
             }
 
             Text {
+                id: uptimeText
+
                 Layout.fillWidth: true
                 text: "up " + MatusSystemService.uptimeString
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmall
+
+                transform: Translate {
+                    id: uptimeTranslate
+
+                    x: Math.round(20 * Theming.fontMultiplier)
+                }
+
+                SlideAnim {
+                    id: uptimeAnim
+
+                    target: uptimeText
+                    slide: uptimeTranslate
+                    offset: Math.round(20 * Theming.fontMultiplier)
+                    delayBase: 220
+                }
             }
         }
 
@@ -95,21 +158,51 @@ Rectangle {
         RowLayout {
             spacing: Theming.spacingSm
 
+            // Use Cookie Always with custom colors
             MatusIconButton {
+                id: lockButton
+
                 iconName: "lock"
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
-                variant: MatusIconButton.Variant.Cookie
+                variant: MatusIconButton.Variant.CookieAlways
+                customBgColor: Theming.primaryContainer
+                customHover: Theming.primary
+                customIcon: Theming.primaryOn
+                customRipple: Theming.primaryOn
+                iconColor: Theming.primaryContainerOn
                 onClicked: root.lockRequested()
             }
 
             MatusIconButton {
+                id: powerButton
+
                 iconName: "power_settings_new"
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
-                variant: MatusIconButton.Variant.Cookie
+                variant: MatusIconButton.Variant.CookieAlways
+                customBgColor: Theming.primaryContainer
+                customHover: Theming.primary
+                customIcon: Theming.primaryOn
+                customRipple: Theming.primaryOn
+                iconColor: Theming.primaryContainerOn
                 onClicked: root.powerRequested()
             }
         }
+    }
+
+    // replay timer for the lock button reveal animation
+    Timer {
+        id: lockIconRevealTimer
+
+        interval: Theming.scaledMs(260)
+        onTriggered: lockButton.triggerLeap()
+    }
+
+    Timer {
+        id: powerIconRevealTimer
+
+        interval: Theming.scaledMs(320)
+        onTriggered: powerButton.triggerLeap()
     }
 }

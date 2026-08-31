@@ -28,6 +28,7 @@ QtObject {
     // --- Toggle Signals (emitted by widgets + shortcuts, consumed by hosts) ---
     signal toggleSystemTray(var anchorWidget, var trayItemData)
     signal toggleMediaPlayer(var anchorWidget)
+    signal toggleDashboard
     signal toggleControlCenter
     signal togglePowerMenu
     signal toggleNotifPanel

@@ -8,7 +8,7 @@ HubPageBase {
     title: "System Tray Settings"
     isSubPage: true
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: true
         last: false
         iconName: "expand"
@@ -22,7 +22,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         visible: MatusConfig.barTrayCompact
         first: false
         last: false

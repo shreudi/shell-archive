@@ -232,7 +232,7 @@ Column {
         ]
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         id: barHeightStepper
 
         first: false
@@ -251,7 +251,7 @@ Column {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         id: barWidthStepper
 
         visible: MatusConfig.barMode === "float" || (MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "waterdrop")
@@ -271,7 +271,7 @@ Column {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         id: barTopMarginStepper
 
         visible: MatusConfig.barMode === "float"
@@ -291,7 +291,7 @@ Column {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         id: barBottomMarginStepper
 
         visible: MatusConfig.barMode === "float"
@@ -311,7 +311,7 @@ Column {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         id: barFloatRadiusStepper
 
         visible: MatusConfig.barMode === "float"
@@ -406,7 +406,7 @@ Column {
         ]
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         id: tintIconRow
 
         visible: MatusConfig.osIconMode === "custom" && MatusConfig.osIconPath !== ""
@@ -423,7 +423,7 @@ Column {
         }
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: false
         last: true
         iconName: "graphic_eq"

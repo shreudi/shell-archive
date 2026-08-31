@@ -41,6 +41,8 @@ MatusBarWidget {
     }
     readonly property string minuteDigits: ("0" + systemClock.date.getMinutes()).slice(-2)
 
+    onClicked: MatusOverlays.toggleDashboard()
+
     SystemClock {
         id: systemClock
 
