@@ -315,9 +315,9 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: !MatusBatteryService.isPresent
                     text: MatusPowerProfileService.activeProfile === "power-saver" ? "Power Saver" : MatusPowerProfileService.activeProfile === "performance" ? "Performance" : "Balanced"
-                    color: Theming.surfaceVariantOn
+                    color: Theming.surfaceOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(20 * Theming.fontMultiplier)
+                    font.pixelSize: Theming.fontSizeLarger
                     // wght 800 — same maximum-bold axes as the dashboard clock digits
                     font.variableAxes: ({
                             "wght": 800,
