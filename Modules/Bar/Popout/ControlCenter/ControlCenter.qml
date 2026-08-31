@@ -32,27 +32,22 @@ Item {
     signal closeFinished
 
     // Approximate detail viewport heights, sized to show a fixed number of rows.
-    // Base values scale with paddingMultiplier (matching row heights inside each
-    // detail widget); list margins (spacingSm + spacingSm + spacingMd) scale with
-    // spacingMultiplier, so values are deliberately a touch generous — the
-    // Flickable scrolls overflow, so exactness isn't critical.
+    // Base values scale with paddingMultiplier (50px rows/header inside each
+    // detail); list margins scale with spacingMultiplier, so values are a touch
+    // generous — the Flickable scrolls overflow, so exactness isn't critical.
     function getDetailHeightForSection(section) {
         // Reserve panelPadding*2 so a capped (short-screen) detail can't push
         // contentHeight past maxHeight and clip the floating surface bottom.
-        var available = Math.max(100, maxHeight - collapsedContentHeight - Theming.panelPadding * 2);
+        const available = Math.max(100, maxHeight - collapsedContentHeight - Theming.panelPadding * 2);
 
         switch (section) {
-        case "network":
-        case "bluetooth":
-            // ~3 rows + header (50px each) + list margins
-            return Math.min(228 * Theming.paddingMultiplier, available);
         case "audioOutput":
         case "audioInput":
-            // ~2 rows + header (rowHeight each) + list margins
-            return Math.min(168 * Theming.paddingMultiplier, available);
+            // ~2 rows + header + list margins
+            return Math.min(174 * Theming.paddingMultiplier, available);
         default:
-            // ~3 rows + header (rowHeight each) + list margins
-            return Math.min(220 * Theming.paddingMultiplier, available);
+            // network, bluetooth, and anything else: ~3 rows + header
+            return Math.min(228 * Theming.paddingMultiplier, available);
         }
     }
 

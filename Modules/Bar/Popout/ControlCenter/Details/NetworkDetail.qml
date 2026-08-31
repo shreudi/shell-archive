@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Overlays
@@ -124,44 +123,15 @@ Rectangle {
         spacing: Theming.spacingSm
 
         // Scan header with tap-to-rescan
-        ClippingRectangle {
-            Layout.fillWidth: true
+        DeviceListHeader {
             visible: !root.showEthernet && MatusNetworkService.wifiEnabled
-            implicitHeight: 50 * Theming.paddingMultiplier
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
-            topLeftRadius: height / 2
-            topRightRadius: height / 2
-            bottomLeftRadius: Theming.radiusSm
-            bottomRightRadius: Theming.radiusSm
-
-            Text {
-                anchors.left: parent.left
-                anchors.leftMargin: Theming.spacingLg
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Wi-Fi Networks"
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.variableAxes: Theming.fontAxesDemiBold
-            }
-
-            MatusLoadingIndicator {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                running: root.progressVisible
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                enabled: !MatusNetworkService.isScanning
-                onClicked: {
-                    MatusLogger.log("NetDetail", "Rescan via header tap");
-                    root.manualScan = true;
-                    MatusNetworkService.scanWifi();
-                }
+            label: "Wi-Fi Networks"
+            interactive: !MatusNetworkService.isScanning
+            showProgress: root.progressVisible
+            onClicked: {
+                MatusLogger.log("NetDetail", "Rescan via header tap");
+                root.manualScan = true;
+                MatusNetworkService.scanWifi();
             }
         }
 
@@ -242,24 +212,9 @@ Rectangle {
                 // Bottom cap: closes the rounded container when the connected
                 // network's full-pill radius would float without a bottom closure,
                 // and serves as the "no results" placeholder when no networks found.
-                Rectangle {
+                DeviceListCap {
                     visible: MatusNetworkService.wifiEnabled && ((!MatusNetworkService.isScanning && root.scanStarted && networkRepeater.count === 0) || (networkRepeater.count === 1 && MatusNetworkService.wifiConnected))
-                    width: networksColumn.width
-                    height: visible ? 50 * Theming.paddingMultiplier : 0
-                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
-                    topLeftRadius: Theming.radiusSm
-                    topRightRadius: Theming.radiusSm
-                    bottomLeftRadius: height / 2
-                    bottomRightRadius: height / 2
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: networkRepeater.count === 0 ? "No networks found" : "No other networks found"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmaller
-                        opacity: Theming.opacityHint
-                    }
+                    text: networkRepeater.count === 0 ? "No networks found" : "No other networks found"
                 }
             }
         }

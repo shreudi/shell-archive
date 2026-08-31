@@ -113,11 +113,7 @@ Rectangle {
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeLarge
-                // wght 800 — same maximum-bold axes as the dashboard clock digits
-                font.variableAxes: ({
-                        "wght": 800,
-                        "wdth": 100
-                    })
+                font.weight: Theming.fontWeightDemiBold
 
                 PopAnim {
                     id: usernameAnim

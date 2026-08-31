@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import qs.Core
-import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -38,25 +37,8 @@ Rectangle {
         spacing: Theming.spacingSm
 
         // Header section
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: Theming.rowHeight
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
-            topLeftRadius: height / 2
-            topRightRadius: height / 2
-            bottomLeftRadius: Theming.radiusSm
-            bottomRightRadius: Theming.radiusSm
-
-            Text {
-                anchors.left: parent.left
-                anchors.leftMargin: Theming.spacingLg
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.title
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.variableAxes: Theming.fontAxesDemiBold
-            }
+        DeviceListHeader {
+            label: root.title
         }
 
         // Device scrollable list
@@ -96,7 +78,7 @@ Rectangle {
                         return devices;
                     }
 
-                    delegate: Rectangle {
+                    delegate: DeviceListRow {
                         id: deviceDelegate
 
                         required property var modelData
@@ -104,65 +86,14 @@ Rectangle {
                         readonly property bool isLast: index === deviceRepeater.count - 1
                         readonly property bool isDefault: root.defaultNode && root.defaultNode === modelData
 
-                        width: devicesColumn.width
-                        height: Theming.rowHeight
-                        radius: deviceDelegate.isDefault ? height / 2 : Theming.radiusSm
-                        bottomLeftRadius: deviceDelegate.isLast ? height / 2 : radius
-                        bottomRightRadius: deviceDelegate.isLast ? height / 2 : radius
-                        color: isDefault ? Theming.primaryContainer : (deviceMouseArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha((Theming.surfaceContainer), MatusConfig.layerTransparency))
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: deviceDelegate.radius
-                            visible: deviceDelegate.isDefault && deviceMouseArea.containsMouse
-                            color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHover)
-                        }
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: Theming.spacingMd
-                            anchors.rightMargin: Theming.spacingMd
-                            spacing: Theming.spacingSm
-
-                            MatusIcon {
-                                text: root.deviceIcon
-                                color: deviceDelegate.isDefault ? Theming.primaryContainerOn : Theming.surfaceOn
-                                font.pixelSize: Theming.iconSize
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-
-                            Text {
-                                text: deviceDelegate.modelData.description || deviceDelegate.modelData.name || "Unknown Device"
-                                color: deviceDelegate.isDefault ? Theming.primaryContainerOn : Theming.surfaceOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeNormal
-                                font.variableAxes: deviceDelegate.isDefault ? Theming.fontAxesMedium : Theming.fontAxesRegular
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                            }
-
-                            MatusIcon {
-                                visible: deviceDelegate.isDefault
-                                text: "check_circle"
-                                color: Theming.primaryContainerOn
-                                font.pixelSize: Theming.iconSizeSm
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-                        }
-
-                        MouseArea {
-                            id: deviceMouseArea
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: !deviceDelegate.isDefault ? Qt.PointingHandCursor : Qt.ArrowCursor
-                            enabled: !deviceDelegate.isDefault
-                            onClicked: {
-                                if (!deviceDelegate.isDefault) {
-                                    MatusLogger.log(root.logTag, "Selecting device: " + (deviceDelegate.modelData.description || deviceDelegate.modelData.name));
-                                    root.setDefault(deviceDelegate.modelData);
-                                }
-                            }
+                        active: deviceDelegate.isDefault
+                        last: deviceDelegate.isLast
+                        interactable: !deviceDelegate.isDefault
+                        iconText: root.deviceIcon
+                        title: deviceDelegate.modelData.description || deviceDelegate.modelData.name || "Unknown Device"
+                        onClicked: {
+                            MatusLogger.log(root.logTag, "Selecting device: " + (deviceDelegate.modelData.description || deviceDelegate.modelData.name));
+                            root.setDefault(deviceDelegate.modelData);
                         }
                     }
                 }
@@ -170,24 +101,9 @@ Rectangle {
                 // Bottom cap: closes the rounded container when the default
                 // device's full-pill radius would float without a bottom closure,
                 // and serves as the "no devices" placeholder when none are found.
-                Rectangle {
+                DeviceListCap {
                     visible: deviceRepeater.count === 0 || (deviceRepeater.count === 1 && root.defaultNode !== null)
-                    width: devicesColumn.width
-                    height: visible ? Theming.rowHeight : 0
-                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
-                    topLeftRadius: Theming.radiusSm
-                    topRightRadius: Theming.radiusSm
-                    bottomLeftRadius: height / 2
-                    bottomRightRadius: height / 2
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: deviceRepeater.count === 0 ? root.emptyText : "No other devices found"
-                        color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmaller
-                        opacity: Theming.opacityHint
-                    }
+                    text: deviceRepeater.count === 0 ? root.emptyText : "No other devices found"
                 }
             }
         }
