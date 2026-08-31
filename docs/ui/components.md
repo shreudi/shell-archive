@@ -124,19 +124,12 @@ Material 3 Android-style slider component.
     *   `iconClicked()`: Emitted when the track icon is clicked.
 
 ### 3.2 `MatusSliderRow`
-Row container bundling a title, subtitle, track icon, value label, and reset button around a `MatusSlider`. Owns its background and, when `expandable`, an embedded warm detail viewport (no outer `Rectangle`/`Column` bubble needed).
-*   **Expandable detail (delegated to `MatusDetailHost`):** When `expandable: true`, the row embeds a `MatusDetailHost` (§5.4) that owns the expand/collapse animation and warm content lifecycle. Root `height` tracks the inner `Column.implicitHeight`, so the card grows seamlessly — the "outer bubble" ceremony (transparent row + wrapper `Rectangle` + sibling host) is never required.
-    *   `innerContentHeight` (`real`, Default: `250`): Height of the detail area. Consumer controls this (typically the parent's `detailHeightForSection` result).
-    *   `innerContent` (alias → host `sourceComponent`): Inline detail content, e.g. `innerContent: CCDetails.AudioOutputDetail { }`. Self-contained detail files (own `id: root`, singletons, `required property` delegates) load safely via `sourceComponent`.
-    *   `holderOpen` (`bool`, Default: `true`): Open state of the hosting panel, forwarded to the host — the warm detail content is flushed when the holder closes (§5.4).
-    *   `expandable` / `expanded` (`bool`): Gate the chevron + detail viewport.
-    *   `expandClicked()` signal: Consumer wires this to its single-active-section state.
-    *   Detail content stays warm across collapse for instant re-expand within the holder's session.
+Hub settings row bundling an icon, title/subtitle, live value label, and reset button around a `MatusSlider`. Owns its background via `MatusConnectedRect` grouping (`first`/`last`/`connected`).
 *   **Layout Heights:**
-    *   `Compact` mode: Header heights follow slider variant (XXS=40px, XS=44px, S=52px, M=56px).
     *   `Title` mode: Hardcoded to `Theming.rowHeightSliderTall` (60px).
     *   `TitleSubtitle` mode: Hardcoded to `Theming.rowHeightSliderXtall` (82px).
-*   **Properties:** Inherits all core `MatusSlider` parameters, adding `title`, `subtitle`, `unit` (e.g., `"%"`), and `defaultValue` (shows reset button when customized).
+*   **Properties:** Inherits core `MatusSlider` parameters, adding `title`, `subtitle`, `mode`, `unit` (e.g., `"%"`), `defaultValue` (shows reset button when customized), `updateOnRelease`, and `sliderVariant` (default XXS).
+*   **CC note:** The Control Center uses its own module-local `SliderRow` (`Modules/Bar/Popout/ControlCenter/Components/`) — compact height, inset track icon, fixed 0–100% range, and an expandable warm detail viewport. The global row deliberately carries none of that; keep Hub-only features here and CC-only features there.
 
 ### 3.3 `MatusWaveSlider`
 Specialized media player seek bar inspired by Caelestia's `StyledSlider`: `[filled wave | handle pill | tapered remaining track | end cap dot]`. The wave is the filled portion (left of the handle); the track is a separate tapered `Rectangle` to the right of the handle that thins to a point as it shrinks, with a fading end-cap dot at the far right.
@@ -166,7 +159,7 @@ Specialized media player seek bar inspired by Caelestia's `StyledSlider`: `[fill
 ## 4. Rows (`Components/Rows/`)
 
 ### 4.1 `MatusRowLayout`
-Shared `RowLayout` primitive providing an icon circle (with active/inactive styling) + title/subtitle column + optional middle and right content slots. Used as the structural base by `MatusControlRow` and `MatusSettingsRow`.
+Shared `RowLayout` primitive providing an icon circle (with active/inactive styling) + title/subtitle column + optional middle and right content slots. Used as the structural base by the Hub rows (`MatusSettingsRow`, `MatusConnectedRow`) and CC's `ControlRow`.
 *   **Properties:**
     *   `title` / `subtitle` (`string`): Left-side labels.
     *   `iconName` / `iconActiveName` (`string`): Material Symbols icon identifiers; `iconActiveName` shown when `active`.
@@ -183,9 +176,9 @@ Shared `RowLayout` primitive providing an icon circle (with active/inactive styl
 ### 4.2 `MatusSettingsRow`
 Icon + title/subtitle row with a right-side content slot. Used in the Hub settings views.
 
-### 4.3 `MatusControlRow`
-Toggle + expandable detail row. Used in the Control Center for network/bluetooth sections. Owns its background and, when `expandable`, an embedded warm detail viewport delegating to `MatusDetailHost` (§5.4) — no outer `Rectangle`/`Column` bubble needed (the card stretches seamlessly via the inner `Column.implicitHeight`).
-*   **Expandable detail:** Mirrors `MatusSliderRow` (§3.2): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → host `sourceComponent`) holds the detail content (e.g. `innerContent: CCDetails.NetworkDetail { bar: root.bar }`), `holderOpen` (`bool`, Default: `true`) forwards the hosting panel's open state so the warm content flushes on holder close. `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state.
+### 4.3 `ControlRow` (CC-local — `Modules/Bar/Popout/ControlCenter/Components/`)
+Toggle + expandable detail row used by the Control Center for the network/bluetooth sections. Module-local by design — the CC is its only consumer. Owns its background and, when `expandable`, an embedded warm detail viewport delegating to `MatusDetailHost` (§5.4) — no outer `Rectangle`/`Column` bubble needed (the card stretches seamlessly via the inner `Column.implicitHeight`).
+*   **Expandable detail:** Mirrors CC's `SliderRow` (§3.2 CC note): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → host `sourceComponent`) holds the detail content (e.g. `innerContent: CCDetails.NetworkDetail { bar: root.bar }`), `holderOpen` (`bool`, Default: `true`) forwards the hosting panel's open state so the warm content flushes on holder close. `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state.
 *   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
 
 ### 4.4 `MatusTextInputRow`
@@ -277,7 +270,7 @@ Self-contained modal dialog built on `MatusCenteredModal`. Handles text entries,
 *   **Lazy body:** The dialog body lives in an internal `Loader` activated by `show(title, subtitle, description, btnLabel)` and destroyed after the close animation — always drive it through `show()`, never `isOpen`, and keep consumer state on the root, not inside the popup's children.
 
 ### 5.4 `MatusDetailHost`
-Warm detail viewport: animates its height open/closed and manages the detail content's lifecycle as a **warm loader** — an embedded `MatusDestroyableLoader { retainOnClose: true }` whose `active` is binding-driven by an internal `warm` flag (the toggle/pending pattern stays unused). The single implementation behind every expandable detail in the shell: embedded in `MatusControlRow`/`MatusSliderRow` (CC row details), and standalone (MediaPlayer lyrics via `source`, Hub `BarWidgetPicker` dropdown via `source` + auto-height).
+Warm detail viewport: animates its height open/closed and manages the detail content's lifecycle as a **warm loader** — an embedded `MatusDestroyableLoader { retainOnClose: true }` whose `active` is binding-driven by an internal `warm` flag (the toggle/pending pattern stays unused). The single implementation behind every expandable detail in the shell: embedded in CC's `ControlRow`/`SliderRow` (row details), and standalone (MediaPlayer lyrics via `source`, Hub `BarWidgetPicker` dropdown via `source` + auto-height).
 *   **Warm lifecycle:** First expand loads the content; collapse keeps it instantiated so re-expands are instant. Warmth also keeps content visible through the collapse animation (no blank flash mid-animation).
 *   **Holder flush:** Wire the hosting panel's open state to `holderOpen` (e.g. `holderOpen: root.isOpen` from a `BarPopout`). When it flips false, the host flushes itself after a delay sized to cover the holder's close plus a detail collapse animation (`motionDurationFastSpatial + plainDurationShort4`) — reopening before the timer fires keeps the content warm, and reopening while still `expanded` (e.g. persisted lyrics) re-warms it automatically. `flush()` forces an immediate release. Holders that are destroyed on close (Hub subpages) get an implicit flush via destruction — no wiring needed.
 *   **Properties:**
@@ -291,7 +284,7 @@ Warm detail viewport: animates its height open/closed and manages the detail con
 *   **Quickshell Caveat:** Prefer `source: "file.qml"` over `sourceComponent:` — component scopes break bindings inside delegate repeaters in Quickshell. `sourceComponent` is safe for self-contained detail files (own `id: root`, singletons, `required property` delegates — the CC row details) and for content with no delegate-repeater bindings into outer scope. When inline content references outer state through a Repeater (e.g. widget pill grids), extract it to a self-contained file loaded via `source` (see `AvailableWidgetFlow.qml`). Source-loaded content gets **no outer-scope bindings**: forward data in with `Binding { target: host.item; property: ...; value: ... }` (null-target safe while unloaded) and events out with `Connections { target: host.item }`.
 *   **Spacing Jump Gotcha:**
     When `MatusDetailHost` is placed inside a `Column` with `spacing`, the parent Column instantly removes the spacing when `MatusDetailHost` becomes `visible: false` at the end of collapse, causing a layout jump.
-    *   **Pattern A — Outer Rectangle Bubble (custom expandable rows):** Replace the wrapper `Column` with a single `Rectangle` whose `height` tracks the inner `Column`'s `implicitHeight`. This gives one seamless rounded card that stretches as the detail animates. Set `color: "transparent"` on the row and detail content. (Rows embedding the host internally — `MatusControlRow`/`MatusSliderRow` — already provide this; use Pattern A only when composing custom rows.)
+    *   **Pattern A — Outer Rectangle Bubble (custom expandable rows):** Replace the wrapper `Column` with a single `Rectangle` whose `height` tracks the inner `Column`'s `implicitHeight`. This gives one seamless rounded card that stretches as the detail animates. Set `color: "transparent"` on the row and detail content. (Rows embedding the host internally — CC's `ControlRow`/`SliderRow` — already provide this; use Pattern A only when composing custom rows.)
         ```qml
         Rectangle {
             width: parent.width
@@ -302,7 +295,7 @@ Warm detail viewport: animates its height open/closed and manages the detail con
                 id: pairCol
                 width: parent.width
                 spacing: 0
-                MatusControlRow { color: "transparent"; ... }
+                ControlRow { color: "transparent"; ... }
                 MatusDetailHost { ... }
             }
         }

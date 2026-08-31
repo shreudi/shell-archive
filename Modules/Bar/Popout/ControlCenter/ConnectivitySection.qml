@@ -1,8 +1,8 @@
 import QtQuick
 import qs.Core
 import qs.Services
-import qs.Components.Rows
 import qs.Components.Visual
+import qs.Modules.Bar.Popout.ControlCenter.Components
 import qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails
 
 Rectangle {
@@ -31,7 +31,7 @@ Rectangle {
         spacing: 0
 
         // Network control row with expandable detail
-        MatusControlRow {
+        ControlRow {
             width: parent.width
             color: "transparent"
             title: "Network"
@@ -58,7 +58,7 @@ Rectangle {
         }
 
         // Bluetooth control row with expandable detail
-        MatusControlRow {
+        ControlRow {
             width: parent.width
             color: "transparent"
             title: "Bluetooth"

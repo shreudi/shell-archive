@@ -94,12 +94,11 @@ Matushell/
 │   ├── Inputs/               # StyledTextInput — styled text input with border-on-focus
 │   ├── Sliders/              # Slider primitives
 │   │   ├── MatusSlider           # M3 Android-style slider primitive
-│   │   ├── MatusSliderRow        # Label + slider + icon
+│   │   ├── MatusSliderRow        # Hub settings row: label + slider + reset (connected-group style)
 │   │   └── MatusWaveSlider       # Wave-shaped media player seek bar
 │   ├── Rows/                 # Row-layout primitives + settings rows
 │   │   ├── MatusRowLayout        # Shared icon-circle + title/subtitle + right-slot row primitive
 │   │   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
-│   │   ├── MatusControlRow       # Toggle + expandable detail row
 │   │   └── MatusTextInputRow     # Settings row with styled text input + reset button
 │   ├── Overlays/             # Overlay hosts & animators
 │   │   ├── MatusCenteredModal    # Own-PanelWindow centered modal (confirm popup, power menu)
@@ -137,7 +136,7 @@ Matushell/
 │   │   ├── Popout/             # Bar popout system
 │   │   │   ├── BarPopout.qml           # Popout host: content part of bar-widget panels (z3 in unified shell)
 │   │   │   ├── BarPopoutBackground.qml # Connected-mode background of the active popout (rendered inside ShellBackgrounds)
-│   │   │   ├── ControlCenter/  # Control center (Components/ sub-components, Details/ detail panels)
+│   │   │   ├── ControlCenter/  # Control center (ControlRow/SliderRow rows, detail rows + detail panels)
 │   │   │   ├── MediaPlayer/    # Media player controller and lyrics viewer
 │   │   │   ├── Notifications/  # Notification toasts (own popup window) + notification panel
 │   │   │   ├── PowerProfile/   # CPU governor and power profiles manager

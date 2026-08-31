@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Modules.Bar.Popout
-import qs.Modules.Bar.Popout.ControlCenter.Components as CCComp // scanner anchor: loaded dynamically via warm detail hosts (IGNORE UNUSED IMPORTS)
 import qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails // scanner anchor: detail panels loaded via row innerContent (IGNORE UNUSED IMPORTS)
 
 // Control center popout: BarPopout wrapper composing the user,
