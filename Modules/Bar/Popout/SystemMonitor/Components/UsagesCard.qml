@@ -45,8 +45,8 @@ Rectangle {
         spacing: Theming.spacingMd
 
         Item {
-            Layout.preferredWidth: Math.round(72 * Theming.paddingMultiplier)
-            Layout.preferredHeight: Math.round(72 * Theming.paddingMultiplier)
+            Layout.preferredWidth: Math.round(65 * Theming.paddingMultiplier)
+            Layout.preferredHeight: Math.round(65 * Theming.paddingMultiplier)
             Layout.alignment: Qt.AlignVCenter
 
             // Shape silhouette wrapper — entrance settle drives scale + rotation
@@ -84,7 +84,7 @@ Rectangle {
                 text: card.valueText
                 color: card.isWarning ? Theming.errorContainerOn : Theming.primaryContainerOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Math.round(36 * Theming.fontMultiplier)
+                font.pixelSize: Math.round(32 * Theming.fontMultiplier)
                 font.variableAxes: ({
                         "wght": 900,
                         "wdth": 100
@@ -101,7 +101,7 @@ Rectangle {
                 text: card.label
                 color: Theming.withAlpha(card.isWarning ? Theming.errorContainerOn : Theming.primaryContainerOn, 0.7)
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmaller
+                font.pixelSize: Math.round(11 * Theming.fontMultiplier)
                 font.variableAxes: ({
                         "wght": 900,
                         "wdth": 100

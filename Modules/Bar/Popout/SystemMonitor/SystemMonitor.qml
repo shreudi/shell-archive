@@ -19,14 +19,15 @@ Item {
     property alias isOpen: overlay.isOpen
 
     // --- Popup Geometry ---
-    readonly property int popupWidth: Math.round(540 * Theming.paddingMultiplier)
+    readonly property int popupWidth: Math.round(497 * Theming.paddingMultiplier) // 110 RAM/DISK card + 387 metric region
     readonly property int popupMaxMargin: 80
     readonly property int verticalBuffer: Theming.panelPadding * 2 + overlay.overshootBuffer
     readonly property real maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - popupMaxMargin)
     readonly property real sessionMaxHeight: Math.min(maxHeight, estimateContentHeight() + verticalBuffer)
 
     // --- Layout Constants ---
-    readonly property int cardHeight: Math.round(120 * Theming.paddingMultiplier)
+    // RAM/DISK card height derives from this (2x + spacing) so its edges stay flush with the metric columns.
+    readonly property int cardHeight: Math.round(108 * Theming.paddingMultiplier)
 
     // --- Local State ---
     readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.barMonitorCpuWarningThreshold
