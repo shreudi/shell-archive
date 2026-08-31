@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Modules.Bar.Popout
@@ -58,6 +59,19 @@ Item {
         isOpen ? close() : open();
     }
 
+    // Reset the empty-state texts to their pre-entrance state — the warm
+    // loader keeps this popout alive between opens, so each showing (open on
+    // empty, or clearing the last notification) must restart cleanly
+    function resetEntrance() {
+        emptyTitleAnim.reset();
+        emptyCaptionAnim.reset();
+    }
+
+    function startEntrance() {
+        emptyTitleAnim.start();
+        emptyCaptionAnim.start();
+    }
+
     anchors.fill: parent
 
     // Empty-state cookie leap needs some delay to let the open animation land first
@@ -71,8 +85,11 @@ Item {
 
         interval: 100
         onTriggered: {
-            if (root.isOpen && MatusNotificationService.notificationCount === 0)
+            if (root.isOpen && MatusNotificationService.notificationCount === 0) {
                 emptyCookie.triggerLeap();
+                root.resetEntrance();
+                Qt.callLater(root.startEntrance);
+            }
         }
     }
 
@@ -252,8 +269,11 @@ Item {
 
                 // when clearing so so visible changed immediately plays the anim
                 onVisibleChanged: {
-                    if (visible && root.isOpen)
+                    if (visible && root.isOpen) {
                         emptyCookie.triggerLeap();
+                        root.resetEntrance();
+                        Qt.callLater(root.startEntrance);
+                    }
                 }
 
                 MaterialStateCookie {
@@ -272,21 +292,51 @@ Item {
                     spacing: Theming.spacingSm
 
                     Text {
+                        id: emptyTitle
+
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "No Notifications"
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeLarge
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        font.pixelSize: Theming.fontSizeLarger
+                        // wght 800 — same maximum-bold axes as the dashboard clock digits
+                        font.variableAxes: ({
+                                "wght": 800,
+                                "wdth": 100
+                            })
+
+                        PopAnim {
+                            id: emptyTitleAnim
+
+                            target: emptyTitle
+                            delayBase: 160
+                        }
                     }
 
                     Text {
+                        id: emptyCaption
+
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "You're all caught up"
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
+                        font.pixelSize: Theming.fontSizeSmaller
                         opacity: Theming.opacityHint
+
+                        transform: Translate {
+                            id: emptyCaptionTranslate
+
+                            x: Math.round(20 * Theming.fontMultiplier)
+                        }
+
+                        SlideAnim {
+                            id: emptyCaptionAnim
+
+                            target: emptyCaption
+                            slide: emptyCaptionTranslate
+                            offset: Math.round(20 * Theming.fontMultiplier)
+                            delayBase: 220
+                        }
                     }
                 }
             }
