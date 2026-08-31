@@ -136,6 +136,7 @@ Item {
             // User profile and session actions
             UserSection {
                 width: parent.width
+                isOpen: root.isOpen
                 onCloseRequested: root.close()
                 onLockRequested: {
                     root.pendingAction = "lock";

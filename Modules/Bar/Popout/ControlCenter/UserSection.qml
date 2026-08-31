@@ -5,16 +5,48 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 
 Rectangle {
     id: root
 
+    // --- Public API ---
+    // Open state of the control center popout, used to replay the profile
+    // text entrance on every open.
+    property bool isOpen: false
+
     // --- Signals ---
     signal closeRequested
     signal lockRequested
     signal powerRequested
+
+    // --- Functions ---
+    // Reset the profile texts to their pre-entrance state — the warm loader
+    // keeps this popout alive between opens, so each open must restart cleanly
+    function resetEntrance() {
+        usernameAnim.reset();
+        uptimeAnim.reset();
+    }
+
+    function startEntrance() {
+        usernameAnim.start();
+        uptimeAnim.start();
+    }
+
+    onIsOpenChanged: {
+        if (!isOpen)
+            return;
+        resetEntrance();
+        Qt.callLater(startEntrance);
+    }
+
+    // Safety net in case construction happens while already open
+    Component.onCompleted: {
+        if (isOpen)
+            Qt.callLater(startEntrance);
+    }
 
     width: parent.width
     height: Theming.rowHeightTall
@@ -74,20 +106,50 @@ Rectangle {
             spacing: 0
 
             Text {
+                id: usernameText
+
                 Layout.fillWidth: true
                 text: MatusSystemService.username
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeLarge
-                font.variableAxes: Theming.fontAxesDemiBold
+                // wght 800 — same maximum-bold axes as the dashboard clock digits
+                font.variableAxes: ({
+                        "wght": 800,
+                        "wdth": 100
+                    })
+
+                PopAnim {
+                    id: usernameAnim
+
+                    target: usernameText
+                    delayBase: 160
+                }
             }
 
             Text {
+                id: uptimeText
+
                 Layout.fillWidth: true
                 text: "up " + MatusSystemService.uptimeString
                 color: Theming.surfaceVariantOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmall
+
+                transform: Translate {
+                    id: uptimeTranslate
+
+                    x: Math.round(20 * Theming.fontMultiplier)
+                }
+
+                SlideAnim {
+                    id: uptimeAnim
+
+                    target: uptimeText
+                    slide: uptimeTranslate
+                    offset: Math.round(20 * Theming.fontMultiplier)
+                    delayBase: 220
+                }
             }
         }
 
