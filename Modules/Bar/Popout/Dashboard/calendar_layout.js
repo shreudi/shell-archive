@@ -24,22 +24,14 @@ function getMonthDays(month, year) {
     return 30;
 }
 
+// Days in the month after/before `month` — derived from getMonthDays with
+// year wrap so the parallel rule tables can never drift from the real calendar.
 function getNextMonthDays(month, year) {
-    const leapYear = checkLeapYear(year);
-    if (month == 1 && leapYear) return 29;
-    if (month == 1 && !leapYear) return 28;
-    if (month == 12) return 31;
-    if ((month <= 7 && month % 2 == 1) || (month >= 8 && month % 2 == 0)) return 30;
-    return 31;
+    return getMonthDays(month == 12 ? 1 : month + 1, month == 12 ? year + 1 : year);
 }
 
 function getPrevMonthDays(month, year) {
-    const leapYear = checkLeapYear(year);
-    if (month == 3 && leapYear) return 29;
-    if (month == 3 && !leapYear) return 28;
-    if (month == 1) return 31;
-    if ((month <= 7 && month % 2 == 1) || (month >= 8 && month % 2 == 0)) return 30;
-    return 31;
+    return getMonthDays(month == 1 ? 12 : month - 1, month == 1 ? year - 1 : year);
 }
 
 // Date object for the first day of the month `x` months from `baseDate`.

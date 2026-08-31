@@ -12,7 +12,11 @@ Item {
     property var bar: null
     property alias isOpen: overlay.isOpen
 
-    signal closeFinished()
+    // --- Layout & Geometry ---
+    readonly property int popupMaxMargin: 80
+    readonly property real maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - popupMaxMargin)
+
+    signal closeFinished
 
     // --- Functions ---
     function open() {
@@ -38,7 +42,7 @@ Item {
         bar: root.bar
         toggleWidgetId: "clock"
         popupWidth: home.implicitWidth + Theming.panelPadding * 2
-        popupHeight: home.implicitHeight + Theming.panelPadding * 2
+        popupHeight: Math.min(home.implicitHeight + Theming.panelPadding * 2, maxHeight)
         contentHeight: popupHeight
         onCloseRequested: root.close()
         onCloseFinished: root.closeFinished()
@@ -51,7 +55,5 @@ Item {
             anchors.fill: parent
             anchors.margins: Theming.panelPadding
         }
-
     }
-
 }

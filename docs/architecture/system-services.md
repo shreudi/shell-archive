@@ -93,8 +93,9 @@ Matushell integrates with system services using a strict priority ladder. Native
 *   **Properties:** `gpuUsage` (int %), `gpuTemp` (int °C), `gpuList`/`gpuCount`/`selectedIndex`/`selectedGpu`/`gpuName`, `gpuType` (`"nvidia"`/`"generic"`/`"none"`/`"detecting"`), `gpuAvailable`, plus 60-sample histories.
 
 ### 2.10 Network Usage (`MatusNetworkUsageService`)
+*   **Status:** Dormant — no UI consumer since the SystemMonitor revamp dropped its network card. Kept unanchored (never instantiated, zero cost) for future re-wiring.
 *   **Backend:** Pure-QML port of caelestia's C++ `NetworkUsage` plugin service (`plugin/src/Caelestia/Services/networkusage.cpp`). `FileView` reload of `/proc/net/dev` every 1s — zero process spawns. Sums rx/tx (fields 0/8) across all non-loopback interfaces; speeds are wrap-safe byte deltas over real elapsed milliseconds (robust against timer drift).
-*   **Properties:** `downloadSpeed`/`uploadSpeed` (bytes/s), `downloadTotal`/`uploadTotal` (session-cumulative), `formatBytes`/`formatBytesRate` invokables (1024-threshold B/KB/MB/GB), and 61-sample speed histories — the one extra sample lets the popout's `NetworkGraph` slide the oldest point fully off-canvas before dropping it.
+*   **Properties:** `downloadSpeed`/`uploadSpeed` (bytes/s), `downloadTotal`/`uploadTotal` (session-cumulative), `formatBytes`/`formatBytesRate` invokables (1024-threshold B/KB/MB/GB), and 61-sample speed histories — the one extra sample lets a scrolling graph slide the oldest point fully off-canvas before dropping it.
 *   **Rule:** Do not split the poll into per-interface FileViews or add process spawns — one whole-file read + JS sum per tick is the budget.
 
 ---
