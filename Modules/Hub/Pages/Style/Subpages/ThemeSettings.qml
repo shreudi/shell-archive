@@ -136,7 +136,7 @@ HubPageBase {
         ]
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         enabled: MatusConfig.wallpaperEnabled
         first: false
         last: false

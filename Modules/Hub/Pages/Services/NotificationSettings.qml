@@ -15,7 +15,7 @@ Column {
         text: "Notifications"
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: true
         last: true
         iconName: "fullscreen"

@@ -2,8 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
-import qs.Components.Rows
-import qs.Components.Visual
+import qs.Components.Sliders
 
 // Hub settings slider row: icon + title/subtitle, live value readout and an
 // optional reset button, optionally grouped via MatusConnectedRect. CC has

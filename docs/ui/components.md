@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusSettingsRow, MatusControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusConnectedRow, MatusConnectedToggleRow, MatusConnectedStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusConnectedRow, ControlRow, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -123,7 +123,7 @@ Material 3 Android-style slider component.
     *   `sliderValueChanged(int newValue)`: Value update event.
     *   `iconClicked()`: Emitted when the track icon is clicked.
 
-### 3.2 `MatusSliderRow`
+### 3.2 `MatusSliderRow` (`Components/Rows/`)
 Hub settings row bundling an icon, title/subtitle, live value label, and reset button around a `MatusSlider`. Owns its background via `MatusConnectedRect` grouping (`first`/`last`/`connected`).
 *   **Layout Heights:**
     *   `Title` mode: Hardcoded to `Theming.rowHeightSliderTall` (60px).
@@ -159,7 +159,7 @@ Specialized media player seek bar inspired by Caelestia's `StyledSlider`: `[fill
 ## 4. Rows (`Components/Rows/`)
 
 ### 4.1 `MatusRowLayout`
-Shared `RowLayout` primitive providing an icon circle (with active/inactive styling) + title/subtitle column + optional middle and right content slots. Used as the structural base by the Hub rows (`MatusSettingsRow`, `MatusConnectedRow`) and CC's `ControlRow`.
+Shared `RowLayout` primitive providing an icon circle (with active/inactive styling) + title/subtitle column + optional middle and right content slots. Used as the structural base by the whole row family (`MatusConnectedRow`, `MatusTextInputRow`) and CC's `ControlRow`.
 *   **Properties:**
     *   `title` / `subtitle` (`string`): Left-side labels.
     *   `iconName` / `iconActiveName` (`string`): Material Symbols icon identifiers; `iconActiveName` shown when `active`.
@@ -173,16 +173,8 @@ Shared `RowLayout` primitive providing an icon circle (with active/inactive styl
 *   **Signals:**
     *   `iconClicked()`: Fired when the icon area is clicked (only if `iconClickable`).
 
-### 4.2 `MatusSettingsRow`
-Icon + title/subtitle row with a right-side content slot. Used in the Hub settings views.
-
-### 4.3 `ControlRow` (CC-local — `Modules/Bar/Popout/ControlCenter/Components/`)
-Toggle + expandable detail row used by the Control Center for the network/bluetooth sections. Module-local by design — the CC is its only consumer. Owns its background and, when `expandable`, an embedded warm detail viewport delegating to `MatusDetailHost` (§5.4) — no outer `Rectangle`/`Column` bubble needed (the card stretches seamlessly via the inner `Column.implicitHeight`).
-*   **Expandable detail:** Mirrors CC's `SliderRow` (§3.2 CC note): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → host `sourceComponent`) holds the detail content (e.g. `innerContent: CCDetails.NetworkDetail { bar: root.bar }`), `holderOpen` (`bool`, Default: `true`) forwards the hosting panel's open state so the warm content flushes on holder close. `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state.
-*   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
-
-### 4.4 `MatusTextInputRow`
-Settings row extending `MatusSettingsRow` with a styled text input box and optional reset button. The input has border-on-focus styling and supports validation.
+### 4.2 `MatusTextInputRow`
+Settings row extending `MatusConnectedRow` in non-interactive mode (`interactive: false`, fixed `rowHeightTall`): icon + title/subtitle with a styled text input box and optional reset button in the right slot. The input has border-on-focus styling and supports validation.
 *   **Properties:**
     *   `inputText` (`string`): Bound text value (re-established on reset).
     *   `inputWidth` (`int`, Default: `80`): Input box width.
@@ -196,33 +188,38 @@ Settings row extending `MatusSettingsRow` with a styled text input box and optio
 *   **Submit behavior:** `onAccepted` (Enter/Return) commits the value and releases focus so the focus border clears. Only fires `textSubmitted` when input passes `inputValidator` (if set).
 *   **Click-to-Blur Gotcha:** `TextInput` does not lose focus automatically when clicking non-interactive areas inside a `Flickable` — the Flickable's exclusive pointer grab blocks ancestor handlers from seeing the press. The host panel must place a `MouseArea` **inside** the Flickable content (behind the content column, `preventStealing` defaults to `false` so scrolling still works) that calls `forceActiveFocus()` on click. See `Modules/Hub/Components/HubPageBase.qml` for the reference pattern. Non-Flickable overlays (e.g. `MatusConfirmPopup`) handle this via `MatusCenteredModal`'s consume-clicks `MouseArea`.
 
-### 4.5 `StyledTextInput` (`Components/Inputs/`)
+### 4.3 `ControlRow` (CC-local — `Modules/Bar/Popout/ControlCenter/Components/`)
+Toggle + expandable detail row used by the Control Center for the network/bluetooth sections. Module-local by design — the CC is its only consumer. Owns its background and, when `expandable`, an embedded warm detail viewport delegating to `MatusDetailHost` (§5.4) — no outer `Rectangle`/`Column` bubble needed (the card stretches seamlessly via the inner `Column.implicitHeight`).
+*   **Expandable detail:** Mirrors CC's `SliderRow` (§3.2 CC note): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → host `sourceComponent`) holds the detail content (e.g. `innerContent: CCDetails.NetworkDetail { bar: root.bar }`), `holderOpen` (`bool`, Default: `true`) forwards the hosting panel's open state so the warm content flushes on holder close. `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state.
+*   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
+
+### 4.4 `StyledTextInput` (`Components/Inputs/`)
 Standalone styled text input with border-on-focus styling — the input primitive used by `MatusTextInputRow` and `MatusConfirmPopup`.
 
-### 4.6 `MatusStepper` (`Components/Inputs/`)
+### 4.5 `MatusStepper` (`Components/Inputs/`)
 Value stepper input control: `[−] value [+]` pill.
 *   **Properties:** `value`/`from`/`to`/`stepSize` (`real`), `suffix` (`string`), `enabled` (`bool`).
 *   **Signals:** `valueModified(real newValue)`.
 *   **Visual:** RowLayout in a `secondaryContainer` pill. Decrement and increment are `MatusIconButton`s, value is elidable text. Disabled automatically at bounds (`from`/`to`).
 
-### 4.7 `MatusConnectedRect` (`Components/Rows/`)
+### 4.6 `MatusConnectedRect` (`Components/Rows/`)
 Base `Rectangle` for list-card row elements that dynamically adjusts its corner radii based on its position in a list.
-*   **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`). When `connected` is false the row keeps the plain card radius (`Theming.radius`) instead of group rounding — `MatusSettingsRow`/`MatusSliderRow` derive it as `first || last` so standalone rows stay plain cards.
+*   **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`). When `connected` is false the row keeps the plain card radius (`Theming.radius`) instead of group rounding — `MatusSliderRow` derives it as `first || last` so standalone rows stay plain cards.
 *   **Radii:** When both are true (single row), renders as a pill (`radius: height/2`). When `first` is true, top corners get `Theming.radiusLg`, bottom corners get `Theming.radiusTrack`. When `last` is true, bottom corners get `Theming.radiusLg`, top corners get `Theming.radiusTrack`. Otherwise (middle elements), all corners get `Theming.radiusTrack`. All corner transitions are animated.
 *   **Disabled standard:** The whole row family dims via `opacity: enabled ? 1 : Theming.opacityDisabled` set here — disabled rows dim as one unit. Embedded controls must not add their own enabled-based opacity dimming (opacities compound: 0.38 × 0.38 ≈ 0.14). Use color-alpha dimming instead when a control needs its own disabled state (see `MatusSplitButton._disabledFg`).
 
-### 4.8 `MatusConnectedRow` (`Components/Rows/`)
-Basic connected card row button wrapping `MatusConnectedRect` and `MatusRowLayout`.
+### 4.7 `MatusConnectedRow` (`Components/Rows/`)
+Basic connected card row button wrapping `MatusConnectedRect` and `MatusRowLayout`. Base of the interactive row variants (`MatusToggleRow`, `MatusStepperRow`) and `MatusTextInputRow` (non-interactive).
 *   **Properties:** `title`/`subtitle`/`iconName`/`iconActiveName`/`active`/`showIconCircle`, `interactive` (`bool`, Default: `true`).
 *   **Visual:** Normal interactive row button. Click is forwarded via `clicked` signal with a radial ripple overlay and hover opacity scrim. Setting `interactive: false` turns off the mouse interaction (acting as a static info row).
 
-### 4.9 `MatusConnectedToggleRow` (`Components/Rows/`)
+### 4.8 `MatusToggleRow` (`Components/Rows/`)
 Connected list card row containing a toggle switch. Clicking anywhere on the row toggles the switch.
 *   **Properties:** `checked` (`bool`).
 *   **Signals:** `toggled`.
 *   **Visual:** Extends `MatusConnectedRow`, embedding a `MatusToggleSwitch` in the `rightChildren` slot.
 
-### 4.10 `MatusConnectedStepperRow` (`Components/Rows/`)
+### 4.9 `MatusStepperRow` (`Components/Rows/`)
 Connected list card row containing a value stepper.
 *   **Properties:** Stepper properties are forwarded to the internal `MatusStepper` (`value`/`from`/`to`/`stepSize`/`suffix`).
 *   **Signals:** `valueModified(real newValue)`.

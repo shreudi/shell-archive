@@ -10,7 +10,7 @@ HubPageBase {
     title: "Night Light Settings"
     isSubPage: true
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: true
         last: false
         iconName: "bedtime_off"
@@ -22,7 +22,7 @@ HubPageBase {
         onToggled: MatusNightLightService.toggle()
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         visible: MatusNightLightService.nightLightEnabled && MatusNightLightService.currentMode === "day"
         first: false
         last: false
@@ -34,7 +34,7 @@ HubPageBase {
         onToggled: MatusNightLightService.scheduleOverride ? MatusNightLightService.clearOverride() : MatusNightLightService.enableNow()
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: false
         title: "Night Temperature"
@@ -52,7 +52,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: false
         title: "Day Temperature"

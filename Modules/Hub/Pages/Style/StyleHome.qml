@@ -156,7 +156,7 @@ HubPageBase {
     }
 
     // Wallpaper Settings Card
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: true
         last: false
         iconName: "wallpaper"
@@ -170,7 +170,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         enabled: MatusConfig.wallpaperEnabled
         active: MatusConfig.wallpaperEnabled
         checked: MatusConfig.wallpaperParallaxEnabled

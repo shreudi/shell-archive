@@ -37,7 +37,7 @@ HubPageBase {
         ]
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: false
         last: true
         iconName: "percent"
@@ -56,7 +56,7 @@ HubPageBase {
         first: false
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: true
         last: false
         iconName: "memory"
@@ -70,7 +70,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: false
         last: false
         iconName: "thermostat"
@@ -84,7 +84,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: false
         last: false
         iconName: "memory_alt"
@@ -131,7 +131,7 @@ HubPageBase {
         ]
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: false
         last: false
         iconName: "developer_board"
@@ -145,7 +145,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: false
         last: true
         iconName: "device_thermostat"
@@ -164,7 +164,7 @@ HubPageBase {
         first: false
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: true
         last: false
         title: "CPU warning threshold"
@@ -181,7 +181,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: false
         title: "Memory warning threshold"
@@ -198,7 +198,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: false
         title: "Temperature warning threshold"
@@ -215,7 +215,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: false
         title: "GPU warning threshold"
@@ -232,7 +232,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedStepperRow {
+    MatusStepperRow {
         first: false
         last: true
         title: "GPU temperature warning threshold"

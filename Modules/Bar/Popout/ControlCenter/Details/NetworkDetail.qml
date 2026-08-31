@@ -58,7 +58,8 @@ Rectangle {
         }
         root.scanStarted = true;
         if (MatusNetworkService.isScanning)
-            progressShowDelay.restart(); // scan kept running while warm — revive visuals only
+            // scan kept running while warm — revive visuals only
+            progressShowDelay.restart();
         else
             MatusNetworkService.scanWifi();
     }
@@ -213,7 +214,7 @@ Rectangle {
 
                     model: MatusNetworkService.wifiEnabled ? MatusNetworkService.wifiNetworks : null
 
-                    delegate: NetworkRow {
+                    delegate: NetworkDeviceRow {
                         isLast: index === networkRepeater.count - 1
                         isConnected: ssid === MatusNetworkService.currentWifiSSID
                         isConnectingNetwork: MatusNetworkService.isConnecting && ssid === MatusNetworkService.connectingSSID

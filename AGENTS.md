@@ -94,11 +94,13 @@ Matushell/
 │   ├── Inputs/               # StyledTextInput — styled text input with border-on-focus
 │   ├── Sliders/              # Slider primitives
 │   │   ├── MatusSlider           # M3 Android-style slider primitive
-│   │   ├── MatusSliderRow        # Hub settings row: label + slider + reset (connected-group style)
 │   │   └── MatusWaveSlider       # Wave-shaped media player seek bar
 │   ├── Rows/                 # Row-layout primitives + settings rows
 │   │   ├── MatusRowLayout        # Shared icon-circle + title/subtitle + right-slot row primitive
-│   │   ├── MatusSettingsRow      # Icon + title/subtitle + right content slot
+│   │   ├── MatusConnectedRow     # Clickable connected card row button (base of toggle/stepper/text-input rows)
+│   │   ├── MatusSliderRow        # Hub settings row: label + slider + reset (connected-group style)
+│   │   ├── MatusToggleRow        # Connected card row with a toggle switch
+│   │   ├── MatusStepperRow       # Connected card row with a value stepper
 │   │   └── MatusTextInputRow     # Settings row with styled text input + reset button
 │   ├── Overlays/             # Overlay hosts & animators
 │   │   ├── MatusCenteredModal    # Own-PanelWindow centered modal (confirm popup, power menu)

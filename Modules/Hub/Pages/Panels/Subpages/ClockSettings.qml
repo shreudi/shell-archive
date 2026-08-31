@@ -54,7 +54,7 @@ HubPageBase {
         ]
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         first: false
         last: !pillBackgroundRow.visible
         iconName: "date_range"
@@ -69,7 +69,7 @@ HubPageBase {
         }
     }
 
-    MatusConnectedToggleRow {
+    MatusToggleRow {
         id: pillBackgroundRow
 
         visible: MatusConfig.clockStyle === "material"
