@@ -15,6 +15,31 @@ Rectangle {
     property bool holderOpen: true
     property var bar: null
 
+    // --- Icon State ---
+    // Wifi uses signal-strength bars when connected, mirroring the bar's
+    // ControlCenterToggle status pill so both surfaces read the same status.
+    readonly property string wifiIcon: {
+        if (MatusNetworkService.wifiConnected) {
+            const pct = MatusNetworkService.wifiSignalStrength;
+            if (pct > 75)
+                return "network_wifi";
+
+            if (pct > 50)
+                return "network_wifi_3_bar";
+
+            if (pct > 25)
+                return "network_wifi_2_bar";
+
+            return "network_wifi_1_bar";
+        }
+
+        if (MatusNetworkService.ethernetConnected)
+            return "lan";
+
+        return "signal_wifi_off";
+    }
+    readonly property string bluetoothIcon: MatusBluetoothService.connected ? "bluetooth_connected" : MatusBluetoothService.btEnabled ? "bluetooth" : "bluetooth_disabled"
+
     signal expandRequested(string section)
 
     width: parent.width
@@ -36,7 +61,7 @@ Rectangle {
             color: "transparent"
             title: "Network"
             subtitle: MatusNetworkService.ethernetConnected === true ? "Connected (Ethernet)" : (MatusNetworkService.wifiConnected === true ? (MatusNetworkService.currentWifiSSID || "Connected") : "Disconnected")
-            iconName: MatusNetworkService.ethernetConnected === true ? "lan" : (MatusNetworkService.wifiConnected === true ? "network_wifi" : "signal_wifi_off")
+            iconName: root.wifiIcon
             active: MatusNetworkService.wifiEnabled === true
             expandable: true
             expanded: root.expandedSection === "network"
@@ -55,6 +80,7 @@ Rectangle {
         MatusDivider {
             width: parent.width - Theming.spacingLg * 2
             anchors.horizontalCenter: parent.horizontalCenter
+            color: Theming.withAlpha(Theming.primaryContainer, Theming.opacityDisabled)
         }
 
         // Bluetooth control row with expandable detail
@@ -63,7 +89,7 @@ Rectangle {
             color: "transparent"
             title: "Bluetooth"
             subtitle: MatusBluetoothService.connected === true ? "Connected" : (MatusBluetoothService.btEnabled === true ? "On" : "Off")
-            iconName: "bluetooth"
+            iconName: root.bluetoothIcon
             active: MatusBluetoothService.btEnabled === true
             expandable: true
             expanded: root.expandedSection === "bluetooth"

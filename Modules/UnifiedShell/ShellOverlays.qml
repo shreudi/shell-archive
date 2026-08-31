@@ -49,6 +49,8 @@ Item {
         sourceComponent: ControlCenter {
             bar: root.bar
             hubToggleFn: () => hubLoader.toggle()
+            // Destroy-on-close loader, so active tracks the Hub's open state.
+            settingsOpen: hubLoader.active
         }
     }
 

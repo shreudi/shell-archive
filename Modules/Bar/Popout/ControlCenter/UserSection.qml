@@ -23,16 +23,21 @@ Rectangle {
     signal powerRequested
 
     // --- Functions ---
-    // Reset the profile texts to their pre-entrance state — the warm loader
-    // keeps this popout alive between opens, so each open must restart cleanly
+    // Reset the profile texts and session-button leap timers to their
+    // pre-entrance state — the warm loader keeps this popout alive between
+    // opens, so each open must restart cleanly
     function resetEntrance() {
         usernameAnim.reset();
         uptimeAnim.reset();
+        lockIconRevealTimer.stop();
+        powerIconRevealTimer.stop();
     }
 
     function startEntrance() {
         usernameAnim.start();
         uptimeAnim.start();
+        lockIconRevealTimer.restart();
+        powerIconRevealTimer.restart();
     }
 
     onIsOpenChanged: {
@@ -153,21 +158,51 @@ Rectangle {
         RowLayout {
             spacing: Theming.spacingSm
 
+            // Use Cookie Always with custom colors
             MatusIconButton {
+                id: lockButton
+
                 iconName: "lock"
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
-                variant: MatusIconButton.Variant.Cookie
+                variant: MatusIconButton.Variant.CookieAlways
+                customBgColor: Theming.primaryContainer
+                customHover: Theming.primary
+                customIcon: Theming.primaryOn
+                customRipple: Theming.primaryOn
+                iconColor: Theming.primaryContainerOn
                 onClicked: root.lockRequested()
             }
 
             MatusIconButton {
+                id: powerButton
+
                 iconName: "power_settings_new"
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
-                variant: MatusIconButton.Variant.Cookie
+                variant: MatusIconButton.Variant.CookieAlways
+                customBgColor: Theming.primaryContainer
+                customHover: Theming.primary
+                customIcon: Theming.primaryOn
+                customRipple: Theming.primaryOn
+                iconColor: Theming.primaryContainerOn
                 onClicked: root.powerRequested()
             }
         }
+    }
+
+    // replay timer for the lock button reveal animation
+    Timer {
+        id: lockIconRevealTimer
+
+        interval: Theming.scaledMs(260)
+        onTriggered: lockButton.triggerLeap()
+    }
+
+    Timer {
+        id: powerIconRevealTimer
+
+        interval: Theming.scaledMs(320)
+        onTriggered: powerButton.triggerLeap()
     }
 }

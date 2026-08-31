@@ -2,72 +2,110 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components.Buttons
+import qs.Modules.Bar.Popout.ControlCenter.Components
 
+// Quick action grid: two rows of end4-style icon-only tiles (pill-to-square
+// morph + FILL icon flip). Top row carries the frequent audio, keep-awake,
+// notification and display toggles; the second row mic, power profile and
+// the settings shortcut.
 ColumnLayout {
     id: root
 
     // --- Public API ---
-    property var hubToggleFn: null
+    // Mirrors the Hub's open state so the settings tile reads as a toggle.
+    property bool settingsOpen: false
 
     // --- Signals ---
-    signal closeRequested
+    signal settingsRequested
+
+    // --- Functions ---
+    // Step through the backend's available profiles with wraparound,
+    // matching the PowerProfile popout's icon set.
+    function cyclePowerProfile() {
+        const profiles = MatusPowerProfileService.availableProfiles;
+        const index = profiles.indexOf(MatusPowerProfileService.activeProfile);
+        const next = profiles[(index + 1) % profiles.length];
+        MatusLogger.log("CC", "power profile -> " + next);
+        MatusPowerProfileService.setProfile(next);
+    }
 
     width: parent.width
     spacing: Theming.spacingSm
 
-    // Settings + Night Light actions
+    // Top row of quick actions
     RowLayout {
         Layout.fillWidth: true
         spacing: Theming.spacingSm
 
-        MatusButton {
+        QuickActionButton {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
-            size: MatusButton.Size.L
             iconName: "settings"
-            text: "Settings"
-            onClicked: {
-                root.closeRequested();
-                if (root.hubToggleFn)
-                    root.hubToggleFn();
-            }
+            onClicked: root.settingsRequested()
+            active: root.settingsOpen
         }
 
-        MatusButton {
+        QuickActionButton {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
-            size: MatusButton.Size.L
-            iconName: MatusNightLightService.nightLightEnabled ? "bedtime" : "bedtime_off"
-            text: "Night Light"
+            iconName: "bedtime"
             active: MatusNightLightService.nightLightEnabled
             onClicked: MatusNightLightService.toggle()
         }
-    }
 
-    // Keep Awake + DND actions
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Theming.spacingSm
-
-        MatusButton {
+        QuickActionButton {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
-            size: MatusButton.Size.L
-            iconName: MatusIdleService.idleInhibited ? "coffee" : "sleep_score"
-            text: "Keep Awake"
+            iconName: "coffee"
             active: MatusIdleService.idleInhibited
             onClicked: MatusIdleService.toggle()
         }
 
-        MatusButton {
+        QuickActionButton {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
-            size: MatusButton.Size.L
-            iconName: MatusNotificationService.dndEnabled ? "do_not_disturb_on" : "do_not_disturb_off"
-            text: "DND"
+            iconName: "do_not_disturb_on"
+            offIconName: "notifications"
             active: MatusNotificationService.dndEnabled
             onClicked: MatusNotificationService.toggleDnd()
+        }
+    }
+
+    // Bottom row of quick actions
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Theming.spacingSm
+
+        QuickActionButton {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            iconName: "screenshot_region"
+        }
+
+        QuickActionButton {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            iconName: "screen_record"
+        }
+
+        QuickActionButton {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            iconName: "volume_up"
+            offIconName: "volume_off"
+            active: MatusAudioService.hasOutput === true && MatusAudioService.outputMuted !== true && MatusAudioService.outputVolume !== 0
+            enabled: MatusAudioService.hasOutput === true
+            onClicked: MatusAudioService.toggleOutputMute()
+        }
+
+        QuickActionButton {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            iconName: "mic"
+            offIconName: "mic_off"
+            active: MatusAudioService.hasInput === true && MatusAudioService.inputMuted !== true
+            enabled: MatusAudioService.hasInput === true
+            onClicked: MatusAudioService.toggleInputMute()
         }
     }
 }

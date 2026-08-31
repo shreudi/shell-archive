@@ -105,6 +105,12 @@ M3 split button — a pill segmented into a left "action/active display" half an
 *   **Auto-width:** A hidden `Text` (the "widest measurer") scans `model` once and contributes `_measuredContentWidth`; the effective card width is `max(implicitWidth, _measuredContentWidth, 200)`. This avoids a per-item hidden Repeater (a deliberate v1 simplification — proper text-metric measurement would need one; switch if the floor becomes limiting).
 *   **Morph:** Chevron rotates 180° on expand (`motionDurationDefaultSpatial`); the right half's inner corners morph from `radiusTrack` to full pill (`plainDurationShort3`, `plainEasingStandardDecel`) for the connected Caelestia detail.
 
+### 2.7 `QuickActionButton` (CC-local — `Modules/Bar/Popout/ControlCenter/Components/`)
+end4-style quick-action tile for the CC quick-actions grid: a 56px tile whose radius morphs pill → squarish (`16 * radiusMultiplier`) on active → tighter on press (fast-spatial curve), paired with a `MatusIcon` FILL-axis flip — filled glyph on the `primary` tile when active, outlined glyph on the neutral `surfaceContainerHigh` tile when off. Icon is `anchors.centerIn` anchored (no `MatusButton` reuse — that component's icon container hugs the left when text is hidden).
+*   **Properties:** `iconName` (`string`, active-state glyph), `offIconName` (`string`, Default: `""` — distinct inactive glyph like `volume_off`; falls back to `iconName` so single-glyph toggles like `coffee` flip fill only), `active` (`bool`), `buttonHeight` (`real`, Default: `56 * paddingMultiplier`), `iconSize` (`real`, Default: `Theming.iconSizeXl`).
+*   **Signals:** `clicked()`.
+*   **Feedback:** hover/press scrim (MatusButton's `stateOpacity` pattern) + `MatusRipple` (`primaryOn` ripple on active tiles).
+
 ---
 
 ## 3. Sliders (`Components/Sliders/`)
@@ -191,6 +197,7 @@ Settings row extending `MatusConnectedRow` in non-interactive mode (`interactive
 ### 4.3 `ControlRow` (CC-local — `Modules/Bar/Popout/ControlCenter/Components/`)
 Toggle + expandable detail row used by the Control Center for the network/bluetooth sections. Module-local by design — the CC is its only consumer. Owns its background and, when `expandable`, an embedded warm detail viewport delegating to `MatusDetailHost` (§5.4) — no outer `Rectangle`/`Column` bubble needed (the card stretches seamlessly via the inner `Column.implicitHeight`).
 *   **Expandable detail:** Mirrors CC's `SliderRow` (§3.2 CC note): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → host `sourceComponent`) holds the detail content (e.g. `innerContent: CCDetails.NetworkDetail { bar: root.bar }`), `holderOpen` (`bool`, Default: `true`) forwards the hosting panel's open state so the warm content flushes on holder close. `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state.
+*   **Text entrance anims:** The header is deliberately deconstructed from `MatusRowLayout` (the row is inlined: icon circle + texts + right slot) so the title/subtitle `Text`s are owned by the row and can carry entrance anims directly — `PopAnim` on the title, `Translate` + `SlideAnim` on the subtitle (same 160/220ms delays as `UserSection`). `holderOpen` also drives the replay: every panel open resets and restarts the anims (the warm-loader restart pattern). The shared `MatusRowLayout` stays animation-free — do not re-wrap the header or the anim targets are lost.
 *   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
 
 ### 4.4 `StyledTextInput` (`Components/Inputs/`)

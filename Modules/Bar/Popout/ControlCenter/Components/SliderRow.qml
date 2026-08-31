@@ -22,8 +22,6 @@ Rectangle {
     property bool expanded: false
     property real innerContentHeight: 250
     property alias innerContent: detailHost.sourceComponent
-    // Open state of the hosting panel — forwarded to the warm detail host,
-    // which flushes its content when the holder closes.
     property bool holderOpen: true
 
     // --- Signals ---
@@ -36,11 +34,7 @@ Rectangle {
     height: layoutColumn.implicitHeight
     implicitHeight: height
     radius: Theming.radius
-    // Rows render inside the section card (MediaSection) — the row itself
-    // stays transparent so only the section card shows behind the controls.
     color: "transparent"
-    // Standardized row dimming; sliderEnabled additionally dims when only the
-    // track is unusable (e.g. missing audio device).
     opacity: root.enabled && root.sliderEnabled ? 1 : Theming.opacityDisabled
 
     // Main layout container
@@ -61,7 +55,7 @@ Rectangle {
                 anchors.fill: parent
                 anchors.leftMargin: Theming.spacingLg
                 anchors.rightMargin: Theming.spacingLg
-                spacing: Theming.spacingMd
+                spacing: Theming.spacingSm
 
                 MatusSlider {
                     id: slider

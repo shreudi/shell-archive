@@ -13,6 +13,7 @@ Item {
     // --- Public API ---
     property var bar: null
     property var hubToggleFn: null
+    property bool settingsOpen: false
     property alias isOpen: overlay.isOpen
 
     // --- Layout & Geometry ---
@@ -169,10 +170,13 @@ Item {
             // Quick settings shortcut triggers
             QuickActions {
                 width: parent.width
-                // Wrapper defers the real hubToggleFn to hubOpenTimer so Hub opens
-                // near the tail of CC's close animation rather than overlapping it.
-                hubToggleFn: () => hubOpenTimer.restart()
-                onCloseRequested: root.close()
+                settingsOpen: root.settingsOpen
+                // Settings defers the real hubToggleFn to hubOpenTimer so Hub
+                // opens near the tail of CC's close animation rather than overlapping it.
+                onSettingsRequested: {
+                    root.close();
+                    hubOpenTimer.restart();
+                }
             }
         }
     }
