@@ -251,7 +251,7 @@ Item {
 
         visible: false
         anchors.fill: parent
-        anchors.topMargin: bar ? bar.barBottomY : 0
+        anchors.topMargin: root.bar ? root.bar.barBottomY : 0
 
         MouseArea {
             anchors.fill: parent
@@ -350,7 +350,7 @@ Item {
     // animation source). Gated by isOpen so closed-state changes snap and
     // performOpen anchors against a settled width.
     Behavior on popupWidth {
-        enabled: isOpen
+        enabled: root.isOpen
 
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
@@ -360,7 +360,7 @@ Item {
     }
 
     Behavior on popupHeight {
-        enabled: isOpen
+        enabled: root.isOpen
 
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
