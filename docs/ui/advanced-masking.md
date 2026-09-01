@@ -33,11 +33,9 @@ Item {
         autoPaddingEnabled: false
         paddingRect: Qt.rect(0, 0, shellBackground.width, shellBackground.height)
         shadowEnabled: true
+        blurMax: Theming.shellShadowBlurMax
         shadowColor: Theming.shellShadowColor
         shadowOpacity: Theming.shellShadowOpacity
-        shadowBlur: Theming.shellShadowBlur
-        shadowVerticalOffset: Theming.shellShadowOffsetY
-        shadowHorizontalOffset: Theming.shellShadowOffsetX
     }
 
     // Opaque shapes only — the frame ring fill, bar backgrounds, dock body, RoundCorner swoops.

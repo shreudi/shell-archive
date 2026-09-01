@@ -63,16 +63,17 @@ FloatingWindow {
         color: root.surfaceColor
         opacity: MatusConfig.baseTransparency
         radius: root.cornerRadius
-        layer.enabled: root.enableShadow
+        // Layer exists only for the shadow — skip the FBO pass entirely when shadows are off.
+        layer.enabled: root.enableShadow && MatusConfig.shadowsEnabled
         layer.smooth: true
 
         layer.effect: MultiEffect {
             shadowEnabled: true
-            shadowColor: Theming.shellShadowColor
-            shadowOpacity: Theming.shellShadowOpacity
-            shadowBlur: Theming.shellShadowBlur
-            shadowVerticalOffset: Theming.shellShadowOffsetY
-            shadowHorizontalOffset: Theming.shellShadowOffsetX
+            shadowColor: Theming.modalShadowColor
+            shadowOpacity: Theming.modalShadowOpacity
+            shadowBlur: Theming.modalShadowBlur
+            shadowVerticalOffset: Theming.modalShadowOffsetY
+            shadowHorizontalOffset: Theming.modalShadowOffsetX
         }
     }
 

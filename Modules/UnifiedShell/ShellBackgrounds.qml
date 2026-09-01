@@ -91,12 +91,10 @@ Item {
         layer.effect: MultiEffect {
             autoPaddingEnabled: false
             paddingRect: Qt.rect(0, 0, shellBackground.width, shellBackground.height)
-            shadowEnabled: true
+            shadowEnabled: MatusConfig.shadowsEnabled
+            blurMax: Theming.shellShadowBlurMax
             shadowColor: Theming.shellShadowColor
             shadowOpacity: Theming.shellShadowOpacity
-            shadowBlur: Theming.shellShadowBlur
-            shadowVerticalOffset: Theming.shellShadowOffsetY
-            shadowHorizontalOffset: Theming.shellShadowOffsetX
         }
 
         // === 1. Shell Frame ===

@@ -22,12 +22,26 @@ HubPageBase {
         last: false
         iconName: "blur_on"
         title: "Background blur"
-        subtitle: "Blur wallpaper behind panels"
+        subtitle: "Blur shell surfaces (may significantly reduce performance)"
         active: MatusConfig.blurEnabled
         checked: MatusConfig.blurEnabled
         onToggled: {
             MatusConfig.blurEnabled = !MatusConfig.blurEnabled;
             MatusLogger.log("Set", "Blur enabled: " + MatusConfig.blurEnabled);
+        }
+    }
+
+    MatusToggleRow {
+        first: false
+        last: false
+        iconName: "shadow"
+        title: "Shadows"
+        subtitle: "Drop shadow behind shell surfaces"
+        active: MatusConfig.shadowsEnabled
+        checked: MatusConfig.shadowsEnabled
+        onToggled: {
+            MatusConfig.shadowsEnabled = !MatusConfig.shadowsEnabled;
+            MatusLogger.log("Set", "Shadows enabled: " + MatusConfig.shadowsEnabled);
         }
     }
 

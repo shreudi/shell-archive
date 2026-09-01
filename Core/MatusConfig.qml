@@ -40,6 +40,7 @@ Item {
 
     property alias dndEnabled: adapter.dndEnabled
     property alias blurEnabled: adapter.blurEnabled
+    property alias shadowsEnabled: adapter.shadowsEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
     property alias popoutMode: adapter.popoutMode
     property alias wsMinCount: adapter.wsMinCount
@@ -140,6 +141,7 @@ Item {
         readonly property int radiusScale: 5
         readonly property bool dndEnabled: false
         readonly property bool blurEnabled: true
+        readonly property bool shadowsEnabled: true
         readonly property bool notifFullscreenPopups: false
         readonly property bool connectedOverlay: true
         readonly property string popoutMode: "connected"
@@ -329,6 +331,7 @@ Item {
             property int radiusScale: root.defaults.radiusScale
             property bool dndEnabled: root.defaults.dndEnabled
             property bool blurEnabled: root.defaults.blurEnabled
+            property bool shadowsEnabled: root.defaults.shadowsEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
             property bool connectedOverlay: root.defaults.connectedOverlay
             property string popoutMode: root.defaults.popoutMode

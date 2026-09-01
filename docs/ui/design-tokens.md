@@ -144,14 +144,22 @@ Theming color transparency is set by the user (stored in `MatusConfig`) and appl
 *   `layerTransparency` (Default: `1.0`): Secondary card buttons and list item rows.
 *   `lockTransparency` (Default: `0.85`): Lock screen dialog card.
 
-### 4.3 Shell Shadow Tokens
+### 4.3 Shadow Tokens
+Two shadow recipes, both using the matugen M3 `shadow` color:
+
+**Shell shadow** (unified shell surface, `ShellBackgrounds.qml`) — Caelestia-style recipe:
 *   `shellShadowColor`: M3 `shadow` color (from matugen).
-*   `shellShadowOpacity` (0.6): Shadow alpha.
-*   `shellShadowBlur` (1.0): MultiEffect blur radius.
-*   `shellShadowOffsetY` (0): Shadow vertical offset.
-*   `shellShadowOffsetX` (0): Shadow horizontal offset.
-*   `shellShadowPadding` (40): Texture padding bleed room in pixels.
-*   Applied via MultiEffect on the unified shell surface with a single full-surface static `paddingRect` (`Qt.rect(0, 0, width, height)`) covering the whole shell background.
+*   `shellShadowOpacity` (0.7): Shadow alpha.
+*   `shellShadowBlurMax` (20): MultiEffect `blurMax` in px — `shadowBlur` and offsets are left at their MultiEffect defaults (1.0 / 0 / 0), so this is the effective blur.
+*   Applied with a single full-surface static `paddingRect` (`Qt.rect(0, 0, width, height)`) covering the whole shell background.
+*   Gated by `MatusConfig.shadowsEnabled` (Hub → Style → Appearance); `layer.enabled` stays on regardless — the flattened FBO is required for seamless blur (see `advanced-masking.md`).
+
+**Modal shadow** (Hub window `MatusFloatingWindow`, centered modals `MatusCenteredModal`):
+*   `modalShadowColor`: M3 `shadow` color (from matugen).
+*   `modalShadowOpacity` (0.3): Shadow alpha.
+*   `modalShadowBlur` (1.0): MultiEffect blur ratio (× default `blurMax: 32` → 32px effective blur).
+*   `modalShadowOffsetY` (0) / `modalShadowOffsetX` (0): Shadow offsets.
+*   Also gated by `MatusConfig.shadowsEnabled` — both hosts gate `layer.enabled` so the FBO pass is skipped entirely when off.
 
 ---
 
