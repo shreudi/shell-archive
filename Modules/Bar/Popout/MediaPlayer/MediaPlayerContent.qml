@@ -112,7 +112,7 @@ Item {
 
                 MatusIcon {
                     anchors.centerIn: parent
-                    text: "music_note"
+                    text: "music_off"
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.pixelSize: Theming.iconSizeXXl
                     visible: artImg.status !== Image.Ready

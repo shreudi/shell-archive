@@ -239,6 +239,7 @@ Item {
         // Axle cap at the exact center
         Rectangle {
             anchors.centerIn: parent
+            visible: root.hasArt
             width: root.axleSize
             height: width
             radius: width / 2
@@ -250,7 +251,7 @@ Item {
     MatusIcon {
         anchors.centerIn: parent
         visible: !root.hasArt
-        text: "music_note"
+        text: "music_off"
         color: Theming.secondaryContainerOn
         font.pixelSize: Theming.iconSizeLg
         opacity: Theming.opacityNearFull
