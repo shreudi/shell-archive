@@ -201,13 +201,17 @@ Item {
 
     readonly property color sourceColor: colors.source_color
 
-    // --- Shell Shadow Tokens ---
+    // --- Modal Shadow Tokens (Hub window + centered modals) ---
+    readonly property color modalShadowColor: shadow
+    readonly property real modalShadowOpacity: 0.3
+    readonly property real modalShadowBlur: 1.0
+    readonly property int modalShadowOffsetY: 0
+    readonly property int modalShadowOffsetX: 0
+
+    // --- Shell Shadow Tokens (unified shell surface) ---
     readonly property color shellShadowColor: shadow
-    readonly property real shellShadowOpacity: 0.3
-    readonly property real shellShadowBlur: 1.0
-    readonly property int shellShadowOffsetY: 0
-    readonly property int shellShadowOffsetX: 0
-    readonly property int shellShadowPadding: 40
+    readonly property real shellShadowOpacity: 0.7
+    readonly property int shellShadowBlurMax: 20
 
     readonly property color background: colors.background
     readonly property color backgroundOn: colors.on_background

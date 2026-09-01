@@ -68,11 +68,11 @@ FloatingWindow {
 
         layer.effect: MultiEffect {
             shadowEnabled: true
-            shadowColor: Theming.shellShadowColor
-            shadowOpacity: Theming.shellShadowOpacity
-            shadowBlur: Theming.shellShadowBlur
-            shadowVerticalOffset: Theming.shellShadowOffsetY
-            shadowHorizontalOffset: Theming.shellShadowOffsetX
+            shadowColor: Theming.modalShadowColor
+            shadowOpacity: Theming.modalShadowOpacity
+            shadowBlur: Theming.modalShadowBlur
+            shadowVerticalOffset: Theming.modalShadowOffsetY
+            shadowHorizontalOffset: Theming.modalShadowOffsetX
         }
     }
 
