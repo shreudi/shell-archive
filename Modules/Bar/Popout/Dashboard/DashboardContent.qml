@@ -19,7 +19,10 @@ RowLayout {
     // --- Local State ---
     property int activeIndex: 0
     // Views in nav order (must match DashboardNav icons): home is direct
-    // content, the rest are lazy warm loaders
+    // content, the rest are lazy warm loaders. Loaders must stay synchronous
+    // (no asynchronous: true): activeView's item ?? fallback assumes same-turn
+    // incubation — async incubation would report the loader's zero footprint
+    // and morph the popup toward a nav-only width for several frames.
     readonly property var views: [homeView, eventsLoader, notesLoader, readerLoader, translateLoader]
     // Active view item — loaders expose their loaded item, home exposes itself
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]

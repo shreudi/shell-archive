@@ -202,7 +202,7 @@ Item {
         // Dynamic-width popouts: re-anchor x on every frame of the resize
         // morph so the anchor edge stays aligned and clamped to the screen.
         if (isOpen && popoutHost.visible)
-            popoutHost.x = computeTargetX();
+            popoutHost.x = Math.round(computeTargetX());
     }
 
     onIsOpenChanged: {
@@ -347,10 +347,12 @@ Item {
     // contentHeight is deliberately NOT animated: consumers with dynamic
     // content height (ControlCenter details) already animate from inside and
     // the values bubble up through plain bindings (motion doc §3.1 — single
-    // animation source). Gated by isOpen so closed-state changes snap and
+    // animation source). Stays enabled while open or while the close fade is
+    // still running (contentSpatialProgress > 0) so a mid-morph close settles
+    // under the fade instead of snapping; fully-closed changes snap and
     // performOpen anchors against a settled width.
     Behavior on popupWidth {
-        enabled: root.isOpen
+        enabled: root.isOpen || root.contentSpatialProgress > 0
 
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
@@ -360,7 +362,7 @@ Item {
     }
 
     Behavior on popupHeight {
-        enabled: root.isOpen
+        enabled: root.isOpen || root.contentSpatialProgress > 0
 
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
