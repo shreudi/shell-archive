@@ -373,7 +373,7 @@ Item {
         NumberAnimation {
             duration: root.contentDuration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveSlowSpatial
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
             onRunningChanged: {
                 if (!running) {
                     root.finishSlide();
