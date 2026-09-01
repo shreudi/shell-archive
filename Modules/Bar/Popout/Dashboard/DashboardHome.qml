@@ -4,38 +4,26 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 
-// Dashboard home view: nav rail on the left, asymmetric card grid to its
-// right (clock + profile on top, visualiser + weather below), and a full-height
-// calendar column on the far right. Cards are populated with content modules
-// as the dashboard gets built out.
+// Dashboard home view: asymmetric card grid (clock + profile on top,
+// visualiser + weather below) and a full-height calendar column on the
+// right. Publishes its own footprint — DashboardContent sizes the popout
+// around the active view.
 RowLayout {
     id: root
 
     // --- Local State ---
     property bool isOpen: false
 
-    property int activeIndex: 0
-
     // --- Layout & Geometry ---
-    readonly property int navHeight: Math.round(272 * Theming.paddingMultiplier)
-    readonly property int navWidth: Math.round(64 * Theming.paddingMultiplier)
     readonly property int narrowCardWidth: Math.round(160 * Theming.paddingMultiplier)
     readonly property int wideCardMinWidth: Math.round(300 * Theming.paddingMultiplier)
     readonly property int topRowHeight: Math.round(160 * Theming.paddingMultiplier)
     readonly property int bottomRowHeight: Math.round(160 * Theming.paddingMultiplier)
 
-    implicitWidth: navWidth + Theming.spacingMd * 3 + wideCardMinWidth + narrowCardWidth + calendar.implicitWidth + Theming.panelPadding * 2
+    implicitWidth: Theming.spacingMd * 2 + wideCardMinWidth + narrowCardWidth + calendar.implicitWidth + Theming.panelPadding * 2
     implicitHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
 
     spacing: Theming.spacingMd
-
-    // Vertical navigation rail
-    DashboardNav {
-        activeIndex: root.activeIndex
-        onNavigate: index => root.activeIndex = index
-        Layout.preferredWidth: root.navWidth
-        Layout.preferredHeight: root.navHeight
-    }
 
     // Two-row card grid (clock/profile + visualiser/weather)
     ColumnLayout {
