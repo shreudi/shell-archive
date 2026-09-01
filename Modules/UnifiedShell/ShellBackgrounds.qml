@@ -91,7 +91,7 @@ Item {
         layer.effect: MultiEffect {
             autoPaddingEnabled: false
             paddingRect: Qt.rect(0, 0, shellBackground.width, shellBackground.height)
-            shadowEnabled: true
+            shadowEnabled: MatusConfig.shadowsEnabled
             blurMax: Theming.shellShadowBlurMax
             shadowColor: Theming.shellShadowColor
             shadowOpacity: Theming.shellShadowOpacity
