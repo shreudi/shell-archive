@@ -81,14 +81,15 @@ Item {
         Qt.callLater(performOpen);
     }
 
-    function performOpen() {
+    // Horizontal anchor math shared by performOpen and dynamic-width
+    // re-anchoring. Resolves the popout's x from the bar silhouette, the
+    // anchor section/widget, and the *current* popupWidth — safe to call
+    // mid-resize-animation (used to keep a growing popout anchored and
+    // clamped to the screen while its width morphs).
+    function computeTargetX() {
         const screen = bar.screen;
         if (!screen)
-            return;
-
-        if (root.anchorWidget === null && toggleWidgetId !== "") {
-            anchorSection = bar.getSectionForWidget(toggleWidgetId);
-        }
+            return popoutHost.x;
 
         // Horizontal anchoring differs by bar silhouette:
         // - Hugging: the bar spans edge-to-edge, so popout is directly next to the frame inset
@@ -100,28 +101,36 @@ Item {
 
         const targetMargin = root.isConnected ? (bar.isHugging ? barLeft : safeFloatMargin) : (sideMargin - root.overshootBuffer);
 
-        let targetX = 0;
         if (root.anchorWidget !== null && anchorWidget.QsWindow) {
             const pos = anchorWidget.QsWindow.mapFromItem(anchorWidget, 0, 0);
             const widgetCenterX = pos.x + anchorWidget.width / 2;
             const centerOffset = root.shadowMargin + (root.isConnected ? root.roundedCornerRadius : 0) + root.popupWidth / 2;
 
-            let calculatedLeft = widgetCenterX - centerOffset;
+            const calculatedLeft = widgetCenterX - centerOffset;
             const limitLeft = targetMargin;
 
-            targetX = Math.max(limitLeft - root.shadowMargin, Math.min(calculatedLeft, screen.width - limitLeft - root.shadowMargin - root.popupWidth - root.connectionPadding));
-        } else {
-            if (root.anchorSection === "left") {
-                targetX = targetMargin - root.shadowMargin;
-            } else if (root.anchorSection === "right") {
-                targetX = screen.width - (root.popupWidth + root.connectionPadding + 2 * root.shadowMargin) - (targetMargin - root.shadowMargin);
-            } else if (root.anchorSection === "middle") {
-                const middleAnchor = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
-                targetX = middleAnchor - root.shadowMargin;
-            }
+            return Math.max(limitLeft - root.shadowMargin, Math.min(calculatedLeft, screen.width - limitLeft - root.shadowMargin - root.popupWidth - root.connectionPadding));
         }
 
-        popoutHost.x = Math.round(targetX);
+        if (root.anchorSection === "left")
+            return targetMargin - root.shadowMargin;
+        if (root.anchorSection === "right")
+            return screen.width - (root.popupWidth + root.connectionPadding + 2 * root.shadowMargin) - (targetMargin - root.shadowMargin);
+
+        const middleAnchor = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
+        return middleAnchor - root.shadowMargin;
+    }
+
+    function performOpen() {
+        const screen = bar.screen;
+        if (!screen)
+            return;
+
+        if (root.anchorWidget === null && toggleWidgetId !== "") {
+            anchorSection = bar.getSectionForWidget(toggleWidgetId);
+        }
+
+        popoutHost.x = Math.round(computeTargetX());
         popoutHost.y = Math.round(root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin));
 
         clickScrim.visible = true;
@@ -187,6 +196,13 @@ Item {
     Component.onCompleted: {
         if (MatusOverlays.shellReady)
             preRegister();
+    }
+
+    onPopupWidthChanged: {
+        // Dynamic-width popouts: re-anchor x on every frame of the resize
+        // morph so the anchor edge stays aligned and clamped to the screen.
+        if (isOpen && popoutHost.visible)
+            popoutHost.x = computeTargetX();
     }
 
     onIsOpenChanged: {
@@ -326,11 +342,38 @@ Item {
         }
     }
 
+    // Dynamic outer size: popouts may rebind popupWidth/popupHeight while open
+    // (e.g. dashboard view switches) — the host morphs around the new size
+    // contentHeight is deliberately NOT animated: consumers with dynamic
+    // content height (ControlCenter details) already animate from inside and
+    // the values bubble up through plain bindings (motion doc §3.1 — single
+    // animation source). Gated by isOpen so closed-state changes snap and
+    // performOpen anchors against a settled width.
+    Behavior on popupWidth {
+        enabled: isOpen
+
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveSlowSpatial
+        }
+    }
+
+    Behavior on popupHeight {
+        enabled: isOpen
+
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveSlowSpatial
+        }
+    }
+
     Behavior on contentSpatialProgress {
         NumberAnimation {
             duration: root.contentDuration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: Theming.motionCurveSlowSpatial
             onRunningChanged: {
                 if (!running) {
                     root.finishSlide();
