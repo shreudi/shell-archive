@@ -3,8 +3,8 @@ import qs.Core
 import qs.Modules.Bar.Popout
 
 // Dashboard popout: wide multi-view panel opened from the bar clock widget.
-// Composes the navigation rail and view container. Loaded warm inside
-// ShellOverlays.
+// The active view drives the outer size — BarPopout morphs width and height
+// around view switches (see its dynamic-size Behaviors).
 Item {
     id: root
 
@@ -41,15 +41,21 @@ Item {
 
         bar: root.bar
         toggleWidgetId: "clock"
-        popupWidth: home.implicitWidth + Theming.panelPadding * 2
-        popupHeight: Math.min(home.implicitHeight + Theming.panelPadding * 2, maxHeight)
+        // Outer size follows the active view's footprint (implicit sizes stay
+        // live under anchors.fill) — height is floored at the nav rail height
+        // by DashboardContent's RowLayout and capped at maxHeight
+        popupWidth: content.implicitWidth + Theming.panelPadding * 2
+        popupHeight: Math.min(content.implicitHeight + Theming.panelPadding * 2, root.maxHeight)
         contentHeight: popupHeight
         onCloseRequested: root.close()
-        onCloseFinished: root.closeFinished()
+        onCloseFinished: {
+            content.closeSession();
+            root.closeFinished();
+        }
 
-        // Home view: nav rail + asymmetric container grid
-        DashboardHome {
-            id: home
+        // Nav rail + active view
+        DashboardContent {
+            id: content
 
             isOpen: overlay.isOpen
             anchors.fill: parent
