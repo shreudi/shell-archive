@@ -176,9 +176,9 @@ Item {
         readonly property int barMonitorTempWarningThreshold: 80
         readonly property int barMonitorGpuWarningThreshold: 90
         readonly property int barMonitorGpuTempWarningThreshold: 80
-        readonly property var barLeftLayout: ["powerMenuToggle", "powerProfileToggle", "themeToggle", "mediaPlayer"]
-        readonly property var barMiddleLayout: ["clock", "workspaces", "weather"]
-        readonly property var barRightLayout: ["systemTray", "colorPicker", "wallpaperToggle", "controlCenterToggle", "notificationToggle", "audioVisualizer"]
+        readonly property var barLeftLayout: ["osIcon", "workspaces", "verticalSpacer", "mediaPlayer", "settingsToggle", "wallpaperToggle", "colorPicker"]
+        readonly property var barMiddleLayout: ["audioVisualizer", "clock", "audioVisualizer"]
+        readonly property var barRightLayout: ["systemTray", "dotSpacer", "systemMonitor", "dotSpacer", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
         readonly property string lastPlayerIdentity: ""
