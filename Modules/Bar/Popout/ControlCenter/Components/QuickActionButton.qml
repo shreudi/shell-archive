@@ -2,7 +2,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Visual
 
-// CC quick-action tile (end4-style): pill-to-square radius morph paired with
+// CC quick-action tile: pill-to-square radius morph paired with
 // a FILL-axis icon flip — filled glyph on the primary tile when active,
 // outlined glyph on the neutral tile when off.
 Rectangle {
@@ -10,8 +10,6 @@ Rectangle {
 
     // --- Public API ---
     property string iconName: ""
-    // Optional distinct glyph for the inactive state (e.g. volume_off);
-    // defaults to iconName so single-glyph toggles flip fill only.
     property string offIconName: ""
     property bool active: false
     property real buttonHeight: Math.round(48 * Theming.paddingMultiplier)
@@ -25,8 +23,6 @@ Rectangle {
 
     signal clicked
 
-    // height/implicitHeight both needed: height for standalone placement,
-    // implicitHeight for Layout sizing — not a redundant pair.
     height: buttonHeight
     implicitHeight: buttonHeight
     radius: root.targetRadius

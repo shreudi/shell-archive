@@ -27,7 +27,6 @@ Item {
     readonly property var funShapes: [MaterialShape.Shape.Slanted, MaterialShape.Shape.Arch, MaterialShape.Shape.Oval, MaterialShape.Shape.Pill, MaterialShape.Shape.Triangle, MaterialShape.Shape.Arrow, MaterialShape.Shape.Diamond, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Gem, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Ghostish]
 
     // --- Derived State ---
-    // ponytail: material workspaces as a fixed-slot pager (caelestia-style groups):
     // slot i shows workspace groupOffset + i + 1, so ids past shownCount wrap back to position 1
     readonly property int activeWsId: {
         const all = Hyprland.workspaces.values;
@@ -43,8 +42,8 @@ Item {
     property int hoveredIndex: -1
     readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : root.activeWsIndex
 
-    // Dual-speed trailing indices per indicator (end4 AnimatedTabIndexPair
-    // pattern): the lead races ahead while the follow lags behind, so a pill
+    // Dual-speed animated trailing indices:
+    // the lead races ahead while the follow lags behind, so a pill
     // anchored between the two stretches across the gap and contracts onto
     // the target cell.
     property real activeLead: root.activeWsIndex
@@ -62,7 +61,7 @@ Item {
         return Math.abs(lead - follow) * (root.cellWidth + root.cellSpacing) + root.cellWidth;
     }
 
-    // Nearest-cell mapping for the root hover area (end4 pattern): gap-free
+    // Nearest-cell mapping for the root hover area: gap-free
     // index lookup, clamped so the pill padding still targets the edge cells.
     function cellIndexAt(mx) {
         const pitch = root.cellWidth + root.cellSpacing;
@@ -119,7 +118,7 @@ Item {
         color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
     }
 
-    // Hover affordance pill (end4 interaction indicator): trails the pointer
+    // Hover affordance pill: trails the pointer
     // between cells carrying a subtle primary state-layer tint; collapses
     // back onto the active cell when the pointer leaves the row.
     Rectangle {
@@ -254,7 +253,7 @@ Item {
         }
     }
 
-    // Pointer tracking surface (end4 single-area pattern): spans the whole
+    // Pointer tracking surface: spans the whole
     // widget so the hand cursor shows and hover tracking works everywhere —
     // no dead zones between cells from hit-area rounding. NoButton keeps
     // clicks with the cell areas and wheel with the outer scroll handler.

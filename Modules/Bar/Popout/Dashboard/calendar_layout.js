@@ -1,5 +1,4 @@
-// Calendar month-grid math for the dashboard calendar (ported from
-// nandoroid-shell's calendar_layout.js, fixed to Monday-first weeks and
+// Calendar month-grid math for the dashboard calendar, fixed to Monday-first weeks and
 // parameterized on a base date so today's highlight rolls over at midnight).
 //
 // getCalendarLayout() always returns a 6x7 array of { day, today } cells:

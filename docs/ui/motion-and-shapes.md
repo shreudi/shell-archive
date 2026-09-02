@@ -217,7 +217,7 @@ The `BarPopout` supports a `connectedMode` where the panel visually merges with 
 `WallpaperContent.qml` pans an oversized wallpaper container (`width/height = screen * parallaxZoom`) across its overscan slack as the user switches workspaces or opens foreground panels. All pan motion is expressed as **fractions (0–1)** of the slack, never pixels — fraction space stays zoom-independent and clamps naturally at the image edges.
 
 ### 8.1 Fixed Workspace Chunk
-*   **Rule:** The workspace→fraction mapping uses a fixed `parallaxChunkSize` (10), deliberately **decoupled** from the MaterialWorkspaces pager (which wraps at 6). Deriving the total from live workspace/window state (end4's approach) makes the pan target jump on window events; a fixed count keeps the step stable regardless of how many workspaces exist.
+*   **Rule:** The workspace→fraction mapping uses a fixed `parallaxChunkSize` (10), deliberately **decoupled** from the MaterialWorkspaces pager (which wraps at 6). Deriving the total from live workspace/window state makes the pan target jump on window events; a fixed count keeps the step stable regardless of how many workspaces exist.
 *   Per-screen workspace id comes from `Hyprland.monitorFor(modelData)?.activeWorkspace?.id`, with special/negative ids clamped to position 0.
 
 ### 8.2 Latched Pan Fractions

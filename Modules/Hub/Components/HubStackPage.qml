@@ -51,7 +51,7 @@ StackView {
 
     // Forward/backward navigation: horizontal slide + fade. Effects curves on
     // the x animation too — spatial tokens overshoot in Expressive mode and
-    // a sliding page must not overshoot (Caelestia uses the same approach).
+    // a sliding page must not overshoot
     pushEnter: Transition {
         ParallelAnimation {
             NumberAnimation {

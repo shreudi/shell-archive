@@ -6,7 +6,6 @@ import QtQuick
 import QtCore
 import Quickshell
 import Quickshell.Io
-import Quickshell.Services.Mpris
 import qs.Core
 
 Item {
@@ -197,7 +196,9 @@ Item {
             url += "&duration=" + duration;
         }
 
-        var headers = "User-Agent: caelestia-shell (https://github.com/caelestia-dots/shell)";
+        // LRCLIB asks clients to identify themselves; NetEase above must keep
+        // the browser UA — its API rejects curl's default one.
+        var headers = "User-Agent: matushell (Matushell desktop shell)";
         fetchLrclibProc.command = ["sh", "-c", "curl -s -H '" + headers + "' '" + url + "'"];
         fetchLrclibProc._reqId = reqId;
         fetchLrclibProc._meta = meta;

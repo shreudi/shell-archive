@@ -21,10 +21,6 @@ Item {
     // The mode matugen actually runs with: override if active, else persisted colorScheme.
     readonly property string effectiveMode: _overrideMode.length > 0 ? _overrideMode : MatusConfig.colorScheme
 
-    // ponytail: baked dark M3 palette (from matushell.json) as pre-matugen fallback
-    // so the first frame is already styled, not unstyled. Overwritten by _parseColors()
-    // when colorFile loads; the dark->dark delta is imperceptible. Mirrors Caelestia's
-    // Colours.qml hardcoded M3Palette defaults.
     readonly property var _defaultConfig: ({
             "current": "#1a1110",
             "colors": {
@@ -259,7 +255,7 @@ Item {
 
     // --- Material Symbols Icon Grade ---
     // Grade compensation for dark mode (icons get lighter grade so light-on-dark
-    // reads as the same visual weight as dark-on-light). Matches Caelestia pattern.
+    // reads as the same visual weight as dark-on-light).
     readonly property int fontIconGrad: currentTheme === "dark" ? -25 : 0
 
     // --- Scale Multipliers ---
@@ -310,7 +306,6 @@ Item {
     readonly property int radiusLg: Math.round(20 * radiusMultiplier)
     readonly property int bulgeSize: Math.round(24 * radiusMultiplier)
     readonly property int bulgeSizeSm: Math.round(22 * radiusMultiplier)
-    // Fixed (ignores multiplier) — lockscreen keeps a consistent look regardless of roundness scale
     readonly property int radiusLockCard: 75
     readonly property int radiusPill: 999
 

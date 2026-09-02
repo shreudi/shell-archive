@@ -4,7 +4,7 @@ import qs.Core
 
 // Input mask for the unified shell surface: a union of the interactive
 // hitboxes exposed by BarContent and DrawersContent. Everything else passes
-// through to windows below. Caelestia-equivalent: Regions.qml.
+// through to windows below.
 Region {
     id: root
 

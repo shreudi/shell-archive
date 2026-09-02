@@ -6,8 +6,7 @@ import qs.Core
 import qs.Modules.Bar.Components
 
 // Unified clock widget — time (12/24h per clockFormat) with optional date, in
-// plain text form, end4-style material pill form, or Nebula-style pixel form
-// (clockStyle).
+// plain text form, material pill form, or Google pixel form
 MatusBarWidget {
     id: root
 
@@ -97,9 +96,8 @@ MatusBarWidget {
         id: materialForm
 
         Item {
-            // Whole-widget background pill (end4 M3 group pill style). Asymmetric
+            // Whole-widget background pill. Asymmetric
             // padding: the bare date text needs more breathing room on the left
-            // than the rounded meridian pill cap does on the right.
             readonly property int padLeft: Math.round(10 * Theming.paddingMultiplier)
             readonly property int padRight: Math.round(6 * Theming.paddingMultiplier)
 
@@ -156,7 +154,7 @@ MatusBarWidget {
                     }
                 }
 
-                // Meridian pill — overlaps the time pill from the right (end4 style)
+                // Extra Meridian pill overlaps the time pill from the right
                 Rectangle {
                     visible: root.meridian !== ""
                     z: 1
@@ -183,16 +181,13 @@ MatusBarWidget {
         }
     }
 
-    // Pixel form (Nebula style): two-tone overlapping Titan One digits — the
+    // Pixel form: two-tone overlapping Titan One digits — the
     // first digit is knocked out by an oversized mask of the second, which
     // then tucks into the notch. Hours follow clockFormat; 12h adds a small
     // bottom-aligned meridian. Date is hidden.
     Component {
         id: pixelForm
 
-        // Fixed-height wrapper (same as the material form) — the colon's
-        // bottomPadding nudge would otherwise inflate the row bounds at the
-        // bottom only, pushing the centered glyphs off the bar's midline
         Item {
             implicitWidth: pixelRow.implicitWidth
             implicitHeight: Math.round(34 * Theming.paddingMultiplier)
@@ -245,7 +240,7 @@ MatusBarWidget {
         }
     }
 
-    // One overlapping digit pair (Nebula technique): the invisible source
+    // One overlapping digit pair: the invisible source
     // digit1 renders through a MultiEffect whose inverted mask is carved by an
     // oversized white glyph of digit2; the visible digit2 then tucks into the
     // carved notch.

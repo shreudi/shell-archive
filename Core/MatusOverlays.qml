@@ -6,8 +6,7 @@ import QtQuick
 //   1. REGISTRY — content modules publish themselves here during construction
 //      (Component.onCompleted); parents and siblings read the references back
 //      (e.g. ReservationWindows reads barContent, ShellBackgrounds reads
-//      activeOverlay to render the popout background). Caelestia-equivalent:
-//      ShellState's per-screen component registry.
+//      activeOverlay to render the popout background).
 //   2. TOGGLE SIGNALS — bar widgets and GlobalShortcuts emit; ShellOverlays /
 //      DrawersContent consume. Emitters never hold overlay references.
 //   3. HELPERS — fullscreen detection shared by BarContent and ReservationWindows.

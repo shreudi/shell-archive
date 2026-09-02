@@ -8,7 +8,7 @@ import qs.Core
 import qs.Services
 
 // Per-screen wallpaper renderer on the bottommost Wayland layer.
-// Dual-Image cross-fade with random transition modes (port of nandoroid Background.qml),
+// Dual-Image cross-fade with random transition modes,
 // hosted on an oversized plane that pans with workspaces/panels for parallax.
 // Recolor is triggered separately by MatusWallpaperService.applyWallpaper.
 Variants {
@@ -42,15 +42,11 @@ Variants {
 
         // --- Parallax State ---
 
-        // end4-style workspace parallax: oversized container panned across the
+        // workspace parallax: oversized container panned across the
         // overscan slack, each workspace maps to a fixed offset along the image.
         readonly property bool parallaxActive: MatusConfig.wallpaperParallaxEnabled && MatusConfig.wallpaperParallaxZoom > 1.0
         readonly property real parallaxZoom: parallaxActive ? MatusConfig.wallpaperParallaxZoom : 1.0
-        // Fixed workspace chunk, deliberately decoupled from the MaterialWorkspaces
-        // pager — a fixed count keeps the pan step stable (end4's window-derived
-        // total made the wallpaper jump on window events).
         readonly property int parallaxChunkSize: 10
-        // Half a workspace-step of shift in fraction space (zoom-independent).
         readonly property real parallaxOpenNudge: 1 / (parallaxChunkSize - 1) / 2
 
         // Per-screen active workspace; special/negative ids clamp to position 0.
@@ -86,7 +82,6 @@ Variants {
         property bool parallaxSettlingY: false
         property real parallaxPrevNudgeX: 0
         property real parallaxPrevNudgeY: 0
-        // Hardcoded like the crossfade timings — unique to wallpaper parallax.
         readonly property int parallaxSettleDuration: Math.max(1, Math.round(900 * MatusConfig.animSpeedScale / 100))
 
         function clamp01(value) {
@@ -149,9 +144,6 @@ Variants {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "matushell:wallpaper"
-        // ponytail: pure black so the first frame is a true black screen (matches
-        // Caelestia Background.qml) instead of a flash of the previous frame or
-        // compositor default. The baseColor Rectangle handles in-card fallback.
         color: "black"
         anchors {
             top: true

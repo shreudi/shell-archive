@@ -4,9 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
 
-// Network throughput for the system monitor popout, ported from caelestia's
-// C++ NetworkUsage service (plugin/src/Caelestia/Services/networkusage.cpp)
-// to pure QML. /proc/net/dev is re-read via FileView every second (zero
+// Network throughput for the system monitor popout, /proc/net/dev is re-read via FileView every second (zero
 // process spawns); speeds are wrap-safe byte deltas over real elapsed time.
 // Histories keep one extra sample so the graph's slide-out animation can move
 // the oldest point fully off-canvas before dropping it.
@@ -34,7 +32,7 @@ Item {
     property real lastTx: -1
     property real lastTickMs: 0
 
-    // 1024-threshold humaniser (caelestia semantics: KB here is really KiB).
+    // 1024-threshold humaniser (KB here is really KiB).
     function formatBytes(bytes) {
         if (bytes < 1024)
             return bytes.toFixed(1) + " B";

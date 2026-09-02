@@ -8,8 +8,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Month calendar for the dashboard home view (ported from nandoroid-shell's
-// CalendarWidget): month/year header with jump-to-today + chevron navigation,
+// Month calendar for the dashboard home view: month/year header with jump-to-today + chevron navigation,
 // Monday-first weekday labels, and an always-6-row grid with out-of-month
 // days faded. Wheel scroll moves by month; today's highlight follows the
 // system clock across midnight.
@@ -24,16 +23,10 @@ Item {
 
     // --- Layout & Geometry ---
     readonly property int gridSpacing: Theming.spacingSm
-    // Fixed cell base; the card width derives from the grid (exact fit), never
-    // the reverse — a leftover remainder would put the grid on a fractional
-    // x-origin and text would rasterize off a half-pixel inside its cell
     readonly property int cellSize: Math.round(35 * Theming.paddingMultiplier)
     readonly property int gridWidth: 7 * cellSize + 6 * gridSpacing
-    // Monday-first weekday labels, aligned to the grid columns
     readonly property var weekDayLabels: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
     readonly property var viewingDate: CalendarLayout.getDateInXMonthsTime(monthShift, systemClock.date)
-    // viewingDate is a 1st-of-month anchor, so the real today must be passed
-    // separately — getCalendarLayout's own day-detection would always hit "1"
     readonly property var calendarLayout: CalendarLayout.getCalendarLayout(viewingDate, monthShift === 0, systemClock.date)
     readonly property string monthYearLabel: {
         const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

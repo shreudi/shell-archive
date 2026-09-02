@@ -7,7 +7,6 @@ import qs.Core
 // M3-style vertical scrollbar with active-scroll fade.
 // Pattern: latched active flag set on flickable motion, cleared by a hide
 // timer; opacity ladder {0, opacitySecondary, 1.0} based on overflow/active/press.
-// Based on Caelestia's StyledScrollBar.qml.
 // Usage: ScrollBar.vertical: MatusScrollBar { flickable: <hostFlickable> }
 ScrollBar {
     id: root

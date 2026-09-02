@@ -5,15 +5,8 @@ import QtQuick
 import Quickshell.Io
 import qs.Core
 
-// GPU usage and temperature for the system monitor, ported from caelestia's
-// C++ Gpu service (plugin/src/Caelestia/Services/gpu.cpp) to pure QML, plus
-// multi-GPU enumeration so the Hub can pick which GPU to monitor. Vendor
-// detection runs once at boot: a nvidia-smi index+name probe answers →
-// NVIDIA (one entry per GPU); otherwise sysfs gpu_busy_percent files
-// (amdgpu/i915) → generic (one entry per DRM card, named via lspci slot
-// matching). Polling is ONE merged 5s spawn, deliberately phase-offset half
-// an interval from MatusResourceService's slow path so the two never land on
-// the same frame (performance.md §3 timer convergence).
+// GPU usage and temperature for the system monitor,
+// with multi-GPU enumeration so the Hub can pick which GPU to monitor.
 Item {
     id: root
 
@@ -96,7 +89,7 @@ Item {
     }
 
     // Average GPU temperature across PCI chips whose header matches the
-    // suffix, using caelestia's label semantics: primary labels are temp<N>
+    // suffix, using label semantics: primary labels are temp<N>
     // (nouveau), "GPU core" (i915) and "edge" (amdgpu); junction/mem are
     // fallbacks. NaN when no reading matched. Empty suffix scans every PCI chip.
     function scanSensorsTemp(out, chipSuffix) {
@@ -176,8 +169,7 @@ Item {
         staggerTimer.restart();
     }
 
-    // Re-entrancy guard: skip the tick when the previous query is still in
-    // flight (caelestia's m_nvidiaQuerying pattern — no process pileup).
+    // Re-entrancy guard: skip the tick when the previous query is still in flight
     function poll() {
         if (gpuProc.running)
             return;

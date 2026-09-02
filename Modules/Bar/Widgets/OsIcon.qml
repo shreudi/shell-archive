@@ -24,9 +24,7 @@ MatusBarWidget {
         width: root.iconSize
         height: root.iconSize
 
-        // Auto mode: distro icon tinted to theme color. Brightness lift
-        // approximates Caelestia's `1 - dominantHslLightness` heuristic for
-        // the common case of dark-on-transparent distro SVGs.
+        // Auto mode: distro icon tinted to theme color.
         Item {
             id: tintedIcon
 

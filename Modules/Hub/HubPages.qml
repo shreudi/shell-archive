@@ -86,7 +86,7 @@ Item {
 
     // Top-level navigation: fade out, swap page, fade in with a directional
     // vertical slide — later tabs enter from below, earlier from above.
-    // Effects curves throughout (no overshoot, matching Caelestia).
+    // Effects curves throughout
     SequentialAnimation {
         id: switchAnim
 

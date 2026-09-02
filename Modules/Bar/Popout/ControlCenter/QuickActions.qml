@@ -4,30 +4,16 @@ import qs.Core
 import qs.Services
 import qs.Modules.Bar.Popout.ControlCenter.Components
 
-// Quick action grid: two rows of end4-style icon-only tiles (pill-to-square
-// morph + FILL icon flip). Top row carries the frequent audio, keep-awake,
-// notification and display toggles; the second row mic, power profile and
-// the settings shortcut.
+// Quick action grid: two rows of icon-only tiles (pill-to-square
+// morph + FILL icon flip).
 ColumnLayout {
     id: root
 
     // --- Public API ---
-    // Mirrors the Hub's open state so the settings tile reads as a toggle.
     property bool settingsOpen: false
 
     // --- Signals ---
     signal settingsRequested
-
-    // --- Functions ---
-    // Step through the backend's available profiles with wraparound,
-    // matching the PowerProfile popout's icon set.
-    function cyclePowerProfile() {
-        const profiles = MatusPowerProfileService.availableProfiles;
-        const index = profiles.indexOf(MatusPowerProfileService.activeProfile);
-        const next = profiles[(index + 1) % profiles.length];
-        MatusLogger.log("CC", "power profile -> " + next);
-        MatusPowerProfileService.setProfile(next);
-    }
 
     width: parent.width
     spacing: Theming.spacingSm

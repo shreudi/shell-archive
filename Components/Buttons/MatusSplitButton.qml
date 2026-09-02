@@ -187,7 +187,7 @@ Item {
 
             width: root.buttonHeight
             height: root.buttonHeight
-            // morph inner corners to pill when expanded (caelestia detail)
+            // morph inner corners to pill when expanded
             topLeftRadius: root.expanded ? fullRadius : Theming.radiusTrack
             bottomLeftRadius: root.expanded ? fullRadius : Theming.radiusTrack
             topRightRadius: fullRadius
