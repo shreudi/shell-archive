@@ -24,14 +24,14 @@ Item {
     function togglePin(appId) {
         let pinnedList = root.pinnedApps || [];
         const normalizedAppId = appId.toLowerCase();
-        
+
         let newPinnedList;
         if (isPinned(appId)) {
             newPinnedList = pinnedList.filter(id => id.toLowerCase() !== normalizedAppId);
         } else {
             newPinnedList = pinnedList.concat([appId]);
         }
-        
+
         MatusConfig.dockPinnedApps = newPinnedList;
     }
 
@@ -73,9 +73,9 @@ Item {
             const toplevel = toplevels[i];
             if (!toplevel || !toplevel.appId)
                 continue;
-            
+
             const key = toplevel.appId.toLowerCase();
-            
+
             if (map.has(key)) {
                 map.get(key).toplevels.push(toplevel);
             } else {
@@ -93,10 +93,10 @@ Item {
         }
 
         if (pinnedList.length > 0 && unpinnedRunningApps.length > 0) {
-            map.set("SEPARATOR", { 
-                appId: "SEPARATOR", 
-                pinned: false, 
-                toplevels: [] 
+            map.set("SEPARATOR", {
+                appId: "SEPARATOR",
+                pinned: false,
+                toplevels: []
             });
         }
 
@@ -125,10 +125,10 @@ Item {
                 _appCache[key].toplevels = value.toplevels;
                 _appCache[key].pinned = value.pinned;
             } else {
-                const entry = appEntryComp.createObject(root, { 
-                    appId: value.appId, 
-                    toplevels: value.toplevels, 
-                    pinned: value.pinned 
+                const entry = appEntryComp.createObject(root, {
+                    appId: value.appId,
+                    toplevels: value.toplevels,
+                    pinned: value.pinned
                 });
                 _appCache[key] = entry;
             }
@@ -161,8 +161,12 @@ Item {
     }
 
     Connections {
-        function onObjectInsertedPost(obj) { updateTimer.restart(); }
-        function onObjectRemovedPost(obj) { updateTimer.restart(); }
+        function onObjectInsertedPost(obj) {
+            updateTimer.restart();
+        }
+        function onObjectRemovedPost(obj) {
+            updateTimer.restart();
+        }
 
         target: ToplevelManager.toplevels
     }
@@ -170,13 +174,17 @@ Item {
     // Focus changes don't fire objectInserted/Removed — without this the dock's
     // active indicator stays stale when alt-tabbing between already-open windows.
     Connections {
-        function onActiveToplevelChanged() { updateTimer.restart(); }
+        function onActiveToplevelChanged() {
+            updateTimer.restart();
+        }
 
         target: ToplevelManager
     }
 
     Connections {
-        function onDockPinnedAppsChanged() { updateTimer.restart(); }
+        function onDockPinnedAppsChanged() {
+            updateTimer.restart();
+        }
 
         target: MatusConfig
     }

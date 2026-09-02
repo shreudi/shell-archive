@@ -226,7 +226,7 @@ Item {
                 "notification": notif
             });
 
-            notifData.closeRequested.connect(function() {
+            notifData.closeRequested.connect(function () {
                 root._removeFromList(notifData);
             });
 

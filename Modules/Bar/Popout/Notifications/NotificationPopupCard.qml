@@ -1,10 +1,10 @@
+import "MarkdownDetect.js" as MarkdownDetect
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
-import "MarkdownDetect.js" as MarkdownDetect
 
 Item {
     id: root

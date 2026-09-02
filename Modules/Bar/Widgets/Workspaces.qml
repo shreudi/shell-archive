@@ -1,12 +1,12 @@
 pragma ComponentBehavior: Bound
 
+import "WorkspacesWheel.js" as WheelHelper
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
 import qs.Core
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets
-import "WorkspacesWheel.js" as WheelHelper
 
 Item {
     id: root

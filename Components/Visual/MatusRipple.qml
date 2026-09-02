@@ -21,12 +21,12 @@ Item {
 
     function triggerRipple(px, py) {
         if (!root.rippleEnabled)
-            return ;
+            return;
 
         // Ignore duplicate triggers within 150ms of the previous one.
         var now = Date.now();
         if (now - root._lastTriggerTime < 150)
-            return ;
+            return;
 
         root._lastTriggerTime = now;
 

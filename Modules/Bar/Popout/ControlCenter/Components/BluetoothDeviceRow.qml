@@ -65,13 +65,11 @@ DeviceListRow {
             restColor: Theming.primaryContainerOn
             onClicked: root.disconnectRequested()
         },
-
         DeviceListActionIcon {
             visible: root.isPaired && !root.isConnected && !root.isBusy
             text: "delete"
             onClicked: root.forgetRequested()
         },
-
         MatusIcon {
             visible: !root.isPaired && !root.isBusy
             text: "add_circle_outline"

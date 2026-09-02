@@ -172,7 +172,7 @@ Item {
         stderr: StdioCollector {
             onStreamFinished: {
                 if (text.trim().length > 0)
-                    MatusLogger.warn("Calc", "Copy failed: " + text.trim())
+                    MatusLogger.warn("Calc", "Copy failed: " + text.trim());
             }
         }
     }
@@ -225,9 +225,7 @@ Item {
             anchors.fill: parent
             radius: resultCard.radius
             visible: resultMouse.containsMouse || resultMouse.pressed
-            color: resultMouse.pressed
-                ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
-                : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
+            color: resultMouse.pressed ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
 
             Behavior on color {
                 ColorAnimation {
@@ -293,9 +291,7 @@ Item {
 
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: root.rawResult.length > 0 && !root.busy && !root.hasError
-                ? Qt.PointingHandCursor
-                : Qt.ArrowCursor
+            cursorShape: root.rawResult.length > 0 && !root.busy && !root.hasError ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: root.activateCurrent()
         }
     }

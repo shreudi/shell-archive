@@ -224,10 +224,11 @@ When adding a new service that needs to run at startup, add a reference to it in
 
 ### Linting and formatting
 
-- Run `./scripts/check.sh` after meaningful QML changes and address warnings.
-- NEVER run the Auto-fix formatting `./scripts/fix.sh`, this is because this formats but breaks lint conventions, only use when user asks.
-- Two-stage pipeline: `qmlformat` (whitespace/indentation, runs first) → `qml-lint-conventions.py` (Qt coding conventions, runs second and has final authority on ordering).
-- `check.sh` treats qmlformat differences as non-failing hints; only convention violations cause failure.
+- Run `./scripts/check.sh` after meaningful QML changes; it fails on formatting or convention violations.
+- Run `./scripts/fix.sh` to auto-format. Safe to use: it formats via `qmlformat.py`, which drives the same qmlls binary as the VS Code Qt/QML extension, so CLI and format-on-save always agree.
+- Never use the system `qmlformat` binary (Qt 6.11): it chokes on `pragma ComponentBehavior` files and emits buggy output (`return ;`, float rewrites, member reordering).
+- Two-stage pipeline: `qmlformat.py` (whitespace/indentation, runs first) → `qml-lint-conventions.py` (Qt coding conventions, runs second and has final authority on ordering).
+- Files that crash qmlls are reported as `SKIPPED` and left untouched.
 - Convention rules: file structure, import ordering, section ordering, section separators, blank lines around braces.
 
 ### Performance considerations

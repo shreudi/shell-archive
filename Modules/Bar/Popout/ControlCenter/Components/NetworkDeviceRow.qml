@@ -67,7 +67,6 @@ DeviceListRow {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeSmall
         },
-
         Text {
             visible: root.saved
             text: "Saved"
@@ -75,14 +74,12 @@ DeviceListRow {
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeSmall
         },
-
         Text {
             text: "\u2022"
             color: root.isConnected ? Theming.primaryContainerOn : Theming.surfaceVariantOn
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeSmall
         },
-
         Text {
             text: root.signal + "%"
             color: root.isConnected ? Theming.primaryContainerOn : Theming.surfaceVariantOn
@@ -99,7 +96,6 @@ DeviceListRow {
             font.pixelSize: Theming.iconSizeSm
             Layout.alignment: Qt.AlignVCenter
         },
-
         MatusIcon {
             visible: root.secured && !root.isConnected && !root.isConnectingNetwork
             text: "lock"
@@ -107,14 +103,12 @@ DeviceListRow {
             font.pixelSize: Theming.iconSizeSm
             Layout.alignment: Qt.AlignVCenter
         },
-
         DeviceListActionIcon {
             visible: root.isConnected && !root.isConnectingNetwork
             text: "link_off"
             restColor: Theming.primaryContainerOn
             onClicked: root.disconnectRequested()
         },
-
         DeviceListActionIcon {
             visible: !root.isConnected && root.saved && !root.isConnectingNetwork
             text: "delete"

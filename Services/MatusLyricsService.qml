@@ -1,13 +1,13 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
+import "lrcparser.js" as Lrc
 import QtQuick
 import QtCore
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import qs.Core
-import "lrcparser.js" as Lrc
 
 Item {
     id: root
@@ -132,13 +132,13 @@ Item {
         var requestId = root.currentRequestId;
 
         var key = _metaKey(meta);
-        MatusLogger.log("Lrc", "Loading lyrics for: " + key)
+        MatusLogger.log("Lrc", "Loading lyrics for: " + key);
         var saved = root.lyricsMap[key];
         root.offset = saved ? (saved.offset || 0.0) : 0.0;
 
         if (saved && saved.backend && saved.id) {
             var cachePath = root.cacheDir + "/" + saved.backend + "/" + saved.id + ".lrc";
-            MatusLogger.log("Lrc", "Saved config found (" + saved.backend + " ID: " + saved.id + "). Checking cache: " + cachePath)
+            MatusLogger.log("Lrc", "Saved config found (" + saved.backend + " ID: " + saved.id + "). Checking cache: " + cachePath);
             root._currentBackend = saved.backend;
             root._currentBackendId = saved.id;
             root._loadingCache = true;
@@ -148,7 +148,7 @@ Item {
             return;
         }
 
-        MatusLogger.log("Lrc", "No saved backend/ID or cache miss. Starting fallback chain.")
+        MatusLogger.log("Lrc", "No saved backend/ID or cache miss. Starting fallback chain.");
         // Cache miss -> start fallback chain
         root._fetchNetEase(meta, requestId);
     }
@@ -164,7 +164,7 @@ Item {
 
     function _fetchNetEase(meta, reqId) {
         var rawQuery = meta.title + " " + meta.artist;
-        MatusLogger.log("Lrc", "Step 1: Searching NetEase with query: " + rawQuery)
+        MatusLogger.log("Lrc", "Step 1: Searching NetEase with query: " + rawQuery);
         var query = encodeURIComponent(rawQuery).replace(/'/g, "%27");
         var url = "https://music.163.com/api/search/get?s=" + query + "&type=1&limit=5";
         var headers = "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0\r\nReferer: https://music.163.com/";
@@ -183,7 +183,7 @@ Item {
     }
 
     function _fetchLrclib(meta, reqId) {
-        MatusLogger.log("Lrc", "Step 2: Searching LRCLIB...")
+        MatusLogger.log("Lrc", "Step 2: Searching LRCLIB...");
         var trackName = encodeURIComponent(meta.title).replace(/'/g, "%27");
         var artistName = encodeURIComponent(meta.artist).replace(/'/g, "%27");
         var albumName = meta.album ? encodeURIComponent(meta.album).replace(/'/g, "%27") : "";
@@ -206,7 +206,7 @@ Item {
 
     function _tryLocal(meta, reqId) {
         var cleanDir = root.localLyricsDir.replace(/\/$/, "");
-        MatusLogger.log("Lrc", "Step 3: Searching local lyrics under: " + cleanDir)
+        MatusLogger.log("Lrc", "Step 3: Searching local lyrics under: " + cleanDir);
         var flatPath = cleanDir + "/" + meta.artist + " - " + meta.title + ".lrc";
 
         var escapedArtist = String(meta.artist).replace(/'/g, "'\\''");
@@ -266,18 +266,18 @@ Item {
     }
 
     function jumpTo(index, time) {
-        root.isManualSeeking = true
-        root.currentIndex = index
-        root._lastSearchedIdx = index
+        root.isManualSeeking = true;
+        root.currentIndex = index;
+        root._lastSearchedIdx = index;
         if (player)
-            player.position = time + root.offset + 0.01
+            player.position = time + root.offset + 0.01;
 
-        seekTimer.restart()
+        seekTimer.restart();
     }
 
     Component.onCompleted: {
         if (player)
-            loadLyrics()
+            loadLyrics();
     }
 
     ListModel {
@@ -360,7 +360,7 @@ Item {
             var parsed = Lrc.parseLrc(text());
             if (parsed.length > 0) {
                 if (root._loadingCache) {
-                    MatusLogger.log("Lrc", "Cache hit. Loaded from cache successfully.")
+                    MatusLogger.log("Lrc", "Cache hit. Loaded from cache successfully.");
                     root._loadingCache = false;
                     root.updateModel(parsed);
                     root.loading = false;
@@ -375,10 +375,10 @@ Item {
                     // in flight. Abort without touching _loadingCache/loading: the
                     // new song's own load chain owns that state now.
                     if (lrcFile._reqId !== root.currentRequestId) {
-                        MatusLogger.log("Lrc", "Cache load returned empty but request is stale. Aborting fallback.")
+                        MatusLogger.log("Lrc", "Cache load returned empty but request is stale. Aborting fallback.");
                         return;
                     }
-                    MatusLogger.log("Lrc", "Cache file was empty or corrupted. Falling back to NetEase.")
+                    MatusLogger.log("Lrc", "Cache file was empty or corrupted. Falling back to NetEase.");
                     root._loadingCache = false;
                     root._currentBackend = "";
                     root._currentBackendId = "";
@@ -399,10 +399,10 @@ Item {
                 // in flight. Abort without touching _loadingCache/loading: the
                 // new song's own load chain owns that state now.
                 if (lrcFile._reqId !== root.currentRequestId) {
-                    MatusLogger.log("Lrc", "Cache load failed but request is stale. Aborting fallback.")
+                    MatusLogger.log("Lrc", "Cache load failed but request is stale. Aborting fallback.");
                     return;
                 }
-                MatusLogger.log("Lrc", "Cache load failed (file missing or unreadable). Falling back to NetEase.")
+                MatusLogger.log("Lrc", "Cache load failed (file missing or unreadable). Falling back to NetEase.");
                 root._loadingCache = false;
                 root._currentBackend = "";
                 root._currentBackendId = "";
@@ -424,7 +424,7 @@ Item {
         printErrors: false
         onLoaded: {
             if (root.currentRequestId === findLocalLyrics._reqId) {
-                MatusLogger.log("Lrc", "Flat path lyrics found.")
+                MatusLogger.log("Lrc", "Flat path lyrics found.");
                 root._currentBackend = "Local";
                 root._currentBackendId = path;
                 var parsed = Lrc.parseLrc(text());
@@ -437,7 +437,7 @@ Item {
         }
         onLoadFailed: {
             if (root.currentRequestId === findLocalLyrics._reqId) {
-                MatusLogger.log("Lrc", "No local lyrics found at flat path. Fallback chain exhausted.")
+                MatusLogger.log("Lrc", "No local lyrics found at flat path. Fallback chain exhausted.");
                 root.loading = false;
             }
         }
@@ -461,7 +461,7 @@ Item {
                 var path = this.text.trim();
                 if (findLocalLyrics._reqId === root.currentRequestId && path.length > 0) {
                     findLocalLyrics._found = true;
-                    MatusLogger.log("Lrc", "Local lyrics found in subdirs: " + path)
+                    MatusLogger.log("Lrc", "Local lyrics found in subdirs: " + path);
                     root._currentBackend = "Local";
                     root._currentBackendId = path;
                     lrcFile.path = "";
@@ -472,7 +472,7 @@ Item {
 
         onExited: {
             if (findLocalLyrics._reqId === root.currentRequestId && !findLocalLyrics._found) {
-                MatusLogger.log("Lrc", "Local recursive find failed. Checking flat path fallback: " + findLocalLyrics._flatPath)
+                MatusLogger.log("Lrc", "Local recursive find failed. Checking flat path fallback: " + findLocalLyrics._flatPath);
                 checkFlatFileExists.path = "";
                 checkFlatFileExists.path = findLocalLyrics._flatPath;
             }
@@ -504,12 +504,12 @@ Item {
                     }
 
                     if (bestMatch) {
-                        MatusLogger.log("Lrc", "NetEase match found. ID: " + bestMatch.id + ". Fetching lyrics...")
+                        MatusLogger.log("Lrc", "NetEase match found. ID: " + bestMatch.id + ". Fetching lyrics...");
                         root._currentBackend = "NetEase";
                         root._currentBackendId = String(bestMatch.id);
                         root._fetchNetEaseLyrics(bestMatch.id, searchNetEase._reqId);
                     } else {
-                        MatusLogger.log("Lrc", "NetEase no matching artist found. Falling back to LRCLIB.")
+                        MatusLogger.log("Lrc", "NetEase no matching artist found. Falling back to LRCLIB.");
                         root._fetchLrclib(searchNetEase._meta, searchNetEase._reqId);
                     }
                 } catch (e) {
@@ -536,13 +536,13 @@ Item {
                         var lyricText = res.lrc.lyric;
                         var parsed = Lrc.parseLrc(lyricText);
                         if (parsed.length > 0) {
-                            MatusLogger.log("Lrc", "NetEase lyrics fetched successfully. Saving to cache.")
+                            MatusLogger.log("Lrc", "NetEase lyrics fetched successfully. Saving to cache.");
                             root._writeCache("NetEase", fetchNetEaseLyricsProc._id, lyricText);
                             root.updateModel(parsed);
                             root.savePrefs();
                             root.loading = false;
                         } else {
-                            MatusLogger.log("Lrc", "NetEase lyrics were empty. Falling back to LRCLIB.")
+                            MatusLogger.log("Lrc", "NetEase lyrics were empty. Falling back to LRCLIB.");
                             var meta = root.getMetadata();
                             if (meta) {
                                 root._fetchLrclib(meta, fetchNetEaseLyricsProc._reqId);
@@ -551,7 +551,7 @@ Item {
                             }
                         }
                     } else {
-                        MatusLogger.log("Lrc", "NetEase response has no lrc field. Falling back to LRCLIB.")
+                        MatusLogger.log("Lrc", "NetEase response has no lrc field. Falling back to LRCLIB.");
                         var meta = root.getMetadata();
                         if (meta) {
                             root._fetchLrclib(meta, fetchNetEaseLyricsProc._reqId);
@@ -587,7 +587,7 @@ Item {
                     if (res && res.syncedLyrics) {
                         var parsed = Lrc.parseLrc(res.syncedLyrics);
                         if (parsed.length > 0) {
-                            MatusLogger.log("Lrc", "LRCLIB synced lyrics found. ID: " + res.id + ". Saving to cache.")
+                            MatusLogger.log("Lrc", "LRCLIB synced lyrics found. ID: " + res.id + ". Saving to cache.");
                             root._currentBackend = "LRCLIB";
                             root._currentBackendId = String(res.id);
                             root._writeCache("LRCLIB", String(res.id), res.syncedLyrics);
@@ -597,10 +597,10 @@ Item {
                             return;
                         }
                     }
-                    MatusLogger.log("Lrc", "LRCLIB returned no synced lyrics. Falling back to Local.")
+                    MatusLogger.log("Lrc", "LRCLIB returned no synced lyrics. Falling back to Local.");
                     root._tryLocal(fetchLrclibProc._meta, fetchLrclibProc._reqId);
                 } catch (e) {
-                    MatusLogger.log("Lrc", "LRCLIB parse failed or 404. Falling back to Local.")
+                    MatusLogger.log("Lrc", "LRCLIB parse failed or 404. Falling back to Local.");
                     root._tryLocal(fetchLrclibProc._meta, fetchLrclibProc._reqId);
                 }
             }

@@ -112,8 +112,7 @@ Item {
     property string connectionStatus: ""
     readonly property bool hasTerminalStatus: {
         const s = connectionStatus;
-        return s === "connected" || s === "failed" || s === "timeout" 
-            || s === "invalid_password" || s === "invalid_credentials";
+        return s === "connected" || s === "failed" || s === "timeout" || s === "invalid_password" || s === "invalid_credentials";
     }
 
     // Internal connect-flow state.
@@ -187,11 +186,16 @@ Item {
         });
 
         const updateProperties = (index, targetItem, currentItem) => {
-            if (currentItem.signal !== targetItem.signal) wifiListModel.setProperty(index, "signal", targetItem.signal);
-            if (currentItem.secured !== targetItem.secured) wifiListModel.setProperty(index, "secured", targetItem.secured);
-            if (currentItem.enterprise !== targetItem.enterprise) wifiListModel.setProperty(index, "enterprise", targetItem.enterprise);
-            if (currentItem.connected !== targetItem.connected) wifiListModel.setProperty(index, "connected", targetItem.connected);
-            if (currentItem.saved !== targetItem.saved) wifiListModel.setProperty(index, "saved", targetItem.saved);
+            if (currentItem.signal !== targetItem.signal)
+                wifiListModel.setProperty(index, "signal", targetItem.signal);
+            if (currentItem.secured !== targetItem.secured)
+                wifiListModel.setProperty(index, "secured", targetItem.secured);
+            if (currentItem.enterprise !== targetItem.enterprise)
+                wifiListModel.setProperty(index, "enterprise", targetItem.enterprise);
+            if (currentItem.connected !== targetItem.connected)
+                wifiListModel.setProperty(index, "connected", targetItem.connected);
+            if (currentItem.saved !== targetItem.saved)
+                wifiListModel.setProperty(index, "saved", targetItem.saved);
         };
 
         // Sync target array to wifiListModel incrementally

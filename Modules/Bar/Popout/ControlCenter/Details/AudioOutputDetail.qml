@@ -10,12 +10,12 @@ AudioDeviceList {
     deviceIcon: "volume_up"
     emptyText: "No output devices found"
     defaultNode: Pipewire.defaultAudioSink
-    filterNodes: function(nodes) {
-        return nodes.filter((n) => {
+    filterNodes: function (nodes) {
+        return nodes.filter(n => {
             return n.audio !== null && n.isSink === true && !n.isStream;
         });
     }
-    setDefault: function(node) {
+    setDefault: function (node) {
         MatusAudioService.setDefaultSink(node);
     }
 }

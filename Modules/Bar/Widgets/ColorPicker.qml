@@ -31,7 +31,7 @@ MatusBarIconWidget {
 
         running: false
         command: ["hyprpicker", "-a", "-l"]
-        onExited: function(exitCode) {
+        onExited: function (exitCode) {
             const hex = pickerCollector.text.trim();
             // Escape/cancel exits non-zero or with no output — skip feedback.
             if (exitCode !== 0 || hex.length === 0) {

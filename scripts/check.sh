@@ -19,22 +19,9 @@ if [ ${#qml_files[@]} -eq 0 ]; then
     exit 0
 fi
 
-echo -e "${BOLD}=== Checking QML formatting (qmlformat) ===${RESET}"
-format_warnings=0
-for file in "${qml_files[@]}"; do
-    rel="${file#$ROOT_DIR/}"
-    formatted=$(qmlformat -n "$file" 2>/dev/null || true)
-    if [ -z "$formatted" ]; then
-        continue
-    fi
-    diff_out=$(diff "$file" - <<<"$formatted" 2>&1) || true
-    if [ -n "$diff_out" ]; then
-        echo -e "  ${YELLOW}FORMAT HINT${RESET}: $rel (qmlformat would reformat; linter ordering takes priority)"
-        format_warnings=1
-    fi
-done
-if [ $format_warnings -eq 0 ]; then
-    echo -e "  ${GREEN}All files formatted correctly.${RESET}"
+echo -e "${BOLD}=== Checking QML formatting (qmlls, same as VS Code) ===${RESET}"
+if ! python3 "$SCRIPT_DIR/qmlformat.py" --check "${qml_files[@]}"; then
+    failed=1
 fi
 echo
 
@@ -45,7 +32,7 @@ fi
 echo
 
 if [ $failed -ne 0 ]; then
-    echo -e "${BOLD}${RED}Convention violations found.${RESET}"
+    echo -e "${BOLD}${RED}Formatting or convention violations found.${RESET}"
     exit 1
 else
     echo -e "${BOLD}${GREEN}All checks passed.${RESET}"

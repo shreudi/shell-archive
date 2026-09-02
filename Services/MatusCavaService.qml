@@ -78,10 +78,10 @@ Item {
 
     Connections {
         function onVisualizerBarsChanged() {
-            configRestartTimer.restart()
+            configRestartTimer.restart();
         }
         function onVisualizerSourceChanged() {
-            configRestartTimer.restart()
+            configRestartTimer.restart();
         }
 
         target: MatusConfig

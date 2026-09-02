@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Animations
-import qs.Components.Visual
 import qs.Components.Shapes
+import qs.Components.Visual
 
 // Single calendar day cell: circular highlight on today, hover/press tint on
 // in-month days, faded when out-of-month (not clickable). Today's cell pops

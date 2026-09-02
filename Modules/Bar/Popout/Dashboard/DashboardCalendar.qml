@@ -1,12 +1,12 @@
 pragma ComponentBehavior: Bound
 
+import "calendar_layout.js" as CalendarLayout
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
-import "calendar_layout.js" as CalendarLayout
 
 // Month calendar for the dashboard home view (ported from nandoroid-shell's
 // CalendarWidget): month/year header with jump-to-today + chevron navigation,
