@@ -1,5 +1,11 @@
 {
     "qt-core.qtInstallationRoot": "/usr/lib/qt6",
     "editor.defaultFormatter": "theqtcompany.qt-qml",
-    "editor.formatOnSave": true
+    "editor.formatOnSave": true,
+    "[qml]": {
+        "editor.defaultFormatter": "Delgan.qml-format"
+    },
+    "[jsonc]": {
+        "editor.defaultFormatter": "vscode.json-language-features"
+    }
 }
