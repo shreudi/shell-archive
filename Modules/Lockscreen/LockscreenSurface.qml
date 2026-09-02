@@ -118,9 +118,13 @@ WlSessionLockSurface {
         }
     }
 
-    // Refocus the key handler on outside clicks
+    // Refocus the key handler on outside clicks.
+    // hoverEnabled makes this a full-surface hover sink (gotchas §14): lock
+    // UI (power button, error rows) materializes under a stationary cursor
+    // after the surface maps.
     MouseArea {
         anchors.fill: parent
+        hoverEnabled: true
         onClicked: root.restoreFocus()
     }
 

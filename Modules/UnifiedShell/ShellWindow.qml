@@ -74,6 +74,18 @@ PanelWindow {
     }
 
     // --- Z-Stack ---
+    // z0: full-window hover sink — gotchas §14: hover-enabled MouseAreas
+    // materializing under a stationary cursor (launcher rows, tray icons,
+    // bar/dock widgets) poison the pointer velocity tracker unless every
+    // hover pass in this window finds a hoverable leaf. Hover-only; never
+    // consumes clicks.
+    MouseArea {
+        anchors.fill: parent
+        z: 0
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+    }
+
     // z1: shell backgrounds (frame ring + bar/dock/popout surfaces)
     ShellBackgrounds {
         anchors.fill: parent

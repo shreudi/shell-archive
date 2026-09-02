@@ -81,5 +81,15 @@ FloatingWindow {
         id: contentItem
 
         anchors.fill: parent
+
+        // Hover sink — gotchas §14: Hub/Polkit page content (rows, thumbnails,
+        // buttons) materializes under a stationary cursor; every hover pass in
+        // this window must find a hoverable leaf. Declared first so consumer
+        // content aliases in above it. Hover-only; never consumes clicks.
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
+        }
     }
 }

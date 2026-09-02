@@ -143,8 +143,12 @@ Item {
                 }
 
                 // Consume clicks inside the card and return focus to the wrapper.
+                // hoverEnabled turns this into a full-card hover sink (gotchas
+                // §14): confirm popup bodies re-instantiate on every open and
+                // power menu rows materialize under a stationary cursor.
                 MouseArea {
                     anchors.fill: parent
+                    hoverEnabled: true
                     onClicked: function (event) {
                         animatedWrapper.forceActiveFocus();
                         event.accepted = true;
