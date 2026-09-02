@@ -10,7 +10,7 @@ HubPageBase {
     isSubPage: true
 
     HubSectionHeader {
-        text: "Ring Styling"
+        text: "Styling"
         first: true
     }
 
@@ -35,6 +35,20 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    MatusToggleRow {
+        first: false
+        last: false
+        iconName: "pill"
+        title: "Pill background"
+        active: MatusConfig.barMonitorPill
+        subtitle: MatusConfig.barMonitorPill ? "Wrap the monitor in a compact pill" : "Show the monitor without a background"
+        checked: MatusConfig.barMonitorPill
+        onToggled: {
+            MatusConfig.barMonitorPill = !MatusConfig.barMonitorPill;
+            MatusLogger.log("Set", "Monitor pill background: " + MatusConfig.barMonitorPill);
+        }
     }
 
     MatusToggleRow {

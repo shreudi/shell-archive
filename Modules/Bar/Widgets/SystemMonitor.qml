@@ -12,7 +12,6 @@ MatusBarWidget {
     id: root
 
     // --- Local State ---
-    // Ring accents flip to error past the user's warning thresholds.
     readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.barMonitorCpuWarningThreshold
     readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold
     readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.barMonitorTempWarningThreshold
@@ -23,55 +22,75 @@ MatusBarWidget {
     readonly property color tempAccent: tempWarning ? Theming.error : Theming.primary
     readonly property color gpuAccent: gpuWarning ? Theming.error : Theming.surfaceOn
     readonly property color gpuTempAccent: gpuTempWarning ? Theming.error : Theming.primary
+    readonly property bool pill: MatusConfig.barMonitorPill
+    readonly property real ringScale: pill ? 0.90 : 1
+    readonly property int pillPadH: Math.round(10 * Theming.paddingMultiplier)
+    readonly property int pillPadV: Math.round(5 * Theming.paddingMultiplier)
 
     onClicked: MatusOverlays.toggleSystemMonitor()
 
-    // Resource monitor slots — rings plus optional percentage readouts.
-    // The disk ring was retired when GPU metrics landed; MatusResourceService
-    // still tracks diskUsage/diskHistory for a future revival.
-    RowLayout {
-        spacing: Math.round(6 * Theming.spacingMultiplier)
+    // Pill frame (only visible if pill mode is enabled)
+    Item {
+        implicitWidth: slotsRow.implicitWidth + (root.pill ? root.pillPadH * 2 : 0)
+        implicitHeight: slotsRow.implicitHeight + (root.pill ? root.pillPadV * 2 : 0)
 
-        MonitorSlot {
-            slotIndex: 0
-            shown: MatusConfig.barMonitorShowCpu
-            value: MatusResourceService.cpuUsage / 100
-            iconName: "memory"
-            accent: root.cpuAccent
+        Rectangle {
+            anchors.fill: parent
+            visible: root.pill
+            radius: Theming.radiusPill
+            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
         }
 
-        MonitorSlot {
-            slotIndex: 1
-            shown: MatusConfig.barMonitorShowMemory
-            value: MatusResourceService.memUsage / 100
-            iconName: "memory_alt"
-            accent: root.memoryAccent
-        }
+        // Resource monitor slots — rings plus optional percentage readouts.
+        // The disk ring was retired when GPU metrics landed; MatusResourceService
+        // still tracks diskUsage/diskHistory for a future revival.
+        RowLayout {
+            id: slotsRow
 
-        MonitorSlot {
-            slotIndex: 2
-            shown: MatusConfig.barMonitorShowTemp
-            value: MatusResourceService.cpuTemp / 100
-            iconName: "thermostat"
-            accent: root.tempAccent
-            labelSuffix: "°"
-        }
+            anchors.centerIn: parent
+            spacing: Math.round(6 * Theming.spacingMultiplier)
 
-        MonitorSlot {
-            slotIndex: 3
-            shown: MatusConfig.barMonitorShowGpu
-            value: MatusGpuService.gpuUsage / 100
-            iconName: "developer_board"
-            accent: root.gpuAccent
-        }
+            MonitorSlot {
+                slotIndex: 0
+                shown: MatusConfig.barMonitorShowCpu
+                value: MatusResourceService.cpuUsage / 100
+                iconName: "memory"
+                accent: root.cpuAccent
+            }
 
-        MonitorSlot {
-            slotIndex: 4
-            shown: MatusConfig.barMonitorShowGpuTemp
-            value: MatusGpuService.gpuTemp / 100
-            iconName: "device_thermostat"
-            accent: root.gpuTempAccent
-            labelSuffix: "°"
+            MonitorSlot {
+                slotIndex: 1
+                shown: MatusConfig.barMonitorShowMemory
+                value: MatusResourceService.memUsage / 100
+                iconName: "memory_alt"
+                accent: root.memoryAccent
+            }
+
+            MonitorSlot {
+                slotIndex: 2
+                shown: MatusConfig.barMonitorShowTemp
+                value: MatusResourceService.cpuTemp / 100
+                iconName: "thermostat"
+                accent: root.tempAccent
+                labelSuffix: "°"
+            }
+
+            MonitorSlot {
+                slotIndex: 3
+                shown: MatusConfig.barMonitorShowGpu
+                value: MatusGpuService.gpuUsage / 100
+                iconName: "developer_board"
+                accent: root.gpuAccent
+            }
+
+            MonitorSlot {
+                slotIndex: 4
+                shown: MatusConfig.barMonitorShowGpuTemp
+                value: MatusGpuService.gpuTemp / 100
+                iconName: "device_thermostat"
+                accent: root.gpuTempAccent
+                labelSuffix: "°"
+            }
         }
     }
 
@@ -88,12 +107,7 @@ MatusBarWidget {
         property string labelSuffix: "%"
 
         // --- Local State ---
-        // Animated sweep in degrees driving the ring arcs. Plain property kept
-        // in sync imperatively (MatusCircularProgress pattern) so live values
-        // glide between polls and hover replays can cut cleanly to zero.
         property real sweep: 0
-        // Raised with the staggered hover replay, cleared instantly on exit —
-        // drives the icon fill morph so glyphs fill in with the wave.
         property bool hoverActive: false
         readonly property real degree: Math.max(0, Math.min(360, value * 360))
 
@@ -140,8 +154,8 @@ MatusBarWidget {
             font.variableAxes: Theming.fontAxesMedium
         }
 
-        // Hover replay stagger — first ring fires immediately, the rest each a
-        // few frames apart so the reveal waves across the widget.
+        // Hover replay delay, first ring trigger
+        // first then subsequent rings staggered by 45ms each.
         Timer {
             id: replayTimer
 
@@ -197,7 +211,7 @@ MatusBarWidget {
         property color accent: Theming.primary
 
         // --- Geometry ---
-        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.82) // match matus bar icon widget size
+        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.82 * root.ringScale)
         readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
         readonly property real center: ringSize / 2
@@ -243,8 +257,6 @@ MatusBarWidget {
             }
         }
 
-        // Centered glyph — mirrors MatusIconButton's centering (fill + h/v align).
-        // FILL axis morphs outlined → filled along the hover wave.
         MatusIcon {
             text: ring.iconName
             fill: ring.hovered ? 1 : 0
@@ -264,7 +276,7 @@ MatusBarWidget {
         }
     }
 
-    // Outline ring (end4 style): value arc + dimmed track arc, each inset by
+    // Outline ring : value arc + dimmed track arc, each inset by
     // a gap angle so the round caps never touch at any fill level. Both arcs
     // track the animated sweep so the track recedes as the value springs in.
     component OutlineRing: Item {
@@ -277,7 +289,7 @@ MatusBarWidget {
         property color accent: Theming.primary
 
         // --- Geometry ---
-        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.82) // match matus bar icon widget size
+        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.82 * root.ringScale) // match matus bar icon widget size
         readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
         readonly property real center: ringSize / 2
@@ -326,8 +338,6 @@ MatusBarWidget {
             }
         }
 
-        // Centered glyph — mirrors MatusIconButton's centering (fill + h/v align).
-        // FILL axis morphs outlined → filled along the hover wave.
         MatusIcon {
             text: outline.iconName
             fill: outline.hovered ? 1 : 0

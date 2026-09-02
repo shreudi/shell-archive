@@ -74,6 +74,7 @@ Item {
     property alias barMonitorGpuSelection: adapter.barMonitorGpuSelection
     property alias barMonitorShowValue: adapter.barMonitorShowValue
     property alias barMonitorRingStyle: adapter.barMonitorRingStyle
+    property alias barMonitorPill: adapter.barMonitorPill
     property alias barMonitorCpuWarningThreshold: adapter.barMonitorCpuWarningThreshold
     property alias barMonitorMemoryWarningThreshold: adapter.barMonitorMemoryWarningThreshold
     property alias barMonitorTempWarningThreshold: adapter.barMonitorTempWarningThreshold
@@ -173,6 +174,7 @@ Item {
         readonly property int barMonitorGpuSelection: 0
         readonly property bool barMonitorShowValue: false
         readonly property string barMonitorRingStyle: "filled"
+        readonly property bool barMonitorPill: false
         readonly property int barMonitorCpuWarningThreshold: 90
         readonly property int barMonitorMemoryWarningThreshold: 95
         readonly property int barMonitorTempWarningThreshold: 80
@@ -363,6 +365,7 @@ Item {
             property int barMonitorGpuSelection: root.defaults.barMonitorGpuSelection
             property bool barMonitorShowValue: root.defaults.barMonitorShowValue
             property string barMonitorRingStyle: root.defaults.barMonitorRingStyle
+            property bool barMonitorPill: root.defaults.barMonitorPill
             property int barMonitorCpuWarningThreshold: root.defaults.barMonitorCpuWarningThreshold
             property int barMonitorMemoryWarningThreshold: root.defaults.barMonitorMemoryWarningThreshold
             property int barMonitorTempWarningThreshold: root.defaults.barMonitorTempWarningThreshold

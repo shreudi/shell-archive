@@ -250,6 +250,7 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `barMonitorGpuSelection` | `int` | `0` | — | Index of the monitored GPU (multi-GPU systems) |
 | `barMonitorShowValue` | `bool` | `false` | — | Show percentage readout next to monitor rings |
 | `barMonitorRingStyle` | `string` | `"filled"` | — | Monitor ring style (`"filled"` = pie disc, `"outline"` = gapped arcs) |
+| `barMonitorPill` | `bool` | `false` | — | Wrap the monitor in a pill background (rings shrink slightly) |
 | `barMonitorCpuWarningThreshold` | `int` | `90` | — | CPU % above which the monitor ring turns error color |
 | `barMonitorMemoryWarningThreshold` | `int` | `95` | — | Memory % above which the monitor ring turns error color |
 | `barMonitorTempWarningThreshold` | `int` | `80` | — | CPU °C above which the temperature ring turns error color |
