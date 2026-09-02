@@ -13,10 +13,6 @@ HubPageBase {
         width: parent.width
     }
 
-    WeatherSettings {
-        width: parent.width
-    }
-
     HubSectionHeader {
         first: false
         text: "System Services"

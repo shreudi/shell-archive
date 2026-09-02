@@ -100,6 +100,11 @@ Singleton {
                 Component {
                     SystemMonitorSettings {}
                 }
+
+                // id: 7
+                Component {
+                    WeatherSettings {}
+                }
             }
         },
         // 5 — Services

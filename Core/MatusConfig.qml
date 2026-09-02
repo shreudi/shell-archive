@@ -13,6 +13,7 @@ Item {
     readonly property string configPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/settings.json"
 
     property alias weatherLocation: adapter.weatherLocation
+    property alias weatherIconSide: adapter.weatherIconSide
 
     property alias nightLightEnabled: adapter.nightLightEnabled
     property alias nightLightNightTemp: adapter.nightLightNightTemp
@@ -120,6 +121,7 @@ Item {
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
+        readonly property string weatherIconSide: "left"
         readonly property bool nightLightEnabled: false
         readonly property int nightLightNightTemp: 4500
         readonly property int nightLightDayTemp: 6500
@@ -306,6 +308,7 @@ Item {
             // idleInhibited is intentionally NOT in defaults (transient runtime flag).
 
             property string weatherLocation: root.defaults.weatherLocation
+            property string weatherIconSide: root.defaults.weatherIconSide
 
             property bool nightLightEnabled: root.defaults.nightLightEnabled
             property int nightLightNightTemp: root.defaults.nightLightNightTemp

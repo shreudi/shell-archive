@@ -38,6 +38,17 @@ HubPageBase {
     }
 
     HubNavRow {
+        id: weatherRow
+
+        first: false
+        last: false
+        iconName: "partly_cloudy_day"
+        title: "Weather Settings"
+        subtitle: "Weather location and bar widget icon side"
+        onClicked: root.hubState.openSubPage(7)
+    }
+
+    HubNavRow {
         id: trayRow
 
         first: false
