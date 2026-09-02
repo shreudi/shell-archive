@@ -20,7 +20,7 @@ Rectangle {
     implicitWidth: Math.round(baseWidth * Theming.paddingMultiplier)
     implicitHeight: Math.round(baseHeight * Theming.paddingMultiplier)
     radius: Theming.radiusLg
-    color: Theming.surfaceContainerHigh
+    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
     // Centered icon + title
     Column {
