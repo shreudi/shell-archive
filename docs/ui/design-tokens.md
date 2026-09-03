@@ -92,7 +92,7 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 
 ### 3.4 Dock Dimensions (Scaled by `paddingMultiplier`)
 *   `dockIconSize` (35px): App icon size in the dock.
- *   `dockHeight` (64px): Full dock bar height (reserved by exclusive zone).
+ *   `dockHeight` (52px connected / 58px float): Full dock bar height (reserved by exclusive zone).
 *   `dockPanelWidth` (520px): Launcher panel width when open.
 *   `dockMinWidth` (160px): Minimum dock pill width when collapsed.
 

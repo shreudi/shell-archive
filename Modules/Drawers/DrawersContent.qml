@@ -30,6 +30,9 @@ Item {
     readonly property int frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     // Hidden travel below the visible drawer so overshoot animations never clip.
     readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    // Bottom paint headroom so connected-mode running dots can overhang the
+    // dock's bottom edge without being clipped by the viewport.
+    readonly property int dotOverhangBuffer: MatusConfig.barMode === "connected" ? 4 * Theming.paddingMultiplier : 0
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
     readonly property bool showDock: !launcherActive && dockInstance.isActive
     readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && (!MatusConfig.dockPinned || (MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock))
@@ -152,9 +155,9 @@ Item {
         id: drawerViewport
 
         width: root.targetWidth
-        height: drawerContent.height + root.overshootBuffer
+        height: drawerContent.height + root.overshootBuffer + root.dotOverhangBuffer
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.frameInset
+        anchors.bottomMargin: root.frameInset - root.dotOverhangBuffer
         anchors.horizontalCenter: parent.horizontalCenter
         clip: true
         focus: true
@@ -172,10 +175,9 @@ Item {
             id: drawerContent
 
             x: 0
-            y: root.overshootBuffer + (drawerContent.height * (1 - root.revealProgress))
+            y: root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)
             width: parent.width
             height: root.targetHeight
-            clip: true
 
             Dock {
                 id: dockInstance

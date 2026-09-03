@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
-import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Services
@@ -21,6 +20,8 @@ Button {
     property int lastFocused: -1
     property real countDotWidth: 10
     property real countDotHeight: 4
+    // Connected mode sits glyphs lower so the icon+dot composite centers in the dock.
+    readonly property int connectedYOffset: MatusConfig.barMode === "connected" ? 4 * Theming.paddingMultiplier : 0
 
     // --- Derived Entry State ---
     readonly property bool isSeparator: appToplevel?.appId === "SEPARATOR"
@@ -42,6 +43,8 @@ Button {
     implicitWidth: isSeparator ? Theming.spacing : iconSize + Theming.spacingMd
     implicitHeight: iconSize + Theming.spacingMd
     padding: 0
+    topInset: connectedYOffset
+    bottomInset: -connectedYOffset
 
     // Hover / press tint background.
     background: Rectangle {
@@ -69,7 +72,9 @@ Button {
         // Vertical divider between pinned and running app sections.
         Rectangle {
             visible: root.isSeparator
-            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: root.connectedYOffset
             width: 2
             height: root.iconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -101,7 +106,9 @@ Button {
             Image {
                 id: appIcon
 
-                anchors.centerIn: parent
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: root.connectedYOffset
                 width: root.iconSize
                 height: root.iconSize
                 source: root.iconSource
@@ -120,9 +127,11 @@ Button {
 
             // Running instance dots — up to 3, collapses to pill on overflow.
             Row {
+                id: instanceDots
+
                 visible: root.showIndicators
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: -4
+                anchors.bottomMargin: -root.connectedYOffset
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 3
 
