@@ -194,7 +194,7 @@ Item {
                 property bool isOccupied: ws ? (!ws.active && ws.toplevels?.values?.length > 0) : false
 
                 property int currentShape: MaterialShape.Shape.Circle
-                property real shapeScale: isActive ? 0.75 : (isOccupied ? 0.45 : 1 / 3)
+                property real shapeScale: isActive ? 0.70 : (isOccupied ? 0.40 : 1 / 3)
 
                 function applyShape() {
                     if (isActive)
