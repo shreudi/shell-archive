@@ -77,12 +77,13 @@ MouseArea {
         asynchronous: true
         layer.enabled: MatusConfig.barTrayIconStyle !== 0
 
+        // Colorization effect for monochrome or tinted icons
         layer.effect: MultiEffect {
-            colorization: MatusConfig.barTrayIconStyle === 2 ? 1 : 0.4
+            colorization: 0.9
             colorizationColor: Theming.primary
-            saturation: MatusConfig.barTrayIconStyle === 2 ? -1 : -0.25
+            saturation: MatusConfig.barTrayIconStyle === 2 ? -1 : 0
             contrast: MatusConfig.barTrayIconStyle === 2 ? 0.25 : 0
-            brightness: MatusConfig.barTrayIconStyle === 2 ? -0.25 : 0
+            brightness: MatusConfig.barTrayIconStyle === 2 ? -0.25 : 0.15
         }
     }
 }
