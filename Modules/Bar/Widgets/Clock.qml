@@ -98,8 +98,8 @@ MatusBarWidget {
         Item {
             // Whole-widget background pill. Asymmetric
             // padding: the bare date text needs more breathing room on the left
-            readonly property int padLeft: Math.round(10 * Theming.paddingMultiplier)
-            readonly property int padRight: Math.round(6 * Theming.paddingMultiplier)
+            readonly property int padLeft: Math.round(8 * Theming.paddingMultiplier)
+            readonly property int padRight: Math.round(4 * Theming.paddingMultiplier)
 
             implicitWidth: materialRow.implicitWidth + (MatusConfig.clockPillBackground ? padLeft + padRight : 0)
             implicitHeight: 34 * Theming.paddingMultiplier // slightly larger than bar pill
@@ -134,8 +134,8 @@ MatusBarWidget {
                 Rectangle {
                     Layout.alignment: Qt.AlignVCenter
 
-                    implicitWidth: timeText.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
-                    implicitHeight: Theming.barPillHeight
+                    implicitWidth: timeText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                     radius: Theming.radiusPill
                     color: Theming.primary
 
@@ -161,8 +161,8 @@ MatusBarWidget {
 
                     Layout.alignment: Qt.AlignVCenter
                     Layout.leftMargin: -Math.round(10 * Theming.paddingMultiplier)
-                    implicitWidth: meridianText.implicitWidth + Math.round(8 * Theming.paddingMultiplier)
-                    implicitHeight: Theming.barPillHeight
+                    implicitWidth: meridianText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                     radius: Theming.radiusPill
                     color: Theming.tertiaryContainer
 

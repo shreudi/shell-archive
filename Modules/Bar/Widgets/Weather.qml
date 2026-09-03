@@ -14,8 +14,8 @@ MatusBarWidget {
     // the icon side has less padding than the text side
     Item {
         readonly property bool iconRight: MatusConfig.weatherIconSide === "right"
-        readonly property int padLeft: Math.round((iconRight ? 8 : 6) * Theming.paddingMultiplier)
-        readonly property int padRight: Math.round((iconRight ? 6 : 8) * Theming.paddingMultiplier)
+        readonly property int padLeft: Math.round((iconRight ? 8 : 4) * Theming.paddingMultiplier)
+        readonly property int padRight: Math.round((iconRight ? 4 : 8) * Theming.paddingMultiplier)
 
         width: implicitWidth
         height: implicitHeight
@@ -42,7 +42,7 @@ MatusBarWidget {
                 Layout.alignment: Qt.AlignVCenter
 
                 implicitWidth: weatherIcon.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
-                implicitHeight: 26 * Theming.paddingMultiplier
+                implicitHeight: Math.round(26 * Theming.paddingMultiplier)
                 radius: Theming.radiusPill
                 color: Theming.primary
 
