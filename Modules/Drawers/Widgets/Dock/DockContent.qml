@@ -122,7 +122,7 @@ Button {
             Row {
                 visible: root.showIndicators
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: -2
+                anchors.bottomMargin: -4
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 3
 

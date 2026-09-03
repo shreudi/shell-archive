@@ -259,7 +259,7 @@ Item {
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: root.revealProgress > root.targetRevealProgress ? Theming.motionDurationFastEffects : Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.launcherActive ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
         }

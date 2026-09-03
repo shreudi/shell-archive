@@ -63,7 +63,7 @@ Item {
         id: dockRow
 
         anchors.centerIn: parent
-        spacing: Theming.spacing
+        spacing: Theming.spacingMd
 
         Repeater {
             model: MatusTaskbarService.apps

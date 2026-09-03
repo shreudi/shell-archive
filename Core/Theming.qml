@@ -335,7 +335,7 @@ Item {
     // --- Dock Dimension Tokens (scaled by paddingMultiplier) ---
 
     readonly property int dockIconSize: Math.round(35 * paddingMultiplier)
-    readonly property int dockHeight: Math.round(52 * paddingMultiplier)
+    readonly property int dockHeight: Math.round(58 * paddingMultiplier)
     readonly property int dockPanelWidth: Math.round(520 * paddingMultiplier)
     readonly property int dockMinWidth: Math.round(160 * paddingMultiplier)
 
