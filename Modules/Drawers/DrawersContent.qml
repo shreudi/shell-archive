@@ -188,6 +188,8 @@ Item {
                 opacity: (root.launcherActive || !dockInstance.isActive) ? 0 : 1
                 visible: opacity > 0.01
 
+                onLauncherRequested: root.toggleLauncher()
+
                 Behavior on opacity {
                     NumberAnimation {
                         duration: Theming.motionDurationFastEffects

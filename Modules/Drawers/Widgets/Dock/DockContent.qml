@@ -20,8 +20,6 @@ Button {
     property int lastFocused: -1
     property real countDotWidth: 10
     property real countDotHeight: 4
-    // Connected mode sits glyphs lower so the icon+dot composite centers in the dock.
-    readonly property int connectedYOffset: MatusConfig.barMode === "connected" ? 4 * Theming.paddingMultiplier : 0
 
     // --- Derived Entry State ---
     readonly property bool isSeparator: appToplevel?.appId === "SEPARATOR"
@@ -43,8 +41,8 @@ Button {
     implicitWidth: isSeparator ? Theming.spacing : iconSize + Theming.spacingMd
     implicitHeight: iconSize + Theming.spacingMd
     padding: 0
-    topInset: connectedYOffset
-    bottomInset: -connectedYOffset
+    topInset: Theming.dockConnectedYOffset
+    bottomInset: -Theming.dockConnectedYOffset
 
     // Hover / press tint background.
     background: Rectangle {
@@ -74,7 +72,7 @@ Button {
             visible: root.isSeparator
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: root.connectedYOffset
+            anchors.verticalCenterOffset: Theming.dockConnectedYOffset
             width: 2
             height: root.iconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -108,7 +106,7 @@ Button {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: root.connectedYOffset
+                anchors.verticalCenterOffset: Theming.dockConnectedYOffset
                 width: root.iconSize
                 height: root.iconSize
                 source: root.iconSource
@@ -131,7 +129,7 @@ Button {
 
                 visible: root.showIndicators
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: -root.connectedYOffset
+                anchors.bottomMargin: -Theming.dockConnectedYOffset
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 3
 

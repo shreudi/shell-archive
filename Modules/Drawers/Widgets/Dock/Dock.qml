@@ -1,9 +1,11 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
+import qs.Components.Buttons
 import qs.Components.Overlays
 
 // Dock widget: horizontal strip of pinned apps, a separator, then running apps
@@ -11,7 +13,7 @@ import qs.Components.Overlays
 Item {
     id: root
 
-    // --- Host-provided Context ---
+    // --- Public API ---
     property var panelScreen: null
     property bool hovered: false
 
@@ -58,12 +60,44 @@ Item {
         return (currentMonitor && currentMonitor.activeWorkspace) ? currentMonitor.activeWorkspace.hasFullscreen : false;
     }
 
-    // Dock content — app buttons from the taskbar model (pinned + running).
-    Row {
+    signal launcherRequested
+
+    // Dock content — pin action, app buttons from the taskbar model
+    // (pinned + running), then the launcher opener.
+    RowLayout {
         id: dockRow
 
         anchors.centerIn: parent
         spacing: Theming.spacingMd
+
+        MatusIconButton {
+            id: pinButton
+
+            visible: MatusConfig.dockShowPinButton
+            iconName: "keep"
+            iconColor: Theming.surfaceOn
+            iconSize: Theming.iconSizeMd
+            active: MatusConfig.dockPinned
+            Layout.alignment: Qt.AlignVCenter
+            // topMargin = 2 * offset shifts a vCenter-aligned child down by offset,
+            // matching the connected-mode glyph shift applied inside DockContent.
+            Layout.topMargin: 2 * Theming.dockConnectedYOffset
+
+            onClicked: {
+                MatusConfig.dockPinned = !MatusConfig.dockPinned;
+                MatusLogger.log("Dock", (MatusConfig.dockPinned ? "Pinned" : "Unpinned") + " dock");
+            }
+        }
+
+        // Divider between the pin action and the app list.
+        Rectangle {
+            visible: pinButton.visible
+            Layout.alignment: Qt.AlignVCenter
+            Layout.topMargin: 2 * Theming.dockConnectedYOffset
+            implicitWidth: 2
+            implicitHeight: Theming.dockIconSize * 0.6
+            color: Theming.withAlpha(Theming.surfaceOn, 0.15)
+        }
 
         Repeater {
             model: MatusTaskbarService.apps
@@ -71,6 +105,7 @@ Item {
             delegate: DockContent {
                 required property var modelData
 
+                Layout.alignment: Qt.AlignVCenter
                 appToplevel: modelData
 
                 onUnpinRequested: function (appId) {
@@ -78,6 +113,29 @@ Item {
                     unpinPopup.show("Unpin App", "", "Are you sure you want to remove this app from the dock?", "Unpin");
                 }
             }
+        }
+
+        // Divider between the app list and the launcher opener.
+        Rectangle {
+            visible: launcherButton.visible
+            Layout.alignment: Qt.AlignVCenter
+            Layout.topMargin: 2 * Theming.dockConnectedYOffset
+            implicitWidth: 2
+            implicitHeight: Theming.dockIconSize * 0.6
+            color: Theming.withAlpha(Theming.surfaceOn, 0.15)
+        }
+
+        MatusIconButton {
+            id: launcherButton
+
+            visible: MatusConfig.dockShowLauncherButton
+            iconName: "apps"
+            iconColor: Theming.surfaceOn
+            iconSize: Theming.iconSizeMd
+            Layout.alignment: Qt.AlignVCenter
+            Layout.topMargin: 2 * Theming.dockConnectedYOffset
+
+            onClicked: root.launcherRequested()
         }
     }
 

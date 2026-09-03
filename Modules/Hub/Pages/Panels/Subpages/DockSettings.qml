@@ -68,6 +68,36 @@ HubPageBase {
         }
     }
 
+    MatusToggleRow {
+        visible: MatusConfig.dockEnabled
+        first: false
+        last: false
+        iconName: "keep"
+        title: "Show pin button"
+        subtitle: "Show a quick pin toggle at the start of the dock"
+        active: MatusConfig.dockShowPinButton
+        checked: MatusConfig.dockShowPinButton
+        onToggled: {
+            MatusConfig.dockShowPinButton = !MatusConfig.dockShowPinButton;
+            MatusLogger.log("Set", "Dock pin button: " + MatusConfig.dockShowPinButton);
+        }
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.dockEnabled
+        first: false
+        last: false
+        iconName: "apps"
+        title: "Show launcher button"
+        subtitle: "Show a button that opens the app launcher at the end of the dock"
+        active: MatusConfig.dockShowLauncherButton
+        checked: MatusConfig.dockShowLauncherButton
+        onToggled: {
+            MatusConfig.dockShowLauncherButton = !MatusConfig.dockShowLauncherButton;
+            MatusLogger.log("Set", "Dock launcher button: " + MatusConfig.dockShowLauncherButton);
+        }
+    }
+
     MatusTextInputRow {
         id: pinnedAppsRow
 

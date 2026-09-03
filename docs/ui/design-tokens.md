@@ -95,6 +95,7 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
  *   `dockHeight` (52px connected / 58px float): Full dock bar height (reserved by exclusive zone).
 *   `dockPanelWidth` (520px): Launcher panel width when open.
 *   `dockMinWidth` (160px): Minimum dock pill width when collapsed.
+*   `dockConnectedYOffset` (4px, 0 when not connected): Downward glyph shift in connected mode so the icon+dot composite centers; applied by dock entries and end-cap buttons.
 
 ---
 
