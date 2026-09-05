@@ -31,6 +31,7 @@ Item {
     readonly property int historyCount: historyList.length
     readonly property int historyMaxEntries: 50
     property bool historyLoaded: false
+    property var _pendingHistory: []
     property int _historySeq: 0
 
     signal notificationAdded(var notifData)
@@ -220,8 +221,23 @@ Item {
     }
 
     function _addToHistory(notifData) {
-        MatusLogger.error("NotifDBG", "addToHistory t=" + Date.now() % 100000 + " prevLen=" + historyList.length);
-        historyList = [root._historySnapshot(notifData)].concat(historyList).slice(0, historyMaxEntries);
+        var snap = root._historySnapshot(notifData);
+        // Notifications can arrive during scene (re)build before the async
+        // FileView load completes — buffer them or the first save would
+        // overwrite the file with an empty base.
+        if (!historyLoaded) {
+            _pendingHistory = [snap].concat(_pendingHistory);
+            return;
+        }
+        historyList = [snap].concat(historyList).slice(0, historyMaxEntries);
+        _saveHistory();
+    }
+
+    function _flushPendingHistory() {
+        if (!historyLoaded || _pendingHistory.length === 0)
+            return;
+        historyList = _pendingHistory.concat(historyList).slice(0, historyMaxEntries);
+        _pendingHistory = [];
         _saveHistory();
     }
 
@@ -230,10 +246,10 @@ Item {
     }
 
     function _loadHistory() {
-        MatusLogger.error("NotifDBG", "loadHistory t=" + Date.now() % 100000 + " adapter=" + (historyAdapter.notifications || []).length);
         historyList = historyAdapter.notifications || [];
         historyLoaded = true;
         MatusLogger.log("Notif", "History loaded: " + historyList.length + " entries");
+        _flushPendingHistory();
     }
 
     function _dedupInList(notifData) {
@@ -281,7 +297,6 @@ Item {
 
         interval: 200
         onTriggered: {
-            MatusLogger.error("NotifDBG", "save t=" + Date.now() % 100000 + " len=" + root.historyList.length);
             historyAdapter.notifications = root.historyList;
             historyFileView.writeAdapter();
             MatusLogger.log("Notif", "History saved: " + root.historyList.length + " entries");
@@ -296,10 +311,10 @@ Item {
         path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/Matushell/notification_history.json"
         onLoaded: root._loadHistory()
         onLoadFailed: function (error) {
-            MatusLogger.error("NotifDBG", "loadFailed err=" + error);
             if (error === FileViewError.FileNotFound)
                 historyFileView.writeAdapter();
             root.historyLoaded = true;
+            root._flushPendingHistory();
         }
 
         JsonAdapter {
