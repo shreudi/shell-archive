@@ -61,9 +61,9 @@ Item {
     // slower
     Behavior on implicitHeight {
         NumberAnimation {
-            duration: Theming.motionDurationFastEffects
+            duration: Theming.motionDurationDefaultEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects // no need for overshoot
+            easing.bezierCurve: Theming.motionCurveDefaultEffects // no need for overshoot
         }
     }
 
