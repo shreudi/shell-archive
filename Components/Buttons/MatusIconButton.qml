@@ -7,19 +7,16 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
-    enum Variant {
-        Cookie,
-        CookieAlways
-    }
-
     // --- Public API ---
     property string iconName: ""
     property bool active: false
-    property int variant: MatusIconButton.Variant.Cookie
+    property int restShape: MaterialShape.Shape.Circle
+    property int morphShape: MaterialShape.Shape.Cookie9Sided
     property int buttonSize: Theming.iconCircleSize
     property int iconSize: Theming.iconSizeSm
     property bool spinning: false
     property bool clickable: true
+    property bool leapOnActiveHover: false
     property alias hovered: ma.containsMouse
     readonly property bool showCookie: (root.clickable && ma.containsMouse) || root.active
     property color iconColor: root.active ? Theming.primaryOn : Theming.primary
@@ -31,28 +28,31 @@ Rectangle {
 
     signal clicked
 
-    // Replays the cookie's spring leap (enter rotation). Shared by the
-    // show/hide transition and the always-on hover replay below.
+    // Plays the spring leap (enter rotation). A re-engage mid-spin is
+    // ignored, not new state, and would double-spin the button.
     function triggerLeap() {
+        if (!materialBg.springSettled)
+            return;
+
         materialBg.leapRotation = materialBg.leapStartAngle;
         materialBg.springSettled = false;
         materialSpringClock.restart();
     }
 
+    // Morph + leap on every showCookie engage (hover/active) — steady-shape
+    // buttons included, so inactive ones still spin on hover.
     onShowCookieChanged: {
-        if ((root.variant === MatusIconButton.Variant.Cookie || root.variant === MatusIconButton.Variant.CookieAlways) && root.showCookie)
+        if (root.showCookie)
             root.triggerLeap();
     }
 
-    // Always-on cookies never see a showCookie transition — replay the leap on
-    // hover enter so they feel as responsive as the show/hide variant.
+    // Active buttons never see a showCookie edge on hover — replay the leap
+    // only if the consumer opted in.
     onHoveredChanged: {
-        if (root.hovered && root.active && (root.variant === MatusIconButton.Variant.Cookie || root.variant === MatusIconButton.Variant.CookieAlways))
+        if (root.hovered && root.active && root.leapOnActiveHover)
             root.triggerLeap();
     }
 
-    // width/implicitWidth both needed: width for standalone placement,
-    // implicitWidth for Layout sizing — not a redundant pair.
     width: buttonSize
     height: buttonSize
     implicitWidth: buttonSize
@@ -60,7 +60,6 @@ Rectangle {
     radius: width / 2
     color: "transparent"
 
-    // Cookie variant: a MaterialShape renders the background shape
     MaterialShape {
         id: materialBg
 
@@ -79,7 +78,7 @@ Rectangle {
 
         anchors.fill: parent
         visible: true
-        shape: root.variant === MatusIconButton.Variant.CookieAlways ? MaterialShape.Shape.Cookie9Sided : (root.showCookie ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Circle)
+        shape: root.showCookie ? root.morphShape : root.restShape
         color: root.active ? Theming.primary : (root.showCookie ? (root.customHover !== null ? root.customHover : (root.customBgColor !== null ? root.customBgColor : Theming.primaryContainer)) : (root.customBgColor !== null ? root.customBgColor : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)))
         transformOrigin: Item.Center
         rotation: leapRotation
@@ -125,7 +124,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: root.active ? Theming.primaryOn : (root.showCookie ? (root.customIcon !== null ? root.customIcon : (root.customBgColor === null && root.customHover === null && (root.variant === MatusIconButton.Variant.Cookie || root.variant === MatusIconButton.Variant.CookieAlways) ? Theming.primaryContainerOn : root.iconColor)) : root.iconColor)
+        color: root.active ? Theming.primaryOn : (root.showCookie ? (root.customIcon !== null ? root.customIcon : (root.customBgColor === null && root.customHover === null ? Theming.primaryContainerOn : root.iconColor)) : root.iconColor)
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

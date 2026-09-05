@@ -7,6 +7,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 
 Rectangle {
@@ -158,14 +159,14 @@ Rectangle {
         RowLayout {
             spacing: Theming.spacingSm
 
-            // Use Cookie Always with custom colors
+            // Steady cookie shape with custom colors
             MatusIconButton {
                 id: lockButton
 
                 iconName: "lock"
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
-                variant: MatusIconButton.Variant.CookieAlways
+                restShape: MaterialShape.Shape.Cookie9Sided
                 customBgColor: Theming.primaryContainer
                 customHover: Theming.primary
                 customIcon: Theming.primaryOn
@@ -180,7 +181,7 @@ Rectangle {
                 iconName: "power_settings_new"
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
-                variant: MatusIconButton.Variant.CookieAlways
+                restShape: MaterialShape.Shape.Cookie9Sided
                 customBgColor: Theming.primaryContainer
                 customHover: Theming.primary
                 customIcon: Theming.primaryOn

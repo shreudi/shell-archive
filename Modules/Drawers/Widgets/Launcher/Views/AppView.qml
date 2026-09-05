@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Visual
+import qs.Modules.Drawers.Widgets.Launcher
 import qs.Modules.Drawers.Widgets.Launcher.Components
 
 // Apps view: application search results plus ">command" suggestions.
@@ -13,7 +14,6 @@ Item {
 
     // --- Public API ---
     property string filterText: ""
-    property var launcherContent: null
     property int maxVisibleItems: 8
 
     // --- Local State ---
@@ -82,9 +82,7 @@ Item {
 
     function updateCommandSuggestions() {
         const query = commandMode ? filterText.substring(1).toLowerCase().trim() : "";
-        if (!launcherContent || !launcherContent.commands)
-            return;
-        filteredCommands = launcherContent.commands.filter(function (c) {
+        filteredCommands = LauncherCommands.commands.filter(function (c) {
             const nameMatch = c.name.toLowerCase().indexOf(query) !== -1;
             const shorthandMatch = (c.shorthands || []).some(function (s) {
                 return s.toLowerCase().indexOf(query) !== -1;
@@ -93,6 +91,14 @@ Item {
         });
         commandList.currentIndex = filteredCommands.length > 0 ? 0 : -1;
         commandList.positionViewAtIndex(0, ListView.Beginning);
+    }
+
+    // View contract entry point — re-filter from the current filterText.
+    function refresh() {
+        if (commandMode)
+            updateCommandSuggestions();
+        else
+            updateFoundEntries();
     }
 
     onFilterTextChanged: searchDebounceTimer.restart()
@@ -115,12 +121,7 @@ Item {
         id: searchDebounceTimer
 
         interval: 60
-        onTriggered: {
-            if (root.commandMode)
-                root.updateCommandSuggestions();
-            else
-                root.updateFoundEntries();
-        }
+        onTriggered: root.refresh()
     }
 
     // Application search results.
@@ -180,12 +181,7 @@ Item {
 
         required property int index
         required property var modelData
-
-        // Owning list — the ListView.view attached property resolves to null
-        // in nested children (and during teardown), so the wrapper is
-        // referenced directly instead (same pattern as Emoji/Clipboard views).
         property LauncherList list
-
         property url iconSource: ""
         property string iconText: ""
         property string subtitleText: ""
@@ -221,6 +217,7 @@ Item {
             anchors.rightMargin: Theming.spacingMd
             spacing: Theming.spacingMd
 
+            // App icon or command symbol
             Image {
                 source: row.iconSource
                 sourceSize.width: Theming.iconSizeXl
@@ -242,9 +239,10 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 0
 
+                // Name and subtitle
                 Text {
                     text: row.modelData ? row.modelData.name : ""
-                    color: Theming.surfaceOn
+                    color: row.list && row.index === row.list.currentIndex ? Theming.primary : Theming.surfaceOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeNormal
                     font.variableAxes: Theming.fontAxesDemiBold
@@ -254,7 +252,7 @@ Item {
 
                 Text {
                     text: row.subtitleText
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    color: row.list && row.index === row.list.currentIndex ? Theming.secondary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmall
                     elide: Text.ElideRight

@@ -3,13 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
-import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Services
 
-// Dock content entry: app icon with an expressive hover lift and running-instance dots.
-// The separator variant (appId "SEPARATOR") renders as a thin divider.
+// Dock content entry
 Button {
     id: root
 
@@ -38,10 +36,13 @@ Button {
     }
 
     signal unpinRequested(string appId)
+    signal previewHoverChanged(bool hovered)
 
     implicitWidth: isSeparator ? Theming.spacing : iconSize + Theming.spacingMd
     implicitHeight: iconSize + Theming.spacingMd
     padding: 0
+    topInset: Theming.dockConnectedYOffset
+    bottomInset: -Theming.dockConnectedYOffset
 
     // Hover / press tint background.
     background: Rectangle {
@@ -49,7 +50,7 @@ Button {
         color: {
             if (root.pressed)
                 return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
-            if (btnHover.hovered)
+            if (btnHover.hovered && !root.isSeparator)
                 return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
             return "transparent";
         }
@@ -69,22 +70,17 @@ Button {
         // Vertical divider between pinned and running app sections.
         Rectangle {
             visible: root.isSeparator
-            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: Theming.dockConnectedYOffset
             width: 2
             height: root.iconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
         }
 
-        // Decoupled dock content — icon + running indicators isolated as a
-        // transform-able node (shell owns the background tint + clicks; this
-        // node owns the expressive hover reaction). Rest geometry is identical
-        // to the button footprint, so nothing shifts until hovered.
         Item {
             visible: !root.isSeparator
             anchors.fill: parent
-            // Grow upward from the base: the icon lifts/scales while the running
-            // dots stay anchored at the bottom. Visual-only transform — the Row
-            // layout never reflows, so neighbors don't jitter.
             scale: btnHover.hovered ? 1.10 : 1.0
             transformOrigin: Item.Bottom
 
@@ -96,12 +92,13 @@ Button {
                 }
             }
 
-            // Application icon image. Optional primary-color tint matches the
-            // SystemTray tint pattern (see SystemTrayItemWidget.qml).
+            // Application icon image
             Image {
                 id: appIcon
 
-                anchors.centerIn: parent
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: Theming.dockConnectedYOffset
                 width: root.iconSize
                 height: root.iconSize
                 source: root.iconSource
@@ -110,19 +107,21 @@ Button {
                 asynchronous: true
                 layer.enabled: MatusConfig.dockIconStyle !== 0
                 layer.effect: MultiEffect {
-                    colorization: MatusConfig.dockIconStyle === 2 ? 1.0 : 0.40
+                    colorization: 0.9
                     colorizationColor: Theming.primary
-                    saturation: MatusConfig.dockIconStyle === 2 ? -1.0 : -0.25
+                    saturation: MatusConfig.dockIconStyle === 2 ? -1.0 : 0
                     contrast: MatusConfig.dockIconStyle === 2 ? 0.25 : 0.0
-                    brightness: MatusConfig.dockIconStyle === 2 ? -0.25 : 0.0
+                    brightness: MatusConfig.dockIconStyle === 2 ? -0.25 : 0.25
                 }
             }
 
-            // Running instance dots — up to 3, collapses to pill on overflow.
+            // Running instance dots, up to 3, collapses to pill on overflow.
             Row {
+                id: instanceDots
+
                 visible: root.showIndicators
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: -2
+                anchors.bottomMargin: -Theming.dockConnectedYOffset
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 3
 
@@ -164,12 +163,11 @@ Button {
             toplevel.activate();
     }
 
-    // Hover source: Controls Button.hovered does not fire in this masked
-    // WlrLayershell surface, so hover is driven by an explicit HoverHandler
-    // (same mechanism as the dock's contentHoverZone). Safe here — the
-    // MouseArea below is middle/right-click only and never reads containsMouse.
+    // Hover to handle hover scale and preview card hover
     HoverHandler {
         id: btnHover
+
+        onHoveredChanged: root.previewHoverChanged(btnHover.hovered)
     }
 
     // Middle-click launches app, right-click toggles pin.
@@ -184,7 +182,7 @@ Button {
             if (mouse.button === Qt.MiddleButton) {
                 MatusTaskbarService.launchApp(root.appToplevel.appId);
             } else if (mouse.button === Qt.RightButton) {
-                // ponytail: confirm before unpinning, pin instantly
+                // confirm to unpin if pinned, otherwise just pin
                 if (root.appToplevel.pinned) {
                     root.unpinRequested(root.appToplevel.appId);
                 } else {

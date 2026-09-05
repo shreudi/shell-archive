@@ -19,7 +19,17 @@ Item {
     readonly property alias dockEdgeHitbox: bottomEdgeArea
     readonly property alias dockContentHitbox: drawerViewport
     readonly property alias dockBufferHitbox: topBufferArea
+    readonly property alias dockPreviewHitbox: dockPreview
     readonly property alias dockWidget: dockInstance
+
+    // --- Preview Contract (consumed by DockPreviewBackground + ShellMask) ---
+    // DrawersContent fills the window, so these coordinates are window
+    // coordinates
+    readonly property bool previewBgVisible: dockPreview.shown
+    readonly property real previewBgX: dockPreview.x
+    readonly property real previewBgY: dockPreview.y
+    readonly property real previewBgWidth: dockPreview.width
+    readonly property real previewBgHeight: dockPreview.height
 
     // --- Keyboard & Space Reservation ---
     property bool needsKeyboardFocus: launcherActive || pendingOpen
@@ -30,6 +40,9 @@ Item {
     readonly property int frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
     // Hidden travel below the visible drawer so overshoot animations never clip.
     readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    // Bottom paint headroom so connected-mode running dots can overhang the
+    // dock's bottom edge without being clipped by the viewport.
+    readonly property int dotOverhangBuffer: MatusConfig.barMode === "connected" ? 4 * Theming.paddingMultiplier : 0
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
     readonly property bool showDock: !launcherActive && dockInstance.isActive
     readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && (!MatusConfig.dockPinned || (MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock))
@@ -59,23 +72,16 @@ Item {
     // --- Local State ---
     property bool pendingOpen: false
     property bool closingLauncher: false
-    readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered
+    readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered || dockPreview.hovered
 
     // --- Functions ---
     function toggleLauncher() {
         launcherLoader.toggle();
     }
 
-    function toggleClipboard() {
-        launcherLoader.toggleAs("toggleClipboard");
-    }
-
-    function toggleCalculator() {
-        launcherLoader.toggleAs("toggleCalculator");
-    }
-
-    function toggleEmoji() {
-        launcherLoader.toggleAs("toggleEmoji");
+    // To toggle a launcher command view
+    function toggleCommand(name) {
+        launcherLoader.toggleAs("toggleCommand", [name]);
     }
 
     // --- Event Handlers & Connections ---
@@ -119,7 +125,7 @@ Item {
         target: MatusFocusGrab
     }
 
-    // Full-screen click catcher — active only while the launcher is open.
+    // Full-screen click catcher, active only while the launcher is open.
     MouseArea {
         id: outsideClickCatcher
 
@@ -152,9 +158,9 @@ Item {
         id: drawerViewport
 
         width: root.targetWidth
-        height: drawerContent.height + root.overshootBuffer
+        height: drawerContent.height + root.overshootBuffer + root.dotOverhangBuffer
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.frameInset
+        anchors.bottomMargin: root.frameInset - root.dotOverhangBuffer
         anchors.horizontalCenter: parent.horizontalCenter
         clip: true
         focus: true
@@ -172,10 +178,9 @@ Item {
             id: drawerContent
 
             x: 0
-            y: root.overshootBuffer + (drawerContent.height * (1 - root.revealProgress))
+            y: root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)
             width: parent.width
             height: root.targetHeight
-            clip: true
 
             Dock {
                 id: dockInstance
@@ -183,8 +188,11 @@ Item {
                 anchors.fill: parent
                 panelScreen: root.screen
                 hovered: root.dockHovered
+                previewCardHovered: dockPreview.hovered
                 opacity: (root.launcherActive || !dockInstance.isActive) ? 0 : 1
                 visible: opacity > 0.01
+
+                onLauncherRequested: root.toggleLauncher()
 
                 Behavior on opacity {
                     NumberAnimation {
@@ -249,6 +257,34 @@ Item {
         }
     }
 
+    // Dock hover preview content, appear above the dock and looks like connected popout
+    DockPreview {
+        id: dockPreview
+
+        z: 10001
+        y: drawerViewport.y + drawerContent.y - height
+        x: {
+            const margin = Theming.spacing + Theming.bulgeSizeSm;
+            const desired = drawerViewport.x + dockInstance.previewAnchorX - width / 2;
+            const minX = drawerViewport.x + margin;
+            const maxX = drawerViewport.x + drawerViewport.width - width - margin;
+            return Math.max(minX, Math.min(desired, Math.max(minX, maxX)));
+        }
+        app: root.reveal ? dockInstance.previewApp : null
+        // Width cap: largest whole-card count that fits the dock width (so
+        // the card is never wider than the dock, and a fitting row centers
+        // exactly). Position is the x clamp's job, the hovered icon's
+        // offset only slides the card, it must not shrink it.
+        maxWidth: {
+            const m = Theming.spacing + Theming.bulgeSizeSm;
+            const room = drawerViewport.width - 2 * m;
+            const p = dockPreview.cardPadding;
+            const t = dockPreview.thumbWidth;
+            const n = Math.max(1, Math.floor((room - p) / (t + p)));
+            return n * t + (n + 1) * p;
+        }
+    }
+
     Connections {
         function onToggleLauncher() {
             root.toggleLauncher();
@@ -259,7 +295,7 @@ Item {
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: root.revealProgress > root.targetRevealProgress ? Theming.motionDurationFastEffects : Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.launcherActive ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
         }

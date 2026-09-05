@@ -62,7 +62,8 @@ Add an explicit `import` to a file that IS already in the scan chain. The import
 |------|---------------|------------|
 | `Modules/Bar/BarContent.qml` | `qs.Modules.Bar.Components`, `qs.Modules.Bar.Widgets as BarWidgets` | Bar widgets loaded via `MatusBarSection` Repeater with string URLs |
 | `Modules/Bar/Popout/ControlCenter/ControlCenter.qml` | `qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails` | Detail panels loaded dynamically via row `innerContent` (warm `MatusDetailHost`); the `Components` dir needs no anchor — `ConnectivitySection`/`MediaSection` statically import it for their `ControlRow`/`SliderRow` |
-| `Modules/Drawers/Widgets/Launcher/LauncherContent.qml` | `qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp`, `qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews` | Views loaded via `Loader { source: "Views/AppView.qml" }` |
+
+> The launcher previously needed anchors here (`Components as LauncherComp`, `Views as LauncherViews`) because its views were loaded via `Loader { source: "Views/…qml" }` string URLs. Since the command registry (`LauncherCommands.qml`) references views as static `Component` values, both anchors were removed — see `docs/architecture/drawers.md` §5.
 
 ### 2.4 When to add a new anchor
 

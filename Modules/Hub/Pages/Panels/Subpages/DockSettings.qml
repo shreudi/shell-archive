@@ -29,7 +29,7 @@ HubPageBase {
         interactive: false
         iconName: "palette"
         title: "Dock Icon Style"
-        active: MatusConfig.dockIconStyle !== 0
+        active: true
         subtitle: {
             if (MatusConfig.dockIconStyle === 0)
                 return "Show all dock icons with their original colors";
@@ -65,6 +65,51 @@ HubPageBase {
         onToggled: {
             MatusConfig.dockPinned = !MatusConfig.dockPinned;
             MatusLogger.log("Set", "Dock pinned: " + MatusConfig.dockPinned);
+        }
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.dockEnabled
+        first: false
+        last: false
+        iconName: "keep"
+        title: "Show pin button"
+        subtitle: "Show a quick pin toggle at the start of the dock"
+        active: MatusConfig.dockShowPinButton
+        checked: MatusConfig.dockShowPinButton
+        onToggled: {
+            MatusConfig.dockShowPinButton = !MatusConfig.dockShowPinButton;
+            MatusLogger.log("Set", "Dock pin button: " + MatusConfig.dockShowPinButton);
+        }
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.dockEnabled
+        first: false
+        last: false
+        iconName: "apps"
+        title: "Show launcher button"
+        subtitle: "Show a button that opens the app launcher at the end of the dock"
+        active: MatusConfig.dockShowLauncherButton
+        checked: MatusConfig.dockShowLauncherButton
+        onToggled: {
+            MatusConfig.dockShowLauncherButton = !MatusConfig.dockShowLauncherButton;
+            MatusLogger.log("Set", "Dock launcher button: " + MatusConfig.dockShowLauncherButton);
+        }
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.dockEnabled
+        first: false
+        last: false
+        iconName: "visibility"
+        title: "Window previews"
+        subtitle: "Hover a dock icon to peek at its open windows"
+        active: MatusConfig.dockPreviewEnabled
+        checked: MatusConfig.dockPreviewEnabled
+        onToggled: {
+            MatusConfig.dockPreviewEnabled = !MatusConfig.dockPreviewEnabled;
+            MatusLogger.log("Set", "Dock previews: " + MatusConfig.dockPreviewEnabled);
         }
     }
 

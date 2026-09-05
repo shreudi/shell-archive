@@ -1,19 +1,23 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
+import qs.Components.Buttons
 import qs.Components.Overlays
+import qs.Components.Shapes
 
 // Dock widget: horizontal strip of pinned apps, a separator, then running apps
 // for this monitor, with hover-reveal and pinned space reservation.
 Item {
     id: root
 
-    // --- Host-provided Context ---
+    // --- Public API ---
     property var panelScreen: null
     property bool hovered: false
+    property bool previewCardHovered: false
 
     // --- State Exposed to Host ---
     readonly property bool isActive: MatusConfig.dockEnabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && ((MatusConfig.dockPinned && !visHideDock) || root.hovered || (!hasWindows && !visHideDock))
@@ -26,6 +30,15 @@ Item {
     readonly property bool visHideDock: MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock
     property string pendingUnpinAppId: ""
 
+    // --- Preview State ---
+    // Hover-sustain machine: a candidate must sit under the cursor for
+    // previewDelay (600ms) to open the card; while the card is open, moving
+    // across icons swaps instantly, and the card dies 150ms after neither
+    // the icons nor the card are hovered.
+    property var previewCandidate: null
+    property var previewApp: null
+    property real previewAnchorX: 0
+
     // --- Workspace State ---
     // Use the per-monitor active workspace (not Hyprland.focusedWorkspace which
     // is the globally focused workspace) so multi-monitor setups report the
@@ -37,6 +50,9 @@ Item {
         const sp = currentMonitor.lastIpcObject.specialWorkspace;
         return (sp && sp.name) ? sp.name : "";
     }
+
+    // Special workspace handling
+    // Make sure to hide dock when a special workspace is active, even if it has no windows
     readonly property var specialWorkspace: {
         if (visibleSpecialWorkspaceName === "")
             return null;
@@ -58,26 +74,132 @@ Item {
         return (currentMonitor && currentMonitor.activeWorkspace) ? currentMonitor.activeWorkspace.hasFullscreen : false;
     }
 
-    // Dock content — app buttons from the taskbar model (pinned + running).
-    Row {
+    signal launcherRequested
+
+    // --- Functions ---
+    function reportPreviewHover(entry, hovered) {
+        if (!MatusConfig.dockPreviewEnabled)
+            return;
+
+        if (!hovered) {
+            if (previewCandidate === entry)
+                previewCandidate = null;
+            return;
+        }
+
+        previewCandidate = entry;
+        previewAnchorX = entry.mapToItem(root, entry.width / 2, 0).x;
+
+        // Card already open: follow the cursor with no re-delay; pinned
+        // (window-less) icons close the card instead of swapping.
+        if (previewApp !== null) {
+            previewApp = entry.appIsRunning ? entry.appToplevel : null;
+        } else {
+            // No card yet: (re)arm the dwell deadline for THIS candidate so
+            // sweeping A→B mid-delay doesn't inherit A's original timer.
+            // Window-less (pinned, not running) candidates have nothing to
+            // preview — never arm the timer for them.
+            if (entry.appIsRunning)
+                previewDelayTimer.restart();
+        }
+    }
+
+    // When no candidate is hovered anymore, drop all preview state
+    onHoveredChanged: {
+        if (!hovered)
+            previewCandidate = null;
+    }
+
+    // Dock content
+    RowLayout {
         id: dockRow
 
         anchors.centerIn: parent
-        spacing: Theming.spacing
+        spacing: Theming.spacingMd
+
+        MatusIconButton {
+            id: pinButton
+
+            visible: MatusConfig.dockShowPinButton
+            iconName: "keep"
+            iconColor: Theming.surfaceOn
+            iconSize: Theming.iconSizeMd
+            morphShape: MaterialShape.Shape.Pill
+            active: MatusConfig.dockPinned
+            Layout.alignment: Qt.AlignVCenter
+            Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
+
+            onClicked: {
+                MatusConfig.dockPinned = !MatusConfig.dockPinned;
+                MatusLogger.log("Dock", (MatusConfig.dockPinned ? "Pinned" : "Unpinned") + " dock");
+            }
+        }
+
+        // Divider between the pin action and the app list.
+        Rectangle {
+            visible: pinButton.visible
+            Layout.alignment: Qt.AlignVCenter
+            Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
+            implicitWidth: 2
+            implicitHeight: Theming.dockIconSize * 0.6
+            color: Theming.withAlpha(Theming.surfaceOn, 0.15)
+        }
 
         Repeater {
             model: MatusTaskbarService.apps
 
             delegate: DockContent {
+                id: appEntry
+
                 required property var modelData
 
+                Layout.alignment: Qt.AlignVCenter
                 appToplevel: modelData
+
+                // App quit while it was the preview candidate/target: drop
+                // the stale references so timer bindings stop dereferencing
+                // a destroyed delegate/toplevel.
+                Component.onDestruction: {
+                    if (root.previewCandidate === appEntry)
+                        root.previewCandidate = null;
+                    if (root.previewApp === appEntry.appToplevel)
+                        root.previewApp = null;
+                }
 
                 onUnpinRequested: function (appId) {
                     root.pendingUnpinAppId = appId;
                     unpinPopup.show("Unpin App", "", "Are you sure you want to remove this app from the dock?", "Unpin");
                 }
+
+                onPreviewHoverChanged: function (hovered) {
+                    root.reportPreviewHover(appEntry, hovered);
+                }
             }
+        }
+
+        // Divider between the app list and the launcher opener.
+        Rectangle {
+            visible: launcherButton.visible
+            Layout.alignment: Qt.AlignVCenter
+            Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
+            implicitWidth: 2
+            implicitHeight: Theming.dockIconSize * 0.6
+            color: Theming.withAlpha(Theming.surfaceOn, 0.15)
+        }
+
+        MatusIconButton {
+            id: launcherButton
+
+            visible: MatusConfig.dockShowLauncherButton
+            iconName: "apps"
+            iconColor: Theming.surfaceOn
+            iconSize: Theming.iconSizeMd
+            restShape: MaterialShape.Shape.Square
+            morphShape: MaterialShape.Shape.Slanted
+            Layout.alignment: Qt.AlignVCenter
+            Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
+
+            onClicked: root.launcherRequested()
         }
     }
 
@@ -92,6 +214,19 @@ Item {
         target: Hyprland
     }
 
+    // Preview feature toggled off in the Hub: tear down open state so the
+    // card doesn't stay until the next hover cycle.
+    Connections {
+        function onDockPreviewEnabledChanged() {
+            if (!MatusConfig.dockPreviewEnabled) {
+                root.previewCandidate = null;
+                root.previewApp = null;
+            }
+        }
+
+        target: MatusConfig
+    }
+
     MatusDebounce {
         id: workspaceRefreshDebounce
 
@@ -102,8 +237,24 @@ Item {
         }
     }
 
-    // Destroy-on-close confirm popup for unpinning.
-    // pendingUnpinAppId lives on the down between confirms.
+    // the preview card is shown after a 600ms delay
+    Timer {
+        id: previewDelayTimer
+
+        interval: 600
+        running: root.previewCandidate !== null && root.previewCandidate.appIsRunning && root.previewApp === null
+        onTriggered: root.previewApp = root.previewCandidate.appToplevel
+    }
+
+    Timer {
+        id: previewHideTimer
+
+        interval: 150
+        running: root.previewApp !== null && root.previewCandidate === null && !root.previewCardHovered
+        onTriggered: root.previewApp = null
+    }
+
+    // Confirm popup for unpinning
     MatusConfirmPopup {
         id: unpinPopup
 

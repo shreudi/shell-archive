@@ -5,9 +5,8 @@ import Quickshell.Widgets
 import qs.Core
 import qs.Components.Visual
 
-// Drawer background shape: mirrors DrawersContent's animated geometry
-// The background morphs in parallel with the content
-// parallel animation prevents 1-frame cross-FBO lag during launcher -> dock transitions.
+// Drawer background shape: mirrors DrawersContent's animated geometry.
+// Hide/reveal uses clipping
 Item {
     id: root
 
@@ -17,7 +16,6 @@ Item {
     // --- Drawer Geometry Mappings ---
     // Mirrors sourced from the content host so the geometry formulas live once.
     readonly property int frameInset: drawers ? drawers.frameInset : 0
-    readonly property int overshootBuffer: drawers ? drawers.overshootBuffer : 0
     readonly property real roundedCornerRadius: drawers ? drawers.roundedCornerRadius : Theming.bulgeSizeSm
     readonly property real drawerRadius: Theming.radiusLg
     readonly property real drawerShapeHeight: Math.max(drawerRadius + roundedCornerRadius, drawerHeight)
@@ -48,41 +46,44 @@ Item {
 
     Behavior on drawerRevealProgress {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: root.drawerRevealProgress > (root.drawers ? root.drawers.targetRevealProgress : 0) ? Theming.motionDurationFastEffects : Theming.motionDurationFastSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: (root.drawers && root.drawers.launcherActive) ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
         }
     }
 
-    // Drawer visuals — clipped container sized to the animated drawer geometry.
+    // Drawer visuals
     Item {
         id: drawerVisuals
 
-        width: root.drawerWidth + (root.roundedCornerRadius * 2)
-        height: root.drawerShapeHeight + root.overshootBuffer
+        readonly property real pillWidth: root.drawerWidth + 2
+
+        width: pillWidth + 2 * Theming.bulgeSizeSm
+        height: (root.drawerShapeHeight + Theming.bulgeSizeSm) * root.drawerRevealProgress
         anchors.bottom: parent.bottom
-        // Overlap the frame ring by 1px so the dock's opaque flat bottom covers the ring's AA-softened inner edge.
+        // Overlap with the frame ring by 1px so the dock's bottom edge properly connects
+        // this is because of the ring's AA-softened inner edge which is 1px wide
         anchors.bottomMargin: root.frameInset - 1
         anchors.horizontalCenter: parent.horizontalCenter
         clip: true
+        layer.enabled: true
+        layer.smooth: true
 
         Item {
             id: drawerShapes
 
-            x: 0
-            y: root.overshootBuffer + (root.drawerShapeHeight * (1 - root.drawerRevealProgress))
             width: parent.width
             height: root.drawerShapeHeight
+            anchors.bottom: parent.bottom
 
-            // Main body: ClippingRectangle with two rounded top corners,
-            // flanked by two RoundCorners extending the bottom edge into the screen.
+            // Main body
             ClippingRectangle {
                 id: drawerBody
 
-                width: root.drawerWidth
+                x: Theming.bulgeSizeSm - 1
+                width: drawerVisuals.pillWidth + 2
                 height: parent.height
                 anchors.bottom: parent.bottom
-                anchors.horizontalCenter: parent.horizontalCenter
                 antialiasing: true
                 color: Theming.surfaceContainer
                 topLeftRadius: root.drawerRadius
@@ -91,22 +92,22 @@ Item {
                 bottomRightRadius: 0
             }
 
+            // Left concave corner
             RoundCorner {
                 corner: RoundCorner.CornerEnum.BottomRight
                 implicitSize: root.roundedCornerRadius
                 color: Theming.surfaceContainer
+                x: 0
                 anchors.bottom: parent.bottom
-                anchors.right: drawerBody.left
-                anchors.rightMargin: -1
             }
 
+            // Right concave corner
             RoundCorner {
                 corner: RoundCorner.CornerEnum.BottomLeft
                 implicitSize: root.roundedCornerRadius
                 color: Theming.surfaceContainer
+                x: parent.width - Theming.bulgeSizeSm
                 anchors.bottom: parent.bottom
-                anchors.left: drawerBody.right
-                anchors.leftMargin: -1
             }
         }
     }

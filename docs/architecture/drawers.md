@@ -1,5 +1,5 @@
 # Drawers Architecture
-`Keywords: drawers, dock, launcher, unified shell, matushell:shell, DrawersContent, DrawerBackground, ShellBackgrounds, input mask, Region, exclusive zone, ReservationWindows, keyboard focus, animation curves, ClippingRectangle, RoundCorner, MultiEffect, shellBackground, masking, shadow`
+`Keywords: drawers, dock, launcher, unified shell, matushell:shell, DrawersContent, DrawerBackground, ShellBackgrounds, input mask, Region, exclusive zone, ReservationWindows, keyboard focus, animation curves, ClippingRectangle, RoundCorner, MultiEffect, shellBackground, masking, shadow, LauncherCommands, command registry, plugin, >settings, action command, view contract`
 
 The drawer is Matushell's bottom-anchored dock/launcher container. The dock and the app launcher share one continuous content surface so width and height can morph fluidly between the compact dock and the full launcher without Wayland surface-creation stutter.
 
@@ -56,7 +56,8 @@ These are no longer properties of a dedicated Drawers window; they are delegated
 
 The physical shape is built from native Qt hardware-accelerated primitives rather than a `Canvas`, and lives in `Modules/Drawers/DrawerBackground.qml` (the `drawerVisuals` Item), hosted inside the unified `shellBackground` layer of `Modules/UnifiedShell/ShellBackgrounds.qml` so it shares one blur/shadow pass with the frame ring and bar — guaranteeing one seamless blur sample across all shell backgrounds.
 
-*   **Shape assembly:** A `ClippingRectangle` (`drawerBody`, color `Theming.surfaceContainer`) forms the main body with rounded top corners (`Theming.radiusLg`) and square bottom corners. Two `RoundCorner` items (`BottomRight` on the left, `BottomLeft` on the right) extend the left/right rounded-corner transitions into the screen edge, each overlapping the body by 1px to fix the FBO anti-aliasing seam.
+*   **Shape assembly:** A `ClippingRectangle` (`drawerBody`, color `Theming.surfaceContainer`) forms the main body with rounded top corners (`Theming.radiusLg`) and square bottom corners. Two `RoundCorner` items (`BottomRight` on the left, `BottomLeft` on the right) extend the left/right rounded-corner transitions into the screen edge, each overlapping the body by 1px to fix the FBO anti-aliasing seam. The body follows the bar waterdrop's width convention (`pillWidth = drawerWidth + 2`, offset `x = bulgeSizeSm - 1`) for uniform AA-seam coverage.
+*   **Clip-retract reveal (flipped waterdrop):** `drawerVisuals` is an FBO clip (`clip: true` + `layer.enabled`) whose `height = (drawerShapeHeight + bulgeSizeSm) * revealProgress`, anchored to the bottom edge — the vertically-flipped mirror of the bar waterdrop's retract in `BarBackground.qml`. The full-height shape layer is pinned to the clip's bottom edge, so hiding progressively clips the rounded top corners downward instead of y-sliding the whole shape. The `+bulgeSizeSm` headroom keeps the top corners inside FBO bounds when fully revealed and absorbs `revealProgress` overshoot past 1.0. This mirrors the content-side math: visible content height is exactly `contentHeight * revealProgress` from the bottom, so background and content stay in lockstep.
 *   **Shared self-masking shadow:** `drawerVisuals` is a child of the `shellBackground` `Item` (which has `layer.enabled: true`, `opacity: MatusConfig.baseTransparency`, and a `MultiEffect` shadow effect). All shell backgrounds are drawn fully opaque, flattened into one FBO, shadowed, then faded by the parent opacity — the same pattern used by the bar and frame ring (see `docs/ui/advanced-masking.md`). The previous per-drawer `ShaderEffectSource` self-mask is gone; flattening onto the shared layer achieves the same edge-sharpening without a second FBO.
 *   **Frame overlap:** `anchors.bottomMargin: frameInset - 1` overlaps the frame ring by 1px so the dock's opaque flat bottom covers the ring's texture-softened inner edge (an exact touch leaves a hairline gap).
 *   **Live dimension sync:** `drawerVisuals` reads `targetWidth`, `targetHeight`, `roundedCornerRadius`, and the reveal state directly from `DrawersContent`, so the background morphs in lockstep with the content during dock↔launcher transitions.
@@ -77,3 +78,33 @@ The container sets `targetWidth` and `targetHeight` bindings. The components ins
 ### 4.2 Decoupled Spring Animations
 The drawer does not use manual translate properties relative to the screen. Instead, the drawer reveals and hides via a bottom-anchored "sliding curtain" clipping viewport. The viewport itself remains at `contentHeight + Theming.panelOvershootBuffer` while the inner content (`drawerContent`) translates dynamically via its `y` position: `y: Theming.panelOvershootBuffer + (contentHeight * (1 - revealProgress))`. This physically slides the content up and down in sync with the reveal animation while clipping any portion that goes below the screen bottom. Asymmetric curves are used: launcher open takes a spatial spring (overshoot allowed, bouncing the content upward into the transparent overshoot safety zone), while dock reveal and all hides take a clean effects curve (no overshoot).
 *   For the exact math on how the launcher achieves its bouncy expansion without double-animating, and how shrinking overshoot is mitigated, see the comprehensive breakdown in `docs/ui/motion-and-shapes.md` sections 5.1 and 5.5.
+
+---
+
+## 5. Launcher Command Registry (plugin layer)
+
+Launcher commands are registered in **`Modules/Drawers/Widgets/Launcher/LauncherCommands.qml`** (singleton) — the single place to add a `>command`. This replaced the old hardcoded `commands[]` array + `iconShapeFor()` switch + per-mode toggle chain in `LauncherContent`.
+
+### 5.1 Command schema
+
+Every entry needs: `name` (unique; implicit `">name"` shorthand), `description`, `icon` (Material Symbols), `shape` (`MaterialShape.Shape` for the search-icon morph; falls back to `defaultShape`), `shorthands` (extra aliases).
+
+One of:
+
+*   **View command** — `view` (a `Component`) + optional `placeholder`. The Component lives in a `property Component` on the singleton so it is wrapped implicitly and instantiated lazily by the command `Loader` only (same pattern as CC detail rows). Because views are referenced as static Components — not `Loader.source` strings — the whole `Views/`/`Components/` chain is scanner-visible and the old scanner-anchor imports are gone (see `imports-and-vfs.md` §2.3).
+*   **Action command** — `action` (a function). Runs on Enter/click from the `>suggestion` list, then the launcher closes. Action commands never auto-switch while typing (that path is view-only). Example: `>settings` → `MatusOverlays.toggleHub()`.
+
+### 5.2 View contract
+
+A command view must (documented in the `LauncherContent.qml` header):
+
+*   declare `filterText` (bound to the search text by `commandLoader.onLoaded`) and `implicitHeight`;
+*   emit `closeRequested` when an entry is activated;
+*   implement `refresh()` (re-filter from current `filterText`) — the single contract entry point; `selectUp()`/`selectDown()`/`activateCurrent()` when list-based; optionally `deleteCurrent()` and a `commandActivated(cmd)` signal;
+*   optionally declare `launcherContent` to receive the shared `LauncherContent` back-reference (ClipboardView uses it for the persistent `decodedImages` image cache).
+
+`LauncherContent.handleCommandActivated(cmd)` is the single decision point: `cmd.action` → run + close, otherwise → `switchToCommandMode`.
+
+### 5.3 Deep-link toggles
+
+`Launcher.toggleCommand(name)` (validated against the registry) is the deep-link entry, invoked via `MatusDestroyableLoader.toggleAs("toggleCommand", [name])`. The chain is `ShellShortcuts` → `DrawersContent.toggleCommand(name)` → `Launcher.toggleCommand`. GlobalShortcut names (`launcher`, `clipboard`, `calculator`, `emoji`) are unchanged. Tab cycling only traverses view commands — action commands have no view to switch into.
