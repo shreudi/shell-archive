@@ -351,6 +351,7 @@ PACMAN_PACKAGES=(
   matugen
   quickshell
   kitty
+  foot
   fastfetch
   wl-clipboard
   cliphist
@@ -477,6 +478,7 @@ fi
 
 deploy_dotfile "fontconfig" "$PROJECT_ROOT/dots/fontconfig" "$HOME/.config/fontconfig" || true
 deploy_dotfile "kitty" "$PROJECT_ROOT/dots/kitty" "$HOME/.config/kitty" || true
+deploy_dotfile "foot" "$PROJECT_ROOT/dots/foot" "$HOME/.config/foot" || true
 deploy_dotfile "yazi" "$PROJECT_ROOT/dots/yazi" "$HOME/.config/yazi" || true
 
 # Thunar + XFCE4 deployed together (Thunar prefs span both dirs)
