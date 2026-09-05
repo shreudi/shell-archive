@@ -19,7 +19,17 @@ Item {
     readonly property alias dockEdgeHitbox: bottomEdgeArea
     readonly property alias dockContentHitbox: drawerViewport
     readonly property alias dockBufferHitbox: topBufferArea
+    readonly property alias dockPreviewHitbox: dockPreview
     readonly property alias dockWidget: dockInstance
+
+    // --- Preview Contract (consumed by DockPreviewBackground + ShellMask) ---
+    // DrawersContent fills the window, so these coordinates are window
+    // coordinates — the same space DockPreviewBackground paints in.
+    readonly property bool previewBgVisible: dockPreview.shown
+    readonly property real previewBgX: dockPreview.x
+    readonly property real previewBgY: dockPreview.y
+    readonly property real previewBgWidth: dockPreview.width
+    readonly property real previewBgHeight: dockPreview.height
 
     // --- Keyboard & Space Reservation ---
     property bool needsKeyboardFocus: launcherActive || pendingOpen
@@ -62,7 +72,7 @@ Item {
     // --- Local State ---
     property bool pendingOpen: false
     property bool closingLauncher: false
-    readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered
+    readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered || dockPreview.hovered
 
     // --- Functions ---
     function toggleLauncher() {
@@ -178,6 +188,7 @@ Item {
                 anchors.fill: parent
                 panelScreen: root.screen
                 hovered: root.dockHovered
+                previewCardHovered: dockPreview.hovered
                 opacity: (root.launcherActive || !dockInstance.isActive) ? 0 : 1
                 visible: opacity > 0.01
 
@@ -244,6 +255,25 @@ Item {
         HoverHandler {
             id: topBufferZone
         }
+    }
+
+    // Dock hover preview content — hosted above the clipped viewport so the
+    // card can extend past the drawer's top edge; z sits above topBufferArea
+    // so its hover handle isn't shadowed (gotchas §10). The background card
+    // mirrors it in ShellBackgrounds via the previewBg* contract.
+    DockPreview {
+        id: dockPreview
+
+        z: 10001
+        anchors.bottom: drawerViewport.top
+        anchors.bottomMargin: 2 * Theming.spacing
+        x: {
+            const desired = drawerViewport.x + dockInstance.previewAnchorX - width / 2;
+            const minX = drawerViewport.x + Theming.spacing;
+            const maxX = drawerViewport.x + drawerViewport.width - width - Theming.spacing;
+            return Math.max(minX, Math.min(desired, Math.max(minX, maxX)));
+        }
+        app: root.reveal ? dockInstance.previewApp : null
     }
 
     Connections {

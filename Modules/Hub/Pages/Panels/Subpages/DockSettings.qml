@@ -98,6 +98,21 @@ HubPageBase {
         }
     }
 
+    MatusToggleRow {
+        visible: MatusConfig.dockEnabled
+        first: false
+        last: false
+        iconName: "visibility"
+        title: "Window previews"
+        subtitle: "Hover a dock icon to peek at its open windows"
+        active: MatusConfig.dockPreviewEnabled
+        checked: MatusConfig.dockPreviewEnabled
+        onToggled: {
+            MatusConfig.dockPreviewEnabled = !MatusConfig.dockPreviewEnabled;
+            MatusLogger.log("Set", "Dock previews: " + MatusConfig.dockPreviewEnabled);
+        }
+    }
+
     MatusTextInputRow {
         id: pinnedAppsRow
 

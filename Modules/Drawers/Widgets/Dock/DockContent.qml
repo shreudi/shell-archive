@@ -37,6 +37,8 @@ Button {
     }
 
     signal unpinRequested(string appId)
+    // Fires on both edges of the icon hover; drives the Dock's preview state machine.
+    signal previewHoverChanged(bool hovered)
 
     implicitWidth: isSeparator ? Theming.spacing : iconSize + Theming.spacingMd
     implicitHeight: iconSize + Theming.spacingMd
@@ -177,6 +179,8 @@ Button {
     // MouseArea below is middle/right-click only and never reads containsMouse.
     HoverHandler {
         id: btnHover
+
+        onHoveredChanged: root.previewHoverChanged(btnHover.hovered)
     }
 
     // Middle-click launches app, right-click toggles pin.

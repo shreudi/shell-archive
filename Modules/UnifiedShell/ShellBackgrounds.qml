@@ -166,5 +166,10 @@ Item {
         BarPopoutBackground {
             hasBar: root.hasBar
         }
+
+        // === 5. Dock Preview Background ===
+        DockPreviewBackground {
+            drawers: root.drawers
+        }
     }
 }

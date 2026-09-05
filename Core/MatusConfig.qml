@@ -98,6 +98,7 @@ Item {
     property alias dockIconStyle: adapter.dockIconStyle
     property alias dockShowPinButton: adapter.dockShowPinButton
     property alias dockShowLauncherButton: adapter.dockShowLauncherButton
+    property alias dockPreviewEnabled: adapter.dockPreviewEnabled
 
     property alias osIconMode: adapter.osIconMode
     property alias osIconPath: adapter.osIconPath
@@ -197,6 +198,7 @@ Item {
         readonly property int dockIconStyle: 0
         readonly property bool dockShowPinButton: true
         readonly property bool dockShowLauncherButton: true
+        readonly property bool dockPreviewEnabled: true
         readonly property string osIconMode: "auto"
         readonly property string osIconPath: ""
         readonly property bool osIconTint: false
@@ -391,6 +393,7 @@ Item {
             property int dockIconStyle: root.defaults.dockIconStyle
             property bool dockShowPinButton: root.defaults.dockShowPinButton
             property bool dockShowLauncherButton: root.defaults.dockShowLauncherButton
+            property bool dockPreviewEnabled: root.defaults.dockPreviewEnabled
             property string osIconMode: root.defaults.osIconMode
             property string osIconPath: root.defaults.osIconPath
             property bool osIconTint: root.defaults.osIconTint

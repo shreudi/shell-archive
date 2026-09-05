@@ -17,6 +17,8 @@ Item {
     // --- Public API ---
     property var panelScreen: null
     property bool hovered: false
+    // Whether the cursor is on the preview card itself (fed by DrawersContent).
+    property bool previewCardHovered: false
 
     // --- State Exposed to Host ---
     readonly property bool isActive: MatusConfig.dockEnabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && ((MatusConfig.dockPinned && !visHideDock) || root.hovered || (!hasWindows && !visHideDock))
@@ -28,6 +30,16 @@ Item {
     // When the visualizer is active and auto-hide-dock is on, treat the dock as hover reveal only
     readonly property bool visHideDock: MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock
     property string pendingUnpinAppId: ""
+
+    // --- Preview State ---
+    // Hover-sustain machine: a candidate must sit under the cursor for
+    // previewDelay (1.5s) to open the card; while the card is open, moving
+    // across icons swaps instantly, and the card dies 150ms after neither
+    // the icons nor the card are hovered.
+    property var previewCandidate: null
+    property var previewApp: null
+    // Candidate icon center x, Dock-local (remapped by DrawersContent).
+    property real previewAnchorX: 0
 
     // --- Workspace State ---
     // Use the per-monitor active workspace (not Hyprland.focusedWorkspace which
@@ -62,6 +74,34 @@ Item {
     }
 
     signal launcherRequested
+
+    // --- Functions ---
+    function reportPreviewHover(entry, hovered) {
+        if (!MatusConfig.dockPreviewEnabled)
+            return;
+
+        if (!hovered) {
+            if (previewCandidate === entry)
+                previewCandidate = null;
+            return;
+        }
+
+        previewCandidate = entry;
+        previewAnchorX = entry.mapToItem(root, entry.width / 2, 0).x;
+
+        // Card already open: follow the cursor with no re-delay; pinned
+        // (window-less) icons close the card instead of swapping.
+        if (previewApp !== null)
+            previewApp = entry.appIsRunning ? entry.appToplevel : null;
+    }
+
+    // Dock fully unhovered (reveal dropped, e.g. fullscreen switch): drop the
+    // candidate so the hide timer reaps the card instead of it surviving as
+    // stale state until the next hover.
+    onHoveredChanged: {
+        if (!hovered)
+            previewCandidate = null;
+    }
 
     // Dock content — pin action, app buttons from the taskbar model
     // (pinned + running), then the launcher opener.
@@ -105,6 +145,8 @@ Item {
             model: MatusTaskbarService.apps
 
             delegate: DockContent {
+                id: appEntry
+
                 required property var modelData
 
                 Layout.alignment: Qt.AlignVCenter
@@ -113,6 +155,10 @@ Item {
                 onUnpinRequested: function (appId) {
                     root.pendingUnpinAppId = appId;
                     unpinPopup.show("Unpin App", "", "Are you sure you want to remove this app from the dock?", "Unpin");
+                }
+
+                onPreviewHoverChanged: function (hovered) {
+                    root.reportPreviewHover(appEntry, hovered);
                 }
             }
         }
@@ -162,6 +208,24 @@ Item {
             Hyprland.refreshMonitors();
             Hyprland.refreshWorkspaces();
         }
+    }
+
+    // Both timers derive `running` from the preview state so every state
+    // flip re-arms or cancels them declaratively — no edge bookkeeping.
+    Timer {
+        id: previewDelayTimer
+
+        interval: 1500
+        running: root.previewCandidate !== null && root.previewCandidate.appIsRunning && root.previewApp === null
+        onTriggered: root.previewApp = root.previewCandidate.appToplevel
+    }
+
+    Timer {
+        id: previewHideTimer
+
+        interval: 150
+        running: root.previewApp !== null && root.previewCandidate === null && !root.previewCardHovered
+        onTriggered: root.previewApp = null
     }
 
     // Destroy-on-close confirm popup for unpinning.

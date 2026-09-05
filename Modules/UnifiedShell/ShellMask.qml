@@ -63,4 +63,11 @@ Region {
     Region {
         item: (root.drawersContent && root.drawersContent.dockHoverZoneActive && root.drawersContent.reveal) ? root.drawersContent.dockBufferHitbox : null
     }
+
+    // 8. Dock Preview Hitbox (hover preview card)
+    // Active while the preview card is shown: lets the card receive clicks
+    // and stops clicks/hover from falling through onto windows below.
+    Region {
+        item: (root.drawersContent && root.drawersContent.previewBgVisible) ? root.drawersContent.dockPreviewHitbox : null
+    }
 }
