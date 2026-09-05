@@ -21,15 +21,24 @@ Item {
     readonly property bool shown: app !== null && app.toplevelCount > 0
     readonly property bool hovered: previewHover.hovered
 
+    // --- Local State ---
+    property var displayApp: null
+
     // --- Layout & Geometry ---
     readonly property real cardPadding: 12 * Theming.paddingMultiplier
     readonly property real thumbWidth: 192 * Theming.paddingMultiplier
     readonly property real thumbHeight: 108 * Theming.paddingMultiplier
     readonly property int maxPreviews: 4
 
+    onAppChanged: {
+        if (app !== null)
+            displayApp = app;
+    }
+
     implicitWidth: cardsRow.implicitWidth + 2 * cardPadding
     implicitHeight: cardsRow.implicitHeight + 2 * cardPadding
     opacity: shown ? 1 : 0
+    clip: true
     visible: opacity > 0.01
 
     Behavior on opacity {
@@ -37,6 +46,24 @@ Item {
             duration: Theming.motionDurationFastEffects
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.motionCurveFastEffects
+        }
+    }
+
+    // Blob morph: animate the implicit size changes of the preview on open
+    Behavior on implicitWidth {
+        NumberAnimation {
+            duration: Theming.motionDurationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastSpatial
+        }
+    }
+
+    // slower
+    Behavior on implicitHeight {
+        NumberAnimation {
+            duration: Theming.motionDurationFastEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveFastEffects // no need for overshoot
         }
     }
 
@@ -52,14 +79,16 @@ Item {
         spacing: root.cardPadding
 
         Repeater {
-            model: root.shown ? Math.min(root.app.toplevelCount, root.maxPreviews) : 0
+            // Gated on `visible` (not `shown`) so the delegates live through
+            // the close fade and are only torn down once invisible.
+            model: root.displayApp && root.visible ? Math.min(root.displayApp.toplevelCount, root.maxPreviews) : 0
 
             delegate: Item {
                 id: card
 
                 required property int index
 
-                readonly property var toplevel: root.app ? root.app.toplevels[index] : null
+                readonly property var toplevel: root.displayApp ? root.displayApp.toplevels[index] : null
                 readonly property bool cardHovered: cardHover.containsMouse
 
                 width: root.thumbWidth
@@ -136,7 +165,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: "close"
                                 font.pixelSize: Theming.fontSizeLarge
-                                color: closeButton.containsMouse ? Theming.primary : Theming.surfaceOn
+                                color: closeButton.containsMouse ? Theming.error : Theming.surfaceOn
                             }
                         }
                     }

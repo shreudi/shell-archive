@@ -261,10 +261,12 @@ Item {
     // card can extend past the drawer's top edge; z sits above topBufferArea
     // so its hover handle isn't shadowed (gotchas §10). y binds manually
     // (drawerContent is a grandchild — QML anchors only accept parent or
-    // sibling) to the dock's visual top so the connected-mode background can
-    // tuck into it; x clamps with corner-size margins so the concave
-    // junction flares stay inside the viewport. The background card mirrors
-    // it in ShellBackgrounds via the previewBg* contract.
+    // sibling) to the dock's visual top; it has no Behavior of its own, so
+    // it tracks the animated implicitHeight — the reveal/hide IS the height
+    // morph (card grows up out of the dock on open, cards fade on close).
+    // x clamps with corner-size margins so the concave junction flares stay
+    // inside the viewport. The background card mirrors it in ShellBackgrounds
+    // via the previewBg* contract.
     DockPreview {
         id: dockPreview
 
