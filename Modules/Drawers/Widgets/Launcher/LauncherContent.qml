@@ -194,6 +194,15 @@ Item {
         }
     }
 
+    // to delete current selected entry
+    function deleteCurrentEntry() {
+        if (activeCommand && commandLoader.item && typeof commandLoader.item.deleteCurrent === "function") {
+            commandLoader.item.deleteCurrent();
+            return true;
+        }
+        return false;
+    }
+
     Keys.onDownPressed: function (event) {
         if (commandLoader.item && typeof commandLoader.item.selectDown === "function") {
             commandLoader.item.selectDown();
@@ -211,13 +220,6 @@ Item {
     Keys.onEscapePressed: function (event) {
         if (activeCommand || mode === "commands") {
             switchToAppsMode();
-            event.accepted = true;
-        }
-    }
-
-    Keys.onRightPressed: function (event) {
-        if (activeCommand && commandLoader.item && typeof commandLoader.item.deleteCurrent === "function") {
-            commandLoader.item.deleteCurrent();
             event.accepted = true;
         }
     }
@@ -331,10 +333,12 @@ Item {
             root.cycleMode(true);
             event.accepted = true;
         }
+
         Keys.onBacktabPressed: function (event) {
             root.cycleMode(false);
             event.accepted = true;
         }
+
         Keys.onEscapePressed: function (event) {
             if (root.mode === "apps") {
                 root.closeRequested();
@@ -342,6 +346,14 @@ Item {
             } else {
                 event.accepted = false;
             }
+        }
+
+        // To delete
+        Keys.onDeletePressed: function (event) {
+            event.accepted = root.deleteCurrentEntry();
+        }
+        Keys.onRightPressed: function (event) {
+            event.accepted = root.deleteCurrentEntry();
         }
 
         // Contextual search/mode icon — shape morphs per active mode

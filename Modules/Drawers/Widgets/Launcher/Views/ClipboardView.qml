@@ -504,7 +504,7 @@ Item {
                         return clipDelegate.modelData.content;
                     }
                     visible: text.length > 0
-                    color: clipDelegate.modelData.isImage ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint) : Theming.surfaceOn
+                    color: clipDelegate.index === clipList.currentIndex ? Theming.primary : Theming.surfaceOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeNormal
                     elide: Text.ElideRight
