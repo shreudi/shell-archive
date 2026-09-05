@@ -280,6 +280,18 @@ Item {
             return Math.max(minX, Math.min(desired, Math.max(minX, maxX)));
         }
         app: root.reveal ? dockInstance.previewApp : null
+        // Width cap: largest whole-card count that fits the dock width (so
+        // the card is never wider than the dock, and a fitting row centers
+        // exactly). Position is the x clamp's job — the hovered icon's
+        // offset only slides the card, it must not shrink it.
+        maxWidth: {
+            const m = Theming.spacing + Theming.bulgeSizeSm;
+            const room = drawerViewport.width - 2 * m;
+            const p = dockPreview.cardPadding;
+            const t = dockPreview.thumbWidth;
+            const n = Math.max(1, Math.floor((room - p) / (t + p)));
+            return n * t + (n + 1) * p;
+        }
     }
 
     Connections {

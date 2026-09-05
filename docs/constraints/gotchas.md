@@ -1,5 +1,5 @@
 # Quickshell & Wayland Gotchas
-`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha, HoverHandler, MouseArea, hover shadow, z-order, activePopups, mid-close reversal, special workspace, HyprlandFocusGrab, focus restoration, toplevel activation, LazyLoader, incubation, force-complete, hover synthesis, velocity tracker, flick momentum, epoch timestamp, QEventPoint, stationary cursor, wifiEnabled, rfkill, optimistic echo, NetworkManager, double edge, edge-triggered animation`
+`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha, HoverHandler, MouseArea, hover shadow, z-order, activePopups, mid-close reversal, special workspace, HyprlandFocusGrab, focus restoration, toplevel activation, LazyLoader, incubation, force-complete, hover synthesis, velocity tracker, flick momentum, epoch timestamp, QEventPoint, stationary cursor, wifiEnabled, rfkill, optimistic echo, NetworkManager, double edge, edge-triggered animation, HorizontalFlick, WheelHandler, contentX, mouse wheel`
 
 This document captures critical architectural quirks, race conditions, and silent failures within Quickshell and Wayland APIs, along with proven workarounds.
 
@@ -218,3 +218,19 @@ function triggerLeap() {
 }
 ```
 *   **Why not debounce the service property:** a debounce on `wifiEnabled` would delay the honest engage feedback (the leap should fire the instant the user toggles) and needs its own timer plumbing per property; the visual coalesce fixes every bouncy-property consumer at the one function they all route through.
+
+---
+
+## 16. `HorizontalFlick` Flickable Ignores the Vertical Mouse Wheel
+*   **Problem:** A `Flickable` with `flickableDirection: Flickable.HorizontalFlick` never maps the mouse wheel's vertical delta (`angleDelta.y`) onto `contentX` — wheel scrolling is a silent no-op. Drag-flick and trackpad x-axis still work, so the surface looks correctly wired and the missing wheel support is only discovered by using it (hit in the dock preview card: overflow rows could not be scrolled).
+*   **Rule:** Any horizontal-only `Flickable` that must respond to a mouse wheel needs an explicit `WheelHandler` translating wheel deltas into clamped `contentX`. Vertical `Flickable`s are unaffected — this is the standard direction, so wheel works out of the box.
+*   **Pattern (summed-axis `WheelHandler` in `DockPreview.qml`):** sum `y + x` deltas so mouse wheel and both trackpad axes pan; the built-in drag-flick path stays native, and `event.accepted = true` keeps the (inert) Flickable wheel path out:
+```qml
+WheelHandler {
+    onWheel: event => {
+        const max = cardsFlickable.contentWidth - cardsFlickable.width;
+        cardsFlickable.contentX = Math.max(0, Math.min(cardsFlickable.contentX - (event.angleDelta.y + event.angleDelta.x), max));
+        event.accepted = true;
+    }
+}
+```
