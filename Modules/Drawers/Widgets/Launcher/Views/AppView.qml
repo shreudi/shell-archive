@@ -244,7 +244,7 @@ Item {
 
                 Text {
                     text: row.modelData ? row.modelData.name : ""
-                    color: Theming.surfaceOn
+                    color: row.list && row.index === row.list.currentIndex ? Theming.primary : Theming.surfaceOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeNormal
                     font.variableAxes: Theming.fontAxesDemiBold
@@ -254,7 +254,7 @@ Item {
 
                 Text {
                     text: row.subtitleText
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    color: row.list && row.index === row.list.currentIndex ? Theming.secondary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeSmall
                     elide: Text.ElideRight
