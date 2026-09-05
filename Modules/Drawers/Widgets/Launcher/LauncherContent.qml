@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp  // scanner anchor: loaded dynamically via Loader (IGNORE UNUSED IMPORTS)
 import qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews  // scanner anchor: loaded dynamically via Loader source strings (IGNORE UNUSED IMPORTS)
@@ -54,7 +55,15 @@ Item {
     signal closeRequested
 
     // --- Mode Switching ---
+    function playViewAnims() {
+        headerAnim.reset();
+        listAnim.reset();
+        headerAnim.start();
+        listAnim.start();
+    }
+
     function switchToAppsMode(isOpening) {
+        playViewAnims();
         modeSwitching = true;
         mode = "apps";
         searchField.text = "";
@@ -71,6 +80,7 @@ Item {
     }
 
     function switchToCommandMode(cmd, initialText, isOpening) {
+        playViewAnims();
         modeSwitching = true;
         mode = cmd.name;
         searchField.text = initialText || "";
@@ -256,6 +266,7 @@ Item {
         font.pixelSize: Theming.fontSizeNormal
         font.variableAxes: Theming.fontAxesDemiBold
         verticalAlignment: Text.AlignVCenter
+        transformOrigin: Item.Left // header pop grows from the leading icon edge
         leftPadding: Theming.spacingMd + Theming.iconSizeXl + Theming.spacing
         rightPadding: Theming.spacingMd
         selectedTextColor: Theming.primaryOn
@@ -341,6 +352,12 @@ Item {
                 }
             }
         }
+
+        PopAnim {
+            id: headerAnim
+
+            target: searchField
+        }
     }
 
     Loader {
@@ -353,6 +370,11 @@ Item {
         active: false
         visible: active && item !== null
         height: active && item ? item.implicitHeight : 0
+        transform: Translate {
+            id: listTranslate
+
+            x: Math.round(20 * Theming.fontMultiplier)
+        }
 
         onLoaded: {
             item.filterText = Qt.binding(function () {
@@ -368,6 +390,15 @@ Item {
             item.closeRequested.connect(root.closeRequested);
             if (typeof item.refresh === "function")
                 item.refresh();
+        }
+
+        SlideAnim {
+            id: listAnim
+
+            target: commandLoader
+            slide: listTranslate
+            offset: Math.round(20 * Theming.fontMultiplier)
+            delayBase: 60
         }
     }
 
