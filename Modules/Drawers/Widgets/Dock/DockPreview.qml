@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import Quickshell.Wayland
 import qs.Core
 import qs.Components.Visual
@@ -19,8 +18,6 @@ Item {
 
     // --- Public API ---
     property var app: null
-    // Width cap — the host binds this to the dock width so the card never
-    // grows wider than the dock; overflow scrolls horizontally.
     property real maxWidth: 0
     readonly property bool shown: app !== null && app.toplevelCount > 0
     readonly property bool hovered: previewHover.hovered
@@ -29,9 +26,9 @@ Item {
     property var displayApp: null
 
     // --- Layout & Geometry ---
-    readonly property real cardPadding: 12 * Theming.paddingMultiplier
-    readonly property real thumbWidth: 192 * Theming.paddingMultiplier
-    readonly property real thumbHeight: 108 * Theming.paddingMultiplier
+    readonly property real cardPadding: 8 * Theming.paddingMultiplier
+    readonly property real thumbWidth: 244 * Theming.paddingMultiplier
+    readonly property real thumbHeight: 138 * Theming.paddingMultiplier
 
     onAppChanged: {
         // Swapped to another app mid-hover: restart the scroll at its first
@@ -49,9 +46,9 @@ Item {
 
     Behavior on opacity {
         NumberAnimation {
-            duration: Theming.motionDurationFastEffects
+            duration: Theming.motionDurationSlowEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: Theming.motionCurveSlowEffects
         }
     }
 
@@ -90,15 +87,9 @@ Item {
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
 
-        // Flickable won't map a vertical mouse wheel onto HorizontalFlick —
-        // translate wheel deltas into clamped contentX manually (y + x so
-        // trackpad axes both pan; drag-flick stays native).
+        // Maps vertical wheel/trackpad scrolling to the horizontal axis.
         WheelHandler {
-            onWheel: event => {
-                const max = cardsFlickable.contentWidth - cardsFlickable.width;
-                cardsFlickable.contentX = Math.max(0, Math.min(cardsFlickable.contentX - (event.angleDelta.y + event.angleDelta.x), max));
-                event.accepted = true;
-            }
+            property: "contentX"
         }
 
         Row {
