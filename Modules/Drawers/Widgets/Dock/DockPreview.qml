@@ -22,9 +22,9 @@ Item {
     readonly property bool hovered: previewHover.hovered
 
     // --- Layout & Geometry ---
-    readonly property real cardPadding: 8 * Theming.paddingMultiplier
-    readonly property real thumbWidth: 160 * Theming.paddingMultiplier
-    readonly property real thumbHeight: 90 * Theming.paddingMultiplier
+    readonly property real cardPadding: 12 * Theming.paddingMultiplier
+    readonly property real thumbWidth: 240 * Theming.paddingMultiplier
+    readonly property real thumbHeight: 135 * Theming.paddingMultiplier
     readonly property int maxPreviews: 4
 
     implicitWidth: cardsRow.implicitWidth + 2 * cardPadding
@@ -60,13 +60,31 @@ Item {
                 required property int index
 
                 readonly property var toplevel: root.app ? root.app.toplevels[index] : null
+                readonly property bool cardHovered: cardHover.containsMouse
 
                 width: root.thumbWidth
                 height: cardColumn.implicitHeight
 
+                // Hover tint — needs hoverEnabled on the MouseArea below,
+                // without it containsMouse never fires and this stays invisible.
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Theming.radiusMd
+                    color: card.cardHovered ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: Theming.motionDurationFastEffects
+                        }
+                    }
+                }
+
                 // Activate the window; the close button consumes its own clicks first.
                 MouseArea {
+                    id: cardHover
+
                     anchors.fill: parent
+                    hoverEnabled: true
 
                     onClicked: {
                         if (card.toplevel)
@@ -93,7 +111,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: card.toplevel?.title ?? ""
                             elide: Text.ElideRight
-                            font.pixelSize: Theming.fontSizeSmaller
+                            font.pixelSize: Theming.fontSizeSmall
                             color: Theming.surfaceOn
                         }
 
@@ -105,6 +123,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: Theming.iconSizeMd
                             height: Theming.iconSizeMd
+                            hoverEnabled: true
 
                             onClicked: {
                                 if (card.toplevel)
