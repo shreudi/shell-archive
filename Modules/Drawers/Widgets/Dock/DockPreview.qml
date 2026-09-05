@@ -23,8 +23,8 @@ Item {
 
     // --- Layout & Geometry ---
     readonly property real cardPadding: 12 * Theming.paddingMultiplier
-    readonly property real thumbWidth: 240 * Theming.paddingMultiplier
-    readonly property real thumbHeight: 135 * Theming.paddingMultiplier
+    readonly property real thumbWidth: 192 * Theming.paddingMultiplier
+    readonly property real thumbHeight: 108 * Theming.paddingMultiplier
     readonly property int maxPreviews: 4
 
     implicitWidth: cardsRow.implicitWidth + 2 * cardPadding
@@ -108,6 +108,8 @@ Item {
 
                             anchors.left: parent.left
                             anchors.right: closeButton.left
+                            anchors.leftMargin: Theming.spacingMd
+                            anchors.rightMargin: Theming.spacingMd
                             anchors.verticalCenter: parent.verticalCenter
                             text: card.toplevel?.title ?? ""
                             elide: Text.ElideRight
@@ -121,8 +123,8 @@ Item {
 
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
-                            width: Theming.iconSizeMd
-                            height: Theming.iconSizeMd
+                            width: Theming.iconSizeLg
+                            height: Theming.iconSizeLg
                             hoverEnabled: true
 
                             onClicked: {
@@ -133,7 +135,7 @@ Item {
                             MatusIcon {
                                 anchors.centerIn: parent
                                 text: "close"
-                                font.pixelSize: Theming.fontSizeSmall
+                                font.pixelSize: Theming.fontSizeLarge
                                 color: closeButton.containsMouse ? Theming.primary : Theming.surfaceOn
                             }
                         }

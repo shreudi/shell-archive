@@ -215,7 +215,7 @@ Item {
     Timer {
         id: previewDelayTimer
 
-        interval: 1500
+        interval: 600
         running: root.previewCandidate !== null && root.previewCandidate.appIsRunning && root.previewApp === null
         onTriggered: root.previewApp = root.previewCandidate.appToplevel
     }

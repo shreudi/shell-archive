@@ -259,18 +259,22 @@ Item {
 
     // Dock hover preview content — hosted above the clipped viewport so the
     // card can extend past the drawer's top edge; z sits above topBufferArea
-    // so its hover handle isn't shadowed (gotchas §10). The background card
-    // mirrors it in ShellBackgrounds via the previewBg* contract.
+    // so its hover handle isn't shadowed (gotchas §10). y binds manually
+    // (drawerContent is a grandchild — QML anchors only accept parent or
+    // sibling) to the dock's visual top so the connected-mode background can
+    // tuck into it; x clamps with corner-size margins so the concave
+    // junction flares stay inside the viewport. The background card mirrors
+    // it in ShellBackgrounds via the previewBg* contract.
     DockPreview {
         id: dockPreview
 
         z: 10001
-        anchors.bottom: drawerViewport.top
-        anchors.bottomMargin: 2 * Theming.spacing
+        y: drawerViewport.y + drawerContent.y - height
         x: {
+            const margin = Theming.spacing + Theming.bulgeSizeSm;
             const desired = drawerViewport.x + dockInstance.previewAnchorX - width / 2;
-            const minX = drawerViewport.x + Theming.spacing;
-            const maxX = drawerViewport.x + drawerViewport.width - width - Theming.spacing;
+            const minX = drawerViewport.x + margin;
+            const maxX = drawerViewport.x + drawerViewport.width - width - margin;
             return Math.max(minX, Math.min(desired, Math.max(minX, maxX)));
         }
         app: root.reveal ? dockInstance.previewApp : null
