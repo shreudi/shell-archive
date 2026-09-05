@@ -1,6 +1,7 @@
 import "MarkdownDetect.js" as MarkdownDetect
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Services.Notifications
 import qs.Core
 import qs.Components.Buttons
 import qs.Modules.Bar.Popout.Notifications.Components
@@ -11,11 +12,25 @@ Item {
     // --- Public API ---
     required property var modelData
     readonly property var notifData: modelData || null
-    readonly property bool isCritical: notifData ? notifData.isCritical : false
+    // Urgency-based so plain history snapshots (no NotifData helpers) style correctly
+    readonly property bool isCritical: notifData ? notifData.urgency === NotificationUrgency.Critical : false
     readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
+    // Bumped by the panel every 30s so relative timestamps re-render (history entries)
+    property real timeTick: 0
     property bool expanded: false
     property bool panelOpen: true
     readonly property real swipeThreshold: width * 0.3
+    // History snapshots carry a timestamp — live NotifData shows plain appName
+    readonly property bool isHistory: notifData && notifData.timestamp !== undefined
+    readonly property string subtitleText: {
+        if (!root.notifData)
+            return "";
+        var base = root.notifData.appName || "";
+        if (!root.isHistory)
+            return base;
+        root.timeTick;
+        return base + " • " + root.formatTimeAgo(root.notifData.timestamp);
+    }
 
     // --- Expand & Swipe State ---
     property bool expanding: false
@@ -24,6 +39,18 @@ Item {
     signal dismissClicked
     signal actionInvoked
     signal linkClicked
+
+    // "now" / "5m ago" / "3h ago" / weekday-clock for older entries
+    function formatTimeAgo(ts) {
+        var diff = Date.now() - ts;
+        if (diff < 60000)
+            return "now";
+        if (diff < 3600000)
+            return Math.floor(diff / 60000) + "m ago";
+        if (diff < 86400000)
+            return Math.floor(diff / 3600000) + "h ago";
+        return Qt.formatDateTime(new Date(ts), "ddd, hh:mm");
+    }
 
     height: contentCard.height
     clip: true
@@ -92,7 +119,7 @@ Item {
 
                         Text {
                             width: parent.width
-                            text: root.notifData ? root.notifData.appName : ""
+                            text: root.subtitleText
                             color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSmall

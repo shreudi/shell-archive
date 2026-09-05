@@ -27,6 +27,10 @@ Item {
 
     // --- Model State ---
     property var notifModel: []
+    property int activeTab: 0
+    property int timeTick: 0
+
+    readonly property bool tabEmpty: root.activeTab === 0 ? MatusNotificationService.notificationCount === 0 : MatusNotificationService.historyCount === 0
 
     signal closeFinished
 
@@ -47,6 +51,7 @@ Item {
         MatusLogger.log("Notif", "Opening notification panel");
         syncModel();
         sessionMaxHeight = Math.min(maxHeight, 600 + overlay.overshootBuffer);
+        timeTick++;
         overlay.open();
     }
 
@@ -76,8 +81,18 @@ Item {
 
     // Empty-state cookie leap needs some delay to let the open animation land first
     onIsOpenChanged: {
-        if (isOpen && MatusNotificationService.notificationCount === 0)
+        if (isOpen && root.tabEmpty)
             emptyLeapTimer.start();
+    }
+
+    // Refreshes relative "5m ago" timestamps on history cards while open
+    Timer {
+        id: timeTickTimer
+
+        interval: 30000
+        repeat: true
+        running: root.isOpen
+        onTriggered: root.timeTick++
     }
 
     Timer {
@@ -85,7 +100,7 @@ Item {
 
         interval: 100
         onTriggered: {
-            if (root.isOpen && MatusNotificationService.notificationCount === 0) {
+            if (root.isOpen && root.tabEmpty) {
                 emptyCookie.triggerLeap();
                 root.resetEntrance();
                 Qt.callLater(root.startEntrance);
@@ -125,21 +140,45 @@ Item {
                 }
             }
 
-            Text {
+            // Header: title + DND toggle
+            RowLayout {
                 Layout.fillWidth: true
-                text: "Notifications" + (MatusNotificationService.notificationCount > 0 ? " (" + MatusNotificationService.notificationCount + ")" : "")
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeLarge
-                font.variableAxes: Theming.fontAxesDemiBold
-                visible: MatusNotificationService.notificationCount > 0
+                spacing: Theming.spacingMd
+
+                Text {
+                    text: "Notifications"
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeLarge
+                    font.variableAxes: Theming.fontAxesDemiBold
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                MatusIconButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    iconName: MatusNotificationService.dndEnabled ? "notifications_off" : "notifications"
+                    active: MatusNotificationService.dndEnabled
+                    onClicked: MatusNotificationService.toggleDnd()
+                }
+            }
+
+            // Current / History tab switcher
+            MatusConnectedButton {
+                Layout.alignment: Qt.AlignHCenter
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Current (" + MatusNotificationService.notificationCount + ")", "History (" + MatusNotificationService.historyCount + ")"]
+                currentIndex: root.activeTab
+                onSelected: index => root.activeTab = index
             }
 
             // Notification list + floating Clear All button
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: MatusNotificationService.notificationCount > 0
+                visible: !root.tabEmpty
 
                 // Scrollable notification card list
                 ListView {
@@ -153,14 +192,18 @@ Item {
                     clip: true
                     model: ScriptModel {
                         objectProp: "notifId"
-                        values: root.notifModel
+                        values: root.activeTab === 0 ? root.notifModel : MatusNotificationService.historyList
                     }
 
                     delegate: NotificationPanelCard {
                         width: ListView.view.width
                         panelOpen: root.isOpen
+                        timeTick: root.timeTick
                         onDismissClicked: {
-                            MatusNotificationService.dismissNotification(notifData);
+                            if (root.activeTab === 0)
+                                MatusNotificationService.dismissNotification(notifData);
+                            else
+                                MatusNotificationService.removeFromHistory(notifData.notifId);
                         }
                         onActionInvoked: {
                             MatusNotificationService.closeListRequested();
@@ -245,7 +288,7 @@ Item {
                     }
                 }
 
-                // Floating Clear All action button
+                // Floating Clear action — tab-aware (live list vs history)
                 MatusButton {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
@@ -253,10 +296,15 @@ Item {
                     z: 10
                     iconName: "clear_all"
                     iconSize: Theming.iconSizeLg
-                    text: "Clear All"
+                    text: root.activeTab === 0 ? "Clear All" : "Clear History"
                     customColor: Theming.primary
                     customTextColor: Theming.primaryOn
-                    onClicked: MatusNotificationService.clearAll()
+                    onClicked: {
+                        if (root.activeTab === 0)
+                            MatusNotificationService.clearAll();
+                        else
+                            MatusNotificationService.clearHistory();
+                    }
                 }
             }
 
@@ -265,7 +313,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.bottomMargin: Theming.spacingSm
-                visible: MatusNotificationService.notificationCount === 0
+                visible: root.tabEmpty
 
                 // when clearing so so visible changed immediately plays the anim
                 onVisibleChanged: {
@@ -281,7 +329,7 @@ Item {
 
                     shapePreset: MaterialStateCookie.ShapePreset.Sunny
                     contentMode: MaterialStateCookie.ContentMode.IconOnly
-                    iconName: "notifications_off"
+                    iconName: root.activeTab === 0 ? "notifications_off" : "history"
                     verticalCenterOffset: -(Theming.spacingLg + Theming.spacingMd)
                 }
 
@@ -295,7 +343,7 @@ Item {
                         id: emptyTitle
 
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "No Notifications"
+                        text: root.activeTab === 0 ? "No Notifications" : "No History"
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeLarger
@@ -317,7 +365,7 @@ Item {
                         id: emptyCaption
 
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "You're all caught up"
+                        text: root.activeTab === 0 ? "You're all caught up" : "Nothing here yet"
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmaller
