@@ -33,7 +33,7 @@ Item {
 
     // --- Preview State ---
     // Hover-sustain machine: a candidate must sit under the cursor for
-    // previewDelay (1.5s) to open the card; while the card is open, moving
+    // previewDelay (600ms) to open the card; while the card is open, moving
     // across icons swaps instantly, and the card dies 150ms after neither
     // the icons nor the card are hovered.
     property var previewCandidate: null
@@ -91,8 +91,13 @@ Item {
 
         // Card already open: follow the cursor with no re-delay; pinned
         // (window-less) icons close the card instead of swapping.
-        if (previewApp !== null)
+        if (previewApp !== null) {
             previewApp = entry.appIsRunning ? entry.appToplevel : null;
+        } else {
+            // No card yet: (re)arm the dwell deadline for THIS candidate so
+            // sweeping A→B mid-delay doesn't inherit A's original timer.
+            previewDelayTimer.restart();
+        }
     }
 
     // Dock fully unhovered (reveal dropped, e.g. fullscreen switch): drop the
@@ -152,6 +157,16 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 appToplevel: modelData
 
+                // App quit while it was the preview candidate/target: drop
+                // the stale references so timer bindings stop dereferencing
+                // a destroyed delegate/toplevel.
+                Component.onDestruction: {
+                    if (root.previewCandidate === appEntry)
+                        root.previewCandidate = null;
+                    if (root.previewApp === appEntry.appToplevel)
+                        root.previewApp = null;
+                }
+
                 onUnpinRequested: function (appId) {
                     root.pendingUnpinAppId = appId;
                     unpinPopup.show("Unpin App", "", "Are you sure you want to remove this app from the dock?", "Unpin");
@@ -200,6 +215,19 @@ Item {
         target: Hyprland
     }
 
+    // Preview feature toggled off in the Hub: tear down open state so the
+    // card doesn't linger until the next hover cycle.
+    Connections {
+        function onDockPreviewEnabledChanged() {
+            if (!MatusConfig.dockPreviewEnabled) {
+                root.previewCandidate = null;
+                root.previewApp = null;
+            }
+        }
+
+        target: MatusConfig
+    }
+
     MatusDebounce {
         id: workspaceRefreshDebounce
 
@@ -210,8 +238,9 @@ Item {
         }
     }
 
-    // Both timers derive `running` from the preview state so every state
-    // flip re-arms or cancels them declaratively — no edge bookkeeping.
+    // Both timers derive `running` from the preview state so state flips
+    // cancel them declaratively; the dwell deadline itself is re-armed per
+    // candidate in reportPreviewHover.
     Timer {
         id: previewDelayTimer
 
