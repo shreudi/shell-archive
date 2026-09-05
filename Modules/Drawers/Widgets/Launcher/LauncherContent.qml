@@ -5,6 +5,8 @@ import QtQuick.Controls
 import Quickshell
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp  // scanner anchor: loaded dynamically via Loader (IGNORE UNUSED IMPORTS)
 import qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews  // scanner anchor: loaded dynamically via Loader source strings (IGNORE UNUSED IMPORTS)
@@ -60,6 +62,21 @@ Item {
         listAnim.reset();
         headerAnim.start();
         listAnim.start();
+    }
+
+    // Per-mode shape for the search icon — the shape plugin's built-in 350ms
+    // morph animates the transition on every mode switch.
+    function iconShapeFor(name) {
+        switch (name) {
+        case "clipboard":
+            return MaterialShape.Shape.Ghostish;
+        case "emoji":
+            return MaterialShape.Shape.Sunny;
+        case "calculator":
+            return MaterialShape.Shape.PixelCircle;
+        default:
+            return MaterialShape.Shape.Cookie6Sided;
+        }
     }
 
     function switchToAppsMode(isOpening) {
@@ -267,13 +284,13 @@ Item {
         font.variableAxes: Theming.fontAxesDemiBold
         verticalAlignment: Text.AlignVCenter
         transformOrigin: Item.Left // header pop grows from the leading icon edge
-        leftPadding: Theming.spacingMd + Theming.iconSizeXl + Theming.spacing
-        rightPadding: Theming.spacingMd
+        leftPadding: Math.round(52 * Theming.spacingMultiplier)
+        rightPadding: Math.round(12 * Theming.spacingMultiplier)
         selectedTextColor: Theming.primaryOn
         selectionColor: Theming.primary
         background: Rectangle {
-            radius: Theming.radius
-            color: searchField.activeFocus ? Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+            radius: Theming.radiusLg
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
             Behavior on color {
                 ColorAnimation {
@@ -327,14 +344,17 @@ Item {
             }
         }
 
-        // Contextual search/mode icon
-        MatusIcon {
+        // Contextual search/mode icon — shape morphs per active mode
+        MatusIconButton {
             id: searchIcon
 
             anchors.left: parent.left
             anchors.leftMargin: Theming.spacingMd
             anchors.verticalCenter: parent.verticalCenter
-            text: {
+            clickable: false
+            active: true
+            morphShape: iconShapeFor(root.activeCommand ? root.activeCommand.name : "")
+            iconName: {
                 if (root.activeCommand)
                     return root.activeCommand.icon;
 
@@ -342,14 +362,6 @@ Item {
                     return "terminal";
 
                 return "search";
-            }
-            font.pixelSize: Theming.iconSizeXl
-            color: searchField.activeFocus ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-
-            Behavior on color {
-                ColorAnimation {
-                    duration: Theming.plainDurationShort3
-                }
             }
         }
 

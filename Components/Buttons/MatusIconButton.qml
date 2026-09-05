@@ -10,9 +10,6 @@ Rectangle {
     // --- Public API ---
     property string iconName: ""
     property bool active: false
-    // Shapes drive behavior: differing rest/morph shapes play the plugin's
-    // shape morph plus the spring leap when showCookie engages; equal shapes
-    // keep one steady shape and spring-leap on every showCookie engage.
     property int restShape: MaterialShape.Shape.Circle
     property int morphShape: MaterialShape.Shape.Cookie9Sided
     property int buttonSize: Theming.iconCircleSize
