@@ -47,7 +47,11 @@ Item {
         } else if (entriesList.currentIndex >= 0 && entriesList.currentIndex < foundEntries.length) {
             const entry = foundEntries[entriesList.currentIndex];
             if (entry) {
-                entry.execute();
+                // Explicit cwd — same fix as MatusTaskbarService.launchApp
+                Quickshell.execDetached({
+                    command: entry.command,
+                    workingDirectory: entry.workingDirectory || Quickshell.env("HOME")
+                });
                 MatusLogger.log("Launcher", "Launched: " + entry.name);
                 closeRequested();
             }

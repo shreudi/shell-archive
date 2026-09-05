@@ -44,10 +44,19 @@ Item {
     function launchApp(appId) {
         const entry = getDesktopEntry(appId);
         if (entry) {
-            entry.execute();
+            // DesktopEntry.execute() inherits quickshell's CWD when the entry
+            // has no Path= key — pass $HOME explicitly so apps (thunar, terminals)
+            // don't open inside ~/.config/quickshell/matushell.
+            Quickshell.execDetached({
+                command: entry.command,
+                workingDirectory: entry.workingDirectory || Quickshell.env("HOME")
+            });
             MatusLogger.log("Taskbar", "Launched app: " + appId);
         } else {
-            Quickshell.execDetached([appId]);
+            Quickshell.execDetached({
+                command: [appId],
+                workingDirectory: Quickshell.env("HOME")
+            });
             MatusLogger.log("Taskbar", "Executed detached fallback: " + appId);
         }
     }
