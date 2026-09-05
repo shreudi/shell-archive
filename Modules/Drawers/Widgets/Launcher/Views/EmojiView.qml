@@ -173,7 +173,7 @@ Item {
 
                     Text {
                         text: emojiDelegate.modelData ? emojiDelegate.modelData.n : ""
-                        color: Theming.surfaceOn
+                        color: emojiDelegate.index === emojiList.currentIndex ? Theming.primary : Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeNormal
                         font.variableAxes: Theming.fontAxesDemiBold
@@ -183,7 +183,7 @@ Item {
 
                     Text {
                         text: emojiDelegate.modelData && emojiDelegate.modelData.t ? emojiDelegate.modelData.t.join(", ") : ""
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        color: emojiDelegate.index === emojiList.currentIndex ? Theming.primary : Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmallie
                         elide: Text.ElideRight
