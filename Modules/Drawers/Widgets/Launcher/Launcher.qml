@@ -26,8 +26,13 @@ Item {
 
     // Deep-link toggle into a registered command's view (e.g. "clipboard").
     function toggleCommand(commandName) {
-        if (!LauncherCommands.byName(commandName)) {
+        const cmd = LauncherCommands.byName(commandName);
+        if (!cmd) {
             MatusLogger.warn("Launcher", "Unknown command: " + commandName);
+            return;
+        }
+        if (!cmd.view) {
+            MatusLogger.warn("Launcher", "Command has no view: " + commandName);
             return;
         }
         if (isOpen && launcherContent.mode === commandName)

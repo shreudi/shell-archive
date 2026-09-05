@@ -17,7 +17,6 @@ Item {
     // --- Public API ---
     property var panelScreen: null
     property bool hovered: false
-    // Whether the cursor is on the preview card itself (fed by DrawersContent).
     property bool previewCardHovered: false
 
     // --- State Exposed to Host ---
@@ -38,7 +37,6 @@ Item {
     // the icons nor the card are hovered.
     property var previewCandidate: null
     property var previewApp: null
-    // Candidate icon center x, Dock-local (remapped by DrawersContent).
     property real previewAnchorX: 0
 
     // --- Workspace State ---
@@ -52,6 +50,9 @@ Item {
         const sp = currentMonitor.lastIpcObject.specialWorkspace;
         return (sp && sp.name) ? sp.name : "";
     }
+
+    // Special workspace handling
+    // Make sure to hide dock when a special workspace is active, even if it has no windows
     readonly property var specialWorkspace: {
         if (visibleSpecialWorkspaceName === "")
             return null;
@@ -96,20 +97,20 @@ Item {
         } else {
             // No card yet: (re)arm the dwell deadline for THIS candidate so
             // sweeping A→B mid-delay doesn't inherit A's original timer.
-            previewDelayTimer.restart();
+            // Window-less (pinned, not running) candidates have nothing to
+            // preview — never arm the timer for them.
+            if (entry.appIsRunning)
+                previewDelayTimer.restart();
         }
     }
 
-    // Dock fully unhovered (reveal dropped, e.g. fullscreen switch): drop the
-    // candidate so the hide timer reaps the card instead of it surviving as
-    // stale state until the next hover.
+    // When no candidate is hovered anymore, drop all preview state
     onHoveredChanged: {
         if (!hovered)
             previewCandidate = null;
     }
 
-    // Dock content — pin action, app buttons from the taskbar model
-    // (pinned + running), then the launcher opener.
+    // Dock content
     RowLayout {
         id: dockRow
 
@@ -126,9 +127,7 @@ Item {
             morphShape: MaterialShape.Shape.Pill
             active: MatusConfig.dockPinned
             Layout.alignment: Qt.AlignVCenter
-            // topMargin = 2 * offset shifts a vCenter-aligned child down by offset,
-            // matching the connected-mode glyph shift applied inside DockContent.
-            Layout.topMargin: 2 * Theming.dockConnectedYOffset
+            Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
 
             onClicked: {
                 MatusConfig.dockPinned = !MatusConfig.dockPinned;
@@ -140,7 +139,7 @@ Item {
         Rectangle {
             visible: pinButton.visible
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: 2 * Theming.dockConnectedYOffset
+            Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
             implicitWidth: 2
             implicitHeight: Theming.dockIconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -182,7 +181,7 @@ Item {
         Rectangle {
             visible: launcherButton.visible
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: 2 * Theming.dockConnectedYOffset
+            Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
             implicitWidth: 2
             implicitHeight: Theming.dockIconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -198,7 +197,7 @@ Item {
             restShape: MaterialShape.Shape.Square
             morphShape: MaterialShape.Shape.Slanted
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: 2 * Theming.dockConnectedYOffset
+            Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
 
             onClicked: root.launcherRequested()
         }
@@ -216,7 +215,7 @@ Item {
     }
 
     // Preview feature toggled off in the Hub: tear down open state so the
-    // card doesn't linger until the next hover cycle.
+    // card doesn't stay until the next hover cycle.
     Connections {
         function onDockPreviewEnabledChanged() {
             if (!MatusConfig.dockPreviewEnabled) {
@@ -238,9 +237,7 @@ Item {
         }
     }
 
-    // Both timers derive `running` from the preview state so state flips
-    // cancel them declaratively; the dwell deadline itself is re-armed per
-    // candidate in reportPreviewHover.
+    // the preview card is shown after a 600ms delay
     Timer {
         id: previewDelayTimer
 
@@ -257,8 +254,7 @@ Item {
         onTriggered: root.previewApp = null
     }
 
-    // Destroy-on-close confirm popup for unpinning.
-    // pendingUnpinAppId lives on the down between confirms.
+    // Confirm popup for unpinning
     MatusConfirmPopup {
         id: unpinPopup
 

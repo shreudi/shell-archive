@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import "../../../../../assets/emojis.js" as EmojiDB
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Io
 import qs.Core
 import qs.Modules.Drawers.Widgets.Launcher.Components
@@ -182,7 +181,7 @@ Item {
 
                     Text {
                         text: emojiDelegate.modelData && emojiDelegate.modelData.t ? emojiDelegate.modelData.t.join(", ") : ""
-                        color: emojiDelegate.index === emojiList.currentIndex ? Theming.primary : Theming.surfaceOn
+                        color: emojiDelegate.index === emojiList.currentIndex ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmallie
                         elide: Text.ElideRight

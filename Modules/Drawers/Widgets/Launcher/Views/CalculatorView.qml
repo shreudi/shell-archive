@@ -41,6 +41,9 @@ Item {
         closeRequested();
     }
 
+    function refresh() {
+    }
+
     // --- Evaluation ---
     function firstLine(text) {
         const lines = text.split("\n");

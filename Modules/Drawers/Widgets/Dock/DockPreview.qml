@@ -5,14 +5,7 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Components.Visual
 
-// Dock hover preview content: live window thumbnails for the hovered app's
-// toplevels (horizontally scrollable when they overflow the dock-width cap).
-// Transparent root — the card surface is drawn by
-// DockPreviewBackground (z1, shared blur layer) from the geometry contract
-// exported through DrawersContent; this item hosts only the interactive
-// content (z4) plus the hover handle that keeps dock + preview alive while
-// the cursor rests on the card. Click a thumbnail to activate its window,
-// close button to close it.
+// Dock hover preview content
 Item {
     id: root
 
@@ -74,9 +67,8 @@ Item {
         id: previewHover
     }
 
-    // One card per toplevel: title + close on top, live thumbnail below.
-    // Horizontal flick: wheel (or drag) scrolls when the row overflows the
-    // dock-width cap; clicks below the drag threshold still reach the cards.
+    // uses flickable for each of the cards
+    // so can scroll through the cards if there are more than 1
     Flickable {
         id: cardsFlickable
 
@@ -87,9 +79,13 @@ Item {
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
 
-        // Maps vertical wheel/trackpad scrolling to the horizontal axis.
+        // Maps vertical wheel/trackpad scrolling to the horizontal axis
         WheelHandler {
-            property: "contentX"
+            onWheel: event => {
+                const max = cardsFlickable.contentWidth - cardsFlickable.width;
+                cardsFlickable.contentX = Math.max(0, Math.min(cardsFlickable.contentX - (event.angleDelta.y + event.angleDelta.x), max));
+                event.accepted = true;
+            }
         }
 
         Row {
@@ -103,8 +99,7 @@ Item {
             spacing: root.cardPadding
 
             Repeater {
-                // Gated on `visible` (not `shown`) so the delegates live through
-                // the close fade and are only torn down once invisible.
+                // only torn down the preview delegate once its fully closed
                 model: root.displayApp && root.visible ? root.displayApp.toplevelCount : 0
 
                 delegate: Item {
@@ -121,8 +116,7 @@ Item {
                     width: root.thumbWidth
                     height: cardColumn.implicitHeight
 
-                    // Hover tint — needs hoverEnabled on the MouseArea below,
-                    // without it containsMouse never fires and this stays invisible.
+                    // hover effect
                     Rectangle {
                         anchors.fill: parent
                         radius: Theming.radiusMd
@@ -159,6 +153,7 @@ Item {
                             width: parent.width
                             height: Math.max(titleText.implicitHeight, closeButton.height)
 
+                            // Title
                             Text {
                                 id: titleText
 
@@ -173,7 +168,7 @@ Item {
                                 color: Theming.surfaceOn
                             }
 
-                            // Close glyph — plain hit area, no cookie/spring machinery.
+                            // Close button
                             MouseArea {
                                 id: closeButton
 
@@ -199,8 +194,7 @@ Item {
 
                         // Thumbnail holder: fixed frame, capture aspect-fits inside.
                         // Capture runs only while the card is visible and inside
-                        // the scroll viewport (null source stops the stream — the
-                        // designed shutdown path).
+                        // the scroll viewport
                         Rectangle {
                             width: parent.width
                             height: root.thumbHeight

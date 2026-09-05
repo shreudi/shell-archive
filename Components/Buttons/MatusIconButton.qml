@@ -28,12 +28,8 @@ Rectangle {
 
     signal clicked
 
-    // Replays the spring leap (enter rotation). Shared by the show/hide
-    // transition and the active-hover replay below. A no-op while a previous
-    // leap is still settling — the settle duration doubles as the coalescing
-    // window for backend properties that bounce their state (e.g. NM's
-    // rfkill-coupled wifiEnabled, see gotchas §15): a re-engage mid-spin is
-    // backend echo, not new state, and would double-spin the button.
+    // Plays the spring leap (enter rotation). A re-engage mid-spin is
+    // ignored, not new state, and would double-spin the button.
     function triggerLeap() {
         if (!materialBg.springSettled)
             return;
@@ -57,8 +53,6 @@ Rectangle {
             root.triggerLeap();
     }
 
-    // width/implicitWidth both needed: width for standalone placement,
-    // implicitWidth for Layout sizing — not a redundant pair.
     width: buttonSize
     height: buttonSize
     implicitWidth: buttonSize
@@ -66,8 +60,6 @@ Rectangle {
     radius: width / 2
     color: "transparent"
 
-    // Background shape: restShape morphs to morphShape via the plugin's
-    // built-in shape morph when showCookie engages
     MaterialShape {
         id: materialBg
 

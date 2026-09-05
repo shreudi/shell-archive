@@ -29,7 +29,7 @@ HubPageBase {
         interactive: false
         iconName: "palette"
         title: "Dock Icon Style"
-        active: MatusConfig.dockIconStyle !== 0
+        active: true
         subtitle: {
             if (MatusConfig.dockIconStyle === 0)
                 return "Show all dock icons with their original colors";

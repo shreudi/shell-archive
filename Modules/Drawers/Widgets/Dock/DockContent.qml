@@ -7,8 +7,7 @@ import Quickshell
 import qs.Core
 import qs.Services
 
-// Dock content entry: app icon with an expressive hover lift and running-instance dots.
-// The separator variant (appId "SEPARATOR") renders as a thin divider.
+// Dock content entry
 Button {
     id: root
 
@@ -37,7 +36,6 @@ Button {
     }
 
     signal unpinRequested(string appId)
-    // Fires on both edges of the icon hover; drives the Dock's preview state machine.
     signal previewHoverChanged(bool hovered)
 
     implicitWidth: isSeparator ? Theming.spacing : iconSize + Theming.spacingMd
@@ -80,16 +78,9 @@ Button {
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
         }
 
-        // Decoupled dock content — icon + running indicators isolated as a
-        // transform-able node (shell owns the background tint + clicks; this
-        // node owns the expressive hover reaction). Rest geometry is identical
-        // to the button footprint, so nothing shifts until hovered.
         Item {
             visible: !root.isSeparator
             anchors.fill: parent
-            // Grow upward from the base: the icon lifts/scales while the running
-            // dots stay anchored at the bottom. Visual-only transform — the Row
-            // layout never reflows, so neighbors don't jitter.
             scale: btnHover.hovered ? 1.10 : 1.0
             transformOrigin: Item.Bottom
 
@@ -101,8 +92,7 @@ Button {
                 }
             }
 
-            // Application icon image. Optional primary-color tint matches the
-            // SystemTray tint pattern (see SystemTrayItemWidget.qml).
+            // Application icon image
             Image {
                 id: appIcon
 
@@ -125,7 +115,7 @@ Button {
                 }
             }
 
-            // Running instance dots — up to 3, collapses to pill on overflow.
+            // Running instance dots, up to 3, collapses to pill on overflow.
             Row {
                 id: instanceDots
 
@@ -173,10 +163,7 @@ Button {
             toplevel.activate();
     }
 
-    // Hover source: Controls Button.hovered does not fire in this masked
-    // WlrLayershell surface, so hover is driven by an explicit HoverHandler
-    // (same mechanism as the dock's contentHoverZone). Safe here — the
-    // MouseArea below is middle/right-click only and never reads containsMouse.
+    // Hover to handle hover scale and preview card hover
     HoverHandler {
         id: btnHover
 
@@ -195,7 +182,7 @@ Button {
             if (mouse.button === Qt.MiddleButton) {
                 MatusTaskbarService.launchApp(root.appToplevel.appId);
             } else if (mouse.button === Qt.RightButton) {
-                // ponytail: confirm before unpinning, pin instantly
+                // confirm to unpin if pinned, otherwise just pin
                 if (root.appToplevel.pinned) {
                     root.unpinRequested(root.appToplevel.appId);
                 } else {

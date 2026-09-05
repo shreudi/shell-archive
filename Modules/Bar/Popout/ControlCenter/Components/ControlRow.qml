@@ -19,9 +19,6 @@ Rectangle {
     property bool expanded: false
     property real innerContentHeight: 300
     property alias innerContent: detailHost.sourceComponent
-    // Open state of the hosting panel — forwarded to the warm detail host,
-    // which flushes its content when the holder closes, and used to replay
-    // the text entrance on every open.
     property bool holderOpen: true
 
     // --- Signals ---
@@ -67,10 +64,6 @@ Rectangle {
         width: parent.width
         spacing: 0
 
-        // Header row — clicking anywhere here toggles expand or fires
-        // mainClicked. The header is deconstructed from MatusRowLayout so
-        // the title/subtitle Texts are owned here and can carry entrance
-        // anims (the shared row primitive stays animation-free).
         Item {
             id: headerItem
 
@@ -183,8 +176,7 @@ Rectangle {
                 }
             }
 
-            // Whole-header hit area — the z: -1 stacking keeps the icon
-            // circle and toggle switch receiving their own events on top.
+            // Whole-header hit area
             MouseArea {
                 anchors.fill: parent
                 z: -1
@@ -202,16 +194,13 @@ Rectangle {
             }
         }
 
-        // Warm detail viewport: expand/collapse animation and content
-        // retention are owned by MatusDetailHost. The root height tracks
-        // layoutColumn.implicitHeight, so the single rounded card stretches
-        // seamlessly as the detail animates open.
+        // Use detail host for the detailContent
         MatusDetailHost {
             id: detailHost
 
             expanded: root.expandable && root.expanded
             detailHeight: root.innerContentHeight
-            holderOpen: root.holderOpen
+            holderOpen: root.holderOpen // to keep in warm loader and flush when the whole popout closes
         }
     }
 }

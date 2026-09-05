@@ -338,7 +338,6 @@ Item {
     readonly property int dockHeight: Math.round((MatusConfig.barMode === "connected" ? 52 : 58) * paddingMultiplier)
     readonly property int dockPanelWidth: Math.round(520 * paddingMultiplier)
     readonly property int dockMinWidth: Math.round(160 * paddingMultiplier)
-    // Connected mode shifts dock glyphs down so the icon+dot composite centers in the bar.
     readonly property int dockConnectedYOffset: MatusConfig.barMode === "connected" ? Math.round(4 * paddingMultiplier) : 0
 
     // --- Opacity Tokens (unscaled) ---

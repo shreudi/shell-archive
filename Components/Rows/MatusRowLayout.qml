@@ -16,8 +16,6 @@ RowLayout {
     property bool showIcon: iconName !== ""
     property bool showIconCircle: true
     property bool iconClickable: false
-    // Icon circle shape — forwarded to the internal button so rows can
-    // pick a distinct shape without reaching into MatusIconButton internals.
     property int iconShape: MaterialShape.Shape.Cookie4Sided
     property color activeIconBgColor: Theming.primary
     property color activeIconTextColor: Theming.primaryOn

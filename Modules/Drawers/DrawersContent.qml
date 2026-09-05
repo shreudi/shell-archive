@@ -24,7 +24,7 @@ Item {
 
     // --- Preview Contract (consumed by DockPreviewBackground + ShellMask) ---
     // DrawersContent fills the window, so these coordinates are window
-    // coordinates — the same space DockPreviewBackground paints in.
+    // coordinates
     readonly property bool previewBgVisible: dockPreview.shown
     readonly property real previewBgX: dockPreview.x
     readonly property real previewBgY: dockPreview.y
@@ -79,7 +79,7 @@ Item {
         launcherLoader.toggle();
     }
 
-    // Deep-link toggle into a launcher command's view (see LauncherCommands).
+    // To toggle a launcher command view
     function toggleCommand(name) {
         launcherLoader.toggleAs("toggleCommand", [name]);
     }
@@ -125,7 +125,7 @@ Item {
         target: MatusFocusGrab
     }
 
-    // Full-screen click catcher — active only while the launcher is open.
+    // Full-screen click catcher, active only while the launcher is open.
     MouseArea {
         id: outsideClickCatcher
 
@@ -257,16 +257,7 @@ Item {
         }
     }
 
-    // Dock hover preview content — hosted above the clipped viewport so the
-    // card can extend past the drawer's top edge; z sits above topBufferArea
-    // so its hover handle isn't shadowed (gotchas §10). y binds manually
-    // (drawerContent is a grandchild — QML anchors only accept parent or
-    // sibling) to the dock's visual top; it has no Behavior of its own, so
-    // it tracks the animated implicitHeight — the reveal/hide IS the height
-    // morph (card grows up out of the dock on open, cards fade on close).
-    // x clamps with corner-size margins so the concave junction flares stay
-    // inside the viewport. The background card mirrors it in ShellBackgrounds
-    // via the previewBg* contract.
+    // Dock hover preview content, appear above the dock and looks like connected popout
     DockPreview {
         id: dockPreview
 
@@ -282,7 +273,7 @@ Item {
         app: root.reveal ? dockInstance.previewApp : null
         // Width cap: largest whole-card count that fits the dock width (so
         // the card is never wider than the dock, and a fitting row centers
-        // exactly). Position is the x clamp's job — the hovered icon's
+        // exactly). Position is the x clamp's job, the hovered icon's
         // offset only slides the card, it must not shrink it.
         maxWidth: {
             const m = Theming.spacing + Theming.bulgeSizeSm;

@@ -5,9 +5,7 @@ import Quickshell.Widgets
 import qs.Core
 import qs.Components.Visual
 
-// Background card of the dock hover preview, rendered inside the shell
-// backgrounds layer (z1) so it shares the single blur sample + shadow with
-// the drawer. Connected mode look similar to bar popout.
+// Background card of the dock hover preview
 Item {
     id: root
 
@@ -29,16 +27,15 @@ Item {
 
     Behavior on opacity {
         NumberAnimation {
-            duration: Theming.motionDurationFastEffects
+            duration: Theming.motionDurationSlowEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: Theming.motionCurveSlowEffects
         }
     }
 
     // Silhouette wrapper: content rect widened by one corner radius per side
-    // (1px overlaps eat the seams) and extended 1px down to tuck under the
-    // dock's AA-softened top edge. Rounded to whole pixels — an FBO at
-    // fractional offsets shimmers on swap.
+    // and extended 1px down to tuck under so they look properly connected.
+    // The dock's AA softening is 1px.
     Item {
         id: previewShapes
 
@@ -49,9 +46,7 @@ Item {
         width: root.contentWidth + 2 * root.cornerRadius - 2
         height: root.contentHeight + 1
 
-        // Body: content width — inset one corner radius per side so the
-        // concave wedges flank its bottom corners instead of painting over
-        // them. Rounded top, square bottom merging into the dock.
+        // Body similar shape to bat popout
         ClippingRectangle {
             x: root.cornerRadius - 1
             width: parent.width - 2 * root.cornerRadius + 2

@@ -181,12 +181,7 @@ Item {
 
         required property int index
         required property var modelData
-
-        // Owning list — the ListView.view attached property resolves to null
-        // in nested children (and during teardown), so the wrapper is
-        // referenced directly instead (same pattern as Emoji/Clipboard views).
         property LauncherList list
-
         property url iconSource: ""
         property string iconText: ""
         property string subtitleText: ""
@@ -222,6 +217,7 @@ Item {
             anchors.rightMargin: Theming.spacingMd
             spacing: Theming.spacingMd
 
+            // App icon or command symbol
             Image {
                 source: row.iconSource
                 sourceSize.width: Theming.iconSizeXl
@@ -243,6 +239,7 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 0
 
+                // Name and subtitle
                 Text {
                     text: row.modelData ? row.modelData.name : ""
                     color: row.list && row.index === row.list.currentIndex ? Theming.primary : Theming.surfaceOn

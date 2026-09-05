@@ -21,12 +21,9 @@ Item {
     id: root
 
     // --- Public API ---
-    // Shared decoded-image cache — lives here so paths survive view recycling
-    // (commandLoader unload/reload); ClipboardView reads/writes it.
-    property var decodedImages: ({})
+    property var decodedImages: ({}) // Shared decoded-image cache
     property string mode: "apps"
-    // Apps-mode view — command views live in LauncherCommands.
-    property Component appView: AppView {}
+    property Component appView: AppView {} // default view for the launcher is AppView
 
     // --- Local State ---
     // Guards searchField.onTextChanged while a mode is switching
@@ -120,7 +117,7 @@ Item {
             openCommand(nextMode, "");
     }
 
-    // to delete current selected entry
+    // Deletes the currently selected entry (delegated to the active view).
     function deleteCurrentEntry() {
         if (activeCommand && commandLoader.item && commandLoader.item.deleteCurrent) {
             commandLoader.item.deleteCurrent();
@@ -274,7 +271,7 @@ Item {
             }
         }
 
-        // To delete
+        // Delete/Right: remove the selected entry
         Keys.onDeletePressed: function (event) {
             event.accepted = root.deleteCurrentEntry();
         }

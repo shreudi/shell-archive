@@ -7,18 +7,7 @@ import qs.Components.Shapes
 import qs.Modules.Drawers.Widgets.Launcher.Views
 
 // Launcher command registry — the plugin point for ">commands".
-//
-// To add a command, append an entry to `commands`:
-//   - Every command: `name` (unique, matches its ">name" shorthand),
-//     `description`, `icon` (Material Symbols name), `shape`
-//     (MaterialShape.Shape for the search-icon morph), `shorthands`
-//     (extra ">aliases"; name is always an implicit shorthand).
-//   - View command: `view` (a Component) + optional `placeholder` for the
-//     search field. The view implements the launcher view contract
-//     (see the LauncherContent.qml header).
-//   - Action command: `action` (a function). Runs on Enter/click and closes
-//     the launcher. Action commands don't auto-switch while typing — they
-//     appear as suggestions in ">command" mode.
+// Will be expanded in the future for plugins
 QtObject {
     id: root
 
