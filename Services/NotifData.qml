@@ -24,6 +24,8 @@ Item {
     property var hints: notification ? notification.hints : ({})
     property bool closed: false
     property bool popup: false
+    // Wall-clock creation time (epoch ms) — feeds history snapshots
+    readonly property real createdAt: Date.now()
     property int remainingTime: effectiveTimeout
     property bool timerPaused: false
     // Wall-clock reference for drift-free countdown. Reset to 0 on pause/resume so the

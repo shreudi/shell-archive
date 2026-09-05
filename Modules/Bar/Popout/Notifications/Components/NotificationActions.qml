@@ -16,7 +16,8 @@ RowLayout {
     property var notifData: null
 
     // --- Computed Colors (exposed so dismiss button can match) ---
-    readonly property bool isCritical: root.notifData && root.notifData.isCritical
+    // !!: history snapshots carry no isCritical (undefined must not hit the bool property)
+    readonly property bool isCritical: !!(root.notifData && root.notifData.isCritical)
     readonly property color btnColor: isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency + 0.2) : Theming.withAlpha(Theming.secondaryContainer, MatusConfig.layerTransparency + 0.2)
     readonly property color labelColor: isCritical ? Theming.errorContainerOn : Theming.secondaryContainerOn
 
