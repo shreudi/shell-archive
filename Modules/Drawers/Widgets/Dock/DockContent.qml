@@ -50,7 +50,7 @@ Button {
         color: {
             if (root.pressed)
                 return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
-            if (btnHover.hovered)
+            if (btnHover.hovered && !root.isSeparator)
                 return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
             return "transparent";
         }
