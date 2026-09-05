@@ -117,11 +117,11 @@ Button {
                 asynchronous: true
                 layer.enabled: MatusConfig.dockIconStyle !== 0
                 layer.effect: MultiEffect {
-                    colorization: MatusConfig.dockIconStyle === 2 ? 1.0 : 0.40
+                    colorization: 0.9
                     colorizationColor: Theming.primary
-                    saturation: MatusConfig.dockIconStyle === 2 ? -1.0 : -0.25
+                    saturation: MatusConfig.dockIconStyle === 2 ? -1.0 : 0
                     contrast: MatusConfig.dockIconStyle === 2 ? 0.25 : 0.0
-                    brightness: MatusConfig.dockIconStyle === 2 ? -0.25 : 0.0
+                    brightness: MatusConfig.dockIconStyle === 2 ? -0.25 : 0.25
                 }
             }
 
