@@ -14,7 +14,6 @@ Item {
 
     // --- Public API ---
     property string filterText: ""
-    property var launcherContent: null
     property int maxVisibleItems: 8
 
     // --- Local State ---

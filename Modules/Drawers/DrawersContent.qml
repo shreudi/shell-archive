@@ -69,16 +69,9 @@ Item {
         launcherLoader.toggle();
     }
 
-    function toggleClipboard() {
-        launcherLoader.toggleAs("toggleClipboard");
-    }
-
-    function toggleCalculator() {
-        launcherLoader.toggleAs("toggleCalculator");
-    }
-
-    function toggleEmoji() {
-        launcherLoader.toggleAs("toggleEmoji");
+    // Deep-link toggle into a launcher command's view (see LauncherCommands).
+    function toggleCommand(name) {
+        launcherLoader.toggleAs("toggleCommand", [name]);
     }
 
     // --- Event Handlers & Connections ---

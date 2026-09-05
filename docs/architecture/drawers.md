@@ -1,5 +1,5 @@
 # Drawers Architecture
-`Keywords: drawers, dock, launcher, unified shell, matushell:shell, DrawersContent, DrawerBackground, ShellBackgrounds, input mask, Region, exclusive zone, ReservationWindows, keyboard focus, animation curves, ClippingRectangle, RoundCorner, MultiEffect, shellBackground, masking, shadow`
+`Keywords: drawers, dock, launcher, unified shell, matushell:shell, DrawersContent, DrawerBackground, ShellBackgrounds, input mask, Region, exclusive zone, ReservationWindows, keyboard focus, animation curves, ClippingRectangle, RoundCorner, MultiEffect, shellBackground, masking, shadow, LauncherCommands, command registry, plugin, >settings, action command, view contract`
 
 The drawer is Matushell's bottom-anchored dock/launcher container. The dock and the app launcher share one continuous content surface so width and height can morph fluidly between the compact dock and the full launcher without Wayland surface-creation stutter.
 
@@ -78,3 +78,33 @@ The container sets `targetWidth` and `targetHeight` bindings. The components ins
 ### 4.2 Decoupled Spring Animations
 The drawer does not use manual translate properties relative to the screen. Instead, the drawer reveals and hides via a bottom-anchored "sliding curtain" clipping viewport. The viewport itself remains at `contentHeight + Theming.panelOvershootBuffer` while the inner content (`drawerContent`) translates dynamically via its `y` position: `y: Theming.panelOvershootBuffer + (contentHeight * (1 - revealProgress))`. This physically slides the content up and down in sync with the reveal animation while clipping any portion that goes below the screen bottom. Asymmetric curves are used: launcher open takes a spatial spring (overshoot allowed, bouncing the content upward into the transparent overshoot safety zone), while dock reveal and all hides take a clean effects curve (no overshoot).
 *   For the exact math on how the launcher achieves its bouncy expansion without double-animating, and how shrinking overshoot is mitigated, see the comprehensive breakdown in `docs/ui/motion-and-shapes.md` sections 5.1 and 5.5.
+
+---
+
+## 5. Launcher Command Registry (plugin layer)
+
+Launcher commands are registered in **`Modules/Drawers/Widgets/Launcher/LauncherCommands.qml`** (singleton) — the single place to add a `>command`. This replaced the old hardcoded `commands[]` array + `iconShapeFor()` switch + per-mode toggle chain in `LauncherContent`.
+
+### 5.1 Command schema
+
+Every entry needs: `name` (unique; implicit `">name"` shorthand), `description`, `icon` (Material Symbols), `shape` (`MaterialShape.Shape` for the search-icon morph; falls back to `defaultShape`), `shorthands` (extra aliases).
+
+One of:
+
+*   **View command** — `view` (a `Component`) + optional `placeholder`. The Component lives in a `property Component` on the singleton so it is wrapped implicitly and instantiated lazily by the command `Loader` only (same pattern as CC detail rows). Because views are referenced as static Components — not `Loader.source` strings — the whole `Views/`/`Components/` chain is scanner-visible and the old scanner-anchor imports are gone (see `imports-and-vfs.md` §2.3).
+*   **Action command** — `action` (a function). Runs on Enter/click from the `>suggestion` list, then the launcher closes. Action commands never auto-switch while typing (that path is view-only). Example: `>settings` → `MatusOverlays.toggleHub()`.
+
+### 5.2 View contract
+
+A command view must (documented in the `LauncherContent.qml` header):
+
+*   declare `filterText` (bound to the search text by `commandLoader.onLoaded`) and `implicitHeight`;
+*   emit `closeRequested` when an entry is activated;
+*   implement `refresh()` (re-filter from current `filterText`) — the single contract entry point; `selectUp()`/`selectDown()`/`activateCurrent()` when list-based; optionally `deleteCurrent()` and a `commandActivated(cmd)` signal;
+*   optionally declare `launcherContent` to receive the shared `LauncherContent` back-reference (ClipboardView uses it for the persistent `decodedImages` image cache).
+
+`LauncherContent.handleCommandActivated(cmd)` is the single decision point: `cmd.action` → run + close, otherwise → `switchToCommandMode`.
+
+### 5.3 Deep-link toggles
+
+`Launcher.toggleCommand(name)` (validated against the registry) is the deep-link entry, invoked via `MatusDestroyableLoader.toggleAs("toggleCommand", [name])`. The chain is `ShellShortcuts` → `DrawersContent.toggleCommand(name)` → `Launcher.toggleCommand`. GlobalShortcut names (`launcher`, `clipboard`, `calculator`, `emoji`) are unchanged. Tab cycling only traverses view commands — action commands have no view to switch into.

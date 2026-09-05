@@ -6,13 +6,17 @@ import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
-import qs.Components.Shapes
-import qs.Components.Visual
-import qs.Modules.Drawers.Widgets.Launcher.Components as LauncherComp  // scanner anchor: loaded dynamically via Loader (IGNORE UNUSED IMPORTS)
-import qs.Modules.Drawers.Widgets.Launcher.Views as LauncherViews  // scanner anchor: loaded dynamically via Loader source strings (IGNORE UNUSED IMPORTS)
+import qs.Modules.Drawers.Widgets.Launcher.Views
 
 // Launcher body: search field, apps/command mode switching, and the Loader
-// hosting the active view (apps, clipboard, emoji, calculator).
+// hosting the active view.
+//
+// View contract — every command view (see LauncherCommands.qml) must:
+//   - declare `filterText` (driven by the search text) and `implicitHeight`
+//   - emit `closeRequested` when an entry is activated
+//   - implement `refresh()` (re-filter from the current filterText); when
+//     list-based, also `selectUp()`/`selectDown()`/`activateCurrent()`
+//   - optionally implement `deleteCurrent()` and emit `commandActivated(cmd)`
 Item {
     id: root
 
@@ -21,35 +25,11 @@ Item {
     // (commandLoader unload/reload); ClipboardView reads/writes it.
     property var decodedImages: ({})
     property string mode: "apps"
-    property var commands: [
-        {
-            "name": "clipboard",
-            "description": "Browse clipboard history",
-            "icon": "content_paste",
-            "placeholder": "Search clipboard...",
-            "source": "Views/ClipboardView.qml",
-            "shorthands": ["clip", "clipboard"]
-        },
-        {
-            "name": "emoji",
-            "description": "Search and copy emojis",
-            "icon": "mood",
-            "placeholder": "Search emojis...",
-            "source": "Views/EmojiView.qml",
-            "shorthands": ["emoji"]
-        },
-        {
-            "name": "calculator",
-            "description": "Evaluate math expressions",
-            "icon": "calculate",
-            "placeholder": "Type a math expression...",
-            "source": "Views/CalculatorView.qml",
-            "shorthands": ["calc", "calculator"]
-        }
-    ]
+    // Apps-mode view — command views live in LauncherCommands.
+    property Component appView: AppView {}
 
     // --- Local State ---
-    // Guards searchField.onTextChanged while a mode switching
+    // Guards searchField.onTextChanged while a mode is switching
     property bool modeSwitching: false
     property var activeCommand: null
     property string commandFilterText: ""
@@ -64,35 +44,20 @@ Item {
         listAnim.start();
     }
 
-    // Per-mode shape for the search icon — the shape plugin's built-in 350ms
-    // morph animates the transition on every mode switch.
-    function iconShapeFor(name) {
-        switch (name) {
-        case "clipboard":
-            return MaterialShape.Shape.Ghostish;
-        case "emoji":
-            return MaterialShape.Shape.Sunny;
-        case "calculator":
-            return MaterialShape.Shape.PixelCircle;
-        default:
-            return MaterialShape.Shape.Cookie6Sided;
-        }
-    }
-
     function switchToAppsMode(isOpening) {
         playViewAnims();
         modeSwitching = true;
         mode = "apps";
         searchField.text = "";
-        commandLoader.source = "Views/AppView.qml";
+        commandLoader.sourceComponent = appView;
         if (!commandLoader.active)
             commandLoader.active = true;
         activeCommand = null;
         commandFilterText = "";
         modeSwitching = false;
-        if (isOpening && commandLoader.item && typeof commandLoader.item.updateFoundEntries === "function") {
+        if (isOpening && commandLoader.item && commandLoader.item.refresh) {
             // Force an instant refresh so a reused AppView doesn't height-jump on open.
-            commandLoader.item.updateFoundEntries();
+            commandLoader.item.refresh();
         }
     }
 
@@ -103,61 +68,32 @@ Item {
         searchField.text = initialText || "";
         activeCommand = cmd;
         commandFilterText = initialText || "";
-        commandLoader.source = cmd.source;
+        commandLoader.sourceComponent = cmd.view;
         if (!commandLoader.active)
             commandLoader.active = true;
         modeSwitching = false;
-        if (isOpening && commandLoader.item) {
+        if (isOpening && commandLoader.item && commandLoader.item.refresh) {
             // Force an instant refresh so a reused view doesn't height-jump on open.
-            if (typeof commandLoader.item.updateFilteredEntries === "function")
-                commandLoader.item.updateFilteredEntries();
-            else if (typeof commandLoader.item.updateFilteredEmojis === "function")
-                commandLoader.item.updateFilteredEmojis();
+            commandLoader.item.refresh();
         }
         MatusLogger.log("Launcher", "Activated command: " + cmd.name);
     }
 
-    // Detects ">shorthand [arg]" input and maps it to the matching command.
-    function matchCommandShorthand(text) {
-        if (!text || text.charAt(0) !== '>')
-            return null;
-
-        for (let i = 0; i < commands.length; i++) {
-            const cmd = commands[i];
-            const shorthands = cmd.shorthands || [cmd.name];
-            for (let j = 0; j < shorthands.length; j++) {
-                const prefix = ">" + shorthands[j];
-                if (text.indexOf(prefix) !== 0)
-                    continue;
-                const nextChar = text.length > prefix.length ? text.charAt(prefix.length) : "";
-                // Only switch when the prefix ends the text, hits a space, or
-                // starts a math char (so ">calc" doesn't hijack ">calculator").
-                const shouldSwitch = nextChar === "" || nextChar === " " || /[0-9().,+\-*/%^]/.test(nextChar);
-                if (!shouldSwitch)
-                    continue;
-                let expr = text.substring(prefix.length);
-                if (expr.indexOf(" ") === 0)
-                    expr = expr.substring(1);
-                return {
-                    "command": cmd,
-                    "arg": expr
-                };
-            }
+    // Command chosen from the ">suggestion" list — action commands run and
+    // close the launcher; view commands switch into their view.
+    function handleCommandActivated(cmd) {
+        if (cmd.action) {
+            cmd.action();
+            closeRequested();
+            return;
         }
-
-        return null;
+        switchToCommandMode(cmd, "");
     }
 
     // --- Public Entry Points ---
     function openCommand(commandName, initialText, isOpening) {
-        let cmd = null;
-        for (let i = 0; i < commands.length; i++) {
-            if (commands[i].name === commandName) {
-                cmd = commands[i];
-                break;
-            }
-        }
-        if (cmd)
+        const cmd = LauncherCommands.byName(commandName);
+        if (cmd && cmd.view)
             switchToCommandMode(cmd, initialText || "", isOpening);
     }
 
@@ -170,33 +106,23 @@ Item {
     }
 
     function cycleMode(forward) {
-        const modes = ["apps"].concat(commands.map(function (c) {
-            return c.name;
-        }));
+        // Only view commands are cycle-able modes — action commands have no view.
+        const modes = ["apps"].concat(LauncherCommands.commands.filter(c => c.view).map(c => c.name));
         let currentIdx = modes.indexOf(activeCommand ? activeCommand.name : (mode === "commands" ? "apps" : mode));
         if (currentIdx === -1)
             currentIdx = 0;
         const nextIdx = (currentIdx + (forward ? 1 : -1) + modes.length) % modes.length;
         const nextMode = modes[nextIdx];
 
-        if (nextMode === "apps") {
+        if (nextMode === "apps")
             switchToAppsMode();
-        } else {
-            let cmd = null;
-            for (let i = 0; i < commands.length; i++) {
-                if (commands[i].name === nextMode) {
-                    cmd = commands[i];
-                    break;
-                }
-            }
-            if (cmd)
-                switchToCommandMode(cmd, "");
-        }
+        else
+            openCommand(nextMode, "");
     }
 
     // to delete current selected entry
     function deleteCurrentEntry() {
-        if (activeCommand && commandLoader.item && typeof commandLoader.item.deleteCurrent === "function") {
+        if (activeCommand && commandLoader.item && commandLoader.item.deleteCurrent) {
             commandLoader.item.deleteCurrent();
             return true;
         }
@@ -204,14 +130,14 @@ Item {
     }
 
     Keys.onDownPressed: function (event) {
-        if (commandLoader.item && typeof commandLoader.item.selectDown === "function") {
+        if (commandLoader.item && commandLoader.item.selectDown) {
             commandLoader.item.selectDown();
         }
         event.accepted = true;
     }
 
     Keys.onUpPressed: function (event) {
-        if (commandLoader.item && typeof commandLoader.item.selectUp === "function") {
+        if (commandLoader.item && commandLoader.item.selectUp) {
             commandLoader.item.selectUp();
         }
         event.accepted = true;
@@ -308,7 +234,7 @@ Item {
                 root.commandFilterText = text;
                 return;
             }
-            const matched = root.matchCommandShorthand(text);
+            const matched = LauncherCommands.matchShorthand(text);
             if (matched) {
                 root.switchToCommandMode(matched.command, matched.arg);
                 return;
@@ -324,7 +250,7 @@ Item {
             }
         }
         onAccepted: {
-            if (commandLoader.item && typeof commandLoader.item.activateCurrent === "function") {
+            if (commandLoader.item && commandLoader.item.activateCurrent) {
                 commandLoader.item.activateCurrent();
             }
         }
@@ -365,7 +291,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             clickable: false
             active: true
-            morphShape: iconShapeFor(root.activeCommand ? root.activeCommand.name : "")
+            morphShape: root.activeCommand ? root.activeCommand.shape : LauncherCommands.defaultShape
             iconName: {
                 if (root.activeCommand)
                     return root.activeCommand.icon;
@@ -404,15 +330,17 @@ Item {
             item.filterText = Qt.binding(function () {
                 return root.commandFilterText;
             });
-            if (typeof item.commandActivated === "function") {
+            if (item.commandActivated) {
                 item.commandActivated.connect(function (cmd) {
-                    root.switchToCommandMode(cmd, "");
+                    root.handleCommandActivated(cmd);
                 });
             }
+            // Optional back-reference for views needing shared launcher state
+            // (ClipboardView reads/writes decodedImages through it).
             if (typeof item.launcherContent !== "undefined")
                 item.launcherContent = root;
             item.closeRequested.connect(root.closeRequested);
-            if (typeof item.refresh === "function")
+            if (item.refresh)
                 item.refresh();
         }
 

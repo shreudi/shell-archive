@@ -104,21 +104,21 @@ Item {
         appid: "matushell"
         name: "clipboard"
         description: "Toggle clipboard manager"
-        onPressed: toggleDrawers(drawers => drawers.toggleClipboard())
+        onPressed: toggleDrawers(drawers => drawers.toggleCommand("clipboard"))
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "calculator"
         description: "Toggle calculator"
-        onPressed: toggleDrawers(drawers => drawers.toggleCalculator())
+        onPressed: toggleDrawers(drawers => drawers.toggleCommand("calculator"))
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "emoji"
         description: "Toggle emoji picker"
-        onPressed: toggleDrawers(drawers => drawers.toggleEmoji())
+        onPressed: toggleDrawers(drawers => drawers.toggleCommand("emoji"))
     }
 
     // -- Misc shortcuts --

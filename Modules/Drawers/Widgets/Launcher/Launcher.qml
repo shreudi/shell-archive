@@ -24,16 +24,16 @@ Item {
         isOpen ? close() : open();
     }
 
-    function toggleClipboard() {
-        toggleCommand("clipboard");
-    }
-
-    function toggleCalculator() {
-        toggleCommand("calculator");
-    }
-
-    function toggleEmoji() {
-        toggleCommand("emoji");
+    // Deep-link toggle into a registered command's view (e.g. "clipboard").
+    function toggleCommand(commandName) {
+        if (!LauncherCommands.byName(commandName)) {
+            MatusLogger.warn("Launcher", "Unknown command: " + commandName);
+            return;
+        }
+        if (isOpen && launcherContent.mode === commandName)
+            close();
+        else
+            present(commandName, "");
     }
 
     // Shared open path: mark open, prepare content instantly (avoids repopulate
@@ -47,13 +47,6 @@ Item {
             launcherContent.forceSearchFocus();
         });
         MatusLogger.log("Launcher", commandName !== "" ? "Opened " + commandName : "Opened");
-    }
-
-    function toggleCommand(commandName) {
-        if (isOpen && launcherContent.mode === commandName)
-            close();
-        else
-            present(commandName, "");
     }
 
     implicitHeight: launcherContent.implicitHeight + topMargin + bottomMargin
