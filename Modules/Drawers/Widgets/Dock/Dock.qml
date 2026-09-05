@@ -7,6 +7,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Overlays
+import qs.Components.Shapes
 
 // Dock widget: horizontal strip of pinned apps, a separator, then running apps
 // for this monitor, with hover-reveal and pinned space reservation.
@@ -77,6 +78,7 @@ Item {
             iconName: "keep"
             iconColor: Theming.surfaceOn
             iconSize: Theming.iconSizeMd
+            morphShape: MaterialShape.Shape.Pill
             active: MatusConfig.dockPinned
             Layout.alignment: Qt.AlignVCenter
             // topMargin = 2 * offset shifts a vCenter-aligned child down by offset,
@@ -132,6 +134,8 @@ Item {
             iconName: "apps"
             iconColor: Theming.surfaceOn
             iconSize: Theming.iconSizeMd
+            restShape: MaterialShape.Shape.Square
+            morphShape: MaterialShape.Shape.Slanted
             Layout.alignment: Qt.AlignVCenter
             Layout.topMargin: 2 * Theming.dockConnectedYOffset
 

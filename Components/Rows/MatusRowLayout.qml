@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 
 RowLayout {
@@ -15,6 +16,9 @@ RowLayout {
     property bool showIcon: iconName !== ""
     property bool showIconCircle: true
     property bool iconClickable: false
+    // Icon circle shape — forwarded to the internal button so rows can
+    // pick a distinct shape without reaching into MatusIconButton internals.
+    property int iconShape: MaterialShape.Shape.Cookie4Sided
     property color activeIconBgColor: Theming.primary
     property color activeIconTextColor: Theming.primaryOn
     property color inactiveIconBgColor: Theming.surfaceContainerHighest
@@ -38,7 +42,7 @@ RowLayout {
         Layout.preferredWidth: Theming.iconCircleSize
         Layout.preferredHeight: Theming.iconCircleSize
 
-        variant: MatusIconButton.Variant.Cookie
+        morphShape: root.iconShape
         iconName: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
         active: root.active
         iconColor: root.active ? root.activeIconTextColor : root.inactiveIconTextColor

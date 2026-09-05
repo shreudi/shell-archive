@@ -4,6 +4,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Overlays
+import qs.Components.Shapes
 import qs.Components.Visual
 
 Rectangle {
@@ -89,7 +90,8 @@ Rectangle {
                     Layout.preferredWidth: Theming.iconCircleSize
                     Layout.preferredHeight: Theming.iconCircleSize
 
-                    variant: MatusIconButton.Variant.Cookie
+                    restShape: MaterialShape.Shape.Circle
+                    morphShape: MaterialShape.Shape.Cookie6Sided
                     iconName: root.iconName
                     active: root.active
                     iconColor: root.active ? Theming.primaryOn : Theming.surfaceVariantOn

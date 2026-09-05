@@ -1,5 +1,5 @@
 # Quickshell & Wayland Gotchas
-`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha, HoverHandler, MouseArea, hover shadow, z-order, activePopups, mid-close reversal, special workspace, HyprlandFocusGrab, focus restoration, toplevel activation, LazyLoader, incubation, force-complete, hover synthesis, velocity tracker, flick momentum, epoch timestamp, QEventPoint, stationary cursor`
+`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha, HoverHandler, MouseArea, hover shadow, z-order, activePopups, mid-close reversal, special workspace, HyprlandFocusGrab, focus restoration, toplevel activation, LazyLoader, incubation, force-complete, hover synthesis, velocity tracker, flick momentum, epoch timestamp, QEventPoint, stationary cursor, wifiEnabled, rfkill, optimistic echo, NetworkManager, double edge, edge-triggered animation`
 
 This document captures critical architectural quirks, race conditions, and silent failures within Quickshell and Wayland APIs, along with proven workarounds.
 
@@ -202,3 +202,19 @@ MouseArea {
 *   **Sink inventory (whole-codebase audit):** the poison is per-window (each window has its own delivery agent), so *every* surface that can materialize hover-enabled `MouseArea`s under a stationary cursor needs a base sink — not just popouts. All surfaces carry one: `ShellWindow.qml` (z0 full-window: launcher rows recreate per keystroke, tray icons appear when apps start, bar/dock widgets materialize), `Notifications.qml` (toast delegate cards embed hover-enabled buttons), `MatusCenteredModal.qml` (click-consume MouseArea is hover-enabled; `MatusConfirmPopup` bodies re-instantiate on every open), `MatusFloatingWindow.qml` (Hub/Polkit page content), `LockscreenSurface.qml` (base click-refocus MouseArea), and `BarPopout.qml` (the original fix). Pure sinks set `acceptedButtons: NoButton` so they participate in hover delivery but never consume clicks. OSD needs none: its only MouseArea is not hover-enabled, and `HoverHandler` has no visibility-change synthesis path.
 *   **Diagnostic technique:** `QT_LOGGING_RULES="qt.pointer.velocity.debug=true;qt.quick.flickable.debug=true"` (plus `MatusLogger.debug = true` for QML markers) reproduces and identifies this class of bug in one log read: a healthy tracker prints one line per move with monotonically increasing `over time A -> B`; the kill shot is a jump to a 10-digit value.
 *   **Upstream status:** Unreported as of Aug 2026. The correct Qt fix is twofold: pass a proper monotonic-ms timestamp in `QQuickMouseArea::itemChange` (note: epoch *milliseconds* would still poison the monotonic tracker for ~58 years), and/or clamp/ignore out-of-domain timestamps in `QMutableEventPoint::setTimestamp`.
+
+---
+
+## 15. `Networking.wifiEnabled` Bounces on Enable (Optimistic Echo + rfkill Confirm)
+*   **Problem:** Binding an edge-triggered animation or feedback effect to a rising edge of `Networking.wifiEnabled` (e.g. the CC network row icon's spring leap on `active`) fires **twice** on a single user toggle — a visible "double spin".
+*   **Root Cause (quickshell source, `src/network/`):** The QML setter's chain is `NetworkingQml::setWifiEnabled` → `NetworkManager::setWifiEnabled` (`src/network/nm/backend.cpp:227`), which does an **optimistic local echo** — `bWifiEnabled = enabled` notifies QML *immediately*, before the async D-Bus `Set` even leaves. The property maps 1:1 to NetworkManager's `WirelessEnabled`, which is **rfkill soft-block coupled**: NM can legitimately emit an intermediate `PropertiesChanged(false)` (rfkill state restore race, hard-block interplay) before the final confirmation. The binding chain then sees `false → true → false → true` — two genuine rising edges, each a real value change with a NOTIFY. A failed D-Bus `Set` is never reverted/re-read (the reply only logs errors), adding more flip paths. Bluetooth does not bounce this way — its toggle path is not rfkill-echoed.
+*   **Rule:** Never drive edge-triggered feedback directly from `wifiEnabled` rising edges without a coalescing guard.
+*   **Pattern (settle-window coalesce in `MatusIconButton.triggerLeap`):** Guard the shared trigger so a re-engage while the previous animation is still playing is a no-op — the animation's own settle duration (~550ms spring) is the natural coalescing window, and if the shape is already mid-spin a second trigger adds nothing visually:
+```qml
+function triggerLeap() {
+    if (!materialBg.springSettled)
+        return; // mid-spin re-engage = backend echo, not new state
+    ...
+}
+```
+*   **Why not debounce the service property:** a debounce on `wifiEnabled` would delay the honest engage feedback (the leap should fire the instant the user toggles) and needs its own timer plumbing per property; the visual coalesce fixes every bouncy-property consumer at the one function they all route through.

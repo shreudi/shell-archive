@@ -62,7 +62,10 @@ Compact, icon-only circle button. Inherits standard hover overlays and ripple ef
 *   **Properties:**
     *   `iconName` (`string`, Default: `""`): Material Symbols icon identifier.
     *   `active` (`bool`, Default: `false`): Toggles between active (`primaryContainer` background) and inactive styling.
-    *   `variant` (`enum`, Default: `MatusIconButton.Variant.Cookie`): Options are `Cookie` (morphing circle to cookie on hover/active), and `CookieAlways` (always cookie shape, spring animation on hover).
+    *   `restShape` (`enum`, Default: `MaterialShape.Shape.Circle`): Shape at rest.
+    *   `morphShape` (`enum`, Default: `MaterialShape.Shape.Cookie9Sided`): Shape shown when hover/active (`showCookie`). Behavior is derived from the pair: differing shapes play the plugin's shape morph + spring leap on engage; equal shapes keep one steady shape and spring-leap on every `showCookie` engage (e.g. hover while inactive). Any of the 35 `MaterialShape.Shape` values composes freely (e.g. `Sunny`, `Clover8Leaf`).
+    *   `leapOnActiveHover` (`bool`, Default: `false`): Active buttons never see a `showCookie` edge on hover, so hovering them is silent by default (rows, CC). Opt in to replay the spring leap on hover-enter while active (bar icon widgets).
+    *   Leap coalescing: `triggerLeap()` is a no-op while a previous leap is still settling (~550ms) — backend properties that bounce their enabled-state (NM's rfkill-coupled `wifiEnabled`, see [gotchas §15](../constraints/gotchas.md)) produce echo rising edges that must not double-spin the button. The shape morph itself still plays independently (plugin-driven), so state stays honest.
     *   `buttonSize` (`int`, Default: `Theming.iconCircleSize`): Circle background diameter.
     *   `iconSize` (`int`, Default: `Theming.iconSizeSm`): Size of the inner icon.
     *   `iconColor` (`color`, Default: `root.active ? Theming.primaryContainerOn : Theming.primary`): Dynamic color for the inner icon when not filled. Can be overridden (e.g., inside `MatusBarIconWidget` to bind to bar config).
@@ -172,6 +175,7 @@ Shared `RowLayout` primitive providing an icon circle (with active/inactive styl
     *   `active` (`bool`): Switches icon circle between `primaryContainer` and `surfaceContainerHighest`.
     *   `showIconCircle` (`bool`, Default: `true`): When `false`, renders the icon as a bare `Text` without the circle background.
     *   `iconClickable` (`bool`, Default: `false`): Enables click detection on the icon.
+    *   `iconShape` (`enum`, Default: `MaterialShape.Shape.Cookie4Sided`): Icon circle morph shape, forwarded to the internal `MatusIconButton`'s `morphShape`. Inherited by every row type built on this layout (`MatusConnectedRow` family).
     *   `activeIconBgColor` / `activeIconTextColor` / `inactiveIconBgColor` / `inactiveIconTextColor` (`color`): Override the icon circle palette.
 *   **Slots:**
     *   `middleChildren` (default alias): Content placed below the title/subtitle column.
