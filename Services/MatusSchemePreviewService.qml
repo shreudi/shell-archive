@@ -8,7 +8,8 @@ import qs.Core
 
 // Live scheme-type swatches for the Theming settings page. Dry-runs matugen per
 // scheme type against the current wallpaper (one run yields all modes) and
-// caches results per wallpaper in ~/.cache/matushell/scheme-previews/.
+// caches results per (wallpaper, source index) in ~/.cache/matushell/scheme-previews/
+// — re-keyed on source index overrides so swatches always match the applied theme.
 // Page-lazy by design — only referenced by ThemeSettings, so it instantiates on
 // first page open; deliberately NOT anchored in MatusStartService.
 Item {
@@ -30,7 +31,11 @@ Item {
     // wallpaper ever themed; rm -rf the dir to reclaim.
     readonly property string wallpaperKey: MatusWallpaperService.hashPath(MatusWallpaperService.resolvedPath())
 
-    readonly property string cachePath: MatusWallpaperService.cacheDir + "/scheme-previews/" + root.wallpaperKey + ".json"
+    // Preview batches are indexed by wallpaper AND active source color index —
+    // an override re-keys the cache so swatches track the applied theme.
+    readonly property string cacheKey: root.wallpaperKey + "-" + MatusSourceColorService.activeIndex
+
+    readonly property string cachePath: MatusWallpaperService.cacheDir + "/scheme-previews/" + root.cacheKey + ".json"
 
     // True once the cache file for the current wallpaper settled (loaded or absent).
     property bool cacheSettled: false
@@ -41,8 +46,8 @@ Item {
 
     property var queue: []
 
-    // Wallpaper the current queue was built for; runs are dropped if the
-    // wallpaper changes mid-batch (previews reset + recolor re-ensures).
+    // Wallpaper/index the current queue was built for; runs are dropped if the
+    // cache key changes mid-batch (previews reset + recolor re-ensures).
     property string batchKey: ""
 
     // --- Public Functions ---
@@ -75,7 +80,7 @@ Item {
         root.ensurePending = false;
         if (!MatusConfig.wallpaperEnabled || MatusConfig.useCustomGenerator)
             return;
-        root.batchKey = root.wallpaperKey;
+        root.batchKey = root.cacheKey;
         root.queue = root.missingTypes();
         root.runNext();
     }
@@ -99,8 +104,12 @@ Item {
         previewProc.currentType = root.queue[0];
         previewProc.stderrText = "";
         // --old-json-output dumps dark+light in one run; -m only steers the real
-        // pipeline — previews store both modes and index at read time.
-        previewProc.command = ["matugen", "--dry-run", "-t", previewProc.currentType, "-m", Theming.effectiveMode, "image", MatusWallpaperService.resolvedPath(), "--source-color-index", "0", "-j", "hex", "--old-json-output", "-q"];
+        // pipeline — previews store both modes and index at read time. The
+        // source index tracks MatusSourceColorService so previews match the
+        // theme the real run generates. Runs go through cachedMatugenCommand —
+        // matugen's image cache ignores the source index, so a stale entry
+        // would silently serve the wrong palette.
+        previewProc.command = MatusWallpaperService.cachedMatugenCommand(MatusWallpaperService.resolvedPath(), "matugen --dry-run -t " + previewProc.currentType + " -m " + Theming.effectiveMode + " image " + MatusWallpaperService.shq(MatusWallpaperService.resolvedPath()) + " --source-color-index " + String(MatusSourceColorService.activeIndex) + " -j hex --old-json-output -q");
         previewProc.running = true;
     }
 
@@ -168,7 +177,7 @@ Item {
     }
 
     // Reset only — re-runs wait for the next page open (ensure()).
-    onWallpaperKeyChanged: {
+    onCacheKeyChanged: {
         root.previews = ({});
         root.dirty = false;
         root.cacheSettled = false;
@@ -209,9 +218,9 @@ Item {
 
         // stdout stream ends before process exit, so the collector is complete here.
         onExited: function (exitCode) {
-            // Wallpaper changed mid-batch: previews were reset and the recolor
-            // hook re-ensures — drop the stale result, don't touch the cache.
-            var stale = root.wallpaperKey !== root.batchKey;
+            // Wallpaper/index changed mid-batch: previews were reset and the
+            // recolor hook re-ensures — drop the stale result, don't touch the cache.
+            var stale = root.cacheKey !== root.batchKey;
             if (stale) {
                 root.queue = [];
             } else if (exitCode !== 0) {

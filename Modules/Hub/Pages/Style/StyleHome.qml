@@ -17,17 +17,25 @@ HubPageBase {
     title: "Style & Theming"
     titleIconName: "wallpaper"
 
-    // Wallpaper preview
-    Item {
-        implicitWidth: parent ? parent.width : 0
-        implicitHeight: 292 * Theming.spacingMultiplier
+    // Wallpaper and Colour Layout
+    RowLayout {
+        width: parent ? parent.width : 0
+        spacing: 12 * Theming.spacingMultiplier
 
+        // Left spacer to push content to the center
+        Item {
+            Layout.fillWidth: true
+        }
+
+        // Wallpaper preview
         Rectangle {
             id: previewContainer
 
-            width: Math.min(parent.width, 520 * Theming.spacingMultiplier)
-            height: 292 * Theming.spacingMultiplier
-            anchors.horizontalCenter: parent.horizontalCenter
+            Layout.preferredWidth: 520 * Theming.spacingMultiplier
+            Layout.maximumWidth: 520 * Theming.spacingMultiplier
+            Layout.fillWidth: true // Allows shrinking on smaller screens
+            Layout.preferredHeight: 292 * Theming.spacingMultiplier
+
             radius: 24 * Theming.radiusMultiplier
             color: Theming.surfaceContainerHigh
             clip: true
@@ -141,6 +149,84 @@ HubPageBase {
                     mouse.accepted = false;
                 }
             }
+        }
+
+        // Colour Container — source color index picker for matugen theming
+        Rectangle {
+            id: colourContainer
+
+            // Matches the ThemeSettings gating — custom generators bypass matugen.
+            readonly property bool pickerEnabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
+
+            Layout.preferredWidth: 250 * Theming.spacingMultiplier
+            Layout.maximumWidth: 250 * Theming.spacingMultiplier
+            Layout.fillWidth: true // Allows shrinking on smaller screens
+            Layout.preferredHeight: 292 * Theming.spacingMultiplier
+
+            radius: 24 * Theming.radiusMultiplier
+            color: Theming.surfaceContainerHigh
+            clip: true
+            opacity: pickerEnabled ? 1.0 : Theming.opacityDisabled
+
+            Component.onCompleted: MatusSourceColorService.ensure()
+
+            // Source color picker — header + index tiles (3-segment circle:
+            // source / primaryContainer / surfaceContainer for that index)
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 12
+                spacing: 8
+
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: "Source color"
+                    color: Theming.surfaceVariantOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeNormal
+                    font.variableAxes: Theming.fontAxesDemiBold
+                }
+
+                GridLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: MatusSourceColorService.sourceColors.length > 0
+                    columns: 2
+                    rowSpacing: 8
+                    columnSpacing: 8
+
+                    Repeater {
+                        model: MatusSourceColorService.sourceColors.length
+
+                        SourceColorTile {
+                            required property int index
+
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            colors: MatusSourceColorService.swatchFor(index)
+                            label: String(index)
+                            active: MatusSourceColorService.activeIndex === index
+                            onClicked: MatusSourceColorService.setIndex(index)
+                        }
+                    }
+                }
+            }
+
+            MatusSpinner {
+                anchors.centerIn: parent
+                running: colourContainer.pickerEnabled && !MatusSourceColorService.colorsSettled && MatusSourceColorService.sourceColors.length === 0
+                visible: running
+            }
+
+            // Empty state — failed run, disabled manager, or custom generator
+            MaterialWatermark {
+                anchors.centerIn: parent
+                visible: MatusSourceColorService.sourceColors.length === 0 && (MatusSourceColorService.colorsSettled || !colourContainer.pickerEnabled)
+            }
+        }
+
+        // Right spacer to push content to the center
+        Item {
+            Layout.fillWidth: true
         }
     }
 

@@ -192,8 +192,10 @@ Item {
     }
 
     // Runs once after wallpaper is resolved at boot so colors always match the displayed image.
+    // Waits on the source index overrides map — the startup run must already
+    // apply a persisted override (re-kicked from its settled handler below).
     function maybeStartupMatugen() {
-        if (startupMatugenDone || !MatusConfig.configLoaded || !MatusConfig.wallpaperEnabled)
+        if (startupMatugenDone || !MatusConfig.configLoaded || !MatusConfig.wallpaperEnabled || !MatusSourceColorService.indexesSettled)
             return;
         startupMatugenDone = true;
         var p = resolvedPath();
@@ -217,9 +219,24 @@ Item {
         var custom = MatusConfig.useCustomGenerator;
         var gen = MatusConfig.wallpaperGenerator;
         if (!custom || gen.length === 0)
-            return ["matugen", "image", matugenProc.imagePath, "--source-color-index", "0", "-m", Theming.effectiveMode, "-t", MatusConfig.matugenType];
+            return cachedMatugenCommand(matugenProc.imagePath, "matugen image " + shq(matugenProc.imagePath) + " --source-color-index " + String(MatusSourceColorService.activeIndex) + " -m " + Theming.effectiveMode + " -t " + MatusConfig.matugenType);
         var cmd = gen.replace(/\$wallpaper/g, shq(matugenProc.imagePath)).replace(/\$mode/g, Theming.effectiveMode).replace(/\$output/g, shq(quickshellColorsPath));
         return ["sh", "-c", cmd];
+    }
+
+    // Wraps a matugen invocation so the image's cache entries are removed
+    // first. matugen's image cache (~/.cache/matugen/images, user config
+    // `caching = true`) keys on image + scheme type only — the source color
+    // index is NOT part of the key, so a cache hit skips generation and makes
+    // --source-color-index a silent no-op. Clear + run in one shell (no race);
+    // exec hands the PID over so exit codes propagate. args is a fully
+    // quoted shell string starting with "matugen".
+    // ponytail: always clearing forfeits matugen's cache for shell-driven runs
+    // (~1s regen per recolor); tracking the cached index per image would
+    // avoid it if the latency ever matters.
+    function cachedMatugenCommand(wp, args) {
+        var name = wp.substring(wp.lastIndexOf("/") + 1);
+        return ["sh", "-c", "rm -f " + shq(cacheBase + "/matugen/images/" + name + ".") + "*.json && exec " + args];
     }
 
     // Strip file:// — preserve case for matugen + storage on case-sensitive FS.
@@ -265,6 +282,16 @@ Item {
         target: Theming
     }
 
+    // Source index overrides load async (cache file) — re-kick the startup
+    // run once the map settles so a persisted override applies at boot.
+    Connections {
+        function onIndexesSettledChanged() {
+            maybeStartupMatugen();
+        }
+
+        target: MatusSourceColorService
+    }
+
     // matugen recolor process. Captures stderr so failures surface in the log.
     Process {
         id: matugenProc
@@ -294,9 +321,11 @@ Item {
         onExited: function (exitCode) {
             if (exitCode === 0) {
                 MatusLogger.log("Wp", "recolor done: " + processedPath);
-                // Warm scheme previews for this wallpaper in the background so
-                // the Theming page always opens with live swatches ready.
+                // Warm scheme previews + source colors for this wallpaper in
+                // the background so the Theming/Style pages always open with
+                // live data ready.
                 MatusSchemePreviewService.ensure();
+                MatusSourceColorService.ensure();
             } else {
                 var dp = defaultPath();
                 if (processedPath !== dp) {
