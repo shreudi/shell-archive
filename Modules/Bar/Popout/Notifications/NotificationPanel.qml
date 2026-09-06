@@ -79,7 +79,7 @@ Item {
 
     anchors.fill: parent
 
-    // Refreshes relative "5m ago" timestamps on history cards while open
+    // Refreshes relative "5m ago" timestamps on cards while open
     Timer {
         id: timeTickTimer
 
