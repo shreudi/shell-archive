@@ -186,8 +186,8 @@ HubPageBase {
             // Source color picker
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 8
+                anchors.margins: 12 * Theming.paddingMultiplier
+                spacing: 8 * Theming.spacingMultiplier
 
                 Row {
                     Layout.alignment: Qt.AlignHCenter
@@ -215,20 +215,30 @@ HubPageBase {
                     Layout.fillHeight: true
                     visible: MatusSourceColorService.sourceColors.length > 0
                     columns: 2
-                    rowSpacing: 8
-                    columnSpacing: 8
+                    rowSpacing: 8 * Theming.spacingMultiplier
+                    columnSpacing: 8 * Theming.spacingMultiplier
 
                     Repeater {
                         model: MatusSourceColorService.sourceColors.length
 
-                        SourceColorTile {
+                        GridTile {
+                            id: srcTile
+
                             required property int index
+
+                            readonly property var swatch: MatusSourceColorService.swatchFor(index)
 
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            colors: MatusSourceColorService.swatchFor(index)
                             active: MatusSourceColorService.activeIndex === index
+                            // No swatch yet (loading/failed run) → not clickable.
+                            clickEnabled: swatch.length > 0
                             onClicked: MatusSourceColorService.setIndex(index)
+
+                            ColorSwatch {
+                                anchors.centerIn: parent
+                                colors: srcTile.swatch
+                            }
                         }
                     }
                 }
@@ -379,87 +389,5 @@ HubPageBase {
         title: "Background Widget Settings"
         subtitle: "Configure background widgets"
         onClicked: root.hubState.openSubPage(4)
-    }
-
-    // Source-color index tile
-    component SourceColorTile: Rectangle {
-        id: tile
-
-        // --- Public API ---
-        property var colors: []
-        property bool active: false
-
-        // --- Local State ---
-        readonly property real pressedRadius: Math.round(8 * Theming.radiusMultiplier)
-        readonly property real stateOpacity: !enabled ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
-
-        signal clicked
-
-        radius: ma.containsPress ? tile.pressedRadius : Theming.radiusLg
-        color: tile.active ? Theming.primary : Theming.secondaryContainer
-        scale: enabled && ma.containsMouse ? 1.02 : 1.0
-        z: enabled && ma.containsMouse ? 1 : 0
-
-        // Hover/press state scrim over the tile color
-        Rectangle {
-            anchors.fill: parent
-            radius: tile.radius
-            color: Theming.withAlpha(tile.active ? Theming.primaryOn : Theming.primary, tile.stateOpacity)
-
-            Behavior on color {
-                ColorAnimation {
-                    duration: Theming.plainDurationShort3
-                }
-            }
-        }
-
-        MatusRipple {
-            id: ripple
-
-            anchors.fill: parent
-            cornerRadius: tile.radius
-            rippleColor: tile.active ? Theming.primaryOn : Theming.primary
-        }
-
-        ColorSwatch {
-            anchors.centerIn: parent
-            colors: tile.colors
-        }
-
-        MouseArea {
-            id: ma
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            // No swatch yet (loading/failed run) → not clickable.
-            enabled: tile.colors.length > 0
-            onPressed: function (mouse) {
-                ripple.triggerRipple(mouse.x, mouse.y);
-            }
-            onClicked: tile.clicked()
-        }
-
-        Behavior on radius {
-            NumberAnimation {
-                duration: Theming.motionDurationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
-            }
-        }
-
-        Behavior on color {
-            ColorAnimation {
-                duration: Theming.plainDurationShort3
-            }
-        }
-
-        Behavior on scale {
-            NumberAnimation {
-                duration: Theming.motionDurationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
-            }
-        }
     }
 }

@@ -94,42 +94,151 @@ HubPageBase {
     // Theme Mode Selector — clickable mode preview tiles
     MatusConnectedRect {
         implicitWidth: parent.width
-        implicitHeight: 150
+        implicitHeight: Math.round(150 * Theming.paddingMultiplier)
         enabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
         first: false
         last: false
 
         GridLayout {
             anchors.fill: parent
-            anchors.margins: 12
+            anchors.margins: 12 * Theming.paddingMultiplier
             columns: 3
-            columnSpacing: 8
+            columnSpacing: 8 * Theming.spacingMultiplier
 
-            ThemeModeTile {
+            GridTile {
+                id: darkTile
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                label: "Dark"
-                iconName: "dark_mode"
                 active: MatusConfig.colorScheme === "dark"
                 onClicked: Theming.setThemeMode("dark")
+
+                // State icon + label — filled glyph on the primary tile when active
+                Row {
+                    anchors.centerIn: parent
+                    spacing: Theming.spacingSm
+
+                    MatusIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "dark_mode"
+                        fill: darkTile.active ? 1 : 0
+                        renderType: Text.QtRendering
+                        color: darkTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                        font.pixelSize: Theming.iconSizeXXl
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theming.plainDurationShort3
+                            }
+                        }
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Dark"
+                        color: darkTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                        renderType: Text.QtRendering
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeHuge
+                        font.variableAxes: Theming.fontAxesDemiBold
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theming.plainDurationShort3
+                            }
+                        }
+                    }
+                }
             }
 
-            ThemeModeTile {
+            GridTile {
+                id: lightTile
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                label: "Light"
-                iconName: "light_mode"
                 active: MatusConfig.colorScheme === "light"
                 onClicked: Theming.setThemeMode("light")
+
+                Row {
+                    anchors.centerIn: parent
+                    spacing: Theming.spacingSm
+
+                    MatusIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "light_mode"
+                        fill: lightTile.active ? 1 : 0
+                        renderType: Text.QtRendering
+                        color: lightTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                        font.pixelSize: Theming.iconSizeXXl
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theming.plainDurationShort3
+                            }
+                        }
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Light"
+                        color: lightTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                        renderType: Text.QtRendering
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeHuge
+                        font.variableAxes: Theming.fontAxesDemiBold
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theming.plainDurationShort3
+                            }
+                        }
+                    }
+                }
             }
 
-            ThemeModeTile {
+            GridTile {
+                id: smartTile
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                label: "Smart"
-                iconName: "brightness_medium"
                 active: MatusConfig.colorScheme === "smart"
                 onClicked: Theming.setThemeMode("smart")
+
+                Row {
+                    anchors.centerIn: parent
+                    spacing: Theming.spacingSm
+
+                    MatusIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "brightness_medium"
+                        fill: smartTile.active ? 1 : 0
+                        renderType: Text.QtRendering
+                        color: smartTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                        font.pixelSize: Theming.iconSizeXXl
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theming.plainDurationShort3
+                            }
+                        }
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Smart"
+                        color: smartTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                        renderType: Text.QtRendering
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeHuge
+                        font.variableAxes: Theming.fontAxesDemiBold
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theming.plainDurationShort3
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -148,7 +257,7 @@ HubPageBase {
     // Scheme Type Preview
     MatusConnectedRect {
         implicitWidth: parent.width
-        implicitHeight: 250
+        implicitHeight: Math.round(250 * Theming.paddingMultiplier)
         enabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
         first: false
         last: false
@@ -157,29 +266,58 @@ HubPageBase {
 
         GridLayout {
             anchors.fill: parent
-            anchors.margins: 12
+            anchors.margins: 12 * Theming.paddingMultiplier
             columns: 5
-            rowSpacing: 8
-            columnSpacing: 8
+            rowSpacing: 8 * Theming.spacingMultiplier
+            columnSpacing: 8 * Theming.spacingMultiplier
 
             Repeater {
                 model: root.schemeTypes
 
-                SchemeTypeTile {
+                GridTile {
+                    id: typeTile
+
                     required property var modelData
+
+                    // Live dry-run trio once ready, hardcoded fallback until then.
+                    readonly property var swatch: {
+                        var s = MatusSchemePreviewService.swatchFor(modelData.value);
+                        return s.length === 3 ? s : modelData.colors;
+                    }
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    label: modelData.label
-                    colors: {
-                        var swatch = MatusSchemePreviewService.swatchFor(modelData.value);
-                        return swatch.length === 3 ? swatch : modelData.colors;
-                    }
                     active: MatusConfig.matugenType === modelData.value
                     onClicked: {
                         MatusConfig.matugenType = modelData.value;
                         MatusLogger.log("Set", "Scheme type: " + modelData.value);
                         Theming.recolorRequested();
+                    }
+
+                    // Swatch circle + label
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: Theming.spacingSm
+
+                        ColorSwatch {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            colors: typeTile.swatch
+                        }
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: typeTile.modelData.label
+                            color: typeTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmaller
+                            font.variableAxes: Theming.fontAxesMedium
+
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Theming.plainDurationShort3
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -221,221 +359,6 @@ HubPageBase {
         onResetClicked: {
             MatusConfig.wallpaperGenerator = "";
             MatusLogger.log("Set", "Color generator reverted to default (matugen)");
-        }
-    }
-
-    // Theme mode tile
-    component ThemeModeTile: Rectangle {
-        id: tile
-
-        // --- Public API ---
-        property string label: ""
-        property string iconName: ""
-        property bool active: false
-
-        // --- Local State ---
-        readonly property real pressedRadius: Math.round(8 * Theming.radiusMultiplier)
-        readonly property real stateOpacity: !enabled ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
-
-        signal clicked
-
-        radius: ma.containsPress ? tile.pressedRadius : Theming.radiusLg
-        color: tile.active ? Theming.primary : Theming.secondaryContainer
-        scale: enabled && ma.containsMouse ? 1.02 : 1.0
-        z: enabled && ma.containsMouse ? 1 : 0
-
-        // Hover/press state scrim over the tile color
-        Rectangle {
-            anchors.fill: parent
-            radius: tile.radius
-            color: Theming.withAlpha(tile.active ? Theming.primaryOn : Theming.primary, tile.stateOpacity)
-
-            Behavior on color {
-                ColorAnimation {
-                    duration: Theming.plainDurationShort3
-                }
-            }
-        }
-
-        MatusRipple {
-            id: ripple
-
-            anchors.fill: parent
-            cornerRadius: tile.radius
-            rippleColor: tile.active ? Theming.primaryOn : Theming.primary
-        }
-
-        // State icon + label — filled glyph on the primary tile when active
-        Row {
-            anchors.centerIn: parent
-            spacing: Theming.spacingSm
-
-            MatusIcon {
-                anchors.verticalCenter: parent.verticalCenter
-                text: tile.iconName
-                fill: tile.active ? 1 : 0
-                renderType: Text.QtRendering
-                color: tile.active ? Theming.primaryOn : Theming.secondaryContainerOn
-                font.pixelSize: Theming.iconSizeXXl
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.plainDurationShort3
-                    }
-                }
-            }
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: tile.label
-                color: tile.active ? Theming.primaryOn : Theming.secondaryContainerOn
-                renderType: Text.QtRendering
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeHuge
-                font.variableAxes: Theming.fontAxesDemiBold
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.plainDurationShort3
-                    }
-                }
-            }
-        }
-
-        MouseArea {
-            id: ma
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onPressed: function (mouse) {
-                ripple.triggerRipple(mouse.x, mouse.y);
-            }
-            onClicked: tile.clicked()
-        }
-
-        Behavior on radius {
-            NumberAnimation {
-                duration: Theming.motionDurationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
-            }
-        }
-
-        Behavior on color {
-            ColorAnimation {
-                duration: Theming.plainDurationShort3
-            }
-        }
-
-        Behavior on scale {
-            NumberAnimation {
-                duration: Theming.motionDurationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
-            }
-        }
-    }
-
-    // Scheme type tile
-    component SchemeTypeTile: Rectangle {
-        id: tile
-
-        // --- Public API ---
-        property string label: ""
-        property var colors: []
-        property bool active: false
-
-        // --- Local State ---
-        readonly property real pressedRadius: Math.round(8 * Theming.radiusMultiplier)
-        readonly property real stateOpacity: !enabled ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
-
-        signal clicked
-
-        radius: ma.containsPress ? tile.pressedRadius : Theming.radiusLg
-        color: tile.active ? Theming.primary : Theming.secondaryContainer
-        scale: enabled && ma.containsMouse ? 1.02 : 1.0
-        z: enabled && ma.containsMouse ? 1 : 0
-
-        // Hover/press state scrim over the tile color
-        Rectangle {
-            anchors.fill: parent
-            radius: tile.radius
-            color: Theming.withAlpha(tile.active ? Theming.primaryOn : Theming.primary, tile.stateOpacity)
-
-            Behavior on color {
-                ColorAnimation {
-                    duration: Theming.plainDurationShort3
-                }
-            }
-        }
-
-        MatusRipple {
-            id: ripple
-
-            anchors.fill: parent
-            cornerRadius: tile.radius
-            rippleColor: tile.active ? Theming.primaryOn : Theming.primary
-        }
-
-        // Swatch circle + label
-        Column {
-            anchors.centerIn: parent
-            spacing: Theming.spacingSm
-
-            ColorSwatch {
-                anchors.horizontalCenter: parent.horizontalCenter
-                colors: tile.colors
-            }
-
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: tile.label
-                color: tile.active ? Theming.primaryOn : Theming.secondaryContainerOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmaller
-                font.variableAxes: Theming.fontAxesMedium
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theming.plainDurationShort3
-                    }
-                }
-            }
-        }
-
-        MouseArea {
-            id: ma
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onPressed: function (mouse) {
-                ripple.triggerRipple(mouse.x, mouse.y);
-            }
-            onClicked: tile.clicked()
-        }
-
-        Behavior on radius {
-            NumberAnimation {
-                duration: Theming.motionDurationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
-            }
-        }
-
-        Behavior on color {
-            ColorAnimation {
-                duration: Theming.plainDurationShort3
-            }
-        }
-
-        Behavior on scale {
-            NumberAnimation {
-                duration: Theming.motionDurationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
-            }
         }
     }
 }

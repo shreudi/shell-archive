@@ -118,7 +118,12 @@ quick-action button tile for the CC quick-actions grid: a 56px tile whose radius
 3-segment color swatch circle shared by the Style page's color pickers: top = first color, bottom-left = second, bottom-right = third (scheme tiles: primary / primaryContainer / surfaceContainer; source-color tiles: raw source / primaryContainer / surfaceContainer for that index). While the trio is still generating (background dry runs) it falls back to a full circle of the first color; an empty array paints nothing.
 *   **Properties:** `colors` (`var`, hex color array — `[]` paints nothing, `<3` entries render a full circle of the first entry, `3` entries render the segments).
 *   **Size:** `56 * paddingMultiplier` square by default; override `width` at the use site.
-*   **Tile chrome:** the surrounding tile (press radius morph to `8 * radiusMultiplier`, hover 1.02 scale lift, state scrim, `MatusRipple`) stays inline in the consuming pages — `ThemeSettings`' scheme tiles and `StyleHome`'s source-color tiles (`MatusSourceColorService.swatchFor(index)` data, click applies `setIndex(index)`; empty colors disable the tile).
+*   **Tile chrome:** provided by `GridTile` (§2.9) — consumers inject the swatch as content.
+
+### 2.9 `GridTile` (Hub-local — `Modules/Hub/Components/`)
+Clickable tile chrome shared by the Style page pickers (theme-mode tiles, scheme-type tiles, source-color tiles): press radius morph to `8 * radiusMultiplier`, hover 1.02 scale lift, state scrim over the active/inactive tile color, `MatusRipple`, hover cursor. Content renders above the scrim/ripple, below click handling.
+*   **Properties:** `active` (switches tile to `primary`/`primaryOn`), `clickEnabled` (source-color tiles disable while `swatchFor(index)` is still empty — loading/failed run).
+*   **Content:** default property aliased into a full-bleed content `Item`; consumers lay out their own content (`anchors.centerIn: parent` targets the content item). Emit `clicked()` on tap.
 
 ---
 
