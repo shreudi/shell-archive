@@ -127,7 +127,7 @@ HubPageBase {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 label: "Smart"
-                iconName: "brightness_auto"
+                iconName: "brightness_medium"
                 active: MatusConfig.colorScheme === "smart"
                 onClicked: Theming.setThemeMode("smart")
             }
@@ -276,6 +276,7 @@ HubPageBase {
                 anchors.verticalCenter: parent.verticalCenter
                 text: tile.iconName
                 fill: tile.active ? 1 : 0
+                renderType: Text.QtRendering
                 color: tile.active ? Theming.primaryOn : Theming.secondaryContainerOn
                 font.pixelSize: Theming.iconSizeXXl
 
@@ -290,6 +291,7 @@ HubPageBase {
                 anchors.verticalCenter: parent.verticalCenter
                 text: tile.label
                 color: tile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                renderType: Text.QtRendering
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeHuge
                 font.variableAxes: Theming.fontAxesDemiBold

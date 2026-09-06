@@ -66,6 +66,15 @@ HubPageBase {
                     source: "file://" + MatusWallpaperService.resolvedPath()
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
+                    scale: previewHover.hovered && visible ? 1.04 : 1.0
+
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: Theming.motionDurationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                        }
+                    }
 
                     Behavior on opacity {
                         NumberAnimation {
@@ -110,7 +119,7 @@ HubPageBase {
             Rectangle {
                 anchors.fill: parent
                 color: "black"
-                opacity: (previewMA.containsMouse && MatusConfig.wallpaperEnabled) ? 0.35 : 0.0
+                opacity: (previewHover.hovered && MatusConfig.wallpaperEnabled) ? 0.35 : 0.0
                 radius: previewContainer.radius
 
                 Behavior on opacity {
@@ -128,8 +137,10 @@ HubPageBase {
                 iconName: "wallpaper"
                 active: true
                 enabled: MatusConfig.wallpaperEnabled
-                opacity: (previewMA.containsMouse && enabled) ? 1.0 : 0.0
+                opacity: (previewHover.hovered && enabled) ? 1.0 : 0.0
                 visible: opacity > 0.01
+                // Pop-in settle paired with the fade (PopAnim-style fade + scale)
+                scale: visible ? 1.0 : 0.9
                 onClicked: root.hubState.openSubPage(1)
 
                 Behavior on opacity {
@@ -137,17 +148,20 @@ HubPageBase {
                         duration: Theming.motionDurationFastEffects
                     }
                 }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: Theming.motionDurationFastSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastSpatial
+                    }
+                }
             }
 
-            MouseArea {
-                id: previewMA
-
-                anchors.fill: parent
-                hoverEnabled: true
-                propagateComposedEvents: true
-                onClicked: function (mouse) {
-                    mouse.accepted = false;
-                }
+            // Card-level hover tracking — HoverHandler (not a MouseArea) so it
+            // never steals presses from the FAB (ripple/radius morph) on top.
+            HoverHandler {
+                id: previewHover
             }
         }
 
@@ -177,13 +191,25 @@ HubPageBase {
                 anchors.margins: 12
                 spacing: 8
 
-                Text {
+                Row {
                     Layout.alignment: Qt.AlignHCenter
-                    text: "Source Color"
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    spacing: Theming.spacingSm
+
+                    Text {
+                        text: "palette"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamilyIcon
+                        font.pixelSize: Theming.fontSizeNormal
+                        font.variableAxes: Theming.fontAxesDemiBold
+                    }
+
+                    Text {
+                        text: "Source Color"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeNormal
+                        font.variableAxes: Theming.fontAxesDemiBold
+                    }
                 }
 
                 GridLayout {
@@ -261,7 +287,7 @@ HubPageBase {
         checked: MatusConfig.wallpaperParallaxEnabled
         first: false
         last: false
-        iconName: "panorama"
+        iconName: "transition_slide"
         title: "Wallpaper parallax"
         subtitle: "Shift the wallpaper on workspace and panel changes"
         onToggled: {
