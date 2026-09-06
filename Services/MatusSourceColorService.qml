@@ -5,36 +5,28 @@ import QtQuick
 import Quickshell.Io
 import qs.Core
 
-// Source-color picker backend for the Hub Style page. matugen 4.2's
-// --show-source-colors prints the candidate source colors (one hex per line,
-// most dominant first; pickable index range is 0-4) without generating a
-// theme. Three concerns:
-// 1. Candidate colors for the current wallpaper, cached per wallpaper in
-//    ~/.cache/matushell/source-colors/ (same djb2-keying as scheme-previews).
-// 2. Per-index preview trios ([source, primaryContainer, surfaceContainer])
-//    for the picker tiles — one dry run per index at the user's current
-//    scheme type, both modes stored and indexed at read time. Trios are
-//    type-coupled: a matugenType change drops them and the recolor it
-//    triggers re-ensures + regenerates in the background.
-// 3. Per-wallpaper source index overrides, persisted as one map in
-//    ~/.cache/matushell/source-indexes.json. Absent key = default 0, so
-//    switching wallpapers falls back to 0 and switching back restores the
-//    user's pick; selecting 0 deletes the override.
-// Trio dry runs go through MatusWallpaperService.cachedMatugenCommand —
-// matugen's image cache ignores the source index, so stale entries would
-// silently serve the wrong palette.
-// Not page-lazy: MatusWallpaperService.buildGeneratorCommand passes
-// --source-color-index <activeIndex>, so this must instantiate with the
-// wallpaper service and settle its map BEFORE the startup matugen run
-// (MatusWallpaperService gates maybeStartupMatugen on indexesSettled).
-// Deliberately NOT anchored in MatusStartService — the command-binding
-// dependency instantiates it exactly when matugen theming is active.
+// Manages per-wallpaper Matugen 4.2 source color selection (indexes 0-4).
+//
+// Candidate Extraction & Caching:
+//    - Uses `matugen --show-source-colors` (outputs dominant hex colors per line).
+//    - Results are cached by djb2 wallpaper hash in ~/.cache/matushell/source-colors/.
+//
+// Tile Previews (Trio Generation):
+//    - Previews use [source, primaryContainer, surfaceContainer] per index.
+//    - Stored for both modes; tied to the current scheme type (invalidated on type change).
+//
+// Persistence & Defaults:
+//    - Saved in ~/.cache/matushell/source-indexes.json.
+//    - Default is 0 source-color-index, reselecting 0 removes the override.
+//
+// Lifecycle & Startup:
+//    - Eagerly instantiated with MatusWallpaperService
+//    - Resolve index overrides before the initial wallpaper theme generation runs.
 Item {
     id: root
 
     // --- Public API ---
 
-    // Hex source colors for the current wallpaper (max 5); [] while loading/missing.
     property var sourceColors: []
 
     // Chosen source index for the current wallpaper; 0 = matugen default.
@@ -43,50 +35,31 @@ Item {
         return typeof idx === "number" ? Math.max(0, Math.min(idx, 4)) : 0;
     }
 
-    // True once the overrides map settled (loaded or absent) — gate for the
-    // startup matugen run, which must already see persisted overrides.
     property bool indexesSettled: false
-
-    // True once the current wallpaper's color cache settled (loaded or absent).
     property bool colorsSettled: false
 
     // --- Local State ---
 
-    // Cache key: djb2 of the resolved wallpaper path (write-once images, same
-    // precedent as wallthumbs / scheme-previews). ponytail: no pruning — one
-    // ~2KB file (colors + trios) + one map entry per wallpaper ever themed;
-    // rm -rf the dir to reclaim.
+    // Cache key: djb2 of the resolved wallpaper path
     readonly property string wallpaperKey: MatusWallpaperService.hashPath(MatusWallpaperService.resolvedPath())
-
     readonly property string colorsCachePath: MatusWallpaperService.cacheDir + "/source-colors/" + root.wallpaperKey + ".json"
-
-    // Trios are generated for one scheme type; a type change drops them (the
-    // resulting recolor re-ensures and regenerates).
     readonly property string trioKey: MatusConfig.matugenType
-
     property bool ensurePending: false
 
     // Snapshot the batch was built for ("key|type"); runs are dropped if the
-    // current composite changes mid-batch (state was reset + the recolor hook
-    // re-ensures).
+    // current composite changes mid-batch.
     property string batchKey: ""
-
     property bool dirty: false
-
     property var indexes: ({})
 
     // index (as string) → {"c": {dark, light}, "s": {dark, light}}
     property var trios: ({})
-
     property string triosType: ""
-
     property var queue: []
 
     // --- Public Functions ---
 
-    // [source, primaryContainer, surfaceContainer] hex triple for the given
-    // source index at the current mode. [source] alone while the trio is
-    // still generating; [] when the index is out of range.
+    // [source, primaryContainer, surfaceContainer]
     function swatchFor(index) {
         var src = root.sourceColors[index];
         if (!src)

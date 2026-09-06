@@ -204,8 +204,8 @@ Item {
         runMatugen(p);
     }
 
-    // ponytail: matugen is an idempotent CLI; the Process serializes overlapping
-    // calls via onExited (last-wins). No debounce — it only adds fixed latency.
+    // matugen is an idempotent CLI the Process serializes overlapping
+    // calls via onExited (last-wins). No debounce it only adds fixed latency.
     function runMatugen(clean) {
         if (!MatusConfig.wallpaperEnabled)
             return;

@@ -2,60 +2,34 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import Quickshell.Io
 import qs.Core
 
 // Live scheme-type swatches for the Theming settings page. Dry-runs matugen per
 // scheme type against the current wallpaper (one run yields all modes) and
 // caches results per (wallpaper, source index) in ~/.cache/matushell/scheme-previews/
-// — re-keyed on source index overrides so swatches always match the applied theme.
-// Page-lazy by design — only referenced by ThemeSettings, so it instantiates on
-// first page open; deliberately NOT anchored in MatusStartService.
 Item {
     id: root
 
     // --- Public API ---
 
-    // All matugen scheme types dry-run for the current wallpaper.
     readonly property var schemeTypes: ["scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant", "scheme-smart"]
-
-    // scheme type → {"p"|"c"|"s": {"dark": hex, "light": hex}}
-    // (primary / primaryContainer / surfaceContainer — visually distinct trio)
     property var previews: ({})
 
     // --- Local State ---
 
-    // Cache key: djb2 of the resolved wallpaper path (write-once images, same
-    // precedent as wallthumbs). ponytail: no pruning — one ~1KB file per
-    // wallpaper ever themed; rm -rf the dir to reclaim.
     readonly property string wallpaperKey: MatusWallpaperService.hashPath(MatusWallpaperService.resolvedPath())
-
-    // Preview batches are indexed by wallpaper AND active source color index —
-    // an override re-keys the cache so swatches track the applied theme.
     readonly property string cacheKey: root.wallpaperKey + "-" + MatusSourceColorService.activeIndex
-
     readonly property string cachePath: MatusWallpaperService.cacheDir + "/scheme-previews/" + root.cacheKey + ".json"
-
-    // True once the cache file for the current wallpaper settled (loaded or absent).
     property bool cacheSettled: false
-
     property bool ensurePending: false
-
     property bool dirty: false
-
     property var queue: []
-
-    // Wallpaper/index the current queue was built for; runs are dropped if the
-    // cache key changes mid-batch (previews reset + recolor re-ensures).
     property string batchKey: ""
 
     // --- Public Functions ---
 
-    // [primary, secondary, tertiary] for the active mode; [] while unknown
-    // (tiles fall back to their hardcoded swatches). Indexes by currentTheme —
-    // the resolved mode — since effectiveMode is the raw preference and can
-    // literally be "smart".
+    // Indexes by currentTheme the actual resolved mode
     function swatchFor(schemeType) {
         var entry = root.previews[schemeType];
         if (!entry)
@@ -65,7 +39,7 @@ Item {
         return swatch[0] && swatch[1] && swatch[2] ? swatch : [];
     }
 
-    // Idempotent kick; safe to call on every page open. Runs only when wallpaper
+    // safe to call on every page open. Runs only when wallpaper
     // theming is active (custom generator bypasses matugen scheme types).
     function ensure() {
         root.ensurePending = true;
@@ -103,12 +77,6 @@ Item {
         }
         previewProc.currentType = root.queue[0];
         previewProc.stderrText = "";
-        // --old-json-output dumps dark+light in one run; -m only steers the real
-        // pipeline — previews store both modes and index at read time. The
-        // source index tracks MatusSourceColorService so previews match the
-        // theme the real run generates. Runs go through cachedMatugenCommand —
-        // matugen's image cache ignores the source index, so a stale entry
-        // would silently serve the wrong palette.
         previewProc.command = MatusWallpaperService.cachedMatugenCommand(MatusWallpaperService.resolvedPath(), "matugen --dry-run -t " + previewProc.currentType + " -m " + Theming.effectiveMode + " image " + MatusWallpaperService.shq(MatusWallpaperService.resolvedPath()) + " --source-color-index " + String(MatusSourceColorService.activeIndex) + " -j hex --old-json-output -q");
         previewProc.running = true;
     }
@@ -155,8 +123,7 @@ Item {
         }));
     }
 
-    // Parse the cache file for the current wallpaper; tolerate garbage and
-    // older cache formats (versioned — mismatched versions regenerate).
+    // Parse the cache file for the current wallpaper
     function loadCache(text) {
         if (text && text.length > 0) {
             try {
@@ -219,7 +186,7 @@ Item {
         // stdout stream ends before process exit, so the collector is complete here.
         onExited: function (exitCode) {
             // Wallpaper/index changed mid-batch: previews were reset and the
-            // recolor hook re-ensures — drop the stale result, don't touch the cache.
+            // recolor hook re-ensures, drop the stale result, don't touch the cache.
             var stale = root.cacheKey !== root.batchKey;
             if (stale) {
                 root.queue = [];

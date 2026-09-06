@@ -158,8 +158,7 @@ HubPageBase {
                 }
             }
 
-            // Card-level hover tracking — HoverHandler (not a MouseArea) so it
-            // never steals presses from the FAB (ripple/radius morph) on top.
+            // Card-level hover tracking
             HoverHandler {
                 id: previewHover
             }
@@ -184,8 +183,7 @@ HubPageBase {
 
             Component.onCompleted: MatusSourceColorService.ensure()
 
-            // Source color picker — header + index tiles (3-segment circle:
-            // source / primaryContainer / surfaceContainer for that index)
+            // Source color picker
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 12
@@ -242,7 +240,7 @@ HubPageBase {
                 visible: running
             }
 
-            // Empty state — failed run, disabled manager, or custom generator
+            // Empty state
             MaterialWatermark {
                 anchors.centerIn: parent
                 visible: MatusSourceColorService.sourceColors.length === 0 && (MatusSourceColorService.colorsSettled || !colourContainer.pickerEnabled)
@@ -383,9 +381,7 @@ HubPageBase {
         onClicked: root.hubState.openSubPage(4)
     }
 
-    // Source-color index tile — same chrome as ThemeSettings' inline tiles
-    // (press radius morph, hover lift, state scrim, ripple) around the shared
-    // ColorSwatch circle. Empty colors (loading/failed run) disable the tile.
+    // Source-color index tile
     component SourceColorTile: Rectangle {
         id: tile
 

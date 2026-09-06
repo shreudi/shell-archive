@@ -145,8 +145,7 @@ HubPageBase {
         subtitle: root.typeLabel(MatusConfig.matugenType)
     }
 
-    // Scheme Type Preview — live matugen swatches via MatusSchemePreviewService,
-    // hardcoded fallbacks while loading/missing
+    // Scheme Type Preview
     MatusConnectedRect {
         implicitWidth: parent.width
         implicitHeight: 250
@@ -225,8 +224,7 @@ HubPageBase {
         }
     }
 
-    // Theme mode tile — MatusButton-style press radius morph (active keeps the
-    // rest radius), hover scale lift, and FILL-axis icon flip.
+    // Theme mode tile
     component ThemeModeTile: Rectangle {
         id: tile
 
@@ -339,8 +337,7 @@ HubPageBase {
         }
     }
 
-    // Scheme type tile — same chrome as ThemeModeTile, with a 3-color swatch
-    // circle (primary top, secondary bottom-left, tertiary bottom-right).
+    // Scheme type tile
     component SchemeTypeTile: Rectangle {
         id: tile
 
