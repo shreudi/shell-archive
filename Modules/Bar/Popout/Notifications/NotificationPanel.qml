@@ -137,7 +137,7 @@ Item {
 
             // Header buttons
             RowLayout {
-                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
                 spacing: Theming.spacingSm
 
                 MatusButton {
@@ -149,13 +149,25 @@ Item {
                     onClicked: MatusNotificationService.toggleDnd()
                 }
 
-                MatusButton {
+                Rectangle {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.fillWidth: true
-                    textAlignment: Text.AlignHCenter
-                    size: MatusButton.Size.S
-                    text: root.activeTab === 0 ? "Notifications (" + MatusNotificationService.notificationCount + ")" : "History (" + MatusNotificationService.historyCount + ")"
-                    active: false
+                    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+                    radius: Theming.radiusLg
+                    implicitHeight: Math.round(36 * Theming.paddingMultiplier)
+
+                    Text {
+                        id: headerText
+
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: Math.round(2 * Theming.fontMultiplier) // optical centering for the font
+                        text: root.activeTab === 0 ? "Notifications (" + MatusNotificationService.notificationCount + ")" : "History (" + MatusNotificationService.historyCount + ")"
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeNormal
+                        font.variableAxes: Theming.fontAxesDemiBold
+                    }
                 }
 
                 MatusButton {
