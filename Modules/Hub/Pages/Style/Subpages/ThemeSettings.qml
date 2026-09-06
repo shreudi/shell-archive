@@ -358,8 +358,6 @@ HubPageBase {
         scale: enabled && ma.containsMouse ? 1.02 : 1.0
         z: enabled && ma.containsMouse ? 1 : 0
 
-        onColorsChanged: swatch.requestPaint()
-
         // Hover/press state scrim over the tile color
         Rectangle {
             anchors.fill: parent
@@ -386,40 +384,9 @@ HubPageBase {
             anchors.centerIn: parent
             spacing: Theming.spacingSm
 
-            Canvas {
-                id: swatch
-
+            ColorSwatch {
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 56 * Theming.paddingMultiplier
-                height: width
-                antialiasing: true
-
-                onPaint: {
-                    var ctx = getContext("2d");
-                    var cx = width / 2, cy = height / 2, r = width / 2;
-                    ctx.clearRect(0, 0, width, height);
-                    // Top half: primary
-                    ctx.beginPath();
-                    ctx.moveTo(cx, cy);
-                    ctx.arc(cx, cy, r, Math.PI, 2 * Math.PI);
-                    ctx.closePath();
-                    ctx.fillStyle = tile.colors[0];
-                    ctx.fill();
-                    // Bottom-left: secondary
-                    ctx.beginPath();
-                    ctx.moveTo(cx, cy);
-                    ctx.arc(cx, cy, r, Math.PI, Math.PI * 0.5, true);
-                    ctx.closePath();
-                    ctx.fillStyle = tile.colors[1];
-                    ctx.fill();
-                    // Bottom-right: tertiary
-                    ctx.beginPath();
-                    ctx.moveTo(cx, cy);
-                    ctx.arc(cx, cy, r, Math.PI * 0.5, 2 * Math.PI, true);
-                    ctx.closePath();
-                    ctx.fillStyle = tile.colors[2];
-                    ctx.fill();
-                }
+                colors: tile.colors
             }
 
             Text {
