@@ -1,7 +1,9 @@
 import "MarkdownDetect.js" as MarkdownDetect
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Services.Notifications
 import qs.Core
+import qs.Components.Shapes
 import qs.Components.Buttons
 import qs.Modules.Bar.Popout.Notifications.Components
 
@@ -11,11 +13,17 @@ Item {
     // --- Public API ---
     required property var modelData
     readonly property var notifData: modelData || null
-    readonly property bool isCritical: notifData ? notifData.isCritical : false
+    // Urgency-based so plain history snapshots (no NotifData helpers) style correctly
+    readonly property bool isCritical: notifData ? notifData.urgency === NotificationUrgency.Critical : false
     readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
+    // Bumped by the panel every 30s so relative timestamps re-render
+    property real timeTick: 0
     property bool expanded: false
     property bool panelOpen: true
     readonly property real swipeThreshold: width * 0.3
+    // History snapshots store `timestamp`, live NotifData carries `createdAt`
+    readonly property real notifTime: root.notifData ? (root.notifData.timestamp ?? root.notifData.createdAt) : 0
+    readonly property bool hasActions: notifData && notifData.actions && notifData.actions.length > 0
 
     // --- Expand & Swipe State ---
     property bool expanding: false
@@ -24,6 +32,18 @@ Item {
     signal dismissClicked
     signal actionInvoked
     signal linkClicked
+
+    // "now" / "5m ago" / "3h ago" / weekday-clock for older entries
+    function formatTimeAgo(ts) {
+        var diff = Date.now() - ts;
+        if (diff < 60000)
+            return "now";
+        if (diff < 3600000)
+            return Math.floor(diff / 60000) + "m ago";
+        if (diff < 86400000)
+            return Math.floor(diff / 3600000) + "h ago";
+        return Qt.formatDateTime(new Date(ts), "ddd, hh:mm");
+    }
 
     height: contentCard.height
     clip: true
@@ -38,7 +58,7 @@ Item {
         x: root.swipeX
         width: root.width
         height: layoutColumn.implicitHeight + Theming.panelPaddingSm
-        radius: Theming.radius
+        radius: Theming.radiusLg
         color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
         // Header + expandable detail stacked with zero spacing (seamless card stretch)
@@ -52,7 +72,7 @@ Item {
             // --- Header (fixed height, identical in both states) ---
             Item {
                 width: parent.width
-                height: Theming.rowHeightTall
+                height: Theming.rowHeight
 
                 MouseArea {
                     anchors.fill: parent
@@ -60,7 +80,7 @@ Item {
                     onClicked: root.expanded = !root.expanded
                 }
 
-                // Header content: icon, title/subtitle, expand chevron, dismiss
+                // Header content: icon, title/subtitle, timestamp, expand chevron, dismiss
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: Theming.panelPaddingSm
@@ -77,14 +97,13 @@ Item {
                     Column {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
-                        spacing: Theming.spacingSm
 
                         Text {
                             width: parent.width
                             text: root.notifData ? root.notifData.summary : ""
                             color: root.contentColor
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
+                            font.pixelSize: Theming.fontSizeSmall
                             font.variableAxes: Theming.fontAxesDemiBold
                             elide: Text.ElideRight
                             maximumLineCount: 1
@@ -92,7 +111,7 @@ Item {
 
                         Text {
                             width: parent.width
-                            text: root.notifData ? root.notifData.appName : ""
+                            text: root.notifData ? (root.notifData.appName || "") : ""
                             color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSmall
@@ -101,11 +120,25 @@ Item {
                         }
                     }
 
+                    // Relative timestamp — re-evaluates on the panel's 30s tick
+                    Text {
+                        Layout.alignment: Qt.AlignVCenter
+                        text: {
+                            root.timeTick;
+                            return root.notifData ? root.formatTimeAgo(root.notifTime) : "";
+                        }
+                        color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmaller
+                    }
+
                     MatusIconButton {
                         Layout.alignment: Qt.AlignVCenter
                         iconName: "expand_more"
                         iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                         rotation: root.expanded ? 180 : 0
+                        restShape: MaterialShape.Shape.Circle
+                        morphShape: MaterialShape.Shape.Cookie7Sided
                         onClicked: root.expanded = !root.expanded
 
                         Behavior on rotation {
@@ -140,7 +173,6 @@ Item {
 
                     x: Theming.panelPaddingSm
                     width: parent.width - Theming.panelPaddingSm * 2
-                    spacing: Theming.spacingMd
 
                     Text {
                         x: Theming.iconCircleSize + Theming.spacingMd
@@ -161,6 +193,13 @@ Item {
 
                             root.linkClicked();
                         }
+                    }
+
+                    // spacing between body text and action buttons (only if both exist)
+                    Item {
+                        visible: root.hasActions
+                        width: parent.width
+                        height: Theming.spacing
                     }
 
                     RowLayout {
@@ -189,6 +228,7 @@ Item {
                         }
                     }
 
+                    // bottom spacer
                     Item {
                         width: parent.width
                         height: Theming.spacing

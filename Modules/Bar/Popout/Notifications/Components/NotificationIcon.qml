@@ -18,7 +18,7 @@ MaterialShape {
     readonly property bool hasAppIcon: !hasImage && resolvedAppIcon !== ""
 
     implicitSize: Theming.iconCircleSize
-    shape: root.hasImage || root.hasAppIcon ? MaterialShape.Shape.Square : MaterialShape.Shape.Cookie9Sided
+    shape: MaterialShape.Shape.Circle
     color: root.isCritical ? Theming.withAlpha(Theming.error, 0.15) : Theming.withAlpha(Theming.primary, 0.12)
 
     // Notification image (highest priority)

@@ -234,3 +234,38 @@ WheelHandler {
     }
 }
 ```
+
+---
+
+## 17. Async `FileView` Load vs Early Event Writers (Empty-Base Overwrite)
+*   **Problem:** `FileView` loads asynchronously (`blockLoading: false` default). During scene boot **and every hot reload**, event-driven writers (notification ingest, IPC handlers) can fire *before* `onLoaded` populates state. The first write then persists the empty initial value — silently wiping the file (hit in `MatusNotificationService`: a notification arriving mid-rebuild overwrote `notification_history.json` with a 1-entry list, losing all loaded history).
+*   **Rule:** Gate writers on a `loaded` flag set in both `onLoaded` and `onLoadFailed`. Events arriving pre-load are buffered, then concatenated after load. Never save before the flag is set.
+*   **Pattern (`MatusNotificationService.qml`):**
+```qml
+property bool historyLoaded: false
+property var _pendingHistory: []
+
+function _addToHistory(notifData) {
+    var snap = snapshot(notifData);
+    if (!historyLoaded) {
+        _pendingHistory = [snap].concat(_pendingHistory);
+        return;
+    }
+    historyList = [snap].concat(historyList).slice(0, max);
+    save();
+}
+
+function _flushPendingHistory() {
+    if (!historyLoaded || _pendingHistory.length === 0)
+        return;
+    historyList = _pendingHistory.concat(historyList).slice(0, max);
+    _pendingHistory = [];
+    save();
+}
+
+FileView {
+    onLoaded: { list = adapter.value; loaded = true; flushPending(); }
+    onLoadFailed: error => { if (error === FileViewError.FileNotFound) writeAdapter(); loaded = true; flushPending(); }
+}
+```
+*   **Note:** `MatusConfig` is immune — it uses `blockLoading: true` (sync load) and no event-driven writes. For new service-owned files, prefer the buffer pattern over `blockLoading` to keep boot non-blocking.

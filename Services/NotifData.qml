@@ -24,6 +24,8 @@ Item {
     property var hints: notification ? notification.hints : ({})
     property bool closed: false
     property bool popup: false
+    // Wall-clock creation time (epoch ms) — feeds history snapshots
+    readonly property real createdAt: Date.now()
     property int remainingTime: effectiveTimeout
     property bool timerPaused: false
     // Wall-clock reference for drift-free countdown. Reset to 0 on pause/resume so the
@@ -33,12 +35,14 @@ Item {
     readonly property bool isCritical: urgency === NotificationUrgency.Critical
     readonly property bool isLow: urgency === NotificationUrgency.Low
     readonly property string displayAppName: appName || "Unknown"
-    // expireTimeout is in seconds (from Quickshell), Timer.interval needs milliseconds
+    // Raw fdo-spec milliseconds passed through by Quickshell (its "seconds" doc
+    // is wrong — notification.cpp stores the DBus value unchanged); -1 = default
+    // hint → ours is 5s, 0 = never expire
     readonly property int effectiveTimeout: {
         if (expireTimeout === 0)
             return 0;
         if (expireTimeout > 0)
-            return expireTimeout * 1000;
+            return expireTimeout;
         return 5000;
     }
 

@@ -2,6 +2,8 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtCore
+import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Services.Notifications
 import qs.Core
@@ -9,29 +11,33 @@ import qs.Core
 Item {
     id: root
 
+    // --- Public API ---
     property var notifications: []
     property var popups: []
-    property bool _addGateBusy: false
-    property var _pendingQueue: []
     property int notificationCount: 0
     readonly property int unreadCount: notificationCount
     readonly property alias dndEnabled: _internal.dndEnabled
     readonly property bool fullscreenActive: Hyprland.focusedWorkspace?.hasFullscreen ?? false
+
+    // --- Local State ---
+    property bool _addGateBusy: false
+    property var _pendingQueue: []
+
+    // --- History State ---
+    // Persisted mirror of received notifications (plain JSON snapshots, newest first).
+    // Live list and history are independent stores: dismissal/clear never touches history.
+    property var historyList: []
+    readonly property int historyCount: historyList.length
+    readonly property int historyMaxEntries: 50
+    property bool historyLoaded: false
+    property var _pendingHistory: []
+    property int _historySeq: 0
 
     signal notificationAdded(var notifData)
     signal notificationRemoved(var notifData)
     signal popupAdded(var notifData)
     signal popupRemoved(var notifData)
     signal closeListRequested
-
-    function _recalcCount() {
-        var count = 0;
-        for (var i = 0; i < notifications.length; i++) {
-            if (!notifications[i].closed)
-                count++;
-        }
-        notificationCount = count;
-    }
 
     function shouldShowPopup(urgency) {
         if (urgency === NotificationUrgency.Critical)
@@ -63,6 +69,29 @@ Item {
         notifications = [];
         notificationCount = 0;
         _dismissAllPopups();
+    }
+
+    function removeFromHistory(notifId) {
+        var idx = -1;
+        for (var i = 0; i < historyList.length; i++) {
+            if (historyList[i].notifId === notifId) {
+                idx = i;
+                break;
+            }
+        }
+        if (idx === -1)
+            return;
+        var newList = historyList.slice();
+        newList.splice(idx, 1);
+        historyList = newList;
+        MatusLogger.log("Notif", "History entry removed: " + notifId);
+        _saveHistory();
+    }
+
+    function clearHistory() {
+        MatusLogger.log("Notif", "Clearing notification history");
+        historyList = [];
+        _saveHistory();
     }
 
     function dismissPopup(notifData) {
@@ -163,6 +192,65 @@ Item {
         _removeFromPopups(notifData);
     }
 
+    function _recalcCount() {
+        var count = 0;
+        for (var i = 0; i < notifications.length; i++) {
+            if (!notifications[i].closed)
+                count++;
+        }
+        notificationCount = count;
+    }
+
+    function _historySnapshot(notifData) {
+        // Field names mirror NotifData so NotificationPanelCard consumes both shapes.
+        // ponytail: image not persisted (qsimage:// handles die with the process, serializing
+        // them needs a PNG cache dir — see DMS) so old entries fall back to app icon/initial.
+        return {
+            "notifId": "h" + Date.now() + "_" + (_historySeq++),
+            "summary": notifData.summary,
+            "body": notifData.body,
+            "appName": notifData.appName,
+            "appIcon": notifData.appIcon,
+            "image": "",
+            "urgency": notifData.urgency,
+            "timestamp": notifData.createdAt,
+            "displayAppName": notifData.displayAppName,
+            "actions": []
+        };
+    }
+
+    function _addToHistory(notifData) {
+        var snap = root._historySnapshot(notifData);
+        // Notifications can arrive during scene (re)build before the async
+        // FileView load completes — buffer them or the first save would
+        // overwrite the file with an empty base.
+        if (!historyLoaded) {
+            _pendingHistory = [snap].concat(_pendingHistory);
+            return;
+        }
+        historyList = [snap].concat(historyList).slice(0, historyMaxEntries);
+        _saveHistory();
+    }
+
+    function _flushPendingHistory() {
+        if (!historyLoaded || _pendingHistory.length === 0)
+            return;
+        historyList = _pendingHistory.concat(historyList).slice(0, historyMaxEntries);
+        _pendingHistory = [];
+        _saveHistory();
+    }
+
+    function _saveHistory() {
+        historySaveTimer.restart();
+    }
+
+    function _loadHistory() {
+        historyList = historyAdapter.notifications || [];
+        historyLoaded = true;
+        MatusLogger.log("Notif", "History loaded: " + historyList.length + " entries");
+        _flushPendingHistory();
+    }
+
     function _dedupInList(notifData) {
         var key = _notifDedupKey(notifData);
         if (!key)
@@ -202,6 +290,39 @@ Item {
         onTriggered: root._processPendingQueue()
     }
 
+    // Coalesces history writes — one burst of notifications = one disk write
+    Timer {
+        id: historySaveTimer
+
+        interval: 200
+        onTriggered: {
+            historyAdapter.notifications = root.historyList;
+            historyFileView.writeAdapter();
+            MatusLogger.log("Notif", "History saved: " + root.historyList.length + " entries");
+        }
+    }
+
+    // Sole writer is this shell — no watchChanges, avoiding the hot-reload
+    // parse-wipe gotcha entirely (gotchas.md §3)
+    FileView {
+        id: historyFileView
+
+        path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/Matushell/notification_history.json"
+        onLoaded: root._loadHistory()
+        onLoadFailed: function (error) {
+            if (error === FileViewError.FileNotFound)
+                historyFileView.writeAdapter();
+            root.historyLoaded = true;
+            root._flushPendingHistory();
+        }
+
+        JsonAdapter {
+            id: historyAdapter
+
+            property var notifications: []
+        }
+    }
+
     QtObject {
         id: _internal
 
@@ -233,6 +354,10 @@ Item {
             notifications = [notifData].concat(notifications);
             notificationAdded(notifData);
             _recalcCount();
+
+            // History records regardless of DND/popup gating — only transients skip
+            if (!notifData.isTransient)
+                _addToHistory(notifData);
 
             if (!notifData.isTransient && root.shouldShowPopup(notifData.urgency)) {
                 root._addPopup(notifData);

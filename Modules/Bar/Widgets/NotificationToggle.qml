@@ -13,7 +13,7 @@ MatusIconButton {
     active: true // always active
     leapOnActiveHover: true
     customRipple: Theming.primaryOn
-    iconName: MatusNotificationService.dndEnabled ? "do_not_disturb_on" : "notifications"
+    iconName: MatusNotificationService.dndEnabled ? "notifications_paused" : "notifications"
     onClicked: MatusOverlays.toggleNotifPanel()
 
     Rectangle {

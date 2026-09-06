@@ -50,8 +50,7 @@ ColumnLayout {
         QuickActionButton {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
-            iconName: "do_not_disturb_on"
-            offIconName: "notifications"
+            iconName: "notifications_paused"
             active: MatusNotificationService.dndEnabled
             onClicked: MatusNotificationService.toggleDnd()
         }
