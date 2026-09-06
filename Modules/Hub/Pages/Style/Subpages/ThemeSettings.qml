@@ -14,7 +14,7 @@ HubPageBase {
     id: root
 
     // Scheme values, labels, and hardcoded fallback swatch triples (primary /
-    // primaryContainer / surfaceContainer) shown until MatusSchemePreviewService
+    // primaryContainer / surfaceContainer) shown until MatusMatugenService
     // delivers the live matugen dry-run colors for the current wallpaper.
     readonly property var schemeTypes: [
         {
@@ -262,7 +262,7 @@ HubPageBase {
         first: false
         last: false
 
-        Component.onCompleted: MatusSchemePreviewService.ensure()
+        Component.onCompleted: MatusMatugenService.ensureSchemePreviews()
 
         GridLayout {
             anchors.fill: parent
@@ -281,7 +281,7 @@ HubPageBase {
 
                     // Live dry-run trio once ready, hardcoded fallback until then.
                     readonly property var swatch: {
-                        var s = MatusSchemePreviewService.swatchFor(modelData.value);
+                        var s = MatusMatugenService.schemeSwatchFor(modelData.value);
                         return s.length === 3 ? s : modelData.colors;
                     }
 

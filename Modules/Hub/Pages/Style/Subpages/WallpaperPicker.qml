@@ -409,7 +409,7 @@ HubPageBase {
                                                 nameAnim.reset();
                                                 nameAnim.start();
                                                 if (wpDelegate.isCurrent)
-                                                    MatusSourceColorService.ensure();
+                                                    MatusMatugenService.ensureSourceColors();
                                             } else {
                                                 nameAnim.reset();
                                             }
@@ -460,7 +460,7 @@ HubPageBase {
                                         // Show condition can flip mid-hover (colors finish
                                         // generating, hovered wallpaper becomes current), so
                                         // the entrance is driven here, not by the hover signal.
-                                        readonly property bool show: thumbHover.hovered && wpDelegate.isCurrent && MatusSourceColorService.sourceColors.length > 0
+                                        readonly property bool show: thumbHover.hovered && wpDelegate.isCurrent && MatusMatugenService.sourceColors.length > 0
 
                                         anchors.bottom: parent.bottom
                                         anchors.horizontalCenter: parent.horizontalCenter
@@ -488,15 +488,15 @@ HubPageBase {
                                             spacing: Theming.spacingSm
 
                                             Repeater {
-                                                model: MatusSourceColorService.sourceColors.length
+                                                model: MatusMatugenService.sourceColors.length
 
                                                 delegate: Item {
                                                     id: swatchSlot
 
                                                     required property int index
 
-                                                    readonly property bool active: MatusSourceColorService.activeIndex === swatchSlot.index
-                                                    readonly property var colors: MatusSourceColorService.swatchFor(swatchSlot.index)
+                                                    readonly property bool active: MatusMatugenService.sourceIndex === swatchSlot.index
+                                                    readonly property var colors: MatusMatugenService.sourceSwatchFor(swatchSlot.index)
 
                                                     width: Math.round(22 * Theming.paddingMultiplier)
                                                     height: width
@@ -522,7 +522,7 @@ HubPageBase {
                                                         anchors.fill: parent
                                                         hoverEnabled: true
                                                         cursorShape: Qt.PointingHandCursor
-                                                        onClicked: MatusSourceColorService.setIndex(swatchSlot.index)
+                                                        onClicked: MatusMatugenService.setSourceIndex(swatchSlot.index)
                                                     }
                                                 }
                                             }

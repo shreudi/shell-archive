@@ -1,0 +1,639 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell.Io
+import qs.Core
+
+// Everything matugen: the real recolor run plus the two background dry-run
+// batches (scheme-type previews and source-color candidates + trios), each
+// with its per-wallpaper cache under ~/.cache/matushell/ (see docs).
+//
+// Trio roles differ by design: source tiles = [source, primaryContainer,
+// surfaceContainer], scheme tiles = [primary, primaryContainer,
+// surfaceContainer] — the source color is constant across scheme types, so
+// scheme preview use primary instead
+Item {
+    id: root
+
+    // --- Public API ---
+
+    readonly property var schemeTypes: ["scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant", "scheme-smart"]
+    property var schemePreviews: ({})
+    property var sourceColors: []
+
+    // Chosen source index for the current wallpaper; 0 = matugen default.
+    readonly property int sourceIndex: {
+        var idx = root.indexes[root.wallpaperKey];
+        return typeof idx === "number" ? Math.max(0, Math.min(idx, 4)) : 0;
+    }
+
+    property bool indexesSettled: false
+    property bool sourceColorsSettled: false
+
+    // --- Local State ---
+
+    // Cache key: djb2 of the resolved wallpaper path.
+    readonly property string wallpaperKey: MatusWallpaperService.hashPath(MatusWallpaperService.resolvedPath())
+    readonly property string schemeCacheKey: root.wallpaperKey + "-" + root.sourceIndex
+    readonly property string schemeCachePath: MatusWallpaperService.cacheDir + "/scheme-previews/" + root.schemeCacheKey + ".json"
+    readonly property string sourceColorsCachePath: MatusWallpaperService.cacheDir + "/source-colors/" + root.wallpaperKey + ".json"
+
+    // Trios are tied to the scheme type (invalidated on change).
+    readonly property string trioKey: MatusConfig.matugenType
+    readonly property string quickshellColorsPath: MatusWallpaperService.cacheBase + "/matugen/quickshell.json"
+
+    property bool schemeCacheSettled: false
+    property bool schemeEnsurePending: false
+    property bool sourceEnsurePending: false
+
+    // True once matugen has run (startup or apply) so a mid-boot applyWallpaper
+    // suppresses the redundant startup run.
+    property bool startupRecolorDone: false
+
+    property var indexes: ({})
+
+    // index (as string) → {"c": {dark, light}, "s": {dark, light}}
+    property var sourceTrios: ({})
+    property string sourceTriosType: ""
+
+    // --- Public Functions ---
+
+    // Idempotent kick; safe to call on every page open / recolor success.
+    function ensureSchemePreviews() {
+        root.schemeEnsurePending = true;
+        root.startSchemeBatch();
+    }
+
+    function ensureSourceColors() {
+        root.sourceEnsurePending = true;
+        root.startSourceBatch();
+    }
+
+    function schemeSwatchFor(schemeType) {
+        var entry = root.schemePreviews[schemeType];
+        if (!entry)
+            return [];
+        var m = Theming.currentTheme;
+        var swatch = [entry.p[m], entry.c[m], entry.s[m]];
+        return swatch[0] && swatch[1] && swatch[2] ? swatch : [];
+    }
+
+    function sourceSwatchFor(index) {
+        var src = root.sourceColors[index];
+        if (!src)
+            return [];
+        var trio = root.sourceTrios[String(index)];
+        if (!trio || !trio.c || !trio.s)
+            return [src];
+        var m = Theming.currentTheme;
+        return trio.c[m] && trio.s[m] ? [src, trio.c[m], trio.s[m]] : [src];
+    }
+
+    // Persists the override (deletes it for 0) and recolors through the normal
+    // matugen path. No-op when the index is already active.
+    function setSourceIndex(index) {
+        if (index === root.sourceIndex)
+            return;
+        var next = Object.assign({}, root.indexes);
+        if (index <= 0)
+            delete next[root.wallpaperKey];
+        else
+            next[root.wallpaperKey] = index;
+        root.indexes = next;
+        indexFile.setText(JSON.stringify({
+            "version": 1,
+            "indexes": next
+        }));
+        MatusLogger.log("Src", "Source color index " + index + " (key " + root.wallpaperKey + ")");
+        Theming.recolorRequested();
+    }
+
+    function recolor() {
+        if (!MatusConfig.wallpaperEnabled)
+            return;
+        var p = MatusWallpaperService.resolvedPath();
+        MatusLogger.log("Mat", "Recoloring mode " + Theming.effectiveMode + ": " + p);
+        root.runRecolor(p);
+    }
+
+    // --- Internal Functions ---
+
+    function startSchemeBatch() {
+        if (!root.schemeEnsurePending || !root.schemeCacheSettled || schemeBatch.running)
+            return;
+        root.schemeEnsurePending = false;
+        if (!MatusConfig.wallpaperEnabled || MatusConfig.useCustomGenerator)
+            return;
+        schemeBatch.start(root.missingSchemeTypes());
+    }
+
+    function startSourceBatch() {
+        if (!root.sourceEnsurePending || !root.sourceColorsSettled || sourceBatch.running)
+            return;
+        root.sourceEnsurePending = false;
+        if (!MatusConfig.wallpaperEnabled || MatusConfig.useCustomGenerator)
+            return;
+        sourceBatch.start(root.missingSourceRuns());
+    }
+
+    function missingSchemeTypes() {
+        var missing = [];
+        for (var i = 0; i < root.schemeTypes.length; i++) {
+            var t = root.schemeTypes[i];
+            if (!root.schemePreviews[t])
+                missing.push(t);
+        }
+        return missing;
+    }
+
+    // "-1" fetches the colors list first; it expands into the per-index trio
+    // runs once colors are known (see sourceBatch.onResult). matugen's
+    // pickable range is 0-4.
+    function missingSourceRuns() {
+        if (root.sourceColors.length === 0)
+            return ["-1"];
+        var runs = [];
+        var stale = root.sourceTriosType !== MatusConfig.matugenType;
+        for (var i = 0; i < root.sourceColors.length; i++) {
+            if (stale || !root.sourceTrios[String(i)])
+                runs.push(String(i));
+        }
+        return runs;
+    }
+
+    // Shared matugen --dry-run invocation (one run yields all modes), through
+    // the cache-clearing wrapper — see cachedMatugenCommand for why.
+    function dryRunCommand(type, index) {
+        var wp = MatusWallpaperService.resolvedPath();
+        return cachedMatugenCommand(wp, "matugen --dry-run -t " + type + " -m " + Theming.effectiveMode + " image " + MatusWallpaperService.shq(wp) + " --source-color-index " + index + " -j hex --old-json-output -q");
+    }
+
+    // Merge one scheme dry run's JSON; failures keep the tile fallback.
+    function applySchemeRun(schemeType, stdoutText) {
+        var parsed;
+        try {
+            parsed = JSON.parse(stdoutText);
+        } catch (e) {
+            MatusLogger.warn("Scheme", "malformed matugen output for " + schemeType);
+            return;
+        }
+        var c = parsed.colors || {};
+        if (!c.primary || !c.primary_container || !c.surface_container || !c.primary.dark || !c.primary.light || !c.primary_container.dark || !c.primary_container.light || !c.surface_container.dark || !c.surface_container.light) {
+            MatusLogger.warn("Scheme", "incomplete colors for " + schemeType);
+            return;
+        }
+        var next = Object.assign({}, root.schemePreviews);
+        next[schemeType] = {
+            "p": {
+                "dark": c.primary.dark,
+                "light": c.primary.light
+            },
+            "c": {
+                "dark": c.primary_container.dark,
+                "light": c.primary_container.light
+            },
+            "s": {
+                "dark": c.surface_container.dark,
+                "light": c.surface_container.light
+            }
+        };
+        root.schemePreviews = next;
+        schemeBatch.dirty = true;
+    }
+
+    // Merge one trio dry run's JSON; failures keep the source-only swatch.
+    function applyTrioRun(index, stdoutText) {
+        var parsed;
+        try {
+            parsed = JSON.parse(stdoutText);
+        } catch (e) {
+            MatusLogger.warn("Src", "malformed trio output for index " + index);
+            return;
+        }
+        var c = parsed.colors || {};
+        if (!c.primary_container || !c.surface_container || !c.primary_container.dark || !c.primary_container.light || !c.surface_container.dark || !c.surface_container.light) {
+            MatusLogger.warn("Src", "incomplete trio colors for index " + index);
+            return;
+        }
+        var next = Object.assign({}, root.sourceTrios);
+        next[index] = {
+            "c": {
+                "dark": c.primary_container.dark,
+                "light": c.primary_container.light
+            },
+            "s": {
+                "dark": c.surface_container.dark,
+                "light": c.surface_container.light
+            }
+        };
+        root.sourceTrios = next;
+        root.sourceTriosType = MatusConfig.matugenType;
+        sourceBatch.dirty = true;
+    }
+
+    // Parse one --show-source-colors run (one hex per line). Failures leave
+    // sourceColors empty (container stays in its empty state) — cap at 5.
+    function applySourceColors(stdoutText) {
+        var colors = [];
+        var lines = stdoutText.split("\n");
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i].trim();
+            if (/^#[0-9a-fA-F]{6}$/.test(line))
+                colors.push(line);
+        }
+        if (colors.length === 0) {
+            MatusLogger.warn("Src", "no source colors parsed");
+            return;
+        }
+        root.sourceColors = colors.slice(0, 5);
+        sourceBatch.dirty = true;
+    }
+
+    function writeSchemeCache() {
+        schemeBatch.dirty = false;
+        schemeCacheFile.setText(JSON.stringify({
+            "version": 1,
+            "wallpaper": MatusWallpaperService.resolvedPath(),
+            "schemes": root.schemePreviews
+        }));
+    }
+
+    function writeSourceColorsCache() {
+        sourceBatch.dirty = false;
+        sourceColorsCacheFile.setText(JSON.stringify({
+            "version": 1,
+            "wallpaper": MatusWallpaperService.resolvedPath(),
+            "colors": root.sourceColors,
+            "type": root.sourceTriosType,
+            "trios": root.sourceTrios
+        }));
+    }
+
+    // Parse the cache file for the current wallpaper; tolerate garbage and
+    // older cache formats (versioned — mismatched versions regenerate).
+    function loadSchemeCache(text) {
+        if (text && text.length > 0) {
+            try {
+                var parsed = JSON.parse(text);
+                var cached = parsed.version === 1 ? parsed.schemes : null;
+                if (cached && typeof cached === "object") {
+                    var next = {};
+                    for (var k in cached)
+                        next[k] = cached[k];
+                    root.schemePreviews = next;
+                }
+            } catch (e) {
+                MatusLogger.warn("Scheme", "malformed cache, regenerating");
+            }
+        }
+        root.schemeCacheSettled = true;
+        root.startSchemeBatch();
+    }
+
+    // Trios only load when their stored scheme type still matches.
+    function loadSourceColorsCache(text) {
+        if (text && text.length > 0) {
+            try {
+                var parsed = JSON.parse(text);
+                if (parsed.version === 1) {
+                    if (parsed.colors && parsed.colors.length > 0)
+                        root.sourceColors = parsed.colors;
+                    if (parsed.trios && typeof parsed.trios === "object" && parsed.type === MatusConfig.matugenType) {
+                        var next = {};
+                        for (var k in parsed.trios)
+                            next[k] = parsed.trios[k];
+                        root.sourceTrios = next;
+                        root.sourceTriosType = parsed.type;
+                    }
+                }
+            } catch (e) {
+                MatusLogger.warn("Src", "malformed color cache, regenerating");
+            }
+        }
+        root.sourceColorsSettled = true;
+        root.startSourceBatch();
+    }
+
+    function loadIndexes(text) {
+        if (text && text.length > 0) {
+            try {
+                var parsed = JSON.parse(text);
+                if (parsed.version === 1 && parsed.indexes && typeof parsed.indexes === "object") {
+                    var next = {};
+                    for (var k in parsed.indexes)
+                        next[k] = parsed.indexes[k];
+                    root.indexes = next;
+                }
+            } catch (e) {
+                MatusLogger.warn("Src", "malformed index map, resetting");
+            }
+        }
+        root.indexesSettled = true;
+        root.maybeStartupRecolor();
+    }
+
+    // Runs once after wallpaper is resolved at boot so colors always match the
+    // displayed image. Waits on the source index overrides map — the startup
+    // run must already apply a persisted override (re-kicked from loadIndexes).
+    function maybeStartupRecolor() {
+        if (root.startupRecolorDone || !MatusConfig.configLoaded || !MatusConfig.wallpaperEnabled || !root.indexesSettled)
+            return;
+        root.startupRecolorDone = true;
+        var p = MatusWallpaperService.resolvedPath();
+        MatusLogger.log("Mat", "startup: linking + coloring for \"" + p + "\"");
+        MatusWallpaperService.updateCurrentLink(p);
+        root.runRecolor(p);
+    }
+
+    // matugen is an idempotent CLI; the Process serializes overlapping calls
+    // via onExited (last-wins). No debounce — it only adds fixed latency.
+    // ponytail: a request arriving mid-run is only re-run if path/mode changed
+    // — a scheme-type change rebinds `command` (ignored by a live process) and
+    // is silently dropped, so source-color swatches can stay single-color
+    // until the next recolor. Cover type in the onExited re-run check, or
+    // better, queue requests when the Go service migration replaces this.
+    function runRecolor(clean) {
+        if (!MatusConfig.wallpaperEnabled)
+            return;
+        matugenProc.imagePath = clean;
+        if (!matugenProc.running)
+            matugenProc.running = true;
+    }
+
+    // Substitutes $wallpaper, $mode, $output into the user template; defaults to matugen.
+    function buildGeneratorCommand() {
+        var custom = MatusConfig.useCustomGenerator;
+        var gen = MatusConfig.wallpaperGenerator;
+        if (!custom || gen.length === 0)
+            return cachedMatugenCommand(matugenProc.imagePath, "matugen image " + MatusWallpaperService.shq(matugenProc.imagePath) + " --source-color-index " + String(root.sourceIndex) + " -m " + Theming.effectiveMode + " -t " + MatusConfig.matugenType);
+        var cmd = gen.replace(/\$wallpaper/g, MatusWallpaperService.shq(matugenProc.imagePath)).replace(/\$mode/g, Theming.effectiveMode).replace(/\$output/g, MatusWallpaperService.shq(root.quickshellColorsPath));
+        return ["sh", "-c", cmd];
+    }
+
+    // Wraps a matugen invocation so the image's cache entries are removed
+    // first. matugen's image cache (~/.cache/matugen/images, user config
+    // `caching = true`) keys on image + scheme type only — the source color
+    // index is NOT part of the key, so a cache hit skips generation and makes
+    // --source-color-index a silent no-op. Clear + run in one shell (no race);
+    // exec hands the PID over so exit codes propagate. args is a fully
+    // quoted shell string starting with "matugen".
+    // ponytail: always clearing forfeits matugen's cache for shell-driven runs
+    // (~1s regen per recolor); tracking the cached index per image would
+    // avoid it if the latency ever matters.
+    function cachedMatugenCommand(wp, args) {
+        var name = wp.substring(wp.lastIndexOf("/") + 1);
+        return ["sh", "-c", "rm -f " + MatusWallpaperService.shq(MatusWallpaperService.cacheBase + "/matugen/images/" + name + ".") + "*.json && exec " + args];
+    }
+
+    // Wallpaper change: reset both domains. Source re-ensures itself; scheme
+    // previews wait for the recolor the switch triggers.
+    onWallpaperKeyChanged: {
+        root.sourceColors = [];
+        root.sourceTrios = ({});
+        root.sourceTriosType = "";
+        sourceBatch.dirty = false;
+        root.sourceColorsSettled = false;
+        root.ensureSourceColors();
+    }
+
+    onSchemeCacheKeyChanged: {
+        root.schemePreviews = ({});
+        schemeBatch.dirty = false;
+        root.schemeCacheSettled = false;
+    }
+
+    // Scheme type change: trios are type-coupled — drop them; the recolor the
+    // type change triggers re-ensures and regenerates in the background.
+    onTrioKeyChanged: {
+        root.sourceTrios = ({});
+        root.sourceTriosType = "";
+    }
+
+    Component.onCompleted: root.maybeStartupRecolor()
+
+    // Per-wallpaper caches. Path swaps auto-reload (FileView default preload);
+    // expected first-run misses are silenced, real failures logged.
+    FileView {
+        id: schemeCacheFile
+
+        path: root.schemeCachePath
+        printErrors: false
+
+        onLoaded: root.loadSchemeCache(schemeCacheFile.text())
+        onLoadFailed: function (error) {
+            if (error !== FileViewError.FileNotFound)
+                MatusLogger.warn("Scheme", "cache read failed: " + FileViewError.toString(error));
+            root.schemeCacheSettled = true;
+            root.startSchemeBatch();
+        }
+        onSaveFailed: error => MatusLogger.warn("Scheme", "cache write failed: " + FileViewError.toString(error))
+    }
+
+    FileView {
+        id: sourceColorsCacheFile
+
+        path: root.sourceColorsCachePath
+        printErrors: false
+
+        onLoaded: root.loadSourceColorsCache(sourceColorsCacheFile.text())
+        onLoadFailed: function (error) {
+            if (error !== FileViewError.FileNotFound)
+                MatusLogger.warn("Src", "cache read failed: " + FileViewError.toString(error));
+            root.sourceColorsSettled = true;
+            root.startSourceBatch();
+        }
+        onSaveFailed: error => MatusLogger.warn("Src", "cache write failed: " + FileViewError.toString(error))
+    }
+
+    // Global overrides map — one tiny file, loaded once, rewritten on change.
+    FileView {
+        id: indexFile
+
+        path: MatusWallpaperService.cacheDir + "/source-indexes.json"
+        printErrors: false
+
+        onLoaded: root.loadIndexes(indexFile.text())
+        onLoadFailed: function (error) {
+            if (error !== FileViewError.FileNotFound)
+                MatusLogger.warn("Src", "index map read failed: " + FileViewError.toString(error));
+            root.indexesSettled = true;
+            root.maybeStartupRecolor();
+        }
+        onSaveFailed: error => MatusLogger.warn("Src", "index map write failed: " + FileViewError.toString(error))
+    }
+
+    // Scheme-type preview batch — one item per scheme type.
+    DryRunBatch {
+        id: schemeBatch
+
+        tag: "Scheme"
+        liveKey: root.schemeCacheKey
+        buildCommand: type => root.dryRunCommand(type, root.sourceIndex)
+        onResult: (type, stdoutText) => root.applySchemeRun(type, stdoutText)
+        onDrained: () => {
+            if (schemeBatch.dirty)
+                root.writeSchemeCache();
+            // Drain/abort can leave a pending ensure (wallpaper switch or
+            // page open mid-batch); callLater waits out the running flag.
+            Qt.callLater(root.startSchemeBatch);
+        }
+    }
+
+    // Source-color batch — "-1" fetches the candidates, then one trio run per
+    // index (expansion in onResult).
+    DryRunBatch {
+        id: sourceBatch
+
+        tag: "Src"
+        liveKey: root.wallpaperKey + "|" + root.trioKey
+        buildCommand: item => item === "-1" ? ["matugen", "image", MatusWallpaperService.resolvedPath(), "--show-source-colors", "-q"] : root.dryRunCommand(MatusConfig.matugenType, item)
+        onResult: (item, stdoutText) => {
+            if (item === "-1") {
+                root.applySourceColors(stdoutText);
+                sourceBatch.queue = root.missingSourceRuns();
+            } else {
+                root.applyTrioRun(item, stdoutText);
+            }
+        }
+        onDrained: () => {
+            if (sourceBatch.dirty)
+                root.writeSourceColorsCache();
+            // Drain can leave a pending ensure (wallpaper switch, type change
+            // or page open mid-batch); callLater waits out the running flag.
+            Qt.callLater(root.startSourceBatch);
+        }
+    }
+
+    // Real recolor process. Captures stderr so failures surface in the log.
+    Process {
+        id: matugenProc
+
+        property string imagePath
+        property string processedPath
+        property string processedMode
+        property string stderrText
+
+        running: false
+        command: root.buildGeneratorCommand()
+
+        stdout: SplitParser {
+            onRead: line => {
+                if (MatusLogger.debug)
+                    MatusLogger.log("Mat", (MatusConfig.useCustomGenerator && MatusConfig.wallpaperGenerator.length > 0 ? "custom: " : "matugen: ") + line.trim());
+            }
+        }
+
+        stderr: StdioCollector {
+            onStreamFinished: matugenProc.stderrText = this.text.trim()
+        }
+        onRunningChanged: if (running) {
+            processedPath = imagePath;
+            processedMode = Theming.effectiveMode;
+        }
+        onExited: function (exitCode) {
+            if (exitCode === 0) {
+                MatusLogger.log("Mat", "recolor done: " + processedPath);
+                // Warm scheme previews + source colors for this wallpaper in
+                // the background so the Theming/Style pages always open with
+                // live data ready.
+                root.ensureSchemePreviews();
+                root.ensureSourceColors();
+            } else {
+                var dp = MatusWallpaperService.defaultPath();
+                if (processedPath !== dp) {
+                    MatusLogger.warn("Mat", "recolor failed for \"" + processedPath + "\", falling back to default");
+                    imagePath = dp;
+                    running = true;
+                    return;
+                }
+                MatusLogger.error("Mat", "recolor failed (exit " + exitCode + "): " + stderrText);
+            }
+            // Re-run if a newer path or mode change was queued while we were running.
+            if (imagePath !== processedPath || Theming.effectiveMode !== processedMode)
+                running = true;
+        }
+    }
+
+    // Reload-safe: if config finishes loading after the service is constructed.
+    Connections {
+        function onConfigLoadedChanged() {
+            root.maybeStartupRecolor();
+        }
+
+        target: MatusConfig
+    }
+
+    // Theme toggle / settings mode change → recolor in the new mode.
+    Connections {
+        function onRecolorRequested() {
+            root.recolor();
+        }
+
+        target: Theming
+    }
+
+    // Shared dry-run batch runner — queue + staleness + drain on one reused
+    // process. Items are opaque strings; the instance supplies the command
+    // builder and result applier. Failed runs are dropped (retried on the
+    // next ensure batch) — no retry loop inside a batch.
+    component DryRunBatch: Process {
+        id: batch
+
+        // --- Public API ---
+        property string tag: "Mat"
+
+        // Batch runs abort when the live key stops matching the snapshot.
+        property string liveKey
+        property string batchKey
+        property bool dirty: false
+        property var queue: []
+        property var buildCommand: item => []
+        property var onResult: (item, stdoutText) => {}
+        property var onDrained: () => {}
+
+        // --- Internal State ---
+        property string currentItem
+        property string stderrText
+
+        function start(runs) {
+            batchKey = liveKey;
+            dirty = false;
+            queue = runs;
+            batch.runNext();
+        }
+
+        function runNext() {
+            if (batch.queue.length === 0) {
+                batch.onDrained();
+                return;
+            }
+            batch.currentItem = batch.queue[0];
+            batch.stderrText = "";
+            batch.command = batch.buildCommand(batch.currentItem);
+            batch.running = true;
+        }
+
+        stdout: StdioCollector {}
+
+        stderr: StdioCollector {
+            onStreamFinished: batch.stderrText = this.text.trim()
+        }
+
+        // stdout stream ends before process exit, so the collector is complete
+        // here. Key change mid-batch aborts the remaining queue (stale results
+        // are dropped; the re-ensure regenerates against the new key).
+        onExited: function (exitCode) {
+            if (batch.liveKey !== batch.batchKey) {
+                batch.queue = [];
+            } else {
+                var item = batch.queue.shift();
+                if (exitCode !== 0)
+                    MatusLogger.warn(batch.tag, "dry run failed (" + item + "): " + batch.stderrText);
+                else
+                    batch.onResult(item, batch.stdout.text);
+            }
+            batch.runNext();
+        }
+    }
+}

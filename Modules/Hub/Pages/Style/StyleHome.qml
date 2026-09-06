@@ -181,7 +181,7 @@ HubPageBase {
             clip: true
             opacity: pickerEnabled ? 1.0 : Theming.opacityDisabled
 
-            Component.onCompleted: MatusSourceColorService.ensure()
+            Component.onCompleted: MatusMatugenService.ensureSourceColors()
 
             // Source color picker
             ColumnLayout {
@@ -213,27 +213,27 @@ HubPageBase {
                 GridLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    visible: MatusSourceColorService.sourceColors.length > 0
+                    visible: MatusMatugenService.sourceColors.length > 0
                     columns: 2
                     rowSpacing: 8 * Theming.spacingMultiplier
                     columnSpacing: 8 * Theming.spacingMultiplier
 
                     Repeater {
-                        model: MatusSourceColorService.sourceColors.length
+                        model: MatusMatugenService.sourceColors.length
 
                         GridTile {
                             id: srcTile
 
                             required property int index
 
-                            readonly property var swatch: MatusSourceColorService.swatchFor(index)
+                            readonly property var swatch: MatusMatugenService.sourceSwatchFor(index)
 
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            active: MatusSourceColorService.activeIndex === index
+                            active: MatusMatugenService.sourceIndex === index
                             // No swatch yet (loading/failed run) → not clickable.
                             clickEnabled: swatch.length > 0
-                            onClicked: MatusSourceColorService.setIndex(index)
+                            onClicked: MatusMatugenService.setSourceIndex(index)
 
                             ColorSwatch {
                                 anchors.centerIn: parent
@@ -246,14 +246,14 @@ HubPageBase {
 
             MatusSpinner {
                 anchors.centerIn: parent
-                running: colourContainer.pickerEnabled && !MatusSourceColorService.colorsSettled && MatusSourceColorService.sourceColors.length === 0
+                running: colourContainer.pickerEnabled && !MatusMatugenService.sourceColorsSettled && MatusMatugenService.sourceColors.length === 0
                 visible: running
             }
 
             // Empty state
             MaterialWatermark {
                 anchors.centerIn: parent
-                visible: MatusSourceColorService.sourceColors.length === 0 && (MatusSourceColorService.colorsSettled || !colourContainer.pickerEnabled)
+                visible: MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !colourContainer.pickerEnabled)
             }
         }
 
