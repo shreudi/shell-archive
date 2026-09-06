@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
@@ -30,10 +31,9 @@ Item {
     property int activeTab: 0
     property int timeTick: 0
 
-    readonly property bool tabEmpty: root.activeTab === 0 ? MatusNotificationService.notificationCount === 0 : MatusNotificationService.historyCount === 0
-
     signal closeFinished
 
+    // --- Functions ---
     function syncModel() {
         var active = [];
         var src = MatusNotificationService.notifications;
@@ -42,6 +42,19 @@ Item {
                 active.push(src[i]);
         }
         root.notifModel = active;
+    }
+
+    // Tab switch rides the StackView: push = History enters from the right,
+    // pop = the live list returns from the left
+    function setTab(idx) {
+        if (idx === root.activeTab)
+            return;
+
+        root.activeTab = idx;
+        if (idx === 1)
+            tabStack.push(historyTab);
+        else
+            tabStack.pop();
     }
 
     function open() {
@@ -64,26 +77,7 @@ Item {
         isOpen ? close() : open();
     }
 
-    // Reset the empty-state texts to their pre-entrance state — the warm
-    // loader keeps this popout alive between opens, so each showing (open on
-    // empty, or clearing the last notification) must restart cleanly
-    function resetEntrance() {
-        emptyTitleAnim.reset();
-        emptyCaptionAnim.reset();
-    }
-
-    function startEntrance() {
-        emptyTitleAnim.start();
-        emptyCaptionAnim.start();
-    }
-
     anchors.fill: parent
-
-    // Empty-state cookie leap needs some delay to let the open animation land first
-    onIsOpenChanged: {
-        if (isOpen && root.tabEmpty)
-            emptyLeapTimer.start();
-    }
 
     // Refreshes relative "5m ago" timestamps on history cards while open
     Timer {
@@ -95,22 +89,23 @@ Item {
         onTriggered: root.timeTick++
     }
 
-    Timer {
-        id: emptyLeapTimer
-
-        interval: 100
-        onTriggered: {
-            if (root.isOpen && root.tabEmpty) {
-                emptyCookie.triggerLeap();
-                root.resetEntrance();
-                Qt.callLater(root.startEntrance);
-            }
-        }
-    }
-
     Connections {
         function onCloseListRequested() {
             root.close();
+        }
+
+        function onNotificationAdded(notifData) {
+            if (!notifData.closed)
+                root.notifModel = [notifData].concat(root.notifModel);
+        }
+
+        function onNotificationRemoved(notifData) {
+            var idx = root.notifModel.indexOf(notifData);
+            if (idx >= 0) {
+                const newList = root.notifModel.slice();
+                newList.splice(idx, 1);
+                root.notifModel = newList;
+            }
         }
 
         target: MatusNotificationService
@@ -127,7 +122,7 @@ Item {
         onCloseRequested: root.close()
         onCloseFinished: root.closeFinished()
 
-        // Panel content: scrollable list, and empty state
+        // Panel content: header buttons + animated tab stack
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: Theming.panelPadding
@@ -168,222 +163,388 @@ Item {
                     size: MatusButton.Size.S
                     iconName: root.activeTab === 0 ? "history" : "arrow_back"
                     iconSize: Theming.iconSizeLg
-                    onClicked: root.activeTab === 0 ? root.activeTab = 1 : root.activeTab = 0
+                    onClicked: root.setTab(root.activeTab === 0 ? 1 : 0)
                 }
             }
 
-            // Notification list + floating Clear All button
-            Item {
+            // Tab stack. Pages are static Items so both stay warm between
+            // switches (scroll positions kept, no delegate rebuild) and the
+            // transitions can target them with SlideAnim — push always brings
+            // History in from the right, pop returns the live list from the
+            // left. External items are not auto-sized by StackView, so pages
+            // bind their own size.
+            StackView {
+                id: tabStack
+
+                // --- Local State ---
+                readonly property real tabSlideOffset: Theming.spacingXl * 2
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: !root.tabEmpty
+                clip: busy
+                initialItem: liveTab
 
-                // Scrollable notification card list
-                ListView {
-                    id: notifListView
-
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    spacing: Theming.spacing
-                    clip: true
-                    model: ScriptModel {
-                        objectProp: "notifId"
-                        values: root.activeTab === 0 ? root.notifModel : MatusNotificationService.historyList
+                // PropertyAction re-positions the slide channel so re-entering
+                // after an interrupted/opposite transition stays idempotent
+                pushEnter: Transition {
+                    PropertyAction {
+                        target: historyTab.slideTransform
+                        property: "x"
+                        value: tabStack.tabSlideOffset
                     }
 
-                    delegate: NotificationPanelCard {
-                        width: ListView.view.width
-                        panelOpen: root.isOpen
-                        timeTick: root.timeTick
-                        onDismissClicked: {
-                            if (root.activeTab === 0)
-                                MatusNotificationService.dismissNotification(notifData);
-                            else
-                                MatusNotificationService.removeFromHistory(notifData.notifId);
-                        }
-                        onActionInvoked: {
-                            MatusNotificationService.closeListRequested();
-                        }
-                        onLinkClicked: {
-                            MatusNotificationService.closeListRequested();
-                        }
-                    }
-
-                    add: Transition {
-                        NumberAnimation {
-                            property: "opacity"
-                            from: 0
-                            to: 1
-                            duration: Theming.motionDurationFastEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
-                        }
-
-                        NumberAnimation {
-                            property: "height"
-                            from: 0
-                            duration: Theming.motionDurationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastSpatial
-                        }
-                    }
-
-                    remove: Transition {
-                        NumberAnimation {
-                            property: "opacity"
-                            to: 0
-                            duration: Theming.plainDurationMedium1
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.plainEasingStandardAccel
-                        }
-
-                        NumberAnimation {
-                            property: "height"
-                            to: 0
-                            duration: Theming.plainDurationShort4
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.plainEasingStandardAccel
-                        }
-                    }
-
-                    displaced: Transition {
-                        NumberAnimation {
-                            property: "y"
-                            duration: Theming.motionDurationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastSpatial
-                        }
-
-                        // make sure opacity is restored after displacement so that rapid
-                        // notification add/remove doesn't leave the card invisible
-                        NumberAnimation {
-                            property: "opacity"
-                            to: 1
-                            duration: Theming.motionDurationFastEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
-                        }
-                    }
-
-                    Connections {
-                        function onNotificationAdded(notifData) {
-                            if (!notifData.closed)
-                                root.notifModel = [notifData].concat(root.notifModel);
-                        }
-
-                        function onNotificationRemoved(notifData) {
-                            var idx = root.notifModel.indexOf(notifData);
-                            if (idx >= 0) {
-                                const newList = root.notifModel.slice();
-                                newList.splice(idx, 1);
-                                root.notifModel = newList;
-                            }
-                        }
-
-                        target: MatusNotificationService
+                    SlideAnim {
+                        target: historyTab
+                        slide: historyTab.slideTransform
+                        offset: tabStack.tabSlideOffset
                     }
                 }
 
-                // Floating Clear action — tab-aware (live list vs history)
-                MatusButton {
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    anchors.margins: Theming.spacingLg
-                    z: 10
-                    iconName: "clear_all"
-                    iconSize: Theming.iconSizeLg
-                    text: root.activeTab === 0 ? "Clear All" : "Clear History"
-                    customColor: Theming.primary
-                    customTextColor: Theming.primaryOn
-                    onClicked: {
-                        if (root.activeTab === 0)
-                            MatusNotificationService.clearAll();
+                pushExit: Transition {
+                    ParallelAnimation {
+                        NumberAnimation {
+                            target: liveTab
+                            property: "opacity"
+                            from: 1
+                            to: 0
+                            duration: Theming.motionDurationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastEffects
+                        }
+
+                        NumberAnimation {
+                            target: liveTab.slideTransform
+                            property: "x"
+                            from: 0
+                            to: -tabStack.tabSlideOffset
+                            duration: Theming.motionDurationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.plainEasingStandardAccel
+                        }
+                    }
+                }
+
+                popEnter: Transition {
+                    PropertyAction {
+                        target: liveTab.slideTransform
+                        property: "x"
+                        value: -tabStack.tabSlideOffset
+                    }
+
+                    SlideAnim {
+                        target: liveTab
+                        slide: liveTab.slideTransform
+                        offset: -tabStack.tabSlideOffset
+                    }
+                }
+
+                popExit: Transition {
+                    ParallelAnimation {
+                        NumberAnimation {
+                            target: historyTab
+                            property: "opacity"
+                            from: 1
+                            to: 0
+                            duration: Theming.motionDurationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastEffects
+                        }
+
+                        NumberAnimation {
+                            target: historyTab.slideTransform
+                            property: "x"
+                            from: 0
+                            to: tabStack.tabSlideOffset
+                            duration: Theming.motionDurationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.plainEasingStandardAccel
+                        }
+                    }
+                }
+
+                // Live notifications tab
+                NotificationTab {
+                    id: liveTab
+
+                    listModel: root.notifModel
+                    panelOpen: root.isOpen
+                    timeTick: root.timeTick
+                }
+
+                // History tab — hidden until the first push; StackView then
+                // manages visibility of former stack members itself
+                NotificationTab {
+                    id: historyTab
+
+                    visible: false
+                    listModel: MatusNotificationService.historyList
+                    isHistory: true
+                    panelOpen: root.isOpen
+                    timeTick: root.timeTick
+                }
+            }
+        }
+    }
+
+    // One notifications/history page: card list + floating clear button +
+    // animated empty state. Owns its entrance lifecycle (leap timer, reset/
+    // start) so the root only feeds it models and open state.
+    component NotificationTab: Item {
+        id: tab
+
+        // --- Public API ---
+        property var listModel: []
+        property bool isHistory: false
+        property bool panelOpen: false
+        property int timeTick: 0
+        readonly property alias slideTransform: tabSlide
+
+        // --- Local State ---
+        readonly property bool empty: tab.listModel.length === 0
+
+        // --- Functions ---
+        // Reset the empty-state texts to their pre-entrance state — the warm
+        // loader keeps this popout alive between showings, so each entrance
+        // (open on empty, tab activation, clearing the last notification)
+        // must restart cleanly
+        function resetEntrance() {
+            emptyTitleAnim.reset();
+            emptyCaptionAnim.reset();
+        }
+
+        function startEntrance() {
+            emptyTitleAnim.start();
+            emptyCaptionAnim.start();
+        }
+
+        // Tab activation: StackView flips the page visible — replay the
+        // empty-state entrance when it lands empty while open
+        onVisibleChanged: {
+            if (visible && panelOpen && empty) {
+                emptyCookie.triggerLeap();
+                resetEntrance();
+                Qt.callLater(startEntrance);
+            }
+        }
+
+        onPanelOpenChanged: {
+            if (panelOpen && visible && empty)
+                emptyLeapTimer.start();
+        }
+
+        // Slide channel driven by the StackView tab transitions
+        transform: Translate {
+            id: tabSlide
+        }
+
+        width: tabStack.width
+        height: tabStack.height
+
+        // Card list + floating Clear button
+        Item {
+            anchors.fill: parent
+            visible: !tab.empty
+
+            // Scrollable notification card list
+            ListView {
+                id: notifListView
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                spacing: Theming.spacing
+                clip: true
+                model: ScriptModel {
+                    objectProp: "notifId"
+                    values: tab.listModel
+                }
+
+                delegate: NotificationPanelCard {
+                    width: ListView.view.width
+                    panelOpen: tab.panelOpen
+                    timeTick: tab.timeTick
+                    onDismissClicked: {
+                        if (tab.isHistory)
+                            MatusNotificationService.removeFromHistory(notifData.notifId);
                         else
-                            MatusNotificationService.clearHistory();
+                            MatusNotificationService.dismissNotification(notifData);
+                    }
+                    onActionInvoked: {
+                        MatusNotificationService.closeListRequested();
+                    }
+                    onLinkClicked: {
+                        MatusNotificationService.closeListRequested();
+                    }
+                }
+
+                add: Transition {
+                    NumberAnimation {
+                        property: "opacity"
+                        from: 0
+                        to: 1
+                        duration: Theming.motionDurationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
+                    }
+
+                    NumberAnimation {
+                        property: "height"
+                        from: 0
+                        duration: Theming.motionDurationFastSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastSpatial
+                    }
+                }
+
+                remove: Transition {
+                    NumberAnimation {
+                        property: "opacity"
+                        to: 0
+                        duration: Theming.plainDurationMedium1
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.plainEasingStandardAccel
+                    }
+
+                    NumberAnimation {
+                        property: "height"
+                        to: 0
+                        duration: Theming.plainDurationShort4
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.plainEasingStandardAccel
+                    }
+                }
+
+                displaced: Transition {
+                    NumberAnimation {
+                        property: "y"
+                        duration: Theming.motionDurationFastSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastSpatial
+                    }
+
+                    // make sure opacity is restored after displacement so that rapid
+                    // notification add/remove doesn't leave the card invisible
+                    NumberAnimation {
+                        property: "opacity"
+                        to: 1
+                        duration: Theming.motionDurationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastEffects
                     }
                 }
             }
 
-            // Empty state with animated cookie icon and caption
-            Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.bottomMargin: Theming.spacingLg
-                visible: root.tabEmpty
+            // Floating Clear action — tab-aware (live list vs history)
+            MatusButton {
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.margins: Theming.spacingLg
+                z: 10
+                iconName: "clear_all"
+                iconSize: Theming.iconSizeLg
+                text: tab.isHistory ? "Clear History" : "Clear All"
+                customColor: Theming.primary
+                customTextColor: Theming.primaryOn
+                onClicked: {
+                    if (tab.isHistory)
+                        MatusNotificationService.clearHistory();
+                    else
+                        MatusNotificationService.clearAll();
+                }
+            }
+        }
 
-                // when clearing so so visible changed immediately plays the anim
-                onVisibleChanged: {
-                    if (visible && root.isOpen) {
-                        emptyCookie.triggerLeap();
-                        root.resetEntrance();
-                        Qt.callLater(root.startEntrance);
+        // Empty state with animated cookie icon and caption
+        Item {
+            anchors.fill: parent
+            anchors.bottomMargin: Theming.spacingXl // make them abit higher
+            visible: tab.empty
+
+            // when clearing so visible changed immediately plays the anim
+            onVisibleChanged: {
+                if (visible && tab.panelOpen) {
+                    emptyCookie.triggerLeap();
+                    tab.resetEntrance();
+                    Qt.callLater(tab.startEntrance);
+                }
+            }
+
+            MaterialStateCookie {
+                id: emptyCookie
+
+                shapePreset: MaterialStateCookie.ShapePreset.Sunny
+                contentMode: MaterialStateCookie.ContentMode.IconOnly
+                iconName: tab.isHistory ? "history" : "notifications_off"
+                verticalCenterOffset: -(Theming.spacingLg + Theming.spacingMd)
+            }
+
+            Column {
+                anchors.top: emptyCookie.bottom
+                anchors.topMargin: Theming.spacingLg
+                anchors.horizontalCenter: emptyCookie.horizontalCenter
+                spacing: Theming.spacingSm
+
+                Text {
+                    id: emptyTitle
+
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: tab.isHistory ? "No History" : "No Notifications"
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeLarger
+                    // wght 800 — same maximum-bold axes as the dashboard clock digits
+                    font.variableAxes: ({
+                            "wght": 800,
+                            "wdth": 100
+                        })
+
+                    PopAnim {
+                        id: emptyTitleAnim
+
+                        target: emptyTitle
+                        delayBase: 160
                     }
                 }
 
-                MaterialStateCookie {
-                    id: emptyCookie
+                Text {
+                    id: emptyCaption
 
-                    shapePreset: MaterialStateCookie.ShapePreset.Sunny
-                    contentMode: MaterialStateCookie.ContentMode.IconOnly
-                    iconName: root.activeTab === 0 ? "notifications_off" : "history"
-                    verticalCenterOffset: -(Theming.spacingLg + Theming.spacingMd)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: tab.isHistory ? "Nothing here yet" : "You're all caught up"
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmaller
+                    opacity: Theming.opacityHint
+
+                    transform: Translate {
+                        id: emptyCaptionTranslate
+
+                        x: Math.round(20 * Theming.fontMultiplier)
+                    }
+
+                    SlideAnim {
+                        id: emptyCaptionAnim
+
+                        target: emptyCaption
+                        slide: emptyCaptionTranslate
+                        offset: Math.round(20 * Theming.fontMultiplier)
+                        delayBase: 220
+                    }
                 }
+            }
+        }
 
-                Column {
-                    anchors.top: emptyCookie.bottom
-                    anchors.topMargin: Theming.spacingLg
-                    anchors.horizontalCenter: emptyCookie.horizontalCenter
-                    spacing: Theming.spacingSm
+        // Empty-state cookie leap needs some delay to let the open animation land first
+        Timer {
+            id: emptyLeapTimer
 
-                    Text {
-                        id: emptyTitle
-
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: root.activeTab === 0 ? "No Notifications" : "No History"
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeLarger
-                        // wght 800 — same maximum-bold axes as the dashboard clock digits
-                        font.variableAxes: ({
-                                "wght": 800,
-                                "wdth": 100
-                            })
-
-                        PopAnim {
-                            id: emptyTitleAnim
-
-                            target: emptyTitle
-                            delayBase: 160
-                        }
-                    }
-
-                    Text {
-                        id: emptyCaption
-
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: root.activeTab === 0 ? "You're all caught up" : "Nothing here yet"
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmaller
-                        opacity: Theming.opacityHint
-
-                        transform: Translate {
-                            id: emptyCaptionTranslate
-
-                            x: Math.round(20 * Theming.fontMultiplier)
-                        }
-
-                        SlideAnim {
-                            id: emptyCaptionAnim
-
-                            target: emptyCaption
-                            slide: emptyCaptionTranslate
-                            offset: Math.round(20 * Theming.fontMultiplier)
-                            delayBase: 220
-                        }
-                    }
+            interval: 100
+            onTriggered: {
+                if (tab.visible && tab.panelOpen && tab.empty) {
+                    emptyCookie.triggerLeap();
+                    tab.resetEntrance();
+                    Qt.callLater(tab.startEntrance);
                 }
             }
         }
