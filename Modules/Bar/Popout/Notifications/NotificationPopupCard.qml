@@ -103,7 +103,7 @@ Item {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: Theming.panelPaddingLg
-                spacing: Theming.spacing
+                spacing: Theming.spacingSm
 
                 // Header: app icon + app name/timestamp + dismiss
                 RowLayout {
