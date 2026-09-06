@@ -177,7 +177,7 @@ Item {
                     visible: MatusNotificationService.dndEnabled
                     Layout.alignment: Qt.AlignVCenter
                     font.pixelSize: Theming.iconSizeSm
-                    text: "do_not_disturb_on"
+                    text: "notifications_paused"
                     color: Theming.withAlpha(Theming.error, 0.7)
                 }
             }

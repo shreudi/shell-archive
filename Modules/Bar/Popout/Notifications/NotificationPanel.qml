@@ -160,7 +160,6 @@ Item {
                     textAlignment: Text.AlignHCenter
                     size: MatusButton.Size.S
                     text: root.activeTab === 0 ? "Notifications (" + MatusNotificationService.notificationCount + ")" : "History (" + MatusNotificationService.historyCount + ")"
-                    //onClicked: root.activeTab === 0 ? root.activeTab = 1 : root.activeTab = 0
                     active: false
                 }
 
