@@ -2,7 +2,6 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import Quickshell.Io
 import qs.Core
 
@@ -224,7 +223,7 @@ Item {
     function writeCache() {
         root.dirty = false;
         colorsFile.setText(JSON.stringify({
-            "version": 2,
+            "version": 1,
             "wallpaper": MatusWallpaperService.resolvedPath(),
             "colors": root.sourceColors,
             "type": root.triosType,
@@ -239,7 +238,7 @@ Item {
         if (text && text.length > 0) {
             try {
                 var parsed = JSON.parse(text);
-                if (parsed.version === 2) {
+                if (parsed.version === 1) {
                     if (parsed.colors && parsed.colors.length > 0)
                         root.sourceColors = parsed.colors;
                     if (parsed.trios && typeof parsed.trios === "object" && parsed.type === MatusConfig.matugenType) {
