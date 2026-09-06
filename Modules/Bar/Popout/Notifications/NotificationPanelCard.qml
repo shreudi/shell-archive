@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Notifications
 import qs.Core
-import qs.Components.Shapes
 import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Modules.Bar.Popout.Notifications.Components
 
 Item {
