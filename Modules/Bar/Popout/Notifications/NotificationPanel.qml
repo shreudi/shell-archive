@@ -456,10 +456,11 @@ Item {
         }
 
         // Empty state with animated cookie icon and caption
-        Item {
+        Rectangle {
             anchors.fill: parent
-            anchors.bottomMargin: Theming.spacingXl // make them abit higher
             visible: tab.empty
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+            radius: Theming.radiusLg
 
             // when clearing so visible changed immediately plays the anim
             onVisibleChanged: {
@@ -470,66 +471,71 @@ Item {
                 }
             }
 
-            MaterialStateCookie {
-                id: emptyCookie
+            Item {
+                anchors.fill: parent
+                anchors.bottomMargin: Math.round(40 * Theming.paddingMultiplier)
 
-                shapePreset: MaterialStateCookie.ShapePreset.Sunny
-                contentMode: MaterialStateCookie.ContentMode.IconOnly
-                iconName: tab.isHistory ? "history" : "notifications_off"
-                verticalCenterOffset: -(Theming.spacingLg + Theming.spacingMd)
-            }
+                MaterialStateCookie {
+                    id: emptyCookie
 
-            Column {
-                anchors.top: emptyCookie.bottom
-                anchors.topMargin: Theming.spacingLg
-                anchors.horizontalCenter: emptyCookie.horizontalCenter
-                spacing: Theming.spacingSm
-
-                Text {
-                    id: emptyTitle
-
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: tab.isHistory ? "No History" : "No Notifications"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeLarger
-                    // wght 800 — same maximum-bold axes as the dashboard clock digits
-                    font.variableAxes: ({
-                            "wght": 800,
-                            "wdth": 100
-                        })
-
-                    PopAnim {
-                        id: emptyTitleAnim
-
-                        target: emptyTitle
-                        delayBase: 160
-                    }
+                    shapePreset: MaterialStateCookie.ShapePreset.Sunny
+                    contentMode: MaterialStateCookie.ContentMode.IconOnly
+                    iconName: tab.isHistory ? "history" : "notifications_off"
+                    verticalCenterOffset: -(Theming.spacingLg + Theming.spacingMd)
                 }
 
-                Text {
-                    id: emptyCaption
+                Column {
+                    anchors.top: emptyCookie.bottom
+                    anchors.topMargin: Theming.spacingLg
+                    anchors.horizontalCenter: emptyCookie.horizontalCenter
+                    spacing: Theming.spacingSm
 
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: tab.isHistory ? "Nothing here yet" : "You're all caught up"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmaller
-                    opacity: Theming.opacityHint
+                    Text {
+                        id: emptyTitle
 
-                    transform: Translate {
-                        id: emptyCaptionTranslate
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: tab.isHistory ? "No History" : "No Notifications"
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeLarger
+                        // wght 800 — same maximum-bold axes as the dashboard clock digits
+                        font.variableAxes: ({
+                                "wght": 800,
+                                "wdth": 100
+                            })
 
-                        x: Math.round(20 * Theming.fontMultiplier)
+                        PopAnim {
+                            id: emptyTitleAnim
+
+                            target: emptyTitle
+                            delayBase: 160
+                        }
                     }
 
-                    SlideAnim {
-                        id: emptyCaptionAnim
+                    Text {
+                        id: emptyCaption
 
-                        target: emptyCaption
-                        slide: emptyCaptionTranslate
-                        offset: Math.round(20 * Theming.fontMultiplier)
-                        delayBase: 220
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: tab.isHistory ? "Nothing here yet" : "You're all caught up"
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmaller
+                        opacity: Theming.opacityHint
+
+                        transform: Translate {
+                            id: emptyCaptionTranslate
+
+                            x: Math.round(20 * Theming.fontMultiplier)
+                        }
+
+                        SlideAnim {
+                            id: emptyCaptionAnim
+
+                            target: emptyCaption
+                            slide: emptyCaptionTranslate
+                            offset: Math.round(20 * Theming.fontMultiplier)
+                            delayBase: 220
+                        }
                     }
                 }
             }
