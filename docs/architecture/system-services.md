@@ -98,6 +98,15 @@ Matushell integrates with system services using a strict priority ladder. Native
 *   **Properties:** `downloadSpeed`/`uploadSpeed` (bytes/s), `downloadTotal`/`uploadTotal` (session-cumulative), `formatBytes`/`formatBytesRate` invokables (1024-threshold B/KB/MB/GB), and 61-sample speed histories — the one extra sample lets a scrolling graph slide the oldest point fully off-canvas before dropping it.
 *   **Rule:** Do not split the poll into per-interface FileViews or add process spawns — one whole-file read + JS sum per tick is the budget.
 
+### 2.11 Scheme Type Previews (`MatusSchemePreviewService`)
+*   **Status:** Active — anchored by `MatusWallpaperService`'s recolor-success hook (previews warm in the background after every successful recolor, boot included), plus an idempotent `ensure()` from `ThemeSettings` on page open as safety. Deliberately NOT in `MatusStartService`.
+*   **Purpose:** Live swatch triples for the scheme type tiles: dry-runs `matugen --dry-run -t <type> -j hex --old-json-output` per scheme type against the current wallpaper. One run yields **all modes** (`dark`/`light` per color role), so the cache key is the wallpaper alone — mode changes just re-index at read time via `Theming.currentTheme` (the resolved mode; `effectiveMode` is the raw preference and can literally be `"smart"`).
+*   **Perf finding:** Dry runs must use the user's matugen config — `-c /dev/null` hard-errors and a minimal `[config]/[templates]` TOML is accepted but measurably *slower* (~215ms vs ~65ms; the cost is image decode, not config parsing). Don't retry config elision.
+*   **Cache:** `~/.cache/matushell/scheme-previews/<djb2-hash>.json` (one ~1KB file per wallpaper; reuses `MatusWallpaperService.hashPath`/`cacheDir`). Written once per batch via `FileView.setText()` (async + atomic; FileView creates parent dirs). No pruning — same write-once-wallpaper precedent as wallthumbs; `rm -rf` the dir to reclaim. Old wallpapers' files are retained, so switching back is a cache hit.
+*   **Flow:** recolor completes → `ensure()` → cache FileView settles (loaded → merge, `FileNotFound` → all-miss, `printErrors: false`) → missing types queue → one reused `Process` runs them **serialized** (~65ms each) — one decoded wallpaper in memory at a time. Per-run JSON is parsed in `onExited` (stdout stream always ends before exit) into a plain `property var` per performance rules; the drain re-kicks pending ensures via `Qt.callLater` (covers page opens and wallpaper switches arriving mid-batch).
+*   **Race guard:** the queue snapshots its wallpaper key; a wallpaper change mid-batch drops remaining runs and stale results (previews were already reset by the key change, `dirty` reset prevents a cross-key cache write).
+*   **Degradation:** gated off when `wallpaperEnabled` is false or `useCustomGenerator` is on (custom commands bypass matugen types); failed/malformed runs log a warning and leave the tile's hardcoded fallback swatch visible.
+
 ---
 
 ## 3. Keyboard & OSD Architecture

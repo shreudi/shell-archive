@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Components.Rows
 import qs.Components.Visual
 import qs.Modules.Hub.Components
@@ -12,8 +13,9 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // Single source of truth: scheme values, labels, and hardcoded placeholder
-    // swatch triples (primary / secondary / tertiary) until live matugen previews land.
+    // Scheme values, labels, and hardcoded fallback swatch triples (primary /
+    // secondary / tertiary) shown until MatusSchemePreviewService delivers the
+    // live matugen dry-run colors for the current wallpaper.
     readonly property var schemeTypes: [
         {
             "value": "scheme-tonal-spot",
@@ -143,13 +145,16 @@ HubPageBase {
         subtitle: root.typeLabel(MatusConfig.matugenType)
     }
 
-    // Scheme Type Preview — hardcoded placeholder swatches until live matugen previews land
+    // Scheme Type Preview — live matugen swatches via MatusSchemePreviewService,
+    // hardcoded fallbacks while loading/missing
     MatusConnectedRect {
         implicitWidth: parent.width
         implicitHeight: 250
         enabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
         first: false
         last: false
+
+        Component.onCompleted: MatusSchemePreviewService.ensure()
 
         GridLayout {
             anchors.fill: parent
@@ -167,7 +172,10 @@ HubPageBase {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     label: modelData.label
-                    colors: modelData.colors
+                    colors: {
+                        var swatch = MatusSchemePreviewService.swatchFor(modelData.value);
+                        return swatch.length === 3 ? swatch : modelData.colors;
+                    }
                     active: MatusConfig.matugenType === modelData.value
                     onClicked: {
                         MatusConfig.matugenType = modelData.value;

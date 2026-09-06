@@ -294,6 +294,9 @@ Item {
         onExited: function (exitCode) {
             if (exitCode === 0) {
                 MatusLogger.log("Wp", "recolor done: " + processedPath);
+                // Warm scheme previews for this wallpaper in the background so
+                // the Theming page always opens with live swatches ready.
+                MatusSchemePreviewService.ensure();
             } else {
                 var dp = defaultPath();
                 if (processedPath !== dp) {
