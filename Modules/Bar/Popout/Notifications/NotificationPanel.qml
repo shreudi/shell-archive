@@ -20,7 +20,7 @@ Item {
     property alias isOpen: overlay.isOpen
 
     // --- Panel Sizing ---
-    readonly property int panelWidth: 380
+    readonly property int panelWidth: 400
     readonly property int maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - 80)
     property real sessionMaxHeight: 500
     readonly property real contentHeight: Math.max(0, sessionMaxHeight - overlay.overshootBuffer)
@@ -140,38 +140,37 @@ Item {
                 }
             }
 
-            // Header: title + DND toggle
+            // Header buttons
             RowLayout {
-                Layout.fillWidth: true
-                spacing: Theming.spacingMd
+                Layout.alignment: Qt.AlignHCenter
+                spacing: Theming.spacingSm
 
-                Text {
-                    text: "Notifications"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeLarge
-                    font.variableAxes: Theming.fontAxesDemiBold
-                }
-
-                Item {
-                    Layout.fillWidth: true
-                }
-
-                MatusIconButton {
+                MatusButton {
                     Layout.alignment: Qt.AlignVCenter
-                    iconName: MatusNotificationService.dndEnabled ? "notifications_off" : "notifications"
-                    active: MatusNotificationService.dndEnabled
+                    size: MatusButton.Size.S
+                    iconName: MatusNotificationService.dndEnabled ? "notifications_paused" : "notifications"
+                    iconSize: Theming.iconSizeLg
+                    showIcon: true
                     onClicked: MatusNotificationService.toggleDnd()
                 }
-            }
 
-            // Current / History tab switcher
-            MatusConnectedButton {
-                Layout.alignment: Qt.AlignHCenter
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Current (" + MatusNotificationService.notificationCount + ")", "History (" + MatusNotificationService.historyCount + ")"]
-                currentIndex: root.activeTab
-                onSelected: index => root.activeTab = index
+                MatusButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.fillWidth: true
+                    textAlignment: Text.AlignHCenter
+                    size: MatusButton.Size.S
+                    text: root.activeTab === 0 ? "Notifications (" + MatusNotificationService.notificationCount + ")" : "History (" + MatusNotificationService.historyCount + ")"
+                    //onClicked: root.activeTab === 0 ? root.activeTab = 1 : root.activeTab = 0
+                    active: false
+                }
+
+                MatusButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    size: MatusButton.Size.S
+                    iconName: root.activeTab === 0 ? "history" : "arrow_back"
+                    iconSize: Theming.iconSizeLg
+                    onClicked: root.activeTab === 0 ? root.activeTab = 1 : root.activeTab = 0
+                }
             }
 
             // Notification list + floating Clear All button
@@ -312,7 +311,7 @@ Item {
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.bottomMargin: Theming.spacingSm
+                Layout.bottomMargin: Theming.spacingLg
                 visible: root.tabEmpty
 
                 // when clearing so so visible changed immediately plays the anim
