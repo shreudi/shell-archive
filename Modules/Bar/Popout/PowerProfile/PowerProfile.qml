@@ -147,31 +147,25 @@ Item {
                         active: root.isOpen
                     }
 
-                    // Unified Battery Details Column
+                    // Battery details rows: percentage + time left over
+                    // status + health, baseline-aligned pairs
                     ColumnLayout {
                         spacing: Theming.spacingSm
-                        Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
 
-                        // Row 1: Percentage + Time Left
-                        Item {
-                            Layout.fillWidth: true
-                            implicitWidth: percentageText.implicitWidth + (timeText.visible ? (Theming.spacingSm * 2 + dividerText.implicitWidth + timeText.implicitWidth) : 0)
-                            implicitHeight: percentageText.implicitHeight
+                        // Row 1: percentage + time left
+                        RowLayout {
+                            spacing: Theming.spacingLg
 
                             Text {
                                 id: percentageText
 
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
                                 text: MatusBatteryService.percentage + "%"
                                 color: batterySection.iconColor
                                 font.family: Theming.fontFamily
-                                // Context-specific hero size — a step above fontSizeDisplay
                                 font.pixelSize: Math.round(34 * Theming.fontMultiplier)
-                                // wght 800 — same maximum-bold axes as the dashboard clock digits
                                 font.variableAxes: ({
-                                        "wght": 800,
+                                        "wght": 900,
                                         "wdth": 100
                                     })
 
@@ -184,30 +178,14 @@ Item {
                             }
 
                             Text {
-                                id: dividerText
-
-                                anchors.left: percentageText.right
-                                anchors.leftMargin: Theming.spacingSm
-                                anchors.baseline: percentageText.baseline
-                                visible: timeText.visible
-                                text: "·"
-                                color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeNormal
-                                font.variableAxes: Theming.fontAxesBold
-                            }
-
-                            Text {
                                 id: timeText
 
-                                anchors.left: dividerText.right
-                                anchors.leftMargin: Theming.spacingSm
-                                anchors.baseline: percentageText.baseline
                                 visible: MatusBatteryService.timeRemaining === "Charged" || (MatusBatteryService.timeRemaining !== "--" && MatusBatteryService.timeRemaining !== "")
                                 text: MatusBatteryService.timeRemaining === "Charged" ? "Fully charged" : MatusBatteryService.timeRemaining + " left"
                                 color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
+                                Layout.alignment: Qt.AlignBaseline
 
                                 transform: Translate {
                                     id: timeTranslate
@@ -226,22 +204,21 @@ Item {
                             }
                         }
 
-                        // Row 2: Status + Health
-                        Item {
-                            Layout.fillWidth: true
-                            implicitWidth: statusText.implicitWidth + (healthText.visible ? (Theming.spacingSm * 2 + dividerText2.implicitWidth + healthText.implicitWidth) : 0)
-                            implicitHeight: statusText.implicitHeight
+                        // Row 2: status + health
+                        RowLayout {
+                            spacing: Theming.spacingLg
 
                             Text {
                                 id: statusText
 
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
                                 text: MatusBatteryService.status
-                                color: Theming.surfaceVariantOn
+                                color: Theming.withAlpha(batterySection.iconColor, Theming.opacitySecondary)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeNormal
-                                font.variableAxes: Theming.fontAxesMedium
+                                font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                                font.variableAxes: ({
+                                        "wght": 900,
+                                        "wdth": 100
+                                    })
 
                                 PopAnim {
                                     id: statusAnim
@@ -252,36 +229,21 @@ Item {
                             }
 
                             Text {
-                                id: dividerText2
-
-                                anchors.left: statusText.right
-                                anchors.leftMargin: Theming.spacingSm
-                                anchors.baseline: statusText.baseline
-                                visible: healthText.visible
-                                text: "·"
-                                color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeNormal
-                                font.variableAxes: Theming.fontAxesBold
-                            }
-
-                            Text {
                                 id: healthText
 
-                                anchors.left: dividerText2.right
-                                anchors.leftMargin: Theming.spacingSm
-                                anchors.baseline: statusText.baseline
                                 visible: MatusBatteryService.healthSupported
                                 text: "Health: " + MatusBatteryService.healthPercentage + "%"
                                 color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
-                                font.variableAxes: Theming.fontAxesMedium
+                                Layout.alignment: Qt.AlignBaseline
 
                                 transform: Translate {
                                     id: healthTranslate
 
                                     x: Math.round(20 * Theming.fontMultiplier)
+                                    // Optical nudge — baseline pairing sits small text high
+                                    y: Math.round(1.5 * Theming.fontMultiplier)
                                 }
 
                                 SlideAnim {
