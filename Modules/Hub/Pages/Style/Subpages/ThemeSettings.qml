@@ -14,58 +14,58 @@ HubPageBase {
     id: root
 
     // Scheme values, labels, and hardcoded fallback swatch triples (primary /
-    // secondary / tertiary) shown until MatusSchemePreviewService delivers the
-    // live matugen dry-run colors for the current wallpaper.
+    // primaryContainer / surfaceContainer) shown until MatusSchemePreviewService
+    // delivers the live matugen dry-run colors for the current wallpaper.
     readonly property var schemeTypes: [
         {
             "value": "scheme-tonal-spot",
             "label": "Tonal spot",
-            "colors": ["#0B57D0", "#7CACFF", "#B3266E"]
+            "colors": ["#A8C8FF", "#0B57D0", "#1D2024"]
         },
         {
             "value": "scheme-content",
             "label": "Content",
-            "colors": ["#8F4C38", "#775652", "#6C5677"]
+            "colors": ["#FFB59A", "#8F4C38", "#221A17"]
         },
         {
             "value": "scheme-expressive",
             "label": "Expressive",
-            "colors": ["#8E4957", "#77596D", "#3E6484"]
+            "colors": ["#FFB1C0", "#8E4957", "#231920"]
         },
         {
             "value": "scheme-fidelity",
             "label": "Fidelity",
-            "colors": ["#3A6EA5", "#4A7296", "#6A5A8E"]
+            "colors": ["#AFC9FF", "#3A6EA5", "#1A2028"]
         },
         {
             "value": "scheme-fruit-salad",
             "label": "Fruit salad",
-            "colors": ["#B3261E", "#904A44", "#4C662B"]
+            "colors": ["#FFC0AE", "#98402F", "#241A16"]
         },
         {
             "value": "scheme-monochrome",
             "label": "Monochrome",
-            "colors": ["#444746", "#757775", "#5D5E5D"]
+            "colors": ["#E2E2E5", "#5A5B5E", "#1E2021"]
         },
         {
             "value": "scheme-neutral",
             "label": "Neutral",
-            "colors": ["#5B5E67", "#74767E", "#5D6068"]
+            "colors": ["#BCC8DC", "#5B5E67", "#1B2025"]
         },
         {
             "value": "scheme-rainbow",
             "label": "Rainbow",
-            "colors": ["#B3261E", "#7D5260", "#00696D"]
+            "colors": ["#FFB4AB", "#633B48", "#211518"]
         },
         {
             "value": "scheme-vibrant",
             "label": "Vibrant",
-            "colors": ["#984061", "#C47BA0", "#00696D"]
+            "colors": ["#CFBCFF", "#4F378B", "#201B2E"]
         },
         {
             "value": "scheme-smart",
             "label": "Smart",
-            "colors": ["#4285F4", "#EA4335", "#34A853"]
+            "colors": ["#4285F4", "#174EA6", "#1D2024"]
         }
     ]
 

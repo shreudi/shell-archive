@@ -19,7 +19,8 @@ Item {
     // All matugen scheme types dry-run for the current wallpaper.
     readonly property var schemeTypes: ["scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant", "scheme-smart"]
 
-    // scheme type → {"p"|"s"|"t": {"dark": hex, "light": hex}} (primary/secondary/tertiary)
+    // scheme type → {"p"|"c"|"s": {"dark": hex, "light": hex}}
+    // (primary / primaryContainer / surfaceContainer — visually distinct trio)
     property var previews: ({})
 
     // --- Local State ---
@@ -55,7 +56,7 @@ Item {
         if (!entry)
             return [];
         var m = Theming.currentTheme;
-        var swatch = [entry.p[m], entry.s[m], entry.t[m]];
+        var swatch = [entry.p[m], entry.c[m], entry.s[m]];
         return swatch[0] && swatch[1] && swatch[2] ? swatch : [];
     }
 
@@ -113,7 +114,7 @@ Item {
             return;
         }
         var c = parsed.colors || {};
-        if (!c.primary || !c.secondary || !c.tertiary || !c.primary.dark || !c.primary.light || !c.secondary.dark || !c.secondary.light || !c.tertiary.dark || !c.tertiary.light) {
+        if (!c.primary || !c.primary_container || !c.surface_container || !c.primary.dark || !c.primary.light || !c.primary_container.dark || !c.primary_container.light || !c.surface_container.dark || !c.surface_container.light) {
             MatusLogger.warn("Scheme", "incomplete colors for " + schemeType);
             return;
         }
@@ -123,13 +124,13 @@ Item {
                 "dark": c.primary.dark,
                 "light": c.primary.light
             },
-            "s": {
-                "dark": c.secondary.dark,
-                "light": c.secondary.light
+            "c": {
+                "dark": c.primary_container.dark,
+                "light": c.primary_container.light
             },
-            "t": {
-                "dark": c.tertiary.dark,
-                "light": c.tertiary.light
+            "s": {
+                "dark": c.surface_container.dark,
+                "light": c.surface_container.light
             }
         };
         root.previews = next;
@@ -139,16 +140,19 @@ Item {
     function writeCache() {
         root.dirty = false;
         previewFile.setText(JSON.stringify({
+            "version": 1,
             "wallpaper": MatusWallpaperService.resolvedPath(),
             "schemes": root.previews
         }));
     }
 
-    // Parse the cache file for the current wallpaper; tolerate garbage.
+    // Parse the cache file for the current wallpaper; tolerate garbage and
+    // older cache formats (versioned — mismatched versions regenerate).
     function loadCache(text) {
         if (text && text.length > 0) {
             try {
-                var cached = JSON.parse(text).schemes;
+                var parsed = JSON.parse(text);
+                var cached = parsed.version === 1 ? parsed.schemes : null;
                 if (cached && typeof cached === "object") {
                     var next = {};
                     for (var k in cached)
