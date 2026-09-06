@@ -12,26 +12,67 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    function typeLabel(value) {
-        var map = {
-            "scheme-tonal-spot": "Tonal spot",
-            "scheme-content": "Content",
-            "scheme-expressive": "Expressive",
-            "scheme-fidelity": "Fidelity",
-            "scheme-fruit-salad": "Fruit salad",
-            "scheme-monochrome": "Monochrome",
-            "scheme-neutral": "Neutral",
-            "scheme-rainbow": "Rainbow",
-            "scheme-vibrant": "Vibrant",
-            "scheme-smart": "Smart"
-        };
-        return map[value] || value;
-    }
+    // Single source of truth: scheme values, labels, and hardcoded placeholder
+    // swatch triples (primary / secondary / tertiary) until live matugen previews land.
+    readonly property var schemeTypes: [
+        {
+            "value": "scheme-tonal-spot",
+            "label": "Tonal spot",
+            "colors": ["#0B57D0", "#7CACFF", "#B3266E"]
+        },
+        {
+            "value": "scheme-content",
+            "label": "Content",
+            "colors": ["#8F4C38", "#775652", "#6C5677"]
+        },
+        {
+            "value": "scheme-expressive",
+            "label": "Expressive",
+            "colors": ["#8E4957", "#77596D", "#3E6484"]
+        },
+        {
+            "value": "scheme-fidelity",
+            "label": "Fidelity",
+            "colors": ["#3A6EA5", "#4A7296", "#6A5A8E"]
+        },
+        {
+            "value": "scheme-fruit-salad",
+            "label": "Fruit salad",
+            "colors": ["#B3261E", "#904A44", "#4C662B"]
+        },
+        {
+            "value": "scheme-monochrome",
+            "label": "Monochrome",
+            "colors": ["#444746", "#757775", "#5D5E5D"]
+        },
+        {
+            "value": "scheme-neutral",
+            "label": "Neutral",
+            "colors": ["#5B5E67", "#74767E", "#5D6068"]
+        },
+        {
+            "value": "scheme-rainbow",
+            "label": "Rainbow",
+            "colors": ["#B3261E", "#7D5260", "#00696D"]
+        },
+        {
+            "value": "scheme-vibrant",
+            "label": "Vibrant",
+            "colors": ["#984061", "#C47BA0", "#00696D"]
+        },
+        {
+            "value": "scheme-smart",
+            "label": "Smart",
+            "colors": ["#4285F4", "#EA4335", "#34A853"]
+        }
+    ]
 
-    function typeIndex(value) {
-        var order = ["scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant", "scheme-smart"];
-        var idx = order.indexOf(value);
-        return idx >= 0 ? idx : 0;
+    function typeLabel(value) {
+        for (var i = 0; i < schemeTypes.length; i++) {
+            if (schemeTypes[i].value === value)
+                return schemeTypes[i].label;
+        }
+        return value;
     }
 
     title: "Theming Settings"
@@ -102,51 +143,38 @@ HubPageBase {
         subtitle: root.typeLabel(MatusConfig.matugenType)
     }
 
-    // Scheme Type Preview
+    // Scheme Type Preview — hardcoded placeholder swatches until live matugen previews land
     MatusConnectedRect {
         implicitWidth: parent.width
         implicitHeight: 250
-        visible: true
-        enabled: true
+        enabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
         first: false
         last: false
 
         GridLayout {
             anchors.fill: parent
             anchors.margins: 12
-            columns: 4
+            columns: 5
             rowSpacing: 8
             columnSpacing: 8
 
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                color: "pink"
-                radius: Theming.radiusLg
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                color: "orange"
-                radius: Theming.radiusLg
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                color: "green"
-                radius: Theming.radiusLg
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                color: "blue"
-                radius: Theming.radiusLg
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                color: "red"
-                radius: Theming.radiusLg
+            Repeater {
+                model: root.schemeTypes
+
+                SchemeTypeTile {
+                    required property var modelData
+
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    label: modelData.label
+                    colors: modelData.colors
+                    active: MatusConfig.matugenType === modelData.value
+                    onClicked: {
+                        MatusConfig.matugenType = modelData.value;
+                        MatusLogger.log("Set", "Scheme type: " + modelData.value);
+                        Theming.recolorRequested();
+                    }
+                }
             }
         }
     }
@@ -201,14 +229,14 @@ HubPageBase {
 
         // --- Local State ---
         readonly property real pressedRadius: Math.round(8 * Theming.radiusMultiplier)
-        readonly property real stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
+        readonly property real stateOpacity: !enabled ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
 
         signal clicked
 
         radius: ma.containsPress ? tile.pressedRadius : Theming.radiusLg
         color: tile.active ? Theming.primary : Theming.secondaryContainer
-        scale: ma.containsMouse ? 1.02 : 1.0
-        z: ma.containsMouse ? 1 : 0
+        scale: enabled && ma.containsMouse ? 1.02 : 1.0
+        z: enabled && ma.containsMouse ? 1 : 0
 
         // Hover/press state scrim over the tile color
         Rectangle {
@@ -257,6 +285,142 @@ HubPageBase {
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeHuge
                 font.variableAxes: Theming.fontAxesDemiBold
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theming.plainDurationShort3
+                    }
+                }
+            }
+        }
+
+        MouseArea {
+            id: ma
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onPressed: function (mouse) {
+                ripple.triggerRipple(mouse.x, mouse.y);
+            }
+            onClicked: tile.clicked()
+        }
+
+        Behavior on radius {
+            NumberAnimation {
+                duration: Theming.motionDurationFastSpatial
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveFastSpatial
+            }
+        }
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Theming.plainDurationShort3
+            }
+        }
+
+        Behavior on scale {
+            NumberAnimation {
+                duration: Theming.motionDurationFastEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveFastEffects
+            }
+        }
+    }
+
+    // Scheme type tile — same chrome as ThemeModeTile, with a 3-color swatch
+    // circle (primary top, secondary bottom-left, tertiary bottom-right).
+    component SchemeTypeTile: Rectangle {
+        id: tile
+
+        // --- Public API ---
+        property string label: ""
+        property var colors: []
+        property bool active: false
+
+        // --- Local State ---
+        readonly property real pressedRadius: Math.round(8 * Theming.radiusMultiplier)
+        readonly property real stateOpacity: !enabled ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
+
+        signal clicked
+
+        radius: ma.containsPress ? tile.pressedRadius : Theming.radiusLg
+        color: tile.active ? Theming.primary : Theming.secondaryContainer
+        scale: enabled && ma.containsMouse ? 1.02 : 1.0
+        z: enabled && ma.containsMouse ? 1 : 0
+
+        onColorsChanged: swatch.requestPaint()
+
+        // Hover/press state scrim over the tile color
+        Rectangle {
+            anchors.fill: parent
+            radius: tile.radius
+            color: Theming.withAlpha(tile.active ? Theming.primaryOn : Theming.primary, tile.stateOpacity)
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theming.plainDurationShort3
+                }
+            }
+        }
+
+        MatusRipple {
+            id: ripple
+
+            anchors.fill: parent
+            cornerRadius: tile.radius
+            rippleColor: tile.active ? Theming.primaryOn : Theming.primary
+        }
+
+        // Swatch circle + label
+        Column {
+            anchors.centerIn: parent
+            spacing: Theming.spacingSm
+
+            Canvas {
+                id: swatch
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 56 * Theming.paddingMultiplier
+                height: width
+                antialiasing: true
+
+                onPaint: {
+                    var ctx = getContext("2d");
+                    var cx = width / 2, cy = height / 2, r = width / 2;
+                    ctx.clearRect(0, 0, width, height);
+                    // Top half: primary
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, r, Math.PI, 2 * Math.PI);
+                    ctx.closePath();
+                    ctx.fillStyle = tile.colors[0];
+                    ctx.fill();
+                    // Bottom-left: secondary
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, r, Math.PI, Math.PI * 0.5, true);
+                    ctx.closePath();
+                    ctx.fillStyle = tile.colors[1];
+                    ctx.fill();
+                    // Bottom-right: tertiary
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, r, Math.PI * 0.5, 2 * Math.PI, true);
+                    ctx.closePath();
+                    ctx.fillStyle = tile.colors[2];
+                    ctx.fill();
+                }
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: tile.label
+                color: tile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmaller
+                font.variableAxes: Theming.fontAxesMedium
 
                 Behavior on color {
                     ColorAnimation {
