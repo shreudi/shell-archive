@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Core
 
 // Screen snipper host: coordinates the per-screen freeze-frame overlays and
@@ -27,6 +28,9 @@ Item {
     // --- Local State ---
     property var lastSnipScreen: null
 
+    // Hyprland client boxes for window mode, floating windows sorted first.
+    property var windowList: []
+
     function openMode(mode) {
         if (root.snipOpen) {
             root.currentMode = mode;
@@ -34,11 +38,16 @@ Item {
         }
         root.currentMode = mode;
         root.snipOpen = true;
+        root.fetchWindows();
         MatusLogger.log("Snip", "Opening snipper (mode " + mode + ")");
     }
 
     function close() {
         root.snipOpen = false;
+    }
+
+    function fetchWindows() {
+        windowFetch.running = true;
     }
 
     // Selection confirmed by an overlay: native-pixel rect relative to that
@@ -62,6 +71,34 @@ Item {
         }
 
         target: MatusOverlays
+    }
+
+    // One-shot client enumeration for window mode.
+    Process {
+        id: windowFetch
+
+        command: ["hyprctl", "-j", "clients"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const clients = JSON.parse(this.text).filter(function (client) {
+                        return client.mapped !== false;
+                    });
+                    // Floating first so hover containment prefers them.
+                    clients.sort(function (a, b) {
+                        return (b.floating === true) - (a.floating === true);
+                    });
+                    root.windowList = clients;
+                } catch (e) {
+                    MatusLogger.warn("Snip", "failed to parse hyprctl clients: " + e);
+                    root.windowList = [];
+                }
+            }
+        }
+        onExited: function (code) {
+            if (code !== 0)
+                MatusLogger.warn("Snip", "hyprctl clients query failed (window mode degraded)");
+        }
     }
 
     // One overlay per screen — each freezes its own monitor before mapping.
