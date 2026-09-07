@@ -24,7 +24,7 @@ Rectangle {
     // Width/height are Loader-managed; height tracks this implicitHeight.
     implicitHeight: availFlow.implicitHeight + innerPad * 2
     radius: Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency + 0.1)
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
     // Available widgets (wraps to new rows)
     Flow {
@@ -51,7 +51,7 @@ Rectangle {
                 implicitWidth: addRow.implicitWidth + root.pillHPad * 2
                 implicitHeight: addRow.implicitHeight + root.pillVPad * 2
                 radius: Theming.radiusPill
-                color: addMa.containsPress ? Theming.surfaceContainerHighest : addMa.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+                color: addMa.containsPress ? Theming.surfaceContainerHighest : addMa.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
 
                 Row {
                     id: addRow

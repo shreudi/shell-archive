@@ -58,7 +58,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: headerRow.implicitHeight + Theming.spacingMd * 2
         radius: Theming.radius
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
         // Title-bar drag: any drag on the header card moves the window.
         // DragHandler (not MouseArea) so the header buttons keep their clicks

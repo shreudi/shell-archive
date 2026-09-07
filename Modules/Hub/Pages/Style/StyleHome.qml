@@ -37,7 +37,7 @@ HubPageBase {
             Layout.preferredHeight: 292 * Theming.spacingMultiplier
 
             radius: 24 * Theming.radiusMultiplier
-            color: Theming.surfaceContainerHigh
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
             clip: true
 
             Rectangle {
