@@ -7,11 +7,11 @@ import Quickshell.Io
 import qs.Core
 
 // Screen snipper host: coordinates the per-screen freeze-frame overlays and
-// the post-capture chain (crop -> clipboard -> notify -> thumbnail). Owns the
-// snip entry flow: consumes MatusOverlays.snipRequested, closes any open
+// the post-capture chain (crop -> clipboard -> notify -> thumbnail).
+// Consumes MatusOverlays.snipRequested, closes any open
 // shell panels first (via the MatusOverlays.panelsHost registry) so they
 // aren't frozen into the capture, then opens after the close animation
-// settles. Instantiated directly from shell.qml — it hosts its own windows
+// settles. Instantiated directly from shell.qml, it hosts its own windows
 // and is not part of the unified shell surface.
 Item {
     id: root
@@ -23,24 +23,15 @@ Item {
         Fullscreen
     }
 
-    // ponytail: fixed temp path — a personal single-user shell, per-user
-    // collision needs $XDG_RUNTIME_DIR plumbing if it ever matters.
     readonly property string snipDir: "/tmp/matushell-snip"
     readonly property string cropPath: root.snipDir + "/crop.png"
     property int currentMode: ScreenSnip.Mode.Region
     property bool snipOpen: false
-    // True while overlays fade out (cancel path); input is dead and a new
-    // openMode() call cancels the fade instead of fighting it.
     property bool closing: false
-
-    // Mode handed to the snipper once open panels finish closing.
     property int pendingSnipMode: 0
 
     // --- Local State ---
     property var lastSnipScreen: null
-
-    // Thumbnail state: previewOpen flips once the crop chain exits; snipEpoch
-    // cache-busts the preview Image across snips (same crop path every time).
     property bool previewOpen: false
     property int snipEpoch: 0
 
@@ -156,7 +147,7 @@ Item {
         target: MatusOverlays
     }
 
-    // Capture chain (crop -> clipboard -> toast); its exit opens the thumbnail.
+    // Capture chain (crop -> clipboard -> toast)
     Process {
         id: captureChain
 
@@ -181,7 +172,7 @@ Item {
         onDismissRequested: root.dismissPreview()
     }
 
-    // One overlay per screen — each freezes its own monitor before mapping.
+    // One overlay per screen, only freezes its own monitor before mapping.
     Variants {
         model: Quickshell.screens
 

@@ -8,9 +8,7 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Components.Visual
 
-// Bottom-left post-snip preview: Pixel/ii-style floating thumbnail with accent
-// border frame and a detached pill toolbar with Save / Edit (swappy) / Delete.
-// Slides in from left with overshoot buffer; auto-hides after 6s unless hovered.
+// Bottom-left post-snip preview
 PanelWindow {
     id: root
 
@@ -76,7 +74,7 @@ PanelWindow {
         }
     }
 
-    // --- Graceful Teardown Timer ---
+    // Graceful Teardown Timer
     Timer {
         id: hideTimer
 

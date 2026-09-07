@@ -10,9 +10,6 @@ import qs.Components.Visual
 
 // Bottom-center mode pill for the snip overlay: Region / Window / Fullscreen
 // tabs, each with its key letter, dedicated shape, and trailing active indicator.
-// Its own Overlay-layer window (one per screen, hosted by SnipOverlay) so its
-// namespace falls under the shell blur catch-all. Slides up with a spatial
-// overshoot when the overlay opens.
 PanelWindow {
     id: root
 

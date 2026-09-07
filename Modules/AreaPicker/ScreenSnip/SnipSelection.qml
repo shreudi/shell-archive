@@ -4,10 +4,7 @@ import QtQuick
 import QtQuick.Shapes
 import qs.Core
 
-// Selection visuals for the snip overlay (caelestia technique): a 4-rectangle
-// matte around the selection carving an undimmed cutout over the freeze-frame,
-// a dotted primary border, the dimension badge, and the window-mode class label.
-// Pure visuals — the overlay owns input/state.
+// Selection visuals for the snip overlay.
 Item {
     id: root
 
@@ -24,9 +21,7 @@ Item {
 
     anchors.fill: parent
 
-    // Dim-everything-except-selection: 4-rectangle matte around the selection
-    // cutout. Eliminates full-screen FBO mask invalidation and shader passes
-    // for zero GPU memory bandwidth overhead and 0-latency tracking.
+    // Dim-everything-except-selection
     Item {
         id: scrimLayer
 
@@ -81,13 +76,10 @@ Item {
         }
     }
 
-    // Selection border — dotted primary outline inflated so the stroke sits
-    // just outside the cutout.
+    // Selection border dotted primary outline
     Shape {
         id: selectionBorder
 
-        // Border width is fixed: it must read against arbitrary screen
-        // content, not track theme font/padding scales.
         readonly property int borderWidth: 2
 
         x: root.selX - borderWidth
@@ -106,7 +98,6 @@ Item {
             // [dash length, space length] - tune these numbers for your ideal dotted look
             dashPattern: [2, 3]
 
-            // ShapePath strokes are centered on the line, so we offset by half the border width
             PathRectangle {
                 x: selectionBorder.borderWidth / 2
                 y: selectionBorder.borderWidth / 2
@@ -116,7 +107,7 @@ Item {
         }
     }
 
-    // Window-mode class label, clamped above the selection's top-left corner.
+    // Window-mode class label
     Rectangle {
         x: Math.min(root.selX, root.width - width)
         y: Math.max(0, root.selY - height - Theming.spacingSm)
@@ -137,7 +128,7 @@ Item {
         }
     }
 
-    // Dimension badge "W × H", inset inside the border's bottom-right corner.
+    // Dimension badge
     Rectangle {
         x: root.selX + root.selWidth - width - Theming.spacing
         y: root.selY + root.selHeight - height - Theming.spacing

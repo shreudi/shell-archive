@@ -4,9 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Visual
 
-// Dynamic cursor indicator / guide for the screen snip overlay (pedro-style).
-// Floats directly at the pointer during hover, and anchors cleanly to the
-// bottom-right corner of the selection during active dragging.
+// Dynamic cursor indicator
 Item {
     id: root
 

@@ -311,7 +311,7 @@ Item {
         }
     }
 
-    // Sole writer is this shell — no watchChanges, avoiding the hot-reload
+    // Sole writer is this shell no watchChanges, avoiding the hot-reload
     // parse-wipe gotcha entirely (gotchas.md §3)
     FileView {
         id: historyFileView
