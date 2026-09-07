@@ -3,10 +3,10 @@ import QtQuick.Effects
 import QtQuick.Shapes
 import qs.Core
 
-// Selection visuals for the snip overlay (caelestia technique): a screen-wide
-// scrim with an inverted MultiEffect alpha mask carving an undimmed cutout
-// over the freeze-frame, a solid primary border, the dimension badge, and the
-// window-mode class label. Pure visuals — the overlay owns input/state.
+// Selection visuals for the snip overlay (caelestia technique): a 4-rectangle
+// matte around the selection carving an undimmed cutout over the freeze-frame,
+// a dotted primary border, the dimension badge, and the window-mode class label.
+// Pure visuals — the overlay owns input/state.
 Item {
     id: root
 
@@ -19,24 +19,18 @@ Item {
     property real selHeight: 0
     property string highlightLabel: ""
 
+    readonly property bool hasSelection: root.borderVisible && root.selWidth > 0 && root.selHeight > 0
+
     anchors.fill: parent
 
-    // Dim-everything-except-selection: full-screen scrim masked by an
-    // inverted alpha mask (selectionWrapper's opaque rect) so the cutout
-    // shows the frozen frame at full brightness. Gotchas §7: mask source
-    // shapes stay fully opaque; the dim fades via item-level opacity.
-    Rectangle {
+    // Dim-everything-except-selection: 4-rectangle matte around the selection
+    // cutout. Eliminates full-screen FBO mask invalidation and shader passes
+    // for zero GPU memory bandwidth overhead and 0-latency tracking.
+    Item {
+        id: scrimLayer
+
         anchors.fill: parent
-        color: Theming.scrim
         opacity: root.dimActive ? Theming.opacityScrim : 0
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: selectionWrapper
-            maskInverted: true
-            maskSpreadAtMin: 1
-            maskThresholdMin: 0.5
-        }
 
         Behavior on opacity {
             NumberAnimation {
@@ -45,23 +39,44 @@ Item {
                 easing.bezierCurve: Theming.motionCurveFastEffects
             }
         }
-    }
 
-    // Mask source: offscreen layer with an opaque rect at the selection.
-    // Zero-size selection = full dim.
-    Item {
-        id: selectionWrapper
-
-        anchors.fill: parent
-        layer.enabled: true
-        visible: false
-
+        // Top scrim: covers whole screen if no selection, or down to selY
         Rectangle {
-            x: root.selX
+            x: 0
+            y: 0
+            width: parent.width
+            height: root.hasSelection ? Math.max(0, root.selY) : parent.height
+            color: Theming.scrim
+        }
+
+        // Bottom scrim
+        Rectangle {
+            x: 0
+            y: root.selY + root.selHeight
+            width: parent.width
+            height: Math.max(0, parent.height - (root.selY + root.selHeight))
+            color: Theming.scrim
+            visible: root.hasSelection
+        }
+
+        // Left scrim
+        Rectangle {
+            x: 0
             y: root.selY
-            width: root.selWidth
+            width: Math.max(0, root.selX)
             height: root.selHeight
-            color: "white"
+            color: Theming.scrim
+            visible: root.hasSelection
+        }
+
+        // Right scrim
+        Rectangle {
+            x: root.selX + root.selWidth
+            y: root.selY
+            width: Math.max(0, parent.width - (root.selX + root.selWidth))
+            height: root.selHeight
+            color: Theming.scrim
+            visible: root.hasSelection
         }
     }
 
@@ -78,7 +93,7 @@ Item {
         y: root.selY - borderWidth
         width: root.selWidth + borderWidth * 2
         height: root.selHeight + borderWidth * 2
-        visible: root.borderVisible && root.selWidth > 0 && root.selHeight > 0
+        visible: root.hasSelection
 
         ShapePath {
             strokeWidth: selectionBorder.borderWidth
@@ -127,7 +142,7 @@ Item {
         y: root.selY + root.selHeight - height - Theming.spacing
         width: sizeLabel.implicitWidth + Theming.spacingLg
         height: sizeLabel.implicitHeight + Theming.spacing
-        visible: root.borderVisible && root.selWidth > 0 && root.selHeight > 0
+        visible: root.hasSelection
         color: Theming.withAlpha(Theming.inverseSurface, Theming.opacityNearFull)
         radius: Theming.radiusSm
 

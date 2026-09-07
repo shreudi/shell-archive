@@ -41,7 +41,6 @@ PanelWindow {
     property real selY: 0
     property real selWidth: 0
     property real selHeight: 0
-    property bool animateSelection: false
 
     // Dynamic mode cursor icon
     readonly property string cursorIcon: {
@@ -93,6 +92,14 @@ PanelWindow {
             return null;
         const mx0 = root.monitor.lastIpcObject.x;
         const my0 = root.monitor.lastIpcObject.y;
+
+        // Fast path: reuse active hovered window if cursor is still within its bounds
+        if (root.hoveredWindow) {
+            const hw = root.hoveredWindow;
+            if (localX >= hw.x && localX <= hw.x + hw.w && localY >= hw.y && localY <= hw.y + hw.h)
+                return hw;
+        }
+
         const list = root.cachedWindows;
         for (let i = list.length - 1; i >= 0; i--) {
             const w = list[i];
@@ -138,23 +145,13 @@ PanelWindow {
             return;
 
         root.hoveredWindow = hit;
-        if (immediate || !root.animateSelection) {
-            root.animateSelection = false;
-            root.selX = hit.x;
-            root.selY = hit.y;
-            root.selWidth = hit.w;
-            root.selHeight = hit.h;
-            root.animateSelection = true;
-        } else {
-            root.selX = hit.x;
-            root.selY = hit.y;
-            root.selWidth = hit.w;
-            root.selHeight = hit.h;
-        }
+        root.selX = hit.x;
+        root.selY = hit.y;
+        root.selWidth = hit.w;
+        root.selHeight = hit.h;
     }
 
     function syncModeGeometry() {
-        root.animateSelection = false;
         if (root.fullscreenMode) {
             root.hoveredWindow = null;
             root.selX = 0;
@@ -212,7 +209,8 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "matushell:snip"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: root.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: root.visible && !(root.host !== null && root.host.closing) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    mask: root.host !== null && root.host.closing ? emptyRegion : null
 
     anchors {
         top: true
@@ -229,7 +227,7 @@ PanelWindow {
     }
 
     Behavior on selX {
-        enabled: root.animateSelection && root.windowMode
+        enabled: !root.dragging && root.windowMode
 
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
@@ -239,7 +237,7 @@ PanelWindow {
     }
 
     Behavior on selY {
-        enabled: root.animateSelection && root.windowMode
+        enabled: !root.dragging && root.windowMode
 
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
@@ -249,7 +247,7 @@ PanelWindow {
     }
 
     Behavior on selWidth {
-        enabled: root.animateSelection && root.windowMode
+        enabled: !root.dragging && root.windowMode
 
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
@@ -259,7 +257,7 @@ PanelWindow {
     }
 
     Behavior on selHeight {
-        enabled: root.animateSelection && root.windowMode
+        enabled: !root.dragging && root.windowMode
 
         NumberAnimation {
             duration: Theming.motionDurationDefaultSpatial
@@ -277,7 +275,6 @@ PanelWindow {
         function onSnipOpenChanged() {
             if (root.host && !root.host.snipOpen) {
                 root.preparationDone = false;
-                root.animateSelection = false;
                 root.dragging = false;
                 root.hoveredWindow = null;
                 root.cachedWindows = [];
@@ -293,6 +290,10 @@ PanelWindow {
         }
 
         target: root.host
+    }
+
+    Region {
+        id: emptyRegion
     }
 
     // Initial cursor sync on open
@@ -405,7 +406,6 @@ PanelWindow {
                 if (root.windowMode) {
                     root.updateHoveredWindow(mouse.x, mouse.y, false);
                 } else {
-                    root.animateSelection = false;
                     root.dragging = true;
                     root.pressX = mouse.x;
                     root.pressY = mouse.y;
@@ -455,8 +455,8 @@ PanelWindow {
         Rectangle {
             id: cursorIndicator
 
-            x: inputArea.mouseX + 8
-            y: inputArea.mouseY + 8
+            x: Math.min(inputArea.mouseX + 8, root.width - width - 4)
+            y: Math.min(inputArea.mouseY + 8, root.height - height - 4)
             width: 32
             height: 32
             color: Theming.primary
@@ -464,7 +464,7 @@ PanelWindow {
             topRightRadius: 16
             bottomLeftRadius: 16
             bottomRightRadius: 16
-            visible: inputArea.containsMouse
+            visible: inputArea.containsMouse && (root.host === null || !root.host.closing)
 
             Text {
                 anchors.centerIn: parent
