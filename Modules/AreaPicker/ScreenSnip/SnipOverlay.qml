@@ -46,13 +46,11 @@ PanelWindow {
 
     // Dynamic mode cursor icon
     readonly property string cursorIcon: {
-        if (root.dragging)
-            return "crop";
         if (root.fullscreenMode)
             return "fullscreen";
         if (root.windowMode)
             return "content_cut";
-        return "crop_free";
+        return "crop";
     }
 
     // --- Signals ---
