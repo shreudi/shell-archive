@@ -166,7 +166,7 @@ PanelWindow {
                         id: thumbImage
 
                         anchors.fill: parent
-                        source: root.cropPath !== "" ? "file://" + root.cropPath + "?t=" + root.snipEpoch : ""
+                        source: (root.cropPath !== "" && root.snipEpoch > 0 && (root.previewOpen || root.isHiding)) ? "file://" + root.cropPath + "?t=" + root.snipEpoch : ""
                         cache: false
                         fillMode: Image.PreserveAspectCrop
                         smooth: true
