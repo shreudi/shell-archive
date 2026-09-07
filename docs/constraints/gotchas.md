@@ -269,3 +269,8 @@ FileView {
 }
 ```
 *   **Note:** `MatusConfig` is immune — it uses `blockLoading: true` (sync load) and no event-driven writes. For new service-owned files, prefer the buffer pattern over `blockLoading` to keep boot non-blocking.
+
+## 18. matugen's Image Cache Ignores `--source-color-index`
+*   **Problem:** With `caching = true` in the user's matugen config, matugen caches generated palettes per image at `~/.cache/matugen/images/<name>.<content-hash>.<SchemeType>.<x>.<x>.<x>.json`. On a cache hit it skips the extraction **and generation pipeline entirely** — and the cache key does **not** include the source color index. Every run with a different `--source-color-index` therefore silently returns the originally-cached palette (verified empirically: identical output for indices 0–3 on a cached image; distinct palettes once the cache entries are removed). This affects real runs and `--dry-run` runs alike — and a dry run re-caches its result, so it can also *poison* the next real run at a different index.
+*   **Rule:** Every shell-driven matugen invocation goes through `MatusMatugenService.cachedMatugenCommand()` — a single `sh -c` chain that `rm -f`s the image's cache entries (`<dir>/<filename>.*.json`, glob left unquoted so the shell expands it; the path prefix is `shq`-quoted) before `exec`-ing the real command. One process, no clear/run race, exit codes propagate through `exec`.
+*   **Cost:** shell-driven runs always regenerate (~1s) instead of hitting matugen's cache. Correctness beats the latency; if it ever matters, track the cached index per image and skip the clear only on a match.

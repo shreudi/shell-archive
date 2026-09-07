@@ -7,6 +7,7 @@ import QtQuick.Layouts
 import Qt.labs.folderlistmodel
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Inputs
 import qs.Components.Shapes
@@ -291,7 +292,12 @@ HubPageBase {
                                 id: wpDelegate
 
                                 required property url fileUrl
+                                required property string fileName
                                 required property int index
+
+                                // Hover overlay gate — source colors only exist for the
+                                // applied wallpaper, so swatches show on it exclusively.
+                                readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(fileUrl)
 
                                 width: GridView.view.cellWidth - Theming.spacingMd
                                 height: GridView.view.cellHeight - Theming.spacingMd
@@ -303,8 +309,8 @@ HubPageBase {
                                     radius: Theming.radiusMd
                                     clip: true
                                     color: Theming.surfaceContainerHigh
-                                    scale: thumbMouse.containsMouse ? 1.02 : 1.0
-                                    z: thumbMouse.containsMouse ? 1 : 0
+                                    scale: thumbHover.hovered ? 1.02 : 1.0
+                                    z: thumbHover.hovered ? 1 : 0
 
                                     Behavior on scale {
                                         NumberAnimation {
@@ -339,7 +345,7 @@ HubPageBase {
                                             maskSource: thumbMask
                                             maskThresholdMin: 0.5
                                             maskSpreadAtMin: 1.0
-                                            brightness: thumbMouse.containsMouse ? 0.10 : 0.0
+                                            brightness: thumbHover.hovered ? 0.10 : 0.0
 
                                             Behavior on brightness {
                                                 NumberAnimation {
@@ -383,13 +389,151 @@ HubPageBase {
                                         }
                                     }
 
+                                    // Click passthrough — hover and cursor live on the
+                                    // passive thumbHover so overlay buttons don't steal.
                                     MouseArea {
                                         id: thumbMouse
 
                                         anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
                                         onClicked: MatusWallpaperService.applyWallpaper(wpDelegate.fileUrl)
+                                    }
+
+                                    // Passive card-level hover — stays true while the
+                                    // cursor is over the overlay buttons on top.
+                                    HoverHandler {
+                                        id: thumbHover
+
+                                        cursorShape: Qt.PointingHandCursor
+                                        onHoveredChanged: {
+                                            if (thumbHover.hovered) {
+                                                nameAnim.reset();
+                                                nameAnim.start();
+                                                if (wpDelegate.isCurrent)
+                                                    MatusMatugenService.ensureSourceColors();
+                                            } else {
+                                                nameAnim.reset();
+                                            }
+                                        }
+                                    }
+
+                                    // Hover filename pill (top-left)
+                                    Rectangle {
+                                        id: namePill
+
+                                        anchors.top: parent.top
+                                        anchors.left: parent.left
+                                        anchors.margins: Theming.spacingSm
+                                        width: Math.min(nameText.implicitWidth + 2 * Theming.spacing, wpDelegate.width - 2 * Theming.spacing)
+                                        implicitHeight: nameText.implicitHeight + 2 * Theming.spacingSm
+                                        radius: height / 2
+                                        color: Theming.surfaceContainer
+                                        opacity: 0.0
+                                        visible: opacity > 0.01
+
+                                        Text {
+                                            id: nameText
+
+                                            anchors.fill: parent
+                                            anchors.leftMargin: Theming.spacing
+                                            anchors.rightMargin: Theming.spacing
+                                            verticalAlignment: Text.AlignVCenter
+                                            text: wpDelegate.fileName
+                                            color: Theming.surfaceOn
+                                            elide: Text.ElideMiddle
+                                            font.family: Theming.fontFamily
+                                            font.pixelSize: Theming.fontSizeSmaller
+                                        }
+
+                                        FadeAnim {
+                                            id: nameAnim
+
+                                            target: namePill
+                                            delayBase: 120
+                                        }
+                                    }
+
+                                    // Hover swatch row — source color index picker for the
+                                    // applied wallpaper (colors exist for it only)
+                                    Rectangle {
+                                        id: swatchDock
+
+                                        // Show condition can flip mid-hover (colors finish
+                                        // generating, hovered wallpaper becomes current), so
+                                        // the entrance is driven here, not by the hover signal.
+                                        readonly property bool show: thumbHover.hovered && wpDelegate.isCurrent && MatusMatugenService.sourceColors.length > 0
+
+                                        anchors.bottom: parent.bottom
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        anchors.margins: Theming.spacingSm
+                                        implicitWidth: swatchRow.implicitWidth + 2 * Theming.spacingSm
+                                        implicitHeight: swatchRow.implicitHeight + 2 * Theming.spacingSm
+                                        radius: height / 2
+                                        color: Theming.surfaceContainer
+                                        opacity: 0.0
+                                        visible: opacity > 0.01
+
+                                        onShowChanged: {
+                                            if (swatchDock.show) {
+                                                swatchAnim.reset();
+                                                swatchAnim.start();
+                                            } else {
+                                                swatchAnim.reset();
+                                            }
+                                        }
+
+                                        Row {
+                                            id: swatchRow
+
+                                            anchors.centerIn: parent
+                                            spacing: Theming.spacingSm
+
+                                            Repeater {
+                                                model: MatusMatugenService.sourceColors.length
+
+                                                delegate: Item {
+                                                    id: swatchSlot
+
+                                                    required property int index
+
+                                                    readonly property bool active: MatusMatugenService.sourceIndex === swatchSlot.index
+                                                    readonly property var colors: MatusMatugenService.sourceSwatchFor(swatchSlot.index)
+
+                                                    width: Math.round(22 * Theming.paddingMultiplier)
+                                                    height: width
+
+                                                    ColorSwatch {
+                                                        anchors.fill: parent
+                                                        colors: swatchSlot.colors
+                                                        opacity: swatchSlot.active || swatchMa.containsMouse ? 1.0 : Theming.opacityHint
+                                                        scale: swatchMa.containsMouse ? 1.15 : 1.0
+
+                                                        Behavior on scale {
+                                                            NumberAnimation {
+                                                                duration: Theming.motionDurationFastEffects
+                                                                easing.type: Easing.BezierSpline
+                                                                easing.bezierCurve: Theming.motionCurveFastEffects
+                                                            }
+                                                        }
+                                                    }
+
+                                                    MouseArea {
+                                                        id: swatchMa
+
+                                                        anchors.fill: parent
+                                                        hoverEnabled: true
+                                                        cursorShape: Qt.PointingHandCursor
+                                                        onClicked: MatusMatugenService.setSourceIndex(swatchSlot.index)
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        FadeAnim {
+                                            id: swatchAnim
+
+                                            target: swatchDock
+                                            delayBase: 120
+                                        }
                                     }
                                 }
                             }

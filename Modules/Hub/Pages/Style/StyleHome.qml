@@ -17,17 +17,25 @@ HubPageBase {
     title: "Style & Theming"
     titleIconName: "wallpaper"
 
-    // Wallpaper preview
-    Item {
-        implicitWidth: parent ? parent.width : 0
-        implicitHeight: 292 * Theming.spacingMultiplier
+    // Wallpaper and Colour Layout
+    RowLayout {
+        width: parent ? parent.width : 0
+        spacing: 12 * Theming.spacingMultiplier
 
+        // Left spacer to push content to the center
+        Item {
+            Layout.fillWidth: true
+        }
+
+        // Wallpaper preview
         Rectangle {
             id: previewContainer
 
-            width: Math.min(parent.width, 520 * Theming.spacingMultiplier)
-            height: 292 * Theming.spacingMultiplier
-            anchors.horizontalCenter: parent.horizontalCenter
+            Layout.preferredWidth: 520 * Theming.spacingMultiplier
+            Layout.maximumWidth: 520 * Theming.spacingMultiplier
+            Layout.fillWidth: true // Allows shrinking on smaller screens
+            Layout.preferredHeight: 292 * Theming.spacingMultiplier
+
             radius: 24 * Theming.radiusMultiplier
             color: Theming.surfaceContainerHigh
             clip: true
@@ -58,6 +66,15 @@ HubPageBase {
                     source: "file://" + MatusWallpaperService.resolvedPath()
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
+                    scale: previewHover.hovered && visible ? 1.04 : 1.0
+
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: Theming.motionDurationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                        }
+                    }
 
                     Behavior on opacity {
                         NumberAnimation {
@@ -102,7 +119,7 @@ HubPageBase {
             Rectangle {
                 anchors.fill: parent
                 color: "black"
-                opacity: (previewMA.containsMouse && MatusConfig.wallpaperEnabled) ? 0.35 : 0.0
+                opacity: (previewHover.hovered && MatusConfig.wallpaperEnabled) ? 0.35 : 0.0
                 radius: previewContainer.radius
 
                 Behavior on opacity {
@@ -120,8 +137,10 @@ HubPageBase {
                 iconName: "wallpaper"
                 active: true
                 enabled: MatusConfig.wallpaperEnabled
-                opacity: (previewMA.containsMouse && enabled) ? 1.0 : 0.0
+                opacity: (previewHover.hovered && enabled) ? 1.0 : 0.0
                 visible: opacity > 0.01
+                // Pop-in settle paired with the fade (PopAnim-style fade + scale)
+                scale: visible ? 1.0 : 0.9
                 onClicked: root.hubState.openSubPage(1)
 
                 Behavior on opacity {
@@ -129,18 +148,118 @@ HubPageBase {
                         duration: Theming.motionDurationFastEffects
                     }
                 }
-            }
 
-            MouseArea {
-                id: previewMA
-
-                anchors.fill: parent
-                hoverEnabled: true
-                propagateComposedEvents: true
-                onClicked: function (mouse) {
-                    mouse.accepted = false;
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: Theming.motionDurationFastSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastSpatial
+                    }
                 }
             }
+
+            // Card-level hover tracking
+            HoverHandler {
+                id: previewHover
+            }
+        }
+
+        // Colour Container — source color index picker for matugen theming
+        Rectangle {
+            id: colourContainer
+
+            // Matches the ThemeSettings gating — custom generators bypass matugen.
+            readonly property bool pickerEnabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
+
+            Layout.preferredWidth: 250 * Theming.spacingMultiplier
+            Layout.maximumWidth: 250 * Theming.spacingMultiplier
+            Layout.fillWidth: true // Allows shrinking on smaller screens
+            Layout.preferredHeight: 292 * Theming.spacingMultiplier
+
+            radius: 24 * Theming.radiusMultiplier
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+            clip: true
+            opacity: pickerEnabled ? 1.0 : Theming.opacityDisabled
+
+            Component.onCompleted: MatusMatugenService.ensureSourceColors()
+
+            // Source color picker
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 12 * Theming.paddingMultiplier
+                spacing: 8 * Theming.spacingMultiplier
+
+                Row {
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: Theming.spacingSm
+
+                    Text {
+                        text: "palette"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamilyIcon
+                        font.pixelSize: Theming.fontSizeNormal
+                        font.variableAxes: Theming.fontAxesDemiBold
+                    }
+
+                    Text {
+                        text: "Source Color"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeNormal
+                        font.variableAxes: Theming.fontAxesDemiBold
+                    }
+                }
+
+                GridLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: MatusMatugenService.sourceColors.length > 0
+                    columns: 2
+                    rowSpacing: 8 * Theming.spacingMultiplier
+                    columnSpacing: 8 * Theming.spacingMultiplier
+
+                    Repeater {
+                        model: MatusMatugenService.sourceColors.length
+
+                        GridTile {
+                            id: srcTile
+
+                            required property int index
+
+                            readonly property var swatch: MatusMatugenService.sourceSwatchFor(index)
+
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            active: MatusMatugenService.sourceIndex === index
+                            // No swatch yet (loading/failed run) → not clickable.
+                            clickEnabled: swatch.length > 0
+                            onClicked: MatusMatugenService.setSourceIndex(index)
+
+                            ColorSwatch {
+                                anchors.centerIn: parent
+                                colors: srcTile.swatch
+                            }
+                        }
+                    }
+                }
+            }
+
+            MatusSpinner {
+                anchors.centerIn: parent
+                running: colourContainer.pickerEnabled && !MatusMatugenService.sourceColorsSettled && MatusMatugenService.sourceColors.length === 0
+                visible: running
+            }
+
+            // Empty state
+            MaterialWatermark {
+                anchors.centerIn: parent
+                visible: MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !colourContainer.pickerEnabled)
+            }
+        }
+
+        // Right spacer to push content to the center
+        Item {
+            Layout.fillWidth: true
         }
     }
 
@@ -176,7 +295,7 @@ HubPageBase {
         checked: MatusConfig.wallpaperParallaxEnabled
         first: false
         last: false
-        iconName: "panorama"
+        iconName: "transition_slide"
         title: "Wallpaper parallax"
         subtitle: "Shift the wallpaper on workspace and panel changes"
         onToggled: {

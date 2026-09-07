@@ -4,7 +4,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtCore
 import Quickshell
-import Quickshell.Io
 import qs.Core
 
 Item {
@@ -69,11 +68,6 @@ Item {
     readonly property string cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
     readonly property string thumbSize: "400"
     readonly property string thumbScript: Qt.resolvedUrl("../scripts/wallthumb.sh").toString().replace(/^file:\/\//, "")
-    readonly property string quickshellColorsPath: cacheBase + "/matugen/quickshell.json"
-
-    // True once matugen has run (startup or apply) so a mid-boot applyWallpaper
-    // suppresses the redundant startup run.
-    property bool startupMatugenDone: false
 
     // --- Public Functions ---
 
@@ -109,9 +103,9 @@ Item {
         root.selectedDirectoryIndex = Math.max(0, Math.min(index, dirs.length - 1));
     }
 
-    // Persists path, refreshes the current-wallpaper symlink, and regenerates the
-    // matugen scheme. matugen writes quickshell.json which Theming.qml watches —
-    // closing the recolor loop without extra wiring.
+    // Persists path, refreshes the current-wallpaper symlink, and regenerates
+    // the matugen scheme (delegated to MatusMatugenService — matugen writes
+    // quickshell.json which Theming.qml watches, closing the recolor loop).
     function applyWallpaper(path) {
         var clean = cleanPath(path);
         if (!clean || clean.length === 0) {
@@ -119,11 +113,11 @@ Item {
             return;
         }
         MatusConfig.wallpaperPath = "file://" + clean;
-        startupMatugenDone = true; // an apply counts as the startup matugen
+        MatusMatugenService.startupRecolorDone = true; // an apply counts as the startup recolor
         Theming._overrideMode = ""; // clear session override so persisted preference applies
         updateCurrentLink(clean);
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
-        runMatugen(clean);
+        MatusMatugenService.recolor();
     }
 
     // Case-insensitive, protocol-agnostic.
@@ -162,14 +156,6 @@ Item {
         Quickshell.execDetached(["sh", "-c", "mkdir -p " + shq(currentLinkPath.substring(0, currentLinkPath.lastIndexOf('/'))) + " && ln -sf " + shq(cleanPath) + " " + shq(currentLinkPath)]);
     }
 
-    function recolor() {
-        if (!MatusConfig.wallpaperEnabled)
-            return;
-        var p = resolvedPath();
-        MatusLogger.log("Wp", "Recoloring mode " + Theming.effectiveMode + ": " + p);
-        runMatugen(p);
-    }
-
     // --- Internal Functions ---
 
     // djb2 hash → unsigned base36. Pure JS, zero process spawns.
@@ -189,37 +175,6 @@ Item {
         if (p)
             return p;
         return defaultPath();
-    }
-
-    // Runs once after wallpaper is resolved at boot so colors always match the displayed image.
-    function maybeStartupMatugen() {
-        if (startupMatugenDone || !MatusConfig.configLoaded || !MatusConfig.wallpaperEnabled)
-            return;
-        startupMatugenDone = true;
-        var p = resolvedPath();
-        MatusLogger.log("Wp", "startup: linking + coloring for \"" + p + "\"");
-        updateCurrentLink(p);
-        runMatugen(p);
-    }
-
-    // ponytail: matugen is an idempotent CLI; the Process serializes overlapping
-    // calls via onExited (last-wins). No debounce — it only adds fixed latency.
-    function runMatugen(clean) {
-        if (!MatusConfig.wallpaperEnabled)
-            return;
-        matugenProc.imagePath = clean;
-        if (!matugenProc.running)
-            matugenProc.running = true;
-    }
-
-    // Substitutes $wallpaper, $mode, $output into the user template; defaults to matugen.
-    function buildGeneratorCommand() {
-        var custom = MatusConfig.useCustomGenerator;
-        var gen = MatusConfig.wallpaperGenerator;
-        if (!custom || gen.length === 0)
-            return ["matugen", "image", matugenProc.imagePath, "--source-color-index", "0", "-m", Theming.effectiveMode, "-t", MatusConfig.matugenType];
-        var cmd = gen.replace(/\$wallpaper/g, shq(matugenProc.imagePath)).replace(/\$mode/g, Theming.effectiveMode).replace(/\$output/g, shq(quickshellColorsPath));
-        return ["sh", "-c", cmd];
     }
 
     // Strip file:// — preserve case for matugen + storage on case-sensitive FS.
@@ -243,70 +198,5 @@ Item {
     // POSIX single-quote escape: wraps s in '...' with embedded ' turned to '\''.
     function shq(s) {
         return "'" + s.replace(/'/g, "'\\''") + "'";
-    }
-
-    Component.onCompleted: maybeStartupMatugen()
-
-    // Reload-safe: if config finishes loading after the service is constructed.
-    Connections {
-        function onConfigLoadedChanged() {
-            maybeStartupMatugen();
-        }
-
-        target: MatusConfig
-    }
-
-    // Theme toggle / settings mode change → recolor in the new mode.
-    Connections {
-        function onRecolorRequested() {
-            recolor();
-        }
-
-        target: Theming
-    }
-
-    // matugen recolor process. Captures stderr so failures surface in the log.
-    Process {
-        id: matugenProc
-
-        property string imagePath
-        property string processedPath
-        property string processedMode
-        property string stderrText
-
-        running: false
-        command: root.buildGeneratorCommand()
-
-        stdout: SplitParser {
-            onRead: line => {
-                if (MatusLogger.debug)
-                    MatusLogger.log("Wp", (MatusConfig.useCustomGenerator && MatusConfig.wallpaperGenerator.length > 0 ? "custom: " : "matugen: ") + line.trim());
-            }
-        }
-
-        stderr: StdioCollector {
-            onStreamFinished: matugenProc.stderrText = this.text.trim()
-        }
-        onRunningChanged: if (running) {
-            processedPath = imagePath;
-            processedMode = Theming.effectiveMode;
-        }
-        onExited: function (exitCode) {
-            if (exitCode === 0) {
-                MatusLogger.log("Wp", "recolor done: " + processedPath);
-            } else {
-                var dp = defaultPath();
-                if (processedPath !== dp) {
-                    MatusLogger.warn("Wp", "recolor failed for \"" + processedPath + "\", falling back to default");
-                    imagePath = dp;
-                    running = true;
-                    return;
-                }
-                MatusLogger.error("Wp", "recolor failed (exit " + exitCode + "): " + stderrText);
-            }
-            // Re-run if a newer path or mode change was queued while we were running.
-            if (imagePath !== processedPath || Theming.effectiveMode !== processedMode)
-                running = true;
-        }
     }
 }
