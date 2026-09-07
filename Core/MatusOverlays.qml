@@ -17,6 +17,7 @@ QtObject {
     property var drawersContent: null
     property var systemTrayPopup: null
     property var activeOverlay: null
+    property var snip: null
 
     // ponytail: composite readiness gate. Visible shell surfaces wait on this
     // before revealing, eliminating the default-config -> saved-config snap at
@@ -37,6 +38,7 @@ QtObject {
     signal toggleWallpaperPicker
     signal toggleHub
     signal pickColor
+    signal snipRequested(int mode)
     signal showTextOsd(string icon, string text)
 
     // --- Helpers ---
