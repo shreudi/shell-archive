@@ -20,8 +20,10 @@ Item {
     readonly property int popupMaxMargin: 80
     readonly property real maxHeight: !bar || !bar.screen ? 700 : Math.max(400, bar.screen.height - popupMaxMargin)
     property real collapsedContentHeight: 320
+    // Vertical content padding — taller than panelPadding so the media popout breathes
+    readonly property real contentPadding: 18 * Theming.paddingMultiplier
     readonly property real lyricsDetailHeight: 250 * Theming.paddingMultiplier // matches MatusDetailHost.detailHeight in MediaPlayerContent.qml
-    readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + lyricsDetailHeight + Theming.panelPadding * 2)
+    readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + lyricsDetailHeight + contentPadding * 2)
 
     // --- Local State ---
     readonly property var player: MatusMprisService.activePlayer
@@ -58,7 +60,7 @@ Item {
         bar: root.bar
         popupWidth: root.popupWidth
         popupHeight: root.sessionMaxHeight
-        contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
+        contentHeight: contentInner.implicitHeight + root.contentPadding * 2
         onCloseRequested: root.close()
         onCloseFinished: root.closeFinished()
 
@@ -125,7 +127,7 @@ Item {
                 anchors.top: parent.top
                 anchors.leftMargin: Theming.panelPadding + 15 * Theming.paddingMultiplier
                 anchors.rightMargin: Theming.panelPadding + 15 * Theming.paddingMultiplier
-                anchors.topMargin: Theming.panelPadding
+                anchors.topMargin: root.contentPadding
                 spacing: Theming.spacingLg
                 focus: true
                 Keys.onPressed: function (event) {

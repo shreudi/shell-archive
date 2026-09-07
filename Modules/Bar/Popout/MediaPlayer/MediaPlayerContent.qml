@@ -26,6 +26,10 @@ Item {
     property bool holderOpen: true
     // Open state used to replay the metadata entrance on every popout open.
     property bool isOpen: false
+    // Trailing dead space under the last real content: the anti-clip spacer plus the
+    // column spacing that is only a real gap while lyrics are open. Eased against the
+    // detail host's animated height so the popout height never snaps mid close/open.
+    readonly property real trailingSlack: 1 + contentColumn.spacing * (1 - lyricsDetailHost.height / Math.max(1, lyricsDetailHost.effectiveDetailHeight))
 
     signal focusRequested
 
@@ -57,7 +61,7 @@ Item {
             Qt.callLater(startEntrance);
     }
 
-    implicitHeight: contentColumn.implicitHeight
+    implicitHeight: contentColumn.implicitHeight - trailingSlack
 
     // Content column fills the full parent; outer padding is handled by contentInner
     // in MediaPlayer.qml (anchors+margins here previously overflowed the Column bounds)
@@ -439,6 +443,8 @@ Item {
                 spacing: 0
 
                 MatusDetailHost {
+                    id: lyricsDetailHost
+
                     width: parent.width
                     expanded: root.lyricsActive
                     detailHeight: 250 * Theming.paddingMultiplier
