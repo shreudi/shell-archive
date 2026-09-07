@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -93,13 +95,6 @@ PanelWindow {
         const mx0 = root.monitor.lastIpcObject.x;
         const my0 = root.monitor.lastIpcObject.y;
 
-        // Fast path: reuse active hovered window if cursor is still within its bounds
-        if (root.hoveredWindow) {
-            const hw = root.hoveredWindow;
-            if (localX >= hw.x && localX <= hw.x + hw.w && localY >= hw.y && localY <= hw.y + hw.h)
-                return hw;
-        }
-
         const list = root.cachedWindows;
         for (let i = list.length - 1; i >= 0; i--) {
             const w = list[i];
@@ -109,7 +104,8 @@ PanelWindow {
                 continue;
             const winWsId = w.workspace ? w.workspace.id : (w.lastIpcObject.workspace ? w.lastIpcObject.workspace.id : -1);
             const activeWsId = root.monitor.activeWorkspace ? root.monitor.activeWorkspace.id : -1;
-            if (winWsId !== activeWsId && !w.lastIpcObject.pinned)
+            const spWsId = (root.monitor && root.monitor.lastIpcObject && root.monitor.lastIpcObject.specialWorkspace) ? root.monitor.lastIpcObject.specialWorkspace.id : 0;
+            if (winWsId !== activeWsId && (spWsId === 0 || winWsId !== spWsId) && !w.lastIpcObject.pinned)
                 continue;
             const wx = w.lastIpcObject.at[0] - mx0;
             const wy = w.lastIpcObject.at[1] - my0;
@@ -137,8 +133,14 @@ PanelWindow {
             return;
         }
         const hit = root.hitWindow(localX, localY);
-        if (!hit)
+        if (!hit) {
+            root.hoveredWindow = null;
+            root.selX = 0;
+            root.selY = 0;
+            root.selWidth = 0;
+            root.selHeight = 0;
             return;
+        }
 
         const isSameWindow = root.hoveredWindow && root.hoveredWindow.at[0] === hit.at[0] && root.hoveredWindow.at[1] === hit.at[1] && root.hoveredWindow.size[0] === hit.size[0] && root.hoveredWindow.size[1] === hit.size[1];
         if (isSameWindow)
@@ -444,12 +446,17 @@ PanelWindow {
                 if (!root.dragging)
                     return;
                 root.dragging = false;
-                const cropWidth = Math.round(root.selWidth * root.monitorScale);
-                const cropHeight = Math.round(root.selHeight * root.monitorScale);
+                const scale = root.monitorScale;
+                const maxW = Math.round(root.width * scale);
+                const maxH = Math.round(root.height * scale);
+                let cropX = Math.max(0, Math.round(root.selX * scale));
+                let cropY = Math.max(0, Math.round(root.selY * scale));
+                let cropWidth = Math.min(Math.round(root.selWidth * scale), maxW - cropX);
+                let cropHeight = Math.min(Math.round(root.selHeight * scale), maxH - cropY);
                 // Tiny rect = a click, not a drag — ignore it.
                 if (cropWidth < 16 || cropHeight < 16)
                     return;
-                root.snipped(root.screen, root.monitorName, Math.round(root.selX * root.monitorScale), Math.round(root.selY * root.monitorScale), cropWidth, cropHeight);
+                root.snipped(root.screen, root.monitorName, cropX, cropY, cropWidth, cropHeight);
             }
         }
 

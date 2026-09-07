@@ -83,7 +83,7 @@ Item {
         root.closeInstant();
         MatusLogger.log("Snip", "Capturing " + monitorName + " " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY);
         Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
-        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && magick '" + ppm + "' -crop " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY + " +repage png:'" + root.cropPath + "' && wl-copy < '" + root.cropPath + "' && notify-send -a 'ScreenSnip' -i 'file://" + root.cropPath + "' -h 'string:image-path:file://" + root.cropPath + "' -t 4000 'Screenshot copied' 'Copied to clipboard'"];
+        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && magick '" + ppm + "' -crop " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY + " +repage png:'" + root.cropPath + "' && wl-copy --type image/png < '" + root.cropPath + "' && notify-send -a 'ScreenSnip' -i 'file://" + root.cropPath + "' -h 'string:image-path:file://" + root.cropPath + "' -t 4000 'Screenshot copied' 'Copied to clipboard'"];
         captureChain.running = true;
     }
 
@@ -139,6 +139,10 @@ Item {
 
     Connections {
         function onSnipRequested(mode) {
+            if (panelCloseDelay.running) {
+                root.pendingSnipMode = mode;
+                return;
+            }
             const panels = MatusOverlays.panelsHost;
             if (!panels || !panels.anyPanelOpen()) {
                 root.openMode(mode);

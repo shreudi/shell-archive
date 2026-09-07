@@ -133,6 +133,8 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.pillShown ? Theming.spacingLg : -pill.implicitHeight - Theming.spacingLg
+        width: implicitWidth
+        height: implicitHeight
         implicitWidth: root.pillPadding * 2 + root.tabWidth * 3 + root.tabSpacing * 2
         implicitHeight: root.pillPadding * 2 + root.tabHeight
 

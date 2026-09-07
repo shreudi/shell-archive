@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Visual
 
 // Dynamic cursor indicator / guide for the screen snip overlay (pedro-style).
 // Floats directly at the pointer during hover, and anchors cleanly to the
@@ -11,7 +12,7 @@ Item {
 
     // --- Public API ---
     property string iconName: "crop_free"
-    property int margins: 8
+    property int margins: Math.round(8 * Theming.spacingMultiplier)
 
     implicitWidth: content.implicitWidth + margins * 2
     implicitHeight: content.implicitHeight + margins * 2
@@ -20,20 +21,19 @@ Item {
         id: content
 
         anchors.centerIn: parent
-        implicitWidth: 32
-        implicitHeight: 32
+        implicitWidth: Math.round(32 * Theming.paddingMultiplier)
+        implicitHeight: Math.round(32 * Theming.paddingMultiplier)
 
-        topLeftRadius: 4
-        topRightRadius: 16
-        bottomLeftRadius: 16
-        bottomRightRadius: 16
+        topLeftRadius: Math.round(4 * Theming.radiusMultiplier)
+        topRightRadius: Math.round(16 * Theming.radiusMultiplier)
+        bottomLeftRadius: Math.round(16 * Theming.radiusMultiplier)
+        bottomRightRadius: Math.round(16 * Theming.radiusMultiplier)
 
         color: Theming.primary
 
-        Text {
+        MatusIcon {
             anchors.centerIn: parent
             text: root.iconName
-            font.family: Theming.fontFamilyIcon
             font.pixelSize: Theming.fontSizeNormal
             color: Theming.primaryOn
         }

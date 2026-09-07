@@ -95,6 +95,8 @@ PanelWindow {
     Item {
         id: card
 
+        width: implicitWidth
+        height: implicitHeight
         implicitWidth: Math.max(root.previewW, toolbarContainer.Layout.preferredWidth)
         implicitHeight: root.previewH + root.cardSpacing + root.toolbarH
 

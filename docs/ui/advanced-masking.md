@@ -95,11 +95,11 @@ Item {
 
 ### Application: dim-with-selection-cutout (the screen snipper)
 
-The snip overlay (`SnipSelection.qml`) is Pattern 2 with a *dynamic* hole: a screen-wide `Theming.scrim` fill (faded via item-level `opacity: Theming.opacityScrim`, never `withAlpha` — shared rules above) whose inverted mask source holds an opaque white rect bound to the live drag selection. The hole reveals the freeze-frame at full brightness, so the selection reads as "undimmed screen". Differences from the frame ring use:
+The snip overlay (`SnipSelection.qml`) uses a **4-rectangle matte** around the selection cutout (top, bottom, left, right `Rectangle`s filled with `Theming.scrim` inside an `opacity: Theming.opacityScrim` parent wrapper) to reveal the freeze-frame at full brightness.
 
-*   The mask rect re-renders every frame during a drag. This is acceptable — the picker is a transient overlay, and the mask FBO only reallocates while the rect changes size.
-*   A zero-size mask rect = full dim, which is the idle state between drags.
-*   The naive alternative — one `Rectangle` whose oversized `border` floods the screen around the selection — was rejected: it is a second, unproven dimming mechanism and its huge-border geometry renders inconsistently. The inverted mask is the same proven pattern as the frame ring (caelestia's areapicker does the identical thing).
+*   **Zero GPU memory bandwidth overhead:** Unlike `MultiEffect` mask FBOs which re-allocate and re-render every frame during high-frequency mouse drags, the 4-rectangle matte uses native scene-graph geometry with zero shader passes and 0-latency tracking.
+*   **Idle state:** When no selection exists, the top rectangle covers the entire screen, giving a uniform scrim.
+*   **Active selection:** The 4 rectangles dynamically size around `(selX, selY, selWidth, selHeight)`, leaving the cutout region completely unrendered by the scrim layer.
 
 ---
 

@@ -288,7 +288,7 @@ Item {
     }
 
     Component.onCompleted: {
-        Quickshell.execDetached(["mkdir", "-p", StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images"]);
+        Quickshell.execDetached(["bash", "-c", "mkdir -p '" + StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images' && find '" + StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images' -type f -mtime +7 -delete"]);
         MatusLogger.log("Notif", "Notification service started");
     }
 

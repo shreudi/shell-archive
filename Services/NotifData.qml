@@ -41,12 +41,20 @@ Item {
     // --- Image & Persistence Cache ---
     property string cachedImagePath: ""
     readonly property string cacheDir: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images"
-    readonly property bool appIconIsPath: (appIcon.startsWith("/") || appIcon.startsWith("file://") || appIcon.includes("/"))
+    readonly property string cleanAppIcon: {
+        if (!appIcon)
+            return "";
+        var s = appIcon.toString();
+        if (s.startsWith("image://icon/"))
+            return s.substring(13);
+        return s;
+    }
+    readonly property bool appIconIsPath: (cleanAppIcon.startsWith("/") || cleanAppIcon.startsWith("file://") || cleanAppIcon.includes("/"))
     readonly property string rawImage: {
-        var candidate = image || (appIconIsPath ? appIcon : "");
+        var candidate = image || (appIconIsPath ? cleanAppIcon : "");
         return normalizeImageSource(candidate);
     }
-    readonly property string resolvedAppIconName: appIconIsPath ? "" : appIcon
+    readonly property string resolvedAppIconName: appIconIsPath ? "" : cleanAppIcon
     readonly property bool hasImage: {
         const raw = rawImage || cachedImagePath || "";
         if (!raw)
@@ -107,15 +115,12 @@ Item {
             return;
         }
 
-        var hash = generateHash(appName + "_" + summary + "_" + notifId + "_" + rawImage);
-        var targetFile = cacheDir + "/" + hash + ".png";
-        cachedImagePath = targetFile;
-
         if (rawImage.startsWith("/") || rawImage.startsWith("file://")) {
+            var hash = generateHash(appName + "_" + summary + "_" + notifId + "_" + rawImage);
+            var targetFile = cacheDir + "/" + hash + ".png";
+            cachedImagePath = targetFile;
             var src = rawImage.startsWith("file://") ? rawImage.substring(7) : rawImage;
-            Quickshell.execDetached(["bash", "-c", "mkdir -p '" + cacheDir + "' && cp -f '" + src + "' '" + targetFile + "'"]);
-        } else if (rawImage.startsWith("qsimage://")) {
-            dummyImageLoader.active = true;
+            Quickshell.execDetached(["cp", "-f", src, targetFile]);
         }
     }
 
@@ -169,38 +174,6 @@ Item {
     Component.onCompleted: {
         cacheNotificationImage();
         MatusLogger.log("Notif", "New notification: " + root.summary + " from " + root.displayAppName);
-    }
-
-    Loader {
-        id: dummyImageLoader
-
-        active: false
-        asynchronous: true
-        sourceComponent: Item {
-            width: 128
-            height: 128
-            visible: false
-
-            Image {
-                id: dummyImg
-
-                anchors.fill: parent
-                source: root.rawImage
-                asynchronous: true
-                onStatusChanged: {
-                    if (status === Image.Ready) {
-                        var hash = root.generateHash(root.appName + "_" + root.summary + "_" + root.notifId + "_" + root.rawImage);
-                        var targetFile = root.cacheDir + "/" + hash + ".png";
-                        Quickshell.execDetached(["mkdir", "-p", root.cacheDir]);
-                        dummyImg.grabToImage(function (res) {
-                            res.saveToFile(targetFile);
-                            root.cachedImagePath = targetFile;
-                            dummyImageLoader.active = false;
-                        });
-                    }
-                }
-            }
-        }
     }
 
     Timer {
