@@ -5,6 +5,7 @@ import qs.Services
 
 // Start Services on boot
 QtObject {
+    readonly property var matugen: MatusMatugenService
     readonly property var network: MatusNetworkService
     readonly property var bluetooth: MatusBluetoothService
     readonly property var mpris: MatusMprisService

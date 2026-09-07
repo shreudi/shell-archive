@@ -139,8 +139,8 @@ Item {
 
     function missingSchemeTypes() {
         var missing = [];
-        for (var i = 0; i < root.schemeTypes.length; i++) {
-            var t = root.schemeTypes[i];
+        for (let i = 0; i < root.schemeTypes.length; i++) {
+            const t = root.schemeTypes[i];
             if (!root.schemePreviews[t])
                 missing.push(t);
         }
@@ -155,7 +155,7 @@ Item {
             return ["-1"];
         var runs = [];
         var stale = root.sourceTriosType !== MatusConfig.matugenType;
-        for (var i = 0; i < root.sourceColors.length; i++) {
+        for (let i = 0; i < root.sourceColors.length; i++) {
             if (stale || !root.sourceTrios[String(i)])
                 runs.push(String(i));
         }
@@ -237,8 +237,8 @@ Item {
     function applySourceColors(stdoutText) {
         var colors = [];
         var lines = stdoutText.split("\n");
-        for (var i = 0; i < lines.length; i++) {
-            var line = lines[i].trim();
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
             if (/^#[0-9a-fA-F]{6}$/.test(line))
                 colors.push(line);
         }
@@ -275,11 +275,11 @@ Item {
     function loadSchemeCache(text) {
         if (text && text.length > 0) {
             try {
-                var parsed = JSON.parse(text);
-                var cached = parsed.version === 1 ? parsed.schemes : null;
+                const parsed = JSON.parse(text);
+                const cached = parsed.version === 1 ? parsed.schemes : null;
                 if (cached && typeof cached === "object") {
-                    var next = {};
-                    for (var k in cached)
+                    const next = {};
+                    for (let k in cached)
                         next[k] = cached[k];
                     root.schemePreviews = next;
                 }
@@ -295,13 +295,13 @@ Item {
     function loadSourceColorsCache(text) {
         if (text && text.length > 0) {
             try {
-                var parsed = JSON.parse(text);
+                const parsed = JSON.parse(text);
                 if (parsed.version === 1) {
                     if (parsed.colors && parsed.colors.length > 0)
                         root.sourceColors = parsed.colors;
                     if (parsed.trios && typeof parsed.trios === "object" && parsed.type === MatusConfig.matugenType) {
-                        var next = {};
-                        for (var k in parsed.trios)
+                        const next = {};
+                        for (let k in parsed.trios)
                             next[k] = parsed.trios[k];
                         root.sourceTrios = next;
                         root.sourceTriosType = parsed.type;
@@ -318,10 +318,10 @@ Item {
     function loadIndexes(text) {
         if (text && text.length > 0) {
             try {
-                var parsed = JSON.parse(text);
+                const parsed = JSON.parse(text);
                 if (parsed.version === 1 && parsed.indexes && typeof parsed.indexes === "object") {
-                    var next = {};
-                    for (var k in parsed.indexes)
+                    const next = {};
+                    for (let k in parsed.indexes)
                         next[k] = parsed.indexes[k];
                     root.indexes = next;
                 }
@@ -491,7 +491,9 @@ Item {
         onResult: (item, stdoutText) => {
             if (item === "-1") {
                 root.applySourceColors(stdoutText);
-                sourceBatch.queue = root.missingSourceRuns();
+                // Parse produced nothing (exit 0 but no valid hex lines):
+                // drain instead of re-queueing "-1" — that would loop forever.
+                sourceBatch.queue = root.sourceColors.length > 0 ? root.missingSourceRuns() : [];
             } else {
                 root.applyTrioRun(item, stdoutText);
             }
@@ -540,7 +542,7 @@ Item {
                 root.ensureSchemePreviews();
                 root.ensureSourceColors();
             } else {
-                var dp = MatusWallpaperService.defaultPath();
+                const dp = MatusWallpaperService.defaultPath();
                 if (processedPath !== dp) {
                     MatusLogger.warn("Mat", "recolor failed for \"" + processedPath + "\", falling back to default");
                     imagePath = dp;
@@ -627,7 +629,7 @@ Item {
             if (batch.liveKey !== batch.batchKey) {
                 batch.queue = [];
             } else {
-                var item = batch.queue.shift();
+                const item = batch.queue.shift();
                 if (exitCode !== 0)
                     MatusLogger.warn(batch.tag, "dry run failed (" + item + "): " + batch.stderrText);
                 else
