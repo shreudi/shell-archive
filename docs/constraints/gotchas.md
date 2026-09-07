@@ -1,5 +1,5 @@
 # Quickshell & Wayland Gotchas
-`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha, HoverHandler, MouseArea, hover shadow, z-order, activePopups, mid-close reversal, special workspace, HyprlandFocusGrab, focus restoration, toplevel activation, LazyLoader, incubation, force-complete, hover synthesis, velocity tracker, flick momentum, epoch timestamp, QEventPoint, stationary cursor, wifiEnabled, rfkill, optimistic echo, NetworkManager, double edge, edge-triggered animation, HorizontalFlick, WheelHandler, contentX, mouse wheel`
+`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha, HoverHandler, MouseArea, hover shadow, z-order, activePopups, mid-close reversal, special workspace, HyprlandFocusGrab, focus restoration, toplevel activation, LazyLoader, incubation, force-complete, hover synthesis, velocity tracker, flick momentum, epoch timestamp, QEventPoint, stationary cursor, wifiEnabled, rfkill, optimistic echo, NetworkManager, double edge, edge-triggered animation, HorizontalFlick, WheelHandler, contentX, mouse wheel, Variants, delegate, required property, modelData, duplicate declaration, freeze-frame, grim, ppm, snipper`
 
 This document captures critical architectural quirks, race conditions, and silent failures within Quickshell and Wayland APIs, along with proven workarounds.
 
@@ -274,3 +274,22 @@ FileView {
 *   **Problem:** With `caching = true` in the user's matugen config, matugen caches generated palettes per image at `~/.cache/matugen/images/<name>.<content-hash>.<SchemeType>.<x>.<x>.<x>.json`. On a cache hit it skips the extraction **and generation pipeline entirely** — and the cache key does **not** include the source color index. Every run with a different `--source-color-index` therefore silently returns the originally-cached palette (verified empirically: identical output for indices 0–3 on a cached image; distinct palettes once the cache entries are removed). This affects real runs and `--dry-run` runs alike — and a dry run re-caches its result, so it can also *poison* the next real run at a different index.
 *   **Rule:** Every shell-driven matugen invocation goes through `MatusMatugenService.cachedMatugenCommand()` — a single `sh -c` chain that `rm -f`s the image's cache entries (`<dir>/<filename>.*.json`, glob left unquoted so the shell expands it; the path prefix is `shq`-quoted) before `exec`-ing the real command. One process, no clear/run race, exit codes propagate through `exec`.
 *   **Cost:** shell-driven runs always regenerate (~1s) instead of hitting matugen's cache. Correctness beats the latency; if it ever matters, track the cached index per image and skip the clear only on a match.
+
+---
+
+## 19. `Variants` Delegates: Never Redeclare `required property modelData` Inside the Component File
+*   **Problem:** A `Variants` delegate whose root component *also* declares `required property var modelData` in its own file fails creation with `Required property modelData was not initialized` followed by `failed to create variant` — even though `Variants` passes `modelData` in `createWithInitialProperties` (verified in `src/core/variants.cpp`: the initial-property map is `{modelData: variant}`). Quickshell reports the failure as a bare qWarning at boot; the affected per-screen surface silently never exists (hit in `Modules/ScreenSnip/SnipOverlay.qml` — no overlay mapped, no shortcut feedback).
+*   **Root Cause:** `modelData` must be declared exactly once. The outer delegate instance (in the host file, e.g. `ShellWindow { required property var modelData ... }`) is the declaration site; redeclaring it in the component's own root is a duplicate property, and Qt reports it as an unsatisfied required property instead of the real error.
+*   **Rule:** For per-screen/`Quickshell.screens` modules, declare `required property var modelData` ONLY in the host file's delegate. The component file binds nothing to it directly — the host passes what the component needs (`screen: modelData`, `host: root`) as ordinary bindings.
+*   **Pattern (`ScreenSnip.qml`):**
+```qml
+Variants {
+    model: Quickshell.screens
+    SnipOverlay {
+        required property var modelData  // the ONLY declaration
+        screen: modelData
+        host: root
+    }
+}
+```
+*   **Related (snipper freeze-frame):** the two-phase open — spawn `grim -t ppm` as a `Process` bound to `snipOpen`, map the overlay only on `onExited` — exists so the dim/scrim layer is never baked into the capture. A live `ScreencopyView` or post-map capture would race the overlay's own pixels into the shot. PPM (not PNG) is the deliberate format: raw decode is near-memcpy, keeping the sync-decode `Image` (`asynchronous: false`) off the frame budget.
