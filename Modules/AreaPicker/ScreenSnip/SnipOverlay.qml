@@ -456,7 +456,7 @@ PanelWindow {
         // Vertical crosshair aim line
         Rectangle {
             z: 9998
-            visible: inputArea.containsMouse && !root.fullscreenMode && !root.dragging && (root.host === null || !root.host.closing)
+            visible: inputArea.containsMouse && !root.fullscreenMode && (root.host === null || !root.host.closing)
             opacity: 0.3
             x: inputArea.mouseX
             width: 1
@@ -468,7 +468,7 @@ PanelWindow {
         // Horizontal crosshair aim line
         Rectangle {
             z: 9998
-            visible: inputArea.containsMouse && !root.fullscreenMode && !root.dragging && (root.host === null || !root.host.closing)
+            visible: inputArea.containsMouse && !root.fullscreenMode && (root.host === null || !root.host.closing)
             opacity: 0.3
             y: inputArea.mouseY
             height: 1
