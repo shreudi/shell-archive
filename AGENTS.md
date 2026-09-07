@@ -240,12 +240,11 @@ The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`doc
 - Global shortcuts are triggered via Hyprland using Lua expression dispatch:
   - In QML: `Hyprland.dispatch("hl.dsp.global('matushell:<name>')")` (requires `import Quickshell.Hyprland`)
   - In shell scripts: `hyprctl dispatch "hl.dsp.global('matushell:<name>')"`
-- Test script: `./scripts/test-shortcuts.sh` — tests all registered GlobalShortcuts (shell toggles + OSD)
 - Keybinds are defined in Lua:
   - Core window-management binds: `dots/hypr/hyprland/keybinds.lua` (always loaded, shell-agnostic)
   - Shell-specific binds (matushell globals, gestures): `dots/hypr/shell/matus.lua` (loaded only when `current-shell == "matus"`)
   - Syntax: `hl.bind("<keyspec>", hl.dsp.global("matushell:<name>"))` or `hl.bind("<keyspec>", hl.dsp.exec_cmd("<cmd>"), { locked = true })`
-- When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in the appropriate `.lua` file, and add a test case in `test-shortcuts.sh`
+- When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in the appropriate `.lua` file, and add a test case in `test-shortcuts.sh`, but DO NOT RUN THEM LET USER MANUALLY RUN AND TEST AND NEVER RUN THIS YOURSELF.
 - OSD architecture uses a split approach — see `docs/architecture/system-services.md` section 3 for details:
   - **Audio**: XF86Audio Hyprland binds intentionally omitted (wireplumber handles natively, causes double-step). OSD reacts to Pipewire changes via `Connections` on `MatusAudioService`. PC users bind volume to non-XF86 keys (Super+up/down) via `GlobalShortcut`.
   - **Brightness**: GlobalShortcut-based (no double-fire issue on laptops). Both XF86 and fallback binds use GlobalShortcuts.
