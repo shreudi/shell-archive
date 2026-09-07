@@ -8,7 +8,7 @@ BOLD="\033[1m"
 GREEN="\033[0;32m"
 RESET="\033[0m"
 
-mapfile -t qml_files < <(find "$ROOT_DIR" -name '*.qml' -not -path '*/build/*' -not -path '*/.opencode/*' -not -path '*/.claude/*' | sort)
+mapfile -t qml_files < <(find "$ROOT_DIR" -name '*.qml' -not -path '*/build/*' -not -path '*/.pi/*' -not -path '*/.opencode/*' -not -path '*/.agents/*' -not -path '*/.claude/*' | sort)
 
 if [ ${#qml_files[@]} -eq 0 ]; then
     echo "No QML files found."

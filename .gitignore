@@ -42,5 +42,5 @@ dist/
 .sandbox-*/
 .clawd-todos.json
 
-# Opencode artifacts
-.opencode/plans/
+# Pi artifacts
+.pi/plans/

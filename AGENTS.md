@@ -49,7 +49,7 @@ Rules:
 
 ### Skills & Documentation
 
-Agent skills (`.opencode/skills/`) provide specialized workflows. Load the relevant skill before starting a task:
+Agent skills (`.pi/skills/`) provide specialized workflows. Load the relevant skill before starting a task:
 
 | Skill | When to load |
 |-------|-------------|
@@ -187,7 +187,7 @@ Matushell/
 
 ### Code write styling
 
-QML code MUST follow the `refactor-readability` skill (`.opencode/skills/refactor-readability/SKILL.md`) — its rules are authoritative for new and refactored code:
+QML code MUST follow the `refactor-readability` skill (`.pi/skills/refactor-readability/SKILL.md`) — its rules are authoritative for new and refactored code:
 
 - **Separation of concerns**: Layout components focus purely on layout and presentation — keep logic out of them. Do not inline popup/overlay instantiations, their toggle connections, complex input masks, or `GlobalShortcut`/event bindings inside layout files. Centralize each concern in a dedicated sibling file (e.g. a `<Module>Overlays`, `<Module>Shortcuts`, or `<Module>Mask` file) — pick the split that matches the module's shape.
 - **No underscore prefix**: NEVER prefix properties or functions with `_`, public or private. Distinguish private vs public API through grouping and comments (`// --- Local State ---`), not naming conventions.
