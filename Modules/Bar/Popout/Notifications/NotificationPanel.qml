@@ -57,6 +57,14 @@ Item {
             tabStack.pop();
     }
 
+    function resetEntrance() {
+        headerTextAnim.reset();
+    }
+
+    function startEntrance() {
+        headerTextAnim.start();
+    }
+
     function open() {
         if (!bar || isOpen)
             return;
@@ -78,6 +86,16 @@ Item {
     }
 
     anchors.fill: parent
+    onIsOpenChanged: {
+        if (!isOpen)
+            return;
+        resetEntrance();
+        Qt.callLater(startEntrance);
+    }
+    Component.onCompleted: {
+        if (isOpen)
+            Qt.callLater(startEntrance);
+    }
 
     // Refreshes relative "5m ago" timestamps on cards while open
     Timer {
@@ -120,7 +138,10 @@ Item {
         popupHeight: root.sessionMaxHeight
         contentHeight: root.contentHeight
         onCloseRequested: root.close()
-        onCloseFinished: root.closeFinished()
+        onCloseFinished: {
+            root.setTab(0);
+            root.closeFinished();
+        }
 
         // Panel content: header buttons + animated tab stack
         ColumnLayout {
@@ -167,6 +188,41 @@ Item {
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeNormal
                         font.variableAxes: Theming.fontAxesDemiBold
+                        onTextChanged: {
+                            if (root.isOpen && !headerTextAnim.running)
+                                headerChangeAnim.restart();
+                        }
+
+                        PopAnim {
+                            id: headerTextAnim
+
+                            target: headerText
+                            delayBase: 160
+                        }
+
+                        ParallelAnimation {
+                            id: headerChangeAnim
+
+                            NumberAnimation {
+                                target: headerText
+                                property: "opacity"
+                                from: 0.2
+                                to: 1.0
+                                duration: Theming.motionDurationFastEffects
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Theming.motionCurveFastEffects
+                            }
+
+                            NumberAnimation {
+                                target: headerText
+                                property: "scale"
+                                from: 0.92
+                                to: 1.0
+                                duration: Theming.motionDurationFastSpatial
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Theming.motionCurveFastSpatial
+                            }
+                        }
                     }
                 }
 
@@ -295,7 +351,7 @@ Item {
 
     // One notifications/history page: card list + floating clear button +
     // animated empty state..
-    component NotificationTab: Item {
+    component NotificationTab: Rectangle {
         id: tab
 
         // --- Public API ---
@@ -335,6 +391,14 @@ Item {
                 emptyLeapTimer.start();
         }
 
+        onEmptyChanged: {
+            if (empty && visible && panelOpen) {
+                emptyCookie.triggerLeap();
+                resetEntrance();
+                Qt.callLater(startEntrance);
+            }
+        }
+
         // Slide channel driven by the StackView tab transitions
         transform: Translate {
             id: tabSlide
@@ -342,6 +406,9 @@ Item {
 
         width: tabStack.width
         height: tabStack.height
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+        radius: Theming.radiusLg
+        clip: true
 
         // Card list + floating Clear button
         Item {
@@ -352,10 +419,8 @@ Item {
             ListView {
                 id: notifListView
 
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
+                anchors.fill: parent
+                anchors.margins: Theming.panelPaddingSm
                 spacing: Theming.spacing
                 clip: true
                 model: ScriptModel {
@@ -459,20 +524,9 @@ Item {
         }
 
         // Empty state with animated cookie icon and caption
-        Rectangle {
+        Item {
             anchors.fill: parent
             visible: tab.empty
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
-            radius: Theming.radiusLg
-
-            // when clearing so visible changed immediately plays the anim
-            onVisibleChanged: {
-                if (visible && tab.panelOpen) {
-                    emptyCookie.triggerLeap();
-                    tab.resetEntrance();
-                    Qt.callLater(tab.startEntrance);
-                }
-            }
 
             Item {
                 anchors.fill: parent

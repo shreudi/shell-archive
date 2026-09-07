@@ -89,9 +89,9 @@ MaterialShape {
         width: root.width * 0.5
         height: root.height * 0.5
         radius: width / 2
-        color: Theming.surfaceContainerHigh
+        color: Theming.surfaceContainerHighest
         border.width: 1.5
-        border.color: Theming.surfaceContainerHigh
+        border.color: Theming.surfaceContainerHighest
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         anchors.bottomMargin: -2
