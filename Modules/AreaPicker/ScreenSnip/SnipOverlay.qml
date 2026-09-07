@@ -154,6 +154,7 @@ PanelWindow {
     function syncModeGeometry() {
         if (root.fullscreenMode) {
             root.hoveredWindow = null;
+            root.cachedWindows = [];
             root.selX = 0;
             root.selY = 0;
             root.selWidth = root.width;
@@ -163,6 +164,7 @@ PanelWindow {
             cursorPosProcess.running = true;
         } else {
             root.hoveredWindow = null;
+            root.cachedWindows = [];
             root.selX = 0;
             root.selY = 0;
             root.selWidth = 0;

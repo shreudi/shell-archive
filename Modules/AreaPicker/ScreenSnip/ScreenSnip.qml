@@ -47,13 +47,15 @@ Item {
     function openMode(mode) {
         closeFadeTimer.stop();
         root.closing = false;
+        root.currentMode = mode;
         if (root.snipOpen) {
-            root.currentMode = mode;
+            if (mode === ScreenSnip.Mode.Window)
+                Hyprland.refreshToplevels();
             return;
         }
-        root.currentMode = mode;
         root.snipOpen = true;
-        Hyprland.refreshToplevels();
+        if (mode === ScreenSnip.Mode.Window)
+            Hyprland.refreshToplevels();
         MatusLogger.log("Snip", "Opening snipper (mode " + mode + ")");
     }
 
@@ -105,6 +107,11 @@ Item {
     function deleteSnip() {
         root.previewOpen = false;
         Quickshell.execDetached(["bash", "-c", "wl-copy --clear && rm -f '" + root.cropPath + "'"]);
+    }
+
+    onCurrentModeChanged: {
+        if (root.snipOpen && root.currentMode === ScreenSnip.Mode.Window)
+            Hyprland.refreshToplevels();
     }
 
     // Cancel fade: overlays animate over motionDurationFastEffects; the
