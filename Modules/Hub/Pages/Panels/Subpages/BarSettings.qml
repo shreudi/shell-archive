@@ -263,7 +263,7 @@ Column {
         value: MatusConfig.barWidth
         from: 20
         to: 100
-        stepSize: 5
+        stepSize: 2
         suffix: "%"
         onValueModified: function (newValue) {
             MatusConfig.barWidth = newValue;
