@@ -19,65 +19,166 @@ PanelWindow {
 
     // --- Local State ---
     readonly property var monitor: Hyprland.monitorFor(root.screen)
-
     readonly property string monitorName: root.monitor ? root.monitor.name : ""
-
     readonly property real monitorScale: root.monitor ? root.monitor.scale : 1
-
     readonly property string capturePath: (root.host ? root.host.snipDir : "/tmp") + "/" + root.monitorName + ".ppm"
-
     readonly property bool windowMode: root.host !== null && root.host.currentMode === ScreenSnip.Mode.Window
-
     readonly property bool fullscreenMode: root.host !== null && root.host.currentMode === ScreenSnip.Mode.Fullscreen
 
-    readonly property bool selWindow: root.windowMode && !root.dragging ? root.hoveredWindow : null
+    // Filtered Hyprland toplevels for this monitor, sorted by z-order (tiled first, floating last)
+    readonly property var windows: {
+        const list = [];
+        const toplevels = Hyprland.toplevels;
+        if (!toplevels)
+            return list;
+        const all = (typeof toplevels.values === "function") ? Array.from(toplevels.values()) : (toplevels.values || toplevels);
+        for (let i = 0; i < all.length; i++) {
+            const w = all[i];
+            if (w && w.monitor && root.monitor && w.monitor.name === root.monitor.name)
+                list.push(w);
+        }
+        list.sort(function (a, b) {
+            const aFloating = (a.lastIpcObject && a.lastIpcObject.floating) ? 1 : 0;
+            const bFloating = (b.lastIpcObject && b.lastIpcObject.floating) ? 1 : 0;
+            if (aFloating !== bFloating)
+                return aFloating - bFloating;
+            const aFocus = (a.lastIpcObject && a.lastIpcObject.focusHistoryID !== undefined) ? a.lastIpcObject.focusHistoryID : 999;
+            const bFocus = (b.lastIpcObject && b.lastIpcObject.focusHistoryID !== undefined) ? b.lastIpcObject.focusHistoryID : 999;
+            return bFocus - aFocus;
+        });
+        return list;
+    }
 
     property bool preparationDone: false
-
     property var hoveredWindow: null
-    // Live selection rect in local logical coordinates.
-
     property bool dragging: false
-
     property real pressX: 0
-
     property real pressY: 0
-
     property real curX: 0
-
     property real curY: 0
 
-    // Window mode snaps the selection itself to the hovered client (the
-    // cutout, border and label follow); region mode tracks the drag.
-    readonly property real selX: root.fullscreenMode ? 0 : root.selWindow ? root.selWindow.at[0] - root.monitor.x : Math.min(root.pressX, root.curX)
-
-    readonly property real selY: root.fullscreenMode ? 0 : root.selWindow ? root.selWindow.at[1] - root.monitor.y : Math.min(root.pressY, root.curY)
-
-    readonly property real selWidth: root.fullscreenMode ? root.width : root.selWindow ? root.selWindow.size[0] : Math.abs(root.curX - root.pressX)
-
-    readonly property real selHeight: root.fullscreenMode ? root.height : root.selWindow ? root.selWindow.size[1] : Math.abs(root.curY - root.pressY)
+    // Selection rect in local logical coordinates
+    property real selX: 0
+    property real selY: 0
+    property real selWidth: 0
+    property real selHeight: 0
+    property bool animateSelection: false
 
     // --- Signals ---
     signal snipped(var screenItem, string monitorName, int cropX, int cropY, int cropWidth, int cropHeight)
     signal cancelled
 
     // --- Functions ---
-    function updateHoveredWindow(localX, localY) {
+    function hitWindow(localX, localY) {
+        if (!root.monitor || !root.monitor.lastIpcObject)
+            return null;
+        const mx0 = root.monitor.lastIpcObject.x;
+        const my0 = root.monitor.lastIpcObject.y;
+        const list = root.windows;
+        for (let i = list.length - 1; i >= 0; i--) {
+            const w = list[i];
+            if (!w || !w.lastIpcObject)
+                continue;
+            if (w.lastIpcObject.mapped === false || w.lastIpcObject.hidden === true)
+                continue;
+            const winWsId = w.workspace ? w.workspace.id : (w.lastIpcObject.workspace ? w.lastIpcObject.workspace.id : -1);
+            const activeWsId = root.monitor.activeWorkspace ? root.monitor.activeWorkspace.id : -1;
+            if (winWsId !== activeWsId && !w.lastIpcObject.pinned)
+                continue;
+            const wx = w.lastIpcObject.at[0] - mx0;
+            const wy = w.lastIpcObject.at[1] - my0;
+            const ww = w.lastIpcObject.size[0];
+            const wh = w.lastIpcObject.size[1];
+            if (localX >= wx && localX <= wx + ww && localY >= wy && localY <= wy + wh) {
+                return {
+                    x: wx,
+                    y: wy,
+                    w: ww,
+                    h: wh,
+                    clientClass: w.lastIpcObject.class || "",
+                    title: w.lastIpcObject.title || w.title || "",
+                    at: w.lastIpcObject.at,
+                    size: w.lastIpcObject.size
+                };
+            }
+        }
+        return null;
+    }
+
+    function updateHoveredWindow(localX, localY, immediate) {
         if (!root.windowMode || !root.monitor || !root.host) {
             root.hoveredWindow = null;
             return;
         }
-        const globalX = localX + root.monitor.x;
-        const globalY = localY + root.monitor.y;
-        const workspaceId = Hyprland.activeWorkspace ? Hyprland.activeWorkspace.id : -1;
-        root.hoveredWindow = root.host.windowList.find(function (win) {
-            return win.monitor === root.monitorName && win.workspace && win.workspace.id === workspaceId && globalX >= win.at[0] && globalX < win.at[0] + win.size[0] && globalY >= win.at[1] && globalY < win.at[1] + win.size[1];
-        }) || null;
+        const hit = root.hitWindow(localX, localY);
+        if (!hit)
+            return;
+
+        const isSameWindow = root.hoveredWindow && root.hoveredWindow.at[0] === hit.at[0] && root.hoveredWindow.at[1] === hit.at[1] && root.hoveredWindow.size[0] === hit.size[0] && root.hoveredWindow.size[1] === hit.size[1];
+        if (isSameWindow)
+            return;
+
+        root.hoveredWindow = hit;
+        if (immediate || !root.animateSelection) {
+            root.animateSelection = false;
+            root.selX = hit.x;
+            root.selY = hit.y;
+            root.selWidth = hit.w;
+            root.selHeight = hit.h;
+            root.animateSelection = true;
+        } else {
+            root.selX = hit.x;
+            root.selY = hit.y;
+            root.selWidth = hit.w;
+            root.selHeight = hit.h;
+        }
+    }
+
+    function syncModeGeometry() {
+        root.animateSelection = false;
+        if (root.fullscreenMode) {
+            root.hoveredWindow = null;
+            root.selX = 0;
+            root.selY = 0;
+            root.selWidth = root.width;
+            root.selHeight = root.height;
+        } else if (root.windowMode) {
+            cursorPosProcess.running = true;
+        } else {
+            root.hoveredWindow = null;
+            root.selX = 0;
+            root.selY = 0;
+            root.selWidth = 0;
+            root.selHeight = 0;
+        }
     }
 
     function snipWindowSelection(win) {
+        if (!win || !root.monitor || !root.monitor.lastIpcObject)
+            return;
         const scale = root.monitorScale;
-        root.snipped(root.screen, root.monitorName, Math.round((win.at[0] - root.monitor.x) * scale), Math.round((win.at[1] - root.monitor.y) * scale), Math.round(win.size[0] * scale), Math.round(win.size[1] * scale));
+        const mx0 = root.monitor.lastIpcObject.x;
+        const my0 = root.monitor.lastIpcObject.y;
+        let cropX = Math.round((win.at[0] - mx0) * scale);
+        let cropY = Math.round((win.at[1] - my0) * scale);
+        let cropWidth = Math.round(win.size[0] * scale);
+        let cropHeight = Math.round(win.size[1] * scale);
+
+        const maxW = Math.round(root.width * scale);
+        const maxH = Math.round(root.height * scale);
+        if (cropX < 0) {
+            cropWidth += cropX;
+            cropX = 0;
+        }
+        if (cropY < 0) {
+            cropHeight += cropY;
+            cropY = 0;
+        }
+        cropWidth = Math.min(cropWidth, maxW - cropX);
+        cropHeight = Math.min(cropHeight, maxH - cropY);
+
+        if (cropWidth > 0 && cropHeight > 0)
+            root.snipped(root.screen, root.monitorName, cropX, cropY, cropWidth, cropHeight);
     }
 
     function snipFullscreenSelection() {
@@ -101,26 +202,97 @@ PanelWindow {
     }
 
     onVisibleChanged: {
-        if (root.visible)
+        if (root.visible) {
             freezeFrame.forceActiveFocus();
+            root.syncModeGeometry();
+        }
+    }
+
+    Behavior on selX {
+        enabled: root.animateSelection && root.windowMode
+
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        }
+    }
+
+    Behavior on selY {
+        enabled: root.animateSelection && root.windowMode
+
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        }
+    }
+
+    Behavior on selWidth {
+        enabled: root.animateSelection && root.windowMode
+
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        }
+    }
+
+    Behavior on selHeight {
+        enabled: root.animateSelection && root.windowMode
+
+        NumberAnimation {
+            duration: Theming.motionDurationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        }
     }
 
     Connections {
+        function onCurrentModeChanged() {
+            if (root.visible)
+                root.syncModeGeometry();
+        }
+
         function onSnipOpenChanged() {
             if (root.host && !root.host.snipOpen) {
                 root.preparationDone = false;
+                root.animateSelection = false;
                 root.dragging = false;
                 root.hoveredWindow = null;
-                // Reset the drag origin too, or the previous session's
-                // selection cutout reappears the moment the dim fades in.
                 root.pressX = 0;
                 root.pressY = 0;
                 root.curX = 0;
                 root.curY = 0;
+                root.selX = 0;
+                root.selY = 0;
+                root.selWidth = 0;
+                root.selHeight = 0;
             }
         }
 
         target: root.host
+    }
+
+    // Initial cursor sync on open
+    Process {
+        id: cursorPosProcess
+
+        command: ["hyprctl", "cursorpos", "-j"]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const pos = JSON.parse(this.text.trim());
+                    if (root.monitor && root.monitor.lastIpcObject) {
+                        const localX = pos.x - root.monitor.lastIpcObject.x;
+                        const localY = pos.y - root.monitor.lastIpcObject.y;
+                        if (localX >= 0 && localX <= root.width && localY >= 0 && localY <= root.height)
+                            root.updateHoveredWindow(localX, localY, true);
+                    }
+                } catch (e) {}
+            }
+        }
     }
 
     // Freeze-frame capture: spawns when the host opens a session; the window
@@ -184,12 +356,12 @@ PanelWindow {
         // Dim, selection cutout, border, dimension badge, window class label.
         SnipSelection {
             dimActive: root.preparationDone
-            borderVisible: root.dragging || root.fullscreenMode || root.selWindow !== null
+            borderVisible: root.fullscreenMode || (root.windowMode && root.hoveredWindow !== null) || (root.dragging && root.selWidth > 0 && root.selHeight > 0)
             selX: root.selX
             selY: root.selY
             selWidth: root.selWidth
             selHeight: root.selHeight
-            highlightLabel: root.selWindow ? root.selWindow.class : ""
+            highlightLabel: root.windowMode && root.hoveredWindow ? (root.hoveredWindow.clientClass || root.hoveredWindow.title) : ""
         }
 
         // Selection input: left-drag carves a region, right-click cancels,
@@ -209,36 +381,46 @@ PanelWindow {
                     root.cancelled();
                     return;
                 }
-                root.updateHoveredWindow(mouse.x, mouse.y);
-                root.dragging = true;
-                root.pressX = mouse.x;
-                root.pressY = mouse.y;
-                root.curX = mouse.x;
-                root.curY = mouse.y;
-            }
-            onPositionChanged: mouse => {
-                if (root.dragging) {
+                if (root.windowMode) {
+                    root.updateHoveredWindow(mouse.x, mouse.y, false);
+                } else {
+                    root.animateSelection = false;
+                    root.dragging = true;
+                    root.pressX = mouse.x;
+                    root.pressY = mouse.y;
                     root.curX = mouse.x;
                     root.curY = mouse.y;
-                } else if (root.windowMode) {
-                    root.updateHoveredWindow(mouse.x, mouse.y);
+                    root.selX = mouse.x;
+                    root.selY = mouse.y;
+                    root.selWidth = 0;
+                    root.selHeight = 0;
+                }
+            }
+            onPositionChanged: mouse => {
+                if (root.windowMode) {
+                    root.updateHoveredWindow(mouse.x, mouse.y, false);
+                } else if (root.dragging) {
+                    root.curX = mouse.x;
+                    root.curY = mouse.y;
+                    root.selX = Math.min(root.pressX, mouse.x);
+                    root.selY = Math.min(root.pressY, mouse.y);
+                    root.selWidth = Math.abs(mouse.x - root.pressX);
+                    root.selHeight = Math.abs(mouse.y - root.pressY);
                 }
             }
             onReleased: mouse => {
-                if (!root.dragging)
-                    return;
-                root.dragging = false;
-                if (root.fullscreenMode) {
-                    root.snipFullscreenSelection();
-                    return;
-                }
-                // A click (vs a drag) confirms the targeted window, if any.
-                const moved = Math.abs(mouse.x - root.pressX) + Math.abs(mouse.y - root.pressY);
-                if (moved < 4) {
+                if (root.windowMode) {
                     if (root.hoveredWindow)
                         root.snipWindowSelection(root.hoveredWindow);
                     return;
                 }
+                if (root.fullscreenMode) {
+                    root.snipFullscreenSelection();
+                    return;
+                }
+                if (!root.dragging)
+                    return;
+                root.dragging = false;
                 const cropWidth = Math.round(root.selWidth * root.monitorScale);
                 const cropHeight = Math.round(root.selHeight * root.monitorScale);
                 // Tiny rect = a click, not a drag — ignore it.
