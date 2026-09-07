@@ -22,7 +22,7 @@ ClippingRectangle {
     // --- Layout & Geometry ---
     Layout.fillWidth: true
     implicitHeight: 50 * Theming.paddingMultiplier
-    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surface, MatusConfig.layerTransparency)
     topLeftRadius: height / 2
     topRightRadius: height / 2
     bottomLeftRadius: Theming.radiusSm
@@ -46,7 +46,26 @@ ClippingRectangle {
         running: root.showProgress
     }
 
+    // Hover overlay when interactive
+    Rectangle {
+        anchors.fill: parent
+        topLeftRadius: root.topLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        bottomRightRadius: root.bottomRightRadius
+        color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
+        visible: root.interactive && headerMa.containsMouse
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Theming.plainDurationShort3
+            }
+        }
+    }
+
     MouseArea {
+        id: headerMa
+
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor

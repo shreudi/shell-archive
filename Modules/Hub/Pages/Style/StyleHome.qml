@@ -177,7 +177,7 @@ HubPageBase {
             Layout.preferredHeight: 292 * Theming.spacingMultiplier
 
             radius: 24 * Theming.radiusMultiplier
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+            color: Theming.withAlpha(Theming.surface, MatusConfig.layerTransparency)
             clip: true
             opacity: pickerEnabled ? 1.0 : Theming.opacityDisabled
 

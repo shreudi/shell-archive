@@ -130,11 +130,11 @@ MatusConnectedRect {
                                 radius: Theming.radiusPill
                                 color: isDragging ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
 
-                                // Neutral overlay for hover/press feedback
+                                // Primary overlay for hover/press feedback
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: parent.radius
-                                    color: Theming.withAlpha(Theming.surfaceOn, chip.stateOpacity)
+                                    color: Theming.withAlpha(Theming.primary, chip.stateOpacity)
 
                                     Behavior on color {
                                         ColorAnimation {

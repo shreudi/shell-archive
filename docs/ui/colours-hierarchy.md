@@ -33,18 +33,22 @@ Desktop / Wallpaper
   │    ├─ Drawers / Launcher (Launcher search field, Calculator result card, Clipboard loading placeholder)
   │    └─ Settings Hub Containers (HubSidebar.qml, HubPageBase.qml Header & Body cards)
   │
-  ├─ 3. Nested Elevated Rows & Detail Cards (Theming.surfaceContainerHigh / surfaceContainerHighest) — Tone 17 / 22
+  ├─ 3. Nested Inset Rows & Cards (Theming.surface with layerTransparency) — Tone 6
   │    ├─ Control Center Device List (DeviceListRow, DeviceListHeader, DeviceListCap)
   │    ├─ Notification Panel Cards (NotificationPanelCard inside tabBody)
-  │    ├─ Settings Hub Rows & Primary Cards (MatusConnectedRow / MatusConnectedRect settings rows, StyleHome preview & colour cards, WallpaperPicker cards)
-  │    ├─ Placed Widget & Badge Chips (BarWidgetPicker placed chips, WallpaperPicker floating badge pills)
+  │    ├─ Settings Hub Rows (MatusConnectedRow / MatusConnectedRect settings rows)
+  │    ├─ Settings Hub Sidebar Inactive Tabs (HubTabButton)
   │    └─ Inactive Button Base (MatusButton.qml default)
   │
-  ├─ 4. Expressive Sliders & Progress Track (Material 3 Expressive + Caelestia)
+  ├─ 4. Elevated Chips & Badges (Theming.surfaceContainerHighest) — Tone 22
+  │    ├─ Placed Widget & Badge Chips (BarWidgetPicker placed chips, WallpaperPicker floating badge pills)
+  │    └─ StyleHome preview cards
+  │
+  ├─ 5. Expressive Sliders & Progress Track (Material 3 Expressive + Caelestia)
   │    ├─ Active track / fill: Theming.primary
   │    └─ Inactive track: Theming.secondaryContainer
   │
-  └─ 5. State Layers & Interaction Overlays
+  └─ 6. State Layers & Interaction Overlays
        ├─ Neutral Hover Overlay: Theming.surfaceOn with 8% opacity (Theming.opacityHover)
        ├─ Neutral Press Overlay: Theming.surfaceOn with 12% opacity (Theming.opacityPress)
        └─ Active Element Hover/Press/Ripple: Theming.primaryOn or Theming.secondaryContainerOn
@@ -65,15 +69,20 @@ Interactive pills, section containers, search fields, and metric cards resting o
 - **Settings Hub Containers:** The navigation sidebar (`HubSidebar.qml`) and page canvas cards (`HubPageBase.qml` Header & Body cards) sit at this tier resting on the Hub's `Theming.surface` window base.
 - **Transparency:** Scaled by `MatusConfig.layerTransparency`.
 
-### Tier 3: Nested Elevated Rows & Cards (`Theming.surfaceContainerHigh` / `surfaceContainerHighest`)
-Elements grouped inside a `surfaceContainer` section step up further to `surfaceContainerHigh` (Tone 17), elevating to `surfaceContainerHighest` (Tone 22) on mouse hover or touch press.
-- **Settings Hub Rows & Cards:** All settings rows (`MatusConnectedRow`, `MatusConnectedRect`), preview cards (`StyleHome.qml` wallpaper & color cards, `WallpaperPicker.qml` cards), and draggable/floating chips (`BarWidgetPicker.qml` placed chips, `WallpaperPicker.qml` badge pills) sit at this tier above the `surfaceContainer` body canvas.
+### Tier 3: Nested Inset Rows & Cards (`Theming.surface`)
+Elements nested inside a `surfaceContainer` section (Tone 12) drop to `Theming.surface` (Tone 6) to create a carved, recessed cut-out effect matching the base canvas. This avoids translucent wallpaper wash-out and boosts text legibility.
+- **Settings Hub Rows:** All settings rows (`MatusConnectedRow`, `MatusConnectedRect`) and inactive sidebar tabs (`HubTabButton.qml`) sit at this tier inside the `surfaceContainer` body/sidebar.
+- **Control Center & Notifications:** CC device list rows and notification cards also sit at this tier inside their `surfaceContainer` host panels.
+- **Hover States:** Elevate to `surfaceContainerHighest` (Tone 22) on mouse hover or touch press.
 
-### Tier 4: Sliders & Expressive Accents (`Theming.secondaryContainer`)
+### Tier 4: Elevated Chips & Badges (`Theming.surfaceContainerHighest`)
+Draggable/floating chips (`BarWidgetPicker.qml` placed chips, `WallpaperPicker.qml` badge pills) sit at Tone 22.
+
+### Tier 5: Sliders & Expressive Accents (`Theming.secondaryContainer`)
 Sliders (`MatusSlider`, `MatusWaveSlider`) use `Theming.primary` for the active track/playhead and `Theming.secondaryContainer` for the inactive track, matching Material 3 Expressive slider specs and Caelestia's `StyledSlider.qml`.
 
-### Tier 5: State Layers (`Theming.surfaceOn`)
-Hover overlays (8%) and press ripples (12%) use neutral `Theming.surfaceOn` on standard items, while active/accented controls use `Theming.primaryOn` or `Theming.secondaryContainerOn`.
+### Tier 6: State Layers (`Theming.surfaceOn` & `Theming.primary`)
+Hover overlays (8%) and press ripples (12%) use `Theming.primary` on Hub and Control Center interactive rows, quick action buttons, chips, and inactive tabs (matching `MatusConnectedRow`), neutral `Theming.surfaceOn` on standard shell controls, and `Theming.primaryContainerOn` on active controls.
 
 ---
 
@@ -87,11 +96,12 @@ Hover overlays (8%) and press ripples (12%) use neutral `Theming.surfaceOn` on s
 | OSD Background | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
 | Settings Hub Window (deliberate deviation) | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
 | Settings Hub Sidebar & PageBase Cards | `Theming.surfaceContainer` | `Colours.tPalette.m3surfaceContainer` | Tone 12 |
-| Settings Hub Rows & Preview Cards | `Theming.surfaceContainerHigh` | `Colours.tPalette.m3surfaceContainerHigh` | Tone 17 |
+| Settings Hub Rows & Inactive Tabs | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
 | Settings Hub Badges & Draggable Chips | `Theming.surfaceContainerHighest` | `Colours.tPalette.m3surfaceContainerHighest` | Tone 22 |
 | Bar Widget Pills | `Theming.surfaceContainer` | `Colours.tPalette.m3surfaceContainer` | Tone 12 |
 | CC Sections & Dashboard Cards | `Theming.surfaceContainer` | `Colours.tPalette.m3surfaceContainer` | Tone 12 |
 | Notification Panel Tab Body | `Theming.surfaceContainer` | `Colours.tPalette.m3surfaceContainer` | Tone 12 |
-| CC Device Rows & Detail Lists | `Theming.surfaceContainerHigh` | `Colours.tPalette.m3surfaceContainerHigh` | Tone 17 |
+| CC Device Rows & Detail Lists | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
 | Inactive Slider Track | `Theming.secondaryContainer` | `Colours.palette.m3secondaryContainer` | Accent Container |
+| Hub & CC Hover Overlays & Ripples | `Theming.primary` (0.08 / 0.12) | `Colours.palette.m3primary` | Primary State Layer |
 | Neutral Hover Overlay | `Theming.surfaceOn` (0.08) | `Colours.palette.m3onSurface` (0.08) | State Layer 8% |

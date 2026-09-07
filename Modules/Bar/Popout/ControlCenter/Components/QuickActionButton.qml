@@ -33,7 +33,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: Theming.withAlpha(root.active ? Theming.primaryOn : Theming.surfaceOn, root.stateOpacity)
+        color: Theming.withAlpha(root.active ? Theming.primaryOn : Theming.primary, root.stateOpacity)
 
         Behavior on color {
             ColorAnimation {
@@ -47,7 +47,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.radius
-        rippleColor: root.active ? Theming.primaryOn : Theming.surfaceOn
+        rippleColor: root.active ? Theming.primaryOn : Theming.primary
     }
 
     // State icon — filled when active, outlined when off
