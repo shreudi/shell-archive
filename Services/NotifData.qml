@@ -56,7 +56,7 @@ Item {
         const raw = rawImage || cachedImagePath || "";
         if (!raw)
             return false;
-        return raw.startsWith("/") || raw.startsWith("file://") || raw.startsWith("qsimage://") || raw.startsWith("http://") || raw.startsWith("https://");
+        return raw.startsWith("/") || raw.startsWith("file://") || raw.startsWith("image://") || raw.startsWith("qsimage://") || raw.startsWith("http://") || raw.startsWith("https://");
     }
     readonly property string resolvedImage: {
         const raw = rawImage || cachedImagePath || "";

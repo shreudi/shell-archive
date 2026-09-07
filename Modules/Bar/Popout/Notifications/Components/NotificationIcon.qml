@@ -25,7 +25,8 @@ MaterialShape {
             return "file://" + rawSource;
         return rawSource;
     }
-    readonly property bool hasImage: iconSource !== "" && (iconSource.startsWith("file://") || iconSource.startsWith("qsimage://") || iconSource.startsWith("http://") || iconSource.startsWith("https://"))
+    // image:// = Quickshell's icon provider scheme (theme icons from image-path hints & iconPath())
+    readonly property bool hasImage: iconSource !== "" && (iconSource.startsWith("file://") || iconSource.startsWith("image://") || iconSource.startsWith("qsimage://") || iconSource.startsWith("http://") || iconSource.startsWith("https://"))
     readonly property string iconCandidate: notifData ? (notifData.resolvedAppIconName ?? notifData.appIcon ?? "") : ""
     readonly property bool isIconName: iconCandidate !== "" && !iconCandidate.startsWith("/") && !iconCandidate.startsWith("file://") && !iconCandidate.includes("/")
     readonly property string resolvedAppIcon: isIconName ? Quickshell.iconPath(iconCandidate, true) : ""
