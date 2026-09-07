@@ -25,29 +25,8 @@ PanelWindow {
     readonly property bool windowMode: root.host !== null && root.host.currentMode === ScreenSnip.Mode.Window
     readonly property bool fullscreenMode: root.host !== null && root.host.currentMode === ScreenSnip.Mode.Fullscreen
 
-    // Filtered Hyprland toplevels for this monitor, sorted by z-order (tiled first, floating last)
-    readonly property var windows: {
-        const list = [];
-        const toplevels = Hyprland.toplevels;
-        if (!toplevels)
-            return list;
-        const all = (typeof toplevels.values === "function") ? Array.from(toplevels.values()) : (toplevels.values || toplevels);
-        for (let i = 0; i < all.length; i++) {
-            const w = all[i];
-            if (w && w.monitor && root.monitor && w.monitor.name === root.monitor.name)
-                list.push(w);
-        }
-        list.sort(function (a, b) {
-            const aFloating = (a.lastIpcObject && a.lastIpcObject.floating) ? 1 : 0;
-            const bFloating = (b.lastIpcObject && b.lastIpcObject.floating) ? 1 : 0;
-            if (aFloating !== bFloating)
-                return aFloating - bFloating;
-            const aFocus = (a.lastIpcObject && a.lastIpcObject.focusHistoryID !== undefined) ? a.lastIpcObject.focusHistoryID : 999;
-            const bFocus = (b.lastIpcObject && b.lastIpcObject.focusHistoryID !== undefined) ? b.lastIpcObject.focusHistoryID : 999;
-            return bFocus - aFocus;
-        });
-        return list;
-    }
+    // Cached Hyprland toplevels for this monitor, sorted by z-order (tiled first, floating last)
+    property var cachedWindows: []
 
     property bool preparationDone: false
     property var hoveredWindow: null
@@ -64,17 +43,57 @@ PanelWindow {
     property real selHeight: 0
     property bool animateSelection: false
 
+    // Dynamic mode cursor icon
+    readonly property string cursorIcon: {
+        if (root.dragging)
+            return "crop";
+        if (root.fullscreenMode)
+            return "fullscreen";
+        if (root.windowMode)
+            return "content_cut";
+        return "crop_free";
+    }
+
     // --- Signals ---
     signal snipped(var screenItem, string monitorName, int cropX, int cropY, int cropWidth, int cropHeight)
     signal cancelled
 
     // --- Functions ---
+    function refreshWindowCache() {
+        if (!root.monitor) {
+            root.cachedWindows = [];
+            return;
+        }
+        const list = [];
+        const toplevels = Hyprland.toplevels;
+        if (!toplevels) {
+            root.cachedWindows = [];
+            return;
+        }
+        const all = (typeof toplevels.values === "function") ? Array.from(toplevels.values()) : (toplevels.values || toplevels);
+        for (let i = 0; i < all.length; i++) {
+            const w = all[i];
+            if (w && w.monitor && w.monitor.name === root.monitor.name)
+                list.push(w);
+        }
+        list.sort(function (a, b) {
+            const aFloating = (a.lastIpcObject && a.lastIpcObject.floating) ? 1 : 0;
+            const bFloating = (b.lastIpcObject && b.lastIpcObject.floating) ? 1 : 0;
+            if (aFloating !== bFloating)
+                return aFloating - bFloating;
+            const aFocus = (a.lastIpcObject && a.lastIpcObject.focusHistoryID !== undefined) ? a.lastIpcObject.focusHistoryID : 999;
+            const bFocus = (b.lastIpcObject && b.lastIpcObject.focusHistoryID !== undefined) ? b.lastIpcObject.focusHistoryID : 999;
+            return bFocus - aFocus;
+        });
+        root.cachedWindows = list;
+    }
+
     function hitWindow(localX, localY) {
         if (!root.monitor || !root.monitor.lastIpcObject)
             return null;
         const mx0 = root.monitor.lastIpcObject.x;
         const my0 = root.monitor.lastIpcObject.y;
-        const list = root.windows;
+        const list = root.cachedWindows;
         for (let i = list.length - 1; i >= 0; i--) {
             const w = list[i];
             if (!w || !w.lastIpcObject)
@@ -143,6 +162,7 @@ PanelWindow {
             root.selWidth = root.width;
             root.selHeight = root.height;
         } else if (root.windowMode) {
+            root.refreshWindowCache();
             cursorPosProcess.running = true;
         } else {
             root.hoveredWindow = null;
@@ -260,6 +280,7 @@ PanelWindow {
                 root.animateSelection = false;
                 root.dragging = false;
                 root.hoveredWindow = null;
+                root.cachedWindows = [];
                 root.pressX = 0;
                 root.pressY = 0;
                 root.curX = 0;
@@ -430,30 +451,24 @@ PanelWindow {
             }
         }
 
-        // Custom Scissors Cursor Indicator
+        // Dynamic Mode Cursor Indicator
         Rectangle {
             id: cursorIndicator
 
-            // Offset slightly so the sharp corner points at the center of the crosshair
             x: inputArea.mouseX + 8
             y: inputArea.mouseY + 8
             width: 32
             height: 32
             color: Theming.primary
-
-            // Teardrop shape
             topLeftRadius: 4
             topRightRadius: 16
             bottomLeftRadius: 16
             bottomRightRadius: 16
-
-            // Only show when hovering over the window
             visible: inputArea.containsMouse
 
             Text {
                 anchors.centerIn: parent
-                text: "content_cut"
-
+                text: root.cursorIcon
                 font.family: Theming.fontFamilyIcon
                 font.pixelSize: Theming.fontSizeNormal
                 color: Theming.primaryOn
