@@ -264,13 +264,7 @@ PanelWindow {
                         Layout.preferredWidth: root.toolbarBtnHeight
                         Layout.preferredHeight: root.toolbarBtnHeight
                         radius: root.toolbarBtnHeight / 2
-                        color: editMa.pressed ? Theming.mix(Theming.surfaceContainerHigh, Theming.surfaceOn, 0.75) : (editMa.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency + 0.4) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency))
-
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: Theming.plainDurationShort2
-                            }
-                        }
+                        color: editMa.pressed ? Theming.mix(Theming.surfaceContainerHigh, Theming.surfaceOn, 0.75) : (editMa.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency))
 
                         MatusIcon {
                             anchors.centerIn: parent
@@ -296,13 +290,7 @@ PanelWindow {
                         Layout.preferredWidth: root.toolbarBtnHeight
                         Layout.preferredHeight: root.toolbarBtnHeight
                         radius: root.toolbarBtnHeight / 2
-                        color: deleteMa.pressed ? Theming.withAlpha(Theming.error, 0.3) : (deleteMa.containsMouse ? Theming.withAlpha(Theming.error, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency))
-
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: Theming.plainDurationShort2
-                            }
-                        }
+                        color: deleteMa.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
 
                         MatusIcon {
                             anchors.centerIn: parent
