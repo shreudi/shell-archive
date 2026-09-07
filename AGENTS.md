@@ -159,6 +159,7 @@ Matushell/
 │   │   └── Components/     # OSD content cards (OsdProgress, OsdText)
 │   ├── Polkit/         # Polkit authentication dialog (wraps Quickshell PolkitAgent)
 │   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
+│   ├── ScreenSnip/     # Screen snipper (freeze-frame region/window/fullscreen picker + preview thumbnail)
 │   └── UnifiedShell/   # Single matushell:shell surface (caelestia-style: one window, everything else is an Item)
 │       ├── UnifiedShell.qml       # Thin entry: Variants over screens → ShellWindow
 │       ├── ShellWindow.qml        # The ONE PanelWindow (namespace/layer/focus/mask + z-stack)
@@ -265,6 +266,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | OSD | `matushell:osd` |
 | Lockscreen | `n/a — WlSessionLockSurface, not PanelWindow` |
 | Screen Corners | `matushell:screencorners` |
+| Screen Snipper (picker overlay + preview thumbnail) | `matushell:snip`, `matushell:snippreview` |
 | Wallpaper | `matushell:wallpaper` |
 | Visualizer | `matushell:visualizer` |
 

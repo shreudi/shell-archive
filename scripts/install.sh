@@ -325,6 +325,7 @@ PACMAN_PACKAGES=(
   hyprland
   pipewire
   wireplumber
+  libpulse
   networkmanager
   brightnessctl
   bluez
@@ -339,6 +340,8 @@ PACMAN_PACKAGES=(
   qt6-wayland
   hyprsunset
   hyprpicker
+  grim
+  swappy
   ddcutil
   libnotify
   jq

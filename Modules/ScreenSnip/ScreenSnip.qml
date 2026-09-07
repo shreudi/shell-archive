@@ -6,8 +6,10 @@ import Quickshell.Io
 import qs.Core
 
 // Screen snipper host: coordinates the per-screen freeze-frame overlays and
-// the post-capture chain (crop -> clipboard -> notify). Opened via the
-// MatusOverlays.snipRequested signal (shortcut, quick action, ...).
+// the post-capture chain (crop -> clipboard -> notify -> thumbnail). Opened
+// via openMode() — ShellOverlays consumes MatusOverlays.snipRequested, closes
+// any open panels first, then routes here so they aren't frozen into the
+// capture.
 Item {
     id: root
 
@@ -92,14 +94,6 @@ Item {
 
     Component.onCompleted: {
         MatusOverlays.snip = root;
-    }
-
-    Connections {
-        function onSnipRequested(mode) {
-            root.openMode(mode);
-        }
-
-        target: MatusOverlays
     }
 
     // One-shot client enumeration for window mode.
