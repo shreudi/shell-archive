@@ -126,7 +126,7 @@ PanelWindow {
                 Layout.preferredHeight: root.previewH
                 Layout.alignment: Qt.AlignLeft
 
-                // Dedicated background rectangle for base transparency & shadow
+                // Dedicated background rectangle for base transparency
                 Rectangle {
                     id: imageCardBg
 
@@ -135,14 +135,8 @@ PanelWindow {
                     color: Theming.surfaceContainer
                     opacity: MatusConfig.baseTransparency
 
-                    layer.enabled: MatusConfig.shadowsEnabled
+                    layer.enabled: true
                     layer.smooth: true
-                    layer.effect: MultiEffect {
-                        shadowEnabled: true
-                        shadowColor: Theming.modalShadowColor
-                        shadowOpacity: Theming.modalShadowOpacity
-                        shadowBlur: Theming.modalShadowBlur
-                    }
                 }
 
                 // Mask texture source for MultiEffect clipping
@@ -207,15 +201,6 @@ PanelWindow {
                     radius: height / 2
                     color: Theming.surfaceContainer
                     opacity: MatusConfig.baseTransparency
-
-                    layer.enabled: MatusConfig.shadowsEnabled
-                    layer.smooth: true
-                    layer.effect: MultiEffect {
-                        shadowEnabled: true
-                        shadowColor: Theming.modalShadowColor
-                        shadowOpacity: Theming.modalShadowOpacity
-                        shadowBlur: Theming.modalShadowBlur
-                    }
                 }
 
                 RowLayout {

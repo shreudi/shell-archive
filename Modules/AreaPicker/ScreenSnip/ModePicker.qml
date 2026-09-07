@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
@@ -152,21 +151,12 @@ PanelWindow {
             }
         }
 
-        // Dedicated background rectangle for base transparency and shadows
+        // Dedicated background rectangle for base transparency
         Rectangle {
             anchors.fill: parent
             radius: Theming.radiusPill
             color: Theming.surfaceContainer
             opacity: MatusConfig.baseTransparency
-
-            layer.enabled: MatusConfig.shadowsEnabled
-            layer.smooth: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: Theming.modalShadowColor
-                shadowOpacity: Theming.modalShadowOpacity
-                shadowBlur: Theming.modalShadowBlur
-            }
         }
 
         // Hover trailing layer
