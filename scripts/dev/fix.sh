@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 BOLD="\033[1m"
 GREEN="\033[0;32m"
@@ -23,4 +23,4 @@ echo -e "${BOLD}=== Fixing QML conventions ===${RESET}"
 python3 "$SCRIPT_DIR/qml-lint-conventions.py" --fix
 echo
 
-echo -e "${BOLD}${GREEN}Done. Run scripts/check.sh to verify.${RESET}"
+echo -e "${BOLD}${GREEN}Done. Run scripts/dev/check.sh to verify.${RESET}"

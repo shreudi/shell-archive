@@ -94,7 +94,7 @@ import "../../assets/emojis.js" as EmojiDB
 
 ### 3.2 Import ordering (convention linter)
 
-Group order (enforced by `scripts/qml-lint-conventions.py`):
+Group order (enforced by `scripts/dev/qml-lint-conventions.py`):
 
 1. `QtQuick` / `QtQuick.*`
 2. Other `Qt*`
@@ -156,7 +156,7 @@ Each subdirectory has a synthesized `qmldir` and symlinked `.qml` files. The `<h
 
 ## 5. Linting Pipeline
 
-### 5.1 Two-stage check (`scripts/check.sh`)
+### 5.1 Two-stage check (`scripts/dev/check.sh`)
 
 1. **`qmlformat`** — Qt's official formatter. Checks whitespace/indentation. Treated as non-failing hints in `check.sh`.
 2. **`qml-lint-conventions.py`** — Custom convention checker. Has final authority. Causes failure on violations.
@@ -169,6 +169,6 @@ Each subdirectory has a synthesized `qmldir` and symlinked `.qml` files. The `<h
 - **missing-section-separator:** Blank line required between sections.
 - **brace-spacing:** Space before `{`.
 
-### 5.3 NEVER run `scripts/fix.sh`
+### 5.3 NEVER run `scripts/dev/fix.sh`
 
 `fix.sh` runs `qmlformat --inplace` which reformats but can violate convention rules (e.g. collapsing blank lines between sections). Only use when explicitly asked, and always run `check.sh` after.

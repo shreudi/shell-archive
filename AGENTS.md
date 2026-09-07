@@ -170,7 +170,9 @@ Matushell/
 │       ├── ShellShortcuts.qml     # All global shortcuts
 │       └── ReservationWindows.qml # Invisible edge-space reservation windows
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
-├── scripts/            # Build/check/test scripts
+├── scripts/            # Shell backend & dev scripts
+│   ├── internal/             # Shell runtime backend scripts (clipwatch, wallthumb, compile-shaders)
+│   └── dev/                  # Development & CI tooling (check, fix, qmlformat, qml-lint-conventions, test-shortcuts)
 └── shell.qml           # Entry point
 ```
 
@@ -226,8 +228,8 @@ When adding a new service that needs to run at startup, add a reference to it in
 
 ### Linting and formatting
 
-- Run `./scripts/check.sh` after meaningful QML changes; it fails on formatting or convention violations.
-- Run `./scripts/fix.sh` to auto-format. Safe to use: it formats via `qmlformat.py`, which drives the same qmlls binary as the VS Code Qt/QML extension, so CLI and format-on-save always agree.
+- Run `./scripts/dev/check.sh` after meaningful QML changes; it fails on formatting or convention violations.
+- Run `./scripts/dev/fix.sh` to auto-format. Safe to use: it formats via `qmlformat.py`, which drives the same qmlls binary as the VS Code Qt/QML extension, so CLI and format-on-save always agree.
 - Never use the system `qmlformat` binary (Qt 6.11): it chokes on `pragma ComponentBehavior` files and emits buggy output (`return ;`, float rewrites, member reordering).
 - Two-stage pipeline: `qmlformat.py` (whitespace/indentation, runs first) → `qml-lint-conventions.py` (Qt coding conventions, runs second and has final authority on ordering).
 - Files that crash qmlls are reported as `SKIPPED` and left untouched.
@@ -246,7 +248,7 @@ The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`doc
   - Core window-management binds: `dots/hypr/hyprland/keybinds.lua` (always loaded, shell-agnostic)
   - Shell-specific binds (matushell globals, gestures): `dots/hypr/shell/matus.lua` (loaded only when `current-shell == "matus"`)
   - Syntax: `hl.bind("<keyspec>", hl.dsp.global("matushell:<name>"))` or `hl.bind("<keyspec>", hl.dsp.exec_cmd("<cmd>"), { locked = true })`
-- When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in the appropriate `.lua` file, and add a test case in `test-shortcuts.sh`, but DO NOT RUN THEM LET USER MANUALLY RUN AND TEST AND NEVER RUN THIS YOURSELF.
+- When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in the appropriate `.lua` file, and add a test case in `scripts/dev/test-shortcuts.sh`, but DO NOT RUN THEM LET USER MANUALLY RUN AND TEST AND NEVER RUN THIS YOURSELF.
 - OSD architecture uses a split approach — see `docs/architecture/system-services.md` section 3 for details:
   - **Audio**: XF86Audio Hyprland binds intentionally omitted (wireplumber handles natively, causes double-step). OSD reacts to Pipewire changes via `Connections` on `MatusAudioService`. PC users bind volume to non-XF86 keys (Super+up/down) via `GlobalShortcut`.
   - **Brightness**: GlobalShortcut-based (no double-fire issue on laptops). Both XF86 and fallback binds use GlobalShortcuts.

@@ -11,7 +11,7 @@ A custom desktop shell for [Hyprland](https://hyprland.org/), built with [Quicks
 - `google-sans` font (or change `Theming.fontFamily`)
 - `material-symbols-rounded` font (or change `Theming.fontFamilyIcon`)
 
-Install all dependencies (Arch Linux): `./scripts/install.sh -d`
+Install all dependencies (Arch Linux): `./install.sh -d`
 
 ## Setup
 
@@ -19,7 +19,7 @@ Clone, then run the full installer (deps + symlinks + shaders + emojis):
 
 ```bash
 git clone https://github.com/haikalllp/Matushell-Shell-priv ~/.config/quickshell/Matushell
-./scripts/install.sh
+./install.sh
 quickshell -p ~/.config/quickshell/Matushell
 ```
 
@@ -27,7 +27,7 @@ The installer symlinks `dots/hypr` → `~/.config/hypr`, making `hyprland.lua`
 the Hyprland Lua config entry point. Layer rules for `matushell:*` namespaces
 and all keybinds are registered automatically — no manual `source =` lines needed.
 
-For deps only: `./scripts/install.sh -d`
+For deps only: `./install.sh -d`
 
 Theme generation via Matugen — see `dots/matugen/config.toml` for template configuration.
 

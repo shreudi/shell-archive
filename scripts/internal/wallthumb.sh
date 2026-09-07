@@ -1,4 +1,6 @@
 #!/bin/sh
+# Used by: Services/MatusWallpaperService.qml (Quickshell.execDetached in ensureThumb)
+#
 # Downscale a wallpaper preserving its full aspect ratio — QML's
 # Image.PreserveAspectCrop handles the cell-fit crop at display time.
 # Do NOT pre-crop here (e.g. to a square) or QML double-crops → zoomed in.

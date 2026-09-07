@@ -15,7 +15,7 @@ warn() { echo -e "${YELLOW}[WARN]${NC} $*"; }
 err() { echo -e "${RED}[ERR]${NC} $*"; }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+PROJECT_ROOT="$SCRIPT_DIR"
 
 BACKUP_DIR=""
 BACKUP_BASE="$HOME/.config/Matushell/backups"
@@ -269,7 +269,7 @@ setup_papirus_sudoers() {
 }
 
 compile_shaders() {
-  local compile_script="$SCRIPT_DIR/compile-shaders.sh"
+  local compile_script="$PROJECT_ROOT/scripts/internal/compile-shaders.sh"
 
   if [ -f "$compile_script" ]; then
     info "Compiling shaders..."
@@ -281,7 +281,7 @@ compile_shaders() {
 }
 
 fetch_emojis() {
-  local fetch_script="$SCRIPT_DIR/fetch-emojis.py"
+  local fetch_script="$PROJECT_ROOT/scripts/dev/fetch-emojis.py"
 
   if [ -f "$fetch_script" ]; then
     info "Fetching emoji data..."

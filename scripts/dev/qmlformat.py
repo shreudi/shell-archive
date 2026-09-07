@@ -28,7 +28,7 @@ DEFAULT_QMLLS = os.path.expanduser(
 )
 QMLLS = os.environ.get("QMLLS", DEFAULT_QMLLS)
 RESPONSE_TIMEOUT = 30  # seconds; normal responses take ~100ms
-CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, ".qmlformat.cache")
+CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, ".qmlformat.cache")
 FULL_RUN_CHUNKS = 8  # parallel qmlls clients for large batches
 CHUNK_MIN = 32  # below this many files, one client is cheaper than spinning up several
 
@@ -276,7 +276,7 @@ def main():
 
     if check:
         if changed:
-            print(f"{BOLD}{len(changed)} file(s) need formatting; run scripts/fix.sh{RESET}")
+            print(f"{BOLD}{len(changed)} file(s) need formatting; run scripts/dev/fix.sh{RESET}")
             sys.exit(1)
         print(f"  {GREEN}All files formatted correctly.{RESET}")
 

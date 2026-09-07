@@ -26,7 +26,7 @@ MAGENTA = "\033[0;35m"
 BOLD = "\033[1m"
 RESET = "\033[0m"
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 class Section(IntEnum):

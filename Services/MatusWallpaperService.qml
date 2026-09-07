@@ -67,7 +67,7 @@ Item {
     // First picker open misses and warms the cache, subsequent opens hit instantly.
     readonly property string cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
     readonly property string thumbSize: "400"
-    readonly property string thumbScript: Qt.resolvedUrl("../scripts/wallthumb.sh").toString().replace(/^file:\/\//, "")
+    readonly property string thumbScript: Qt.resolvedUrl("../scripts/internal/wallthumb.sh").toString().replace(/^file:\/\//, "")
 
     // --- Public Functions ---
 
