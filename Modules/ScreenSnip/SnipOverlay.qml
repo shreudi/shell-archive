@@ -26,8 +26,6 @@ PanelWindow {
 
     readonly property string capturePath: (root.host ? root.host.snipDir : "/tmp") + "/" + root.monitorName + ".ppm"
 
-    readonly property bool regionMode: root.host !== null && root.host.currentMode === ScreenSnip.Mode.Region
-
     readonly property bool windowMode: root.host !== null && root.host.currentMode === ScreenSnip.Mode.Window
 
     readonly property bool fullscreenMode: root.host !== null && root.host.currentMode === ScreenSnip.Mode.Fullscreen
@@ -49,13 +47,15 @@ PanelWindow {
 
     property real curY: 0
 
-    readonly property real selX: root.fullscreenMode ? 0 : Math.min(root.pressX, root.curX)
+    // Window mode snaps the selection itself to the hovered client (the
+    // cutout, border and label follow); region mode tracks the drag.
+    readonly property real selX: root.fullscreenMode ? 0 : root.selWindow ? root.selWindow.at[0] - root.monitor.x : Math.min(root.pressX, root.curX)
 
-    readonly property real selY: root.fullscreenMode ? 0 : Math.min(root.pressY, root.curY)
+    readonly property real selY: root.fullscreenMode ? 0 : root.selWindow ? root.selWindow.at[1] - root.monitor.y : Math.min(root.pressY, root.curY)
 
-    readonly property real selWidth: root.fullscreenMode ? root.width : Math.abs(root.curX - root.pressX)
+    readonly property real selWidth: root.fullscreenMode ? root.width : root.selWindow ? root.selWindow.size[0] : Math.abs(root.curX - root.pressX)
 
-    readonly property real selHeight: root.fullscreenMode ? root.height : Math.abs(root.curY - root.pressY)
+    readonly property real selHeight: root.fullscreenMode ? root.height : root.selWindow ? root.selWindow.size[1] : Math.abs(root.curY - root.pressY)
 
     // --- Signals ---
     signal snipped(var screenItem, string monitorName, int cropX, int cropY, int cropWidth, int cropHeight)
@@ -111,6 +111,12 @@ PanelWindow {
                 root.preparationDone = false;
                 root.dragging = false;
                 root.hoveredWindow = null;
+                // Reset the drag origin too, or the previous session's
+                // selection cutout reappears the moment the dim fades in.
+                root.pressX = 0;
+                root.pressY = 0;
+                root.curX = 0;
+                root.curY = 0;
             }
         }
 
@@ -132,105 +138,153 @@ PanelWindow {
         }
     }
 
-    // Frozen frame — sync-decoded ppm (raw format, near-memcpy decode).
-    Image {
-        id: freezeFrame
+    // Fade wrapper — PanelWindow is a Window and has no opacity, so the
+    // cancel fade (host.closing) targets this content Item instead.
+    Item {
+        id: fadeRoot
 
         anchors.fill: parent
-        source: root.preparationDone ? "file://" + root.capturePath : ""
-        asynchronous: false
-        cache: false
-        focus: true
+        opacity: root.host !== null && root.host.closing ? 0 : 1
 
-        Keys.onPressed: function (event) {
-            if (event.key === Qt.Key_Escape) {
-                root.cancelled();
-                event.accepted = true;
-                return;
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theming.motionDurationFastEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theming.motionCurveFastEffects
             }
-            if (root.dragging || !root.host)
-                return;
-            if (event.key === Qt.Key_R)
-                root.host.currentMode = ScreenSnip.Mode.Region;
-            else if (event.key === Qt.Key_W)
-                root.host.currentMode = ScreenSnip.Mode.Window;
-            else if (event.key === Qt.Key_F)
-                root.host.currentMode = ScreenSnip.Mode.Fullscreen;
         }
-    }
 
-    // Dim, selection border, dimension badge, window hover highlight.
-    SnipSelection {
-        dimActive: root.preparationDone
-        borderVisible: root.dragging || root.fullscreenMode
-        windowTargeted: root.selWindow !== null
-        selX: root.selX
-        selY: root.selY
-        selWidth: root.selWidth
-        selHeight: root.selHeight
-        highlightVisible: root.selWindow !== null
-        highlightX: root.selWindow && root.monitor ? root.selWindow.at[0] - root.monitor.x : 0
-        highlightY: root.selWindow && root.monitor ? root.selWindow.at[1] - root.monitor.y : 0
-        highlightWidth: root.selWindow ? root.selWindow.size[0] : 0
-        highlightHeight: root.selWindow ? root.selWindow.size[1] : 0
-        highlightLabel: root.selWindow ? root.selWindow.class : ""
-    }
+        // Frozen frame — sync-decoded ppm (raw format, near-memcpy decode).
+        Image {
+            id: freezeFrame
 
-    // Selection input: left-drag carves a region, right-click cancels, plain
-    // clicks confirm in window/fullscreen mode. hoverEnabled doubles as the
-    // surface-wide hover sink (gotchas §14).
-    MouseArea {
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.CrossCursor
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onPressed: mouse => {
-            if (mouse.button === Qt.RightButton) {
-                root.cancelled();
-                return;
+            anchors.fill: parent
+            source: root.preparationDone ? "file://" + root.capturePath : ""
+            asynchronous: false
+            cache: false
+            focus: true
+
+            Keys.onPressed: function (event) {
+                if (event.key === Qt.Key_Escape) {
+                    root.cancelled();
+                    event.accepted = true;
+                    return;
+                }
+                if (root.dragging || !root.host || root.host.closing)
+                    return;
+                if (event.key === Qt.Key_R)
+                    root.host.currentMode = ScreenSnip.Mode.Region;
+                else if (event.key === Qt.Key_W)
+                    root.host.currentMode = ScreenSnip.Mode.Window;
+                else if (event.key === Qt.Key_F)
+                    root.host.currentMode = ScreenSnip.Mode.Fullscreen;
             }
-            root.updateHoveredWindow(mouse.x, mouse.y);
-            root.dragging = true;
-            root.pressX = mouse.x;
-            root.pressY = mouse.y;
-            root.curX = mouse.x;
-            root.curY = mouse.y;
         }
-        onPositionChanged: mouse => {
-            if (root.dragging) {
+
+        // Dim, selection cutout, border, dimension badge, window class label.
+        SnipSelection {
+            dimActive: root.preparationDone
+            borderVisible: root.dragging || root.fullscreenMode || root.selWindow !== null
+            selX: root.selX
+            selY: root.selY
+            selWidth: root.selWidth
+            selHeight: root.selHeight
+            highlightLabel: root.selWindow ? root.selWindow.class : ""
+        }
+
+        // Selection input: left-drag carves a region, right-click cancels,
+        // plain clicks confirm the targeted window (window mode).
+        // hoverEnabled doubles as the surface-wide hover sink (gotchas §14).
+        // Input is dead while the host is fading the overlay out.
+        MouseArea {
+            id: inputArea
+
+            anchors.fill: parent
+            hoverEnabled: true
+            enabled: root.host === null || !root.host.closing
+            cursorShape: Qt.CrossCursor
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onPressed: mouse => {
+                if (mouse.button === Qt.RightButton) {
+                    root.cancelled();
+                    return;
+                }
+                root.updateHoveredWindow(mouse.x, mouse.y);
+                root.dragging = true;
+                root.pressX = mouse.x;
+                root.pressY = mouse.y;
                 root.curX = mouse.x;
                 root.curY = mouse.y;
-            } else if (root.windowMode) {
-                root.updateHoveredWindow(mouse.x, mouse.y);
+            }
+            onPositionChanged: mouse => {
+                if (root.dragging) {
+                    root.curX = mouse.x;
+                    root.curY = mouse.y;
+                } else if (root.windowMode) {
+                    root.updateHoveredWindow(mouse.x, mouse.y);
+                }
+            }
+            onReleased: mouse => {
+                if (!root.dragging)
+                    return;
+                root.dragging = false;
+                if (root.fullscreenMode) {
+                    root.snipFullscreenSelection();
+                    return;
+                }
+                // A click (vs a drag) confirms the targeted window, if any.
+                const moved = Math.abs(mouse.x - root.pressX) + Math.abs(mouse.y - root.pressY);
+                if (moved < 4) {
+                    if (root.hoveredWindow)
+                        root.snipWindowSelection(root.hoveredWindow);
+                    return;
+                }
+                const cropWidth = Math.round(root.selWidth * root.monitorScale);
+                const cropHeight = Math.round(root.selHeight * root.monitorScale);
+                // Tiny rect = a click, not a drag — ignore it.
+                if (cropWidth < 16 || cropHeight < 16)
+                    return;
+                root.snipped(root.screen, root.monitorName, Math.round(root.selX * root.monitorScale), Math.round(root.selY * root.monitorScale), cropWidth, cropHeight);
             }
         }
-        onReleased: mouse => {
-            if (!root.dragging)
-                return;
-            root.dragging = false;
-            if (root.fullscreenMode) {
-                root.snipFullscreenSelection();
-                return;
+
+        // Custom Scissors Cursor Indicator
+        Rectangle {
+            id: cursorIndicator
+
+            // Offset slightly so the sharp corner points at the center of the crosshair
+            x: inputArea.mouseX + 8
+            y: inputArea.mouseY + 8
+            width: 32
+            height: 32
+            color: Theming.primary
+
+            // Teardrop shape
+            topLeftRadius: 4
+            topRightRadius: 16
+            bottomLeftRadius: 16
+            bottomRightRadius: 16
+
+            // Only show when hovering over the window
+            visible: inputArea.containsMouse
+
+            Text {
+                anchors.centerIn: parent
+                text: "content_cut"
+
+                font.family: Theming.fontFamilyIcon
+                font.pixelSize: Theming.fontSizeNormal
+                color: Theming.primaryOn
             }
-            // A click (vs a drag) confirms the targeted window, if any.
-            const moved = Math.abs(mouse.x - root.pressX) + Math.abs(mouse.y - root.pressY);
-            if (moved < 4) {
-                if (root.hoveredWindow)
-                    root.snipWindowSelection(root.hoveredWindow);
-                return;
-            }
-            const cropWidth = Math.round(root.selWidth * root.monitorScale);
-            const cropHeight = Math.round(root.selHeight * root.monitorScale);
-            // Tiny rect = a click, not a drag — ignore it.
-            if (cropWidth < 16 || cropHeight < 16)
-                return;
-            root.snipped(root.screen, root.monitorName, Math.round(root.selX * root.monitorScale), Math.round(root.selY * root.monitorScale), cropWidth, cropHeight);
         }
     }
 
-    // Mode picker pill — above the input area so tab clicks don't start drags.
+    // Mode picker — its own per-screen Overlay window (namespace falls under
+    // the shell blur catch-all; the snip surface itself stays no-blur). Sits
+    // above the input area so tab clicks don't start drags.
     ModePicker {
-        shown: root.visible
+        screen: root.screen
+        shown: root.visible && !(root.host !== null && root.host.closing)
         currentMode: root.host ? root.host.currentMode : 0
         onModeSelected: mode => {
             if (root.host)

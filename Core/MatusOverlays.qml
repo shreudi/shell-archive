@@ -17,7 +17,9 @@ QtObject {
     property var drawersContent: null
     property var systemTrayPopup: null
     property var activeOverlay: null
-    property var snip: null
+    // ShellOverlays — ScreenSnip reads anyPanelOpen()/closeAllPanels() before
+    // opening the snipper, so open panels aren't frozen into the capture.
+    property var panelsHost: null
 
     // ponytail: composite readiness gate. Visible shell surfaces wait on this
     // before revealing, eliminating the default-config -> saved-config snap at

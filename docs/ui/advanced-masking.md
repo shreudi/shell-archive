@@ -1,5 +1,5 @@
 # Advanced Masking & Seamless Transparency
-`Keywords: masking, MultiEffect, transparency, alpha blending, FBO, white edge artifact, drop shadow, ClippingRectangle, RoundCorner, seamless, layer.effect, shadow-flatten, hole-cutting mask, maskInverted, unified shell, shellBackground`
+`Keywords: masking, MultiEffect, transparency, alpha blending, FBO, white edge artifact, drop shadow, ClippingRectangle, RoundCorner, seamless, layer.effect, shadow-flatten, hole-cutting mask, maskInverted, unified shell, shellBackground, dim, scrim, selection cutout, snip, area picker`
 
 When building complex panel shapes (e.g., drawers, hugging docks, frame rings) from multiple QML primitives, combining them with semi-transparent colors and drop shadows natively causes severe visual artifacts in Quickshell/Wayland:
 1. **Lego Brick Seams:** Two adjacent semi-transparent shapes will double-blend their anti-aliased edge pixels, creating a dark seam.
@@ -92,6 +92,14 @@ Item {
 ```
 
 > **Never use a `visible:` binding to gate the mask child's *dimensions*.** `visible: false` on the mask *Item* itself is fine (it only hides the source from the scene, the FBO is still captured via `layer.enabled`), but a `visible: false` binding on the inner white `Rectangle` stops its geometry from propagating through the parent's layer — the mask texture goes stale and only recovers after a manual property change. Use conditional *dimensions* (width/height → 0) instead of conditional visibility. This is a real trap hit during the frame-ring build (`ShellBackgrounds.qml:146-150`).
+
+### Application: dim-with-selection-cutout (the screen snipper)
+
+The snip overlay (`SnipSelection.qml`) is Pattern 2 with a *dynamic* hole: a screen-wide `Theming.scrim` fill (faded via item-level `opacity: Theming.opacityScrim`, never `withAlpha` — shared rules above) whose inverted mask source holds an opaque white rect bound to the live drag selection. The hole reveals the freeze-frame at full brightness, so the selection reads as "undimmed screen". Differences from the frame ring use:
+
+*   The mask rect re-renders every frame during a drag. This is acceptable — the picker is a transient overlay, and the mask FBO only reallocates while the rect changes size.
+*   A zero-size mask rect = full dim, which is the idle state between drags.
+*   The naive alternative — one `Rectangle` whose oversized `border` floods the screen around the selection — was rejected: it is a second, unproven dimming mechanism and its huge-border geometry renders inconsistently. The inverted mask is the same proven pattern as the frame ring (caelestia's areapicker does the identical thing).
 
 ---
 

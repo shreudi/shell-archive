@@ -22,11 +22,9 @@ Item {
 
     required property var bar
 
-    // Mode handed to the snipper after the panel-close delay elapses.
-    property int pendingSnipMode: 0
-
     // Every managed overlay panel — used for close-on-snip (no-ops on
-    // already-closed ones).
+    // already-closed ones). ScreenSnip reaches this through the
+    // MatusOverlays.panelsHost registry before opening the snipper.
     readonly property var panelLoaders: [controlCenterLoader, notificationPanelLoader, powerProfileLoader, mediaPlayerLoader, dashboardLoader, systemMonitorLoader, systemTrayLoader, powerMenuLoader, hubLoader]
 
     function closeAllPanels() {
@@ -40,19 +38,12 @@ Item {
         return root.panelLoaders.some(loader => loader.item && loader.item.isOpen);
     }
 
+    Component.onCompleted: MatusOverlays.panelsHost = root
+
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
     // Without this, the click-outside scrim in BarPopout collapses to 0×0 and
     // clicks outside an open popup are swallowed by the shell surface instead of triggering closeRequested.
     anchors.fill: parent
-
-    // Close open panels before snipping so they aren't baked into the
-    // freeze-frame capture; the close animation needs a short delay.
-    Timer {
-        id: snipDelay
-
-        interval: 300
-        onTriggered: MatusOverlays.snip.openMode(root.pendingSnipMode)
-    }
 
     // Notification preloaded to catch incoming events on boot.
     LazyLoader {
@@ -233,17 +224,6 @@ Item {
 
         function onToggleSystemTray(anchorWidget, trayItemData) {
             systemTrayLoader.toggleWithArgs(anchorWidget, trayItemData);
-        }
-
-        function onSnipRequested(mode) {
-            if (!root.anyPanelOpen()) {
-                if (MatusOverlays.snip)
-                    MatusOverlays.snip.openMode(mode);
-                return;
-            }
-            root.closeAllPanels();
-            root.pendingSnipMode = mode;
-            snipDelay.restart();
         }
 
         target: MatusOverlays
