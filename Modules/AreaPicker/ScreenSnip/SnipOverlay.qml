@@ -452,27 +452,14 @@ PanelWindow {
         }
 
         // Dynamic Mode Cursor Indicator
-        Rectangle {
-            id: cursorIndicator
+        CursorGuide {
+            id: cursorGuide
 
-            x: Math.min(inputArea.mouseX + 8, root.width - width - 4)
-            y: Math.min(inputArea.mouseY + 8, root.height - height - 4)
-            width: 32
-            height: 32
-            color: Theming.primary
-            topLeftRadius: 4
-            topRightRadius: 16
-            bottomLeftRadius: 16
-            bottomRightRadius: 16
+            z: 9999
+            x: root.dragging ? (root.selX + root.selWidth) : inputArea.mouseX
+            y: root.dragging ? (root.selY + root.selHeight) : inputArea.mouseY
+            iconName: root.cursorIcon
             visible: inputArea.containsMouse && (root.host === null || !root.host.closing)
-
-            Text {
-                anchors.centerIn: parent
-                text: root.cursorIcon
-                font.family: Theming.fontFamilyIcon
-                font.pixelSize: Theming.fontSizeNormal
-                color: Theming.primaryOn
-            }
         }
     }
 
