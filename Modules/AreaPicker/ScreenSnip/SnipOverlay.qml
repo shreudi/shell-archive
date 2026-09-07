@@ -451,6 +451,30 @@ PanelWindow {
             }
         }
 
+        // Vertical crosshair aim line
+        Rectangle {
+            z: 9998
+            visible: inputArea.containsMouse && !root.fullscreenMode && !root.dragging && (root.host === null || !root.host.closing)
+            opacity: 0.3
+            x: inputArea.mouseX
+            width: 1
+            color: Theming.primary
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+        }
+
+        // Horizontal crosshair aim line
+        Rectangle {
+            z: 9998
+            visible: inputArea.containsMouse && !root.fullscreenMode && !root.dragging && (root.host === null || !root.host.closing)
+            opacity: 0.3
+            y: inputArea.mouseY
+            height: 1
+            color: Theming.primary
+            anchors.left: parent.left
+            anchors.right: parent.right
+        }
+
         // Dynamic Mode Cursor Indicator
         CursorGuide {
             id: cursorGuide
