@@ -122,7 +122,7 @@ Item {
         width: highlightLabel.implicitWidth + Theming.spacingMd
         height: highlightLabel.implicitHeight + Theming.spacingSm
         visible: root.highlightLabel !== ""
-        color: Theming.inverseSurface
+        color: Theming.primary
         radius: Theming.radiusSm
 
         Text {
@@ -130,7 +130,7 @@ Item {
 
             anchors.centerIn: parent
             text: root.highlightLabel
-            color: Theming.inverseOnSurface
+            color: Theming.primaryOn
             font.family: Theming.fontFamilyMono
             font.pixelSize: Theming.fontSizeSmallest
         }
@@ -143,7 +143,7 @@ Item {
         width: sizeLabel.implicitWidth + Theming.spacingLg
         height: sizeLabel.implicitHeight + Theming.spacing
         visible: root.hasSelection
-        color: Theming.withAlpha(Theming.inverseSurface, Theming.opacityNearFull)
+        color: Theming.primary
         radius: Theming.radiusSm
 
         Text {
@@ -151,7 +151,7 @@ Item {
 
             anchors.centerIn: parent
             text: Math.round(root.selWidth) + " × " + Math.round(root.selHeight)
-            color: Theming.inverseOnSurface
+            color: Theming.primaryOn
             font.family: Theming.fontFamilyMono
             font.pixelSize: Theming.fontSizeSmallest
         }
