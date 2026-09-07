@@ -13,7 +13,7 @@ FloatingWindow {
     default property alias contentData: contentItem.data
 
     // --- Public API ---
-    property color surfaceColor: Theming.surfaceContainerLow
+    property color surfaceColor: Theming.surface
     property real cornerRadius: Theming.radiusLg
     property bool enableShadow: true
 

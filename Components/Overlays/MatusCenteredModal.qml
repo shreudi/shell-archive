@@ -12,7 +12,7 @@ Item {
     property bool isOpen: false
     property int modalWidth: 400
     property int modalHeight: 400
-    property color surfaceColor: Theming.surfaceContainerLow
+    property color surfaceColor: Theming.surface
     property string windowNamespace: ""
     default property alias contentData: contentSlot.data
 
