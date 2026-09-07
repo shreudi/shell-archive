@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtCore
+import Quickshell
 import Quickshell.Services.Notifications
 import qs.Core
 
@@ -35,6 +37,31 @@ Item {
     readonly property bool isCritical: urgency === NotificationUrgency.Critical
     readonly property bool isLow: urgency === NotificationUrgency.Low
     readonly property string displayAppName: appName || "Unknown"
+
+    // --- Image & Persistence Cache ---
+    property string cachedImagePath: ""
+    readonly property string cacheDir: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images"
+    readonly property bool appIconIsPath: (appIcon.startsWith("/") || appIcon.startsWith("file://") || appIcon.includes("/"))
+    readonly property string rawImage: {
+        var candidate = image || (appIconIsPath ? appIcon : "");
+        return normalizeImageSource(candidate);
+    }
+    readonly property string resolvedAppIconName: appIconIsPath ? "" : appIcon
+    readonly property bool hasImage: {
+        const raw = rawImage || cachedImagePath || "";
+        if (!raw)
+            return false;
+        return raw.startsWith("/") || raw.startsWith("file://") || raw.startsWith("qsimage://") || raw.startsWith("http://") || raw.startsWith("https://");
+    }
+    readonly property string resolvedImage: {
+        const raw = rawImage || cachedImagePath || "";
+        if (!raw)
+            return "";
+        if (raw.startsWith("/") && !raw.startsWith("file://"))
+            return "file://" + raw;
+        return raw;
+    }
+
     // Raw fdo-spec milliseconds passed through by Quickshell (its "seconds" doc
     // is wrong — notification.cpp stores the DBus value unchanged); -1 = default
     // hint → ours is 5s, 0 = never expire
@@ -48,6 +75,49 @@ Item {
 
     signal popupExpired
     signal closeRequested
+
+    function normalizeImageSource(src) {
+        if (!src)
+            return "";
+        var s = src.toString();
+        if (s.startsWith("image://icon/")) {
+            var sub = s.substring(13);
+            if (sub.startsWith("/") || sub.includes("/"))
+                return sub.startsWith("/") ? sub : "/" + sub;
+        }
+        return s;
+    }
+
+    function generateHash(str) {
+        if (!str)
+            return "";
+        var hash = 5381;
+        for (var i = 0; i < str.length; i++) {
+            hash = ((hash << 5) + hash) + str.charCodeAt(i);
+            hash = hash & 0x7FFFFFFF;
+        }
+        return hash.toString(16).padStart(8, "0");
+    }
+
+    function cacheNotificationImage() {
+        if (!rawImage || !hasImage)
+            return;
+        if (rawImage.includes("/matushell/notif-images/")) {
+            cachedImagePath = rawImage;
+            return;
+        }
+
+        var hash = generateHash(appName + "_" + summary + "_" + notifId + "_" + rawImage);
+        var targetFile = cacheDir + "/" + hash + ".png";
+        cachedImagePath = targetFile;
+
+        if (rawImage.startsWith("/") || rawImage.startsWith("file://")) {
+            var src = rawImage.startsWith("file://") ? rawImage.substring(7) : rawImage;
+            Quickshell.execDetached(["bash", "-c", "mkdir -p '" + cacheDir + "' && cp -f '" + src + "' '" + targetFile + "'"]);
+        } else if (rawImage.startsWith("qsimage://")) {
+            dummyImageLoader.active = true;
+        }
+    }
 
     function dismiss() {
         if (!closed) {
@@ -92,8 +162,45 @@ Item {
         remainingTime = effectiveTimeout;
     }
 
+    onImageChanged: {
+        cacheNotificationImage();
+    }
+
     Component.onCompleted: {
+        cacheNotificationImage();
         MatusLogger.log("Notif", "New notification: " + root.summary + " from " + root.displayAppName);
+    }
+
+    Loader {
+        id: dummyImageLoader
+
+        active: false
+        asynchronous: true
+        sourceComponent: Item {
+            width: 128
+            height: 128
+            visible: false
+
+            Image {
+                id: dummyImg
+
+                anchors.fill: parent
+                source: root.rawImage
+                asynchronous: true
+                onStatusChanged: {
+                    if (status === Image.Ready) {
+                        var hash = root.generateHash(root.appName + "_" + root.summary + "_" + root.notifId + "_" + root.rawImage);
+                        var targetFile = root.cacheDir + "/" + hash + ".png";
+                        Quickshell.execDetached(["mkdir", "-p", root.cacheDir]);
+                        dummyImg.grabToImage(function (res) {
+                            res.saveToFile(targetFile);
+                            root.cachedImagePath = targetFile;
+                            dummyImageLoader.active = false;
+                        });
+                    }
+                }
+            }
+        }
     }
 
     Timer {
@@ -132,6 +239,7 @@ Item {
 
         function onAppIconChanged() {
             root.appIcon = target.appIcon;
+            root.cacheNotificationImage();
         }
 
         function onImageChanged() {

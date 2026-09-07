@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtCore
+import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Notifications
@@ -203,15 +204,22 @@ Item {
 
     function _historySnapshot(notifData) {
         // Field names mirror NotifData so NotificationPanelCard consumes both shapes.
-        // ponytail: image not persisted (qsimage:// handles die with the process, serializing
-        // them needs a PNG cache dir — see DMS) so old entries fall back to app icon/initial.
+        // Image points to persistent disk cache path (or original file url) so history preserves image previews.
+        var img = "";
+        if (notifData.cachedImagePath)
+            img = notifData.cachedImagePath.startsWith("file://") ? notifData.cachedImagePath : ("file://" + notifData.cachedImagePath);
+        else if (notifData.resolvedImage)
+            img = notifData.resolvedImage;
+        else if (notifData.image)
+            img = notifData.image;
+
         return {
             "notifId": "h" + Date.now() + "_" + (_historySeq++),
             "summary": notifData.summary,
             "body": notifData.body,
             "appName": notifData.appName,
             "appIcon": notifData.appIcon,
-            "image": "",
+            "image": img,
             "urgency": notifData.urgency,
             "timestamp": notifData.createdAt,
             "displayAppName": notifData.displayAppName,
@@ -280,6 +288,7 @@ Item {
     }
 
     Component.onCompleted: {
+        Quickshell.execDetached(["mkdir", "-p", StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images"]);
         MatusLogger.log("Notif", "Notification service started");
     }
 
@@ -307,7 +316,7 @@ Item {
     FileView {
         id: historyFileView
 
-        path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/Matushell/notification_history.json"
+        path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matushell/notification_history.json"
         onLoaded: root._loadHistory()
         onLoadFailed: function (error) {
             if (error === FileViewError.FileNotFound)
