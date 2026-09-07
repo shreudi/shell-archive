@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
+import qs.Modules.AreaPicker.ScreenSnip
 
 // Global shortcuts for everything in the unified shell:
 // - bar
@@ -76,6 +77,13 @@ Item {
         name: "colorPicker"
         description: "Pick a screen color with hyprpicker"
         onPressed: MatusOverlays.pickColor()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "screenshot"
+        description: "Open the screen snipper (region mode)"
+        onPressed: MatusOverlays.snipRequested(ScreenSnip.Mode.Region)
     }
 
     GlobalShortcut {

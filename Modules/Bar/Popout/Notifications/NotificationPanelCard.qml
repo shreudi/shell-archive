@@ -13,6 +13,7 @@ Item {
     // --- Public API ---
     required property var modelData
     readonly property var notifData: modelData || null
+
     // Urgency-based so plain history snapshots (no NotifData helpers) style correctly
     readonly property bool isCritical: notifData ? notifData.urgency === NotificationUrgency.Critical : false
     readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn

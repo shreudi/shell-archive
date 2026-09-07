@@ -12,10 +12,36 @@ MaterialShape {
     property bool isCritical: false
 
     // --- Icon Resolution ---
-    readonly property string iconSource: notifData ? notifData.image : ""
-    readonly property string resolvedAppIcon: (notifData && notifData.appIcon) ? Quickshell.iconPath(notifData.appIcon, true) : ""
-    readonly property bool hasImage: iconSource !== ""
+    readonly property string rawSource: {
+        if (!notifData)
+            return "";
+        var src = notifData.resolvedImage || notifData.cachedImagePath || notifData.rawImage || notifData.image || "";
+        return root.normalizeImageSource(src);
+    }
+    readonly property string iconSource: {
+        if (!rawSource)
+            return "";
+        if (rawSource.startsWith("/") && !rawSource.startsWith("file://"))
+            return "file://" + rawSource;
+        return rawSource;
+    }
+    readonly property bool hasImage: iconSource !== "" && (iconSource.startsWith("file://") || iconSource.startsWith("qsimage://") || iconSource.startsWith("http://") || iconSource.startsWith("https://"))
+    readonly property string iconCandidate: notifData ? (notifData.resolvedAppIconName ?? notifData.appIcon ?? "") : ""
+    readonly property bool isIconName: iconCandidate !== "" && !iconCandidate.startsWith("/") && !iconCandidate.startsWith("file://") && !iconCandidate.includes("/")
+    readonly property string resolvedAppIcon: isIconName ? Quickshell.iconPath(iconCandidate, true) : ""
     readonly property bool hasAppIcon: !hasImage && resolvedAppIcon !== ""
+
+    function normalizeImageSource(src) {
+        if (!src)
+            return "";
+        var s = src.toString();
+        if (s.startsWith("image://icon/")) {
+            var sub = s.substring(13);
+            if (sub.startsWith("/") || sub.includes("/"))
+                return sub.startsWith("/") ? sub : "/" + sub;
+        }
+        return s;
+    }
 
     implicitSize: Theming.iconCircleSize
     shape: MaterialShape.Shape.Circle
@@ -24,11 +50,12 @@ MaterialShape {
     // Notification image (highest priority)
     Image {
         anchors.fill: parent
-        anchors.margins: 3
+        anchors.margins: 2
         visible: root.hasImage
         source: root.iconSource
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
+        smooth: true
     }
 
     // App icon fallback (when no notification image)

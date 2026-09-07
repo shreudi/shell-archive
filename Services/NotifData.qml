@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtCore
+import Quickshell
 import Quickshell.Services.Notifications
 import qs.Core
 
@@ -24,19 +26,48 @@ Item {
     property var hints: notification ? notification.hints : ({})
     property bool closed: false
     property bool popup: false
-    // Wall-clock creation time (epoch ms) — feeds history snapshots
     readonly property real createdAt: Date.now()
     property int remainingTime: effectiveTimeout
     property bool timerPaused: false
-    // Wall-clock reference for drift-free countdown. Reset to 0 on pause/resume so the
-    // first tick after a gap uses the nominal interval instead of the real elapsed time.
     property real _lastTick: 0
     readonly property real timeoutProgress: effectiveTimeout > 0 ? (remainingTime / effectiveTimeout) : 1.0
     readonly property bool isCritical: urgency === NotificationUrgency.Critical
     readonly property bool isLow: urgency === NotificationUrgency.Low
     readonly property string displayAppName: appName || "Unknown"
-    // Raw fdo-spec milliseconds passed through by Quickshell (its "seconds" doc
-    // is wrong — notification.cpp stores the DBus value unchanged); -1 = default
+
+    // --- Image & Persistence Cache ---
+    property string cachedImagePath: ""
+    readonly property string cacheDir: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images"
+    readonly property string cleanAppIcon: {
+        if (!appIcon)
+            return "";
+        var s = appIcon.toString();
+        if (s.startsWith("image://icon/"))
+            return s.substring(13);
+        return s;
+    }
+    readonly property bool appIconIsPath: (cleanAppIcon.startsWith("/") || cleanAppIcon.startsWith("file://") || cleanAppIcon.includes("/"))
+    readonly property string rawImage: {
+        var candidate = image || (appIconIsPath ? cleanAppIcon : "");
+        return normalizeImageSource(candidate);
+    }
+    readonly property string resolvedAppIconName: appIconIsPath ? "" : cleanAppIcon
+    readonly property bool hasImage: {
+        const raw = rawImage || cachedImagePath || "";
+        if (!raw)
+            return false;
+        return raw.startsWith("/") || raw.startsWith("file://") || raw.startsWith("qsimage://") || raw.startsWith("http://") || raw.startsWith("https://");
+    }
+    readonly property string resolvedImage: {
+        const raw = rawImage || cachedImagePath || "";
+        if (!raw)
+            return "";
+        if (raw.startsWith("/") && !raw.startsWith("file://"))
+            return "file://" + raw;
+        return raw;
+    }
+
+    // Raw fdo-spec milliseconds passed through by Quickshell  -1 = default
     // hint → ours is 5s, 0 = never expire
     readonly property int effectiveTimeout: {
         if (expireTimeout === 0)
@@ -48,6 +79,46 @@ Item {
 
     signal popupExpired
     signal closeRequested
+
+    function normalizeImageSource(src) {
+        if (!src)
+            return "";
+        var s = src.toString();
+        if (s.startsWith("image://icon/")) {
+            var sub = s.substring(13);
+            if (sub.startsWith("/") || sub.includes("/"))
+                return sub.startsWith("/") ? sub : "/" + sub;
+        }
+        return s;
+    }
+
+    function generateHash(str) {
+        if (!str)
+            return "";
+        var hash = 5381;
+        for (var i = 0; i < str.length; i++) {
+            hash = ((hash << 5) + hash) + str.charCodeAt(i);
+            hash = hash & 0x7FFFFFFF;
+        }
+        return hash.toString(16).padStart(8, "0");
+    }
+
+    function cacheNotificationImage() {
+        if (!rawImage || !hasImage)
+            return;
+        if (rawImage.includes("/matushell/notif-images/")) {
+            cachedImagePath = rawImage;
+            return;
+        }
+
+        if (rawImage.startsWith("/") || rawImage.startsWith("file://")) {
+            var hash = generateHash(appName + "_" + summary + "_" + notifId + "_" + rawImage);
+            var targetFile = cacheDir + "/" + hash + ".png";
+            cachedImagePath = targetFile;
+            var src = rawImage.startsWith("file://") ? rawImage.substring(7) : rawImage;
+            Quickshell.execDetached(["cp", "-f", src, targetFile]);
+        }
+    }
 
     function dismiss() {
         if (!closed) {
@@ -77,7 +148,6 @@ Item {
 
     function resumeTimer() {
         root.timerPaused = false;
-        // Reset _lastTick so the first post-pause tick doesn't count the paused interval.
         root._lastTick = 0;
     }
 
@@ -92,7 +162,12 @@ Item {
         remainingTime = effectiveTimeout;
     }
 
+    onImageChanged: {
+        cacheNotificationImage();
+    }
+
     Component.onCompleted: {
+        cacheNotificationImage();
         MatusLogger.log("Notif", "New notification: " + root.summary + " from " + root.displayAppName);
     }
 
@@ -103,8 +178,6 @@ Item {
         repeat: true
         running: root.popup && !root.closed && root.effectiveTimeout > 0 && root.remainingTime > 0 && !root.timerPaused
         onTriggered: {
-            // Use wall-clock deltas instead of fixed 16ms to avoid Timer drift
-            // accumulating over the notification's lifetime.
             var now = Date.now();
             var delta = root._lastTick > 0 ? now - root._lastTick : interval;
             root._lastTick = now;
@@ -132,6 +205,7 @@ Item {
 
         function onAppIconChanged() {
             root.appIcon = target.appIcon;
+            root.cacheNotificationImage();
         }
 
         function onImageChanged() {

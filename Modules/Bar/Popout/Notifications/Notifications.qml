@@ -52,21 +52,18 @@ PanelWindow {
         right: (bar ? bar.frameInset : 0) + Theming.barPadding - rightSwipeBuffer
     }
 
-    // Hover sink — gotchas §14: toast delegates materializing under a stationary
-    // cursor poison the pointer velocity tracker unless every hover pass in this
-    // window finds a hoverable leaf. Declared before the ListView so it sits
-    // below the cards. Hover-only; never consumes clicks.
+    // Hover sink
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.NoButton
     }
 
-    // Scrollable popup stack — non-interactive (each popup handles its own gestures)
+    // Scrollable popup stack
     ListView {
         id: popupListView
 
-        // Slides below the revealed bar; retracts to the top edge when the bar hides.
+        // Slides below the revealed bar, retracts to the top edge when the bar hides.
         // topSwipeBuffer compensates for the offscreen window headroom above.
         y: root.topSwipeBuffer + (root.shownTopMargin - root.hiddenTopMargin) * (root.bar ? root.bar.revealProgress : 1)
         width: parent.width

@@ -90,6 +90,11 @@ dispatch "colorPicker"
 sleep 3
 
 echo ""
+echo "--- Screen snipper (interactive: drag a region, or press Esc to cancel) ---"
+dispatch "screenshot"
+sleep 3
+
+echo ""
 echo "=== OSD shortcuts ==="
 echo ""
 echo "--- Volume up ---"

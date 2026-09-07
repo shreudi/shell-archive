@@ -52,7 +52,7 @@ hl.bind("Num_Lock", hl.dsp.global("matushell:numlock"))
 
 -- Other
 hl.bind("ALT + SHIFT + W", hl.dsp.global("matushell:wallpaperPicker"))
-hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("quickshell -c HyprQuickFrame -n"))
+hl.bind("SUPER + SHIFT + S", hl.dsp.global("matushell:screenshot"))
 
 -----------------------------
 ---- Gestures (shell-specific) ----

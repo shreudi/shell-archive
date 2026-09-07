@@ -22,6 +22,24 @@ Item {
 
     required property var bar
 
+    // Every managed overlay panel — used for close-on-snip (no-ops on
+    // already-closed ones). ScreenSnip reaches this through the
+    // MatusOverlays.panelsHost registry before opening the snipper.
+    readonly property var panelLoaders: [controlCenterLoader, notificationPanelLoader, powerProfileLoader, mediaPlayerLoader, dashboardLoader, systemMonitorLoader, systemTrayLoader, powerMenuLoader, hubLoader]
+
+    function closeAllPanels() {
+        root.panelLoaders.forEach(loader => {
+            if (loader.item && loader.item.isOpen)
+                loader.item.close();
+        });
+    }
+
+    function anyPanelOpen() {
+        return root.panelLoaders.some(loader => loader.item && loader.item.isOpen);
+    }
+
+    Component.onCompleted: MatusOverlays.panelsHost = root
+
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
     // Without this, the click-outside scrim in BarPopout collapses to 0×0 and
     // clicks outside an open popup are swallowed by the shell surface instead of triggering closeRequested.

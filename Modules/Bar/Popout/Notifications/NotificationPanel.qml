@@ -179,12 +179,7 @@ Item {
                 }
             }
 
-            // Tab stack. Pages are static Items so both stay warm between
-            // switches (scroll positions kept, no delegate rebuild) and the
-            // transitions can target them with SlideAnim — push always brings
-            // History in from the right, pop returns the live list from the
-            // left. External items are not auto-sized by StackView, so pages
-            // bind their own size.
+            // Tab stack
             StackView {
                 id: tabStack
 
@@ -283,7 +278,7 @@ Item {
                     timeTick: root.timeTick
                 }
 
-                // History tab — hidden until the first push; StackView then
+                // History tab hidden until the first push, StackView then
                 // manages visibility of former stack members itself
                 NotificationTab {
                     id: historyTab
@@ -299,8 +294,7 @@ Item {
     }
 
     // One notifications/history page: card list + floating clear button +
-    // animated empty state. Owns its entrance lifecycle (leap timer, reset/
-    // start) so the root only feeds it models and open state.
+    // animated empty state..
     component NotificationTab: Item {
         id: tab
 
@@ -315,10 +309,7 @@ Item {
         readonly property bool empty: tab.listModel.length === 0
 
         // --- Functions ---
-        // Reset the empty-state texts to their pre-entrance state — the warm
-        // loader keeps this popout alive between showings, so each entrance
-        // (open on empty, tab activation, clearing the last notification)
-        // must restart cleanly
+        // Reset the empty-state texts on open so it replays the anim
         function resetEntrance() {
             emptyTitleAnim.reset();
             emptyCaptionAnim.reset();
@@ -329,7 +320,7 @@ Item {
             emptyCaptionAnim.start();
         }
 
-        // Tab activation: StackView flips the page visible — replay the
+        // Tab activation: StackView flips the page visible replay the
         // empty-state entrance when it lands empty while open
         onVisibleChanged: {
             if (visible && panelOpen && empty) {
@@ -447,7 +438,7 @@ Item {
                 }
             }
 
-            // Floating Clear action — tab-aware (live list vs history)
+            // Floating Clear action
             MatusButton {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom

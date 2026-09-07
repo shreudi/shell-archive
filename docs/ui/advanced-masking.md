@@ -1,5 +1,5 @@
 # Advanced Masking & Seamless Transparency
-`Keywords: masking, MultiEffect, transparency, alpha blending, FBO, white edge artifact, drop shadow, ClippingRectangle, RoundCorner, seamless, layer.effect, shadow-flatten, hole-cutting mask, maskInverted, unified shell, shellBackground`
+`Keywords: masking, MultiEffect, transparency, alpha blending, FBO, white edge artifact, drop shadow, ClippingRectangle, RoundCorner, seamless, layer.effect, shadow-flatten, hole-cutting mask, maskInverted, unified shell, shellBackground, dim, scrim, selection cutout, snip, area picker`
 
 When building complex panel shapes (e.g., drawers, hugging docks, frame rings) from multiple QML primitives, combining them with semi-transparent colors and drop shadows natively causes severe visual artifacts in Quickshell/Wayland:
 1. **Lego Brick Seams:** Two adjacent semi-transparent shapes will double-blend their anti-aliased edge pixels, creating a dark seam.
@@ -92,6 +92,14 @@ Item {
 ```
 
 > **Never use a `visible:` binding to gate the mask child's *dimensions*.** `visible: false` on the mask *Item* itself is fine (it only hides the source from the scene, the FBO is still captured via `layer.enabled`), but a `visible: false` binding on the inner white `Rectangle` stops its geometry from propagating through the parent's layer — the mask texture goes stale and only recovers after a manual property change. Use conditional *dimensions* (width/height → 0) instead of conditional visibility. This is a real trap hit during the frame-ring build (`ShellBackgrounds.qml:146-150`).
+
+### Application: dim-with-selection-cutout (the screen snipper)
+
+The snip overlay (`SnipSelection.qml`) uses a **4-rectangle matte** around the selection cutout (top, bottom, left, right `Rectangle`s filled with `Theming.scrim` inside an `opacity: Theming.opacityScrim` parent wrapper) to reveal the freeze-frame at full brightness.
+
+*   **Zero GPU memory bandwidth overhead:** Unlike `MultiEffect` mask FBOs which re-allocate and re-render every frame during high-frequency mouse drags, the 4-rectangle matte uses native scene-graph geometry with zero shader passes and 0-latency tracking.
+*   **Idle state:** When no selection exists, the top rectangle covers the entire screen, giving a uniform scrim.
+*   **Active selection:** The 4 rectangles dynamically size around `(selX, selY, selWidth, selHeight)`, leaving the cutout region completely unrendered by the scrim layer.
 
 ---
 
