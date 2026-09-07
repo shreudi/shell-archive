@@ -31,6 +31,11 @@ Item {
     // Hyprland client boxes for window mode, floating windows sorted first.
     property var windowList: []
 
+    // Thumbnail state: previewOpen flips once the crop chain exits; snipEpoch
+    // cache-busts the preview Image across snips (same crop path every time).
+    property bool previewOpen: false
+    property int snipEpoch: 0
+
     function openMode(mode) {
         if (root.snipOpen) {
             root.currentMode = mode;
@@ -51,14 +56,38 @@ Item {
     }
 
     // Selection confirmed by an overlay: native-pixel rect relative to that
-    // screen's freeze-frame ppm. Shutter sound, then crop + clipboard + toast.
+    // screen's freeze-frame ppm. Shutter sound, then crop + clipboard + toast;
+    // the thumbnail opens when the chain exits.
     function confirmSnip(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight) {
         root.lastSnipScreen = screenItem;
         const ppm = root.snipDir + "/" + monitorName + ".ppm";
         root.close();
         MatusLogger.log("Snip", "Capturing " + monitorName + " " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY);
         Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
-        Quickshell.execDetached(["bash", "-c", "magick '" + ppm + "' -crop " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY + " +repage png:'" + root.cropPath + "' && wl-copy < '" + root.cropPath + "' && notify-send -i camera-photo -t 4000 'Screenshot copied' 'Copied to clipboard'"]);
+        captureChain.command = ["bash", "-c", "magick '" + ppm + "' -crop " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY + " +repage png:'" + root.cropPath + "' && wl-copy < '" + root.cropPath + "' && notify-send -i camera-photo -t 4000 'Screenshot copied' 'Copied to clipboard'"];
+        captureChain.running = true;
+    }
+
+    function dismissPreview() {
+        root.previewOpen = false;
+    }
+
+    function saveSnip() {
+        const saveDir = Quickshell.env("HOME") + "/Pictures/Screenshots";
+        const fileName = "screenshot-" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH.mm.ss") + ".png";
+        root.previewOpen = false;
+        Quickshell.execDetached(["bash", "-c", "mkdir -p '" + saveDir + "' && cp '" + root.cropPath + "' '" + saveDir + "/" + fileName + "' && notify-send -i camera-photo -t 4000 'Screenshot saved' 'Saved to: " + saveDir + "/" + fileName + "'"]);
+    }
+
+    function editSnip() {
+        // swappy reads the crop directly — keep the file alive, skip cleanup.
+        root.previewOpen = false;
+        Quickshell.execDetached(["swappy", "-f", root.cropPath]);
+    }
+
+    function deleteSnip() {
+        root.previewOpen = false;
+        Quickshell.execDetached(["bash", "-c", "wl-copy --clear && rm -f '" + root.cropPath + "'"]);
     }
 
     Component.onCompleted: {
@@ -99,6 +128,31 @@ Item {
             if (code !== 0)
                 MatusLogger.warn("Snip", "hyprctl clients query failed (window mode degraded)");
         }
+    }
+
+    // Capture chain (crop -> clipboard -> toast); its exit opens the thumbnail.
+    Process {
+        id: captureChain
+
+        onExited: function (code) {
+            if (code !== 0) {
+                MatusLogger.error("Snip", "capture chain failed (exit " + code + ")");
+                return;
+            }
+            root.snipEpoch++;
+            root.previewOpen = true;
+        }
+    }
+
+    SnipThumbnail {
+        previewOpen: root.previewOpen
+        snipEpoch: root.snipEpoch
+        cropPath: root.cropPath
+        screen: root.lastSnipScreen
+        onSaveRequested: root.saveSnip()
+        onEditRequested: root.editSnip()
+        onDeleteRequested: root.deleteSnip()
+        onDismissRequested: root.dismissPreview()
     }
 
     // One overlay per screen — each freezes its own monitor before mapping.
