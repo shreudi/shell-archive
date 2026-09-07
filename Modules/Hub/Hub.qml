@@ -62,6 +62,7 @@ MatusFloatingWindow {
     }
 
     // --- Bindings ---
+    surfaceColor: Theming.surfaceContainerLow
     title: "matushell:hub"
     visible: false
     implicitWidth: 1190

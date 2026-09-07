@@ -125,6 +125,8 @@ Rectangle {
             // which handles its own events on top of this z: -1 area. Hidden
             // entirely when not expandable so the row shows no pointer.
             MouseArea {
+                id: expandMa
+
                 anchors.fill: parent
                 z: -1
                 visible: root.expandable

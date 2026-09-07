@@ -102,7 +102,7 @@ Item {
             id: frameFill
 
             anchors.fill: parent
-            color: Theming.surfaceContainer
+            color: Theming.surface
             visible: root.frameRingVisible
             layer.enabled: true
 

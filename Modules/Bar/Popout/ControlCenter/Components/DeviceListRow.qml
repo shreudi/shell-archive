@@ -34,7 +34,7 @@ Rectangle {
     radius: root.active ? height / 2 : Theming.radiusSm
     bottomLeftRadius: root.last ? height / 2 : radius
     bottomRightRadius: root.last ? height / 2 : radius
-    color: root.active ? Theming.primaryContainer : (rowArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency))
+    color: root.active ? Theming.primaryContainer : (rowArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency))
 
     // Hover overlay for the active (primaryContainer) state
     Rectangle {

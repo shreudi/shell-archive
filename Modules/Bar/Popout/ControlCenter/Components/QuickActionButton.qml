@@ -26,14 +26,14 @@ Rectangle {
     height: buttonHeight
     implicitHeight: buttonHeight
     radius: root.targetRadius
-    color: root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+    color: root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
     opacity: root.enabled ? 1 : Theming.opacityDisabled
 
     // Hover/press state scrim over the tile color
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: Theming.withAlpha(root.active ? Theming.primaryOn : Theming.primary, root.stateOpacity)
+        color: Theming.withAlpha(root.active ? Theming.primaryOn : Theming.surfaceOn, root.stateOpacity)
 
         Behavior on color {
             ColorAnimation {
@@ -47,7 +47,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.radius
-        rippleColor: root.active ? Theming.primaryOn : Theming.primary
+        rippleColor: root.active ? Theming.primaryOn : Theming.surfaceOn
     }
 
     // State icon — filled when active, outlined when off

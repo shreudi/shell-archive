@@ -21,7 +21,7 @@ Rectangle {
     implicitHeight: contentRow.implicitHeight + paddingVertical * 2
     implicitWidth: contentRow.implicitWidth + paddingHorizontal * 2
     radius: height / 2
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.baseTransparency)
+    color: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency)
 
     Row {
         id: contentRow

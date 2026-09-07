@@ -119,7 +119,7 @@ Rectangle {
         anchors.fill: parent
         radius: root.topLeftRadius
         color: {
-            var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.primary);
+            var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn);
             return Theming.withAlpha(baseColor, root._stateOpacity);
         }
 
@@ -135,6 +135,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.topLeftRadius
+        rippleColor: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
     }
 
     RowLayout {

@@ -487,7 +487,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: Theming.surfaceContainerHighest
+                        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
                         radius: Theming.radiusSm
                         visible: parent.status === Image.Loading
                     }

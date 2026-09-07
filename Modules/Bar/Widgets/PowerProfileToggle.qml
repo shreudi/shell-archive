@@ -348,7 +348,7 @@ Item {
             topRightRadius: pill.topRightRadius
             bottomLeftRadius: pill.bottomLeftRadius
             bottomRightRadius: pill.bottomRightRadius
-            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
         }
 
         // Hover / press colour overlay
@@ -358,7 +358,7 @@ Item {
             topRightRadius: pill.topRightRadius
             bottomLeftRadius: pill.bottomLeftRadius
             bottomRightRadius: pill.bottomRightRadius
-            color: Theming.withAlpha(Theming.primary, pill.stateOpacity)
+            color: Theming.withAlpha(Theming.surfaceOn, pill.stateOpacity)
 
             Behavior on color {
                 ColorAnimation {

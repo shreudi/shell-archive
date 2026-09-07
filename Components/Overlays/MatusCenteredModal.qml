@@ -12,6 +12,7 @@ Item {
     property bool isOpen: false
     property int modalWidth: 400
     property int modalHeight: 400
+    property color surfaceColor: Theming.surfaceContainerLow
     property string windowNamespace: ""
     default property alias contentData: contentSlot.data
 
@@ -159,7 +160,7 @@ Item {
                     id: bgRect
 
                     anchors.fill: parent
-                    color: Theming.surfaceContainer
+                    color: root.surfaceColor
                     opacity: MatusConfig.baseTransparency
                     radius: Theming.radiusLg
                     // Layer exists only for the shadow — skip the FBO pass entirely when shadows are off.

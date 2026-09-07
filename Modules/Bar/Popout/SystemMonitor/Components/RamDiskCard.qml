@@ -40,7 +40,7 @@ Rectangle {
         return (MatusResourceService.memUsedMb / 1024).toFixed(1) + " / " + Math.round(MatusResourceService.memTotalMb / 1024) + " GB";
     }
 
-    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
     radius: Theming.radiusLg
 
     Behavior on color {

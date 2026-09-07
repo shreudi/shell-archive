@@ -22,7 +22,7 @@ ClippingRectangle {
     // --- Layout & Geometry ---
     Layout.fillWidth: true
     implicitHeight: 50 * Theming.paddingMultiplier
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
     topLeftRadius: height / 2
     topRightRadius: height / 2
     bottomLeftRadius: Theming.radiusSm

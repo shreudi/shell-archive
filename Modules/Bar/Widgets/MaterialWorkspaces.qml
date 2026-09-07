@@ -115,7 +115,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theming.radiusPill
-        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
     }
 
     // Hover affordance pill: trails the pointer

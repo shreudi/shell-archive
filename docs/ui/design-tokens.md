@@ -122,6 +122,8 @@ All raw JSON color keys from `matushell.json` are exposed as `Theming.*` propert
 *   `surfaceContainerLowest`, `surfaceContainerLow`, `surfaceContainer`, `surfaceContainerHigh`, `surfaceContainerHighest`
 *   `surfaceBright`, `surfaceDim`, `surfaceTint`
 
+> See [colours-hierarchy.md](colours-hierarchy.md) for usage patterns and layer stacking conventions for bar popouts, pills, and modal dialogs.
+
 **Inverse scheme:**
 *   `inversePrimary`, `inverseSurface`, `inverseOnSurface`
 

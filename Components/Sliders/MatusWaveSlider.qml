@@ -23,7 +23,7 @@ Item {
     property real amplitudeMultiplier: 0.35
 
     // --- Colors ---
-    property color trackColor: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency + 0.1) // slightly more opaque
+    property color trackColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.layerTransparency)
     property color fillColor: Theming.primary
     property color playheadColor: Theming.primary
     property color stopColor: Theming.primary
@@ -194,7 +194,7 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 6 * Theming.paddingMultiplier
             anchors.verticalCenter: parent.verticalCenter
-            visible: parent.width > 12 * Theming.paddingMultiplier
+            visible: parent.width > 12 * Theming.paddingMultiplier && root.seekEnabled
         }
     }
 
@@ -308,6 +308,7 @@ Item {
     Rectangle {
         id: handle
 
+        visible: root.seekEnabled
         width: root._handleWidth
         height: {
             if (mouseArea.pressed)

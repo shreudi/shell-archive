@@ -81,7 +81,7 @@ StackView {
                 height: subMenu.rowHeight
                 radius: height / 2
                 visible: subMenu.isSubMenu
-                color: backMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : "transparent"
+                color: backMouseArea.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 RowLayout {
@@ -180,7 +180,7 @@ StackView {
                         height: itemBg.modelData.isSeparator ? 1 + Theming.spacingSm * 2 : subMenu.rowHeight
                         anchors.horizontalCenter: parent.horizontalCenter
                         radius: itemBg.modelData.isSeparator ? 0 : height / 2
-                        color: !itemBg.modelData.isSeparator && itemMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : "transparent"
+                        color: !itemBg.modelData.isSeparator && itemMouseArea.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
                         opacity: itemBg.modelData.isSeparator ? 1 : (itemBg.modelData.enabled ? 1 : Theming.opacityDisabled)
 
                         MenuDivider {
@@ -194,7 +194,7 @@ StackView {
 
                             anchors.fill: parent
                             cornerRadius: parent.radius
-                            rippleColor: Theming.primary
+                            rippleColor: Theming.surfaceOn
                         }
 
                         RowLayout {

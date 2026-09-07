@@ -215,7 +215,7 @@ Item {
         selectionColor: Theming.primary
         background: Rectangle {
             radius: Theming.radiusLg
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
             Behavior on color {
                 ColorAnimation {

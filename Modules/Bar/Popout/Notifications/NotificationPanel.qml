@@ -167,13 +167,15 @@ Item {
                     iconName: MatusNotificationService.dndEnabled ? "notifications_paused" : "notifications"
                     iconSize: Theming.iconSizeLg
                     showIcon: true
+                    active: MatusNotificationService.dndEnabled
+                    customColor: active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
                     onClicked: MatusNotificationService.toggleDnd()
                 }
 
                 Rectangle {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.fillWidth: true
-                    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
                     radius: Theming.radiusLg
                     implicitHeight: Math.round(36 * Theming.paddingMultiplier)
 
@@ -231,6 +233,7 @@ Item {
                     size: MatusButton.Size.S
                     iconName: root.activeTab === 0 ? "history" : "arrow_back"
                     iconSize: Theming.iconSizeLg
+                    customColor: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
                     onClicked: root.setTab(root.activeTab === 0 ? 1 : 0)
                 }
             }
@@ -406,7 +409,7 @@ Item {
 
         width: tabStack.width
         height: tabStack.height
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
         radius: Theming.radiusLg
         clip: true
 
