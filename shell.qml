@@ -12,8 +12,8 @@ import qs.Modules.Lockscreen
 import qs.Modules.Osd
 import qs.Modules.Polkit
 import qs.Modules.ScreenCorners
-import qs.Modules.ScreenSnip
 import qs.Modules.UnifiedShell
+import qs.Modules.AreaPicker.ScreenSnip
 import qs.Modules.Background.BackgroundWidgets
 import qs.Modules.Background.Wallpaper
 

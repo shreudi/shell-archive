@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Modules.ScreenSnip
+import qs.Modules.AreaPicker.ScreenSnip
 import qs.Modules.Bar.Popout.ControlCenter.Components
 
 // Quick action grid: two rows of icon-only tiles (pill-to-square

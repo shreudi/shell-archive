@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
-import qs.Modules.ScreenSnip
+import qs.Modules.AreaPicker.ScreenSnip
 
 // Global shortcuts for everything in the unified shell:
 // - bar
