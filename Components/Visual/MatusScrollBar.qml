@@ -37,6 +37,8 @@ ScrollBar {
     implicitHeight: thickness
     visible: flickable.contentHeight > flickable.height || flickable.contentWidth > flickable.width
     padding: 0
+    // Single fade — opacity multiplies into the background and contentItem
+    opacity: root.visualOpacity
     onHoveredChanged: {
         if (hovered)
             scrollActive = true;
@@ -58,20 +60,11 @@ ScrollBar {
         y: root.topPadding
         width: root.availableWidth
         height: root.availableHeight
-        opacity: root.visualOpacity
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theming.plainDurationShort3
-            }
-        }
 
         // Before-thumb track capsule
         Rectangle {
             anchors.horizontalCenter: root.orientation === Qt.Vertical ? parent.horizontalCenter : undefined
             anchors.verticalCenter: root.orientation === Qt.Horizontal ? parent.verticalCenter : undefined
-            x: root.orientation === Qt.Horizontal ? 0 : 0
-            y: root.orientation === Qt.Vertical ? 0 : 0
             width: root.orientation === Qt.Vertical ? root.thickness : Math.max(0, backgroundItem.thumbStart - backgroundItem.gap)
             height: root.orientation === Qt.Vertical ? Math.max(0, backgroundItem.thumbStart - backgroundItem.gap) : root.thickness
             radius: root.thickness / 2
@@ -97,13 +90,6 @@ ScrollBar {
     contentItem: Item {
         implicitWidth: root.thickness
         implicitHeight: root.thickness
-        opacity: root.visualOpacity
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theming.plainDurationShort3
-            }
-        }
 
         Rectangle {
             anchors.centerIn: parent
@@ -132,5 +118,11 @@ ScrollBar {
 
         interval: Theming.plainDurationLong4
         onTriggered: root.scrollActive = root.flickable.moving
+    }
+
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Theming.plainDurationShort3
+        }
     }
 }

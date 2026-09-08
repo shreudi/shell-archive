@@ -71,7 +71,7 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 
 ### 3.2 Corner Radii (Scaled by `radiusMultiplier`)
 *   `radiusTrack` (4px): Slider tracks, progress bars.
-*   `radiusHandle` (5px): Slider handles, scrollbars.
+*   `radiusHandle` (5px): Slider handles. Scrollbar handles derive their radius from `thickness / 2` instead.
 *   `radiusSm` (8px): Tooltips, text inputs.
 *   `radius` (12px): Cards, buttons, panel elements.
 *   `radiusMd` (16px): Medium cards, concave swoops.
