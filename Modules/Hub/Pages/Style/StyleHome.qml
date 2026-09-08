@@ -37,44 +37,67 @@ HubPageBase {
             Layout.preferredHeight: 292 * Theming.spacingMultiplier
 
             radius: 24 * Theming.radiusMultiplier
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+            color: Theming.withAlpha(Theming.surface, MatusConfig.layerTransparency)
             clip: true
 
-            Rectangle {
-                id: previewMask
-
-                anchors.fill: parent
-                radius: previewContainer.radius
-                visible: false
-                layer.enabled: true
-            }
-
             Item {
+                id: previewFrame
+
                 anchors.fill: parent
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: previewMask
-                    maskThresholdMin: 0.5
-                    maskSpreadAtMin: 1.0
+                anchors.margins: 12 * Theming.paddingMultiplier
+
+                Rectangle {
+                    id: previewMask
+
+                    anchors.fill: parent
+                    radius: Theming.radiusLg
+                    visible: false
+                    layer.enabled: true
                 }
 
-                Image {
+                Item {
                     anchors.fill: parent
-                    visible: MatusConfig.wallpaperEnabled
-                    opacity: MatusConfig.wallpaperEnabled ? 1.0 : 0.0
-                    source: "file://" + MatusWallpaperService.resolvedPath()
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    scale: previewHover.hovered && visible ? 1.04 : 1.0
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: previewMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
+                    }
 
-                    Behavior on scale {
-                        NumberAnimation {
-                            duration: Theming.motionDurationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                    Image {
+                        anchors.fill: parent
+                        visible: MatusConfig.wallpaperEnabled
+                        opacity: MatusConfig.wallpaperEnabled ? 1.0 : 0.0
+                        source: "file://" + MatusWallpaperService.resolvedPath()
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        scale: previewHover.hovered && visible ? 1.04 : 1.0
+
+                        Behavior on scale {
+                            NumberAnimation {
+                                duration: Theming.motionDurationFastSpatial
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Theming.motionCurveFastSpatial
+                            }
+                        }
+
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Theming.motionDurationDefaultEffects
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Theming.motionCurveDefaultEffects
+                            }
                         }
                     }
+                }
+
+                // Disabled placeholder centered inside the preview card
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    visible: !MatusConfig.wallpaperEnabled
+                    opacity: !MatusConfig.wallpaperEnabled ? 1.0 : 0.0
+                    spacing: Theming.spacingMd
 
                     Behavior on opacity {
                         NumberAnimation {
@@ -83,77 +106,61 @@ HubPageBase {
                             easing.bezierCurve: Theming.motionCurveDefaultEffects
                         }
                     }
-                }
-            }
 
-            // Disabled placeholder centered inside the preview card
-            ColumnLayout {
-                anchors.centerIn: parent
-                visible: !MatusConfig.wallpaperEnabled
-                opacity: !MatusConfig.wallpaperEnabled ? 1.0 : 0.0
-                spacing: Theming.spacingMd
+                    // Default "nothing" watermark cluster — M3 empty-state composition
+                    MaterialWatermark {
+                        Layout.alignment: Qt.AlignHCenter
+                    }
 
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Theming.motionDurationDefaultEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveDefaultEffects
+                    Text {
+                        text: "Wallpaper manager is disabled"
+                        color: Theming.surfaceVariantOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmall
+                        font.variableAxes: Theming.fontAxesMedium
+                        Layout.alignment: Qt.AlignHCenter
                     }
                 }
 
-                // Default "nothing" watermark cluster — M3 empty-state composition
-                MaterialWatermark {
-                    Layout.alignment: Qt.AlignHCenter
-                }
+                Rectangle {
+                    anchors.fill: parent
+                    color: "black"
+                    opacity: (previewHover.hovered && MatusConfig.wallpaperEnabled) ? 0.35 : 0.0
+                    radius: previewMask.radius
 
-                Text {
-                    text: "Wallpaper manager is disabled"
-                    color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    font.variableAxes: Theming.fontAxesMedium
-                    Layout.alignment: Qt.AlignHCenter
-                }
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                color: "black"
-                opacity: (previewHover.hovered && MatusConfig.wallpaperEnabled) ? 0.35 : 0.0
-                radius: previewContainer.radius
-
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Theming.motionDurationFastEffects
-                    }
-                }
-            }
-
-            MatusButton {
-                id: changeWpFAB
-
-                anchors.centerIn: parent
-                text: "Change wallpaper"
-                iconName: "wallpaper"
-                active: true
-                enabled: MatusConfig.wallpaperEnabled
-                opacity: (previewHover.hovered && enabled) ? 1.0 : 0.0
-                visible: opacity > 0.01
-                // Pop-in settle paired with the fade (PopAnim-style fade + scale)
-                scale: visible ? 1.0 : 0.9
-                onClicked: root.hubState.openSubPage(1)
-
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Theming.motionDurationFastEffects
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Theming.motionDurationFastEffects
+                        }
                     }
                 }
 
-                Behavior on scale {
-                    NumberAnimation {
-                        duration: Theming.motionDurationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastSpatial
+                MatusButton {
+                    id: changeWpFAB
+
+                    anchors.centerIn: parent
+                    text: "Change wallpaper"
+                    iconName: "wallpaper"
+                    active: true
+                    enabled: MatusConfig.wallpaperEnabled
+                    opacity: (previewHover.hovered && enabled) ? 1.0 : 0.0
+                    visible: opacity > 0.01
+                    // Pop-in settle paired with the fade (PopAnim-style fade + scale)
+                    scale: visible ? 1.0 : 0.9
+                    onClicked: root.hubState.openSubPage(1)
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Theming.motionDurationFastEffects
+                        }
+                    }
+
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: Theming.motionDurationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                        }
                     }
                 }
             }
