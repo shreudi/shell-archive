@@ -98,7 +98,7 @@ MatusBarWidget {
         Item {
             // Whole-widget background pill. Asymmetric
             // padding: the bare date text needs more breathing room on the left
-            readonly property int padLeft: Math.round(8 * Theming.paddingMultiplier)
+            readonly property int padLeft: Math.round(10 * Theming.paddingMultiplier)
             readonly property int padRight: Math.round(4 * Theming.paddingMultiplier)
 
             implicitWidth: materialRow.implicitWidth + (MatusConfig.clockPillBackground ? padLeft + padRight : 0)
