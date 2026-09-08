@@ -29,6 +29,9 @@ Item {
     // True when audio levels across all bars are below the silence threshold (<0.02).
     property bool isSilent: true
 
+    // True when audio is actively playing (holds true for 5s after audio stops).
+    property bool active: false
+
     // Lerp factor for additional client-side smoothing on top of cava's
     // built-in monstercat + gravity smoothing. Lower = gentler glide.
     readonly property real smoothFactor: 0.15
@@ -143,9 +146,11 @@ Item {
             root.refCount--;
         if (root.refCount === 0) {
             crashBackoff.stop();
+            silenceHoldTimer.stop();
             cavaProc.running = false;
             root.cavaData = [];
             root.isSilent = true;
+            root.active = false;
             root.failCount = 0;
             MatusLogger.log("Cav", "release → stopped");
         }
@@ -156,6 +161,24 @@ Item {
         configRestartTimer.stop();
         configFile.setText(root.configText());
         cavaProc.running = true;
+    }
+
+    onIsSilentChanged: {
+        if (!isSilent) {
+            silenceHoldTimer.stop();
+            root.active = true;
+        } else {
+            silenceHoldTimer.restart();
+        }
+    }
+
+    // Inactivity hold timer: keeps active true for 5s of silence before marking inactive.
+    Timer {
+        id: silenceHoldTimer
+
+        interval: 5000
+        repeat: false
+        onTriggered: root.active = false
     }
 
     // Restart cava when bar count or source changes (debounced).

@@ -39,7 +39,7 @@ Variants {
             readonly property var palette: Theming.visualizerPalette(MatusConfig.visualizerColor)
 
             // --- Local State ---
-            property bool sleeping: false
+            property bool sleeping: !MatusCavaService.active
 
             function sleep() {
                 fadeAnim.to = 0;
@@ -72,8 +72,10 @@ Variants {
 
             Component.onCompleted: {
                 MatusCavaService.retain();
-                if (MatusCavaService.isSilent)
-                    sleepTimer.restart();
+                if (!MatusCavaService.active) {
+                    vis.sleeping = true;
+                    contentRoot.opacity = 0;
+                }
             }
             Component.onDestruction: MatusCavaService.release()
 
@@ -85,23 +87,12 @@ Variants {
                 color: "transparent"
             }
 
-            // Inactivity timer: puts visualizer to sleep after 3s of silence
-            Timer {
-                id: sleepTimer
-
-                interval: 3000
-                repeat: false
-                onTriggered: vis.sleep()
-            }
-
             Connections {
-                function onIsSilentChanged() {
-                    if (MatusCavaService.isSilent) {
-                        sleepTimer.restart();
-                    } else {
-                        sleepTimer.stop();
+                function onActiveChanged() {
+                    if (MatusCavaService.active)
                         vis.wake();
-                    }
+                    else
+                        vis.sleep();
                 }
 
                 target: MatusCavaService

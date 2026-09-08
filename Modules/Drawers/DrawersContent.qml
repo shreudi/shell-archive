@@ -45,7 +45,7 @@ Item {
     readonly property int dotOverhangBuffer: MatusConfig.barMode === "connected" ? 4 * Theming.paddingMultiplier : 0
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
     readonly property bool showDock: !launcherActive && dockInstance.isActive
-    readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && (!MatusConfig.dockPinned || (MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock))
+    readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && (!MatusConfig.dockPinned || dockInstance.visHideDock)
     readonly property real roundedCornerRadius: Theming.bulgeSizeSm
 
     // Instant reveal target — DrawerBackground binds an animated mirror to this

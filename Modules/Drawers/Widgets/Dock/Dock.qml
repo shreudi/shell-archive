@@ -27,7 +27,7 @@ Item {
 
     // --- Local State ---
     // When the visualizer is active and auto-hide-dock is on, treat the dock as hover reveal only
-    readonly property bool visHideDock: MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock
+    readonly property bool visHideDock: MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock && MatusCavaService.active
     property string pendingUnpinAppId: ""
 
     // --- Preview State ---
