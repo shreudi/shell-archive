@@ -11,8 +11,18 @@ import qs.Modules.AreaPicker.ScreenSnip
 Item {
     id: root
 
+    // Suppress popouts and drawer shortcuts during fullscreen Game Mode to avoid interrupting games
+    readonly property bool popoutsDisabled: {
+        if (!MatusConfig.disableShellOnFullscreen)
+            return false;
+        const mon = Hyprland.focusedMonitor;
+        return MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, mon ? mon.name : "");
+    }
+
     // Drawer shortcuts route through the drawers host once it has registered.
     function toggleDrawers(fn) {
+        if (popoutsDisabled)
+            return;
         var drawers = MatusOverlays.drawersContent;
         if (drawers)
             fn(drawers);
@@ -34,42 +44,48 @@ Item {
         appid: "matushell"
         name: "wallpaperPicker"
         description: "Toggle wallpaper picker"
-        onPressed: MatusOverlays.toggleWallpaperPicker()
+        onPressed: if (!popoutsDisabled)
+            MatusOverlays.toggleWallpaperPicker()
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "notificationPanel"
         description: "Toggle notification panel"
-        onPressed: MatusOverlays.toggleNotifPanel()
+        onPressed: if (!popoutsDisabled)
+            MatusOverlays.toggleNotifPanel()
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "controlCenter"
         description: "Toggle control center"
-        onPressed: MatusOverlays.toggleControlCenter()
+        onPressed: if (!popoutsDisabled)
+            MatusOverlays.toggleControlCenter()
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "powerMenu"
         description: "Toggle power menu"
-        onPressed: MatusOverlays.togglePowerMenu()
+        onPressed: if (!popoutsDisabled)
+            MatusOverlays.togglePowerMenu()
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "mediaPlayer"
         description: "Toggle media player"
-        onPressed: MatusOverlays.toggleMediaPlayer(null)
+        onPressed: if (!popoutsDisabled)
+            MatusOverlays.toggleMediaPlayer(null)
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "systemMonitor"
         description: "Toggle system monitor popout"
-        onPressed: MatusOverlays.toggleSystemMonitor()
+        onPressed: if (!popoutsDisabled)
+            MatusOverlays.toggleSystemMonitor()
     }
 
     GlobalShortcut {
@@ -111,7 +127,8 @@ Item {
         appid: "matushell"
         name: "hub"
         description: "Toggle settings hub"
-        onPressed: MatusOverlays.toggleHub()
+        onPressed: if (!popoutsDisabled)
+            MatusOverlays.toggleHub()
     }
 
     GlobalShortcut {

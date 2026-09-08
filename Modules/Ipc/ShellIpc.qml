@@ -9,4 +9,5 @@ Item {
 
     CavaIpc {}
     DndIpc {}
+    GamemodeIpc {}
 }

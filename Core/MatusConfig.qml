@@ -43,6 +43,7 @@ Item {
     property alias blurEnabled: adapter.blurEnabled
     property alias shadowsEnabled: adapter.shadowsEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
+    property alias disableShellOnFullscreen: adapter.disableShellOnFullscreen
     property alias popoutMode: adapter.popoutMode
     property alias wsMinCount: adapter.wsMinCount
     property alias wsStyle: adapter.wsStyle
@@ -155,6 +156,7 @@ Item {
         readonly property bool blurEnabled: true
         readonly property bool shadowsEnabled: true
         readonly property bool notifFullscreenPopups: false
+        readonly property bool disableShellOnFullscreen: false
         readonly property bool connectedOverlay: true
         readonly property string popoutMode: "connected"
         readonly property int wsMinCount: 3
@@ -358,6 +360,7 @@ Item {
             property bool blurEnabled: root.defaults.blurEnabled
             property bool shadowsEnabled: root.defaults.shadowsEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
+            property bool disableShellOnFullscreen: root.defaults.disableShellOnFullscreen
             property bool connectedOverlay: root.defaults.connectedOverlay
             property string popoutMode: root.defaults.popoutMode
             property int wsMinCount: root.defaults.wsMinCount

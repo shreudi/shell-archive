@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
@@ -20,13 +21,19 @@ PanelWindow {
     // Content beyond backgrounds exists only on the primary screen.
     readonly property bool isPrimary: shellScreen === barScreen
 
+    // Direct scanout handling: when disableShellOnFullscreen is enabled and this monitor has a fullscreen window,
+    // switch layer to Top and hide the surface so Hyprland's solitary direct scanout can engage.
+    readonly property HyprlandMonitor monitor: Hyprland.monitorFor(shellScreen)
+    readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
+    readonly property bool fullscreenDisabled: MatusConfig.disableShellOnFullscreen && fullscreen
+
     // gate content reveal on shellReady, content is opacity-0 until config and
     // both content modules are ready, then fades in once, so clean startup without flicker.
     property real revealOpacity: MatusOverlays.shellReady ? 1.0 : 0.0
 
-    visible: true
+    visible: !fullscreenDisabled
     WlrLayershell.namespace: "matushell:shell"
-    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.layer: fullscreenDisabled ? WlrLayer.Top : WlrLayer.Overlay
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
 
