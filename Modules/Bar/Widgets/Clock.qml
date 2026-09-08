@@ -3,6 +3,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Components.Animations
 import qs.Modules.Bar.Components
 
 // Unified clock widget — time (12/24h per clockFormat) with optional date, in
@@ -61,6 +62,8 @@ MatusBarWidget {
             spacing: Theming.spacingSm
 
             Text {
+                id: dateText
+
                 visible: MatusConfig.clockShowDate
 
                 text: root.dateString
@@ -71,6 +74,8 @@ MatusBarWidget {
             }
 
             Text {
+                id: dateDot
+
                 visible: MatusConfig.clockShowDate
 
                 text: "•"
@@ -81,17 +86,58 @@ MatusBarWidget {
             }
 
             Text {
+                id: timeText
+
                 text: root.timeString
                 color: Theming.primary
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
                 font.variableAxes: Theming.fontAxesMedium
             }
+
+            // Hover pop — staggered cascade across date → dot → time on the
+            // shared preset
+            PopAnim {
+                id: datePop
+
+                target: dateText
+            }
+
+            PopAnim {
+                id: dotPop
+
+                delayBase: 40
+                target: dateDot
+            }
+
+            PopAnim {
+                id: timePop
+
+                delayBase: 80
+                target: timeText
+            }
+
+            Connections {
+                function onContainsMouseChanged() {
+                    if (!root.containsMouse)
+                        return;
+
+                    datePop.reset();
+                    datePop.start();
+                    dotPop.reset();
+                    dotPop.start();
+                    timePop.reset();
+                    timePop.start();
+                }
+
+                target: root
+            }
         }
     }
 
     // Material form: date + primary time pill + overlapping tertiary meridian
-    // pill, optionally wrapped in a whole-widget background pill
+    // pill, optionally wrapped in a whole-widget background pill. Hover
+    // replays a staggered pop across the date and time text
     Component {
         id: materialForm
 
@@ -121,6 +167,8 @@ MatusBarWidget {
                 layoutDirection: parent.pillLeft ? Qt.RightToLeft : Qt.LeftToRight
 
                 Text {
+                    id: dateText
+
                     visible: MatusConfig.clockShowDate
 
                     Layout.alignment: Qt.AlignVCenter
@@ -185,6 +233,34 @@ MatusBarWidget {
                     }
                 }
             }
+
+            // Hover pop — staggered date → time cascade on the shared preset
+            PopAnim {
+                id: datePop
+
+                target: dateText
+            }
+
+            PopAnim {
+                id: timePop
+
+                delayBase: 80
+                target: timeText
+            }
+
+            Connections {
+                function onContainsMouseChanged() {
+                    if (!root.containsMouse)
+                        return;
+
+                    datePop.reset();
+                    datePop.start();
+                    timePop.reset();
+                    timePop.start();
+                }
+
+                target: root
+            }
         }
     }
 
@@ -206,6 +282,16 @@ MatusBarWidget {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -Math.round(1 * Theming.fontMultiplier)
                 spacing: 0
+                // Springy hover lift
+                scale: root.containsMouse ? 1.03 : 1
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: Theming.motionDurationFastSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastSpatial
+                    }
+                }
 
                 DigitPair {
                     digit1: root.hourDigits.charAt(0)
