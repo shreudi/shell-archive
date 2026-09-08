@@ -50,6 +50,13 @@ dispatch "toggleKeepAwake"
 sleep 0.5
 
 echo ""
+echo "--- Game Mode toggle ---"
+dispatch "toggleGamemode"
+sleep 1
+dispatch "toggleGamemode"
+sleep 0.5
+
+echo ""
 echo "--- Launcher toggle ---"
 dispatch "launcher"
 sleep 1.5

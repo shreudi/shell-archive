@@ -126,6 +126,10 @@ Singleton {
                 Component {
                     IdleSettings {}
                 }
+
+                Component {
+                    GamemodeSettings {}
+                }
             }
         },
         // 6 — Plugins (WIP)

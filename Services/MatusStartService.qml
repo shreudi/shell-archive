@@ -18,4 +18,5 @@ QtObject {
     readonly property var system: MatusSystemService
     readonly property var gpu: MatusGpuService
     readonly property var clipboard: MatusClipboardService
+    readonly property var gamemode: MatusGamemodeService
 }

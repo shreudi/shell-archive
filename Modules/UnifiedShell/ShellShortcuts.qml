@@ -145,6 +145,13 @@ Item {
         onPressed: MatusIdleService.toggle()
     }
 
+    GlobalShortcut {
+        appid: "matushell"
+        name: "toggleGamemode"
+        description: "Toggle Game Mode"
+        onPressed: MatusGamemodeService.toggle()
+    }
+
     // -- Drawer widget shortcuts --
     GlobalShortcut {
         appid: "matushell"

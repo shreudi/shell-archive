@@ -1,0 +1,126 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import qs.Core
+import qs.Services
+
+// Game Mode management service.
+// Coordinates shell states (DND, keep awake, direct scanout fullscreen disable, CAVA)
+// and applies Hyprland performance overrides via hypreval (`hl.config`).
+// Restores all pre-gamemode shell and compositor states when disabled.
+Item {
+    id: root
+
+    // --- Public API ---
+    property bool active: false
+
+    // --- Local State (stashed pre-gamemode states) ---
+    property bool prevDnd: false
+    property bool prevKeepAwake: false
+    property bool prevDisableShellOnFullscreen: false
+    property bool prevCava: true
+
+    function enable(): void {
+        if (root.active)
+            return;
+        root.active = true;
+    }
+
+    function disable(): void {
+        if (!root.active)
+            return;
+        root.active = false;
+    }
+
+    function toggle(): void {
+        if (root.active)
+            root.disable();
+        else
+            root.enable();
+    }
+
+    function setEnabled(enabled: bool): void {
+        if (enabled)
+            root.enable();
+        else
+            root.disable();
+    }
+
+    function applyHyprlandOverrides(): void {
+        var parts = [];
+
+        if (MatusConfig.gamemodeHyprAnimations)
+            parts.push("animations = { enabled = false }");
+
+        var dec = [];
+        if (MatusConfig.gamemodeHyprBlur)
+            dec.push("blur = { enabled = false }");
+        if (MatusConfig.gamemodeHyprShadows)
+            dec.push("shadow = { enabled = false }");
+        if (MatusConfig.gamemodeHyprOpaque)
+            dec.push("active_opacity = 1, inactive_opacity = 1, fullscreen_opacity = 1");
+        if (MatusConfig.gamemodeHyprGapsRounding)
+            dec.push("rounding = 0");
+        if (dec.length > 0)
+            parts.push("decoration = { " + dec.join(", ") + " }");
+
+        var gen = [];
+        if (MatusConfig.gamemodeHyprTearing)
+            gen.push("allow_tearing = true");
+        if (MatusConfig.gamemodeHyprGapsRounding)
+            gen.push("gaps_in = 0, gaps_out = 0");
+        if (gen.length > 0)
+            parts.push("general = { " + gen.join(", ") + " }");
+
+        if (MatusConfig.gamemodeHyprDirectScanout && MatusConfig.gamemodeHyprHwCursor && MatusConfig.gamemodeDisableShellOnFullscreen) {
+            parts.push("render = { direct_scanout = true }");
+            parts.push("cursor = { no_hardware_cursors = false }");
+        }
+
+        if (parts.length > 0) {
+            var luaScript = "hl.config({ " + parts.join(", ") + " })";
+            Quickshell.execDetached(["hyprctl", "eval", luaScript]);
+        }
+    }
+
+    function restoreHyprlandOverrides(): void {
+        Quickshell.execDetached(["hyprctl", "reload"]);
+    }
+
+    onActiveChanged: {
+        if (root.active) {
+            root.prevDnd = MatusConfig.dndEnabled;
+            root.prevKeepAwake = MatusConfig.idleInhibited;
+            root.prevDisableShellOnFullscreen = MatusConfig.disableShellOnFullscreen;
+            root.prevCava = MatusCavaService.enabled;
+
+            if (MatusConfig.gamemodeDnd)
+                MatusNotificationService.setDnd(true);
+            if (MatusConfig.gamemodeKeepAwake)
+                MatusConfig.idleInhibited = true;
+            if (MatusConfig.gamemodeDisableShellOnFullscreen)
+                MatusConfig.disableShellOnFullscreen = true;
+            if (MatusConfig.gamemodeCavaDisable)
+                MatusCavaService.enabled = false;
+
+            root.applyHyprlandOverrides();
+            MatusOverlays.showTextOsd("sports_esports", "Game Mode ON");
+            MatusLogger.log("Game", "Game Mode enabled (shell + Hyprland overrides applied)");
+        } else {
+            if (MatusConfig.gamemodeDnd)
+                MatusNotificationService.setDnd(root.prevDnd);
+            if (MatusConfig.gamemodeKeepAwake)
+                MatusConfig.idleInhibited = root.prevKeepAwake;
+            if (MatusConfig.gamemodeDisableShellOnFullscreen)
+                MatusConfig.disableShellOnFullscreen = root.prevDisableShellOnFullscreen;
+            if (MatusConfig.gamemodeCavaDisable)
+                MatusCavaService.enabled = root.prevCava;
+
+            root.restoreHyprlandOverrides();
+            MatusOverlays.showTextOsd("sports_esports", "Game Mode OFF");
+            MatusLogger.log("Game", "Game Mode disabled (shell + Hyprland states restored)");
+        }
+    }
+}

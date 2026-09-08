@@ -3,38 +3,40 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
 import qs.Core
+import qs.Services
 
-// IPC handler for Game Mode / fullscreen shell disable (target: "gamemode").
-// When enabled, the shell, popouts, and shortcuts are disabled on fullscreen windows to permit direct scanout.
+// IPC handler for Game Mode (target: "gamemode").
+// Coordinates shell states (DND, keep awake, direct scanout fullscreen disable, CAVA)
+// and applies Hyprland performance overrides via hypreval.
 IpcHandler {
     id: root
 
     function disable(): void {
-        MatusConfig.disableShellOnFullscreen = false;
-        MatusLogger.log("Ipc", "Game mode (disable shell on fullscreen) disabled via IPC");
+        MatusGamemodeService.disable();
+        MatusLogger.log("Ipc", "Game mode disabled via IPC");
     }
 
     function enable(): void {
-        MatusConfig.disableShellOnFullscreen = true;
-        MatusLogger.log("Ipc", "Game mode (disable shell on fullscreen) enabled via IPC");
+        MatusGamemodeService.enable();
+        MatusLogger.log("Ipc", "Game mode enabled via IPC");
     }
 
     function toggle(): void {
-        MatusConfig.disableShellOnFullscreen = !MatusConfig.disableShellOnFullscreen;
-        MatusLogger.log("Ipc", "Game mode toggled to " + MatusConfig.disableShellOnFullscreen + " via IPC");
+        MatusGamemodeService.toggle();
+        MatusLogger.log("Ipc", "Game mode toggled to " + MatusGamemodeService.active + " via IPC");
     }
 
     function setEnabled(enabled: bool): void {
-        MatusConfig.disableShellOnFullscreen = enabled;
+        MatusGamemodeService.setEnabled(enabled);
         MatusLogger.log("Ipc", "Game mode set to " + enabled + " via IPC");
     }
 
     function isEnabled(): bool {
-        return MatusConfig.disableShellOnFullscreen;
+        return MatusGamemodeService.active;
     }
 
     function status(): string {
-        return MatusConfig.disableShellOnFullscreen ? "enabled" : "disabled";
+        return MatusGamemodeService.active ? "enabled" : "disabled";
     }
 
     target: "gamemode"
