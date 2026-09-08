@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Modules.AreaPicker.ScreenSnip
 import qs.Modules.Bar.Popout.ControlCenter.Components
 
 // Quick action grid: two rows of icon-only tiles (pill-to-square
@@ -15,6 +14,7 @@ ColumnLayout {
 
     // --- Signals ---
     signal settingsRequested
+    signal snipRequested
 
     width: parent.width
     spacing: Theming.spacingSm
@@ -66,7 +66,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
             iconName: "screenshot_region"
-            onClicked: MatusOverlays.snipRequested(ScreenSnip.Mode.Region)
+            onClicked: root.snipRequested()
         }
 
         QuickActionButton {

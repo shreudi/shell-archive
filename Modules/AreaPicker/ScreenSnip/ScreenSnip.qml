@@ -8,11 +8,9 @@ import qs.Core
 
 // Screen snipper host: coordinates the per-screen freeze-frame overlays and
 // the post-capture chain (crop -> clipboard -> notify -> thumbnail).
-// Consumes MatusOverlays.snipRequested, closes any open
-// shell panels first (via the MatusOverlays.panelsHost registry) so they
-// aren't frozen into the capture, then opens after the close animation
-// settles. Instantiated directly from shell.qml, it hosts its own windows
-// and is not part of the unified shell surface.
+// Consumes MatusOverlays.snipRequested to immediately capture the screen.
+// Instantiated directly from shell.qml, it hosts its own windows and is not
+// part of the unified shell surface.
 Item {
     id: root
 
@@ -28,7 +26,6 @@ Item {
     property int currentMode: ScreenSnip.Mode.Region
     property bool snipOpen: false
     property bool closing: false
-    property int pendingSnipMode: 0
 
     // --- Local State ---
     property var lastSnipScreen: null
@@ -117,31 +114,9 @@ Item {
         }
     }
 
-    // Snip entry point: shortcuts and the QuickActions widget both emit
-    // MatusOverlays.snipRequested. Open panels must close first so they
-    // aren't baked into the freeze-frame; the close animation needs a short
-    // delay.
-    Timer {
-        id: panelCloseDelay
-
-        interval: 300
-        onTriggered: root.openMode(root.pendingSnipMode)
-    }
-
     Connections {
         function onSnipRequested(mode) {
-            if (panelCloseDelay.running) {
-                root.pendingSnipMode = mode;
-                return;
-            }
-            const panels = MatusOverlays.panelsHost;
-            if (!panels || !panels.anyPanelOpen()) {
-                root.openMode(mode);
-                return;
-            }
-            panels.closeAllPanels();
-            root.pendingSnipMode = mode;
-            panelCloseDelay.restart();
+            root.openMode(mode);
         }
 
         target: MatusOverlays
