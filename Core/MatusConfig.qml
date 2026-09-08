@@ -124,6 +124,9 @@ Item {
     property alias visualizerOpensMediaPlayer: adapter.visualizerOpensMediaPlayer
     property alias visualizerPillWidth: adapter.visualizerPillWidth
     property alias visualizerPillEnabled: adapter.visualizerPillEnabled
+    property alias visualizerStyle: adapter.visualizerStyle
+    property alias visualizerFps: adapter.visualizerFps
+    property alias visualizerColor: adapter.visualizerColor
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -225,6 +228,11 @@ Item {
         // Base px for the bar pill visualizer width (scaled by paddingMultiplier)
         readonly property int visualizerPillWidth: 104
         readonly property bool visualizerPillEnabled: true
+        // "wave" (smooth mountain) or "bars" (segmented columns)
+        readonly property string visualizerStyle: "wave"
+        readonly property int visualizerFps: 60
+        // Theme color role key used by the visualizer palette
+        readonly property string visualizerColor: "primary"
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -422,6 +430,9 @@ Item {
             property bool visualizerOpensMediaPlayer: root.defaults.visualizerOpensMediaPlayer
             property int visualizerPillWidth: root.defaults.visualizerPillWidth
             property bool visualizerPillEnabled: root.defaults.visualizerPillEnabled
+            property string visualizerStyle: root.defaults.visualizerStyle
+            property int visualizerFps: root.defaults.visualizerFps
+            property string visualizerColor: root.defaults.visualizerColor
         }
     }
 }

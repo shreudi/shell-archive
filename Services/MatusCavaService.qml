@@ -83,6 +83,9 @@ Item {
         function onVisualizerSourceChanged() {
             configRestartTimer.restart();
         }
+        function onVisualizerFpsChanged() {
+            configRestartTimer.restart();
+        }
 
         target: MatusConfig
     }
@@ -114,7 +117,7 @@ Item {
 cava -p /dev/stdin <<'CAVAEOF'
 [general]
 bars = ${MatusConfig.visualizerBars}
-framerate = 60
+framerate = ${MatusConfig.visualizerFps}
 autosens = 1
 
 [input]
