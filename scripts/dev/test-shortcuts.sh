@@ -43,6 +43,13 @@ dispatch "toggleDnd"
 sleep 0.5
 
 echo ""
+echo "--- Keep Awake toggle ---"
+dispatch "toggleKeepAwake"
+sleep 1
+dispatch "toggleKeepAwake"
+sleep 0.5
+
+echo ""
 echo "--- Launcher toggle ---"
 dispatch "launcher"
 sleep 1.5

@@ -138,6 +138,13 @@ Item {
         onPressed: MatusNotificationService.toggleDnd()
     }
 
+    GlobalShortcut {
+        appid: "matushell"
+        name: "toggleKeepAwake"
+        description: "Toggle Keep Awake (idle inhibitor)"
+        onPressed: MatusIdleService.toggle()
+    }
+
     // -- Drawer widget shortcuts --
     GlobalShortcut {
         appid: "matushell"

@@ -10,4 +10,5 @@ Item {
     CavaIpc {}
     DndIpc {}
     GamemodeIpc {}
+    KeepAwakeIpc {}
 }
