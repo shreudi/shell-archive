@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import qs.Core
+import qs.Components.Visual
 
 Rectangle {
     id: root
@@ -43,6 +44,8 @@ Rectangle {
 
         // Device scrollable list
         Flickable {
+            id: devicesFlickable
+
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: width
@@ -50,6 +53,11 @@ Rectangle {
             clip: true
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
+            layer.enabled: true
+            layer.effect: MatusFadeEffect {
+                view: devicesFlickable
+                fadeTop: false
+            }
 
             Column {
                 id: devicesColumn

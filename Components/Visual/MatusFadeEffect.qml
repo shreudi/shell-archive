@@ -18,11 +18,13 @@ MultiEffect {
     required property var view
 
     property real fadeAmount: 0.15
+    property bool fadeTop: true
+    property bool fadeBottom: true
 
     // --- Local State ---
     // Not readonly so Behavior can animate between binding updates.
-    property real topFadeOpacity: view.visibleArea.yPosition > 0.0 ? 0.0 : 1.0
-    property real bottomFadeOpacity: (view.visibleArea.yPosition + view.visibleArea.heightRatio) < 1.0 ? 0.0 : 1.0
+    property real topFadeOpacity: fadeTop && view.visibleArea.yPosition > 0.0 ? 0.0 : 1.0
+    property real bottomFadeOpacity: fadeBottom && (view.visibleArea.yPosition + view.visibleArea.heightRatio) < 1.0 ? 0.0 : 1.0
 
     // --- Bindings ---
     maskEnabled: true

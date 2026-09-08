@@ -6,6 +6,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Overlays
 import qs.Components.Shapes
+import qs.Components.Visual
 import qs.Modules.Bar.Popout.ControlCenter.Components
 
 Rectangle {
@@ -166,6 +167,11 @@ Rectangle {
             clip: true
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
+            layer.enabled: true
+            layer.effect: MatusFadeEffect {
+                view: devicesFlickable
+                fadeTop: false
+            }
 
             Column {
                 id: devicesColumn
