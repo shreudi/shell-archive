@@ -32,14 +32,14 @@ Item {
 
         anchors.fill: parent
         radius: Theming.radiusPill
-        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
     }
 
     // Hover / press colour overlay
     Rectangle {
         anchors.fill: parent
         radius: bg.radius
-        color: Theming.withAlpha(Theming.primary, root.stateOpacity)
+        color: Theming.withAlpha(Theming.surfaceOn, root.stateOpacity)
 
         Behavior on color {
             ColorAnimation {

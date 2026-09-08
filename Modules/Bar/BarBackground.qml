@@ -35,7 +35,7 @@ Item {
     readonly property bool isWaterdrop: bar && bar.isWaterdrop
     readonly property bool isHugging: bar && bar.isHugging
     readonly property real barRevealProgress: bar ? bar.revealProgress : 1
-    readonly property color barColor: root.frameRingVisible ? Theming.surfaceContainer : (bar ? bar.barColor : Theming.surface)
+    readonly property color barColor: Theming.surface
 
     anchors.fill: parent
 

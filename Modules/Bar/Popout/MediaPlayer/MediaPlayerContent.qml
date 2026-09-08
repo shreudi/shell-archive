@@ -93,7 +93,7 @@ Item {
                 MaterialShape {
                     anchors.fill: parent
                     shape: MaterialShape.Shape.Square
-                    color: Theming.surfaceContainerHigh
+                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
                 }
 
                 // Decode capped at 2x display size (120px square shown)
@@ -319,7 +319,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     height: controlsContainer.pillHeight
                     radius: height / 2
-                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency + 0.1)
+                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
                 }
 
                 RowLayout {

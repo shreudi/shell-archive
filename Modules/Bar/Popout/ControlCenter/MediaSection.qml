@@ -22,7 +22,7 @@ Rectangle {
     height: layoutCol.implicitHeight
     implicitHeight: height
     radius: Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
     // Main layout container
     Column {
@@ -57,7 +57,6 @@ Rectangle {
         MatusDivider {
             width: parent.width - Theming.spacingLg * 2
             anchors.horizontalCenter: parent.horizontalCenter
-            color: Theming.withAlpha(Theming.primaryContainer, Theming.opacityDisabled)
         }
 
         // Input volume slider with device detail
@@ -86,7 +85,6 @@ Rectangle {
         MatusDivider {
             width: parent.width - Theming.spacingLg * 2
             anchors.horizontalCenter: parent.horizontalCenter
-            color: Theming.withAlpha(Theming.primaryContainer, Theming.opacityDisabled)
         }
 
         // Brightness slider (no expandable detail)

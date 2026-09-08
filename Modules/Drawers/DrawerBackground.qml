@@ -85,7 +85,7 @@ Item {
                 height: parent.height
                 anchors.bottom: parent.bottom
                 antialiasing: true
-                color: Theming.surfaceContainer
+                color: Theming.surface
                 topLeftRadius: root.drawerRadius
                 topRightRadius: root.drawerRadius
                 bottomLeftRadius: 0
@@ -96,7 +96,7 @@ Item {
             RoundCorner {
                 corner: RoundCorner.CornerEnum.BottomRight
                 implicitSize: root.roundedCornerRadius
-                color: Theming.surfaceContainer
+                color: Theming.surface
                 x: 0
                 anchors.bottom: parent.bottom
             }
@@ -105,7 +105,7 @@ Item {
             RoundCorner {
                 corner: RoundCorner.CornerEnum.BottomLeft
                 implicitSize: root.roundedCornerRadius
-                color: Theming.surfaceContainer
+                color: Theming.surface
                 x: parent.width - Theming.bulgeSizeSm
                 anchors.bottom: parent.bottom
             }

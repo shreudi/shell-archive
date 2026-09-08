@@ -35,7 +35,7 @@ Rectangle {
     topRightRadius: root.targetRadius
     bottomLeftRadius: root.targetRadius
     bottomRightRadius: root.targetRadius
-    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surface, MatusConfig.layerTransparency)
     opacity: root.enabled ? 1 : Theming.opacityDisabled
 
     // Hover/press state overlay
@@ -56,6 +56,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.topLeftRadius
+        rippleColor: root.active ? Theming.primaryContainerOn : Theming.primary
     }
 
     // Icon/avatar + title/subtitle row

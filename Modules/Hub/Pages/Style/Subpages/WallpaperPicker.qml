@@ -426,7 +426,7 @@ HubPageBase {
                                         width: Math.min(nameText.implicitWidth + 2 * Theming.spacing, wpDelegate.width - 2 * Theming.spacing)
                                         implicitHeight: nameText.implicitHeight + 2 * Theming.spacingSm
                                         radius: height / 2
-                                        color: Theming.surfaceContainer
+                                        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
                                         opacity: 0.0
                                         visible: opacity > 0.01
 
@@ -468,7 +468,7 @@ HubPageBase {
                                         implicitWidth: swatchRow.implicitWidth + 2 * Theming.spacingSm
                                         implicitHeight: swatchRow.implicitHeight + 2 * Theming.spacingSm
                                         radius: height / 2
-                                        color: Theming.surfaceContainer
+                                        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
                                         opacity: 0.0
                                         visible: opacity > 0.01
 

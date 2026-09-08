@@ -56,7 +56,7 @@ Rectangle {
     height: layoutColumn.implicitHeight
     implicitHeight: height
     radius: Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
     Column {
         id: layoutColumn

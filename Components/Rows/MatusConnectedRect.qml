@@ -23,7 +23,7 @@ Rectangle {
     topRightRadius: root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius
     bottomLeftRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius
     bottomRightRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surface, MatusConfig.layerTransparency)
 
     Behavior on topLeftRadius {
         NumberAnimation {

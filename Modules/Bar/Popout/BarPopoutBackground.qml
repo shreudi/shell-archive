@@ -30,7 +30,7 @@ Item {
         visible: root.hasOverlay && !root.activeOverlay.isConnected
         anchors.fill: parent
         radius: Theming.radiusLg
-        color: Theming.surfaceContainer
+        color: Theming.surface
     }
 
     // Connected-mode card (ClippingRectangle body flanked by RoundCorners)

@@ -218,7 +218,7 @@ Item {
         anchors.right: parent.right
         anchors.top: headerRow.bottom
         anchors.topMargin: Theming.spacingMd
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
         radius: Theming.radius
         implicitHeight: Math.max(Theming.rowHeightTall, resultRow.implicitHeight + Theming.spacingMd * 2)
         clip: true

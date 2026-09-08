@@ -38,7 +38,7 @@ MatusBarWidget {
             anchors.fill: parent
             visible: root.pill
             radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
         }
 
         // Resource monitor slots — rings plus optional percentage readouts.

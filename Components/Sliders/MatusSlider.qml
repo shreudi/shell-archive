@@ -26,6 +26,7 @@ T.Slider {
     property string icon: ""
     property int iconMode: MatusSlider.IconMode.None
     property bool iconClickable: false
+    property color inactiveColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.layerTransparency)
 
     readonly property real _trackHeight: {
         switch (variant) {
@@ -112,7 +113,7 @@ T.Slider {
 
     readonly property color _activeColor: root.active ? Theming.primary : Theming.outlineVariant
 
-    readonly property color _inactiveColor: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency + 0.1) // should not be fully transparent, otherwise the track will be invisible when the slider is disabled
+    readonly property color _inactiveColor: root.inactiveColor // should not be fully transparent, otherwise the track will be invisible when the slider is disabled
 
     readonly property color _disabledColor: Theming.outlineVariant
 

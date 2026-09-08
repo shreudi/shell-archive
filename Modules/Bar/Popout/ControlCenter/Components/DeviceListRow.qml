@@ -34,16 +34,22 @@ Rectangle {
     radius: root.active ? height / 2 : Theming.radiusSm
     bottomLeftRadius: root.last ? height / 2 : radius
     bottomRightRadius: root.last ? height / 2 : radius
-    color: root.active ? Theming.primaryContainer : (rowArea.containsMouse ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency))
+    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surface, MatusConfig.layerTransparency)
 
-    // Hover overlay for the active (primaryContainer) state
+    // Hover overlay (primary on inactive, primaryContainerOn on active)
     Rectangle {
         anchors.fill: parent
         radius: root.radius
         bottomLeftRadius: root.bottomLeftRadius
         bottomRightRadius: root.bottomRightRadius
-        visible: root.active && rowArea.containsMouse
-        color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHover)
+        visible: rowArea.containsMouse
+        color: Theming.withAlpha(root.active ? Theming.primaryContainerOn : Theming.primary, Theming.opacityHover)
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Theming.plainDurationShort3
+            }
+        }
     }
 
     RowLayout {

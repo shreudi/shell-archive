@@ -58,7 +58,7 @@ RowLayout {
                 Layout.preferredWidth: root.narrowCardWidth
                 Layout.fillHeight: true
                 radius: Theming.radiusLg
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
                 // Profile avatar content
                 DashboardProfile {
@@ -114,7 +114,7 @@ RowLayout {
         Layout.preferredWidth: calendar.implicitWidth + Theming.panelPadding * 2
         Layout.fillHeight: true
         radius: Theming.radiusLg
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
         // Month calendar content
         DashboardCalendar {

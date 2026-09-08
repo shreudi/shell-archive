@@ -26,7 +26,7 @@ Rectangle {
     height: buttonHeight
     implicitHeight: buttonHeight
     radius: root.targetRadius
-    color: root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)
+    color: root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
     opacity: root.enabled ? 1 : Theming.opacityDisabled
 
     // Hover/press state scrim over the tile color

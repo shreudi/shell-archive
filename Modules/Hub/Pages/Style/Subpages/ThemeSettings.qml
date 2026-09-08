@@ -123,7 +123,7 @@ HubPageBase {
                         text: "dark_mode"
                         fill: darkTile.active ? 1 : 0
                         renderType: Text.QtRendering
-                        color: darkTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                        color: darkTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
                         font.pixelSize: Theming.iconSizeXXl
 
                         Behavior on color {
@@ -136,7 +136,7 @@ HubPageBase {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Dark"
-                        color: darkTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                        color: darkTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
                         renderType: Text.QtRendering
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeHuge
@@ -168,7 +168,7 @@ HubPageBase {
                         text: "light_mode"
                         fill: lightTile.active ? 1 : 0
                         renderType: Text.QtRendering
-                        color: lightTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                        color: lightTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
                         font.pixelSize: Theming.iconSizeXXl
 
                         Behavior on color {
@@ -181,7 +181,7 @@ HubPageBase {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Light"
-                        color: lightTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                        color: lightTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
                         renderType: Text.QtRendering
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeHuge
@@ -213,7 +213,7 @@ HubPageBase {
                         text: "brightness_medium"
                         fill: smartTile.active ? 1 : 0
                         renderType: Text.QtRendering
-                        color: smartTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                        color: smartTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
                         font.pixelSize: Theming.iconSizeXXl
 
                         Behavior on color {
@@ -226,7 +226,7 @@ HubPageBase {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Smart"
-                        color: smartTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                        color: smartTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
                         renderType: Text.QtRendering
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeHuge
@@ -307,7 +307,7 @@ HubPageBase {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: typeTile.modelData.label
-                            color: typeTile.active ? Theming.primaryOn : Theming.secondaryContainerOn
+                            color: typeTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSmaller
                             font.variableAxes: Theming.fontAxesMedium
