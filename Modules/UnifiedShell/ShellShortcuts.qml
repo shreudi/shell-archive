@@ -154,7 +154,7 @@ Item {
     // technically not part of bar widget and unified shell, might need to be moved later
     GlobalShortcut {
         appid: "matushell"
-        name: "toggleVisualizer"
+        name: "toggleBackgroundVisualizer"
         description: "Toggle background visualizer"
         onPressed: MatusConfig.visualizerEnabled = !MatusConfig.visualizerEnabled
     }

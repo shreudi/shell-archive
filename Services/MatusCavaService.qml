@@ -32,6 +32,9 @@ Item {
     // True when audio is actively playing (holds true for 5s after audio stops).
     property bool active: false
 
+    // Service-level enable toggle. Set false by CavaIpc to fully shut down CAVA.
+    property bool enabled: true
+
     // Lerp factor for additional client-side smoothing on top of cava's
     // built-in monstercat + gravity smoothing. Lower = gentler glide.
     readonly property real smoothFactor: 0.15
@@ -157,10 +160,26 @@ Item {
     }
 
     function startCava() {
+        if (!root.enabled || !MatusConfig.visualizerEnabled)
+            return;
         root.failCount = 0;
         configRestartTimer.stop();
         configFile.setText(root.configText());
         cavaProc.running = true;
+    }
+
+    onEnabledChanged: {
+        if (!enabled) {
+            crashBackoff.stop();
+            silenceHoldTimer.stop();
+            cavaProc.running = false;
+            root.cavaData = [];
+            root.isSilent = true;
+            root.active = false;
+            MatusLogger.log("Cav", "disabled via enabled=false");
+        } else if (root.refCount > 0) {
+            startCava();
+        }
     }
 
     onIsSilentChanged: {
@@ -196,6 +215,18 @@ Item {
     }
 
     Connections {
+        function onVisualizerEnabledChanged() {
+            if (!MatusConfig.visualizerEnabled) {
+                cavaProc.running = false;
+                silenceHoldTimer.stop();
+                root.cavaData = [];
+                root.isSilent = true;
+                root.active = false;
+                MatusLogger.log("Cav", "stopped via visualizerEnabled=false");
+            } else if (root.refCount > 0) {
+                startCava();
+            }
+        }
         function onVisualizerBarsChanged() {
             configRestartTimer.restart();
         }
@@ -215,7 +246,7 @@ Item {
 
         interval: 1000
         onTriggered: {
-            if (root.refCount > 0)
+            if (root.enabled && MatusConfig.visualizerEnabled && root.refCount > 0)
                 cavaProc.running = true;
         }
     }
@@ -247,7 +278,9 @@ Item {
         }
 
         onRunningChanged: {
-            if (!running && root.refCount > 0) {
+            // Only treat exit as a crash when the service actually wants cava running —
+            // an IPC/config disable stops the process on purpose (refCount may still be > 0).
+            if (!running && root.enabled && MatusConfig.visualizerEnabled && root.refCount > 0) {
                 root.failCount++;
                 if (root.failCount >= 5) {
                     MatusLogger.error("Cav", "cava failed " + root.failCount + " times — giving up. Is cava installed?");
