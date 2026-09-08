@@ -18,7 +18,8 @@ Item {
     enum Mode {
         Region,
         Window,
-        Fullscreen
+        Fullscreen,
+        FullscreenNow
     }
 
     readonly property string snipDir: "/tmp/matushell-snip"
@@ -79,6 +80,42 @@ Item {
         root.previewOpen = false;
     }
 
+    // Direct fullscreen capture without opening picker overlays.
+    function snipFullscreenDirect() {
+        if (root.snipOpen)
+            root.closeInstant();
+
+        let targetScreen = null;
+        let monName = "";
+
+        const focusedMon = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.monitor : null;
+        if (focusedMon) {
+            monName = focusedMon.name;
+            for (let i = 0; i < Quickshell.screens.length; i++) {
+                const s = Quickshell.screens[i];
+                const m = Hyprland.monitorFor(s);
+                if (m && m.name === monName) {
+                    targetScreen = s;
+                    break;
+                }
+            }
+        }
+
+        if (!targetScreen && Quickshell.screens.length > 0) {
+            targetScreen = Quickshell.screens[0];
+            const m = Hyprland.monitorFor(targetScreen);
+            monName = m ? m.name : (targetScreen.name || "");
+        }
+
+        root.lastSnipScreen = targetScreen;
+        MatusLogger.log("Snip", "Immediate fullscreen capture on " + monName);
+        Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
+
+        const grimCmd = monName !== "" ? ("grim -o '" + monName + "' '" + root.cropPath + "'") : ("grim '" + root.cropPath + "'");
+        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && " + grimCmd + " && wl-copy --type image/png < '" + root.cropPath + "' && notify-send -a 'ScreenSnip' -i 'file://" + root.cropPath + "' -h 'string:image-path:file://" + root.cropPath + "' -t 4000 'Screenshot copied' 'Copied to clipboard'"];
+        captureChain.running = true;
+    }
+
     function saveSnip() {
         const saveDir = Quickshell.env("HOME") + "/Pictures/Screenshots";
         const fileName = "screenshot-" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH.mm.ss") + ".png";
@@ -116,7 +153,10 @@ Item {
 
     Connections {
         function onSnipRequested(mode) {
-            root.openMode(mode);
+            if (mode === ScreenSnip.Mode.FullscreenNow)
+                root.snipFullscreenDirect();
+            else
+                root.openMode(mode);
         }
 
         target: MatusOverlays
