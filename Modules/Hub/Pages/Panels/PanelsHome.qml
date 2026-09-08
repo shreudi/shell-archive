@@ -74,11 +74,22 @@ HubPageBase {
         id: systemMonitorRow
 
         first: false
-        last: true
+        last: false
         iconName: "memory"
         title: "System Monitor Settings"
         subtitle: "Configure monitor ring style, visibility, and warning thresholds"
         onClicked: root.hubState.openSubPage(6)
+    }
+
+    HubNavRow {
+        id: visualizerRow
+
+        first: false
+        last: true
+        iconName: "graphic_eq"
+        title: "Visualizer Settings"
+        subtitle: "Configure bar audio visualizer pill width"
+        onClicked: root.hubState.openSubPage(8)
     }
 
     // Drawer Section

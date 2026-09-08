@@ -43,7 +43,7 @@ Singleton {
 
                 // id: 4
                 Component {
-                    VisualizerSettings {}
+                    BackgroundVisualizerSettings {}
                 }
             }
         },
@@ -104,6 +104,11 @@ Singleton {
                 // id: 7
                 Component {
                     WeatherSettings {}
+                }
+
+                // id: 8
+                Component {
+                    AudioVisualizerSettings {}
                 }
             }
         },

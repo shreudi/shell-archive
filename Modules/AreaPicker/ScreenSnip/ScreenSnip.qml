@@ -8,11 +8,9 @@ import qs.Core
 
 // Screen snipper host: coordinates the per-screen freeze-frame overlays and
 // the post-capture chain (crop -> clipboard -> notify -> thumbnail).
-// Consumes MatusOverlays.snipRequested, closes any open
-// shell panels first (via the MatusOverlays.panelsHost registry) so they
-// aren't frozen into the capture, then opens after the close animation
-// settles. Instantiated directly from shell.qml, it hosts its own windows
-// and is not part of the unified shell surface.
+// Consumes MatusOverlays.snipRequested to immediately capture the screen.
+// Instantiated directly from shell.qml, it hosts its own windows and is not
+// part of the unified shell surface.
 Item {
     id: root
 
@@ -20,7 +18,8 @@ Item {
     enum Mode {
         Region,
         Window,
-        Fullscreen
+        Fullscreen,
+        FullscreenNow
     }
 
     readonly property string snipDir: "/tmp/matushell-snip"
@@ -28,7 +27,6 @@ Item {
     property int currentMode: ScreenSnip.Mode.Region
     property bool snipOpen: false
     property bool closing: false
-    property int pendingSnipMode: 0
 
     // --- Local State ---
     property var lastSnipScreen: null
@@ -82,6 +80,42 @@ Item {
         root.previewOpen = false;
     }
 
+    // Direct fullscreen capture without opening picker overlays.
+    function snipFullscreenDirect() {
+        if (root.snipOpen)
+            root.closeInstant();
+
+        let targetScreen = null;
+        let monName = "";
+
+        const focusedMon = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.monitor : null;
+        if (focusedMon) {
+            monName = focusedMon.name;
+            for (let i = 0; i < Quickshell.screens.length; i++) {
+                const s = Quickshell.screens[i];
+                const m = Hyprland.monitorFor(s);
+                if (m && m.name === monName) {
+                    targetScreen = s;
+                    break;
+                }
+            }
+        }
+
+        if (!targetScreen && Quickshell.screens.length > 0) {
+            targetScreen = Quickshell.screens[0];
+            const m = Hyprland.monitorFor(targetScreen);
+            monName = m ? m.name : (targetScreen.name || "");
+        }
+
+        root.lastSnipScreen = targetScreen;
+        MatusLogger.log("Snip", "Immediate fullscreen capture on " + monName);
+        Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
+
+        const grimCmd = monName !== "" ? ("grim -o '" + monName + "' '" + root.cropPath + "'") : ("grim '" + root.cropPath + "'");
+        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && " + grimCmd + " && wl-copy --type image/png < '" + root.cropPath + "' && notify-send -a 'ScreenSnip' -i 'file://" + root.cropPath + "' -h 'string:image-path:file://" + root.cropPath + "' -t 4000 'Screenshot copied' 'Copied to clipboard'"];
+        captureChain.running = true;
+    }
+
     function saveSnip() {
         const saveDir = Quickshell.env("HOME") + "/Pictures/Screenshots";
         const fileName = "screenshot-" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH.mm.ss") + ".png";
@@ -117,31 +151,12 @@ Item {
         }
     }
 
-    // Snip entry point: shortcuts and the QuickActions widget both emit
-    // MatusOverlays.snipRequested. Open panels must close first so they
-    // aren't baked into the freeze-frame; the close animation needs a short
-    // delay.
-    Timer {
-        id: panelCloseDelay
-
-        interval: 300
-        onTriggered: root.openMode(root.pendingSnipMode)
-    }
-
     Connections {
         function onSnipRequested(mode) {
-            if (panelCloseDelay.running) {
-                root.pendingSnipMode = mode;
-                return;
-            }
-            const panels = MatusOverlays.panelsHost;
-            if (!panels || !panels.anyPanelOpen()) {
+            if (mode === ScreenSnip.Mode.FullscreenNow)
+                root.snipFullscreenDirect();
+            else
                 root.openMode(mode);
-                return;
-            }
-            panels.closeAllPanels();
-            root.pendingSnipMode = mode;
-            panelCloseDelay.restart();
         }
 
         target: MatusOverlays

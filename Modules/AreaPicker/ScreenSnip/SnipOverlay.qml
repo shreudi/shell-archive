@@ -59,67 +59,68 @@ PanelWindow {
 
     // --- Functions ---
     function refreshWindowCache() {
-        if (!root.monitor) {
+        if (!root.monitor || !root.monitor.lastIpcObject) {
             root.cachedWindows = [];
             return;
         }
-        const list = [];
+        const mx0 = root.monitor.lastIpcObject.x;
+        const my0 = root.monitor.lastIpcObject.y;
+        const activeWsId = root.monitor.activeWorkspace ? root.monitor.activeWorkspace.id : -1;
+        const spWsId = (root.monitor && root.monitor.lastIpcObject && root.monitor.lastIpcObject.specialWorkspace) ? root.monitor.lastIpcObject.specialWorkspace.id : 0;
+
         const toplevels = Hyprland.toplevels;
         if (!toplevels) {
             root.cachedWindows = [];
             return;
         }
         const all = (typeof toplevels.values === "function") ? Array.from(toplevels.values()) : (toplevels.values || toplevels);
+        const list = [];
         for (let i = 0; i < all.length; i++) {
             const w = all[i];
-            if (w && w.monitor && w.monitor.name === root.monitor.name)
-                list.push(w);
+            if (!w || !w.lastIpcObject)
+                continue;
+            const obj = w.lastIpcObject;
+            if (obj.mapped === false || obj.hidden === true)
+                continue;
+            if (!w.monitor || w.monitor.name !== root.monitor.name)
+                continue;
+            const winWsId = w.workspace ? w.workspace.id : (obj.workspace ? obj.workspace.id : -1);
+            if (winWsId !== activeWsId && (spWsId === 0 || winWsId !== spWsId) && !obj.pinned)
+                continue;
+
+            const wx = obj.at[0] - mx0;
+            const wy = obj.at[1] - my0;
+            const ww = obj.size[0];
+            const wh = obj.size[1];
+
+            list.push({
+                x: wx,
+                y: wy,
+                w: ww,
+                h: wh,
+                floating: obj.floating ? 1 : 0,
+                focusId: obj.focusHistoryID !== undefined ? obj.focusHistoryID : 999,
+                clientClass: obj.class || "",
+                title: obj.title || w.title || "",
+                at: obj.at,
+                size: obj.size
+            });
         }
+
         list.sort(function (a, b) {
-            const aFloating = (a.lastIpcObject && a.lastIpcObject.floating) ? 1 : 0;
-            const bFloating = (b.lastIpcObject && b.lastIpcObject.floating) ? 1 : 0;
-            if (aFloating !== bFloating)
-                return aFloating - bFloating;
-            const aFocus = (a.lastIpcObject && a.lastIpcObject.focusHistoryID !== undefined) ? a.lastIpcObject.focusHistoryID : 999;
-            const bFocus = (b.lastIpcObject && b.lastIpcObject.focusHistoryID !== undefined) ? b.lastIpcObject.focusHistoryID : 999;
-            return bFocus - aFocus;
+            if (a.floating !== b.floating)
+                return a.floating - b.floating;
+            return b.focusId - a.focusId;
         });
         root.cachedWindows = list;
     }
 
     function hitWindow(localX, localY) {
-        if (!root.monitor || !root.monitor.lastIpcObject)
-            return null;
-        const mx0 = root.monitor.lastIpcObject.x;
-        const my0 = root.monitor.lastIpcObject.y;
-
         const list = root.cachedWindows;
         for (let i = list.length - 1; i >= 0; i--) {
             const w = list[i];
-            if (!w || !w.lastIpcObject)
-                continue;
-            if (w.lastIpcObject.mapped === false || w.lastIpcObject.hidden === true)
-                continue;
-            const winWsId = w.workspace ? w.workspace.id : (w.lastIpcObject.workspace ? w.lastIpcObject.workspace.id : -1);
-            const activeWsId = root.monitor.activeWorkspace ? root.monitor.activeWorkspace.id : -1;
-            const spWsId = (root.monitor && root.monitor.lastIpcObject && root.monitor.lastIpcObject.specialWorkspace) ? root.monitor.lastIpcObject.specialWorkspace.id : 0;
-            if (winWsId !== activeWsId && (spWsId === 0 || winWsId !== spWsId) && !w.lastIpcObject.pinned)
-                continue;
-            const wx = w.lastIpcObject.at[0] - mx0;
-            const wy = w.lastIpcObject.at[1] - my0;
-            const ww = w.lastIpcObject.size[0];
-            const wh = w.lastIpcObject.size[1];
-            if (localX >= wx && localX <= wx + ww && localY >= wy && localY <= wy + wh) {
-                return {
-                    x: wx,
-                    y: wy,
-                    w: ww,
-                    h: wh,
-                    clientClass: w.lastIpcObject.class || "",
-                    title: w.lastIpcObject.title || w.title || "",
-                    at: w.lastIpcObject.at,
-                    size: w.lastIpcObject.size
-                };
+            if (localX >= w.x && localX <= w.x + w.w && localY >= w.y && localY <= w.y + w.h) {
+                return w;
             }
         }
         return null;
@@ -461,8 +462,8 @@ PanelWindow {
         // Vertical crosshair aim line
         Rectangle {
             z: 9998
-            visible: inputArea.containsMouse && !root.fullscreenMode && (root.host === null || !root.host.closing)
-            opacity: 0.3
+            visible: inputArea.containsMouse && !root.dragging && !root.fullscreenMode && (root.host === null || !root.host.closing)
+            opacity: 0.25
             x: inputArea.mouseX
             width: 1
             color: Theming.primary
@@ -473,8 +474,8 @@ PanelWindow {
         // Horizontal crosshair aim line
         Rectangle {
             z: 9998
-            visible: inputArea.containsMouse && !root.fullscreenMode && (root.host === null || !root.host.closing)
-            opacity: 0.3
+            visible: inputArea.containsMouse && !root.dragging && !root.fullscreenMode && (root.host === null || !root.host.closing)
+            opacity: 0.25
             y: inputArea.mouseY
             height: 1
             color: Theming.primary
@@ -487,10 +488,10 @@ PanelWindow {
             id: cursorGuide
 
             z: 9999
-            x: root.dragging ? (root.selX + root.selWidth) : inputArea.mouseX
-            y: root.dragging ? (root.selY + root.selHeight) : inputArea.mouseY
+            x: Math.min(root.width - cursorGuide.width - 2, root.dragging ? (root.selX + root.selWidth + 2) : (inputArea.mouseX + 4))
+            y: Math.min(root.height - cursorGuide.height - 2, root.dragging ? (root.selY + root.selHeight + 2) : (inputArea.mouseY + 4))
             iconName: root.cursorIcon
-            visible: inputArea.containsMouse && (root.host === null || !root.host.closing)
+            visible: inputArea.containsMouse && !root.fullscreenMode && (root.host === null || !root.host.closing)
         }
     }
 

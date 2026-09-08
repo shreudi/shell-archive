@@ -66,6 +66,7 @@ Item {
     property alias clockShowDate: adapter.clockShowDate
     property alias clockStyle: adapter.clockStyle
     property alias clockPillBackground: adapter.clockPillBackground
+    property alias clockPillSide: adapter.clockPillSide
 
     property alias barMonitorShowCpu: adapter.barMonitorShowCpu
     property alias barMonitorShowMemory: adapter.barMonitorShowMemory
@@ -121,6 +122,11 @@ Item {
     property alias visualizerAutoHideDock: adapter.visualizerAutoHideDock
     property alias visualizerSource: adapter.visualizerSource
     property alias visualizerOpensMediaPlayer: adapter.visualizerOpensMediaPlayer
+    property alias visualizerPillWidth: adapter.visualizerPillWidth
+    property alias visualizerPillEnabled: adapter.visualizerPillEnabled
+    property alias visualizerStyle: adapter.visualizerStyle
+    property alias visualizerFps: adapter.visualizerFps
+    property alias visualizerColor: adapter.visualizerColor
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -171,6 +177,7 @@ Item {
         readonly property bool clockShowDate: true
         readonly property string clockStyle: "text"
         readonly property bool clockPillBackground: false
+        readonly property string clockPillSide: "right"
         readonly property bool barMonitorShowCpu: true
         readonly property bool barMonitorShowMemory: true
         readonly property bool barMonitorShowTemp: false
@@ -218,6 +225,14 @@ Item {
         readonly property bool visualizerAutoHideDock: false
         readonly property string visualizerSource: "auto"
         readonly property bool visualizerOpensMediaPlayer: false
+        // Base px for the bar pill visualizer width (scaled by paddingMultiplier)
+        readonly property int visualizerPillWidth: 104
+        readonly property bool visualizerPillEnabled: true
+        // "wave" (smooth mountain) or "bars" (segmented columns)
+        readonly property string visualizerStyle: "wave"
+        readonly property int visualizerFps: 60
+        // Theme color role key used by the visualizer palette
+        readonly property string visualizerColor: "primary"
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -365,6 +380,7 @@ Item {
             property bool clockShowDate: root.defaults.clockShowDate
             property string clockStyle: root.defaults.clockStyle
             property bool clockPillBackground: root.defaults.clockPillBackground
+            property string clockPillSide: root.defaults.clockPillSide
             property bool barMonitorShowCpu: root.defaults.barMonitorShowCpu
             property bool barMonitorShowMemory: root.defaults.barMonitorShowMemory
             property bool barMonitorShowTemp: root.defaults.barMonitorShowTemp
@@ -412,6 +428,11 @@ Item {
             property bool visualizerAutoHideDock: root.defaults.visualizerAutoHideDock
             property string visualizerSource: root.defaults.visualizerSource
             property bool visualizerOpensMediaPlayer: root.defaults.visualizerOpensMediaPlayer
+            property int visualizerPillWidth: root.defaults.visualizerPillWidth
+            property bool visualizerPillEnabled: root.defaults.visualizerPillEnabled
+            property string visualizerStyle: root.defaults.visualizerStyle
+            property int visualizerFps: root.defaults.visualizerFps
+            property string visualizerColor: root.defaults.visualizerColor
         }
     }
 }

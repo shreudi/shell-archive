@@ -3,6 +3,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Components.Animations
 import qs.Modules.Bar.Components
 
 // Unified clock widget — time (12/24h per clockFormat) with optional date, in
@@ -61,6 +62,8 @@ MatusBarWidget {
             spacing: Theming.spacingSm
 
             Text {
+                id: dateText
+
                 visible: MatusConfig.clockShowDate
 
                 text: root.dateString
@@ -71,6 +74,8 @@ MatusBarWidget {
             }
 
             Text {
+                id: dateDot
+
                 visible: MatusConfig.clockShowDate
 
                 text: "•"
@@ -81,25 +86,54 @@ MatusBarWidget {
             }
 
             Text {
+                id: timeText
+
                 text: root.timeString
                 color: Theming.primary
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
                 font.variableAxes: Theming.fontAxesMedium
             }
+
+            // Hover pop — staggered cascade across date → dot → time on the
+            // shared preset
+            PopAnim {
+                id: datePop
+
+                target: dateText
+            }
+
+            PopAnim {
+                id: dotPop
+
+                delayBase: 40
+                target: dateDot
+            }
+
+            PopAnim {
+                id: timePop
+
+                delayBase: 80
+                target: timeText
+            }
+
+            HoverCascade {
+                pops: [datePop, dotPop, timePop]
+            }
         }
     }
 
     // Material form: date + primary time pill + overlapping tertiary meridian
-    // pill, optionally wrapped in a whole-widget background pill
+    // pill, optionally wrapped in a whole-widget background pill. Hover
+    // replays a staggered pop across the date and time text
     Component {
         id: materialForm
 
         Item {
-            // Whole-widget background pill. Asymmetric
-            // padding: the bare date text needs more breathing room on the left
-            readonly property int padLeft: Math.round(8 * Theming.paddingMultiplier)
-            readonly property int padRight: Math.round(4 * Theming.paddingMultiplier)
+            // Whole-widget background pill padding
+            readonly property bool pillLeft: MatusConfig.clockPillSide === "left"
+            readonly property int padLeft: Math.round((MatusConfig.clockShowDate && !pillLeft ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property int padRight: Math.round((MatusConfig.clockShowDate && pillLeft ? 10 : 4) * Theming.paddingMultiplier)
 
             implicitWidth: materialRow.implicitWidth + (MatusConfig.clockPillBackground ? padLeft + padRight : 0)
             implicitHeight: 34 * Theming.paddingMultiplier // slightly larger than bar pill
@@ -118,8 +152,11 @@ MatusBarWidget {
                 anchors.verticalCenter: parent.verticalCenter
                 x: MatusConfig.clockPillBackground ? padLeft : 0
                 spacing: Theming.spacingSm
+                layoutDirection: parent.pillLeft ? Qt.RightToLeft : Qt.LeftToRight
 
                 Text {
+                    id: dateText
+
                     visible: MatusConfig.clockShowDate
 
                     Layout.alignment: Qt.AlignVCenter
@@ -130,53 +167,77 @@ MatusBarWidget {
                     font.variableAxes: Theming.fontAxesMedium
                 }
 
-                // Time pill — primary background, tabular digits
-                Rectangle {
+                RowLayout {
                     Layout.alignment: Qt.AlignVCenter
+                    spacing: 0
+                    layoutDirection: Qt.LeftToRight
 
-                    implicitWidth: timeText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    radius: Theming.radiusPill
-                    color: Theming.primary
+                    // Time pill — primary background, tabular digits
+                    Rectangle {
+                        Layout.alignment: Qt.AlignVCenter
 
-                    Text {
-                        id: timeText
+                        implicitWidth: timeText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+                        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
+                        radius: Theming.radiusPill
+                        color: Theming.primary
 
-                        anchors.centerIn: parent
-                        text: root.pillTime
-                        color: Theming.primaryOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        font.features: {
-                            "tnum": 1
+                        Text {
+                            id: timeText
+
+                            anchors.centerIn: parent
+                            text: root.pillTime
+                            color: Theming.primaryOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmallie
+                            font.variableAxes: Theming.fontAxesDemiBold
+                            font.features: {
+                                "tnum": 1
+                            }
+                        }
+                    }
+
+                    // Extra Meridian pill overlaps the time pill from the right
+                    Rectangle {
+                        visible: root.meridian !== ""
+                        z: 1
+
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.leftMargin: -Math.round(10 * Theming.paddingMultiplier)
+                        implicitWidth: meridianText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
+                        radius: Theming.radiusPill
+                        color: Theming.tertiaryContainer
+
+                        Text {
+                            id: meridianText
+
+                            anchors.centerIn: parent
+                            text: root.meridian
+                            color: Theming.primary
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmaller
+                            font.variableAxes: Theming.fontAxesMedium
                         }
                     }
                 }
+            }
 
-                // Extra Meridian pill overlaps the time pill from the right
-                Rectangle {
-                    visible: root.meridian !== ""
-                    z: 1
+            // Hover pop — staggered date → time cascade on the shared preset
+            PopAnim {
+                id: datePop
 
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.leftMargin: -Math.round(10 * Theming.paddingMultiplier)
-                    implicitWidth: meridianText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    radius: Theming.radiusPill
-                    color: Theming.tertiaryContainer
+                target: dateText
+            }
 
-                    Text {
-                        id: meridianText
+            PopAnim {
+                id: timePop
 
-                        anchors.centerIn: parent
-                        text: root.meridian
-                        color: Theming.primary
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmaller
-                        font.variableAxes: Theming.fontAxesMedium
-                    }
-                }
+                delayBase: 80
+                target: timeText
+            }
+
+            HoverCascade {
+                pops: [datePop, timePop]
             }
         }
     }
@@ -199,6 +260,16 @@ MatusBarWidget {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -Math.round(1 * Theming.fontMultiplier)
                 spacing: 0
+                // Springy hover lift
+                scale: root.containsMouse ? 1.03 : 1
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: Theming.motionDurationFastSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveFastSpatial
+                    }
+                }
 
                 DigitPair {
                     digit1: root.hourDigits.charAt(0)
@@ -319,5 +390,22 @@ MatusBarWidget {
             styleColor: Theming.outline
             renderType: Text.NativeRendering
         }
+    }
+
+    // Hover cascade — replays a staggered PopAnim set when the pointer enters
+    component HoverCascade: Connections {
+        property var pops: []
+
+        function onContainsMouseChanged() {
+            if (!root.containsMouse)
+                return;
+
+            for (let i = 0; i < pops.length; i++) {
+                pops[i].reset();
+                pops[i].start();
+            }
+        }
+
+        target: root
     }
 }

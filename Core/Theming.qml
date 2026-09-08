@@ -422,6 +422,44 @@ Item {
     readonly property real panelOvershootOffset: 44 * _overshootMul
     readonly property int panelOvershootBuffer: Math.round(33 * _overshootMul)
 
+    // --- Visualizer Palettes ---
+    // Single source for the audio visualizer color presets, shared by the
+    // background renderer (CavaVisualiser) and the Hub swatch picker. `key`
+    // matches the MatusConfig.visualizerColor values; main fills bars /
+    // gradient bottom, alt tops the wave gradient.
+    readonly property var visualizerPalettes: [
+        {
+            "key": "primary",
+            "label": "Primary",
+            "main": primary,
+            "alt": inversePrimary
+        },
+        {
+            "key": "secondary",
+            "label": "Secondary",
+            "main": secondary,
+            "alt": primary
+        },
+        {
+            "key": "tertiary",
+            "label": "Tertiary",
+            "main": tertiary,
+            "alt": secondary
+        },
+        {
+            "key": "warm",
+            "label": "Warm",
+            "main": error,
+            "alt": tertiary
+        },
+        {
+            "key": "deep",
+            "label": "Deep",
+            "main": primaryContainer,
+            "alt": primary
+        }
+    ]
+
     // Emitted to request a matugen recolor. MatusWallpaperService connects to re-run
     // matugen. Emitted by setThemeMode (theme toggle) AND by generator toggle / command
     // submit. Auto-detect (updateAutoTheme) does NOT emit this.
@@ -493,6 +531,17 @@ Item {
         var a = Qt.color(c1);
         var b = Qt.color(c2);
         return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
+    }
+
+    // Palette preset for a MatusConfig.visualizerColor key — unknown/stale
+    // persisted values fall back to the default primary preset.
+    function visualizerPalette(key) {
+        for (let i = 0; i < visualizerPalettes.length; i++) {
+            if (visualizerPalettes[i].key === key)
+                return visualizerPalettes[i];
+        }
+
+        return visualizerPalettes[0];
     }
 
     // Scales RGB channels uniformly to darken/saturate container colors in light theme

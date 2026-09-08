@@ -87,7 +87,7 @@ Item {
             width: root.cardWidth
             height: root.targetHeight
             radius: Theming.radiusLg
-            color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.baseTransparency) : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.baseTransparency)
+            color: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency)
             layer.enabled: swipeHandler.active || root.exiting || root.snapping || entryAnim.running
             layer.smooth: true
 

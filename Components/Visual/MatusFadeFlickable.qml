@@ -7,11 +7,17 @@ import QtQuick
 Flickable {
     id: root
 
+    // --- Public API ---
+    property bool fadeTop: true
+    property bool fadeBottom: true
+
     // --- Bindings ---
     flickableDirection: Flickable.VerticalFlick
     clip: true
     layer.enabled: true
     layer.effect: MatusFadeEffect {
         view: root
+        fadeTop: root.fadeTop
+        fadeBottom: root.fadeBottom
     }
 }

@@ -60,7 +60,7 @@ Item {
         width: root.width
         height: layoutColumn.implicitHeight + Theming.panelPaddingSm
         radius: Theming.radiusMd
-        color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.layerTransparency) : Theming.withAlpha(Theming.surface, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
 
         // Header + expandable detail stacked with zero spacing (seamless card stretch)
         Column {

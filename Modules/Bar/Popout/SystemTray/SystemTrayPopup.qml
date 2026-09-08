@@ -11,6 +11,10 @@ BarPopout {
     id: root
 
     property var trayItemData: null
+    readonly property real maxHeight: {
+        const available = !bar || !bar.screen ? 360 : Math.max(160, bar.screen.height - (bar.barBottomY + 80)); // Max height + 80px (fallback to 360)
+        return Math.min(380 * Theming.paddingMultiplier, available); // capped to 380
+    }
 
     function toggle(widget, data) {
         if (isOpen && anchorWidget === widget) {
@@ -24,10 +28,10 @@ BarPopout {
         open();
     }
 
-    // Constant dimensions prevent NaN calculations and Wayland window resize lag
+    // Constant width and rounded height prevent NaN calculations and Wayland window resize lag
     popupWidth: 260
-    popupHeight: 500
-    contentHeight: menuContent.implicitHeight
+    popupHeight: Math.round(maxHeight)
+    contentHeight: Math.min(menuContent.implicitHeight, Math.round(maxHeight))
     fastOpen: true
 
     onCloseRequested: close()
@@ -44,6 +48,7 @@ BarPopout {
     SystemTrayItemMenu {
         id: menuContent
 
+        anchors.fill: parent
         menuHandle: root.trayItemData ? root.trayItemData.menu : null
         trayTitle: root.trayItemData ? root.trayItemData.title : ""
         trayIcon: root.trayItemData ? root.trayItemData.icon : ""

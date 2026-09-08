@@ -81,9 +81,30 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
-        name: "screenshot"
+        name: "screenshotRegion"
         description: "Open the screen snipper (region mode)"
         onPressed: MatusOverlays.snipRequested(ScreenSnip.Mode.Region)
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "screenshotWindow"
+        description: "Open the screen snipper (window mode)"
+        onPressed: MatusOverlays.snipRequested(ScreenSnip.Mode.Window)
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "screenshotFullscreen"
+        description: "Open the screen snipper (fullscreen mode)"
+        onPressed: MatusOverlays.snipRequested(ScreenSnip.Mode.Fullscreen)
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "screenshotFullscreenNow"
+        description: "Take an immediate fullscreen screenshot"
+        onPressed: MatusOverlays.snipRequested(ScreenSnip.Mode.FullscreenNow)
     }
 
     GlobalShortcut {

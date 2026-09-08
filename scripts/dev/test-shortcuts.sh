@@ -90,8 +90,23 @@ dispatch "colorPicker"
 sleep 3
 
 echo ""
-echo "--- Screen snipper (interactive: drag a region, or press Esc to cancel) ---"
-dispatch "screenshot"
+echo "--- Screen snipper - Region (interactive: drag a region, or press Esc to cancel) ---"
+dispatch "screenshotRegion"
+sleep 3
+
+echo ""
+echo "--- Screen snipper - Window (interactive: click a window, or press Esc to cancel) ---"
+dispatch "screenshotWindow"
+sleep 3
+
+echo ""
+echo "--- Screen snipper - Fullscreen (interactive: click anywhere, or press Esc to cancel) ---"
+dispatch "screenshotFullscreen"
+sleep 3
+
+echo ""
+echo "--- Screen snipper - Fullscreen Now (immediate capture) ---"
+dispatch "screenshotFullscreenNow"
 sleep 3
 
 echo ""

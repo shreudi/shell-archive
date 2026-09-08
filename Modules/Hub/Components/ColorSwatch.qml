@@ -4,8 +4,9 @@ import QtQuick
 import qs.Core
 
 // 3-segment color swatch circle — top = first color, bottom-left = second,
-// bottom-right = third. Falls back to a full circle of the first color while
-// the trio is incomplete; paints nothing while empty.
+// bottom-right = third. Two colors render as top/bottom halves. Falls back to
+// a full circle of the first color while the trio is incomplete; paints
+// nothing while empty.
 Canvas {
     id: root
 
@@ -24,6 +25,22 @@ Canvas {
         ctx.clearRect(0, 0, width, height);
         if (root.colors.length === 0)
             return;
+        if (root.colors.length === 2) {
+            // Two-tone palette — top half first color, bottom half second.
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, Math.PI, 2 * Math.PI);
+            ctx.closePath();
+            ctx.fillStyle = root.colors[0];
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, 0, Math.PI);
+            ctx.closePath();
+            ctx.fillStyle = root.colors[1];
+            ctx.fill();
+            return;
+        }
         if (root.colors.length < 3) {
             // Trio still generating — full circle of the first color.
             ctx.beginPath();

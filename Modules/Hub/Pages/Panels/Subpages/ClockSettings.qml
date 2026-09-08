@@ -56,7 +56,7 @@ HubPageBase {
 
     MatusToggleRow {
         first: false
-        last: !pillBackgroundRow.visible
+        last: MatusConfig.clockStyle !== "material"
         iconName: "date_range"
         title: "Show date in clock"
         visible: MatusConfig.clockStyle !== "pixel"
@@ -74,7 +74,7 @@ HubPageBase {
 
         visible: MatusConfig.clockStyle === "material"
         first: false
-        last: true
+        last: false
         iconName: "calendar_month"
         title: "Pill background"
         active: MatusConfig.clockPillBackground
@@ -84,5 +84,31 @@ HubPageBase {
             MatusConfig.clockPillBackground = !MatusConfig.clockPillBackground;
             MatusLogger.log("Set", "Clock pill background: " + MatusConfig.clockPillBackground);
         }
+    }
+
+    MatusConnectedRow {
+        id: pillSideRow
+
+        visible: MatusConfig.clockStyle === "material"
+        first: false
+        last: true
+        interactive: false
+        iconName: "swap_horiz"
+        title: "Pill side"
+        active: true
+        subtitle: MatusConfig.clockPillSide === "left" ? "Time pill on the left of the date" : "Time pill on the right of the date"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Left", "Right"]
+                currentIndex: MatusConfig.clockPillSide === "left" ? 0 : 1
+                onSelected: function (index) {
+                    const side = index === 0 ? "left" : "right";
+                    MatusConfig.clockPillSide = side;
+                    MatusLogger.log("Set", "Clock pill side: " + side);
+                }
+            }
+        ]
     }
 }

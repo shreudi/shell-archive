@@ -9,6 +9,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
+import qs.Components.Visual
 import qs.Modules.Bar.Popout
 
 // Notification history popout: BarPopout wrapper listing notifications
@@ -143,7 +144,7 @@ Item {
             root.closeFinished();
         }
 
-        // Panel content: header buttons + animated tab stack
+        // Panel content: animated tab stack + bottom buttons
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: Theming.panelPadding
@@ -153,88 +154,6 @@ Item {
                 if (event.key === Qt.Key_Escape) {
                     root.close();
                     event.accepted = true;
-                }
-            }
-
-            // Header buttons
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theming.spacingSm
-
-                MatusButton {
-                    Layout.alignment: Qt.AlignVCenter
-                    size: MatusButton.Size.S
-                    iconName: MatusNotificationService.dndEnabled ? "notifications_paused" : "notifications"
-                    iconSize: Theming.iconSizeLg
-                    showIcon: true
-                    active: MatusNotificationService.dndEnabled
-                    customColor: active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
-                    onClicked: MatusNotificationService.toggleDnd()
-                }
-
-                Rectangle {
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.fillWidth: true
-                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
-                    radius: Theming.radiusLg
-                    implicitHeight: Math.round(36 * Theming.paddingMultiplier)
-
-                    Text {
-                        id: headerText
-
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: Math.round(2 * Theming.fontMultiplier) // optical centering for the font
-                        text: root.activeTab === 0 ? "Notifications (" + MatusNotificationService.notificationCount + ")" : "History (" + MatusNotificationService.historyCount + ")"
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        onTextChanged: {
-                            if (root.isOpen && !headerTextAnim.running)
-                                headerChangeAnim.restart();
-                        }
-
-                        PopAnim {
-                            id: headerTextAnim
-
-                            target: headerText
-                            delayBase: 160
-                        }
-
-                        ParallelAnimation {
-                            id: headerChangeAnim
-
-                            NumberAnimation {
-                                target: headerText
-                                property: "opacity"
-                                from: 0.2
-                                to: 1.0
-                                duration: Theming.motionDurationFastEffects
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.motionCurveFastEffects
-                            }
-
-                            NumberAnimation {
-                                target: headerText
-                                property: "scale"
-                                from: 0.92
-                                to: 1.0
-                                duration: Theming.motionDurationFastSpatial
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.motionCurveFastSpatial
-                            }
-                        }
-                    }
-                }
-
-                MatusButton {
-                    Layout.alignment: Qt.AlignVCenter
-                    size: MatusButton.Size.S
-                    iconName: root.activeTab === 0 ? "history" : "arrow_back"
-                    iconSize: Theming.iconSizeLg
-                    customColor: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
-                    onClicked: root.setTab(root.activeTab === 0 ? 1 : 0)
                 }
             }
 
@@ -349,11 +268,98 @@ Item {
                     timeTick: root.timeTick
                 }
             }
+
+            // Bottom buttons
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theming.spacingSm
+
+                MatusButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    size: MatusButton.Size.S
+                    iconName: "clear_all"
+                    iconSize: Theming.iconSizeLg
+                    showIcon: true
+                    customColor: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+                    onClicked: {
+                        if (root.activeTab === 1) {
+                            MatusNotificationService.clearHistory();
+                        } else {
+                            MatusNotificationService.clearAll();
+                        }
+                    }
+                }
+
+                Rectangle {
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.fillWidth: true
+                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+                    radius: Theming.radiusLg
+                    implicitHeight: Math.round(36 * Theming.paddingMultiplier)
+
+                    Text {
+                        id: headerText
+
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: Math.round(2 * Theming.fontMultiplier) // optical centering for the font
+                        text: root.activeTab === 0 ? "Notifications (" + MatusNotificationService.notificationCount + ")" : "History (" + MatusNotificationService.historyCount + ")"
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeNormal
+                        font.variableAxes: Theming.fontAxesDemiBold
+                        onTextChanged: {
+                            if (root.isOpen && !headerTextAnim.running)
+                                headerChangeAnim.restart();
+                        }
+
+                        PopAnim {
+                            id: headerTextAnim
+
+                            target: headerText
+                            delayBase: 160
+                        }
+
+                        ParallelAnimation {
+                            id: headerChangeAnim
+
+                            NumberAnimation {
+                                target: headerText
+                                property: "opacity"
+                                from: 0.2
+                                to: 1.0
+                                duration: Theming.motionDurationFastEffects
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Theming.motionCurveFastEffects
+                            }
+
+                            NumberAnimation {
+                                target: headerText
+                                property: "scale"
+                                from: 0.92
+                                to: 1.0
+                                duration: Theming.motionDurationFastSpatial
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Theming.motionCurveFastSpatial
+                            }
+                        }
+                    }
+                }
+
+                MatusButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    size: MatusButton.Size.S
+                    iconName: root.activeTab === 0 ? "history" : "arrow_back"
+                    iconSize: Theming.iconSizeLg
+                    customColor: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+                    onClicked: root.setTab(root.activeTab === 0 ? 1 : 0)
+                }
+            }
         }
     }
 
-    // One notifications/history page: card list + floating clear button +
-    // animated empty state..
+    // One notifications/history page: card list + clear button +
+    // animated empty state.
     component NotificationTab: Rectangle {
         id: tab
 
@@ -409,11 +415,11 @@ Item {
 
         width: tabStack.width
         height: tabStack.height
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+        color: "transparent"
         radius: Theming.radiusLg
         clip: true
 
-        // Card list + floating Clear button
+        // Card list, hidden while empty
         Item {
             anchors.fill: parent
             visible: !tab.empty
@@ -426,6 +432,10 @@ Item {
                 anchors.margins: Theming.panelPaddingSm
                 spacing: Theming.spacing
                 clip: true
+                layer.enabled: true
+                layer.effect: MatusFadeEffect {
+                    view: notifListView
+                }
                 model: ScriptModel {
                     objectProp: "notifId"
                     values: tab.listModel
@@ -505,25 +515,6 @@ Item {
                     }
                 }
             }
-
-            // Floating Clear action
-            MatusButton {
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.margins: Theming.spacingLg
-                z: 10
-                iconName: "clear_all"
-                iconSize: Theming.iconSizeLg
-                text: tab.isHistory ? "Clear History" : "Clear All"
-                customColor: Theming.primary
-                customTextColor: Theming.primaryOn
-                onClicked: {
-                    if (tab.isHistory)
-                        MatusNotificationService.clearHistory();
-                    else
-                        MatusNotificationService.clearAll();
-                }
-            }
         }
 
         // Empty state with animated cookie icon and caption
@@ -533,7 +524,7 @@ Item {
 
             Item {
                 anchors.fill: parent
-                anchors.bottomMargin: Math.round(40 * Theming.paddingMultiplier)
+                anchors.bottomMargin: Math.round(10 * Theming.paddingMultiplier) // only move up slightly to make it centered
 
                 MaterialStateCookie {
                     id: emptyCookie
@@ -558,7 +549,6 @@ Item {
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeLarger
-                        // wght 800 — same maximum-bold axes as the dashboard clock digits
                         font.variableAxes: ({
                                 "wght": 800,
                                 "wdth": 100

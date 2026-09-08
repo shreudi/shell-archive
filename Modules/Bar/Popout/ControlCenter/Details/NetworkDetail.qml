@@ -136,7 +136,7 @@ Rectangle {
         }
 
         // Scrollable network list
-        Flickable {
+        MatusFadeFlickable {
             id: networksFlickable
 
             visible: !root.showEthernet
@@ -144,9 +144,9 @@ Rectangle {
             Layout.fillHeight: true
             contentWidth: width
             contentHeight: networksColumn.implicitHeight
-            clip: true
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
+            fadeTop: false
 
             Column {
                 id: networksColumn

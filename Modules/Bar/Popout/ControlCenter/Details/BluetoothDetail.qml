@@ -6,6 +6,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Overlays
 import qs.Components.Shapes
+import qs.Components.Visual
 import qs.Modules.Bar.Popout.ControlCenter.Components
 
 Rectangle {
@@ -156,16 +157,16 @@ Rectangle {
         }
 
         // Scrollable device list
-        Flickable {
+        MatusFadeFlickable {
             id: devicesFlickable
 
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: width
             contentHeight: devicesColumn.implicitHeight
-            clip: true
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
+            fadeTop: false
 
             Column {
                 id: devicesColumn
