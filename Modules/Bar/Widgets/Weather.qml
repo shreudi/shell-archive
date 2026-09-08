@@ -2,11 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
-// Weather widget — clock material-form styling: gray outer pill with
-// asymmetric padding wrapping a primary icon pill + temperature text
+// Weather widget, clock material-form styling: gray outer pill with
+// asymmetric padding wrapping a primary icon pill + temperature text.
 MatusBarWidget {
     id: root
 
@@ -28,6 +30,17 @@ MatusBarWidget {
             color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
         }
 
+        // Hover / press state layer — same tint pattern as the pill widget family
+        Rectangle {
+            anchors.fill: parent
+            radius: Theming.radiusPill
+            color: Theming.withAlpha(Theming.surfaceOn, root.containsPress ? Theming.opacityPress : root.containsMouse ? Theming.opacityHover : 0)
+
+            Behavior on color {
+                MatusBarColorAnimation {}
+            }
+        }
+
         RowLayout {
             id: weatherRow
 
@@ -37,14 +50,25 @@ MatusBarWidget {
             // Flips visual order so the icon pill sits on the configured side
             layoutDirection: parent.iconRight ? Qt.RightToLeft : Qt.LeftToRight
 
-            // Icon pill — primary background, filled weather glyph
-            Rectangle {
+            // Icon pill — primary background that blooms into a sunny burst on
+            // hover (built-in M3 shape morph, duration follows the speed scale)
+            MaterialShape {
                 Layout.alignment: Qt.AlignVCenter
 
                 implicitWidth: weatherIcon.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
                 implicitHeight: Math.round(26 * Theming.paddingMultiplier)
-                radius: Theming.radiusPill
+                shape: root.containsMouse ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Pill
                 color: Theming.primary
+                animationDuration: Theming.motionDurationSlowEffects
+                scale: root.containsMouse ? 1.06 : 1
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: Theming.motionDurationSlowEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveSlowEffects
+                    }
+                }
 
                 MatusIcon {
                     id: weatherIcon
@@ -66,6 +90,26 @@ MatusBarWidget {
                 font.pixelSize: Theming.fontSizeSmall
                 font.variableAxes: Theming.fontAxesMedium
             }
+        }
+
+        // Weather refresh — glyph pops in with the shared entrance preset
+        // (skipped under the pointer so the pop never fights the hover springs)
+        PopAnim {
+            id: refreshPop
+
+            target: weatherIcon
+        }
+
+        Connections {
+            function onIconNameChanged() {
+                if (root.containsMouse)
+                    return;
+
+                refreshPop.reset();
+                refreshPop.start();
+            }
+
+            target: MatusWeatherService
         }
     }
 }
