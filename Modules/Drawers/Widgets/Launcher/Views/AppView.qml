@@ -17,6 +17,7 @@ Item {
     property int maxVisibleItems: 8
 
     // --- Local State ---
+    property point lastCursorPos: Qt.point(-1, -1)
     property var foundEntries: DesktopEntries.applications.values
     property var filteredCommands: []
 
@@ -276,8 +277,14 @@ Item {
                     row.list.currentIndex = row.index;
                 root.activateCurrent();
             }
-            onEntered: if (row.list)
-                row.list.currentIndex = row.index
+            onPositionChanged: function (mouse) {
+                var globalPos = mapToGlobal(mouse.x, mouse.y);
+                if (globalPos.x === root.lastCursorPos.x && globalPos.y === root.lastCursorPos.y)
+                    return;
+                root.lastCursorPos = globalPos;
+                if (row.list && row.list.currentIndex !== row.index)
+                    row.list.currentIndex = row.index;
+            }
         }
     }
 }
