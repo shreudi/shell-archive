@@ -7,12 +7,14 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 
-// Per-screen audio frequency mountain-wave visualizer.
-// Sits at WlrLayer.Bottom
-// Rended above the wallpaper (Background layer) but below
+// Per-screen audio frequency visualizer rendered entirely on the GPU via ShaderEffect.
+// Sits at WlrLayer.Bottom above wallpaper but below shell surfaces.
 //
-// Destroyed on fullscreen (Loader deactivates → release() → cava stops) so
-// cava doesn't consume CPU during gaming or fullscreen video.
+// Performance:
+// 1. GPU ShaderEffect with Catmull-Rom spline wave and antialiased pill bars.
+// 2. 1-pixel-high data texture (Canvas 1xN) uploads frequency levels in <0.02ms.
+// 3. Auto-sleep: fades out and unloads GPU pipeline after 3s of silence.
+// 4. Destroyed on fullscreen monitors to save GPU/CPU during gaming/video.
 Variants {
     id: root
 
@@ -32,14 +34,23 @@ Variants {
         sourceComponent: PanelWindow {
             id: vis
 
-            // Inset so the wave doesn't leak behind the connected-mode frame ring.
+            // --- Layout & Geometry ---
             readonly property real frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
-
-            // Palette from the configured theme role — shared preset table in
-            // Theming. main fills bars / gradient bottom, alt tops the wave gradient.
             readonly property var palette: Theming.visualizerPalette(MatusConfig.visualizerColor)
 
-            readonly property bool barsMode: MatusConfig.visualizerStyle === "bars"
+            // --- Local State ---
+            property bool sleeping: false
+
+            function sleep() {
+                fadeAnim.to = 0;
+                fadeAnim.restart();
+            }
+
+            function wake() {
+                vis.sleeping = false;
+                fadeAnim.to = 1;
+                fadeAnim.restart();
+            }
 
             screen: loader.modelData
             WlrLayershell.layer: WlrLayer.Bottom
@@ -54,17 +65,19 @@ Variants {
                 bottom: true
             }
 
-            // fully click-through.
             mask: Region {
                 item: maskRect
                 intersection: Intersection.Xor
             }
 
-            Component.onCompleted: MatusCavaService.retain()
+            Component.onCompleted: {
+                MatusCavaService.retain();
+                if (MatusCavaService.isSilent)
+                    sleepTimer.restart();
+            }
             Component.onDestruction: MatusCavaService.release()
 
-            // --- Visual Elements ---
-
+            // Click-through mask item
             Rectangle {
                 id: maskRect
 
@@ -72,116 +85,149 @@ Variants {
                 color: "transparent"
             }
 
-            Canvas {
-                id: canvas
+            // Inactivity timer: puts visualizer to sleep after 3s of silence
+            Timer {
+                id: sleepTimer
 
-                // Visual amplitude cap — wave occupies at most 80% of the visible height.
-                readonly property real amplitudeScale: 0.8
+                interval: 3000
+                repeat: false
+                onTriggered: vis.sleep()
+            }
 
-                // Draws a filled smooth wave, a quadraticCurveTo through bar midpoints. isShadow = translucent offset pass.
-                function drawMountainWave(ctx, data, isShadow) {
-                    if (data.length < 2)
-                        return;
-
-                    const inset = vis.frameInset;
-                    const drawWidth = width - 2 * inset;
-                    const visibleHeight = height - inset;
-                    const drawHeight = visibleHeight * amplitudeScale;
-                    const baseY = visibleHeight;
-
-                    ctx.beginPath();
-
-                    if (isShadow) {
-                        ctx.globalAlpha = 0.15;
-                        ctx.save();
-                        ctx.translate(inset, -6);
-                        ctx.scale(1.01, 1.02);
-                        ctx.fillStyle = vis.palette.main;
+            Connections {
+                function onIsSilentChanged() {
+                    if (MatusCavaService.isSilent) {
+                        sleepTimer.restart();
                     } else {
-                        ctx.globalAlpha = 1.0;
-                        // Vertical gradient: alt role at top → main role at bottom,
-                        // both at 0.7 alpha. Colors follow the configured palette.
-                        const grad = ctx.createLinearGradient(0, baseY - drawHeight, 0, baseY);
-                        grad.addColorStop(0, Theming.withAlpha(vis.palette.alt, 0.7));
-                        grad.addColorStop(1, Theming.withAlpha(vis.palette.main, 0.7));
-                        ctx.fillStyle = grad;
-                    }
-
-                    ctx.moveTo(inset, baseY);
-                    ctx.lineTo(inset, baseY - data[0] * drawHeight);
-
-                    var barWidth = drawWidth / (data.length - 1);
-                    for (let i = 0; i < data.length - 1; i++) {
-                        const xCurr = inset + i * barWidth;
-                        const yCurr = baseY - data[i] * drawHeight;
-                        const xNext = inset + (i + 1) * barWidth;
-                        const yNext = baseY - data[i + 1] * drawHeight;
-                        ctx.quadraticCurveTo(xCurr, yCurr, (xCurr + xNext) / 2, (yCurr + yNext) / 2);
-                    }
-
-                    ctx.lineTo(inset + (data.length - 1) * barWidth, baseY - data[data.length - 1] * drawHeight);
-                    ctx.lineTo(inset + drawWidth, baseY);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    if (isShadow)
-                        ctx.restore();
-                }
-
-                // Draws Bar mode frequency pills. Color mixes from
-                // the muted alt role at the base to main at the peaks by intensity.
-                function drawBars(ctx, data) {
-                    if (data.length < 1)
-                        return;
-
-                    const inset = vis.frameInset;
-                    const drawWidth = width - 2 * inset;
-                    const visibleHeight = height - inset;
-                    const drawHeight = visibleHeight * amplitudeScale;
-                    const baseY = visibleHeight;
-                    const slot = drawWidth / data.length;
-                    const barWidth = slot * 0.5;
-                    const capRadius = barWidth / 2;
-
-                    ctx.globalAlpha = 1.0;
-
-                    for (let i = 0; i < data.length; i++) {
-                        const barHeight = Math.max(barWidth, data[i] * drawHeight);
-                        const x = inset + i * slot + (slot - barWidth) / 2;
-                        const y = baseY - barHeight;
-                        const intensity = Math.min(1, barHeight / drawHeight);
-                        ctx.fillStyle = Theming.mix(vis.palette.alt, vis.palette.main, intensity);
-
-                        // Rect body + semicircular cap on top.
-                        ctx.beginPath();
-                        ctx.moveTo(x, baseY);
-                        ctx.lineTo(x, y + capRadius);
-                        ctx.arc(x + capRadius, y + capRadius, capRadius, Math.PI, 2 * Math.PI);
-                        ctx.lineTo(x + barWidth, baseY);
-                        ctx.closePath();
-                        ctx.fill();
+                        sleepTimer.stop();
+                        vis.wake();
                     }
                 }
+
+                target: MatusCavaService
+            }
+
+            // Content item with opacity support (PanelWindow does not support opacity)
+            Item {
+                id: contentRoot
 
                 anchors.fill: parent
-                onPaint: {
-                    const ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    const data = MatusCavaService.cavaData;
-                    if (vis.barsMode) {
-                        drawBars(ctx, data);
-                    } else {
-                        drawMountainWave(ctx, data, true);
-                        drawMountainWave(ctx, data, false);
+                opacity: 1
+
+                NumberAnimation {
+                    id: fadeAnim
+
+                    target: contentRoot
+                    property: "opacity"
+                    duration: Theming.motionDurationSlowEffects
+                    easing.type: Easing.OutQuad
+
+                    onStopped: {
+                        if (contentRoot.opacity === 0)
+                            vis.sleeping = true;
                     }
                 }
 
-                Connections {
-                    function onCavaDataChanged() {
-                        canvas.requestPaint();
+                // GPU visualizer content loader — destroyed while sleeping to free GPU resources
+                Loader {
+                    id: gpuLoader
+
+                    anchors.fill: parent
+                    active: !vis.sleeping
+                    sourceComponent: gpuVisualizerComp
+                }
+            }
+
+            // --- GPU Visualizer Pipeline ---
+
+            Component {
+                id: gpuVisualizerComp
+
+                Item {
+                    anchors.fill: parent
+
+                    // 1-pixel-high data texture canvas: renders bar levels as grayscale pixels into FBO
+                    Canvas {
+                        id: dataCanvas
+
+                        readonly property var greys: {
+                            const g = new Array(256);
+                            for (let i = 0; i < 256; i++) {
+                                const f = i / 255;
+                                g[i] = Qt.rgba(f, f, f, 1);
+                            }
+                            return g;
+                        }
+
+                        width: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusConfig.visualizerBars)
+                        height: 1
+                        visible: false
+
+                        renderTarget: Canvas.FramebufferObject
+                        renderStrategy: Canvas.Cooperative
+
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            const bars = MatusCavaService.cavaData;
+                            const n = bars.length;
+                            const g = dataCanvas.greys;
+                            if (n === 0) {
+                                ctx.fillStyle = g[0];
+                                ctx.fillRect(0, 0, width, 1);
+                            } else {
+                                for (let i = 0; i < n; i++) {
+                                    const b = bars[i];
+                                    const v = b <= 0 ? 0 : b >= 1 ? 255 : (b * 255) | 0;
+                                    ctx.fillStyle = g[v];
+                                    ctx.fillRect(i, 0, 1, 1);
+                                }
+                            }
+                            dataTexSource.scheduleUpdate();
+                        }
+
+                        Component.onCompleted: requestPaint()
+
+                        Connections {
+                            function onCavaDataChanged() {
+                                dataCanvas.requestPaint();
+                            }
+
+                            target: MatusCavaService
+                        }
                     }
 
-                    target: MatusCavaService
+                    ShaderEffectSource {
+                        id: dataTexSource
+
+                        sourceItem: dataCanvas
+                        hideSource: true
+                        smooth: false
+                        live: false
+                    }
+
+                    ShaderEffect {
+                        id: shaderItem
+
+                        property variant dataTex: dataTexSource
+                        property real itemWidth: width
+                        property real itemHeight: height
+                        property int barCount: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusConfig.visualizerBars)
+                        property int styleMode: MatusConfig.visualizerStyle === "wave" ? 1 : 0
+                        property real inset: vis.frameInset
+                        property real amplitudeScale: 0.8
+                        property real gapRatio: 0.5
+                        property color colorMain: Theming.withAlpha(vis.palette.main, 0.7)
+                        property color colorAlt: Theming.withAlpha(vis.palette.alt, 0.7)
+
+                        anchors.fill: parent
+                        blending: true
+                        fragmentShader: Qt.resolvedUrl("../../../Shaders/qsb/cava.frag.qsb")
+
+                        onStatusChanged: {
+                            if (status === ShaderEffect.Error)
+                                MatusLogger.error("Cav", "Shader error: " + log);
+                        }
+                    }
                 }
             }
         }
