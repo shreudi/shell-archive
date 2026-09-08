@@ -66,27 +66,30 @@ StackView {
         required property var handle
         property bool isSubMenu: false
         readonly property real rowHeight: Math.round(28 * Theming.paddingMultiplier)
+        readonly property bool showHeader: !isSubMenu && (root.trayTitle !== "" || root.trayIcon !== "")
 
         implicitWidth: 260
-        implicitHeight: layoutColumn.implicitHeight + rowHeight + Theming.spacingSm * 2
+        implicitHeight: contentColumn.implicitHeight + Theming.spacingSm * 2
 
         Column {
-            anchors.fill: parent
-            spacing: 0
-            padding: Theming.spacingSm
+            id: contentColumn
+
+            anchors.centerIn: parent
+            width: parent.width - Theming.spacingSm * 2
+            spacing: Theming.spacingSm
 
             // Submenu Back Row
             Rectangle {
-                width: parent.width - Theming.spacingSm * 2
+                width: parent.width
                 height: subMenu.rowHeight
                 radius: height / 2
                 visible: subMenu.isSubMenu
                 color: backMouseArea.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
-                anchors.horizontalCenter: parent.horizontalCenter
 
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: Theming.spacingSm
+                    anchors.rightMargin: Theming.spacingSm
                     spacing: Theming.spacingSm
 
                     MatusIcon {
@@ -102,7 +105,9 @@ StackView {
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmall
                         font.variableAxes: Theming.fontAxesMedium
+                        Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
                 }
 
@@ -118,10 +123,9 @@ StackView {
 
             // Root Menu Header Row
             Item {
-                width: parent.width - Theming.spacingSm * 2
+                width: parent.width
                 height: subMenu.rowHeight
-                visible: !subMenu.isSubMenu
-                anchors.horizontalCenter: parent.horizontalCenter
+                visible: subMenu.showHeader
 
                 RowLayout {
                     anchors.fill: parent
@@ -146,6 +150,7 @@ StackView {
                         font.variableAxes: Theming.fontAxesDemiBold
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
+                        verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                     }
                 }
@@ -159,8 +164,8 @@ StackView {
             Column {
                 id: layoutColumn
 
-                width: parent.width - Theming.spacingSm * 2
-                spacing: 1
+                width: parent.width
+                spacing: 2
 
                 QsMenuOpener {
                     id: menuOpener
@@ -178,7 +183,6 @@ StackView {
 
                         width: parent.width
                         height: itemBg.modelData.isSeparator ? 1 + Theming.spacingSm * 2 : subMenu.rowHeight
-                        anchors.horizontalCenter: parent.horizontalCenter
                         radius: itemBg.modelData.isSeparator ? 0 : height / 2
                         color: !itemBg.modelData.isSeparator && itemMouseArea.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
                         opacity: itemBg.modelData.isSeparator ? 1 : (itemBg.modelData.enabled ? 1 : Theming.opacityDisabled)
@@ -205,6 +209,7 @@ StackView {
                             spacing: Theming.spacing
 
                             Item {
+                                visible: itemBg.modelData.buttonType !== QsMenuButtonType.None || itemBg.modelData.icon !== ""
                                 Layout.preferredWidth: Theming.iconSizeSm
                                 Layout.preferredHeight: Theming.iconSizeSm
                                 Layout.alignment: Qt.AlignVCenter
@@ -239,6 +244,7 @@ StackView {
                                 font.variableAxes: Theming.fontAxesRegular
                                 Layout.fillWidth: true
                                 Layout.alignment: Qt.AlignVCenter
+                                verticalAlignment: Text.AlignVCenter
                                 elide: Text.ElideRight
                             }
 
