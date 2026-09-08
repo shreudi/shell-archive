@@ -71,7 +71,7 @@ StackView {
         implicitWidth: 260
         implicitHeight: contentColumn.implicitHeight + Theming.spacingSm * 2
 
-        Flickable {
+        MatusFadeFlickable {
             id: flickable
 
             anchors.fill: parent
@@ -79,11 +79,6 @@ StackView {
             contentHeight: contentColumn.implicitHeight + Theming.spacingSm * 2
             boundsBehavior: Flickable.StopAtBounds
             interactive: contentHeight > height
-            clip: true
-            layer.enabled: true
-            layer.effect: MatusFadeEffect {
-                view: flickable
-            }
 
             ScrollBar.vertical: MatusScrollBar {
                 flickable: flickable
