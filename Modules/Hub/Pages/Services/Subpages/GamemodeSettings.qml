@@ -105,7 +105,7 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: false
+        first: true
         last: false
         iconName: "desktop_windows"
         title: "Direct Scanout"
@@ -161,7 +161,7 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
+        first: false
         last: false
         iconName: "motion_photos_off"
         title: "Disable Animations"
@@ -200,9 +200,9 @@ HubPageBase {
             MatusConfig.gamemodeHyprShadows = !MatusConfig.gamemodeHyprShadows;
             MatusLogger.log("Set", "Game Mode Hyprland shadows " + (MatusConfig.gamemodeHyprShadows ? "enabled" : "disabled"));
         }
-      }
+    }
 
-      MatusToggleRow {
+    MatusToggleRow {
         first: false
         last: false
         iconName: "opacity"
