@@ -242,6 +242,7 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `clockShowDate` | `bool` | `true` | — | Show the date string before the time in the clock widget |
 | `clockStyle` | `string` | `"text"` | — | Clock widget form (`"text"` = plain, `"material"` = end4-style pill form, `"pixel"` = Google Pixel style overlapping Titan One digits) |
 | `clockPillBackground` | `bool` | `false` | Material | Wrap the whole date + time content in a background pill |
+| `clockPillSide` | `string` | `"right"` | Material | Side of the time pill relative to the date (`"left"`/`"right"`) |
 | `barMonitorShowCpu` | `bool` | `true` | — | Show CPU ring in the system monitor widget |
 | `barMonitorShowMemory` | `bool` | `true` | — | Show memory ring in the system monitor widget |
 | `barMonitorShowTemp` | `bool` | `false` | — | Show CPU temperature ring in the system monitor widget |

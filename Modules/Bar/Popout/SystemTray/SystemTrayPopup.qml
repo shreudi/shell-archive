@@ -28,7 +28,7 @@ BarPopout {
         open();
     }
 
-    // Constant dimensions prevent NaN calculations and Wayland window resize lag
+    // Constant width and rounded height prevent NaN calculations and Wayland window resize lag
     popupWidth: 260
     popupHeight: Math.round(maxHeight)
     contentHeight: Math.min(menuContent.implicitHeight, Math.round(maxHeight))

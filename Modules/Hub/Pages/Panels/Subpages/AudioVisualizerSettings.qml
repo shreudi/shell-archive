@@ -9,7 +9,7 @@ HubPageBase {
 
     MatusToggleRow {
         first: true
-        last: !MatusConfig.visualizerPillEnabled
+        last: false
         iconName: "crop_square"
         title: "Pill background"
         subtitle: "Show the rounded pill behind the bars (off: taller bare bars)"
@@ -24,7 +24,7 @@ HubPageBase {
     MatusStepperRow {
         visible: MatusConfig.visualizerPillEnabled
         first: false
-        last: true
+        last: false
         iconName: "width"
         title: "Pill width"
         subtitle: "Width of the bar audio visualizer pill"

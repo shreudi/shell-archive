@@ -280,7 +280,7 @@ Item {
                     iconName: "clear_all"
                     iconSize: Theming.iconSizeLg
                     showIcon: true
-                    customColor: active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+                    customColor: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
                     onClicked: {
                         if (root.activeTab === 1) {
                             MatusNotificationService.clearHistory();
@@ -358,8 +358,8 @@ Item {
         }
     }
 
-    // One notifications/history page: card list + floating clear button +
-    // animated empty state..
+    // One notifications/history page: card list + clear button +
+    // animated empty state.
     component NotificationTab: Rectangle {
         id: tab
 
@@ -415,12 +415,11 @@ Item {
 
         width: tabStack.width
         height: tabStack.height
-        //color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
         color: "transparent"
         radius: Theming.radiusLg
         clip: true
 
-        // Card list + floating Clear button
+        // Card list, hidden while empty
         Item {
             anchors.fill: parent
             visible: !tab.empty

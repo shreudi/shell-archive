@@ -362,7 +362,7 @@ Column {
         id: osIconRow
 
         first: false
-        last: false
+        last: MatusConfig.osIconMode !== "custom"
         interactive: false
         iconName: "dvr"
         title: "OS icon"
@@ -387,7 +387,7 @@ Column {
 
         visible: MatusConfig.osIconMode === "custom"
         first: false
-        last: false
+        last: MatusConfig.osIconPath === ""
         interactive: false
         iconName: "image"
         title: "Icon path"
@@ -411,7 +411,7 @@ Column {
 
         visible: MatusConfig.osIconMode === "custom" && MatusConfig.osIconPath !== ""
         first: false
-        last: false
+        last: true
         iconName: "format_color_fill"
         title: "Tint icon"
         active: MatusConfig.osIconTint
