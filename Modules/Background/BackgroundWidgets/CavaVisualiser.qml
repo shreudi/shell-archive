@@ -35,37 +35,9 @@ Variants {
             // Inset so the wave doesn't leak behind the connected-mode frame ring.
             readonly property real frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
 
-            // Palette from the configured theme role
-            // main fills bars / gradient bottom, alt tops the wave gradient.
-            readonly property var palette: {
-                switch (MatusConfig.visualizerColor) {
-                case "secondary":
-                    return {
-                        "main": Theming.secondary,
-                        "alt": Theming.primary
-                    };
-                case "tertiary":
-                    return {
-                        "main": Theming.tertiary,
-                        "alt": Theming.secondary
-                    };
-                case "warm":
-                    return {
-                        "main": Theming.error,
-                        "alt": Theming.tertiary
-                    };
-                case "deep":
-                    return {
-                        "main": Theming.primaryContainer,
-                        "alt": Theming.primary
-                    };
-                default:
-                    return {
-                        "main": Theming.primary,
-                        "alt": Theming.inversePrimary
-                    };
-                }
-            }
+            // Palette from the configured theme role — shared preset table in
+            // Theming. main fills bars / gradient bottom, alt tops the wave gradient.
+            readonly property var palette: Theming.visualizerPalette(MatusConfig.visualizerColor)
 
             readonly property bool barsMode: MatusConfig.visualizerStyle === "bars"
 

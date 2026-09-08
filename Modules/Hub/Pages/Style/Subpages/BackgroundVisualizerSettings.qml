@@ -66,33 +66,9 @@ HubPageBase {
         }
     ]
 
-    readonly property var colorModel: [
-        {
-            "label": "Primary",
-            "value": "primary",
-            "colors": [Theming.primary, Theming.inversePrimary, Theming.secondary]
-        },
-        {
-            "label": "Secondary",
-            "value": "secondary",
-            "colors": [Theming.secondary, Theming.primary, Theming.tertiary]
-        },
-        {
-            "label": "Tertiary",
-            "value": "tertiary",
-            "colors": [Theming.tertiary, Theming.secondary, Theming.error]
-        },
-        {
-            "label": "Warm",
-            "value": "warm",
-            "colors": [Theming.error, Theming.tertiary, Theming.errorContainer]
-        },
-        {
-            "label": "Deep",
-            "value": "deep",
-            "colors": [Theming.primaryContainer, Theming.primary, Theming.inversePrimary]
-        }
-    ]
+    // Swatch picker model — derived from the shared Theming.visualizerPalettes
+    // preset table (key/label/main/alt) so renderer and picker never drift.
+    readonly property var colorModel: Theming.visualizerPalettes
 
     function sourceIndex() {
         var src = MatusConfig.visualizerSource;
@@ -188,10 +164,10 @@ HubPageBase {
 
                     width: (colorRow.width - 4 * colorRow.spacing) / 5
                     height: colorRow.height
-                    active: MatusConfig.visualizerColor === modelData.value
+                    active: MatusConfig.visualizerColor === modelData.key
                     onClicked: {
-                        MatusConfig.visualizerColor = modelData.value;
-                        MatusLogger.log("Set", "Visualizer color: " + modelData.value);
+                        MatusConfig.visualizerColor = modelData.key;
+                        MatusLogger.log("Set", "Visualizer color: " + modelData.key);
                     }
 
                     Column {
@@ -200,7 +176,7 @@ HubPageBase {
 
                         ColorSwatch {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            colors: colorTile.modelData.colors
+                            colors: [colorTile.modelData.main, colorTile.modelData.alt]
                         }
 
                         Text {
