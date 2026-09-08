@@ -62,6 +62,10 @@ Item {
         implicitWidth: cornerWidget.implicitWidth
         implicitHeight: cornerWidget.implicitHeight
 
+        mask: Region {
+            item: null
+        }
+
         anchors {
             top: cornerWidget._isTop
             bottom: cornerWidget._isBottom
