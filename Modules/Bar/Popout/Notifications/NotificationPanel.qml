@@ -9,6 +9,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
+import qs.Components.Visual
 import qs.Modules.Bar.Popout
 
 // Notification history popout: BarPopout wrapper listing notifications
@@ -432,6 +433,10 @@ Item {
                 anchors.margins: Theming.panelPaddingSm
                 spacing: Theming.spacing
                 clip: true
+                layer.enabled: true
+                layer.effect: MatusFadeEffect {
+                    view: notifListView
+                }
                 model: ScriptModel {
                     objectProp: "notifId"
                     values: tab.listModel
