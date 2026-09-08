@@ -44,6 +44,9 @@ Item {
     readonly property var lspciQuery: ["sh", "-c", "lspci 2>/dev/null"]
 
     // --- Local State ---
+    readonly property bool isPopoutOpen: MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.toggleWidgetId === "systemMonitor"
+    readonly property bool screenIsOff: MatusIdleService.screenIsOff
+
     // Generic entries between the enumeration pass and the lspci name pass.
     property var pendingGeneric: []
 
@@ -177,6 +180,11 @@ Item {
     }
 
     // --- Bindings ---
+    onIsPopoutOpenChanged: {
+        if (isPopoutOpen)
+            root.poll();
+    }
+
     Component.onCompleted: nvidiaProbe.running = true
 
     // NVIDIA probe: one line per GPU ("0, NVIDIA GeForce RTX 3070"); a
@@ -302,16 +310,16 @@ Item {
         interval: 2500
         onTriggered: {
             root.poll();
-            pollTimer.running = true;
+            pollTimer.running = !root.screenIsOff && root.gpuAvailable;
         }
     }
 
     Timer {
         id: pollTimer
 
-        interval: 5000
+        interval: root.isPopoutOpen ? 3000 : 10000
         repeat: true
-        running: false
+        running: !root.screenIsOff && root.gpuAvailable
         onTriggered: root.poll()
     }
 
