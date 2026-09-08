@@ -66,6 +66,7 @@ Item {
     property alias clockShowDate: adapter.clockShowDate
     property alias clockStyle: adapter.clockStyle
     property alias clockPillBackground: adapter.clockPillBackground
+    property alias clockPillSide: adapter.clockPillSide
 
     property alias barMonitorShowCpu: adapter.barMonitorShowCpu
     property alias barMonitorShowMemory: adapter.barMonitorShowMemory
@@ -171,6 +172,7 @@ Item {
         readonly property bool clockShowDate: true
         readonly property string clockStyle: "text"
         readonly property bool clockPillBackground: false
+        readonly property string clockPillSide: "right"
         readonly property bool barMonitorShowCpu: true
         readonly property bool barMonitorShowMemory: true
         readonly property bool barMonitorShowTemp: false
@@ -365,6 +367,7 @@ Item {
             property bool clockShowDate: root.defaults.clockShowDate
             property string clockStyle: root.defaults.clockStyle
             property bool clockPillBackground: root.defaults.clockPillBackground
+            property string clockPillSide: root.defaults.clockPillSide
             property bool barMonitorShowCpu: root.defaults.barMonitorShowCpu
             property bool barMonitorShowMemory: root.defaults.barMonitorShowMemory
             property bool barMonitorShowTemp: root.defaults.barMonitorShowTemp

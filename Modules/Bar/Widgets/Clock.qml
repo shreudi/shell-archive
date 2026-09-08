@@ -96,10 +96,10 @@ MatusBarWidget {
         id: materialForm
 
         Item {
-            // Whole-widget background pill. Asymmetric
-            // padding: the bare date text needs more breathing room on the left
-            readonly property int padLeft: Math.round(10 * Theming.paddingMultiplier)
-            readonly property int padRight: Math.round(4 * Theming.paddingMultiplier)
+            // Whole-widget background pill padding
+            readonly property bool pillLeft: MatusConfig.clockPillSide === "left"
+            readonly property int padLeft: Math.round((MatusConfig.clockShowDate && !pillLeft ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property int padRight: Math.round((MatusConfig.clockShowDate && pillLeft ? 10 : 4) * Theming.paddingMultiplier)
 
             implicitWidth: materialRow.implicitWidth + (MatusConfig.clockPillBackground ? padLeft + padRight : 0)
             implicitHeight: 34 * Theming.paddingMultiplier // slightly larger than bar pill
@@ -118,6 +118,7 @@ MatusBarWidget {
                 anchors.verticalCenter: parent.verticalCenter
                 x: MatusConfig.clockPillBackground ? padLeft : 0
                 spacing: Theming.spacingSm
+                layoutDirection: parent.pillLeft ? Qt.RightToLeft : Qt.LeftToRight
 
                 Text {
                     visible: MatusConfig.clockShowDate
@@ -130,51 +131,57 @@ MatusBarWidget {
                     font.variableAxes: Theming.fontAxesMedium
                 }
 
-                // Time pill — primary background, tabular digits
-                Rectangle {
+                RowLayout {
                     Layout.alignment: Qt.AlignVCenter
+                    spacing: 0
+                    layoutDirection: Qt.LeftToRight
 
-                    implicitWidth: timeText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    radius: Theming.radiusPill
-                    color: Theming.primary
+                    // Time pill — primary background, tabular digits
+                    Rectangle {
+                        Layout.alignment: Qt.AlignVCenter
 
-                    Text {
-                        id: timeText
+                        implicitWidth: timeText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+                        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
+                        radius: Theming.radiusPill
+                        color: Theming.primary
 
-                        anchors.centerIn: parent
-                        text: root.pillTime
-                        color: Theming.primaryOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        font.features: {
-                            "tnum": 1
+                        Text {
+                            id: timeText
+
+                            anchors.centerIn: parent
+                            text: root.pillTime
+                            color: Theming.primaryOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmallie
+                            font.variableAxes: Theming.fontAxesDemiBold
+                            font.features: {
+                                "tnum": 1
+                            }
                         }
                     }
-                }
 
-                // Extra Meridian pill overlaps the time pill from the right
-                Rectangle {
-                    visible: root.meridian !== ""
-                    z: 1
+                    // Extra Meridian pill overlaps the time pill from the right
+                    Rectangle {
+                        visible: root.meridian !== ""
+                        z: 1
 
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.leftMargin: -Math.round(10 * Theming.paddingMultiplier)
-                    implicitWidth: meridianText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    radius: Theming.radiusPill
-                    color: Theming.tertiaryContainer
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.leftMargin: -Math.round(10 * Theming.paddingMultiplier)
+                        implicitWidth: meridianText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
+                        radius: Theming.radiusPill
+                        color: Theming.tertiaryContainer
 
-                    Text {
-                        id: meridianText
+                        Text {
+                            id: meridianText
 
-                        anchors.centerIn: parent
-                        text: root.meridian
-                        color: Theming.primary
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmaller
-                        font.variableAxes: Theming.fontAxesMedium
+                            anchors.centerIn: parent
+                            text: root.meridian
+                            color: Theming.primary
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmaller
+                            font.variableAxes: Theming.fontAxesMedium
+                        }
                     }
                 }
             }
