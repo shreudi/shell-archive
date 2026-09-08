@@ -157,21 +157,16 @@ Rectangle {
         }
 
         // Scrollable device list
-        Flickable {
+        MatusFadeFlickable {
             id: devicesFlickable
 
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: width
             contentHeight: devicesColumn.implicitHeight
-            clip: true
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
-            layer.enabled: true
-            layer.effect: MatusFadeEffect {
-                view: devicesFlickable
-                fadeTop: false
-            }
+            fadeTop: false
 
             Column {
                 id: devicesColumn
