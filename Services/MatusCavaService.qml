@@ -160,11 +160,13 @@ Item {
     }
 
     function startCava() {
-        if (!root.enabled || !MatusConfig.visualizerEnabled)
+        if (!root.enabled)
             return;
         root.failCount = 0;
         configRestartTimer.stop();
         configFile.setText(root.configText());
+        // setText() is async (thread-pool write) — wait so cava never reads a stale config
+        configFile.waitForJob();
         cavaProc.running = true;
     }
 
@@ -209,24 +211,13 @@ Item {
             if (root.refCount > 0 && cavaProc.running) {
                 cavaProc.running = false;
                 configFile.setText(root.configText());
+                configFile.waitForJob();
                 cavaProc.running = true;
             }
         }
     }
 
     Connections {
-        function onVisualizerEnabledChanged() {
-            if (!MatusConfig.visualizerEnabled) {
-                cavaProc.running = false;
-                silenceHoldTimer.stop();
-                root.cavaData = [];
-                root.isSilent = true;
-                root.active = false;
-                MatusLogger.log("Cav", "stopped via visualizerEnabled=false");
-            } else if (root.refCount > 0) {
-                startCava();
-            }
-        }
         function onVisualizerBarsChanged() {
             configRestartTimer.restart();
         }
@@ -246,7 +237,7 @@ Item {
 
         interval: 1000
         onTriggered: {
-            if (root.enabled && MatusConfig.visualizerEnabled && root.refCount > 0)
+            if (root.enabled && root.refCount > 0)
                 cavaProc.running = true;
         }
     }
@@ -255,7 +246,7 @@ Item {
         id: configFile
 
         path: root.configDir + "/cava.conf"
-        printErrors: false
+        printErrors: true
     }
 
     Process {
@@ -279,8 +270,8 @@ Item {
 
         onRunningChanged: {
             // Only treat exit as a crash when the service actually wants cava running —
-            // an IPC/config disable stops the process on purpose (refCount may still be > 0).
-            if (!running && root.enabled && MatusConfig.visualizerEnabled && root.refCount > 0) {
+            // an IPC disable stops the process on purpose (refCount may still be > 0).
+            if (!running && root.enabled && root.refCount > 0) {
                 root.failCount++;
                 if (root.failCount >= 5) {
                     MatusLogger.error("Cav", "cava failed " + root.failCount + " times — giving up. Is cava installed?");
