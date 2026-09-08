@@ -12,6 +12,17 @@ import qs.Modules.Bar.Components
 MatusBarWidget {
     id: root
 
+    // Hover burst follows the conditions — sun for clear, flipped ghost
+    // (reads as a cloud) for cloud/fog, neutral circle for precipitation
+    readonly property int hoverShape: {
+        const icon = MatusWeatherService.iconName;
+        if (icon === "wb_sunny")
+            return MaterialShape.Shape.Sunny;
+        if (icon === "wb_cloudy" || icon === "cloud" || icon === "foggy")
+            return MaterialShape.Shape.Ghostish;
+        return MaterialShape.Shape.Circle;
+    }
+
     // Whole-widget background pill. Asymmetric padding:
     // the icon side has less padding than the text side
     Item {
@@ -50,19 +61,30 @@ MatusBarWidget {
             // Flips visual order so the icon pill sits on the configured side
             layoutDirection: parent.iconRight ? Qt.RightToLeft : Qt.LeftToRight
 
-            // Icon pill — primary background that blooms into a sunny burst on
-            // hover (built-in M3 shape morph, duration follows the speed scale)
+            // Icon pill — primary background that blooms on hover into a
+            // condition-themed burst (built-in M3 shape morph, duration
+            // follows the speed scale)
             MaterialShape {
                 Layout.alignment: Qt.AlignVCenter
 
                 implicitWidth: weatherIcon.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
                 implicitHeight: Math.round(26 * Theming.paddingMultiplier)
-                shape: root.containsMouse ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Pill
+                shape: root.containsMouse ? root.hoverShape : MaterialShape.Shape.Pill
                 color: Theming.primary
                 animationDuration: Theming.motionDurationSlowEffects
+                // Ghost flips 180° so its scalloped edge reads as cloud bumps
+                rotation: root.containsMouse && root.hoverShape === MaterialShape.Shape.Ghostish ? 180 : 0
                 scale: root.containsMouse ? 1.06 : 1
 
                 Behavior on scale {
+                    NumberAnimation {
+                        duration: Theming.motionDurationSlowEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theming.motionCurveSlowEffects
+                    }
+                }
+
+                Behavior on rotation {
                     NumberAnimation {
                         duration: Theming.motionDurationSlowEffects
                         easing.type: Easing.BezierSpline
@@ -78,6 +100,9 @@ MatusBarWidget {
                     text: MatusWeatherService.iconName
                     color: Theming.primaryOn
                     font.pixelSize: Theming.fontSizeSmall
+                    // Counter-rotates so the pill's cloud flip never turns
+                    // the glyph upside-down
+                    rotation: -parent.rotation
                 }
             }
 
