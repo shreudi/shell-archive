@@ -171,7 +171,7 @@ Continuous UI events (slider drags) can flood system backends. Decide between li
 
 ---
 
-## 12. High-Frequency Rendering & Audio Visualizers (`ShaderEffect` vs `Canvas`)
+## 11. High-Frequency Rendering & Audio Visualizers (`ShaderEffect` vs `Canvas`)
 
 Continuous rendering at 60 Hz (such as audio visualizers) will overwhelm the single-threaded QML engine if implemented via software rasterization:
 *   **Rule (No Full-Screen 2D Canvas):** Never use QML `<Canvas>` with a 2D context (`getContext("2d")`) for screen-wide or high-frequency procedural drawing. Path operations (`quadraticCurveTo`, `arc`, `fill`, `createLinearGradient`) execute on the GUI thread, taking 10–25ms+ per frame and stalling the entire shell.
