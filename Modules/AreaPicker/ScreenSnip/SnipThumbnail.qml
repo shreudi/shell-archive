@@ -27,6 +27,7 @@ PanelWindow {
     readonly property int maxPreviewWidth: Math.round(320 * Theming.paddingMultiplier)
     readonly property int maxPreviewHeight: Math.round(220 * Theming.paddingMultiplier)
     readonly property int cardSpacing: Math.round(8 * Theming.spacingMultiplier)
+    readonly property int borderWidth: Math.round(6 * Theming.paddingMultiplier)
 
     readonly property real previewAspect: (thumbImage.implicitWidth > 0 && thumbImage.implicitHeight > 0) ? (thumbImage.implicitWidth / thumbImage.implicitHeight) : (16 / 9)
     readonly property real previewW: Math.min(maxPreviewWidth, maxPreviewHeight * previewAspect)
@@ -49,7 +50,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
     WlrLayershell.namespace: "matushell:snippreview"
-    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     anchors.bottom: true
@@ -95,8 +96,8 @@ PanelWindow {
 
         width: implicitWidth
         height: implicitHeight
-        implicitWidth: Math.max(root.previewW, toolbarContainer.Layout.preferredWidth)
-        implicitHeight: root.previewH + root.cardSpacing + root.toolbarH
+        implicitWidth: Math.max(root.previewW + root.borderWidth * 2, toolbarContainer.Layout.preferredWidth)
+        implicitHeight: root.previewH + root.borderWidth * 2 + root.cardSpacing + root.toolbarH
 
         x: root.previewOpen && thumbImage.status === Image.Ready ? root.edgeMargin : -width - Theming.spacingLg
 
@@ -120,18 +121,28 @@ PanelWindow {
             anchors.fill: parent
             spacing: root.cardSpacing
 
-            // Top screenshot preview card with thick accent border
+            // Top screenshot preview card with outer accent border
             Item {
-                Layout.preferredWidth: root.previewW
-                Layout.preferredHeight: root.previewH
+                Layout.preferredWidth: root.previewW + root.borderWidth * 2
+                Layout.preferredHeight: root.previewH + root.borderWidth * 2
                 Layout.alignment: Qt.AlignLeft
+
+                // Outer border/frame background
+                Rectangle {
+                    id: outerFrame
+
+                    anchors.fill: parent
+                    radius: Theming.radiusLg
+                    color: Theming.mix(Theming.primaryContainer, Theming.primary, 0.4)
+                }
 
                 // Dedicated background rectangle for base transparency
                 Rectangle {
                     id: imageCardBg
 
                     anchors.fill: parent
-                    radius: Theming.radiusLg
+                    anchors.margins: root.borderWidth
+                    radius: Math.max(0, Theming.radiusLg - root.borderWidth)
                     color: Theming.surfaceContainer
                     opacity: MatusConfig.baseTransparency
 
@@ -144,7 +155,8 @@ PanelWindow {
                     id: imageMask
 
                     anchors.fill: parent
-                    radius: Theming.radiusLg
+                    anchors.margins: root.borderWidth
+                    radius: Math.max(0, Theming.radiusLg - root.borderWidth)
                     visible: false
                     layer.enabled: true
                 }
@@ -154,7 +166,9 @@ PanelWindow {
                     id: imageCropWrapper
 
                     anchors.fill: parent
+                    anchors.margins: root.borderWidth
                     layer.enabled: true
+                    layer.smooth: true
                     layer.effect: MultiEffect {
                         maskEnabled: true
                         maskSource: imageMask
@@ -172,16 +186,6 @@ PanelWindow {
                         smooth: true
                         visible: status === Image.Ready
                     }
-                }
-
-                // border frame overlay
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Theming.radiusLg
-                    color: "transparent"
-                    border.width: Math.round(2 * Theming.paddingMultiplier)
-                    border.color: Theming.mix(Theming.primaryContainer, Theming.primary, 0.4)
-                    z: 10
                 }
             }
 
@@ -241,8 +245,7 @@ PanelWindow {
                                 text: "Save"
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeNormal
-                                font.weight: Font.Medium
-                                font.variableAxes: Theming.fontAxesMedium
+                                font.variableAxes: Theming.fontAxesDemiBold
                                 color: Theming.primaryContainerOn
                             }
                         }
