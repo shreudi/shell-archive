@@ -2,7 +2,10 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtCore
 import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
 import qs.Core
 import qs.Services
 
@@ -21,6 +24,10 @@ Item {
     property bool prevKeepAwake: false
     property bool prevDisableShellOnFullscreen: false
     property bool prevCava: true
+
+    // True during startup restore — skips the pre-state stash (current values
+    // are already gamemode-modified) and the boot OSD.
+    property bool restoring: false
 
     function enable(): void {
         if (root.active)
@@ -46,6 +53,19 @@ Item {
             root.enable();
         else
             root.disable();
+    }
+
+    // Sidecar sync — makes Game Mode restart-safe (like the old gamemode.sh
+    // gamemode.prev stash): a shell restart mid-game no longer strands the
+    // Hyprland overrides or loses the pre-gamemode states.
+    function persistState(): void {
+        adapter.active = root.active;
+        if (root.active) {
+            adapter.prevDnd = root.prevDnd;
+            adapter.prevKeepAwake = root.prevKeepAwake;
+            adapter.prevDisableShellOnFullscreen = root.prevDisableShellOnFullscreen;
+            adapter.prevCava = root.prevCava;
+        }
     }
 
     function applyHyprlandOverrides(): void {
@@ -91,10 +111,12 @@ Item {
 
     onActiveChanged: {
         if (root.active) {
-            root.prevDnd = MatusConfig.dndEnabled;
-            root.prevKeepAwake = MatusConfig.idleInhibited;
-            root.prevDisableShellOnFullscreen = MatusConfig.disableShellOnFullscreen;
-            root.prevCava = MatusCavaService.enabled;
+            if (!root.restoring) {
+                root.prevDnd = MatusConfig.dndEnabled;
+                root.prevKeepAwake = MatusConfig.idleInhibited;
+                root.prevDisableShellOnFullscreen = MatusConfig.disableShellOnFullscreen;
+                root.prevCava = MatusCavaService.enabled;
+            }
 
             if (MatusConfig.gamemodeDnd)
                 MatusNotificationService.setDnd(true);
@@ -106,7 +128,8 @@ Item {
                 MatusCavaService.enabled = false;
 
             root.applyHyprlandOverrides();
-            MatusOverlays.showTextOsd("sports_esports", "Game Mode ON");
+            if (!root.restoring)
+                MatusOverlays.showTextOsd("sports_esports", "Game Mode ON");
             MatusLogger.log("Game", "Game Mode enabled (shell + Hyprland overrides applied)");
         } else {
             if (MatusConfig.gamemodeDnd)
@@ -121,6 +144,70 @@ Item {
             root.restoreHyprlandOverrides();
             MatusOverlays.showTextOsd("sports_esports", "Game Mode OFF");
             MatusLogger.log("Game", "Game Mode disabled (shell + Hyprland states restored)");
+        }
+        root.persistState();
+    }
+
+    // Startup restore — re-activates Game Mode if the shell restarted while it
+    // was on. Re-applies shell overrides (idleInhibited is transient and resets
+    // on boot) and idempotently re-applies the Hyprland overrides.
+    Component.onCompleted: {
+        if (!adapter.active)
+            return;
+        root.prevDnd = adapter.prevDnd;
+        root.prevKeepAwake = adapter.prevKeepAwake;
+        root.prevDisableShellOnFullscreen = adapter.prevDisableShellOnFullscreen;
+        root.prevCava = adapter.prevCava;
+        root.restoring = true;
+        root.enable();
+        root.restoring = false;
+        MatusLogger.log("Game", "Game Mode restored after shell restart");
+    }
+
+    // hyprctl reload wipes eval'd config overrides — re-apply while active
+    // (same pattern as MatusConfig's layer-rule restore).
+    Connections {
+        function onRawEvent(event) {
+            if (event.name === "configreloaded" && root.active)
+                root.applyHyprlandOverrides();
+        }
+
+        target: Hyprland
+    }
+
+    // Restart-safe state sidecar (pattern from MatusConfig's settings FileView).
+    FileView {
+        id: stateFile
+
+        property bool _fileLoaded: false
+
+        path: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/gamemode-state.json"
+        // preload would start an async read at path-set, defeating the blocking
+        // read that must populate the adapter before Component.onCompleted.
+        preload: false
+        blockLoading: true
+        onLoaded: {
+            _fileLoaded = true;
+        }
+        onAdapterUpdated: {
+            if (_fileLoaded)
+                writeAdapter();
+        }
+        onLoadFailed: function (error) {
+            if (error === FileViewError.FileNotFound) {
+                _fileLoaded = true;
+                writeAdapter();
+            }
+        }
+
+        JsonAdapter {
+            id: adapter
+
+            property bool active: false
+            property bool prevDnd: false
+            property bool prevKeepAwake: false
+            property bool prevDisableShellOnFullscreen: false
+            property bool prevCava: true
         }
     }
 }
