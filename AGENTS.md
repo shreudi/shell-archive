@@ -39,6 +39,7 @@ Reference repositories:
 | pctrade/end4-pC | `npx opensrc fetch https://github.com/pctrade/end4-pC` | **M3 Expressive component reference** — chips, checkboxes, connected buttons, material shapes, and full M3 UI patterns. Use when building any M3-styled component. |
 | AvengeMedia/DankMaterialShell | `npx opensrc fetch https://github.com/AvengeMedia/DankMaterialShell` | **Architecture & service best practices** — service structuring, process patterns, data flow. Use when designing new services or refactoring architecture. |
 | caelestia-dots/shell | `npx opensrc fetch https://github.com/caelestia-dots/shell` | **Unique design patterns** — rounded-corner frag features, jelly-drop hugging panels, creative panel shapes. Use when building panels with curved screen-edge transitions. |
+| zesis-shell/zesis | `npx opensrc fetch https://github.com/zesis-shell/zesis` | **High-performance patterns** — GPU procedural shaders (1D audio textures), 1x1 window VRAM downsizing, zero-allocation stream parsing, stationary cursor filtering, and native ellipse input masks. |
 
 Rules:
 - **ALWAYS spawn subagents (the `explore` agent via the Task tool) when exploring `opensrc` repositories.** Do not clutter your main context window by reading massive external files. Delegate the grep/glob/read search tasks to an explore subagent and ask it to report back exact API signatures or component patterns.
@@ -64,6 +65,7 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 |-----|------------|
 | `docs/architecture/unified-shell.md` | Modifying the unified shell surface, z-stack, input mask, overlays hosting, popout render contract, or reservation windows. |
 | `docs/architecture/system-services.md` | Adding or refactoring background services, process execution, or hardware integrations. |
+| `docs/architecture/zesis-optimizations.md` | High-performance patterns: GPU 1D textures, 1x1 VRAM reduction, zero-allocation parsing, cursor filtering. |
 | `docs/architecture/bar-panels.md` | Modifying bar layout, adding bar config, dynamic loading, or panel positioning. |
 | `docs/architecture/imports-and-vfs.md` | Adding new modules/directories, fixing "module not installed" errors, or understanding how Quickshell's scanner resolves imports. |
 | `docs/ui/design-tokens.md` | Creating any new UI, altering spacing/padding/radius/colors, or editing theme configuration. |
