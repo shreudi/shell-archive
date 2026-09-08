@@ -19,6 +19,7 @@ PanelWindow {
 
     // --- Local State ---
     property bool isHiding: false
+    readonly property bool active: root.previewOpen || root.isHiding
     readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editMa.containsMouse || deleteMa.containsMouse
 
     // --- Layout & Geometry ---
@@ -45,7 +46,7 @@ PanelWindow {
     signal dismissRequested
 
     // --- Window Settings ---
-    visible: root.previewOpen || root.isHiding
+    visible: root.active
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
@@ -58,8 +59,8 @@ PanelWindow {
     margins.left: 0
     margins.bottom: root.edgeMargin
 
-    implicitWidth: card.implicitWidth + root.edgeMargin + root.overshootBuffer
-    implicitHeight: card.implicitHeight
+    implicitWidth: root.active ? (card.implicitWidth + root.edgeMargin + root.overshootBuffer) : 1
+    implicitHeight: root.active ? card.implicitHeight : 1
 
     mask: Region {
         item: card

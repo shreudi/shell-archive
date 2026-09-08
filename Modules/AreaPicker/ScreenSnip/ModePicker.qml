@@ -20,6 +20,7 @@ PanelWindow {
     // --- Local State ---
     property bool mapGate: false
     readonly property bool pillShown: root.mapGate && root.shown
+    readonly property bool active: root.mapGate && (root.shown || slideAnim.running)
 
     // --- Hover & Trailing State ---
     property int hoveredIndex: -1
@@ -51,7 +52,7 @@ PanelWindow {
     }
 
     // --- Window Settings ---
-    visible: root.mapGate && (root.shown || slideAnim.running)
+    visible: root.active
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
@@ -61,8 +62,8 @@ PanelWindow {
 
     anchors.bottom: true
 
-    implicitWidth: pill.implicitWidth + Theming.spacingLg * 2
-    implicitHeight: pill.implicitHeight + Theming.spacingLg * 2
+    implicitWidth: root.active ? (pill.implicitWidth + Theming.spacingLg * 2) : 1
+    implicitHeight: root.active ? (pill.implicitHeight + Theming.spacingLg * 2) : 1
 
     mask: Region {
         item: pill
