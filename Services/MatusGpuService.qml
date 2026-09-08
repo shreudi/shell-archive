@@ -304,14 +304,13 @@ Item {
 
     // Half-interval delay keeps this 5s spawn cycle off MatusResourceService's
     // slow-path phase (performance.md §3 timer convergence).
+    // NEVER assign pollTimer.running here — it would break the reactive
+    // binding below (screenIsOff/gpuAvailable would stop controlling it).
     Timer {
         id: staggerTimer
 
         interval: 2500
-        onTriggered: {
-            root.poll();
-            pollTimer.running = !root.screenIsOff && root.gpuAvailable;
-        }
+        onTriggered: root.poll()
     }
 
     Timer {
