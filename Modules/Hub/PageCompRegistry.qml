@@ -105,6 +105,11 @@ Singleton {
                 Component {
                     WeatherSettings {}
                 }
+
+                // id: 8
+                Component {
+                    AudioVisualizerSettings {}
+                }
             }
         },
         // 5 — Services

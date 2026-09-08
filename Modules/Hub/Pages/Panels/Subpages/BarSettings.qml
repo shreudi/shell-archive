@@ -423,20 +423,6 @@ Column {
         }
     }
 
-    MatusToggleRow {
-        first: false
-        last: true
-        iconName: "graphic_eq"
-        title: "Visualizer opens media player"
-        active: MatusConfig.visualizerOpensMediaPlayer
-        subtitle: MatusConfig.visualizerOpensMediaPlayer ? "Clicking the visualizer toggles the media player" : "Visualizer is purely visual"
-        checked: MatusConfig.visualizerOpensMediaPlayer
-        onToggled: {
-            MatusConfig.visualizerOpensMediaPlayer = !MatusConfig.visualizerOpensMediaPlayer;
-            MatusLogger.log("Set", "Visualizer opens media player: " + MatusConfig.visualizerOpensMediaPlayer);
-        }
-    }
-
     // --- Section: Widget Layout ---
     HubSectionHeader {
         text: "Widget Layout"

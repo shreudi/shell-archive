@@ -12,6 +12,8 @@ Item {
     // --- Public API ---
     // Child items are placed directly into the inner RowLayout.
     default property alias contentData: rowLayout.data
+    // When false, background / hover overlay / ripple are hidden (content-only widget).
+    property bool chromeVisible: true
 
     // --- Layout ---
     readonly property int padH: Math.round(Theming.spacingMd * Theming.paddingMultiplier)
@@ -30,6 +32,7 @@ Item {
     Rectangle {
         id: bg
 
+        visible: root.chromeVisible
         anchors.fill: parent
         radius: Theming.radiusPill
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
@@ -37,6 +40,7 @@ Item {
 
     // Hover / press colour overlay
     Rectangle {
+        visible: root.chromeVisible
         anchors.fill: parent
         radius: bg.radius
         color: Theming.withAlpha(Theming.surfaceOn, root.stateOpacity)
@@ -51,6 +55,7 @@ Item {
     MatusRipple {
         id: ripple
 
+        visible: root.chromeVisible
         anchors.fill: parent
         cornerRadius: bg.radius
     }

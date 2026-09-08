@@ -122,6 +122,8 @@ Item {
     property alias visualizerAutoHideDock: adapter.visualizerAutoHideDock
     property alias visualizerSource: adapter.visualizerSource
     property alias visualizerOpensMediaPlayer: adapter.visualizerOpensMediaPlayer
+    property alias visualizerPillWidth: adapter.visualizerPillWidth
+    property alias visualizerPillEnabled: adapter.visualizerPillEnabled
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -220,6 +222,9 @@ Item {
         readonly property bool visualizerAutoHideDock: false
         readonly property string visualizerSource: "auto"
         readonly property bool visualizerOpensMediaPlayer: false
+        // Base px for the bar pill visualizer width (scaled by paddingMultiplier)
+        readonly property int visualizerPillWidth: 104
+        readonly property bool visualizerPillEnabled: true
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -415,6 +420,8 @@ Item {
             property bool visualizerAutoHideDock: root.defaults.visualizerAutoHideDock
             property string visualizerSource: root.defaults.visualizerSource
             property bool visualizerOpensMediaPlayer: root.defaults.visualizerOpensMediaPlayer
+            property int visualizerPillWidth: root.defaults.visualizerPillWidth
+            property bool visualizerPillEnabled: root.defaults.visualizerPillEnabled
         }
     }
 }
