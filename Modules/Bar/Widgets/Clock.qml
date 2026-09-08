@@ -117,20 +117,8 @@ MatusBarWidget {
                 target: timeText
             }
 
-            Connections {
-                function onContainsMouseChanged() {
-                    if (!root.containsMouse)
-                        return;
-
-                    datePop.reset();
-                    datePop.start();
-                    dotPop.reset();
-                    dotPop.start();
-                    timePop.reset();
-                    timePop.start();
-                }
-
-                target: root
+            HoverCascade {
+                pops: [datePop, dotPop, timePop]
             }
         }
     }
@@ -248,18 +236,8 @@ MatusBarWidget {
                 target: timeText
             }
 
-            Connections {
-                function onContainsMouseChanged() {
-                    if (!root.containsMouse)
-                        return;
-
-                    datePop.reset();
-                    datePop.start();
-                    timePop.reset();
-                    timePop.start();
-                }
-
-                target: root
+            HoverCascade {
+                pops: [datePop, timePop]
             }
         }
     }
@@ -412,5 +390,22 @@ MatusBarWidget {
             styleColor: Theming.outline
             renderType: Text.NativeRendering
         }
+    }
+
+    // Hover cascade — replays a staggered PopAnim set when the pointer enters
+    component HoverCascade: Connections {
+        property var pops: []
+
+        function onContainsMouseChanged() {
+            if (!root.containsMouse)
+                return;
+
+            for (let i = 0; i < pops.length; i++) {
+                pops[i].reset();
+                pops[i].start();
+            }
+        }
+
+        target: root
     }
 }
