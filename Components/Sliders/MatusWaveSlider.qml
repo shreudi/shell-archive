@@ -6,7 +6,7 @@ import qs.Core
 // Material 3 Expressive Wave Slider (Figma Spec Geometry)
 // Features: 16px thick track, 4x44 pill handle, 6px track gaps,
 // asymmetric track radii (8px outer, 2px inner), flatten-on-pause.
-// Rendering: Canvas with bezier wave + native round lineCap on both ends.
+// Rendering: GPU fragment shader (Shaders/waveslider.frag), single draw call.
 Item {
     id: root
 

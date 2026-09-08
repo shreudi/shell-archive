@@ -159,8 +159,6 @@ Item {
     }
 
     Timer {
-        id: fastTimer
-
         interval: root.isPopoutOpen ? 2000 : 6000
         running: !root.screenIsOff
         repeat: true
@@ -171,8 +169,6 @@ Item {
     }
 
     Timer {
-        id: slowTimer
-
         interval: root.isPopoutOpen ? 4000 : 10000
         running: !root.screenIsOff
         repeat: true
