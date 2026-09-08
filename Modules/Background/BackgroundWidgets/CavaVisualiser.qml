@@ -58,7 +58,7 @@ Variants {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            implicitHeight: 200
+            implicitHeight: 350
             anchors {
                 left: true
                 right: true
