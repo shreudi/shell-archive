@@ -14,9 +14,10 @@ import qs.Core
 // release() in Component.onDestruction. cava only runs while refCount > 0
 // — zero consumers → process stops, arrays clear.
 //
-// Config changes (bars, source) restart cava via a debounced timer since
-// cava reads its config at startup. Crash recovery uses exponential backoff
-// to prevent tight CPU loops when cava is missing or persistently failing.
+// Performance optimizations:
+// 1. Zero-allocation in-place character parser (parseInto) into a scratch array.
+// 2. Change suppression: framesEqual skips property updates if cava output is unchanged.
+// 3. Native silence detection with hysteresis, avoiding Math.max.apply across consumers.
 Item {
     id: root
 
@@ -24,6 +25,15 @@ Item {
 
     // Normalized bar array matching MatusConfig.visualizerBars, values 0.0–1.0.
     property var cavaData: []
+
+    // True when audio levels across all bars are below the silence threshold (<0.02).
+    property bool isSilent: true
+
+    // True when audio is actively playing (holds true for 5s after audio stops).
+    property bool active: false
+
+    // Service-level enable toggle. Set false by CavaIpc to fully shut down CAVA.
+    property bool enabled: true
 
     // Lerp factor for additional client-side smoothing on top of cava's
     // built-in monstercat + gravity smoothing. Lower = gentler glide.
@@ -36,6 +46,96 @@ Item {
     // --- Internal State ---
     property int refCount: 0
     property int failCount: 0
+    property int silenceCounter: 0
+
+    readonly property string configDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/matushell"
+
+    // Reused scratch buffer for parsing raw ASCII integers (0..1000)
+    property var scratch: []
+
+    function configText() {
+        return ["[general]", "bars = " + MatusConfig.visualizerBars, "framerate = " + MatusConfig.visualizerFps, "autosens = 1", "", "[input]", "method = pipewire", "source = " + (MatusConfig.visualizerSource === "auto" ? "auto" : MatusConfig.visualizerSource + ".monitor"), "", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 1000", "bar_delimiter = 59", "", "[smoothing]", "monstercat = 1.5", "waves = 0", "gravity = 110", "noise_reduction = 0.30", ""].join("\n");
+    }
+
+    function framesEqual(a, b) {
+        if (a.length !== b.length)
+            return false;
+        for (let i = 0; i < a.length; i++) {
+            if (Math.abs(a[i] - b[i]) > 0.002)
+                return false;
+        }
+        return true;
+    }
+
+    // Zero-allocation parser: reads semicolon-delimited ASCII numbers into out array.
+    function parseInto(line, out) {
+        let count = 0;
+        let acc = 0;
+        let has = false;
+        const len = line.length;
+        for (let i = 0; i < len; i++) {
+            const c = line.charCodeAt(i);
+            if (c >= 48 && c <= 57) {
+                // '0'..'9'
+                acc = acc * 10 + (c - 48);
+                has = true;
+            } else if (c === 59) {
+                // ';'
+                if (has) {
+                    out[count++] = acc;
+                    acc = 0;
+                    has = false;
+                }
+            }
+        }
+        if (has)
+            out[count++] = acc;
+        return count;
+    }
+
+    function onFrame(line) {
+        const s = root.scratch;
+        const total = root.parseInto(line, s);
+        if (total === 0)
+            return;
+
+        const next = new Array(total);
+        let maxVal = 0;
+        const prev = root.cavaData;
+        const hasPrev = prev.length === total;
+        const factor = root.smoothFactor;
+        const g = root.gain;
+
+        for (let i = 0; i < total; i++) {
+            const raw = s[i];
+            let v = (raw / 1000) * g;
+            if (v > 1.0)
+                v = 1.0;
+            else if (v < 0.0)
+                v = 0.0;
+
+            const val = hasPrev ? prev[i] + (v - prev[i]) * factor : v;
+            next[i] = val;
+            if (val > maxVal)
+                maxVal = val;
+        }
+
+        // Silence detection with 10-frame hysteresis before marking silent
+        if (maxVal < 0.02) {
+            if (root.silenceCounter < 30)
+                root.silenceCounter++;
+            if (root.silenceCounter >= 10 && !root.isSilent)
+                root.isSilent = true;
+        } else {
+            root.silenceCounter = 0;
+            if (root.isSilent)
+                root.isSilent = false;
+        }
+
+        // Suppress redundant property notifications when frame hasn't changed
+        if (!root.framesEqual(root.cavaData, next))
+            root.cavaData = next;
+    }
 
     function retain() {
         root.refCount++;
@@ -49,21 +149,60 @@ Item {
             root.refCount--;
         if (root.refCount === 0) {
             crashBackoff.stop();
+            silenceHoldTimer.stop();
             cavaProc.running = false;
             root.cavaData = [];
+            root.isSilent = true;
+            root.active = false;
             root.failCount = 0;
             MatusLogger.log("Cav", "release → stopped");
         }
     }
 
     function startCava() {
+        if (!root.enabled)
+            return;
         root.failCount = 0;
         configRestartTimer.stop();
+        configFile.setText(root.configText());
+        // setText() is async (thread-pool write) — wait so cava never reads a stale config
+        configFile.waitForJob();
         cavaProc.running = true;
     }
 
+    onEnabledChanged: {
+        if (!enabled) {
+            crashBackoff.stop();
+            silenceHoldTimer.stop();
+            cavaProc.running = false;
+            root.cavaData = [];
+            root.isSilent = true;
+            root.active = false;
+            MatusLogger.log("Cav", "disabled via enabled=false");
+        } else if (root.refCount > 0) {
+            startCava();
+        }
+    }
+
+    onIsSilentChanged: {
+        if (!isSilent) {
+            silenceHoldTimer.stop();
+            root.active = true;
+        } else {
+            silenceHoldTimer.restart();
+        }
+    }
+
+    // Inactivity hold timer: keeps active true for 5s of silence before marking inactive.
+    Timer {
+        id: silenceHoldTimer
+
+        interval: 5000
+        repeat: false
+        onTriggered: root.active = false
+    }
+
     // Restart cava when bar count or source changes (debounced).
-    // cava reads config at startup, so changing bars/source requires a restart.
     Timer {
         id: configRestartTimer
 
@@ -71,6 +210,8 @@ Item {
         onTriggered: {
             if (root.refCount > 0 && cavaProc.running) {
                 cavaProc.running = false;
+                configFile.setText(root.configText());
+                configFile.waitForJob();
                 cavaProc.running = true;
             }
         }
@@ -90,76 +231,32 @@ Item {
         target: MatusConfig
     }
 
-    // Crash recovery with backoff — prevents tight CPU loop if cava is
-    // missing or persistently crashing. Quickshell has no onErrorOccurred
-    // signal, so FailedToStart is caught via onRunningChanged instead.
+    // Crash recovery with backoff
     Timer {
         id: crashBackoff
 
         interval: 1000
         onTriggered: {
-            if (root.refCount > 0)
+            if (root.enabled && root.refCount > 0)
                 cavaProc.running = true;
         }
     }
 
-    // ---
+    FileView {
+        id: configFile
+
+        path: root.configDir + "/cava.conf"
+        printErrors: true
+    }
 
     Process {
         id: cavaProc
 
         running: false
-        // Feed config to cava via stdin heredoc. Using pipewire input for
-        // native integration with our Pipewire-based audio stack.
-        // bar_delimiter = 59 → semicolon (ASCII 59) separates bar values.
-        // ascii_max_range = 1000 → values 0–1000, normalized to 0.0–1.0 in onRead.
-        command: ["sh", "-c", `
-cava -p /dev/stdin <<'CAVAEOF'
-[general]
-bars = ${MatusConfig.visualizerBars}
-framerate = ${MatusConfig.visualizerFps}
-autosens = 1
-
-[input]
-method = pipewire
-source = ${MatusConfig.visualizerSource === "auto" ? "auto" : MatusConfig.visualizerSource + ".monitor"}
-
-[output]
-method = raw
-raw_target = /dev/stdout
-data_format = ascii
-ascii_max_range = 1000
-bar_delimiter = 59
-
-[smoothing]
-monstercat = 1.5
-waves = 0
-gravity = 110
-noise_reduction = 0.30
-CAVAEOF
-        `]
+        command: ["cava", "-p", configFile.path]
 
         stdout: SplitParser {
-            onRead: data => {
-                const newPoints = data.split(";").map(p => {
-                    let v = parseFloat(p.trim()) / 1000 * root.gain;
-                    return v > 1 ? 1 : v;
-                }).filter(p => !isNaN(p));
-                if (newPoints.length === 0)
-                    return;
-
-                // Interpolate toward new values for smoother animation, or
-                // adopt as-is when bar count changes (e.g. user changes slider).
-                let smoothed;
-                if (root.cavaData.length !== newPoints.length) {
-                    smoothed = newPoints;
-                } else {
-                    smoothed = [];
-                    for (let i = 0; i < newPoints.length; i++)
-                        smoothed.push(root.cavaData[i] + (newPoints[i] - root.cavaData[i]) * root.smoothFactor);
-                }
-                root.cavaData = smoothed;
-            }
+            onRead: data => root.onFrame(data)
         }
 
         onStarted: {
@@ -172,15 +269,15 @@ CAVAEOF
         }
 
         onRunningChanged: {
-            // Process died but we still want it running → backoff restart.
-            // Catches both crashes and FailedToStart (which fires runningChanged
-            // but not onExited). After 5 consecutive failures, give up.
-            if (!running && root.refCount > 0) {
+            // Only treat exit as a crash when the service actually wants cava running —
+            // an IPC disable stops the process on purpose (refCount may still be > 0).
+            if (!running && root.enabled && root.refCount > 0) {
                 root.failCount++;
                 if (root.failCount >= 5) {
                     MatusLogger.error("Cav", "cava failed " + root.failCount + " times — giving up. Is cava installed?");
                     root.refCount = 0;
                     root.cavaData = [];
+                    root.isSilent = true;
                     return;
                 }
                 const delay = Math.min(root.failCount * 1000, 5000);

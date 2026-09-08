@@ -23,6 +23,9 @@ This directory contains the developer documentation and design constraints for M
 *   **[startup-and-boot.md](architecture/startup-and-boot.md)**
     *   *Keywords:* boot, startup, shellReady, configLoaded, reveal, fade-in, race condition, baked defaults, pre-registration, black frame.
     *   *Focus:* The `shellReady` readiness gate, baked color defaults, and the two visibility-gating patterns (opacity vs visible) that produce a single graceful fade-in instead of a default-config snap.
+*   **[zesis-optimizations.md](architecture/zesis-optimizations.md)**
+    *   *Keywords:* zesis, performance, GPU shaders, 1D texture, ShaderEffectSource, scheduleUpdate, 1x1 window, wantsMinimalSize, VRAM, zero-allocation parser, athroisma, on-demand daemon, RegionShape.Ellipse, stationary cursor, mapToGlobal.
+    *   *Focus:* Architectural patterns and optimizations from the Zesis shell: GPU 1D textures, VRAM downsizing on idle, zero-allocation parsers, stationary cursor filtering, and native ellipse input masks.
 
 ### 2. User Interface (UI)
 *   **[design-tokens.md](ui/design-tokens.md)**

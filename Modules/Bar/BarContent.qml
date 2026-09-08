@@ -123,7 +123,7 @@ Item {
         case "themeToggle":
             return !MatusConfig.useCustomGenerator;
         case "audioVisualizer":
-            return MatusAudioService.hasOutput;
+            return MatusAudioService.hasOutput && MatusCavaService.enabled;
         default:
             return true;
         }

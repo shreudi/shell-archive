@@ -171,17 +171,11 @@ Continuous UI events (slider drags) can flood system backends. Decide between li
 
 ---
 
-## 11. Config Hot-Reload Debouncing
-When saving files, text editors often write to a temporary file, delete the original, and rename the temp file. If `watchChanges` reloads instantly, it parses a half-written file, causing a `JSON Parse Error` that wipes the config.
-*   **Pattern (Dual-Timer Debounce):** Implement a delay on reload to allow the OS write to finish:
-```qml
-FileView {
-    id: configFile
-    watchChanges: true
-    onFileChanged: {
-        if (!blockReloadTimer.running) {
-            manualReloadTimer.restart(); // Wait 100ms before calling reload()
-        }
-    }
-}
-```
+## 11. High-Frequency Rendering & Audio Visualizers (`ShaderEffect` vs `Canvas`)
+
+Continuous rendering at 60 Hz (such as audio visualizers) will overwhelm the single-threaded QML engine if implemented via software rasterization:
+*   **Rule (No Full-Screen 2D Canvas):** Never use QML `<Canvas>` with a 2D context (`getContext("2d")`) for screen-wide or high-frequency procedural drawing. Path operations (`quadraticCurveTo`, `arc`, `fill`, `createLinearGradient`) execute on the GUI thread, taking 10–25ms+ per frame and stalling the entire shell.
+*   **Pattern (1-Pixel Data Texture + `ShaderEffect`):** Pass dynamic bar arrays into the GPU pipeline via a 1-pixel-high offscreen `Canvas` (`renderTarget: FramebufferObject`) where each bar level is drawn as a 1x1 grayscale texel (`<0.02ms` CPU time). A `ShaderEffectSource` feeds this into a `ShaderEffect` running a compiled fragment shader (`.frag.qsb`), offloading all curve generation, anti-aliasing, and gradients to the GPU.
+*   **Pattern (Zero-Allocation Parser & Frame Suppression):** High-frequency stream parsers (like Cava) must never use `String.split()`, `Array.map()`, or `.push()` inside `SplitParser.onRead` (creates thousands of transient objects per second in Qt V4 engine). Parse character codes in place (`charCodeAt`) into a reused scratch buffer, and perform a frame-equality check (`framesEqual`) to skip property reassignment when levels are unchanged.
+*   **Rule (Silence Auto-Sleep):** Deactivate visualizer loaders after 3–5 seconds of silence, tearing down shader and texture resources until audio resumes.
+

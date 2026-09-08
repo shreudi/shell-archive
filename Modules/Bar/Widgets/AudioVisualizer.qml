@@ -29,8 +29,8 @@ MatusBarPillWidget {
     // implicitWidth — width → implicitWidth → slots → width would be a binding loop
     // that QML silently breaks on the first size change.
     readonly property int minPillWidth: barCount * dotSize + (barCount - 1) * barSpacing + padH * 2
-    // Silent when no data or peak below threshold — bars rest at dotSize floor, opacity dims.
-    readonly property bool isSilent: MatusCavaService.cavaData.length === 0 || Math.max.apply(null, MatusCavaService.cavaData) < 0.03
+    // Silent when no data or service reports silence — bars rest at dotSize floor, opacity dims.
+    readonly property bool isSilent: MatusCavaService.isSilent
 
     // Configurable pill width (Hub: Visualizer Settings); clamped so bars never overflow.
     // Bar sections host widgets in a plain Row — width binding, not Layout attached props.

@@ -8,6 +8,7 @@
 import Quickshell
 import qs.Core
 import qs.Services
+import qs.Modules.Ipc
 import qs.Modules.Lockscreen
 import qs.Modules.Osd
 import qs.Modules.Polkit
@@ -20,6 +21,9 @@ import qs.Modules.Background.Wallpaper
 ShellRoot {
     // Force-instantiate boot-critical service singletons in one place.
     MatusStartService {}
+
+    // IPC Handlers
+    ShellIpc {}
 
     // Modules
     Wallpaper {}

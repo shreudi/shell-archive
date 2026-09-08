@@ -54,6 +54,10 @@ Item {
         _internal.dndEnabled = !_internal.dndEnabled;
     }
 
+    function setDnd(enabled) {
+        _internal.dndEnabled = enabled;
+    }
+
     function dismissNotification(notifData) {
         if (notifData)
             notifData.dismiss();
