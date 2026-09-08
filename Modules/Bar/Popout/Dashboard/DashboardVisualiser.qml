@@ -243,7 +243,7 @@ Item {
             width: root.axleSize
             height: width
             radius: width / 2
-            color: Theming.surfaceOn
+            color: "white" // always white cause Dark center is shadow/always black
         }
     }
 
@@ -252,7 +252,7 @@ Item {
         anchors.centerIn: parent
         visible: !root.hasArt
         text: "music_off"
-        color: Theming.secondaryContainerOn
+        color: "white" // always white cause Dark center is shadow/always black
         font.pixelSize: Theming.iconSizeLg
         opacity: Theming.opacityNearFull
     }
