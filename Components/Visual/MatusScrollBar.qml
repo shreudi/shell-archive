@@ -4,22 +4,39 @@ import QtQuick
 import QtQuick.Controls
 import qs.Core
 
-// M3-style vertical scrollbar with active-scroll fade.
+// M3-style progress-indicator scrollbar with disconnected capsule tracks & handle and active-scroll fade.
 // Pattern: latched active flag set on flickable motion, cleared by a hide
 // timer; opacity ladder {0, opacitySecondary, 1.0} based on overflow/active/press.
 // Usage: ScrollBar.vertical: MatusScrollBar { flickable: <hostFlickable> }
 ScrollBar {
     id: root
 
+    // --- Public API ---
     required property Flickable flickable
 
+    property color handleColor: Theming.primary
+    property color trackColor: Theming.withAlpha(handleColor, 0.2)
+    property real thickness: Theming.spacingSm
+    property real gapSize: 4 * Theming.spacingMultiplier
+    property bool showTrack: true
+
+    // --- Local State ---
     property bool scrollActive: false
+    readonly property real visualOpacity: {
+        if (root.flickable.contentHeight <= root.flickable.height && root.flickable.contentWidth <= root.flickable.width)
+            return 0;
+        if (root.pressed || root.hovered)
+            return 1.0;
+        if (root.scrollActive)
+            return Theming.opacitySecondary;
+        return 0;
+    }
 
     policy: ScrollBar.AsNeeded
-    implicitWidth: Theming.spacing
-    visible: flickable.contentHeight > flickable.height
+    implicitWidth: thickness
+    implicitHeight: thickness
+    visible: flickable.contentHeight > flickable.height || flickable.contentWidth > flickable.width
     padding: 0
-
     onHoveredChanged: {
         if (hovered)
             scrollActive = true;
@@ -27,23 +44,73 @@ ScrollBar {
             scrollActive = flickable.moving;
     }
 
-    contentItem: Rectangle {
-        radius: Theming.radiusHandle
-        color: Theming.outlineVariant
-        opacity: {
-            if (flickable.contentHeight <= flickable.height)
-                return 0;
-            if (root.pressed || root.hovered)
-                return 1.0;
-            if (root.scrollActive)
-                return Theming.opacitySecondary;
-            return 0;
-        }
+    // Disconnected inactive track capsules
+    background: Item {
+        id: backgroundItem
+
+        readonly property real thumbStart: root.position * (root.orientation === Qt.Vertical ? height : width)
+        readonly property real thumbEnd: thumbStart + root.size * (root.orientation === Qt.Vertical ? height : width)
+        readonly property real gap: root.gapSize
+
+        implicitWidth: root.thickness
+        implicitHeight: root.thickness
+        x: root.leftPadding
+        y: root.topPadding
+        width: root.availableWidth
+        height: root.availableHeight
+        opacity: root.visualOpacity
 
         Behavior on opacity {
             NumberAnimation {
                 duration: Theming.plainDurationShort3
             }
+        }
+
+        // Before-thumb track capsule
+        Rectangle {
+            anchors.horizontalCenter: root.orientation === Qt.Vertical ? parent.horizontalCenter : undefined
+            anchors.verticalCenter: root.orientation === Qt.Horizontal ? parent.verticalCenter : undefined
+            x: root.orientation === Qt.Horizontal ? 0 : 0
+            y: root.orientation === Qt.Vertical ? 0 : 0
+            width: root.orientation === Qt.Vertical ? root.thickness : Math.max(0, backgroundItem.thumbStart - backgroundItem.gap)
+            height: root.orientation === Qt.Vertical ? Math.max(0, backgroundItem.thumbStart - backgroundItem.gap) : root.thickness
+            radius: root.thickness / 2
+            color: root.trackColor
+            visible: root.showTrack && (root.orientation === Qt.Vertical ? height > 0 : width > 0)
+        }
+
+        // After-thumb track capsule
+        Rectangle {
+            anchors.horizontalCenter: root.orientation === Qt.Vertical ? parent.horizontalCenter : undefined
+            anchors.verticalCenter: root.orientation === Qt.Horizontal ? parent.verticalCenter : undefined
+            x: root.orientation === Qt.Horizontal ? (backgroundItem.thumbEnd + backgroundItem.gap) : 0
+            y: root.orientation === Qt.Vertical ? (backgroundItem.thumbEnd + backgroundItem.gap) : 0
+            width: root.orientation === Qt.Vertical ? root.thickness : Math.max(0, parent.width - x)
+            height: root.orientation === Qt.Vertical ? Math.max(0, parent.height - y) : root.thickness
+            radius: root.thickness / 2
+            color: root.trackColor
+            visible: root.showTrack && (root.orientation === Qt.Vertical ? height > 0 : width > 0)
+        }
+    }
+
+    // Active thumb capsule
+    contentItem: Item {
+        implicitWidth: root.thickness
+        implicitHeight: root.thickness
+        opacity: root.visualOpacity
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theming.plainDurationShort3
+            }
+        }
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: root.orientation === Qt.Vertical ? root.thickness : parent.width
+            height: root.orientation === Qt.Vertical ? parent.height : root.thickness
+            radius: root.thickness / 2
+            color: root.handleColor
         }
     }
 
