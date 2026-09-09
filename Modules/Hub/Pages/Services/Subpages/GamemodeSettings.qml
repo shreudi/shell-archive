@@ -24,7 +24,7 @@ HubPageBase {
         last: true
         iconName: "sports_esports"
         title: "Game Mode Active"
-        subtitle: MatusGamemodeService.active ? "Active — turn off Game Mode to edit preferences below" : "Disabled"
+        subtitle: MatusGamemodeService.active ? "Active (turn off Game Mode to edit preferences below)" : "Disabled"
         active: MatusGamemodeService.active
         checked: MatusGamemodeService.active
         onToggled: {
@@ -180,7 +180,7 @@ HubPageBase {
     MatusToggleRow {
         first: false
         last: false
-        iconName: "motion_photos_off"
+        iconName: "animation"
         title: "Disable Animations"
         subtitle: MatusConfig.gamemodeHyprAnimations ? "Turn off Hyprland window and layer animations" : "Disabled"
         active: MatusConfig.gamemodeHyprAnimations
@@ -210,7 +210,7 @@ HubPageBase {
     MatusToggleRow {
         first: false
         last: false
-        iconName: "hide"
+        iconName: "ev_shadow_minus"
         title: "Disable Shadows"
         subtitle: MatusConfig.gamemodeHyprShadows ? "Turn off drop shadows on windows" : "Disabled"
         active: MatusConfig.gamemodeHyprShadows
@@ -225,7 +225,7 @@ HubPageBase {
     MatusToggleRow {
         first: false
         last: false
-        iconName: "opacity"
+        iconName: "shadow"
         title: "Force Opaque Windows"
         subtitle: MatusConfig.gamemodeHyprOpaque ? "Disable window transparency for full opacity rendering" : "Disabled"
         active: MatusConfig.gamemodeHyprOpaque
