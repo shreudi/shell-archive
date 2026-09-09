@@ -298,15 +298,14 @@ Item {
                     implicitHeight: Math.round(36 * Theming.paddingMultiplier)
 
                     Text {
-                        id: headerText
+                        id: notifCountText
 
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: Math.round(2 * Theming.fontMultiplier) // optical centering for the font
                         text: root.activeTab === 0 ? "Notifications (" + MatusNotificationService.notificationCount + ")" : "History (" + MatusNotificationService.historyCount + ")"
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
+                        font.pixelSize: 14 * Theming.fontMultiplier // for some reason 14 best so its centered
                         font.variableAxes: Theming.fontAxesDemiBold
                         onTextChanged: {
                             if (root.isOpen && !headerTextAnim.running)
@@ -316,7 +315,7 @@ Item {
                         PopAnim {
                             id: headerTextAnim
 
-                            target: headerText
+                            target: notifCountText
                             delayBase: 160
                         }
 
@@ -324,7 +323,7 @@ Item {
                             id: headerChangeAnim
 
                             NumberAnimation {
-                                target: headerText
+                                target: notifCountText
                                 property: "opacity"
                                 from: 0.2
                                 to: 1.0
@@ -334,7 +333,7 @@ Item {
                             }
 
                             NumberAnimation {
-                                target: headerText
+                                target: notifCountText
                                 property: "scale"
                                 from: 0.92
                                 to: 1.0
@@ -569,7 +568,7 @@ Item {
                         text: tab.isHistory ? "Nothing here yet" : "You're all caught up"
                         color: Theming.surfaceOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmaller
+                        font.pixelSize: Theming.fontSizeSmallie
                         opacity: Theming.opacityHint
 
                         transform: Translate {
