@@ -26,7 +26,7 @@ T.Slider {
     property string icon: ""
     property int iconMode: MatusSlider.IconMode.None
     property bool iconClickable: false
-    property color inactiveColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.layerTransparency)
+    property color inactiveColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
 
     readonly property real _trackHeight: {
         switch (variant) {
@@ -232,14 +232,14 @@ T.Slider {
 
         Behavior on width {
             NumberAnimation {
-                duration: Theming.plainDurationShort3
+                duration: MatusMotion.durationShort3
                 easing.type: Easing.OutQuad
             }
         }
 
         Behavior on height {
             NumberAnimation {
-                duration: Theming.plainDurationShort3
+                duration: MatusMotion.durationShort3
                 easing.type: Easing.OutQuad
             }
         }
@@ -249,9 +249,9 @@ T.Slider {
         enabled: !pressed
 
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
     }
 

@@ -20,14 +20,14 @@ Item {
     property bool previewCardHovered: false
 
     // --- State Exposed to Host ---
-    readonly property bool isActive: MatusConfig.dockEnabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && ((MatusConfig.dockPinned && !visHideDock) || root.hovered || (!hasWindows && !visHideDock))
+    readonly property bool isActive: MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && ((MatusConfig.dock.pinned && !visHideDock) || root.hovered || (!hasWindows && !visHideDock))
     readonly property int desiredWidth: Math.max(Theming.dockMinWidth, dockRow.implicitWidth + Theming.spacingLg * 2)
     readonly property int desiredHeight: Theming.dockHeight
-    readonly property int exclusiveZoneHeight: (MatusConfig.dockEnabled && MatusConfig.dockPinned && !visHideDock && !fullscreenActive) ? Theming.dockHeight : 0
+    readonly property int exclusiveZoneHeight: (MatusConfig.dock.enabled && MatusConfig.dock.pinned && !visHideDock && !fullscreenActive) ? Theming.dockHeight : 0
 
     // --- Local State ---
     // When the visualiser is active and auto-hide-dock is on, treat the dock as hover reveal only
-    readonly property bool visHideDock: MatusConfig.visualiserEnabled && MatusConfig.visualiserAutoHideDock && MatusCavaService.active
+    readonly property bool visHideDock: MatusConfig.visualiser.enabled && MatusConfig.visualiser.autoHideDock && MatusCavaService.active
     property string pendingUnpinAppId: ""
 
     // --- Preview State ---
@@ -78,7 +78,7 @@ Item {
 
     // --- Functions ---
     function reportPreviewHover(entry, hovered) {
-        if (!MatusConfig.dockPreviewEnabled)
+        if (!MatusConfig.dock.previewEnabled)
             return;
 
         if (!hovered) {
@@ -120,18 +120,18 @@ Item {
         MatusIconButton {
             id: pinButton
 
-            visible: MatusConfig.dockShowPinButton
+            visible: MatusConfig.dock.showPinButton
             iconName: "keep"
             iconColor: Theming.surfaceOn
             iconSize: Theming.iconSizeMd
             morphShape: MaterialShape.Shape.Pill
-            active: MatusConfig.dockPinned
+            active: MatusConfig.dock.pinned
             Layout.alignment: Qt.AlignVCenter
             Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
 
             onClicked: {
-                MatusConfig.dockPinned = !MatusConfig.dockPinned;
-                MatusLogger.log("Dock", (MatusConfig.dockPinned ? "Pinned" : "Unpinned") + " dock");
+                MatusConfig.dock.pinned = !MatusConfig.dock.pinned;
+                MatusLogger.log("Dock", (MatusConfig.dock.pinned ? "Pinned" : "Unpinned") + " dock");
             }
         }
 
@@ -190,7 +190,7 @@ Item {
         MatusIconButton {
             id: launcherButton
 
-            visible: MatusConfig.dockShowLauncherButton
+            visible: MatusConfig.dock.showLauncherButton
             iconName: "apps"
             iconColor: Theming.surfaceOn
             iconSize: Theming.iconSizeMd
@@ -217,14 +217,14 @@ Item {
     // Preview feature toggled off in the Hub: tear down open state so the
     // card doesn't stay until the next hover cycle.
     Connections {
-        function onDockPreviewEnabledChanged() {
-            if (!MatusConfig.dockPreviewEnabled) {
+        function onPreviewEnabledChanged() {
+            if (!MatusConfig.dock.previewEnabled) {
                 root.previewCandidate = null;
                 root.previewApp = null;
             }
         }
 
-        target: MatusConfig
+        target: MatusConfig.dock
     }
 
     MatusDebounce {

@@ -27,9 +27,9 @@ Item {
 
     Behavior on opacity {
         NumberAnimation {
-            duration: Theming.motionDurationSlowEffects
+            duration: MatusMotion.durationSlowEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveSlowEffects
+            easing.bezierCurve: MatusMotion.curveSlowEffects
         }
     }
 

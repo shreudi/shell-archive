@@ -107,7 +107,7 @@ Item {
     Timer {
         id: debounceTimer
 
-        interval: Theming.plainDurationMedium2
+        interval: MatusMotion.durationMedium2
         repeat: false
         onTriggered: root.queueEvaluation(root.expression)
     }
@@ -218,7 +218,7 @@ Item {
         anchors.right: parent.right
         anchors.top: headerRow.bottom
         anchors.topMargin: Theming.spacingMd
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
         radius: Theming.radius
         implicitHeight: Math.max(Theming.rowHeightTall, resultRow.implicitHeight + Theming.spacingMd * 2)
         clip: true
@@ -232,7 +232,7 @@ Item {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: Theming.plainDurationShort2
+                    duration: MatusMotion.durationShort2
                 }
             }
         }

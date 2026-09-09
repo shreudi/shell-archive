@@ -22,7 +22,7 @@ Item {
 
     function fetchWeather() {
         root.loading = true;
-        var loc = MatusConfig.weatherLocation.trim();
+        var loc = MatusConfig.services.weather.location.trim();
         var url = loc.length > 0 ? "https://wttr.in/" + encodeURIComponent(loc) + "?format=j1" : "https://wttr.in/?format=j1";
         root.lastFetchedLocation = loc;
         weatherProc.command = ["sh", "-c", "curl -s '" + url + "' | python3 -c \"import sys,json; d=json.load(sys.stdin); c=d['current_condition'][0]; a=d['nearest_area'][0]; print(a['areaName'][0]['value']+'|'+c['temp_C']+'|'+c['weatherCode']+'|'+c['humidity']+'|'+c['windspeedKmph']+'|'+c['FeelsLikeC']+'|'+c['weatherDesc'][0]['value'])\""];
@@ -53,8 +53,8 @@ Item {
     Component.onCompleted: initialFetchTimer.start()
 
     Connections {
-        function onWeatherLocationChanged() {
-            var loc = MatusConfig.weatherLocation.trim();
+        function onLocationChanged() {
+            var loc = MatusConfig.services.weather.location.trim();
             if (root.initialFetchPending) {
                 root.initialFetchPending = false;
                 initialFetchTimer.stop();
@@ -68,7 +68,7 @@ Item {
             }
         }
 
-        target: MatusConfig
+        target: MatusConfig.services.weather
     }
 
     Timer {

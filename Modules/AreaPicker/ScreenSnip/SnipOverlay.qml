@@ -233,9 +233,9 @@ PanelWindow {
         enabled: !root.dragging && root.windowMode
 
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
     }
 
@@ -243,9 +243,9 @@ PanelWindow {
         enabled: !root.dragging && root.windowMode
 
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
     }
 
@@ -253,9 +253,9 @@ PanelWindow {
         enabled: !root.dragging && root.windowMode
 
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
     }
 
@@ -263,9 +263,9 @@ PanelWindow {
         enabled: !root.dragging && root.windowMode
 
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
     }
 
@@ -345,9 +345,9 @@ PanelWindow {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: Theming.motionDurationFastEffects
+                duration: MatusMotion.durationFastEffects
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+                easing.bezierCurve: MatusMotion.curveFastEffects
             }
         }
 

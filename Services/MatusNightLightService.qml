@@ -23,8 +23,8 @@ Item {
             return;
 
         MatusLogger.log("NL", "Toggling night light");
-        MatusConfig.nightLightEnabled = !MatusConfig.nightLightEnabled;
-        root.nightLightEnabled = MatusConfig.nightLightEnabled;
+        MatusConfig.services.nightLight.enabled = !MatusConfig.services.nightLight.enabled;
+        root.nightLightEnabled = MatusConfig.services.nightLight.enabled;
         if (root.nightLightEnabled)
             _startNightLight();
         else
@@ -39,7 +39,7 @@ Item {
         MatusLogger.log("NL", "Enable now: on forcing night temperature");
         root.scheduleOverride = true;
         root.currentMode = "night";
-        root.currentTemp = MatusConfig.nightLightNightTemp;
+        root.currentTemp = MatusConfig.services.nightLight.nightTemp;
         _restartWithTemp(root.currentTemp);
     }
 
@@ -69,9 +69,9 @@ Item {
     function _determineMode() {
         var now = new Date();
         var nowMins = now.getHours() * 60 + now.getMinutes();
-        var nightParts = MatusConfig.nightLightNightTime.split(":");
+        var nightParts = MatusConfig.services.nightLight.nightTime.split(":");
         var nightMins = parseInt(nightParts[0]) * 60 + parseInt(nightParts[1]);
-        var dayParts = MatusConfig.nightLightDayTime.split(":");
+        var dayParts = MatusConfig.services.nightLight.dayTime.split(":");
         var dayMins = parseInt(dayParts[0]) * 60 + parseInt(dayParts[1]);
 
         if (nightMins >= dayMins)
@@ -81,7 +81,7 @@ Item {
     }
 
     function _getTargetTemp() {
-        return root.currentMode === "night" ? MatusConfig.nightLightNightTemp : MatusConfig.nightLightDayTemp;
+        return root.currentMode === "night" ? MatusConfig.services.nightLight.nightTemp : MatusConfig.services.nightLight.dayTemp;
     }
 
     function _startNightLight() {
@@ -126,7 +126,7 @@ Item {
                     return;
                 }
                 root.available = true;
-                root.nightLightEnabled = MatusConfig.nightLightEnabled;
+                root.nightLightEnabled = MatusConfig.services.nightLight.enabled;
                 MatusLogger.log("NL", "Hyprsunset available");
                 if (out.indexOf("ALREADY_RUNNING") !== -1) {
                     killExistingProc.running = true;
@@ -161,7 +161,7 @@ Item {
                 if (root._crashCount >= root._maxCrashRetries) {
                     MatusLogger.warn("NL", "Max retries reached (" + root._crashCount + "), stopping night light");
                     root.nightLightEnabled = false;
-                    MatusConfig.nightLightEnabled = false;
+                    MatusConfig.services.nightLight.enabled = false;
                     return;
                 }
                 root._crashCount++;

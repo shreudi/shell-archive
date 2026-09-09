@@ -7,23 +7,23 @@ This document details the unified spring animation token system, layout height t
 
 ## 1. The Spring-Based Motion System
 
-Matushell uses physics-based spring curves approximated via cubic bezier curves (`Easing.BezierSpline`). Timing is scaled globally by `MatusConfig.animSpeedScale` (50–200%).
+Matushell uses physics-based spring curves approximated via cubic bezier curves (`Easing.BezierSpline`). Timing is scaled globally by `MatusConfig.animation.speedScale` (50–200%).
 
 ### 1.1 Schemes (Product-Level)
-*   **Expressive Scheme (`animOvershootEnabled = true`):** Spatial springs bounce past target values. Overshoot is scaled by `MatusConfig.animOvershootStrength`.
-*   **Standard Scheme (`animOvershootEnabled = false`):** Spatial springs ease smoothly into place with no bounce.
+*   **Expressive Scheme (`MatusConfig.animation.overshootEnabled = true`):** Spatial springs bounce past target values. Overshoot is scaled by `MatusConfig.animation.overshootStrength`.
+*   **Standard Scheme (`MatusConfig.animation.overshootEnabled = false`):** Spatial springs ease smoothly into place with no bounce.
 * *Note:* Effects curves (color, opacity) are identical in both schemes and never overshoot. Centered overlays use effects curves (with no overshoot) for all animations. Anchored overlays use spatial curves in both connected and floating modes.
 
 ### 1.2 Curve & Duration Pairings
 
 | Category | Speed Case | Target Scale | Easing Curve Token | Duration Token (Base) |
 |---|---|---|---|---|
-| **Spatial** (Move, size) | **Fast** | Buttons, cards, tooltips | `motionCurveFastSpatial` | `motionDurationFastSpatial` (350ms) |
-| | **Default** | Slide-in panels, modals | `motionCurveDefaultSpatial` | `motionDurationDefaultSpatial` (500ms) |
-| | **Slow** | Compositor full-screen | `motionCurveSlowSpatial` | `motionDurationSlowSpatial` (650ms/750ms) |
-| **Effects** (Color, opacity)| **Fast** | Micro-fades, hovers | `motionCurveFastEffects` | `motionDurationFastEffects` (150ms) |
-| | **Default** | Scrims, panel fades | `motionCurveDefaultEffects` | `motionDurationDefaultEffects` (200ms) |
-| | **Slow** | Slow background transitions| `motionCurveSlowEffects` | `motionDurationSlowEffects` (300ms) |
+| **Spatial** (Move, size) | **Fast** | Buttons, cards, tooltips | `MatusMotion.curveFastSpatial` | `MatusMotion.durationFastSpatial` (350ms) |
+| | **Default** | Slide-in panels, modals | `MatusMotion.curveDefaultSpatial` | `MatusMotion.durationDefaultSpatial` (500ms) |
+| | **Slow** | Compositor full-screen | `MatusMotion.curveSlowSpatial` | `MatusMotion.durationSlowSpatial` (650ms/750ms) |
+| **Effects** (Color, opacity)| **Fast** | Micro-fades, hovers | `MatusMotion.curveFastEffects` | `MatusMotion.durationFastEffects` (150ms) |
+| | **Default** | Scrims, panel fades | `MatusMotion.curveDefaultEffects` | `MatusMotion.durationDefaultEffects` (200ms) |
+| | **Slow** | Slow background transitions| `MatusMotion.curveSlowEffects` | `MatusMotion.durationSlowEffects` (300ms) |
 
 ---
 
@@ -35,7 +35,7 @@ Matushell uses physics-based spring curves approximated via cubic bezier curves 
 
 ### 2.2 Transparent Overshoot Buffers
 When Expressive Motion is active, scaling panels expand past `1.0` and clip against window boundaries. To prevent clipping:
-1.  Increase the `PanelWindow` width/height by `Theming.panelOvershootBuffer` (scales with overshoot strength, default 30px).
+1.  Increase the `PanelWindow` width/height by `MatusMotion.panelOvershootBuffer` (scales with overshoot strength, default 30px).
 2.  Position the content rect offset from the window edge.
 3.  Shift `WlrLayershell.margins` opposite the transform origin so the panel remains in its visual place.
 
@@ -67,9 +67,9 @@ Popups swiped to the left require a wide left buffer so the card does not clip b
 ```qml
 Behavior on height {
     NumberAnimation {
-        duration: root._expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
+        duration: root._expanding ? MatusMotion.durationFastSpatial : MatusMotion.durationShort4
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: root._expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+        easing.bezierCurve: root._expanding ? MatusMotion.curveFastSpatial : MatusMotion.curveFastEffects
     }
 }
 ```
@@ -91,7 +91,7 @@ Behavior on height {
 
 #### 3.5.1 Crossfade Overshoot Buffer
 > **RULE:** A panel hosting rapid detail crossfades must reserve extra window height beyond the steady-state detail size for the spring overshoot.
-*   **Problem:** The expand leg of a crossfade uses a spatial spring curve (e.g. `motionCurveFastSpatial`, y-control-point ~1.67) which peaks ~15-20% past the target height, while the collapse leg uses a plain non-overshoot curve. During rapid reversal (user switches back mid-animation) both detail hosts can be non-zero simultaneously, so the total content height spikes above steady state and clips against the fixed `PanelWindow` boundary.
+*   **Problem:** The expand leg of a crossfade uses a spatial spring curve (e.g. `MatusMotion.curveFastSpatial`, y-control-point ~1.67) which peaks ~15-20% past the target height, while the collapse leg uses a plain non-overshoot curve. During rapid reversal (user switches back mid-animation) both detail hosts can be non-zero simultaneously, so the total content height spikes above steady state and clips against the fixed `PanelWindow` boundary.
 *   **Pattern:** Add a named overshoot-headroom property to `_sessionMaxHeight` so the intent is unmistakable. In `ControlCenter.qml` this is `_detailCrossOvershootBuffer: Theming.panelPaddingLg * 4`. Removing it is visible because the property goes unused.
 *   **Scope:** Only panels with multiple sibling detail hosts that share one expand slot (e.g. Control Center's network<->bluetooth) need this. Single-detail panels (MediaPlayer lyrics, etc.) do not.
 
@@ -132,8 +132,8 @@ Used for launcher drawers and panels that curve into the screen edge rather than
 *   **Bulge Offset:** The nominal content starts at `x = bulgeStrength`.
 *   **Bounce Offset Compensation:** When a hugging panel has overshoot enabled and lifts off the floor, a gap appears at the bottom. Compensate by adding the overshoot offset to the shape's height:
 ```qml
-readonly property real _bounceOffset: MatusConfig.animOvershootEnabled
-    ? overshoot * Theming.panelOvershootOffset : 0
+readonly property real _bounceOffset: MatusConfig.animation.overshootEnabled
+    ? overshoot * MatusMotion.panelOvershootOffset : 0
 Shape {
     property real h: container.height + container._bounceOffset
 }
@@ -156,18 +156,18 @@ The Drawers content (`Modules/Drawers/DrawersContent.qml`) is a bottom-anchored 
 
 ### 5.1 Asymmetric Open/Close Curves
 > **RULE:** Bottom drawer panels use clipping-based height reveal with a "sliding curtain" Y-position offset. The reveal progress uses the Default effects curve (no overshoot) for the dock, but the Launcher open retains the Default spatial curve (mild overshoot) to keep its signature bouncy feel.
-*   **Pattern:** Dock reveal and all hides use `motionCurveDefaultEffects` to smoothly clip-reveal content. The launcher open uses `motionCurveDefaultSpatial` (`y1=1.21`) so its clip viewport stretches slightly past `1.0`, creating a springy entrance. During overshoot (progress > 1.0), the content bounces upward into a transparent overshoot safety buffer zone at the top of the viewport instead of clipping. The width morph uses the springy `motionCurveDefaultSpatial` to allow overshoot when sizing launcher↔dock, while the height close morph uses `motionCurveDefaultSpatial`.
-*   **Animation settings:** All size animations share `motionDurationDefaultSpatial` while reveal uses motionDurationFastSpatial, to be faster and match bar reveal.
+*   **Pattern:** Dock reveal and all hides use `MatusMotion.curveDefaultEffects` to smoothly clip-reveal content. The launcher open uses `MatusMotion.curveDefaultSpatial` (`y1=1.21`) so its clip viewport stretches slightly past `1.0`, creating a springy entrance. During overshoot (progress > 1.0), the content bounces upward into a transparent overshoot safety buffer zone at the top of the viewport instead of clipping. The width morph uses the springy `MatusMotion.curveDefaultSpatial` to allow overshoot when sizing launcher↔dock, while the height close morph uses `MatusMotion.curveDefaultSpatial`.
+*   **Animation settings:** All size animations share `MatusMotion.durationDefaultSpatial` while reveal uses MatusMotion.durationFastSpatial, to be faster and match bar reveal.
 
 ### 5.3 Single-Animation Height Chain
 > **RULE:** The outer clip container must NOT have a height `Behavior`. The inner content (`drawerContent`) slides physically by keeping a constant Y-position offset relative to the viewport's top edge.
 *   **Problem:** If the outer container has a Behavior on height, typing inside the launcher or morphing sizes would cause double animation and lag. Additionally, reading animated values across FBO boundaries introduces a 1-frame binding lag, causing content to temporarily spill out of the background card during overshoot.
-*   **Pattern:** Expose the instant target dimensions (`targetWidth` and `targetHeight`) and the instant reveal target as `targetRevealProgress` to the drawer background. To prevent 1-frame binding lag, both `DrawersContent.qml` and `Modules/Drawers/DrawerBackground.qml` (hosted by `ShellBackgrounds`) run parallel, identical Behaviors (sharing the same duration and curves) driven by these target values. The outer clip container `drawerViewport` uses a plain computed binding `drawerContent.height + Theming.panelOvershootBuffer` (no Behavior), and the inner `drawerContent` is positioned at `y: Theming.panelOvershootBuffer + (drawerContent.height * (1 - revealProgress))`, causing it to physically slide up and down in sync with the viewport top. Only the inner `drawerContent` height Behavior is active. The background retracts via clip height — `(shapeHeight + bulgeSizeSm) * revealProgress` on a bottom-anchored FBO clip with the shape pinned to its bottom edge (the flipped mirror of the bar waterdrop's retract) — so visible background height tracks the content's `contentHeight * revealProgress` in lockstep.
+*   **Pattern:** Expose the instant target dimensions (`targetWidth` and `targetHeight`) and the instant reveal target as `targetRevealProgress` to the drawer background. To prevent 1-frame binding lag, both `DrawersContent.qml` and `Modules/Drawers/DrawerBackground.qml` (hosted by `ShellBackgrounds`) run parallel, identical Behaviors (sharing the same duration and curves) driven by these target values. The outer clip container `drawerViewport` uses a plain computed binding `drawerContent.height + MatusMotion.panelOvershootBuffer` (no Behavior), and the inner `drawerContent` is positioned at `y: MatusMotion.panelOvershootBuffer + (drawerContent.height * (1 - revealProgress))`, causing it to physically slide up and down in sync with the viewport top. Only the inner `drawerContent` height Behavior is active. The background retracts via clip height — `(shapeHeight + bulgeSizeSm) * revealProgress` on a bottom-anchored FBO clip with the shape pinned to its bottom edge (the flipped mirror of the bar waterdrop's retract) — so visible background height tracks the content's `contentHeight * revealProgress` in lockstep.
 
 ### 5.4 Always-Enabled Height Animation
 > **RULE:** The inner content height `Behavior` is always enabled to smoothly animate all transitions (open/close, morphs, and search filtering).
 *   **Problem:** On state changes (dock ↔ launcher), `targetHeight` jumps instantly (e.g. from 52px to ~400px during open). Without animation, the panel snaps instantly while content is crossfading — visually jarring.
-*   **Pattern:** Keep the height Behavior on `drawerContent` always active. During open (`pendingOpen` is true), the curve is set to `motionCurveDefaultEffects` (no overshoot) for a clean expansion. During close and search filtering, the curve dynamically switches to `motionCurveDefaultSpatial` (with overshoot) to allow springy bounce-back.
+*   **Pattern:** Keep the height Behavior on `drawerContent` always active. During open (`pendingOpen` is true), the curve is set to `MatusMotion.curveDefaultEffects` (no overshoot) for a clean expansion. During close and search filtering, the curve dynamically switches to `MatusMotion.curveDefaultSpatial` (with overshoot) to allow springy bounce-back.
 
 ### 5.5 Synchronous Initial Open Population
 > **RULE:** The open height transition from dock to launcher is animated smoothly by the always-enabled height `Behavior`, bypassing the repopulate delay.
@@ -190,8 +190,8 @@ The `BarPopout` supports a `connectedMode` where the panel visually merges with 
 *   Simultaneously, animate the inner content (`contentSlot.y`) from `-contentHeight` to `0` inside a clipped viewport. This creates the exact illusion of the content sliding down in sync with the growing bottom edge of the panel.
 
 ### 6.2 Smart Content Overshoot
-*   **Problem:** If the base panel uses an overshoot curve (e.g., `motionCurveFastSpatial`), the panel's bottom edge will stretch downward, but if the content doesn't stretch with it, it looks detached. 
-*   **Pattern:** Drive both the `animatedWrapper.height` and `contentSlot.y` using a single, unified `_contentSpatialProgress` value that employs a spatial spring (`motionCurveDefaultSpatial`). 
+*   **Problem:** If the base panel uses an overshoot curve (e.g., `MatusMotion.curveFastSpatial`), the panel's bottom edge will stretch downward, but if the content doesn't stretch with it, it looks detached. 
+*   **Pattern:** Drive both the `animatedWrapper.height` and `contentSlot.y` using a single, unified `_contentSpatialProgress` value that employs a spatial spring (`MatusMotion.curveDefaultSpatial`). 
 *   Because QML `NumberAnimation` naturally evaluates the bezier curve past `1.0` during a bounce, `animatedWrapper.height` natively stretches past `contentHeight`, and `contentSlot.y` natively pushes past `0`. The result is a heavy, bouncy bottom-edge snap (replicating the Drawer's expansion) while the top edge remains flawlessly locked to the bar without requiring complex overshoot offset calculations.
 * *Note:* Both connected and floating modes share the same spatial-curve height-curtain animation (overshoot supported in both). The modes differ only in geometry and masking: connected locks `animatedWrapper.y = 0` to glue to the bar (no top shadow buffer, hugging mask shapes), while floating uses `y = 20` with full shadow padding and a rounded-rectangle background.
 
@@ -226,12 +226,12 @@ The `BarPopout` supports a `connectedMode` where the panel visually merges with 
 *   The handlers recompute the same expression the seed binding used, so the latch is a write-ordering device, not extra logic.
 
 ### 8.3 Settle Classification (Per-Axis)
-*   **Rule:** A *decrease* in nudge magnitude means release (popout/launcher closing) → animate over the longer `parallaxSettleDuration` (900ms × `animSpeedScale`); an increase/equal nudge or a workspace switch keeps the regular `Theming.plainDurationLong4` pan.
+*   **Rule:** A *decrease* in nudge magnitude means release (popout/launcher closing) → animate over the longer `parallaxSettleDuration` (900ms × `MatusConfig.animation.speedScale`); an increase/equal nudge or a workspace switch keeps the regular `MatusMotion.durationLong4` pan.
 *   **Per-axis flags are mandatory** (`parallaxSettlingX` / `parallaxSettlingY`): a side popout can be swapped for a middle one synchronously (`BarPopout.qml` closes the old and opens the new in the same turn), changing X and Y together — a single shared flag gets overwritten by whichever handler runs last and mis-times the other axis's animation.
 *   `parallaxPrevNudgeX/Y` are seeded in `Component.onCompleted` so a wallpaper window spawned while a popout is already open (monitor hotplug) doesn't misclassify its first close.
 
 ### 8.4 Non-Overshoot Curves + Snap Toggle
-*   **Rule:** Pan `Behavior`s use `Theming.plainEasingStandardDecel` — never an overshoot/spring curve. An overshoot pans past the overscan slack and reveals the wallpaper edge (base color) at the screen border.
+*   **Rule:** Pan `Behavior`s use `MatusMotion.curveStandardDecel` — never an overshoot/spring curve. An overshoot pans past the overscan slack and reveals the wallpaper edge (base color) at the screen border.
 *   The `Behavior`s are `enabled: parallaxActive`, so toggling the feature snaps the container back to fill instantly instead of animating a zoom-out.
 
 ### 8.5 Bar-Screen Nudge Gating

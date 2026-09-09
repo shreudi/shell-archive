@@ -58,18 +58,18 @@ StackView {
                 property: "opacity"
                 from: 0
                 to: 1
-                duration: Theming.motionDurationFastSpatial
+                duration: MatusMotion.durationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+                easing.bezierCurve: MatusMotion.curveFastEffects
             }
 
             NumberAnimation {
                 property: "x"
                 from: Theming.spacingXl * 2
                 to: 0
-                duration: Theming.motionDurationFastSpatial
+                duration: MatusMotion.durationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+                easing.bezierCurve: MatusMotion.curveFastEffects
             }
         }
     }
@@ -79,9 +79,9 @@ StackView {
             property: "opacity"
             from: 1
             to: 0
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: MatusMotion.curveFastEffects
         }
     }
 
@@ -91,18 +91,18 @@ StackView {
                 property: "opacity"
                 from: 0
                 to: 1
-                duration: Theming.motionDurationFastSpatial
+                duration: MatusMotion.durationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+                easing.bezierCurve: MatusMotion.curveFastEffects
             }
 
             NumberAnimation {
                 property: "x"
                 from: -(Theming.spacingXl * 2)
                 to: 0
-                duration: Theming.motionDurationDefaultSpatial
+                duration: MatusMotion.durationDefaultSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveDefaultEffects
+                easing.bezierCurve: MatusMotion.curveDefaultEffects
             }
         }
     }
@@ -112,9 +112,9 @@ StackView {
             property: "opacity"
             from: 1
             to: 0
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: MatusMotion.curveFastEffects
         }
     }
 

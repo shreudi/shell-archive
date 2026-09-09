@@ -116,13 +116,13 @@ ScrollBar {
     Timer {
         id: hideTimer
 
-        interval: Theming.plainDurationLong4
+        interval: MatusMotion.durationLong4
         onTriggered: root.scrollActive = root.flickable.moving
     }
 
     Behavior on opacity {
         NumberAnimation {
-            duration: Theming.plainDurationShort3
+            duration: MatusMotion.durationShort3
         }
     }
 }

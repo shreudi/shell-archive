@@ -14,7 +14,7 @@ IpcHandler {
         var err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake");
         if (err !== "")
             return err;
-        MatusConfig.idleInhibited = false;
+        MatusState.idleInhibited = false;
         MatusLogger.log("Ipc", "Keep awake disabled via IPC");
         return "disabled";
     }
@@ -23,7 +23,7 @@ IpcHandler {
         var err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake");
         if (err !== "")
             return err;
-        MatusConfig.idleInhibited = true;
+        MatusState.idleInhibited = true;
         MatusLogger.log("Ipc", "Keep awake enabled via IPC");
         return "enabled";
     }
@@ -33,7 +33,7 @@ IpcHandler {
         if (err !== "")
             return err;
         MatusIdleService.toggle();
-        MatusLogger.log("Ipc", "Keep awake toggled to " + MatusConfig.idleInhibited + " via IPC");
+        MatusLogger.log("Ipc", "Keep awake toggled to " + MatusState.idleInhibited + " via IPC");
         return status();
     }
 
@@ -41,17 +41,17 @@ IpcHandler {
         var err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake");
         if (err !== "")
             return err;
-        MatusConfig.idleInhibited = enabled;
+        MatusState.idleInhibited = enabled;
         MatusLogger.log("Ipc", "Keep awake set to " + enabled + " via IPC");
         return status();
     }
 
     function isEnabled(): bool {
-        return MatusConfig.idleInhibited;
+        return MatusState.idleInhibited;
     }
 
     function status(): string {
-        return MatusConfig.idleInhibited ? "enabled" : "disabled";
+        return MatusState.idleInhibited ? "enabled" : "disabled";
     }
 
     target: "keepawake"

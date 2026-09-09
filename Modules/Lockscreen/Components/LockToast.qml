@@ -64,14 +64,14 @@ Rectangle {
 
     Behavior on opacity {
         NumberAnimation {
-            duration: Theming.plainDurationMedium1
+            duration: MatusMotion.durationMedium1
             easing.type: root.isOpen ? Easing.OutCubic : Easing.InCubic
         }
     }
 
     Behavior on scale {
         NumberAnimation {
-            duration: Theming.plainDurationMedium1
+            duration: MatusMotion.durationMedium1
             easing.type: root.isOpen ? Easing.OutCubic : Easing.InBack
         }
     }

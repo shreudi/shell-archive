@@ -15,7 +15,7 @@ Item {
         }
 
         target: Hyprland
-        enabled: MatusConfig.barAutoHide === "smart"
+        enabled: MatusConfig.bar.autoHide === "smart"
     }
 
     MatusDebounce {

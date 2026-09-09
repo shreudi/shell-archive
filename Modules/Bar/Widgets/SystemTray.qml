@@ -14,12 +14,12 @@ Item {
     // Determines expand direction from which bar section hosts the tray (left→right,
     // right→left, middle→split at center). Mirrors MatusBarSection.midIndex math.
     readonly property string expandSide: {
-        if (MatusConfig.barLeftLayout.indexOf("systemTray") >= 0)
+        if (MatusConfig.bar.leftLayout.indexOf("systemTray") >= 0)
             return "right";
-        if (MatusConfig.barRightLayout.indexOf("systemTray") >= 0)
+        if (MatusConfig.bar.rightLayout.indexOf("systemTray") >= 0)
             return "left";
 
-        const m = MatusConfig.barMiddleLayout;
+        const m = MatusConfig.bar.middleLayout;
         const i = m.indexOf("systemTray");
         if (i < 0)
             return "right";
@@ -44,20 +44,20 @@ Item {
         if (SystemTray.items.values.length === 0)
             return 0;
 
-        if (!MatusConfig.barTrayCompact)
+        if (!MatusConfig.bar.trayCompact)
             return itemsWidth + padH * 2;
 
         const arrowWidth = Theming.barPillHeight;
         return expanded ? (arrowWidth + itemSpacing + itemsWidth + compactPad * 2) : Theming.barPillHeight;
     }
     property real currentLeftMargin: {
-        if (!MatusConfig.barTrayCompact)
+        if (!MatusConfig.bar.trayCompact)
             return padH;
 
         return expanded ? compactPad : 0;
     }
     property real arrowContainerWidth: {
-        if (!MatusConfig.barTrayCompact)
+        if (!MatusConfig.bar.trayCompact)
             return Theming.iconSizeSm;
 
         return Theming.barPillHeight;
@@ -87,10 +87,10 @@ Item {
     onContainsMouseChanged: {
         if (containsMouse) {
             collapseTimer.stop();
-            if (MatusConfig.barTrayCompact && !MatusConfig.barTrayClickExpand)
+            if (MatusConfig.bar.trayCompact && !MatusConfig.bar.trayClickExpand)
                 root.expanded = true;
         } else {
-            if (!MatusConfig.barTrayClickExpand)
+            if (!MatusConfig.bar.trayClickExpand)
                 collapseTimer.start();
         }
     }
@@ -131,7 +131,7 @@ Item {
 
         anchors.fill: parent
         radius: Theming.radiusPill
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     }
 
     HoverHandler {
@@ -152,7 +152,7 @@ Item {
         Item {
             id: expandArrowContainer
 
-            visible: MatusConfig.barTrayCompact
+            visible: MatusConfig.bar.trayCompact
             width: root.arrowContainerWidth
             height: parent.height
 
@@ -167,7 +167,7 @@ Item {
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: Theming.plainDurationShort3
+                        duration: MatusMotion.durationShort3
                     }
                 }
             }
@@ -192,9 +192,9 @@ Item {
 
                 Behavior on rotation {
                     NumberAnimation {
-                        duration: Theming.motionDurationFastEffects
+                        duration: MatusMotion.durationFastEffects
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
+                        easing.bezierCurve: MatusMotion.curveFastEffects
                     }
                 }
             }
@@ -222,13 +222,13 @@ Item {
             height: parent.height
             clip: true
             width: {
-                if (!MatusConfig.barTrayCompact)
+                if (!MatusConfig.bar.trayCompact)
                     return root.itemsWidth;
 
                 return root.expanded ? root.itemsWidth : 0;
             }
             opacity: {
-                if (!MatusConfig.barTrayCompact)
+                if (!MatusConfig.bar.trayCompact)
                     return 1;
 
                 return root.expanded ? 1 : 0;
@@ -252,17 +252,17 @@ Item {
 
             Behavior on width {
                 NumberAnimation {
-                    duration: Theming.motionDurationFastSpatial
+                    duration: MatusMotion.durationFastSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastSpatial
+                    easing.bezierCurve: MatusMotion.curveFastSpatial
                 }
             }
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Theming.motionDurationFastEffects
+                    duration: MatusMotion.durationFastEffects
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
         }
@@ -270,25 +270,25 @@ Item {
 
     Behavior on implicitWidth {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on currentLeftMargin {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on arrowContainerWidth {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 }

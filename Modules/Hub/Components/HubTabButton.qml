@@ -35,7 +35,7 @@ Rectangle {
     topRightRadius: root.targetRadius
     bottomLeftRadius: root.targetRadius
     bottomRightRadius: root.targetRadius
-    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surface, MatusConfig.layerTransparency)
+    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
     opacity: root.enabled ? 1 : Theming.opacityDisabled
 
     // Hover/press state overlay
@@ -46,7 +46,7 @@ Rectangle {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.plainDurationShort3
+                duration: MatusMotion.durationShort3
             }
         }
     }
@@ -154,39 +154,39 @@ Rectangle {
 
     Behavior on color {
         ColorAnimation {
-            duration: Theming.plainDurationShort3
+            duration: MatusMotion.durationShort3
         }
     }
 
     Behavior on topLeftRadius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on topRightRadius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on bottomLeftRadius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on bottomRightRadius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 }

@@ -9,7 +9,7 @@ import qs.Core
 Item {
     id: root
 
-    property var pinnedApps: MatusConfig.dockPinnedApps
+    property var pinnedApps: MatusConfig.dock.pinnedApps
     property var apps: []
     // Cache of TaskbarAppEntry QtObjects keyed by appId. Preserves object identity
     // across updates so delegate bindings track property changes without rebuilds.
@@ -32,7 +32,7 @@ Item {
             newPinnedList = pinnedList.concat([appId]);
         }
 
-        MatusConfig.dockPinnedApps = newPinnedList;
+        MatusConfig.dock.pinnedApps = newPinnedList;
     }
 
     function getDesktopEntry(appId) {
@@ -191,11 +191,11 @@ Item {
     }
 
     Connections {
-        function onDockPinnedAppsChanged() {
+        function onPinnedAppsChanged() {
             updateTimer.restart();
         }
 
-        target: MatusConfig
+        target: MatusConfig.dock
     }
 
     Component {

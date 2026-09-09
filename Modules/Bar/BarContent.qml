@@ -20,26 +20,26 @@ Item {
     readonly property alias contentHitbox: contentArea
 
     // --- Layout & Geometry ---
-    readonly property real topPad: MatusConfig.barMode === "float" ? MatusConfig.barFloatTopMargin : 0
-    readonly property real bottomPad: MatusConfig.barMode === "float" ? MatusConfig.barFloatBottomMargin : 0
-    readonly property int frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
+    readonly property real topPad: MatusConfig.bar.mode === "float" ? MatusConfig.bar.floatTopMargin : 0
+    readonly property real bottomPad: MatusConfig.bar.mode === "float" ? MatusConfig.bar.floatBottomMargin : 0
+    readonly property int frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.screenFrameThickness : 0
     readonly property real contentHeight: Theming.barHeight + Theming.barPadding
     readonly property real insetWidth: root.width - 2 * frameInset
     // Effective bar width: full inset when hugging (edge-to-edge), centered percentage otherwise
-    readonly property real barWidth: isHugging ? insetWidth : insetWidth * MatusConfig.barWidth / 100
-    readonly property bool isFloat: MatusConfig.barMode === "float"
-    readonly property bool isWaterdrop: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "waterdrop"
-    readonly property bool isHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
+    readonly property real barWidth: isHugging ? insetWidth : insetWidth * MatusConfig.bar.width / 100
+    readonly property bool isFloat: MatusConfig.bar.mode === "float"
+    readonly property bool isWaterdrop: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "waterdrop"
+    readonly property bool isHugging: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "hugging"
     readonly property bool mergedWithFrame: (isHugging || isWaterdrop) && frameInset > 0
     readonly property color barColor: Theming.surface
     // barBottomY: Y coordinate of the bar's bottom edge; used by overlays to anchor below the bar.
     readonly property real barBottomY: (mergedWithFrame ? 0 : frameInset) + contentHeight + topPad
-    readonly property int barReservationZone: MatusConfig.barAutoHide !== "off" ? -1 : ((mergedWithFrame ? 0 : frameInset) + contentHeight + topPad + bottomPad)
+    readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : ((mergedWithFrame ? 0 : frameInset) + contentHeight + topPad + bottomPad)
 
     // --- Screen & Monitor State ---
     readonly property HyprlandMonitor monitor: screen ? Hyprland.monitorFor(screen) : null
     readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
-    readonly property bool effectiveAutoHide: fullscreen || MatusConfig.barAutoHide === "always" || (MatusConfig.barAutoHide === "smart" && hasWindows)
+    readonly property bool effectiveAutoHide: fullscreen || MatusConfig.bar.autoHide === "always" || (MatusConfig.bar.autoHide === "smart" && hasWindows)
 
     readonly property string visibleSpecialWsName: {
         if (!monitor || !monitor.lastIpcObject)
@@ -82,10 +82,10 @@ Item {
     }
 
     function getSectionForWidget(widgetId) {
-        if (MatusConfig.barLeftLayout.indexOf(widgetId) >= 0)
+        if (MatusConfig.bar.leftLayout.indexOf(widgetId) >= 0)
             return "left";
 
-        if (MatusConfig.barMiddleLayout.indexOf(widgetId) >= 0)
+        if (MatusConfig.bar.middleLayout.indexOf(widgetId) >= 0)
             return "middle";
 
         return "right";
@@ -121,7 +121,7 @@ Item {
         case "powerProfileToggle":
             return MatusBatteryService.isPresent || MatusPowerProfileService.available;
         case "themeToggle":
-            return !MatusConfig.useCustomGenerator;
+            return !MatusConfig.wallpaper.useCustomGenerator;
         case "audioVisualiser":
             return MatusAudioService.hasOutput && MatusCavaService.enabled;
         default:
@@ -207,7 +207,7 @@ Item {
                 id: leftSection
 
                 bar: root
-                layout: MatusConfig.barLeftLayout
+                layout: MatusConfig.bar.leftLayout
                 anchors.left: parent.left
                 anchors.leftMargin: Theming.spacingMd
                 anchors.verticalCenter: parent.verticalCenter
@@ -217,7 +217,7 @@ Item {
                 id: middleSection
 
                 bar: root
-                layout: MatusConfig.barMiddleLayout
+                layout: MatusConfig.bar.middleLayout
                 pinCenterWidget: true
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
@@ -227,7 +227,7 @@ Item {
                 id: rightSection
 
                 bar: root
-                layout: MatusConfig.barRightLayout
+                layout: MatusConfig.bar.rightLayout
                 anchors.right: parent.right
                 anchors.rightMargin: Theming.spacingMd
                 anchors.verticalCenter: parent.verticalCenter
@@ -239,9 +239,9 @@ Item {
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects
+            easing.bezierCurve: MatusMotion.curveDefaultEffects
         }
     }
 }

@@ -23,7 +23,7 @@ PanelWindow {
     readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editMa.containsMouse || deleteMa.containsMouse
 
     // --- Layout & Geometry ---
-    readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0)
+    readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.screenFrameThickness : 0)
     readonly property int overshootBuffer: 40 * Theming.paddingMultiplier
     readonly property int maxPreviewWidth: Math.round(320 * Theming.paddingMultiplier)
     readonly property int maxPreviewHeight: Math.round(220 * Theming.paddingMultiplier)
@@ -80,7 +80,7 @@ PanelWindow {
     Timer {
         id: hideTimer
 
-        interval: Theming.motionDurationFastSpatial + 50
+        interval: MatusMotion.durationFastSpatial + 50
         onTriggered: root.isHiding = false
     }
 
@@ -104,9 +104,9 @@ PanelWindow {
 
         Behavior on x {
             NumberAnimation {
-                duration: Theming.motionDurationFastSpatial
+                duration: MatusMotion.durationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
+                easing.bezierCurve: MatusMotion.curveFastSpatial
             }
         }
 
@@ -145,7 +145,7 @@ PanelWindow {
                     anchors.margins: root.borderWidth
                     radius: Math.max(0, Theming.radiusLg - root.borderWidth)
                     color: Theming.surfaceContainer
-                    opacity: MatusConfig.baseTransparency
+                    opacity: MatusConfig.appearance.baseTransparency
 
                     layer.enabled: true
                     layer.smooth: true
@@ -205,7 +205,7 @@ PanelWindow {
                     anchors.fill: parent
                     radius: height / 2
                     color: Theming.surfaceContainer
-                    opacity: MatusConfig.baseTransparency
+                    opacity: MatusConfig.appearance.baseTransparency
                 }
 
                 RowLayout {
@@ -226,7 +226,7 @@ PanelWindow {
 
                         Behavior on color {
                             ColorAnimation {
-                                duration: Theming.plainDurationShort2
+                                duration: MatusMotion.durationShort2
                             }
                         }
 
@@ -268,7 +268,7 @@ PanelWindow {
                         Layout.preferredWidth: root.toolbarBtnHeight
                         Layout.preferredHeight: root.toolbarBtnHeight
                         radius: root.toolbarBtnHeight / 2
-                        color: editMa.pressed ? Theming.mix(Theming.surfaceContainerHigh, Theming.surfaceOn, 0.75) : (editMa.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency))
+                        color: editMa.pressed ? Theming.mix(Theming.surfaceContainerHigh, Theming.surfaceOn, 0.75) : (editMa.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency))
 
                         MatusIcon {
                             anchors.centerIn: parent
@@ -294,7 +294,7 @@ PanelWindow {
                         Layout.preferredWidth: root.toolbarBtnHeight
                         Layout.preferredHeight: root.toolbarBtnHeight
                         radius: root.toolbarBtnHeight / 2
-                        color: deleteMa.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+                        color: deleteMa.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
 
                         MatusIcon {
                             anchors.centerIn: parent

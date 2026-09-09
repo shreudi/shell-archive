@@ -78,9 +78,9 @@ Item {
 
     Behavior on height {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root.expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+            easing.bezierCurve: root.expanding ? MatusMotion.curveFastSpatial : MatusMotion.curveFastEffects
         }
     }
 
@@ -89,7 +89,7 @@ Item {
 
         // Sized to cover the holder's close animation plus a detail collapse
         // animation so content stays visible until both finish.
-        interval: Theming.motionDurationFastSpatial + Theming.plainDurationShort4
+        interval: MatusMotion.durationFastSpatial + MatusMotion.durationShort4
         onTriggered: root.warm = false
     }
 }

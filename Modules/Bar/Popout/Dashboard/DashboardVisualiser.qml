@@ -169,7 +169,7 @@ Item {
             paused: !(root.isOpen && root.isPlaying)
             from: 0
             to: 360
-            duration: Theming.scaledMs(24000)
+            duration: MatusMotion.scaledMs(24000)
             loops: Animation.Infinite
         }
 

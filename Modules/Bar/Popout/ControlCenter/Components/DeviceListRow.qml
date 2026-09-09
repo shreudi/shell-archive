@@ -34,7 +34,7 @@ Rectangle {
     radius: root.active ? height / 2 : Theming.radiusSm
     bottomLeftRadius: root.last ? height / 2 : radius
     bottomRightRadius: root.last ? height / 2 : radius
-    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surface, MatusConfig.layerTransparency)
+    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
 
     // Hover overlay (primary on inactive, primaryContainerOn on active)
     Rectangle {
@@ -47,7 +47,7 @@ Rectangle {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.plainDurationShort3
+                duration: MatusMotion.durationShort3
             }
         }
     }

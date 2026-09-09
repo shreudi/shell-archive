@@ -79,13 +79,13 @@ Rectangle {
         anchors.fill: parent
         visible: true
         shape: root.showCookie ? root.morphShape : root.restShape
-        color: root.active ? Theming.primary : (root.showCookie ? (root.customHover !== null ? root.customHover : (root.customBgColor !== null ? root.customBgColor : Theming.primaryContainer)) : (root.customBgColor !== null ? root.customBgColor : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency)))
+        color: root.active ? Theming.primary : (root.showCookie ? (root.customHover !== null ? root.customHover : (root.customBgColor !== null ? root.customBgColor : Theming.primaryContainer)) : (root.customBgColor !== null ? root.customBgColor : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)))
         transformOrigin: Item.Center
         rotation: leapRotation
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.plainDurationShort4
+                duration: MatusMotion.durationShort4
             }
         }
 
@@ -133,7 +133,7 @@ Rectangle {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.plainDurationShort3
+                duration: MatusMotion.durationShort3
             }
         }
 
@@ -142,7 +142,7 @@ Rectangle {
             loops: Animation.Infinite
             from: 0
             to: 360
-            duration: Theming.plainDurationExtraLong4
+            duration: MatusMotion.durationExtraLong4
             onRunningChanged: {
                 if (!running)
                     iconText.rotation = 0;

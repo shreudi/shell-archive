@@ -25,7 +25,7 @@ Item {
 
     // Selection persists in MatusConfig and is clamped against the list, so a
     // stale index (GPU removed) falls back to the last entry.
-    readonly property int selectedIndex: gpuCount > 0 ? Math.min(MatusConfig.barMonitorGpuSelection, gpuCount - 1) : 0
+    readonly property int selectedIndex: gpuCount > 0 ? Math.min(MatusConfig.bar.monitors.gpuSelection, gpuCount - 1) : 0
     readonly property var selectedGpu: gpuCount > 0 ? gpuList[selectedIndex] : null
     readonly property string gpuName: selectedGpu ? selectedGpu.name : ""
 
@@ -333,7 +333,7 @@ Item {
     // A GPU switch flushes the other card's samples so histories and rings
     // only ever describe the monitored GPU.
     Connections {
-        function onBarMonitorGpuSelectionChanged() {
+        function onGpuSelectionChanged() {
             if (root.gpuCount < 2)
                 return;
             root.gpuUsage = 0;
@@ -344,6 +344,6 @@ Item {
             MatusLogger.log("Gpu", "Monitored GPU switched to: " + root.gpuName);
         }
 
-        target: MatusConfig
+        target: MatusConfig.bar.monitors
     }
 }

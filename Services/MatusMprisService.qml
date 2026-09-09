@@ -25,7 +25,7 @@ Item {
         }
         if (activePlayer && availablePlayers.indexOf(activePlayer) >= 0 && !isIdle(activePlayer))
             return;
-        const savedId = MatusConfig.lastPlayerIdentity;
+        const savedId = MatusState.lastPlayerIdentity;
         if (savedId) {
             const match = availablePlayers.find(p => p.identity === savedId);
             if (match && !isIdle(match)) {
@@ -45,8 +45,8 @@ Item {
     }
 
     function _persistIdentity(identity) {
-        if (identity && MatusConfig.lastPlayerIdentity !== identity) {
-            MatusConfig.lastPlayerIdentity = identity;
+        if (identity && MatusState.lastPlayerIdentity !== identity) {
+            MatusState.lastPlayerIdentity = identity;
             MatusLogger.log("MP", "Active player: " + identity);
         }
     }

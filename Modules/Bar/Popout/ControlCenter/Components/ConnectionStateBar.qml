@@ -47,7 +47,7 @@ Rectangle {
 
     Behavior on opacity {
         NumberAnimation {
-            duration: Theming.plainDurationMedium1
+            duration: MatusMotion.durationMedium1
         }
     }
 }

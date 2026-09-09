@@ -53,7 +53,7 @@ Rectangle {
         currentIndex: -1
         clip: true
         spacing: 0
-        highlightMoveDuration: Theming.plainDurationShort2
+        highlightMoveDuration: MatusMotion.durationShort2
         highlightMoveVelocity: -1
     }
 }

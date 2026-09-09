@@ -23,37 +23,37 @@ Rectangle {
     topRightRadius: root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius
     bottomLeftRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius
     bottomRightRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius
-    color: Theming.withAlpha(Theming.surface, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
 
     Behavior on topLeftRadius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on topRightRadius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on bottomLeftRadius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on bottomRightRadius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 }

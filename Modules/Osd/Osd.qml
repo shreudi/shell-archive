@@ -414,9 +414,9 @@ Item {
 
                 Behavior on showProgress {
                     NumberAnimation {
-                        duration: Theming.plainDurationShort4
+                        duration: MatusMotion.durationShort4
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
+                        easing.bezierCurve: MatusMotion.curveFastEffects
                     }
                 }
             }
@@ -456,9 +456,9 @@ Item {
 
                 Behavior on showProgress {
                     NumberAnimation {
-                        duration: Theming.plainDurationShort4
+                        duration: MatusMotion.durationShort4
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
+                        easing.bezierCurve: MatusMotion.curveFastEffects
                     }
                 }
             }

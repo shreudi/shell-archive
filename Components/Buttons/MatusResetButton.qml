@@ -19,7 +19,7 @@ MatusIconButton {
 
     Behavior on opacity {
         NumberAnimation {
-            duration: Theming.plainDurationShort3
+            duration: MatusMotion.durationShort3
         }
     }
 }

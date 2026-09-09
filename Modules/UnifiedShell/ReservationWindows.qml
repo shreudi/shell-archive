@@ -30,8 +30,8 @@ Item {
             readonly property bool isPrimary: screen === root.barScreen
             readonly property var monitor: Hyprland.monitorFor(screen)
             readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
-            readonly property bool fullscreenDisabled: fullscreen && MatusConfig.disableShellOnFullscreen
-            readonly property bool frameVisible: MatusConfig.barMode === "connected" && !fullscreen
+            readonly property bool fullscreenDisabled: fullscreen && MatusState.disableShellOnFullscreen
+            readonly property bool frameVisible: MatusConfig.bar.mode === "connected" && !fullscreen
             readonly property int frameZone: frameVisible ? MatusConfig.screenFrameThickness : -1
 
             // Top reservation — frame ring + bar (primary only).

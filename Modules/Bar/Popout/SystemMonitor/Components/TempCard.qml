@@ -24,14 +24,14 @@ Rectangle {
         labelAnim.start();
     }
 
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     radius: Theming.radiusLg
 
     Behavior on color {
         ColorAnimation {
-            duration: Theming.motionDurationFastEffects
+            duration: MatusMotion.durationFastEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: MatusMotion.curveFastEffects
         }
     }
 

@@ -13,7 +13,7 @@ Item {
 
     // Suppress popouts and drawer shortcuts during fullscreen Game Mode to avoid interrupting games
     readonly property bool popoutsDisabled: {
-        if (!MatusConfig.disableShellOnFullscreen)
+        if (!MatusState.disableShellOnFullscreen)
             return false;
         const mon = Hyprland.focusedMonitor;
         return MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, mon ? mon.name : "");
@@ -31,7 +31,7 @@ Item {
     // -- Bar widget shortcuts --
     // Loader-gated: the theme toggle widget doesn't load when using a custom generator.
     Loader {
-        active: !MatusConfig.useCustomGenerator
+        active: !MatusConfig.wallpaper.useCustomGenerator
         sourceComponent: GlobalShortcut {
             appid: "matushell"
             name: "themeToggle"

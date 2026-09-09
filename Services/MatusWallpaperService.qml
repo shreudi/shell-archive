@@ -15,14 +15,14 @@ Item {
     property bool enabled: true
 
     // file:// URL, or "" when unset.
-    readonly property string currentPath: MatusConfig.wallpaperPath
+    readonly property string currentPath: MatusConfig.wallpaper.path
 
     // Active folder index in the picker (ephemeral, resets to 0 on restart).
     property int selectedDirectoryIndex: 0
 
     // Normalized user-added directories (file:// stripped for internal use).
     readonly property var directories: {
-        var dirs = MatusConfig.wallpaperDirectories;
+        var dirs = MatusConfig.wallpaper.directories;
         if (!dirs || dirs.length === 0)
             return [];
         return dirs.map(function (d) {
@@ -61,7 +61,7 @@ Item {
     readonly property string thumbDir: cacheDir + "/wallthumbs"
 
     // Resilience pointer so other tools can grab the last-used wallpaper without parsing config.
-    readonly property string currentLinkPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation).toString().replace(/^file:\/\//, "") + "/Matushell/current"
+    readonly property string currentLinkPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation).toString().replace(/^file:\/\//, "") + "/matushell/current"
 
     // --- Local State ---
 
@@ -79,24 +79,24 @@ Item {
         var clean = cleanPath(path);
         if (!clean)
             return;
-        var dirs = MatusConfig.wallpaperDirectories.slice();
+        var dirs = MatusConfig.wallpaper.directories.slice();
         for (var i = 0; i < dirs.length; i++) {
             if (cleanPath(dirs[i]) === clean)
                 return;
         }
         dirs.push(clean);
-        MatusConfig.wallpaperDirectories = dirs;
+        MatusConfig.wallpaper.directories = dirs;
         root.selectedDirectoryIndex = dirs.length - 1;
         MatusLogger.log("Wp", "Added wallpaper dir: " + clean);
     }
 
     // Clamps selectedDirectoryIndex.
     function removeDirectory(index) {
-        var dirs = MatusConfig.wallpaperDirectories.slice();
+        var dirs = MatusConfig.wallpaper.directories.slice();
         if (index < 0 || index >= dirs.length)
             return;
         dirs.splice(index, 1);
-        MatusConfig.wallpaperDirectories = dirs;
+        MatusConfig.wallpaper.directories = dirs;
         root.selectedDirectoryIndex = Math.max(0, Math.min(root.selectedDirectoryIndex, dirs.length - 1));
         MatusLogger.log("Wp", "Removed wallpaper dir at index " + index);
     }
@@ -115,9 +115,9 @@ Item {
             MatusLogger.warn("Wp", "applyWallpaper called with empty path");
             return;
         }
-        MatusConfig.wallpaperPath = "file://" + clean;
+        MatusConfig.wallpaper.path = "file://" + clean;
         MatusMatugenService.startupRecolorDone = true; // an apply counts as the startup recolor
-        Theming._overrideMode = ""; // clear session override so persisted preference applies
+        Theming.clearModeOverride(); // clear session override so persisted preference applies
         updateCurrentLink(clean);
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
         MatusMatugenService.recolor();

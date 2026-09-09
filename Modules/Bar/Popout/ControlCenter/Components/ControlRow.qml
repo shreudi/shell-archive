@@ -56,7 +56,7 @@ Rectangle {
     height: layoutColumn.implicitHeight
     implicitHeight: height
     radius: Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
     Column {
         id: layoutColumn
@@ -161,7 +161,7 @@ Rectangle {
 
                         Behavior on rotation {
                             NumberAnimation {
-                                duration: Theming.plainDurationShort3
+                                duration: MatusMotion.durationShort3
                             }
                         }
                     }

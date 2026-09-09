@@ -20,7 +20,7 @@ SequentialAnimation {
     }
 
     PauseAnimation {
-        duration: Theming.scaledMs(root.delayBase)
+        duration: MatusMotion.scaledMs(root.delayBase)
     }
 
     ParallelAnimation {
@@ -29,18 +29,18 @@ SequentialAnimation {
             property: "opacity"
             from: 0.0
             to: 1.0
-            duration: Theming.motionDurationSlowEffects
+            duration: MatusMotion.durationSlowEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveSlowEffects
+            easing.bezierCurve: MatusMotion.curveSlowEffects
         }
 
         NumberAnimation {
             target: root.target
             property: "scale"
             to: 1.0
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 }

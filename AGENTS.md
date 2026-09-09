@@ -78,10 +78,10 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 
 ```
 Matushell/
-├── Core/               # Global singletons (Theming, MatusConfig, MatusLogger, MatusDebounce, MatusOverlays, MatusFocusGrab) — qs.Core
+├── Core/               # Global singletons (Theming, MatusConfig, MatusMotion, MatusState, MatusLogger, MatusDebounce, MatusOverlays, MatusFocusGrab) — qs.Core
 ├── Services/           # System service singletons (Audio, Network, Polkit, etc.) + MatusStartService boot anchor — qs.Services
 ├── Components/         # Shared reusable UI building blocks — qs.Components.* (per-subfolder modules)
-│   ├── Animations/           # Entrance animation presets (no Matus prefix)
+│   ├── Animations/           # Entrance animation presets (unprefixed) + MatusAnim/MatusColorAnim primitives
 │   │   ├── PopAnim                # Opacity fade + scale settle pop-in
 │   │   ├── SlideAnim              # Opacity fade + Translate slide-in
 │   │   ├── ShapeSettleAnim        # Long expressive shape scale + rotate settle
@@ -289,5 +289,5 @@ Visual properties use tokens from `Core/Theming.qml` or hardcoded base values sc
 - **Adding tokens**: New tokens go in `Core/Theming.qml` with correct multiplier, documented in `docs/ui/design-tokens.md`
 - **Scale multipliers**: `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier` (all 0–10, default 5)
 - **Colors**: from `matugen`, not scaled. Use `Theming.withAlpha(color, opacity)` for transparency
-- **Animation**: `motionCurve*`/`motionDuration*` for scheme-aware motion, `plainDuration*`/`plainEasing*` for non-spring
+- **Animation**: `MatusMotion.duration*`/`MatusMotion.curve*` for scheme-aware motion (spatial curves overshoot in the Expressive scheme; effects curves never do). Non-spring motion uses the plain duration ladder (`durationShort1`–`durationExtraLong4`) with the `curveStandard*`/`curveEmphasized*` easing family
 - **Specific values (preferred over token decomposition)**: When a dimension is highly context-specific (e.g., a row base of `50 * Theming.paddingMultiplier`, a detail viewport height like `228 * Theming.paddingMultiplier`), use a hardcoded base number multiplied by the relevant `Theming.*Multiplier` — do NOT decompose it into a sum of individual tokens. This keeps specific layout math readable, traceable, and easy to adjust. The multiplier must always be applied so the value still scales with the user's config.

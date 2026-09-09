@@ -26,7 +26,7 @@ MatusBarWidget {
     // Whole-widget background pill. Asymmetric padding:
     // the icon side has less padding than the text side
     Item {
-        readonly property bool iconRight: MatusConfig.weatherIconSide === "right"
+        readonly property bool iconRight: MatusConfig.services.weather.iconSide === "right"
         readonly property int padLeft: Math.round((iconRight ? 8 : 4) * Theming.paddingMultiplier)
         readonly property int padRight: Math.round((iconRight ? 4 : 8) * Theming.paddingMultiplier)
 
@@ -38,7 +38,7 @@ MatusBarWidget {
         Rectangle {
             anchors.fill: parent
             radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
         }
 
         // Hover / press state layer — same tint pattern as the pill widget family
@@ -71,24 +71,24 @@ MatusBarWidget {
                 implicitHeight: Math.round(26 * Theming.paddingMultiplier)
                 shape: root.containsMouse ? root.hoverShape : MaterialShape.Shape.Pill
                 color: Theming.primary
-                animationDuration: Theming.motionDurationSlowEffects
+                animationDuration: MatusMotion.durationSlowEffects
                 // Ghost flips 180° so its scalloped edge reads as cloud bumps
                 rotation: root.containsMouse && root.hoverShape === MaterialShape.Shape.Ghostish ? 180 : 0
                 scale: root.containsMouse ? 1.06 : 1
 
                 Behavior on scale {
                     NumberAnimation {
-                        duration: Theming.motionDurationSlowEffects
+                        duration: MatusMotion.durationSlowEffects
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveSlowEffects
+                        easing.bezierCurve: MatusMotion.curveSlowEffects
                     }
                 }
 
                 Behavior on rotation {
                     NumberAnimation {
-                        duration: Theming.motionDurationSlowEffects
+                        duration: MatusMotion.durationSlowEffects
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveSlowEffects
+                        easing.bezierCurve: MatusMotion.curveSlowEffects
                     }
                 }
 

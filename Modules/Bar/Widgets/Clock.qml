@@ -13,7 +13,7 @@ MatusBarWidget {
 
     // Fixed display formats — intentionally not user-configurable; only the
     // clockFormat preset (hh:mm / h:mm ap / h:mm AP) is selectable.
-    readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.clockFormat)
+    readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.bar.clock.format)
     readonly property string dateString: Qt.formatDate(systemClock.date, "ddd, MMM d")
 
     // Material form splits the meridian out of the formatted string so the
@@ -29,7 +29,7 @@ MatusBarWidget {
 
     // Pixel form: leading-zero digit pairs from the hour/minute, honoring the
     // clockFormat preset (12h converts the hour)
-    readonly property bool is12Hour: MatusConfig.clockFormat.toLowerCase().indexOf("ap") !== -1
+    readonly property bool is12Hour: MatusConfig.bar.clock.format.toLowerCase().indexOf("ap") !== -1
     readonly property string hourDigits: {
         let h = systemClock.date.getHours();
         if (is12Hour) {
@@ -51,7 +51,7 @@ MatusBarWidget {
 
     // Only the active form is instantiated
     Loader {
-        sourceComponent: MatusConfig.clockStyle === "material" ? materialForm : MatusConfig.clockStyle === "pixel" ? pixelForm : textForm
+        sourceComponent: MatusConfig.bar.clock.style === "material" ? materialForm : MatusConfig.bar.clock.style === "pixel" ? pixelForm : textForm
     }
 
     // Plain text form: [date] • [time]
@@ -64,7 +64,7 @@ MatusBarWidget {
             Text {
                 id: dateText
 
-                visible: MatusConfig.clockShowDate
+                visible: MatusConfig.bar.clock.showDate
 
                 text: root.dateString
                 color: Theming.primary
@@ -76,7 +76,7 @@ MatusBarWidget {
             Text {
                 id: dateDot
 
-                visible: MatusConfig.clockShowDate
+                visible: MatusConfig.bar.clock.showDate
 
                 text: "•"
                 color: Theming.primary
@@ -131,33 +131,33 @@ MatusBarWidget {
 
         Item {
             // Whole-widget background pill padding
-            readonly property bool pillLeft: MatusConfig.clockPillSide === "left"
-            readonly property int padLeft: Math.round((MatusConfig.clockShowDate && !pillLeft ? 10 : 4) * Theming.paddingMultiplier)
-            readonly property int padRight: Math.round((MatusConfig.clockShowDate && pillLeft ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property bool pillLeft: MatusConfig.bar.clock.pillSide === "left"
+            readonly property int padLeft: Math.round((MatusConfig.bar.clock.showDate && !pillLeft ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property int padRight: Math.round((MatusConfig.bar.clock.showDate && pillLeft ? 10 : 4) * Theming.paddingMultiplier)
 
-            implicitWidth: materialRow.implicitWidth + (MatusConfig.clockPillBackground ? padLeft + padRight : 0)
+            implicitWidth: materialRow.implicitWidth + (MatusConfig.bar.clock.pillBackground ? padLeft + padRight : 0)
             implicitHeight: 34 * Theming.paddingMultiplier // slightly larger than bar pill
 
             Rectangle {
-                visible: MatusConfig.clockPillBackground
+                visible: MatusConfig.bar.clock.pillBackground
 
                 anchors.fill: parent
                 radius: Theming.radiusPill
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
             }
 
             RowLayout {
                 id: materialRow
 
                 anchors.verticalCenter: parent.verticalCenter
-                x: MatusConfig.clockPillBackground ? padLeft : 0
+                x: MatusConfig.bar.clock.pillBackground ? padLeft : 0
                 spacing: Theming.spacingSm
                 layoutDirection: parent.pillLeft ? Qt.RightToLeft : Qt.LeftToRight
 
                 Text {
                     id: dateText
 
-                    visible: MatusConfig.clockShowDate
+                    visible: MatusConfig.bar.clock.showDate
 
                     Layout.alignment: Qt.AlignVCenter
                     text: root.dateString
@@ -265,9 +265,9 @@ MatusBarWidget {
 
                 Behavior on scale {
                     NumberAnimation {
-                        duration: Theming.motionDurationFastSpatial
+                        duration: MatusMotion.durationFastSpatial
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastSpatial
+                        easing.bezierCurve: MatusMotion.curveFastSpatial
                     }
                 }
 

@@ -11,7 +11,7 @@ ListView {
 
     // --- Local State ---
     readonly property bool isPlaying: MatusMprisService.activePlayer ? MatusMprisService.activePlayer.isPlaying : false
-    readonly property color scrimColor: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency * 0.75) // kept for the disabled edge-fade scrims below
+    readonly property color scrimColor: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency * 0.75) // kept for the disabled edge-fade scrims below
     readonly property real delegateHeight: Math.max(20, (height - topMargin - bottomMargin - 4 * spacing) / 5)
     // 5-line layout puts line 2's center exactly at view-center when contentY=0
     // (topMargin + 2*(dh+spacing) + dh/2 == height/2 by the delegateHeight formula above).
@@ -33,7 +33,7 @@ ListView {
     preferredHighlightEnd: height / 2 + delegateHeight / 2
     highlightRangeMode: centerCurrent ? ListView.StrictlyEnforceRange : ListView.NoHighlightRange
     highlightFollowsCurrentItem: true
-    highlightMoveDuration: MatusLyricsService.isManualSeeking ? 0 : Theming.plainDurationMedium2
+    highlightMoveDuration: MatusLyricsService.isManualSeeking ? 0 : MatusMotion.durationMedium2
     spacing: Theming.spacing
     topMargin: Theming.spacingLg
     bottomMargin: Theming.spacingLg
@@ -87,25 +87,25 @@ ListView {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
+                    duration: MatusMotion.durationDefaultSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
 
             Behavior on scale {
                 NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
+                    duration: MatusMotion.durationDefaultSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
 
             Behavior on effectScale {
                 NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
+                    duration: MatusMotion.durationDefaultSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
         }

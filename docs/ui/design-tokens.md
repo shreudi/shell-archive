@@ -1,7 +1,7 @@
 # Design System & Material 3 Tokens
 `Keywords: tokens, fonts, spacing, padding, radius, sizes, colors, variable axes, scale multiplier, MatusConfig, Material 3, M3`
 
-Every visual property in Matushell (fonts, spacing, sizes, margins, corner radius, opacity, animation curves, colors) must resolve from a `Theming` token. Hardcoded visual constants are strictly forbidden.
+Every visual property in Matushell (fonts, spacing, sizes, margins, corner radius, opacity, colors) must resolve from a `Theming` token, and every animation curve/duration from a `MatusMotion` token. Hardcoded visual constants are strictly forbidden.
 
 ---
 
@@ -168,28 +168,28 @@ Two shadow recipes, both using the matugen M3 `shadow` color:
 
 ## 5. Animation Spec Curves
 
-Curves are computed in `Theming.qml` and automatically toggle behaviors depending on `MatusConfig.animOvershootEnabled` (Expressive vs. Standard).
+Curves and durations live in `MatusMotion.qml` and automatically toggle behaviors depending on `MatusConfig.animation.overshootEnabled` (Expressive vs. Standard).
 
 ### 5.1 Spatial Spring Curves (Position, scale, size, corners)
 *   **Expressive (Overshoot Enabled):**
-    *   `motionCurveFastSpatial`: `[0.42, 1.67, 0.21, 0.90, 1.0, 1.0]` (Duration: 350ms)
-    *   `motionCurveDefaultSpatial`: `[0.38, 1.21, 0.22, 1.00, 1.0, 1.0]` (Duration: 500ms)
-    *   `motionCurveSlowSpatial`: `[0.39, 1.29, 0.35, 0.98, 1.0, 1.0]` (Duration: 650ms)
+    *   `MatusMotion.curveFastSpatial`: `[0.42, 1.67, 0.21, 0.90, 1.0, 1.0]` (Duration: 350ms)
+    *   `MatusMotion.curveDefaultSpatial`: `[0.38, 1.21, 0.22, 1.00, 1.0, 1.0]` (Duration: 500ms)
+    *   `MatusMotion.curveSlowSpatial`: `[0.39, 1.29, 0.35, 0.98, 1.0, 1.0]` (Duration: 650ms)
 *   **Standard (Overshoot Disabled):**
-    *   `motionCurveFastSpatial` / `motionCurveDefaultSpatial` / `motionCurveSlowSpatial`: `[0.27, 1.06, 0.18, 1.00, 1.0, 1.0]` (Durations: 350ms / 500ms / 750ms)
+    *   `MatusMotion.curveFastSpatial` / `MatusMotion.curveDefaultSpatial` / `MatusMotion.curveSlowSpatial`: `[0.27, 1.06, 0.18, 1.00, 1.0, 1.0]` (Durations: 350ms / 500ms / 750ms)
 
 ### 5.2 Effects Curves (Color, opacity - never overshoot)
-*   `motionCurveFastEffects`: `[0.31, 0.94, 0.34, 1.00, 1.0, 1.0]` (Duration: 150ms)
-*   `motionCurveDefaultEffects`: `[0.34, 0.80, 0.34, 1.00, 1.0, 1.0]` (Duration: 200ms)
-*   `motionCurveSlowEffects`: `[0.34, 0.88, 0.34, 1.00, 1.0, 1.0]` (Duration: 300ms)
+*   `MatusMotion.curveFastEffects`: `[0.31, 0.94, 0.34, 1.00, 1.0, 1.0]` (Duration: 150ms)
+*   `MatusMotion.curveDefaultEffects`: `[0.34, 0.80, 0.34, 1.00, 1.0, 1.0]` (Duration: 200ms)
+*   `MatusMotion.curveSlowEffects`: `[0.34, 0.88, 0.34, 1.00, 1.0, 1.0]` (Duration: 300ms)
 
 ### 5.3 Legacy Easing (Curves for non-spring path animations)
-*   `plainEasingStandard`: `[0.2, 0.0, 0.0, 1.0, 1.0, 1.0]` (Begin and end on screen)
-*   `plainEasingStandardDecel`: `[0.0, 0.0, 0.0, 1.0, 1.0, 1.0]` (Enter screen)
-*   `plainEasingStandardAccel`: `[0.3, 0.0, 1.0, 1.0, 1.0, 1.0]` (Exit screen)
-*   `plainEasingEmphasized`: `[0.2, 0.6, 0.0, 1.0, 1.0, 1.0]`
-*   `plainEasingEmphasizedDecel`: `[0.05, 0.7, 0.1, 1.0, 1.0, 1.0]`
-*   `plainEasingEmphasizedAccel`: `[0.3, 0.0, 0.8, 0.15, 1.0, 1.0]`
+*   `MatusMotion.curveStandard`: `[0.2, 0.0, 0.0, 1.0, 1.0, 1.0]` (Begin and end on screen)
+*   `MatusMotion.curveStandardDecel`: `[0.0, 0.0, 0.0, 1.0, 1.0, 1.0]` (Enter screen)
+*   `MatusMotion.curveStandardAccel`: `[0.3, 0.0, 1.0, 1.0, 1.0, 1.0]` (Exit screen)
+*   `MatusMotion.curveEmphasized`: `[0.2, 0.6, 0.0, 1.0, 1.0, 1.0]`
+*   `MatusMotion.curveEmphasizedDecel`: `[0.05, 0.7, 0.1, 1.0, 1.0, 1.0]`
+*   `MatusMotion.curveEmphasizedAccel`: `[0.3, 0.0, 0.8, 0.15, 1.0, 1.0]`
 
 ---
 
@@ -204,4 +204,4 @@ Curves are computed in `Theming.qml` and automatically toggle behaviors dependin
 
 ---
 
-> **RULE:** Never hardcode bezier curves or durations. All properties must bind to `Theming.motionCurve*` and `Theming.motionDuration*` or `Theming.plainDuration*` tokens.
+> **RULE:** Never hardcode bezier curves or durations. All motion properties must bind to `MatusMotion.*` duration/curve tokens.

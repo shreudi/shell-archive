@@ -81,7 +81,7 @@ Item {
             Item {
                 anchors.fill: parent
                 layer.enabled: root.player && root.player.trackArtUrl.length > 0
-                opacity: MatusConfig.baseTransparency
+                opacity: MatusConfig.appearance.baseTransparency
                 layer.effect: MultiEffect {
                     maskEnabled: true
                     maskSource: bgArtMask
@@ -114,7 +114,7 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                color: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency * 0.75)
+                color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency * 0.75)
                 radius: Theming.radiusLg
                 visible: root.player && root.player.trackArtUrl.length > 0
             }

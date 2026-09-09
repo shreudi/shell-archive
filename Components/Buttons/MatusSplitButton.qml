@@ -127,9 +127,9 @@ Item {
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: Theming.motionDurationFastEffects
+                            duration: MatusMotion.durationFastEffects
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
+                            easing.bezierCurve: MatusMotion.curveFastEffects
                         }
                     }
                 }
@@ -148,9 +148,9 @@ Item {
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: Theming.motionDurationFastEffects
+                            duration: MatusMotion.durationFastEffects
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
+                            easing.bezierCurve: MatusMotion.curveFastEffects
                         }
                     }
                 }
@@ -172,9 +172,9 @@ Item {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: Theming.motionDurationFastEffects
+                    duration: MatusMotion.durationFastEffects
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
         }
@@ -211,17 +211,17 @@ Item {
 
                 Behavior on rotation {
                     NumberAnimation {
-                        duration: Theming.motionDurationDefaultSpatial
+                        duration: MatusMotion.durationDefaultSpatial
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveDefaultSpatial
+                        easing.bezierCurve: MatusMotion.curveDefaultSpatial
                     }
                 }
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: Theming.motionDurationFastEffects
+                        duration: MatusMotion.durationFastEffects
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
+                        easing.bezierCurve: MatusMotion.curveFastEffects
                     }
                 }
             }
@@ -238,25 +238,25 @@ Item {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: Theming.motionDurationFastEffects
+                    duration: MatusMotion.durationFastEffects
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
 
             Behavior on topLeftRadius {
                 NumberAnimation {
-                    duration: Theming.plainDurationShort3
+                    duration: MatusMotion.durationShort3
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.plainEasingStandardDecel
+                    easing.bezierCurve: MatusMotion.curveStandardDecel
                 }
             }
 
             Behavior on bottomLeftRadius {
                 NumberAnimation {
-                    duration: Theming.plainDurationShort3
+                    duration: MatusMotion.durationShort3
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.plainEasingStandardDecel
+                    easing.bezierCurve: MatusMotion.curveStandardDecel
                 }
             }
         }
@@ -338,9 +338,9 @@ Item {
 
                         Behavior on yScale {
                             NumberAnimation {
-                                duration: Theming.motionDurationFastSpatial
+                                duration: MatusMotion.durationFastSpatial
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.motionCurveFastSpatial
+                                easing.bezierCurve: MatusMotion.curveFastSpatial
                             }
                         }
                     }
@@ -451,17 +451,17 @@ Item {
 
                                 Behavior on color {
                                     ColorAnimation {
-                                        duration: Theming.motionDurationFastEffects
+                                        duration: MatusMotion.durationFastEffects
                                         easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: Theming.motionCurveFastEffects
+                                        easing.bezierCurve: MatusMotion.curveFastEffects
                                     }
                                 }
 
                                 Behavior on radius {
                                     NumberAnimation {
-                                        duration: Theming.plainDurationShort3
+                                        duration: MatusMotion.durationShort3
                                         easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: Theming.plainEasingStandardDecel
+                                        easing.bezierCurve: MatusMotion.curveStandardDecel
                                     }
                                 }
                             }
@@ -470,9 +470,9 @@ Item {
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
+                            duration: MatusMotion.durationFastEffects
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastEffects
+                            easing.bezierCurve: MatusMotion.curveFastEffects
                         }
                     }
                 }

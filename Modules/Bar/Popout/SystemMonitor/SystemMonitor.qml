@@ -30,11 +30,11 @@ Item {
     readonly property int cardHeight: Math.round(108 * Theming.paddingMultiplier)
 
     // --- Local State ---
-    readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.barMonitorCpuWarningThreshold
-    readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold
-    readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.barMonitorTempWarningThreshold
-    readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.barMonitorGpuWarningThreshold
-    readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.barMonitorGpuTempWarningThreshold
+    readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.monitors.cpuWarningThreshold
+    readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.bar.monitors.memoryWarningThreshold
+    readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.bar.monitors.tempWarningThreshold
+    readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.bar.monitors.gpuWarningThreshold
+    readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.bar.monitors.gpuTempWarningThreshold
 
     signal closeFinished
 

@@ -60,7 +60,7 @@ Item {
         width: root.width
         height: layoutColumn.implicitHeight + Theming.panelPaddingSm
         radius: Theming.radiusMd
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
         // Header + expandable detail stacked with zero spacing (seamless card stretch)
         Column {
@@ -144,9 +144,9 @@ Item {
 
                         Behavior on rotation {
                             NumberAnimation {
-                                duration: Theming.motionDurationFastEffects
+                                duration: MatusMotion.durationFastEffects
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.motionCurveFastEffects
+                                easing.bezierCurve: MatusMotion.curveFastEffects
                             }
                         }
                     }
@@ -162,9 +162,9 @@ Item {
 
                 Behavior on height {
                     NumberAnimation {
-                        duration: root.expanding ? Theming.motionDurationFastSpatial : Theming.plainDurationShort4
+                        duration: root.expanding ? MatusMotion.durationFastSpatial : MatusMotion.durationShort4
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: root.expanding ? Theming.motionCurveFastSpatial : Theming.motionCurveFastEffects
+                        easing.bezierCurve: root.expanding ? MatusMotion.curveFastSpatial : MatusMotion.curveFastEffects
                     }
                 }
 
@@ -263,9 +263,9 @@ Item {
             target: root
             property: "swipeX"
             to: 0
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         ParallelAnimation {
@@ -277,16 +277,16 @@ Item {
                 target: root
                 property: "swipeX"
                 to: root.swipeX < 0 ? -root.width * 1.5 : root.width * 1.5
-                duration: Theming.plainDurationMedium1
+                duration: MatusMotion.durationMedium1
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.plainEasingStandardAccel
+                easing.bezierCurve: MatusMotion.curveStandardAccel
             }
 
             NumberAnimation {
                 target: contentCard
                 property: "opacity"
                 to: 0
-                duration: Theming.plainDurationMedium1
+                duration: MatusMotion.durationMedium1
             }
         }
 

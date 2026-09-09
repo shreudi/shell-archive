@@ -32,7 +32,7 @@ In connected mode the bar merges into the screen frame ring (see section 6.1). `
 
 ## 2. Dynamic Widget Layout Engine
 
-Widgets are represented by ID strings (e.g., `"clock"`, `"controlCenterToggle"`) stored in layout arrays inside `MatusConfig` (`barLeftLayout`, `barMiddleLayout`, `barRightLayout`).
+Widgets are represented by ID strings (e.g., `"clock"`, `"controlCenterToggle"`) stored in layout arrays inside `MatusConfig.bar` (`leftLayout`, `middleLayout`, `rightLayout`).
 
 ### 2.1 File Resolution
 Layout strings are dynamically mapped to widget source URLs inside `Modules/Bar/BarContent.qml` (`getWidgetUrl`, which resolves to `"Widgets/<Name>.qml"`):
@@ -76,11 +76,11 @@ function getSectionAnchorX(section, panelWidth, overshootBuffer) {
 ### 3.2 Float Bar Insets & Connected Mode
 When a panel is in `connectedMode` and anchored to a float bar (which does not touch the screen edges and has rounded bottom corners), simply anchoring to the screen edge or the physical bar edge will cause visual overlapping with the bar's curved corners, leaving an ugly gap where the desktop shows through.
 
-*   **Flat Safe Margin:** To solve this, `BarPopout` dynamically forces an inset margin (`barLeft + MatusConfig.barFloatRadius`). This ensures the panel connects seamlessly to the purely flat horizontal segment of the bar, avoiding the corner curves entirely. 
+*   **Flat Safe Margin:** To solve this, `BarPopout` dynamically forces an inset margin (`barLeft + MatusConfig.bar.floatRadius`). This ensures the panel connects seamlessly to the purely flat horizontal segment of the bar, avoiding the corner curves entirely. 
 *   **Forced Double Rounded Corners:** Because this safe margin forces the panel inward and away from the screen edge, float bar connected panels *always* render concave rounded corners on both their left and right sides (acting like `middle` anchored panels geometrically) to smoothly bridge the bar and the panel.
 
 ### 3.3 Overshoot Direction Adjustment
-Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `BarPopout` using `overshootBuffer` (sourced from `Theming.panelOvershootBuffer`):
+Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `BarPopout` using `overshootBuffer` (sourced from `MatusMotion.panelOvershootBuffer`):
 
 | Section | `transformOrigin` | Bounce Direction | Overshoot Buffer |
 |---|---|---|---|
@@ -92,7 +92,7 @@ Panels adjust their visual layouts to prevent bounce animations from clipping of
 
 ## 4. Bar Shadow Rendering
 
-All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffect` drop shadow from their composited shape groups. The bar shapes are drawn **fully opaque** inside the unified background `Item` (`shellBackground`) with `layer.enabled: true` + a `MultiEffect` shadow effect, then `opacity: MatusConfig.baseTransparency` is applied to the wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
+All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffect` drop shadow from their composited shape groups. The bar shapes are drawn **fully opaque** inside the unified background `Item` (`shellBackground`) with `layer.enabled: true` + a `MultiEffect` shadow effect, then `opacity: MatusConfig.appearance.baseTransparency` is applied to the wrapper — the same self-masking pattern used by panels (see `docs/ui/advanced-masking.md`).
 
 **Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/Bar/BarBackground.qml`, hosted inside the `shellBackground` Item of `Modules/UnifiedShell/ShellBackgrounds.qml` (the per-mode background items `floatBarBg` / `waterdropBarBgContainer` / `huggingBarBg`).
 
@@ -162,7 +162,7 @@ Spawns overlay `PanelWindow`s at all four screen corners to simulate rounded har
 
 ### 7.1 Three auto-hide modes
 
-`MatusConfig.barAutoHide` is a string with three values. The effective hide decision is:
+`MatusConfig.bar.autoHide` is a string with three values. The effective hide decision is:
 
 ```qml
 effectiveAutoHide: _fullscreen || barAutoHide === "always" || (barAutoHide === "smart" && _hasWindows)

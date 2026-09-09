@@ -115,7 +115,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theming.radiusPill
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     }
 
     // Hover affordance pill: trails the pointer
@@ -147,9 +147,9 @@ Item {
                 enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
                 NumberAnimation {
-                    duration: Theming.motionDurationFastEffects
+                    duration: MatusMotion.durationFastEffects
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
         }
@@ -230,9 +230,9 @@ Item {
                         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
                         NumberAnimation {
-                            duration: Theming.motionDurationFastSpatial
+                            duration: MatusMotion.durationFastSpatial
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                            easing.bezierCurve: MatusMotion.curveFastSpatial
                         }
                     }
                 }

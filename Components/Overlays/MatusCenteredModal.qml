@@ -18,11 +18,11 @@ Item {
 
     // --- Animation Config ---
     property string animationType: "scale"
-    property int animationDuration: Theming.motionDurationFastSpatial
+    property int animationDuration: MatusMotion.durationFastSpatial
     property real animationScaleCollapsed: 0.94
     property real animationOffset: 12
-    property var animationEnterCurve: Theming.motionCurveDefaultEffects
-    property var animationExitCurve: Theming.motionCurveFastEffects
+    property var animationEnterCurve: MatusMotion.curveDefaultEffects
+    property var animationExitCurve: MatusMotion.curveFastEffects
 
     // --- Local State ---
     property bool animating: false
@@ -161,10 +161,10 @@ Item {
 
                     anchors.fill: parent
                     color: root.surfaceColor
-                    opacity: MatusConfig.baseTransparency
+                    opacity: MatusConfig.appearance.baseTransparency
                     radius: Theming.radiusLg
                     // Layer exists only for the shadow — skip the FBO pass entirely when shadows are off.
-                    layer.enabled: MatusConfig.shadowsEnabled
+                    layer.enabled: MatusConfig.appearance.shadowsEnabled
                     layer.smooth: true
 
                     layer.effect: MultiEffect {

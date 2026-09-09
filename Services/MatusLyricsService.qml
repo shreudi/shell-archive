@@ -15,14 +15,14 @@ Item {
     property int currentIndex: -1
     property bool loading: false
     property bool isManualSeeking: false
-    property bool lyricsVisible: MatusConfig.lyricsVisible
+    property bool lyricsVisible: MatusState.lyricsVisible
     property real offset: 0
     property int currentRequestId: 0
     property var lyricsMap: ({})
 
     readonly property string _configBase: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation).toString().replace(/^file:\/\//, "")
     readonly property string _cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
-    readonly property string lyricsDir: _configBase + "/Matushell/lyrics"
+    readonly property string lyricsDir: _configBase + "/matushell/lyrics"
     readonly property string localLyricsDir: lyricsDir + "/local"
     readonly property string cacheDir: _cacheBase + "/matushell/lyrics"
     readonly property string lyricsMapFile: lyricsDir + "/lyrics_map.json"
@@ -94,8 +94,8 @@ Item {
     }
 
     function toggleVisibility() {
-        MatusConfig.lyricsVisible = !MatusConfig.lyricsVisible;
-        if (MatusConfig.lyricsVisible)
+        MatusState.lyricsVisible = !MatusState.lyricsVisible;
+        if (MatusState.lyricsVisible)
             loadLyrics();
     }
 
@@ -105,7 +105,7 @@ Item {
         // up to 3 curl processes + JSON.parse for nothing (perf doc §3, §5).
         // toggleVisibility() sets lyricsVisible=true BEFORE calling this, so the
         // user-initiated open path still loads.
-        if (!MatusConfig.lyricsVisible)
+        if (!MatusState.lyricsVisible)
             return;
         loadDebounce.restart();
     }
@@ -287,7 +287,7 @@ Item {
 
     Timer {
         interval: 100
-        running: (player ? player.isPlaying : false) && MatusConfig.lyricsVisible
+        running: (player ? player.isPlaying : false) && MatusState.lyricsVisible
         repeat: true
         onTriggered: updatePosition()
     }

@@ -85,20 +85,20 @@ Item {
                 property: "rippleRadius"
                 from: 0
                 to: root._rippleMaxRadius
-                duration: Theming.plainDurationLong2
+                duration: MatusMotion.durationLong2
                 easing.type: Easing.OutQuad
             }
 
             SequentialAnimation {
                 PauseAnimation {
-                    duration: Theming.plainDurationMedium2
+                    duration: MatusMotion.durationMedium2
                 }
 
                 NumberAnimation {
                     target: rippleFx
                     property: "rippleOpacity"
                     to: 0
-                    duration: Theming.plainDurationLong2
+                    duration: MatusMotion.durationLong2
                 }
             }
         }

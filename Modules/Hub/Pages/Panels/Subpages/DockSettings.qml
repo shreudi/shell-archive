@@ -10,20 +10,20 @@ HubPageBase {
 
     MatusToggleRow {
         first: true
-        last: !MatusConfig.dockEnabled
+        last: !MatusConfig.dock.enabled
         iconName: "dock"
         title: "Enable dock"
         subtitle: "Show applications dock at the bottom of the screen"
-        active: MatusConfig.dockEnabled
-        checked: MatusConfig.dockEnabled
+        active: MatusConfig.dock.enabled
+        checked: MatusConfig.dock.enabled
         onToggled: {
-            MatusConfig.dockEnabled = !MatusConfig.dockEnabled;
-            MatusLogger.log("Set", "Dock enabled: " + MatusConfig.dockEnabled);
+            MatusConfig.dock.enabled = !MatusConfig.dock.enabled;
+            MatusLogger.log("Set", "Dock enabled: " + MatusConfig.dock.enabled);
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.dockEnabled
+        visible: MatusConfig.dock.enabled
         first: false
         last: false
         interactive: false
@@ -31,10 +31,10 @@ HubPageBase {
         title: "Dock Icon Style"
         active: true
         subtitle: {
-            if (MatusConfig.dockIconStyle === 0)
+            if (MatusConfig.dock.iconStyle === 0)
                 return "Show all dock icons with their original colors";
 
-            if (MatusConfig.dockIconStyle === 1)
+            if (MatusConfig.dock.iconStyle === 1)
                 return "Tint dock icons with the primary theme color";
 
             return "Render dock icons in high-contrast monochrome tint";
@@ -44,9 +44,9 @@ HubPageBase {
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Normal", "Tint", "Mono"]
-                currentIndex: MatusConfig.dockIconStyle
+                currentIndex: MatusConfig.dock.iconStyle
                 onSelected: function (index) {
-                    MatusConfig.dockIconStyle = index;
+                    MatusConfig.dock.iconStyle = index;
                     MatusLogger.log("Set", "Dock icon style: " + index);
                 }
             }
@@ -54,69 +54,69 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        visible: MatusConfig.dockEnabled
+        visible: MatusConfig.dock.enabled
         first: false
         last: false
         iconName: "push_pin"
         title: "Pin dock"
         subtitle: "Keep the dock always visible instead of auto-hiding"
-        active: MatusConfig.dockPinned
-        checked: MatusConfig.dockPinned
+        active: MatusConfig.dock.pinned
+        checked: MatusConfig.dock.pinned
         onToggled: {
-            MatusConfig.dockPinned = !MatusConfig.dockPinned;
-            MatusLogger.log("Set", "Dock pinned: " + MatusConfig.dockPinned);
+            MatusConfig.dock.pinned = !MatusConfig.dock.pinned;
+            MatusLogger.log("Set", "Dock pinned: " + MatusConfig.dock.pinned);
         }
     }
 
     MatusToggleRow {
-        visible: MatusConfig.dockEnabled
+        visible: MatusConfig.dock.enabled
         first: false
         last: false
         iconName: "keep"
         title: "Show pin button"
         subtitle: "Show a quick pin toggle at the start of the dock"
-        active: MatusConfig.dockShowPinButton
-        checked: MatusConfig.dockShowPinButton
+        active: MatusConfig.dock.showPinButton
+        checked: MatusConfig.dock.showPinButton
         onToggled: {
-            MatusConfig.dockShowPinButton = !MatusConfig.dockShowPinButton;
-            MatusLogger.log("Set", "Dock pin button: " + MatusConfig.dockShowPinButton);
+            MatusConfig.dock.showPinButton = !MatusConfig.dock.showPinButton;
+            MatusLogger.log("Set", "Dock pin button: " + MatusConfig.dock.showPinButton);
         }
     }
 
     MatusToggleRow {
-        visible: MatusConfig.dockEnabled
+        visible: MatusConfig.dock.enabled
         first: false
         last: false
         iconName: "apps"
         title: "Show launcher button"
         subtitle: "Show a button that opens the app launcher at the end of the dock"
-        active: MatusConfig.dockShowLauncherButton
-        checked: MatusConfig.dockShowLauncherButton
+        active: MatusConfig.dock.showLauncherButton
+        checked: MatusConfig.dock.showLauncherButton
         onToggled: {
-            MatusConfig.dockShowLauncherButton = !MatusConfig.dockShowLauncherButton;
-            MatusLogger.log("Set", "Dock launcher button: " + MatusConfig.dockShowLauncherButton);
+            MatusConfig.dock.showLauncherButton = !MatusConfig.dock.showLauncherButton;
+            MatusLogger.log("Set", "Dock launcher button: " + MatusConfig.dock.showLauncherButton);
         }
     }
 
     MatusToggleRow {
-        visible: MatusConfig.dockEnabled
+        visible: MatusConfig.dock.enabled
         first: false
         last: false
         iconName: "visibility"
         title: "Window previews"
         subtitle: "Hover a dock icon to peek at its open windows"
-        active: MatusConfig.dockPreviewEnabled
-        checked: MatusConfig.dockPreviewEnabled
+        active: MatusConfig.dock.previewEnabled
+        checked: MatusConfig.dock.previewEnabled
         onToggled: {
-            MatusConfig.dockPreviewEnabled = !MatusConfig.dockPreviewEnabled;
-            MatusLogger.log("Set", "Dock previews: " + MatusConfig.dockPreviewEnabled);
+            MatusConfig.dock.previewEnabled = !MatusConfig.dock.previewEnabled;
+            MatusLogger.log("Set", "Dock previews: " + MatusConfig.dock.previewEnabled);
         }
     }
 
     MatusTextInputRow {
         id: pinnedAppsRow
 
-        visible: MatusConfig.dockEnabled
+        visible: MatusConfig.dock.enabled
         first: false
         last: true
         width: parent.width
@@ -125,19 +125,19 @@ HubPageBase {
         subtitle: "Comma-separated list of application desktop IDs"
         active: isModified
         inputWidth: 300
-        inputText: MatusConfig.dockPinnedApps.join(", ")
-        isModified: JSON.stringify(MatusConfig.dockPinnedApps) !== JSON.stringify(MatusConfig.defaults.dockPinnedApps)
+        inputText: MatusConfig.dock.pinnedApps.join(", ")
+        isModified: JSON.stringify(MatusConfig.dock.pinnedApps) !== JSON.stringify(["firefox", "kitty", "org.gnome.Nautilus"])
         onTextSubmitted: function (text) {
             let list = text.split(",").map(item => {
                 return item.trim();
             }).filter(item => {
                 return item.length > 0;
             });
-            MatusConfig.dockPinnedApps = list;
+            MatusConfig.dock.pinnedApps = list;
             MatusLogger.log("Set", "Dock pinned apps: " + JSON.stringify(list));
         }
         onResetClicked: {
-            MatusConfig.dockPinnedApps = MatusConfig.defaults.dockPinnedApps;
+            MatusConfig.dock.pinnedApps = ["firefox", "kitty", "org.gnome.Nautilus"];
             MatusLogger.log("Set", "Dock pinned apps reset to defaults");
         }
     }

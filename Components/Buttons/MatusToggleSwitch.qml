@@ -7,13 +7,13 @@ Rectangle {
 
     property bool checked: false
     property real _progress: 0
-    readonly property real _overshootAmp: MatusConfig.animOvershootEnabled ? 2 * (MatusConfig.animOvershootStrength / 100) : 0
+    readonly property real _overshootAmp: MatusConfig.animation.overshootEnabled ? 2 * (MatusConfig.animation.overshootStrength / 100) : 0
     readonly property real _leftMargin: 8
     readonly property real _rightMargin: 4
     readonly property real _travelRange: root.width - thumb.currentSize - _leftMargin - _rightMargin
     readonly property real _minX: _leftMargin
     readonly property real _maxX: _leftMargin + _travelRange
-    readonly property real _overshootInset: MatusConfig.animOvershootEnabled ? 2 : 0
+    readonly property real _overshootInset: MatusConfig.animation.overshootEnabled ? 2 : 0
     readonly property real _amplifiedX: {
         var base = _minX + _travelRange * root._progress;
         var overshoot = root._progress - (root.checked ? 1 : 0);
@@ -75,17 +75,17 @@ Rectangle {
 
     Behavior on border.width {
         NumberAnimation {
-            duration: Theming.motionDurationFastEffects
+            duration: MatusMotion.durationFastEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: MatusMotion.curveFastEffects
         }
     }
 
     Behavior on _progress {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 }

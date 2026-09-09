@@ -70,7 +70,7 @@ Item {
             id: shapeMorph
 
             PauseAnimation {
-                duration: Theming.scaledMs(120)
+                duration: MatusMotion.scaledMs(120)
             }
 
             NumberAnimation {
@@ -78,9 +78,9 @@ Item {
                 property: "morphProgress"
                 from: 0
                 to: 1
-                duration: Theming.motionDurationDefaultSpatial
+                duration: MatusMotion.durationDefaultSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveDefaultSpatial
+                easing.bezierCurve: MatusMotion.curveDefaultSpatial
             }
         }
     }
@@ -121,7 +121,7 @@ Item {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Theming.motionDurationFastEffects
+                    duration: MatusMotion.durationFastEffects
                 }
             }
         }
@@ -149,7 +149,7 @@ Item {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: Theming.motionDurationFastEffects
+                duration: MatusMotion.durationFastEffects
             }
         }
     }

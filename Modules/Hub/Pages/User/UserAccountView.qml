@@ -42,7 +42,7 @@ HubPageBase {
 
                     anchors.fill: parent
                     radius: width / 2
-                    color: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency)
+                    color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency)
 
                     Image {
                         id: faceImage
@@ -74,7 +74,7 @@ HubPageBase {
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
+                            duration: MatusMotion.durationFastEffects
                         }
                     }
                 }
@@ -90,7 +90,7 @@ HubPageBase {
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
+                            duration: MatusMotion.durationFastEffects
                         }
                     }
                 }

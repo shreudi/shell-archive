@@ -37,7 +37,7 @@ HubPageBase {
             Layout.preferredHeight: 292 * Theming.spacingMultiplier
 
             radius: 24 * Theming.radiusMultiplier
-            color: Theming.withAlpha(Theming.surface, MatusConfig.layerTransparency)
+            color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
             clip: true
 
             Item {
@@ -67,8 +67,8 @@ HubPageBase {
 
                     Image {
                         anchors.fill: parent
-                        visible: MatusConfig.wallpaperEnabled
-                        opacity: MatusConfig.wallpaperEnabled ? 1.0 : 0.0
+                        visible: MatusConfig.wallpaper.enabled
+                        opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
                         source: "file://" + MatusWallpaperService.resolvedPath()
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
@@ -76,17 +76,17 @@ HubPageBase {
 
                         Behavior on scale {
                             NumberAnimation {
-                                duration: Theming.motionDurationFastSpatial
+                                duration: MatusMotion.durationFastSpatial
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.motionCurveFastSpatial
+                                easing.bezierCurve: MatusMotion.curveFastSpatial
                             }
                         }
 
                         Behavior on opacity {
                             NumberAnimation {
-                                duration: Theming.motionDurationDefaultEffects
+                                duration: MatusMotion.durationDefaultEffects
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.motionCurveDefaultEffects
+                                easing.bezierCurve: MatusMotion.curveDefaultEffects
                             }
                         }
                     }
@@ -95,15 +95,15 @@ HubPageBase {
                 // Disabled placeholder centered inside the preview card
                 ColumnLayout {
                     anchors.centerIn: parent
-                    visible: !MatusConfig.wallpaperEnabled
-                    opacity: !MatusConfig.wallpaperEnabled ? 1.0 : 0.0
+                    visible: !MatusConfig.wallpaper.enabled
+                    opacity: !MatusConfig.wallpaper.enabled ? 1.0 : 0.0
                     spacing: Theming.spacingMd
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Theming.motionDurationDefaultEffects
+                            duration: MatusMotion.durationDefaultEffects
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveDefaultEffects
+                            easing.bezierCurve: MatusMotion.curveDefaultEffects
                         }
                     }
 
@@ -125,12 +125,12 @@ HubPageBase {
                 Rectangle {
                     anchors.fill: parent
                     color: "black"
-                    opacity: (previewHover.hovered && MatusConfig.wallpaperEnabled) ? 0.35 : 0.0
+                    opacity: (previewHover.hovered && MatusConfig.wallpaper.enabled) ? 0.35 : 0.0
                     radius: previewMask.radius
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
+                            duration: MatusMotion.durationFastEffects
                         }
                     }
                 }
@@ -142,7 +142,7 @@ HubPageBase {
                     text: "Change wallpaper"
                     iconName: "wallpaper"
                     active: true
-                    enabled: MatusConfig.wallpaperEnabled && !MatusGamemodeService.isLocked("wallpaper")
+                    enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
                     opacity: (previewHover.hovered && enabled) ? 1.0 : 0.0
                     visible: opacity > 0.01
                     // Pop-in settle paired with the fade (PopAnim-style fade + scale)
@@ -151,15 +151,15 @@ HubPageBase {
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
+                            duration: MatusMotion.durationFastEffects
                         }
                     }
 
                     Behavior on scale {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastSpatial
+                            duration: MatusMotion.durationFastSpatial
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                            easing.bezierCurve: MatusMotion.curveFastSpatial
                         }
                     }
                 }
@@ -176,7 +176,7 @@ HubPageBase {
             id: colourContainer
 
             // Matches the ThemeSettings gating — custom generators bypass matugen.
-            readonly property bool pickerEnabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
+            readonly property bool pickerEnabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
 
             Layout.preferredWidth: 250 * Theming.spacingMultiplier
             Layout.maximumWidth: 250 * Theming.spacingMultiplier
@@ -184,7 +184,7 @@ HubPageBase {
             Layout.preferredHeight: 292 * Theming.spacingMultiplier
 
             radius: 24 * Theming.radiusMultiplier
-            color: Theming.withAlpha(Theming.surface, MatusConfig.layerTransparency)
+            color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
             clip: true
             opacity: pickerEnabled ? 1.0 : Theming.opacityDisabled
 
@@ -289,39 +289,39 @@ HubPageBase {
         title: "Wallpaper manager"
         subtitle: !enabled ? "Unavailable while Game Mode disables wallpaper" : "Manage wallpapers from Matushell"
         enabled: !MatusGamemodeService.isLocked("wallpaper")
-        active: MatusConfig.wallpaperEnabled
-        checked: MatusConfig.wallpaperEnabled
+        active: MatusConfig.wallpaper.enabled
+        checked: MatusConfig.wallpaper.enabled
         onToggled: {
-            MatusConfig.wallpaperEnabled = !MatusConfig.wallpaperEnabled;
-            MatusLogger.log("Set", "Wallpaper manager: " + MatusConfig.wallpaperEnabled);
+            MatusConfig.wallpaper.enabled = !MatusConfig.wallpaper.enabled;
+            MatusLogger.log("Set", "Wallpaper manager: " + MatusConfig.wallpaper.enabled);
         }
     }
 
     MatusToggleRow {
-        enabled: MatusConfig.wallpaperEnabled
-        active: MatusConfig.wallpaperEnabled
-        checked: MatusConfig.wallpaperParallaxEnabled
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.enabled
+        checked: MatusConfig.wallpaper.parallaxEnabled
         first: false
         last: false
         iconName: "transition_slide"
         title: "Wallpaper parallax"
         subtitle: "Shift the wallpaper on workspace and panel changes"
         onToggled: {
-            MatusConfig.wallpaperParallaxEnabled = !MatusConfig.wallpaperParallaxEnabled;
-            MatusLogger.log("Set", "Wallpaper parallax: " + MatusConfig.wallpaperParallaxEnabled);
+            MatusConfig.wallpaper.parallaxEnabled = !MatusConfig.wallpaper.parallaxEnabled;
+            MatusLogger.log("Set", "Wallpaper parallax: " + MatusConfig.wallpaper.parallaxEnabled);
         }
     }
 
     MatusConnectedRow {
-        enabled: MatusConfig.wallpaperEnabled
-        active: MatusConfig.wallpaperEnabled
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.enabled
         first: false
         last: false
         interactive: false
         iconName: "animation"
         title: "Transition"
         subtitle: {
-            switch (MatusConfig.wallpaperTransition) {
+            switch (MatusConfig.wallpaper.transition) {
             case "fade":
                 return "Cross-fade";
             case "zoomIn":
@@ -354,9 +354,9 @@ HubPageBase {
                         value: "zoomOut"
                     }
                 ]
-                currentIndex: ["random", "fade", "zoomIn", "zoomOut"].indexOf(MatusConfig.wallpaperTransition)
+                currentIndex: ["random", "fade", "zoomIn", "zoomOut"].indexOf(MatusConfig.wallpaper.transition)
                 onSelected: function (index) {
-                    MatusConfig.wallpaperTransition = model[index].value;
+                    MatusConfig.wallpaper.transition = model[index].value;
                     MatusLogger.log("Set", "Wallpaper transition: " + model[index].value);
                 }
             }

@@ -98,9 +98,9 @@ Item {
             target: container
             property: "opacity"
             to: 0
-            duration: Theming.motionDurationFastEffects
+            duration: MatusMotion.durationFastEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: MatusMotion.curveFastEffects
         }
 
         ScriptAction {
@@ -121,18 +121,18 @@ Item {
                 target: container
                 property: "opacity"
                 to: 1
-                duration: Theming.motionDurationFastSpatial
+                duration: MatusMotion.durationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+                easing.bezierCurve: MatusMotion.curveFastEffects
             }
 
             NumberAnimation {
                 target: slide
                 property: "y"
                 to: 0
-                duration: Theming.motionDurationFastSpatial
+                duration: MatusMotion.durationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+                easing.bezierCurve: MatusMotion.curveFastEffects
             }
         }
     }

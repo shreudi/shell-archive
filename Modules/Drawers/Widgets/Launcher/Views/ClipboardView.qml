@@ -459,7 +459,7 @@ Item {
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: Theming.plainDurationShort2
+                        duration: MatusMotion.durationShort2
                     }
                 }
             }
@@ -488,7 +488,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+                        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
                         radius: Theming.radiusSm
                         visible: parent.status === Image.Loading
                     }
@@ -555,7 +555,7 @@ Item {
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: Theming.plainDurationShort2
+                            duration: MatusMotion.durationShort2
                         }
                     }
                 }

@@ -16,7 +16,7 @@ HubPageBase {
         iconName: "palette"
         title: "Workspace indicator style"
         subtitle: {
-            if (MatusConfig.wsStyle === "material")
+            if (MatusConfig.appearance.wsStyle === "material")
                 return "Material-style shapes: workspace indicator slides across random M3 morphing shapes";
 
             return "Gnome-style dots: active workspace expands as an active pill";
@@ -26,10 +26,10 @@ HubPageBase {
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Material", "Gnome"]
-                currentIndex: MatusConfig.wsStyle === "material" ? 0 : 1
+                currentIndex: MatusConfig.appearance.wsStyle === "material" ? 0 : 1
                 onSelected: function (index) {
                     var value = index === 0 ? "material" : "gnome";
-                    MatusConfig.wsStyle = value;
+                    MatusConfig.appearance.wsStyle = value;
                     MatusLogger.log("Set", "Workspace indicator style: " + value);
                 }
             }
@@ -40,14 +40,14 @@ HubPageBase {
         first: false
         last: true
         title: "Minimum workspaces"
-        subtitle: MatusConfig.wsStyle === "material" ? "Always-visible workspace slots (material style shows at most 6)" : "Always-visible workspace slots"
+        subtitle: MatusConfig.appearance.wsStyle === "material" ? "Always-visible workspace slots (material style shows at most 6)" : "Always-visible workspace slots"
         iconName: "apps"
-        value: MatusConfig.wsMinCount
+        value: MatusConfig.appearance.wsMinCount
         from: 1
         to: 9
         stepSize: 1
         onValueModified: function (newValue) {
-            MatusConfig.wsMinCount = newValue;
+            MatusConfig.appearance.wsMinCount = newValue;
             MatusLogger.log("Set", "Workspace min count: " + newValue);
         }
     }

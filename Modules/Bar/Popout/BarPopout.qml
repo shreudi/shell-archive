@@ -16,7 +16,7 @@ Item {
     property int popupWidth: 380
     property int popupHeight: 500
     property int contentHeight: 400
-    property bool connectedMode: MatusConfig.popoutMode === "connected"
+    property bool connectedMode: MatusConfig.appearance.popoutMode === "connected"
     property bool fastOpen: false
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data
@@ -30,7 +30,7 @@ Item {
     readonly property int roundedCornerRadius: Theming.bulgeSize
     readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (bar && !bar.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
-    readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
+    readonly property bool isBarHugging: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "hugging"
     readonly property bool hasBottomCorner: isBarHugging && isConnected && (isRight || isLeft)
     readonly property int bottomCornerSize: hasBottomCorner ? roundedCornerRadius : 0
 
@@ -38,12 +38,12 @@ Item {
     // So we tuck the popout 1px into the frame to avoid a 1px gap
     readonly property bool tuckLeft: hasBottomCorner && isLeft
     readonly property bool tuckRight: hasBottomCorner && isRight
-    readonly property int overshootBuffer: (root.isConnected && MatusConfig.animOvershootEnabled) ? Theming.panelOvershootBuffer : 0
+    readonly property int overshootBuffer: (root.isConnected && MatusConfig.animation.overshootEnabled) ? MatusMotion.panelOvershootBuffer : 0
     readonly property int shadowMargin: 20
 
     // --- Animation State ---
     property real contentSpatialProgress: 0
-    property var contentDuration: Theming.motionDurationDefaultSpatial
+    property var contentDuration: MatusMotion.durationDefaultSpatial
 
     // --- Local State ---
     property bool isPendingBarReveal: false
@@ -97,7 +97,7 @@ Item {
         // to give more space as they now have two rounded corners next to the ClippingRectangle
         const barLeft = !bar.isHugging ? ((bar.width - bar.barWidth) / 2) : bar.frameInset;
         const sideMargin = barLeft + Theming.barPadding;
-        const safeFloatMargin = barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.barFloatRadius);
+        const safeFloatMargin = barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.bar.floatRadius);
 
         const targetMargin = root.isConnected ? (bar.isHugging ? barLeft : safeFloatMargin) : (sideMargin - root.overshootBuffer);
 
@@ -208,7 +208,7 @@ Item {
     onIsOpenChanged: {
         if (isOpen) {
             // Small panels (tray popup, power profile) use faster duration open
-            root.contentDuration = root.fastOpen ? Theming.motionDurationFastSpatial : Theming.motionDurationDefaultSpatial;
+            root.contentDuration = root.fastOpen ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
             root.contentSpatialProgress = 1;
             // Mutual exclusion: only one overlay open at a time. The outgoing
             // overlay animates closed while this one opens.
@@ -217,7 +217,7 @@ Item {
             MatusOverlays.activeOverlay = root;
         } else {
             // Close is faster
-            root.contentDuration = Theming.motionDurationFastSpatial;
+            root.contentDuration = MatusMotion.durationFastSpatial;
             root.contentSpatialProgress = 0;
         }
     }
@@ -355,9 +355,9 @@ Item {
         enabled: root.isOpen || root.contentSpatialProgress > 0
 
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveSlowSpatial
+            easing.bezierCurve: MatusMotion.curveSlowSpatial
         }
     }
 
@@ -365,9 +365,9 @@ Item {
         enabled: root.isOpen || root.contentSpatialProgress > 0
 
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveSlowSpatial
+            easing.bezierCurve: MatusMotion.curveSlowSpatial
         }
     }
 
@@ -375,7 +375,7 @@ Item {
         NumberAnimation {
             duration: root.contentDuration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
             onRunningChanged: {
                 if (!running) {
                     root.finishSlide();

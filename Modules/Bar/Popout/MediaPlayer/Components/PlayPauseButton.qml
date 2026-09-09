@@ -153,9 +153,9 @@ Item {
 
         target: shapeBg
         property: "rotation"
-        duration: Theming.motionDurationSlowSpatial
+        duration: MatusMotion.durationSlowSpatial
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        easing.bezierCurve: MatusMotion.curveDefaultSpatial
     }
 
     // Background shape — the plugin's analytic AA keeps edges crisp under
@@ -203,9 +203,9 @@ Item {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.motionDurationFastEffects
+                duration: MatusMotion.durationFastEffects
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+                easing.bezierCurve: MatusMotion.curveFastEffects
             }
         }
     }
@@ -240,9 +240,9 @@ Item {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.motionDurationFastEffects
+                duration: MatusMotion.durationFastEffects
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+                easing.bezierCurve: MatusMotion.curveFastEffects
             }
         }
     }

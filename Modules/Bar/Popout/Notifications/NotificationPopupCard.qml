@@ -28,7 +28,7 @@ Item {
     readonly property real targetHeight: layout.implicitHeight + Theming.panelPaddingLg * 2 + (root.hasTimeout ? Theming.spacingLg : 0)
 
     // --- Swipe Geometry ---
-    readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
     readonly property int leftSwipeBuffer: Math.max(overshootBuffer * 4, cardWidth)
     readonly property int rightSwipeBuffer: overshootBuffer
 
@@ -87,7 +87,7 @@ Item {
             width: root.cardWidth
             height: root.targetHeight
             radius: Theming.radiusLg
-            color: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency)
+            color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency)
             layer.enabled: swipeHandler.active || root.exiting || root.snapping || entryAnim.running
             layer.smooth: true
 
@@ -287,9 +287,9 @@ Item {
         property: "x"
         from: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
         to: 0
-        duration: Theming.motionDurationFastSpatial
+        duration: MatusMotion.durationFastSpatial
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        easing.bezierCurve: MatusMotion.curveDefaultSpatial
     }
 
     ParallelAnimation {
@@ -304,18 +304,18 @@ Item {
             target: contentItem
             property: "x"
             to: 0
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: contentItem
             property: "opacity"
             to: 1
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: MatusMotion.curveFastEffects
         }
     }
 
@@ -333,16 +333,16 @@ Item {
             property: "x"
             // dismissed pop up always slide out right it looks nicer
             to: root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer
-            duration: Theming.plainDurationMedium1
+            duration: MatusMotion.durationMedium1
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.plainEasingStandardAccel
+            easing.bezierCurve: MatusMotion.curveStandardAccel
         }
 
         NumberAnimation {
             target: contentItem
             property: "opacity"
             to: 0
-            duration: Theming.plainDurationMedium1
+            duration: MatusMotion.durationMedium1
         }
     }
 }

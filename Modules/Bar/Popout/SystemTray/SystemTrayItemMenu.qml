@@ -315,9 +315,9 @@ StackView {
             property: "x"
             from: slideTransition.fromX
             to: slideTransition.toX
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
     }
 

@@ -160,8 +160,8 @@ RowLayout {
     }
 
     component ViewFade: NumberAnimation {
-        duration: Theming.motionDurationFastEffects
+        duration: MatusMotion.durationFastEffects
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.motionCurveFastEffects
+        easing.bezierCurve: MatusMotion.curveFastEffects
     }
 }

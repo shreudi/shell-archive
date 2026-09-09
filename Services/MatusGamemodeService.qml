@@ -60,15 +60,15 @@ Item {
             return false;
         switch (feature) {
         case "dnd":
-            return MatusConfig.gamemodeDnd;
+            return MatusConfig.services.gamemode.dnd;
         case "keepawake":
-            return MatusConfig.gamemodeKeepAwake;
+            return MatusConfig.services.gamemode.keepAwake;
         case "cava":
-            return MatusConfig.gamemodeCavaDisable;
+            return MatusConfig.services.gamemode.cavaDisable;
         case "wallpaper":
-            return MatusConfig.gamemodeWallpaperDisable;
+            return MatusConfig.services.gamemode.wallpaperDisable;
         case "fullscreen":
-            return MatusConfig.gamemodeDisableShellOnFullscreen;
+            return MatusConfig.services.gamemode.disableShellOnFullscreen;
         default:
             return false;
         }
@@ -105,32 +105,32 @@ Item {
     function applyHyprlandOverrides(): void {
         var parts = [];
 
-        if (MatusConfig.gamemodeHyprAnimations)
+        if (MatusConfig.services.gamemode.hyprAnimations)
             parts.push("animations = { enabled = false }");
 
         var dec = [];
-        if (MatusConfig.gamemodeHyprBlur)
+        if (MatusConfig.services.gamemode.hyprBlur)
             dec.push("blur = { enabled = false }");
-        if (MatusConfig.gamemodeHyprShadows)
+        if (MatusConfig.services.gamemode.hyprShadows)
             dec.push("shadow = { enabled = false }");
-        if (MatusConfig.gamemodeHyprOpaque)
+        if (MatusConfig.services.gamemode.hyprOpaque)
             dec.push("active_opacity = 1, inactive_opacity = 1, fullscreen_opacity = 1");
-        if (MatusConfig.gamemodeHyprGapsRounding)
+        if (MatusConfig.services.gamemode.hyprGapsRounding)
             dec.push("rounding = 0");
         if (dec.length > 0)
             parts.push("decoration = { " + dec.join(", ") + " }");
 
         var gen = [];
-        if (MatusConfig.gamemodeHyprTearing)
+        if (MatusConfig.services.gamemode.hyprTearing)
             gen.push("allow_tearing = true");
-        if (MatusConfig.gamemodeHyprGapsRounding)
+        if (MatusConfig.services.gamemode.hyprGapsRounding)
             gen.push("gaps_in = 0, gaps_out = 0");
         if (gen.length > 0)
             parts.push("general = { " + gen.join(", ") + " }");
 
         // Hardware Cursor is independent
         // Direct Scanout needs Hardware Cursor and Disable Shell on Fullscreen.
-        if (MatusConfig.gamemodeHyprHwCursor)
+        if (MatusConfig.services.gamemode.hyprHwCursor)
             parts.push("cursor = { no_hardware_cursors = false }");
         if (MatusConfig.gamemodeEffectiveDirectScanout)
             parts.push("render = { direct_scanout = true }");
@@ -148,21 +148,21 @@ Item {
     onActiveChanged: {
         if (root.active) {
             if (!root.restoring) {
-                root.prevDnd = MatusConfig.dndEnabled;
-                root.prevKeepAwake = MatusConfig.idleInhibited;
+                root.prevDnd = MatusConfig.appearance.dndEnabled;
+                root.prevKeepAwake = MatusState.idleInhibited;
                 root.prevCava = MatusCavaService.enabled;
                 root.prevWallpaper = MatusWallpaperService.enabled;
             }
 
-            if (MatusConfig.gamemodeDnd)
+            if (MatusConfig.services.gamemode.dnd)
                 MatusNotificationService.setDnd(true);
-            if (MatusConfig.gamemodeKeepAwake)
-                MatusConfig.idleInhibited = true;
-            if (MatusConfig.gamemodeDisableShellOnFullscreen)
-                MatusConfig.disableShellOnFullscreen = true;
-            if (MatusConfig.gamemodeCavaDisable)
+            if (MatusConfig.services.gamemode.keepAwake)
+                MatusState.idleInhibited = true;
+            if (MatusConfig.services.gamemode.disableShellOnFullscreen)
+                MatusState.disableShellOnFullscreen = true;
+            if (MatusConfig.services.gamemode.cavaDisable)
                 MatusCavaService.enabled = false;
-            if (MatusConfig.gamemodeWallpaperDisable)
+            if (MatusConfig.services.gamemode.wallpaperDisable)
                 MatusWallpaperService.enabled = false;
 
             root.applyHyprlandOverrides();
@@ -170,14 +170,14 @@ Item {
                 MatusOverlays.showTextOsd("sports_esports", "Game Mode ON");
             MatusLogger.log("Game", "Game Mode enabled (shell + Hyprland overrides applied)");
         } else {
-            if (MatusConfig.gamemodeDnd)
+            if (MatusConfig.services.gamemode.dnd)
                 MatusNotificationService.setDnd(root.prevDnd);
-            if (MatusConfig.gamemodeKeepAwake)
-                MatusConfig.idleInhibited = root.prevKeepAwake;
-            MatusConfig.disableShellOnFullscreen = false;
-            if (MatusConfig.gamemodeCavaDisable)
+            if (MatusConfig.services.gamemode.keepAwake)
+                MatusState.idleInhibited = root.prevKeepAwake;
+            MatusState.disableShellOnFullscreen = false;
+            if (MatusConfig.services.gamemode.cavaDisable)
                 MatusCavaService.enabled = root.prevCava;
-            if (MatusConfig.gamemodeWallpaperDisable)
+            if (MatusConfig.services.gamemode.wallpaperDisable)
                 MatusWallpaperService.enabled = root.prevWallpaper;
 
             root.restoreHyprlandOverrides();
@@ -206,7 +206,7 @@ Item {
 
         preload: false
         blockLoading: true
-        path: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/gamemode-state.json"
+        path: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/matushell/gamemode-state.json"
         onLoaded: {
             fileLoaded = true;
             if (adapter.active && !root.active) {

@@ -5,23 +5,289 @@ import QtQuick
 import QtCore
 import Quickshell.Io
 
+// Design token singleton — the single facade for all visual tokens: matugen
+// color roles, typography, scale multipliers, and dimension tokens. Motion
+// tokens live in MatusMotion; runtime volatile state in MatusState.
 Item {
     id: root
 
-    // --- Theme Management ---
+    // --- Public API: Theme Mode ---
 
+    // Active mode ("dark"/"light"), re-derived from matugen's `current` output
+    // so external `matugen -m <mode>` runs stay in sync (see updateAutoTheme).
     property string currentTheme: "dark"
+
+    // The mode matugen actually runs with: session override if active, else
+    // the persisted colorScheme preference.
+    readonly property string effectiveMode: overrideMode.length > 0 ? overrideMode : MatusConfig.wallpaper.colorScheme
+
+    // --- Public API: Color Roles ---
+    // 1:1 mapping of the matugen palette JSON (matushell.json) to M3 roles.
+    // Keep the mapping complete — do not consume Theming.colors.* directly.
+
+    readonly property color primary: colors.primary
+    readonly property color primaryOn: colors.on_primary
+    readonly property color primaryContainer: adaptContainer(colors.primary_container)
+    readonly property color primaryContainerOn: colors.on_primary_container
+    readonly property color primaryFixed: colors.primary_fixed
+    readonly property color primaryFixedDim: colors.primary_fixed_dim
+    readonly property color onPrimaryFixed: colors.on_primary_fixed
+    readonly property color onPrimaryFixedVariant: colors.on_primary_fixed_variant
+
+    readonly property color secondary: colors.secondary
+    readonly property color secondaryOn: colors.on_secondary
+    readonly property color secondaryContainer: adaptContainer(colors.secondary_container)
+    readonly property color secondaryContainerOn: colors.on_secondary_container
+    readonly property color secondaryFixed: colors.secondary_fixed
+    readonly property color secondaryFixedDim: colors.secondary_fixed_dim
+    readonly property color onSecondaryFixed: colors.on_secondary_fixed
+    readonly property color onSecondaryFixedVariant: colors.on_secondary_fixed_variant
+
+    readonly property color tertiary: colors.tertiary
+    readonly property color tertiaryOn: colors.on_tertiary
+    readonly property color tertiaryContainer: adaptContainer(colors.tertiary_container)
+    readonly property color tertiaryContainerOn: colors.on_tertiary_container
+    readonly property color tertiaryFixed: colors.tertiary_fixed
+    readonly property color tertiaryFixedDim: colors.tertiary_fixed_dim
+    readonly property color onTertiaryFixed: colors.on_tertiary_fixed
+    readonly property color onTertiaryFixedVariant: colors.on_tertiary_fixed_variant
+
+    readonly property color surface: colors.surface
+    readonly property color surfaceOn: colors.on_surface
+    readonly property color surfaceVariant: colors.surface_variant
+    readonly property color surfaceVariantOn: colors.on_surface_variant
+
+    readonly property color surfaceContainerLowest: colors.surface_container_lowest
+    readonly property color surfaceContainerLow: colors.surface_container_low
+    readonly property color surfaceContainer: colors.surface_container
+    readonly property color surfaceContainerHigh: colors.surface_container_high
+    readonly property color surfaceContainerHighest: colors.surface_container_highest
+
+    readonly property color surfaceBright: colors.surface_bright
+    readonly property color surfaceDim: colors.surface_dim
+    readonly property color surfaceTint: colors.surface_tint
+
+    readonly property color inversePrimary: colors.inverse_primary
+    readonly property color inverseSurface: colors.inverse_surface
+    readonly property color inverseOnSurface: colors.inverse_on_surface
+
+    readonly property color outline: colors.outline
+    readonly property color outlineVariant: colors.outline_variant
+
+    readonly property color error: colors.error
+    readonly property color errorOn: colors.on_error
+    readonly property color errorContainer: colors.error_container
+    readonly property color errorContainerOn: colors.on_error_container
+
+    readonly property color scrim: colors.scrim
+    readonly property color shadow: colors.shadow
+    readonly property color background: colors.background
+    readonly property color backgroundOn: colors.on_background
+
+    // --- Public API: Typography ---
+
+    readonly property string fontFamily: flexLoader.name
+    readonly property string fontFamilyDisplay: titanOneLoader.name
+    readonly property string fontFamilyMono: "Google Sans Code"
+    readonly property string fontFamilyNerd: "JetBrainsMono Nerd Font"
+    readonly property string fontFamilyIcon: "Material Symbols Rounded"
+
+    // Weights for non-variable fonts (mono, nerd); Flex text uses fontAxes*.
+    readonly property int fontWeightLight: Font.Light
+    readonly property int fontWeightNormal: Font.Normal
+    readonly property int fontWeightMedium: Font.Medium
+    readonly property int fontWeightDemiBold: Font.DemiBold
+    readonly property int fontWeightBold: Font.Bold
+
+    // Qt 6.7+ Font.variableAxes. These provide true intermediate weights that
+    // Font.* enums cannot (Font.Normal=400 but design wants 450; Font.DemiBold=600
+    // but design wants 550). Use these instead of font.weight for Flex text.
+    readonly property var fontAxesLight: ({
+            "wght": 300,
+            "wdth": 100
+        })
+    readonly property var fontAxesRegular: ({
+            "wght": 450,
+            "wdth": 100
+        })
+    readonly property var fontAxesMedium: ({
+            "wght": 500,
+            "wdth": 100
+        })
+    readonly property var fontAxesDemiBold: ({
+            "wght": 550,
+            "wdth": 100
+        })
+    readonly property var fontAxesBold: ({
+            "wght": 700,
+            "wdth": 100
+        })
+
+    // Grade compensation for dark mode (icons get lighter grade so light-on-dark
+    // reads as the same visual weight as dark-on-light).
+    readonly property int fontIconGrad: currentTheme === "dark" ? -25 : 0
+
+    // --- Public API: Scale Multipliers ---
+
+    readonly property real fontMultiplier: 0.6 + (MatusConfig.appearance.fontScale * 0.08)
+    readonly property real paddingMultiplier: 0.6 + (MatusConfig.appearance.paddingScale * 0.08)
+    readonly property real spacingMultiplier: 0.6 + (MatusConfig.appearance.spacingScale * 0.08)
+    readonly property real radiusMultiplier: MatusConfig.appearance.radiusScale / 5.0
+
+    // --- Public API: Font Size Tokens (scaled by fontMultiplier) ---
+
+    readonly property int fontSizeSmallest: Math.round(10 * fontMultiplier)
+    readonly property int fontSizeSmaller: Math.round(12 * fontMultiplier)
+    readonly property int fontSizeSmallie: Math.round(13 * fontMultiplier)
+    readonly property int fontSizeSmall: Math.round(15 * fontMultiplier)
+    readonly property int fontSizeNormal: Math.round(16 * fontMultiplier)
+    readonly property int fontSizeLarge: Math.round(17 * fontMultiplier)
+    readonly property int fontSizeLarger: Math.round(19 * fontMultiplier)
+    readonly property int fontSizeHuge: Math.round(22 * fontMultiplier)
+    readonly property int fontSizeHugeass: Math.round(23 * fontMultiplier)
+    readonly property int fontSizeTitle: Math.round(26 * fontMultiplier)
+    readonly property int fontSizeDisplay: Math.round(30 * fontMultiplier)
+
+    // --- Public API: Icon Size Tokens (scaled by fontMultiplier) ---
+
+    readonly property int iconSizeSm: Math.round(16 * fontMultiplier)
+    readonly property int iconSize: Math.round(18 * fontMultiplier)
+    readonly property int iconSizeMd: Math.round(20 * fontMultiplier)
+    readonly property int iconSizeLg: Math.round(22 * fontMultiplier)
+    readonly property int iconSizeXl: Math.round(24 * fontMultiplier)
+    readonly property int iconSizeXXl: Math.round(28 * fontMultiplier)
+
+    // --- Public API: Spacing Tokens (scaled by spacingMultiplier) ---
+
+    readonly property int spacingSm: Math.round(4 * spacingMultiplier)
+    readonly property int spacing: Math.round(8 * spacingMultiplier)
+    readonly property int spacingMd: Math.round(12 * spacingMultiplier)
+    readonly property int spacingLg: Math.round(16 * spacingMultiplier)
+    readonly property int spacingXl: Math.round(20 * spacingMultiplier)
+
+    // --- Public API: Radius Tokens (scaled by radiusMultiplier) ---
+
+    readonly property int radiusTrack: Math.round(4 * radiusMultiplier)
+    readonly property int radiusHandle: Math.round(5 * radiusMultiplier)
+    readonly property int radiusSm: Math.round(8 * radiusMultiplier)
+    readonly property int radius: Math.round(12 * radiusMultiplier)
+    readonly property int radiusMd: Math.round(16 * radiusMultiplier)
+    readonly property int radiusLg: Math.round(20 * radiusMultiplier)
+    readonly property int bulgeSize: Math.round(24 * radiusMultiplier)
+    readonly property int bulgeSizeSm: Math.round(22 * radiusMultiplier)
+    readonly property int radiusLockCard: 75
+    readonly property int radiusPill: 999
+
+    // --- Public API: Padding / Dimension Tokens (scaled by paddingMultiplier) ---
+
+    readonly property int rowHeight: Math.round(48 * paddingMultiplier)
+    readonly property int rowHeightSlim: Math.round(40 * paddingMultiplier)
+    readonly property int rowHeightTall: Math.round(56 * paddingMultiplier)
+    readonly property int rowHeightXtall: Math.round(72 * paddingMultiplier)
+    readonly property int rowHeightSliderTall: Math.round(60 * paddingMultiplier)
+    readonly property int rowHeightSliderXtall: Math.round(82 * paddingMultiplier)
+    readonly property int iconCircleSize: Math.round(32 * paddingMultiplier)
+    readonly property int toggleWidth: Math.round(47 * paddingMultiplier)
+    readonly property int toggleHeight: Math.round(29 * paddingMultiplier)
+    readonly property int toggleOutlineWidth: 2
+    readonly property int barHeight: Math.round(MatusConfig.bar.height * paddingMultiplier)
+    readonly property int barPillHeight: Math.round(30 * paddingMultiplier)
+    readonly property int barPadding: Math.round(8 * paddingMultiplier)
+    readonly property int panelPaddingSm: Math.round(10 * paddingMultiplier)
+    readonly property int panelPadding: Math.round(14 * paddingMultiplier)
+    readonly property int panelPaddingLg: Math.round(18 * paddingMultiplier)
+    readonly property int progressSize: Math.round(48 * paddingMultiplier)
+    readonly property int progressThickness: Math.round(4 * paddingMultiplier)
+
+    // --- Public API: Dock Dimension Tokens (scaled by paddingMultiplier) ---
+
+    readonly property int dockIconSize: Math.round(35 * paddingMultiplier)
+    readonly property int dockHeight: Math.round((MatusConfig.bar.mode === "connected" ? 52 : 58) * paddingMultiplier)
+    readonly property int dockPanelWidth: Math.round(520 * paddingMultiplier)
+    readonly property int dockMinWidth: Math.round(160 * paddingMultiplier)
+    readonly property int dockConnectedYOffset: MatusConfig.bar.mode === "connected" ? Math.round(4 * paddingMultiplier) : 0
+
+    // --- Public API: Opacity Tokens (unscaled) ---
+
+    readonly property real opacityHover: 0.08
+    readonly property real opacityPress: 0.12
+    readonly property real opacityDisabled: 0.38
+    readonly property real opacityHint: 0.6
+    readonly property real opacitySecondary: 0.7
+    readonly property real opacityNearFull: 0.9
+    readonly property real opacityScrim: 0.4
+    readonly property real opacityScrimHeavy: 0.5
+    readonly property real opacityScrimModal: 0.45
+
+    // --- Public API: Shadow Tokens (Hub window + centered modals + shell surface) ---
+
+    readonly property color modalShadowColor: shadow
+    readonly property real modalShadowOpacity: 0.3
+    readonly property real modalShadowBlur: 1.0
+    readonly property int modalShadowOffsetY: 0
+    readonly property int modalShadowOffsetX: 0
+
+    readonly property color shellShadowColor: shadow
+    readonly property real shellShadowOpacity: 0.7
+    readonly property int shellShadowBlurMax: 20
+
+    // --- Public API: Visualiser Palettes ---
+
+    readonly property var visualiserPalettes: [
+        {
+            "key": "primary",
+            "label": "Primary",
+            "main": primary,
+            "alt": inversePrimary
+        },
+        {
+            "key": "secondary",
+            "label": "Secondary",
+            "main": secondary,
+            "alt": primary
+        },
+        {
+            "key": "tertiary",
+            "label": "Tertiary",
+            "main": tertiary,
+            "alt": secondary
+        },
+        {
+            "key": "warm",
+            "label": "Warm",
+            "main": error,
+            "alt": tertiary
+        },
+        {
+            "key": "inverse",
+            "label": "Inverse",
+            "main": primaryContainer,
+            "alt": primary
+        }
+    ]
+
+    // --- Local State ---
 
     // Session-only override set by ThemeToggle (bar widget). When non-empty,
     // matugen uses this instead of the persisted colorScheme. Cleared by
-    // applyWallpaper() (next wallpaper reverts to persisted preference) and by
-    // setThemeMode() (Settings selection takes precedence).
-    property string _overrideMode: ""
+    // clearModeOverride() (next wallpaper reverts to the persisted preference)
+    // and by setThemeMode() (Settings selection takes precedence).
+    property string overrideMode: ""
 
-    // The mode matugen actually runs with: override if active, else persisted colorScheme.
-    readonly property string effectiveMode: _overrideMode.length > 0 ? _overrideMode : MatusConfig.colorScheme
+    // Parsed matugen palette; falls back to the baked-in scheme below until
+    // the first successful parse.
+    property var paletteData: fallbackPalette
 
-    readonly property var _defaultConfig: ({
+    readonly property var darkColors: paletteData.colors ? paletteData.colors.dark : ({})
+    readonly property var lightColors: paletteData.colors ? paletteData.colors.light : ({})
+    readonly property var colors: currentTheme === "dark" ? darkColors : lightColors
+
+    // matugen's `current` output — the source of truth for theme detection.
+    readonly property color currentColor: paletteData.current
+
+    // Baked-in fallback scheme used until the first matugen parse (and on
+    // parse failure) — same shape as the matugen quickshell.json output.
+    readonly property var fallbackPalette: ({
             "current": "#1a1110",
             "colors": {
                 "dark": {
@@ -130,343 +396,21 @@ Item {
                 }
             }
         })
-    property var config: _defaultConfig
 
-    readonly property var darkColors: config.colors ? config.colors.dark : ({})
-    readonly property var lightColors: config.colors ? config.colors.light : ({})
-    readonly property var colors: currentTheme === "dark" ? darkColors : lightColors
+    // --- Signals ---
 
-    readonly property color currentColor: config.current
-
-    readonly property color primary: colors.primary
-    readonly property color primaryOn: colors.on_primary
-    readonly property color primaryContainer: _adaptiveContainer(colors.primary_container)
-    readonly property color primaryContainerOn: colors.on_primary_container
-    readonly property color primaryFixed: colors.primary_fixed
-    readonly property color primaryFixedDim: colors.primary_fixed_dim
-    readonly property color onPrimaryFixed: colors.on_primary_fixed
-    readonly property color onPrimaryFixedVariant: colors.on_primary_fixed_variant
-
-    readonly property color secondary: colors.secondary
-    readonly property color secondaryOn: colors.on_secondary
-    readonly property color secondaryContainer: _adaptiveContainer(colors.secondary_container)
-    readonly property color secondaryContainerOn: colors.on_secondary_container
-    readonly property color secondaryFixed: colors.secondary_fixed
-    readonly property color secondaryFixedDim: colors.secondary_fixed_dim
-    readonly property color onSecondaryFixed: colors.on_secondary_fixed
-    readonly property color onSecondaryFixedVariant: colors.on_secondary_fixed_variant
-
-    readonly property color tertiary: colors.tertiary
-    readonly property color tertiaryOn: colors.on_tertiary
-    readonly property color tertiaryContainer: _adaptiveContainer(colors.tertiary_container)
-    readonly property color tertiaryContainerOn: colors.on_tertiary_container
-    readonly property color tertiaryFixed: colors.tertiary_fixed
-    readonly property color tertiaryFixedDim: colors.tertiary_fixed_dim
-    readonly property color onTertiaryFixed: colors.on_tertiary_fixed
-    readonly property color onTertiaryFixedVariant: colors.on_tertiary_fixed_variant
-
-    readonly property color surface: colors.surface
-    readonly property color surfaceOn: colors.on_surface
-    readonly property color surfaceVariant: colors.surface_variant
-    readonly property color surfaceVariantOn: colors.on_surface_variant
-
-    readonly property color surfaceContainerLowest: colors.surface_container_lowest
-    readonly property color surfaceContainerLow: colors.surface_container_low
-    readonly property color surfaceContainer: colors.surface_container
-    readonly property color surfaceContainerHigh: colors.surface_container_high
-    readonly property color surfaceContainerHighest: colors.surface_container_highest
-
-    readonly property color surfaceBright: colors.surface_bright
-    readonly property color surfaceDim: colors.surface_dim
-    readonly property color surfaceTint: colors.surface_tint
-
-    readonly property color inversePrimary: colors.inverse_primary
-    readonly property color inverseSurface: colors.inverse_surface
-    readonly property color inverseOnSurface: colors.inverse_on_surface
-
-    readonly property color outline: colors.outline
-    readonly property color outlineVariant: colors.outline_variant
-
-    readonly property color error: colors.error
-    readonly property color errorOn: colors.on_error
-    readonly property color errorContainer: colors.error_container
-    readonly property color errorContainerOn: colors.on_error_container
-
-    readonly property color scrim: colors.scrim
-    readonly property color shadow: colors.shadow
-
-    readonly property color sourceColor: colors.source_color
-
-    // --- Modal Shadow Tokens (Hub window + centered modals) ---
-    readonly property color modalShadowColor: shadow
-    readonly property real modalShadowOpacity: 0.3
-    readonly property real modalShadowBlur: 1.0
-    readonly property int modalShadowOffsetY: 0
-    readonly property int modalShadowOffsetX: 0
-
-    // --- Shell Shadow Tokens (unified shell surface) ---
-    readonly property color shellShadowColor: shadow
-    readonly property real shellShadowOpacity: 0.7
-    readonly property int shellShadowBlurMax: 20
-
-    readonly property color background: colors.background
-    readonly property color backgroundOn: colors.on_background
-
-    // --- Font Families ---
-
-    readonly property string fontFamily: flexLoader.name
-    readonly property string fontFamilyDisplay: titanOneLoader.name
-    readonly property string fontFamilyMono: "Google Sans Code"
-    readonly property string fontFamilyNerd: "JetBrainsMono Nerd Font"
-    readonly property string fontFamilyIcon: "Material Symbols Rounded"
-
-    // --- Font Weights ---
-
-    readonly property int fontWeightLight: Font.Light
-    readonly property int fontWeightNormal: Font.Normal
-    readonly property int fontWeightMedium: Font.Medium
-    readonly property int fontWeightDemiBold: Font.DemiBold
-    readonly property int fontWeightBold: Font.Bold
-
-    // --- Variable Font Axes (Google Sans Flex) ---
-    // Qt 6.7+ Font.variableAxes. These provide true intermediate weights that
-    // Font.* enums cannot (Font.Normal=400 but design wants 450; Font.DemiBold=600
-    // but design wants 550). Use these instead of font.weight for Flex text.
-    readonly property var fontAxesLight: ({
-            "wght": 300,
-            "wdth": 100
-        })
-    readonly property var fontAxesRegular: ({
-            "wght": 450,
-            "wdth": 100
-        })
-    readonly property var fontAxesMedium: ({
-            "wght": 500,
-            "wdth": 100
-        })
-    readonly property var fontAxesDemiBold: ({
-            "wght": 550,
-            "wdth": 100
-        })
-    readonly property var fontAxesBold: ({
-            "wght": 700,
-            "wdth": 100
-        })
-
-    // --- Material Symbols Icon Grade ---
-    // Grade compensation for dark mode (icons get lighter grade so light-on-dark
-    // reads as the same visual weight as dark-on-light).
-    readonly property int fontIconGrad: currentTheme === "dark" ? -25 : 0
-
-    // --- Scale Multipliers ---
-
-    readonly property real fontMultiplier: 0.6 + (MatusConfig.fontScale * 0.08)
-    readonly property real paddingMultiplier: 0.6 + (MatusConfig.paddingScale * 0.08)
-    readonly property real spacingMultiplier: 0.6 + (MatusConfig.spacingScale * 0.08)
-    readonly property real radiusMultiplier: MatusConfig.radiusScale / 5.0
-
-    // --- Font Size Tokens (scaled by fontMultiplier) ---
-
-    readonly property int fontSizeSmallest: Math.round(10 * fontMultiplier)
-    readonly property int fontSizeSmaller: Math.round(12 * fontMultiplier)
-    readonly property int fontSizeSmallie: Math.round(13 * fontMultiplier)
-    readonly property int fontSizeSmall: Math.round(15 * fontMultiplier)
-    readonly property int fontSizeNormal: Math.round(16 * fontMultiplier)
-    readonly property int fontSizeLarge: Math.round(17 * fontMultiplier)
-    readonly property int fontSizeLarger: Math.round(19 * fontMultiplier)
-    readonly property int fontSizeHuge: Math.round(22 * fontMultiplier)
-    readonly property int fontSizeHugeass: Math.round(23 * fontMultiplier)
-    readonly property int fontSizeTitle: Math.round(26 * fontMultiplier)
-    readonly property int fontSizeDisplay: Math.round(30 * fontMultiplier)
-
-    // --- Icon Size Tokens (scaled by fontMultiplier) ---
-
-    readonly property int iconSizeSm: Math.round(16 * fontMultiplier)
-    readonly property int iconSize: Math.round(18 * fontMultiplier)
-    readonly property int iconSizeMd: Math.round(20 * fontMultiplier)
-    readonly property int iconSizeLg: Math.round(22 * fontMultiplier)
-    readonly property int iconSizeXl: Math.round(24 * fontMultiplier)
-    readonly property int iconSizeXXl: Math.round(28 * fontMultiplier)
-
-    // --- Spacing Tokens (scaled by spacingMultiplier) ---
-
-    readonly property int spacingSm: Math.round(4 * spacingMultiplier)
-    readonly property int spacing: Math.round(8 * spacingMultiplier)
-    readonly property int spacingMd: Math.round(12 * spacingMultiplier)
-    readonly property int spacingLg: Math.round(16 * spacingMultiplier)
-    readonly property int spacingXl: Math.round(20 * spacingMultiplier)
-
-    // --- Radius Tokens (scaled by radiusMultiplier) ---
-
-    readonly property int radiusTrack: Math.round(4 * radiusMultiplier)
-    readonly property int radiusHandle: Math.round(5 * radiusMultiplier)
-    readonly property int radiusSm: Math.round(8 * radiusMultiplier)
-    readonly property int radius: Math.round(12 * radiusMultiplier)
-    readonly property int radiusMd: Math.round(16 * radiusMultiplier)
-    readonly property int radiusLg: Math.round(20 * radiusMultiplier)
-    readonly property int bulgeSize: Math.round(24 * radiusMultiplier)
-    readonly property int bulgeSizeSm: Math.round(22 * radiusMultiplier)
-    readonly property int radiusLockCard: 75
-    readonly property int radiusPill: 999
-
-    // --- Padding / Dimension Tokens (scaled by paddingMultiplier) ---
-
-    readonly property int rowHeight: Math.round(48 * paddingMultiplier)
-    readonly property int rowHeightSlim: Math.round(40 * paddingMultiplier)
-    readonly property int rowHeightTall: Math.round(56 * paddingMultiplier)
-    readonly property int rowHeightXtall: Math.round(72 * paddingMultiplier)
-    readonly property int rowHeightSliderTall: Math.round(60 * paddingMultiplier)
-    readonly property int rowHeightSliderXtall: Math.round(82 * paddingMultiplier)
-    readonly property int iconCircleSize: Math.round(32 * paddingMultiplier)
-    readonly property int toggleWidth: Math.round(47 * paddingMultiplier)
-    readonly property int toggleHeight: Math.round(29 * paddingMultiplier)
-    readonly property int toggleOutlineWidth: 2
-    readonly property int barHeight: Math.round(MatusConfig.barHeight * paddingMultiplier)
-    readonly property int barPillHeight: Math.round(30 * paddingMultiplier)
-    readonly property int barPadding: Math.round(8 * paddingMultiplier)
-    readonly property int barMargin: Math.round(10 * paddingMultiplier)
-    readonly property int barMarginSide: Math.round(20 * paddingMultiplier)
-    readonly property int panelPaddingSm: Math.round(10 * paddingMultiplier)
-    readonly property int panelPadding: Math.round(14 * paddingMultiplier)
-    readonly property int panelPaddingLg: Math.round(18 * paddingMultiplier)
-    readonly property int progressSize: Math.round(48 * paddingMultiplier)
-    readonly property int progressThickness: Math.round(4 * paddingMultiplier)
-
-    // --- Dock Dimension Tokens (scaled by paddingMultiplier) ---
-
-    readonly property int dockIconSize: Math.round(35 * paddingMultiplier)
-    readonly property int dockHeight: Math.round((MatusConfig.barMode === "connected" ? 52 : 58) * paddingMultiplier)
-    readonly property int dockPanelWidth: Math.round(520 * paddingMultiplier)
-    readonly property int dockMinWidth: Math.round(160 * paddingMultiplier)
-    readonly property int dockConnectedYOffset: MatusConfig.barMode === "connected" ? Math.round(4 * paddingMultiplier) : 0
-
-    // --- Opacity Tokens (unscaled) ---
-
-    readonly property real opacityHover: 0.08
-    readonly property real opacityPress: 0.12
-    readonly property real opacityDisabled: 0.38
-    readonly property real opacityHint: 0.6
-    readonly property real opacitySecondary: 0.7
-    readonly property real opacityNearFull: 0.9
-    readonly property real opacityScrim: 0.4
-    readonly property real opacityScrimHeavy: 0.5
-    readonly property real opacityScrimModal: 0.45
-
-    // --- Plain Duration Tokens (scaled by animSpeedScale / 100) ---
-
-    readonly property int plainDurationShort1: Math.max(1, Math.round(50 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationShort2: Math.max(1, Math.round(100 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationShort3: Math.max(1, Math.round(150 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationShort4: Math.max(1, Math.round(200 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationMedium1: Math.max(1, Math.round(250 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationMedium2: Math.max(1, Math.round(300 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationMedium3: Math.max(1, Math.round(350 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationMedium4: Math.max(1, Math.round(400 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationLong1: Math.max(1, Math.round(450 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationLong2: Math.max(1, Math.round(500 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationLong3: Math.max(1, Math.round(550 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationLong4: Math.max(1, Math.round(600 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationExtraLong1: Math.max(1, Math.round(700 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationExtraLong2: Math.max(1, Math.round(800 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationExtraLong3: Math.max(1, Math.round(900 * MatusConfig.animSpeedScale / 100))
-    readonly property int plainDurationExtraLong4: Math.max(1, Math.round(1000 * MatusConfig.animSpeedScale / 100))
-
-    // --- Motion Curve Tokens (scheme-aware, M3 spring approximations) ---
-    // Scheme (Expressive/Standard) toggled by animOvershootEnabled
-    // Spatial curves overshoot in Expressive, clean in Standard
-    // Effects curves never overshoot (identical in both schemes)
-
-    // Internal raw bezier approximations (not consumed outside Theming.qml)
-    readonly property var _expressiveFastSpatial: [0.42, 1.67, 0.21, 0.9, 1, 1]
-    readonly property var _expressiveDefaultSpatial: [0.38, 1.21, 0.22, 1, 1, 1]
-    readonly property var _expressiveSlowSpatial: [0.39, 1.29, 0.35, 0.98, 1, 1]
-    readonly property var _expressiveFastEffects: [0.31, 0.94, 0.34, 1, 1, 1]
-    readonly property var _expressiveDefaultEffects: [0.34, 0.80, 0.34, 1, 1, 1]
-    readonly property var _expressiveSlowEffects: [0.34, 0.88, 0.34, 1, 1, 1]
-
-    readonly property var _standardFastSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
-    readonly property var _standardDefaultSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
-    readonly property var _standardSlowSpatial: [0.27, 1.06, 0.18, 1, 1, 1]
-
-    // Scheme-aware motion curves
-    readonly property var motionCurveFastSpatial: MatusConfig.animOvershootEnabled ? _expressiveFastSpatial : _standardFastSpatial
-    readonly property var motionCurveDefaultSpatial: MatusConfig.animOvershootEnabled ? _expressiveDefaultSpatial : _standardDefaultSpatial
-    readonly property var motionCurveSlowSpatial: MatusConfig.animOvershootEnabled ? _expressiveSlowSpatial : _standardSlowSpatial
-    readonly property var motionCurveFastEffects: _expressiveFastEffects
-    readonly property var motionCurveDefaultEffects: _expressiveDefaultEffects
-    readonly property var motionCurveSlowEffects: _expressiveSlowEffects
-
-    // Paired motion durations (M3 recommended, scaled by animSpeedScale)
-    readonly property int motionDurationFastSpatial: plainDurationMedium3
-    readonly property int motionDurationDefaultSpatial: plainDurationLong2
-    readonly property int motionDurationSlowSpatial: Math.max(1, Math.round((MatusConfig.animOvershootEnabled ? 650 : 750) * MatusConfig.animSpeedScale / 100))
-    readonly property int motionDurationFastEffects: plainDurationShort3
-    readonly property int motionDurationDefaultEffects: plainDurationShort4
-    readonly property int motionDurationSlowEffects: plainDurationMedium2
-
-    // --- Plain Easing Tokens ---
-    // Non-spring easing curves for specific motion patterns (path animations, enter/exit)
-
-    readonly property var plainEasingStandard: [0.2, 0, 0, 1, 1, 1]
-    readonly property var plainEasingStandardDecel: [0, 0, 0, 1, 1, 1]
-    readonly property var plainEasingStandardAccel: [0.3, 0, 1, 1, 1, 1]
-
-    readonly property var plainEasingEmphasized: [0.2, 0.6, 0, 1, 1, 1]
-    readonly property var plainEasingEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
-    readonly property var plainEasingEmphasizedAccel: [0.3, 0, 0.8, 0.15, 1, 1]
-
-    // --- Overshoot Tokens ---
-
-    readonly property real _overshootMul: MatusConfig.animOvershootStrength / 100
-    readonly property real panelOvershootScale: 0.88 * _overshootMul
-    readonly property real panelOvershootOffset: 44 * _overshootMul
-    readonly property int panelOvershootBuffer: Math.round(33 * _overshootMul)
-
-    // --- Visualiser Palettes ---
-    readonly property var visualiserPalettes: [
-        {
-            "key": "primary",
-            "label": "Primary",
-            "main": primary,
-            "alt": inversePrimary
-        },
-        {
-            "key": "secondary",
-            "label": "Secondary",
-            "main": secondary,
-            "alt": primary
-        },
-        {
-            "key": "tertiary",
-            "label": "Tertiary",
-            "main": tertiary,
-            "alt": secondary
-        },
-        {
-            "key": "warm",
-            "label": "Warm",
-            "main": error,
-            "alt": tertiary
-        },
-        {
-            "key": "inverse",
-            "label": "Inverse",
-            "main": primaryContainer,
-            "alt": primary
-        }
-    ]
-
-    // Emitted to request a matugen recolor. MatusWallpaperService connects to re-run
-    // matugen. Emitted by setThemeMode (theme toggle) AND by generator toggle / command
-    // submit. Auto-detect (updateAutoTheme) does NOT emit this.
+    // Emitted to request a matugen recolor. MatusMatugenService connects to
+    // re-run matugen. Emitted by setThemeMode (theme toggle) AND by generator
+    // toggle / command submit. Auto-detect (updateAutoTheme) does NOT emit this.
     signal recolorRequested
 
-    // Emitted only by setThemeMode on a user dark/light mode change. OSD connects to
-    // show instant feedback. Generator toggle / command submit do NOT emit this, so
-    // they recolor without popping a misleading "Dark/Light Theme" OSD.
+    // Emitted only by setThemeMode on a user dark/light mode change. OSD
+    // connects to show instant feedback. Generator toggle / command submit do
+    // NOT emit this, so they recolor without popping a misleading
+    // "Dark/Light Theme" OSD.
     signal themeModeChanged
 
-    // --- Helper Functions ---
+    // --- Theme Mode Functions ---
 
     // Re-derive the displayed theme from matugen's `current` output (the source of
     // truth). Runs on colorFile load + onCurrentColorChanged, so it catches both
@@ -479,22 +423,22 @@ Item {
             currentTheme = detected;
             MatusLogger.log("Theme", "Synced to " + detected + " (from matugen output)");
         }
-        if (MatusConfig.colorScheme !== "smart" && MatusConfig.colorScheme !== detected)
-            MatusConfig.colorScheme = detected;
+        if (MatusConfig.wallpaper.colorScheme !== "smart" && MatusConfig.wallpaper.colorScheme !== detected)
+            MatusConfig.wallpaper.colorScheme = detected;
     }
 
     // User-requested mode change: persist + flip currentTheme immediately + trigger a
     // matugen recolor. "smart" skips the instant flip (currentTheme is set later by
     // updateAutoTheme when matugen completes) and the OSD signal (which says Dark/Light).
     function setThemeMode(mode) {
-        if (MatusConfig.colorScheme === mode && _overrideMode.length === 0)
+        if (MatusConfig.wallpaper.colorScheme === mode && overrideMode.length === 0)
             return;
-        _overrideMode = "";
-        MatusConfig.colorScheme = mode;
+        overrideMode = "";
+        MatusConfig.wallpaper.colorScheme = mode;
         if (mode !== "smart")
             currentTheme = mode;
         MatusLogger.log("Theme", "Recoloring to " + mode);
-        if (MatusConfig.wallpaperEnabled)
+        if (MatusConfig.wallpaper.enabled)
             recolorRequested();
         if (mode !== "smart")
             themeModeChanged();
@@ -505,19 +449,20 @@ Item {
     // is cleared on the next applyWallpaper() call.
     function toggleTheme() {
         var mode = currentTheme === "dark" ? "light" : "dark";
-        _overrideMode = mode;
+        overrideMode = mode;
         currentTheme = mode;
         MatusLogger.log("Theme", "Session override: " + mode);
-        if (MatusConfig.wallpaperEnabled)
+        if (MatusConfig.wallpaper.enabled)
             recolorRequested();
         themeModeChanged();
     }
 
-    // Scales a raw animation duration/delay (ms) by the user's anim speed.
-    // Clamped to 1ms so scaled animations never degenerate into instant jumps.
-    function scaledMs(base) {
-        return Math.max(1, Math.round(base * MatusConfig.animSpeedScale / 100));
+    // Drops any session override so the persisted colorScheme applies again.
+    function clearModeOverride() {
+        overrideMode = "";
     }
+
+    // --- Color Helper Functions ---
 
     function withAlpha(baseColor, alpha) {
         return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha);
@@ -529,7 +474,7 @@ Item {
         return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
     }
 
-    // Palette preset for a MatusConfig.visualiserColor key — unknown/stale
+    // Palette preset for a MatusConfig.visualiser.color key — unknown/stale
     // persisted values fall back to the default primary preset.
     function visualiserPalette(key) {
         for (let i = 0; i < visualiserPalettes.length; i++) {
@@ -540,9 +485,11 @@ Item {
         return visualiserPalettes[0];
     }
 
+    // --- Internal Functions ---
+
     // Scales RGB channels uniformly to darken/saturate container colors in light theme
     // preventing them from washing out on transparent/blurred panels.
-    function _adaptiveContainer(c) {
+    function adaptContainer(c) {
         if (currentTheme === "dark")
             return c;
 
@@ -562,21 +509,23 @@ Item {
         return Qt.hsla(h, newSaturation, newLightness, colorObj.a);
     }
 
-    function _parseColors() {
+    function parseColors() {
         try {
             var text = colorFile.text();
             if (text)
-                root.config = JSON.parse(text);
+                root.paletteData = JSON.parse(text);
         } catch (e) {
             MatusLogger.error("Theme", "Failed to parse color file: " + e);
         }
     }
 
     Component.onCompleted: {
-        _parseColors();
+        parseColors();
         updateAutoTheme();
     }
     onCurrentColorChanged: updateAutoTheme()
+
+    // --- Palette Persistence ---
 
     Timer {
         id: colorReloadTimer
@@ -596,10 +545,10 @@ Item {
         // ponytail: debounce to avoid reading half-written matugen JSON
         onFileChanged: colorReloadTimer.restart()
         onLoaded: {
-            _parseColors();
+            parseColors();
             updateAutoTheme();
             // ponytail: re-apply dynamic alpha/blur rules wiped by Hyprland's matugen-triggered config reload
-            MatusConfig._updateHyprlandIgnoreAlpha();
+            MatusConfig.updateHyprlandIgnoreAlpha();
         }
     }
 

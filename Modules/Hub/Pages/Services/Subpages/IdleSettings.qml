@@ -20,12 +20,12 @@ HubPageBase {
         last: false
         iconName: "lock"
         title: "Auto Lock"
-        subtitle: MatusConfig.idleLockEnabled ? "After " + MatusConfig.idleLockTimeout + " seconds idle" : "Disabled"
-        active: MatusConfig.idleLockEnabled
-        checked: MatusConfig.idleLockEnabled
+        subtitle: MatusConfig.services.idle.lockEnabled ? "After " + MatusConfig.services.idle.lockTimeout + " seconds idle" : "Disabled"
+        active: MatusConfig.services.idle.lockEnabled
+        checked: MatusConfig.services.idle.lockEnabled
         onToggled: {
-            MatusConfig.idleLockEnabled = !MatusConfig.idleLockEnabled;
-            MatusLogger.log("Set", "Auto lock " + (MatusConfig.idleLockEnabled ? "enabled" : "disabled"));
+            MatusConfig.services.idle.lockEnabled = !MatusConfig.services.idle.lockEnabled;
+            MatusLogger.log("Set", "Auto lock " + (MatusConfig.services.idle.lockEnabled ? "enabled" : "disabled"));
         }
     }
 
@@ -34,15 +34,15 @@ HubPageBase {
         last: false
         title: "Lock Timeout"
         iconName: "schedule"
-        value: MatusConfig.idleLockTimeout
+        value: MatusConfig.services.idle.lockTimeout
         from: 10
         to: 3600
         stepSize: 30
         suffix: "s"
-        enabled: MatusConfig.idleLockEnabled
-        active: MatusConfig.idleLockEnabled
+        enabled: MatusConfig.services.idle.lockEnabled
+        active: MatusConfig.services.idle.lockEnabled
         onValueModified: function (v) {
-            MatusConfig.idleLockTimeout = v;
+            MatusConfig.services.idle.lockTimeout = v;
             MatusLogger.log("Set", "Lock timeout set to " + v + " seconds");
         }
     }
@@ -52,12 +52,12 @@ HubPageBase {
         last: true
         iconName: "lock_clock"
         title: "Lock Before Sleep"
-        subtitle: MatusConfig.idleLockBeforeSleep ? "Locks screen on suspend and screen off" : "Disabled"
-        active: MatusConfig.idleLockBeforeSleep
-        checked: MatusConfig.idleLockBeforeSleep
+        subtitle: MatusConfig.services.idle.lockBeforeSleep ? "Locks screen on suspend and screen off" : "Disabled"
+        active: MatusConfig.services.idle.lockBeforeSleep
+        checked: MatusConfig.services.idle.lockBeforeSleep
         onToggled: {
-            MatusConfig.idleLockBeforeSleep = !MatusConfig.idleLockBeforeSleep;
-            MatusLogger.log("Set", "Lock before sleep " + (MatusConfig.idleLockBeforeSleep ? "enabled" : "disabled"));
+            MatusConfig.services.idle.lockBeforeSleep = !MatusConfig.services.idle.lockBeforeSleep;
+            MatusLogger.log("Set", "Lock before sleep " + (MatusConfig.services.idle.lockBeforeSleep ? "enabled" : "disabled"));
         }
     }
 
@@ -72,12 +72,12 @@ HubPageBase {
         last: false
         iconName: "bedtime"
         title: "Screen Off"
-        subtitle: MatusConfig.idleScreenOffEnabled ? "After " + MatusConfig.idleScreenOffTimeout + " seconds idle" : "Disabled"
-        active: MatusConfig.idleScreenOffEnabled
-        checked: MatusConfig.idleScreenOffEnabled
+        subtitle: MatusConfig.services.idle.screenOffEnabled ? "After " + MatusConfig.services.idle.screenOffTimeout + " seconds idle" : "Disabled"
+        active: MatusConfig.services.idle.screenOffEnabled
+        checked: MatusConfig.services.idle.screenOffEnabled
         onToggled: {
-            MatusConfig.idleScreenOffEnabled = !MatusConfig.idleScreenOffEnabled;
-            MatusLogger.log("Set", "Screen off " + (MatusConfig.idleScreenOffEnabled ? "enabled" : "disabled"));
+            MatusConfig.services.idle.screenOffEnabled = !MatusConfig.services.idle.screenOffEnabled;
+            MatusLogger.log("Set", "Screen off " + (MatusConfig.services.idle.screenOffEnabled ? "enabled" : "disabled"));
         }
     }
 
@@ -86,15 +86,15 @@ HubPageBase {
         last: true
         title: "Screen Off Timeout"
         iconName: "schedule"
-        value: MatusConfig.idleScreenOffTimeout
+        value: MatusConfig.services.idle.screenOffTimeout
         from: 10
         to: 3600
         stepSize: 30
         suffix: "s"
-        enabled: MatusConfig.idleScreenOffEnabled
-        active: MatusConfig.idleScreenOffEnabled
+        enabled: MatusConfig.services.idle.screenOffEnabled
+        active: MatusConfig.services.idle.screenOffEnabled
         onValueModified: function (v) {
-            MatusConfig.idleScreenOffTimeout = v;
+            MatusConfig.services.idle.screenOffTimeout = v;
             MatusLogger.log("Set", "Screen off timeout set to " + v + " seconds");
         }
     }
@@ -111,12 +111,12 @@ HubPageBase {
         iconName: "power_settings_new"
         iconActiveName: "bedtime"
         title: "Auto Suspend"
-        subtitle: MatusConfig.idleSuspendEnabled ? "After " + MatusConfig.idleSuspendTimeout + " seconds idle" : "Disabled"
-        active: MatusConfig.idleSuspendEnabled
-        checked: MatusConfig.idleSuspendEnabled
+        subtitle: MatusConfig.services.idle.suspendEnabled ? "After " + MatusConfig.services.idle.suspendTimeout + " seconds idle" : "Disabled"
+        active: MatusConfig.services.idle.suspendEnabled
+        checked: MatusConfig.services.idle.suspendEnabled
         onToggled: {
-            MatusConfig.idleSuspendEnabled = !MatusConfig.idleSuspendEnabled;
-            MatusLogger.log("Set", "Auto suspend " + (MatusConfig.idleSuspendEnabled ? "enabled" : "disabled"));
+            MatusConfig.services.idle.suspendEnabled = !MatusConfig.services.idle.suspendEnabled;
+            MatusLogger.log("Set", "Auto suspend " + (MatusConfig.services.idle.suspendEnabled ? "enabled" : "disabled"));
         }
     }
 
@@ -125,15 +125,15 @@ HubPageBase {
         last: true
         title: "Suspend Timeout"
         iconName: "schedule"
-        value: MatusConfig.idleSuspendTimeout
+        value: MatusConfig.services.idle.suspendTimeout
         from: 10
         to: 3600
         stepSize: 30
         suffix: "s"
-        enabled: MatusConfig.idleSuspendEnabled
-        active: MatusConfig.idleSuspendEnabled
+        enabled: MatusConfig.services.idle.suspendEnabled
+        active: MatusConfig.services.idle.suspendEnabled
         onValueModified: function (v) {
-            MatusConfig.idleSuspendTimeout = v;
+            MatusConfig.services.idle.suspendTimeout = v;
             MatusLogger.log("Set", "Suspend timeout set to " + v + " seconds");
         }
     }

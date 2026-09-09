@@ -17,7 +17,7 @@ SequentialAnimation {
     }
 
     PauseAnimation {
-        duration: Theming.scaledMs(root.delayBase)
+        duration: MatusMotion.scaledMs(root.delayBase)
     }
 
     NumberAnimation {
@@ -25,8 +25,8 @@ SequentialAnimation {
         property: "opacity"
         from: 0.0
         to: 1.0
-        duration: Theming.motionDurationSlowEffects
+        duration: MatusMotion.durationSlowEffects
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.motionCurveSlowEffects
+        easing.bezierCurve: MatusMotion.curveSlowEffects
     }
 }

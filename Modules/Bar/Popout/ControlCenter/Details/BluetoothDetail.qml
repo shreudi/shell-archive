@@ -276,7 +276,7 @@ Rectangle {
 
                         Behavior on opacity {
                             NumberAnimation {
-                                duration: Theming.plainDurationMedium3
+                                duration: MatusMotion.durationMedium3
                             }
                         }
                     }

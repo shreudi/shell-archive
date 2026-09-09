@@ -38,17 +38,17 @@ Item {
 
     // Material pager slots: never below wsMinCount, grows with real workspaces, hard-capped at 6.
     // Min (always-visible floor) and max (pager wrap width) stay independent concerns.
-    readonly property int wsShownCount: Math.min(6, Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId))
+    readonly property int wsShownCount: Math.min(6, Math.max(MatusConfig.appearance.wsMinCount, root.maxWorkspaceId))
 
-    implicitWidth: MatusConfig.wsStyle === "material" ? materialView.implicitWidth : gnomeView.implicitWidth
-    implicitHeight: MatusConfig.wsStyle === "material" ? materialView.implicitHeight : gnomeView.implicitHeight
+    implicitWidth: MatusConfig.appearance.wsStyle === "material" ? materialView.implicitWidth : gnomeView.implicitWidth
+    implicitHeight: MatusConfig.appearance.wsStyle === "material" ? materialView.implicitHeight : gnomeView.implicitHeight
 
     // GNOME-style workspace dots view
     Item {
         id: gnomeView
 
         anchors.fill: parent
-        visible: MatusConfig.wsStyle === "gnome"
+        visible: MatusConfig.appearance.wsStyle === "gnome"
 
         implicitWidth: row.implicitWidth + pillPadH * 2
         implicitHeight: row.implicitHeight + pillPadV * 2
@@ -57,7 +57,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
         }
 
         // Workspace dots row
@@ -70,7 +70,7 @@ Item {
             Repeater {
                 // Only create dots when this view is active — avoids keeping a
                 // second full set of reactive items alive on the bar hot path.
-                model: gnomeView.visible ? Math.max(MatusConfig.wsMinCount, root.maxWorkspaceId) : 0
+                model: gnomeView.visible ? Math.max(MatusConfig.appearance.wsMinCount, root.maxWorkspaceId) : 0
 
                 Rectangle {
                     id: wsDot
@@ -84,7 +84,7 @@ Item {
                     property bool isActive: ws ? ws.active : false
                     property bool isOccupied: ws ? (!ws.active && ws.toplevels?.values?.length > 0) : false
 
-                    visible: wsId <= MatusConfig.wsMinCount || isRelevant
+                    visible: wsId <= MatusConfig.appearance.wsMinCount || isRelevant
                     Layout.preferredWidth: visible ? (isActive ? Math.round(38 * root.s) : Math.round(8 * root.s)) : 0
                     Layout.preferredHeight: visible ? Math.round(8 * root.fs) : 0
                     Layout.alignment: Qt.AlignVCenter
@@ -96,9 +96,9 @@ Item {
                         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
                         NumberAnimation {
-                            duration: Theming.motionDurationFastSpatial
+                            duration: MatusMotion.durationFastSpatial
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                            easing.bezierCurve: MatusMotion.curveFastSpatial
                         }
                     }
 
@@ -136,7 +136,7 @@ Item {
         id: materialView
 
         anchors.fill: parent
-        visible: MatusConfig.wsStyle === "material"
+        visible: MatusConfig.appearance.wsStyle === "material"
         wsMap: root.wsMap
         shownCount: root.wsShownCount
     }
@@ -153,7 +153,7 @@ Item {
 
         onWheel: wheel => {
             // Material mode walks workspaces sequentially; display positions wrap via the pager offset
-            if (MatusConfig.wsStyle === "material") {
+            if (MatusConfig.appearance.wsStyle === "material") {
                 const target = WheelHelper.nextSequentialWorkspaceId(Hyprland.workspaces.values, wheel.angleDelta.y);
                 if (!target)
                     return;
