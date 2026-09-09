@@ -7,11 +7,11 @@ This document details the unified spring animation token system, layout height t
 
 ## 1. The Spring-Based Motion System
 
-Matushell uses physics-based spring curves approximated via cubic bezier curves (`Easing.BezierSpline`). Timing is scaled globally by `MatusConfig.animSpeedScale` (50–200%).
+Matushell uses physics-based spring curves approximated via cubic bezier curves (`Easing.BezierSpline`). Timing is scaled globally by `MatusConfig.animation.speedScale` (50–200%).
 
 ### 1.1 Schemes (Product-Level)
-*   **Expressive Scheme (`animOvershootEnabled = true`):** Spatial springs bounce past target values. Overshoot is scaled by `MatusConfig.animOvershootStrength`.
-*   **Standard Scheme (`animOvershootEnabled = false`):** Spatial springs ease smoothly into place with no bounce.
+*   **Expressive Scheme (`MatusConfig.animation.overshootEnabled = true`):** Spatial springs bounce past target values. Overshoot is scaled by `MatusConfig.animation.overshootStrength`.
+*   **Standard Scheme (`MatusConfig.animation.overshootEnabled = false`):** Spatial springs ease smoothly into place with no bounce.
 * *Note:* Effects curves (color, opacity) are identical in both schemes and never overshoot. Centered overlays use effects curves (with no overshoot) for all animations. Anchored overlays use spatial curves in both connected and floating modes.
 
 ### 1.2 Curve & Duration Pairings
@@ -132,7 +132,7 @@ Used for launcher drawers and panels that curve into the screen edge rather than
 *   **Bulge Offset:** The nominal content starts at `x = bulgeStrength`.
 *   **Bounce Offset Compensation:** When a hugging panel has overshoot enabled and lifts off the floor, a gap appears at the bottom. Compensate by adding the overshoot offset to the shape's height:
 ```qml
-readonly property real _bounceOffset: MatusConfig.animOvershootEnabled
+readonly property real _bounceOffset: MatusConfig.animation.overshootEnabled
     ? overshoot * MatusMotion.panelOvershootOffset : 0
 Shape {
     property real h: container.height + container._bounceOffset
@@ -226,7 +226,7 @@ The `BarPopout` supports a `connectedMode` where the panel visually merges with 
 *   The handlers recompute the same expression the seed binding used, so the latch is a write-ordering device, not extra logic.
 
 ### 8.3 Settle Classification (Per-Axis)
-*   **Rule:** A *decrease* in nudge magnitude means release (popout/launcher closing) → animate over the longer `parallaxSettleDuration` (900ms × `animSpeedScale`); an increase/equal nudge or a workspace switch keeps the regular `MatusMotion.durationLong4` pan.
+*   **Rule:** A *decrease* in nudge magnitude means release (popout/launcher closing) → animate over the longer `parallaxSettleDuration` (900ms × `MatusConfig.animation.speedScale`); an increase/equal nudge or a workspace switch keeps the regular `MatusMotion.durationLong4` pan.
 *   **Per-axis flags are mandatory** (`parallaxSettlingX` / `parallaxSettlingY`): a side popout can be swapped for a middle one synchronously (`BarPopout.qml` closes the old and opens the new in the same turn), changing X and Y together — a single shared flag gets overwritten by whichever handler runs last and mis-times the other axis's animation.
 *   `parallaxPrevNudgeX/Y` are seeded in `Component.onCompleted` so a wallpaper window spawned while a popout is already open (monitor hotplug) doesn't misclassify its first close.
 

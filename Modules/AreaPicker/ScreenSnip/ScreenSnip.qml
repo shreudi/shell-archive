@@ -139,7 +139,7 @@ Item {
             Hyprland.refreshToplevels();
     }
 
-    // Cancel fade: overlays animate over motionDurationFastEffects; the
+    // Cancel fade: overlays animate over MatusMotion.durationFastEffects; the
     // buffer keeps the fade from being cut short by the session teardown.
     Timer {
         id: closeFadeTimer

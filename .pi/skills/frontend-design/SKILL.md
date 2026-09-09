@@ -50,4 +50,4 @@ Before creating a new visual component, check existing M3 QML implementations in
 3.  **Adapt to Matushell:** Study the reference layout and adapt it:
     *   Map their colors to Matushell M3 color roles (e.g. `Theming.primaryContainer`).
     *   Bind dimensions to Matushell padding/spacing scale multipliers.
-    *   Replace animation properties with `Theming.motionCurve*` and `Theming.motionDuration*` tokens.
+    *   Replace animation properties with `MatusMotion.curve*` and `MatusMotion.duration*` tokens.
