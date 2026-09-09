@@ -132,16 +132,22 @@ Item {
     property alias colorScheme: adapter.colorScheme
     property alias matugenType: adapter.matugenType
 
+    // Shared visualizer config
     property alias visualizerEnabled: adapter.visualizerEnabled
-    property alias visualizerBars: adapter.visualizerBars
-    property alias visualizerAutoHideDock: adapter.visualizerAutoHideDock
     property alias visualizerSource: adapter.visualizerSource
-    property alias visualizerOpensMediaPlayer: adapter.visualizerOpensMediaPlayer
-    property alias visualizerPillWidth: adapter.visualizerPillWidth
-    property alias visualizerPillEnabled: adapter.visualizerPillEnabled
-    property alias visualizerStyle: adapter.visualizerStyle
+    property alias visualizerBars: adapter.visualizerBars
     property alias visualizerFps: adapter.visualizerFps
+    property alias visualizerGain: adapter.visualizerGain
+
+    // Background visualizer only
+    property alias visualizerAutoHideDock: adapter.visualizerAutoHideDock
+    property alias visualizerStyle: adapter.visualizerStyle
     property alias visualizerColor: adapter.visualizerColor
+
+    // Bar widget visualizer only
+    property alias visualizerOpensMediaPlayer: adapter.visualizerOpensMediaPlayer
+    property alias visualizerPillEnabled: adapter.visualizerPillEnabled
+    property alias visualizerPillWidth: adapter.visualizerPillWidth
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -253,13 +259,11 @@ Item {
         readonly property bool visualizerAutoHideDock: false
         readonly property string visualizerSource: "auto"
         readonly property bool visualizerOpensMediaPlayer: false
-        // Base px for the bar pill visualizer width (scaled by paddingMultiplier)
         readonly property int visualizerPillWidth: 104
         readonly property bool visualizerPillEnabled: true
-        // "wave" (smooth mountain) or "bars" (segmented columns)
         readonly property string visualizerStyle: "wave"
         readonly property int visualizerFps: 60
-        // Theme color role key used by the visualizer palette
+        readonly property real visualizerGain: 2.0
         readonly property string visualizerColor: "primary"
     }
 
@@ -474,6 +478,7 @@ Item {
             property bool visualizerPillEnabled: root.defaults.visualizerPillEnabled
             property string visualizerStyle: root.defaults.visualizerStyle
             property int visualizerFps: root.defaults.visualizerFps
+            property real visualizerGain: root.defaults.visualizerGain
             property string visualizerColor: root.defaults.visualizerColor
         }
     }

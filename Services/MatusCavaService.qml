@@ -41,7 +41,7 @@ Item {
 
     // Amplitude gain applied after cava normalization (cava's autosens can leave
     // peaks well below 1.0). >1 = more reactive bars; values clamped to 1.0.
-    readonly property real gain: 2.0
+    readonly property real gain: MatusConfig.visualizerGain
 
     // --- Internal State ---
     property int refCount: 0

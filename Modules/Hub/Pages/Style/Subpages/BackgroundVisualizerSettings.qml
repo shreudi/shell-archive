@@ -252,6 +252,23 @@ HubPageBase {
         }
     }
 
+    MatusStepperRow {
+        visible: MatusConfig.visualizerEnabled
+        first: false
+        last: false
+        title: "Gain"
+        subtitle: "Amplitude gain of the visualiser"
+        iconName: "bar_chart"
+        value: MatusConfig.visualizerGain
+        from: 0.0
+        to: 2.0
+        stepSize: 0.10
+        onValueModified: function (newValue) {
+            MatusConfig.visualizerGain = Math.max(0.0, Math.min(2.0, newValue));
+            MatusLogger.log("Set", "Visualizer gain: " + newValue);
+        }
+    }
+
     MatusConnectedRow {
         visible: MatusConfig.visualizerEnabled
         first: false
