@@ -22,7 +22,7 @@ Item {
     readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
 
     // --- Frame Ring Geometry ---
-    readonly property int baseThickness: MatusConfig.screenFrameThickness
+    readonly property int baseThickness: MatusConfig.bar.connectedFrameThickness
     readonly property bool frameRingVisible: MatusConfig.bar.mode === "connected" && !fullscreen
 
     // In fullscreen: fade in only when bar or drawer is hovered; otherwise full opacity.
@@ -71,7 +71,7 @@ Item {
 
         return bar.screen === targetScreen;
     }
-    readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.screenFrameThickness : 0
+    readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property real barContentHeight: bar ? bar.contentHeight : 0
     readonly property bool isWaterdrop: bar && bar.isWaterdrop
     readonly property bool isHugging: bar && bar.isHugging

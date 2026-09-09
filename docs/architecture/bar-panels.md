@@ -137,11 +137,11 @@ A single `PanelWindow` per monitor (`matushell:shell`, `WlrLayer.Overlay`, `Excl
 **Keyboard focus:** `WlrLayershell.keyboardFocus` binds to `DrawersContent.needsKeyboardFocus` — goes `OnDemand` when the launcher needs text input, `None` otherwise. The grab handles keyboard focus retention (see `docs/constraints/gotchas.md` §12).
 
 **Space reservation:** `ExclusionMode.Ignore` means the unified panel cannot reserve screen edge space itself. `ReservationWindows.qml` uses `Variants` over all screens, spawning **four edge-anchored `PanelWindow`s per screen** (`matushell:reservation`, `WlrLayer.Top`, `ExclusionMode.Normal`, empty `mask: Region`). Each edge's `exclusiveZone`:
-- **Left / Right:** `frameZone` — frame ring thickness (`screenFrameThickness`) when the ring is visible, else `-1`.
+- **Left / Right:** `frameZone` — frame ring thickness (`connectedFrameThickness`) when the ring is visible, else `-1`.
 - **Top:** `max(frameZone, barZone)` — frame reserves its strip; the bar adds its taller zone on the primary screen only.
 - **Bottom:** `max(frameZone, dockZone)` — frame reserves its strip; the dock adds its zone on the primary screen only.
 
-`frameZone` mirrors `ShellBackgrounds.frameRingVisible` per screen: it is `screenFrameThickness` when `barMode === "connected" && !fullscreen` (the frame auto-hides on any fullscreen window), otherwise `-1`. Bar/dock contributions (`BarContent.barReservationZone`, `DrawersContent.dockReservationZone`) apply only on the primary screen (`Quickshell.screens[0]`), matching the bar/dock gating. In flat/float mode `frameZone` is always `-1`, so left/right retract and top/bottom collapse to the existing bar/dock zones — zero behavior change.
+`frameZone` mirrors `ShellBackgrounds.frameRingVisible` per screen: it is `connectedFrameThickness` when `barMode === "connected" && !fullscreen` (the frame auto-hides on any fullscreen window), otherwise `-1`. Bar/dock contributions (`BarContent.barReservationZone`, `DrawersContent.dockReservationZone`) apply only on the primary screen (`Quickshell.screens[0]`), matching the bar/dock gating. In flat/float mode `frameZone` is always `-1`, so left/right retract and top/bottom collapse to the existing bar/dock zones — zero behavior change.
 
 **Layer strategy:**
 - Unified shell: `WlrLayer.Overlay` — above all windows, hosts both content and backgrounds.

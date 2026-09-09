@@ -22,7 +22,7 @@ Item {
     // --- Layout & Geometry ---
     readonly property real topPad: MatusConfig.bar.mode === "float" ? MatusConfig.bar.floatTopMargin : 0
     readonly property real bottomPad: MatusConfig.bar.mode === "float" ? MatusConfig.bar.floatBottomMargin : 0
-    readonly property int frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.screenFrameThickness : 0
+    readonly property int frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property real contentHeight: Theming.barHeight + Theming.barPadding
     readonly property real insetWidth: root.width - 2 * frameInset
     // Effective bar width: full inset when hugging (edge-to-edge), centered percentage otherwise

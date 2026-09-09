@@ -32,7 +32,7 @@ Item {
             readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
             readonly property bool fullscreenDisabled: fullscreen && MatusState.disableShellOnFullscreen
             readonly property bool frameVisible: MatusConfig.bar.mode === "connected" && !fullscreen
-            readonly property int frameZone: frameVisible ? MatusConfig.screenFrameThickness : -1
+            readonly property int frameZone: frameVisible ? MatusConfig.bar.connectedFrameThickness : -1
 
             // Top reservation — frame ring + bar (primary only).
             PanelWindow {

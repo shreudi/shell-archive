@@ -92,10 +92,12 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 
 ### 3.4 Dock Dimensions (Scaled by `paddingMultiplier`)
 *   `dockIconSize` (35px): App icon size in the dock.
- *   `dockHeight` (52px connected / 58px float): Full dock bar height (reserved by exclusive zone).
+ *   `dockHeight` (58px float / `58 - max(0, connectedFrameThickness - 4)` connected): Full dock bar height (reserved by exclusive zone). The dock's top edge stays at float height for any ring thickness; at the default 10px ring this is 52px.
+*   `dockHeight` (58px float / `58 - connectedFrameThickness + dockDotStripBase` connected): Full dock bar height (reserved by exclusive zone). The dock's top edge stays at float height for any ring thickness; at the default 10px ring this is 52px.
 *   `dockPanelWidth` (520px): Launcher panel width when open.
 *   `dockMinWidth` (160px): Minimum dock pill width when collapsed.
-*   `dockConnectedYOffset` (4px, 0 when not connected): Downward glyph shift in connected mode so the icon+dot composite centers; applied by dock entries and end-cap buttons.
+*   `dockDotStripBase` (unscaled, connected only): Visible ring strip below the dock where the running dots sit; `round(connectedFrameThickness / 4 + 1)`, so 4px at the default 10px ring. Drives both height and offset math.
+*   `dockConnectedYOffset` (`dockDotStripBase * paddingMultiplier`, 0 when not connected): Downward glyph shift in connected mode so the icon+dot composite centers; doubles as the dot overhang headroom below the dock (see `DrawersContent.dotOverhangBuffer`). Applied by dock entries and end-cap buttons.
 
 ---
 

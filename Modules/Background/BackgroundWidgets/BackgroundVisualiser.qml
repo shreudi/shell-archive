@@ -28,7 +28,7 @@ Variants {
             id: vis
 
             // --- Layout & Geometry ---
-            readonly property real frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.screenFrameThickness : 0
+            readonly property real frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
             readonly property var palette: Theming.visualiserPalette(MatusConfig.visualiser.color)
 
             // --- Local State ---

@@ -23,7 +23,7 @@ PanelWindow {
     readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editMa.containsMouse || deleteMa.containsMouse
 
     // --- Layout & Geometry ---
-    readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.screenFrameThickness : 0)
+    readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
     readonly property int overshootBuffer: 40 * Theming.paddingMultiplier
     readonly property int maxPreviewWidth: Math.round(320 * Theming.paddingMultiplier)
     readonly property int maxPreviewHeight: Math.round(220 * Theming.paddingMultiplier)

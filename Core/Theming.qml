@@ -199,13 +199,14 @@ Item {
     readonly property int progressSize: Math.round(48 * paddingMultiplier)
     readonly property int progressThickness: Math.round(4 * paddingMultiplier)
 
-    // --- Public API: Dock Dimension Tokens (scaled by paddingMultiplier) ---
+    // --- Public API: Dock Dimension Tokens (scaled) ---
 
     readonly property int dockIconSize: Math.round(35 * paddingMultiplier)
-    readonly property int dockHeight: Math.round((MatusConfig.bar.mode === "connected" ? 52 : 58) * paddingMultiplier)
+    readonly property int dockDotStripBase: MatusConfig.bar.mode === "connected" ? Math.round(MatusConfig.bar.connectedFrameThickness / 4 + 1) : 0
+    readonly property int dockHeight: Math.round((MatusConfig.bar.mode === "connected" ? 58 - MatusConfig.bar.connectedFrameThickness + dockDotStripBase : 58) * paddingMultiplier)
     readonly property int dockPanelWidth: Math.round(520 * paddingMultiplier)
     readonly property int dockMinWidth: Math.round(160 * paddingMultiplier)
-    readonly property int dockConnectedYOffset: MatusConfig.bar.mode === "connected" ? Math.round(4 * paddingMultiplier) : 0
+    readonly property int dockConnectedYOffset: Math.round(dockDotStripBase * paddingMultiplier)
 
     // --- Public API: Opacity Tokens (unscaled) ---
 

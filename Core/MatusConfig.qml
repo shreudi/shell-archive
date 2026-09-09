@@ -13,7 +13,6 @@ Item {
     // --- Public API: Configuration Path & Metadata ---
 
     readonly property string configPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/matushell/config.json"
-    readonly property int screenFrameThickness: 10
     readonly property bool gamemodeEffectiveDirectScanout: services.gamemode.hyprDirectScanout && services.gamemode.hyprHwCursor && services.gamemode.disableShellOnFullscreen
     readonly property bool configLoaded: configFile._fileLoaded
 
@@ -143,6 +142,7 @@ Item {
                 property int height: 38
                 property string mode: "connected"
                 property string connectedShape: "hugging"
+                property int connectedFrameThickness: 10
                 property string autoHide: "off"
                 property int width: 80
                 property int floatTopMargin: 0
@@ -178,6 +178,15 @@ Item {
                     property int tempWarningThreshold: 80
                     property int gpuWarningThreshold: 90
                     property int gpuTempWarningThreshold: 80
+                }
+
+                // Gate connected frame thickness to (2-10) range with logging if out of range
+                onConnectedFrameThicknessChanged: {
+                    const clamped = Math.max(2, Math.min(10, connectedFrameThickness));
+                    if (clamped !== connectedFrameThickness) {
+                        MatusLogger.error("Cfg", "bar.connectedFrameThickness " + connectedFrameThickness + " out of range (2-10), clamped to " + clamped);
+                        connectedFrameThickness = clamped;
+                    }
                 }
             }
 

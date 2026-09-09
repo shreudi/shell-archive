@@ -233,6 +233,25 @@ Column {
     }
 
     MatusStepperRow {
+        id: barConnectedFrameThicknessStepper
+
+        first: false
+        last: false
+        title: "Connected frame thickness"
+        subtitle: "Thickness of the frame around the connected bar"
+        iconName: "height"
+        value: MatusConfig.bar.connectedFrameThickness
+        from: 2
+        to: 10
+        stepSize: 1
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.connectedFrameThickness = newValue;
+            MatusLogger.log("Set", "Bar connected frame thickness: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
         id: barHeightStepper
 
         first: false

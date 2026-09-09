@@ -26,7 +26,7 @@ Item {
 
         return bar.screen === targetScreen;
     }
-    readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.screenFrameThickness : 0
+    readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property real barContentHeight: bar ? bar.contentHeight : 0
     readonly property real barWidth: bar ? bar.barWidth : 0
     readonly property real barTopPad: bar ? bar.topPad : 0
