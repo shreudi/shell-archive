@@ -150,7 +150,7 @@ Variants {
                             return g;
                         }
 
-                        width: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusConfig.visualizerBars)
+                        width: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusCavaService.effectiveBars)
                         height: 1
                         visible: false
 
@@ -203,7 +203,7 @@ Variants {
                         property variant dataTex: dataTexSource
                         property real itemWidth: width
                         property real itemHeight: height
-                        property int barCount: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusConfig.visualizerBars)
+                        property int barCount: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusCavaService.effectiveBars)
                         property int styleMode: MatusConfig.visualizerStyle === "wave" ? 1 : 0
                         property real inset: vis.frameInset
                         property real amplitudeScale: 0.8
