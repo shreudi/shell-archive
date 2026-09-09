@@ -18,7 +18,7 @@ Column {
 
     MatusToggleRow {
         first: true
-        last: true
+        last: false
         iconName: "fullscreen"
         title: "Show in fullscreen"
         subtitle: !enabled ? "Unavailable while Game Mode hides shell on fullscreen" : (checked ? "Popups appear in fullscreen" : "Popups hidden while in fullscreen")
@@ -28,6 +28,20 @@ Column {
         onToggled: {
             MatusConfig.notifFullscreenPopups = !MatusConfig.notifFullscreenPopups;
             MatusLogger.log("Set", "Fullscreen popups " + (MatusConfig.notifFullscreenPopups ? "enabled" : "disabled"));
+        }
+    }
+
+    MatusToggleRow {
+        first: false
+        last: true
+        iconName: "priority"
+        title: "Always show critical"
+        subtitle: checked ? "Critical popups bypass DND and fullscreen" : "Critical popups follow DND and fullscreen rules"
+        active: checked
+        checked: MatusConfig.showCriticalAlways
+        onToggled: {
+            MatusConfig.showCriticalAlways = !MatusConfig.showCriticalAlways;
+            MatusLogger.log("Set", "Critical always popups " + (MatusConfig.showCriticalAlways ? "enabled" : "disabled"));
         }
     }
 }

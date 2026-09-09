@@ -41,7 +41,7 @@ Item {
     signal closeListRequested
 
     function shouldShowPopup(urgency) {
-        if (urgency === NotificationUrgency.Critical)
+        if (urgency === NotificationUrgency.Critical && MatusConfig.showCriticalAlways)
             return true;
         if (_internal.dndEnabled)
             return false;

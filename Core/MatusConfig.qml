@@ -43,6 +43,7 @@ Item {
     property alias blurEnabled: adapter.blurEnabled
     property alias shadowsEnabled: adapter.shadowsEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
+    property alias showCriticalAlways: adapter.showCriticalAlways
     property bool disableShellOnFullscreen: false
     readonly property bool gamemodeEffectiveDirectScanout: gamemodeHyprDirectScanout && gamemodeHyprHwCursor && gamemodeDisableShellOnFullscreen
     property alias gamemodeDnd: adapter.gamemodeDnd
@@ -180,6 +181,7 @@ Item {
         readonly property bool blurEnabled: true
         readonly property bool shadowsEnabled: true
         readonly property bool notifFullscreenPopups: false
+        readonly property bool showCriticalAlways: true
         readonly property bool gamemodeDnd: true
         readonly property bool gamemodeKeepAwake: true
         readonly property bool gamemodeDisableShellOnFullscreen: true
@@ -407,6 +409,7 @@ Item {
             property bool blurEnabled: root.defaults.blurEnabled
             property bool shadowsEnabled: root.defaults.shadowsEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
+            property bool showCriticalAlways: root.defaults.showCriticalAlways
             property bool gamemodeDnd: root.defaults.gamemodeDnd
             property bool gamemodeKeepAwake: root.defaults.gamemodeKeepAwake
             property bool gamemodeDisableShellOnFullscreen: root.defaults.gamemodeDisableShellOnFullscreen
