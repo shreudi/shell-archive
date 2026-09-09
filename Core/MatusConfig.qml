@@ -265,7 +265,7 @@ Item {
         readonly property bool visualiserOpensMediaPlayer: false
         readonly property int visualiserPillWidth: 104
         readonly property bool visualiserPillEnabled: true
-        readonly property real visualiserPillGain: 1.0
+        readonly property real visualiserPillGain: 2.0
         readonly property string visualiserStyle: "wave"
         readonly property int visualiserFps: 60
         readonly property real visualiserGain: 2.0
