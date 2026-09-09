@@ -1,6 +1,6 @@
 # Material 3 Expressive Motion Architecture & Migration Plan
 
-This document outlines the architectural blueprint and phased roadmap for aligning Matushell with the **Material 3 (M3) Expressive Motion Specification**, following patterns established in the reference shell **Caelestia** (`caelestia-dots/shell`).
+This document outlines the architectural blueprint and phased roadmap for aligning Matushell with the **Material Design 3 (M3) Motion Specification**, following patterns established in the reference shell **Caelestia** (`caelestia-dots/shell`).
 
 ---
 
@@ -8,59 +8,53 @@ This document outlines the architectural blueprint and phased roadmap for aligni
 
 1. **Centralized Motion Governance**: All motion timing, durations, easing splines, and physics multipliers reside in `Core/MatusMotion.qml`. UI components must never hardcode millisecond values or duplicate cubic-bezier arrays.
 2. **Declarative Animation Wrappers**: Replace repetitive 4-to-6-line `NumberAnimation` and `ColorAnimation` blocks with declarative wrappers: `MatusAnim` and `MatusColorAnim`.
-3. **Strict Spatial vs. Effects Separation**:
-   - **Spatial Motion** (position, bounds, scale, border radius) supports physical spring dynamics with overshoot ($y > 1.0$) in Expressive mode.
-   - **Effects Motion** (opacity, color crossfades, blur radius) is strictly bounded ($y \le 1.0$) to prevent alpha clipping, saturation inversion, and rendering artifacts.
+3. **Strict Motion Family Allocation**:
+   - **Emphasized Family** (M3 Signature 2-Segment Spline): Used for hero & focus elements, active workspace indicators, and major selection morphs.
+   - **Standard Family**: Used for utilitarian on-screen layout adjustments, tray expansions, list item shifts, and slider tracks.
+   - **Expressive Spatial Family** (Bouncy Spring Overshoot): Used for physical surface popouts, drawer reveals, and modal entries.
+   - **Expressive Effects Family** (Strict Non-Overshooting): Used for opacities, FBO blurs, scrims, and color morphs.
 4. **Global Speed Scalability**: All durations scale dynamically through `MatusMotion.scaledMs()` governed by `MatusConfig.animation.speedScale` (50% to 200%).
 
 ---
 
 ## 2. Material 3 Motion Token Reference
 
-### 2.1 Duration Token Tiers
+### 2.1 Easing Families & Curve Signatures
 
-M3 defines 16 discrete duration tokens across four scale tiers:
+QtQuick natively evaluates `Easing.BezierSpline` via C++ scenegraph ticks with zero JavaScript overhead. All curves are exposed in `Core/MatusMotion.qml`:
 
-| Token | Base Duration | 50% Speed (Snappy) | 150% Speed (Relaxed) | Intended Usage |
-| :--- | :--- | :--- | :--- | :--- |
-| `durationShort1` | 50 ms | 25 ms | 75 ms | Hover begins, micro-state indicators |
-| `durationShort2` | 100 ms | 50 ms | 150 ms | Icon transitions, button state changes |
-| `durationShort3` | 150 ms | 75 ms | 225 ms | Fast effects (opacity fades), chip selection |
-| `durationShort4` | 200 ms | 100 ms | 300 ms | Default effects (scrims, tooltips), switch toggle |
-| `durationMedium1` | 250 ms | 125 ms | 375 ms | Small container transforms, dropdown collapse |
-| `durationMedium2` | 300 ms | 150 ms | 450 ms | Slow effects, context menus, card fades |
-| `durationMedium3` | 350 ms | 175 ms | 525 ms | Fast spatial (button scale, card expand, quick popout) |
-| `durationMedium4` | 400 ms | 200 ms | 600 ms | Medium container expand, dialog entry |
-| `durationLong1` | 450 ms | 225 ms | 675 ms | Extended sheet reveals, list reordering |
-| `durationLong2` | 500 ms | 250 ms | 750 ms | Default spatial (slide-in panels, side sheets, modal dialogs) |
-| `durationLong3` | 550 ms | 275 ms | 825 ms | Multi-element stagger sequences |
-| `durationLong4` | 600 ms | 300 ms | 900 ms | Navigation drawer expand, full-height transitions |
-| `durationExtraLong1` | 700 ms | 350 ms | 1050 ms | Slow spatial (compositor fullscreen overlays, wallpaper fades) |
-| `durationExtraLong2` | 800 ms | 400 ms | 1200 ms | Lockscreen dismiss, session transition |
-| `durationExtraLong3` | 900 ms | 450 ms | 1350 ms | Multi-stage macro choreography |
-| `durationExtraLong4` | 1000 ms | 500 ms | 1500 ms | Ambient system boot, complex morphing branding |
+#### A. Emphasized Family (Signature M3 Motion)
+- **Emphasized (12-float 2-Segment Spline)**: `[0.05, 0.00, 0.133, 0.06, 0.166, 0.40, 0.208, 0.82, 0.25, 1.00, 1.00, 1.00]`
+  - *Behavior*: First segment (`t=0` to `t=0.166`) accelerates rapidly to `y=0.4`, second segment smoothly decelerates to `1.0`.
+  - *Usage*: Workspace active pill indicator (`MaterialWorkspaces.qml`), focus state morphing, tab selection indicators.
+- **Emphasized Decelerate**: `[0.05, 0.70, 0.10, 1.00, 1.00, 1.00]` — Primary incoming toasts, cards, modals.
+- **Emphasized Accelerate**: `[0.30, 0.00, 0.80, 0.15, 1.00, 1.00]` — Dismissal/exits of prominent components.
 
----
-
-### 2.2 Easing Curves & Spline Definitions
-
-QtQuick natively evaluates `Easing.BezierSpline` via C++ scenegraph ticks with zero JavaScript overhead. All curves are exposed as 6-element (or 12-element compound) arrays:
-
-#### A. Standard Family (Utilitarian Motion)
+#### B. Standard Family (Utilitarian Motion)
 - **Standard**: `[0.20, 0.00, 0.00, 1.00, 1.00, 1.00]` — On-screen adjustments where attention remains on content.
 - **Standard Decelerate**: `[0.00, 0.00, 0.00, 1.00, 1.00, 1.00]` — Entering screen from off-screen.
 - **Standard Accelerate**: `[0.30, 0.00, 1.00, 1.00, 1.00, 1.00]` — Exiting screen to off-screen.
 
-#### B. Emphasized Family (Signature M3 Motion)
-- **Emphasized Decelerate**: `[0.05, 0.70, 0.10, 1.00, 1.00, 1.00]` — Primary incoming modals, toasts, cards.
-- **Emphasized Accelerate**: `[0.30, 0.00, 0.80, 0.15, 1.00, 1.00]` — Dismissal of prominent components.
-- **Emphasized Compound (12-float)**: `[0.05, 0.00, 0.133, 0.06, 0.167, 0.40, 0.208, 0.82, 0.25, 1.00, 1.00, 1.00]` — High-fidelity Android spline.
-
 #### C. Expressive Spring-Approximated Splines
-- **Fast Spatial**: `[0.42, 1.67, 0.21, 0.90, 1.00, 1.00]` (~18–20% overshoot for buttons, chips, micro-cards).
+- **Fast Spatial**: `[0.42, 1.67, 0.21, 0.90, 1.00, 1.00]` (~18–20% overshoot for interactive buttons, chips, micro-cards).
 - **Default Spatial**: `[0.38, 1.21, 0.22, 1.00, 1.00, 1.00]` (~8–12% overshoot for popouts, Control Center, modals).
 - **Slow Spatial**: `[0.39, 1.29, 0.35, 0.98, 1.00, 1.00]` (~10–14% overshoot for drawers and full-screen transitions).
 - **Effects (Fast / Default / Slow)**: `[0.34, 0.80, 0.34, 1.00, 1.00, 1.00]` (0.0% overshoot, strictly bounded).
+
+---
+
+### 2.2 Duration Token Tiers
+
+M3 defines discrete duration tokens mapped to scale tiers in `Core/MatusMotion.qml`:
+
+| Scale Tier | Token Property | Base Duration | Intended Usage |
+| :--- | :--- | :--- | :--- |
+| **Small** | `MatusMotion.durationSmall` (`durationShort4`) | 200 ms | Micro-state indicators, switch toggles, small icons |
+| **Normal** | `MatusMotion.durationNormal` (`durationMedium4`) | 400 ms | Standard container transforms, dialog entries, Emphasized pill morphs |
+| **Large** | `MatusMotion.durationLarge` (`durationLong4`) | 600 ms | Extended sheet reveals, list reordering |
+| **Extra Large** | `MatusMotion.durationExtraLarge` (`durationExtraLong4`) | 1000 ms | Macro scene choreography, session transitions |
+| **Expressive Spatial** | `durationFastSpatial`<br>`durationDefaultSpatial`<br>`durationSlowSpatial` | 350 ms<br>500 ms<br>650 ms | Snappy button bounce<br>Standard panel slide<br>Macro curtain reveal |
+| **Expressive Effects** | `durationFastEffects`<br>`durationDefaultEffects`<br>`durationSlowEffects` | 150 ms<br>200 ms<br>300 ms | Hover micro-fade<br>Scrim opacity<br>Smooth color state morph (`MatusColorAnim`) |
 
 ---
 
@@ -71,12 +65,21 @@ QtQuick natively evaluates `Easing.BezierSpline` via C++ scenegraph ticks with z
 import QtQuick
 import qs.Components.Animations
 
+// Spatial surface reveal
 Behavior on width {
     MatusAnim {
         type: MatusAnim.FastSpatial
     }
 }
 
+// Active indicator pill (M3 Emphasized 2-segment curve)
+Behavior on x {
+    MatusAnim {
+        type: MatusAnim.Emphasized
+    }
+}
+
+// Opacity transition
 Behavior on opacity {
     MatusAnim {
         type: MatusAnim.FastEffects
@@ -91,8 +94,8 @@ Available `type` enum values:
 - `MatusAnim.FastEffects` (150ms, non-overshooting alpha)
 - `MatusAnim.DefaultEffects` (200ms, non-overshooting alpha)
 - `MatusAnim.SlowEffects` (300ms, non-overshooting alpha)
-- `MatusAnim.StandardSmall`, `Standard`, `StandardLarge`, `StandardExtraLarge`
-- `MatusAnim.EmphasizedSmall`, `Emphasized`, `EmphasizedLarge`, `EmphasizedExtraLarge`
+- `MatusAnim.StandardSmall`, `Standard`, `StandardLarge`, `StandardExtraLarge` (Standard utilitarian curves)
+- `MatusAnim.EmphasizedSmall`, `Emphasized`, `EmphasizedLarge`, `EmphasizedExtraLarge` (True 12-point M3 Emphasized spline)
 
 ### 3.2 `MatusColorAnim.qml` (Declarative `ColorAnimation` Wrapper)
 ```qml
@@ -100,47 +103,40 @@ import QtQuick
 import qs.Components.Animations
 
 Behavior on color {
-    MatusColorAnim {}
+    MatusColorAnim {} // Defaults to 300ms expressiveSlowEffects
 }
 ```
 
 ---
 
-## 4. Phased Migration Plan
+## 4. Phased Migration Roadmap
 
-### Phase A: Core Architecture & Primitives (COMPLETED)
-- [x] Separate volatile runtime state into `Core/MatusState.qml`.
-- [x] Create centralized motion singleton `Core/MatusMotion.qml`.
-- [x] Create declarative animation wrappers `Components/Animations/MatusAnim.qml` and `MatusColorAnim.qml`.
-- [x] Clean up `Core/Theming.qml` motion tokens, delegating all physics and curves to `MatusMotion`.
-- [x] Migrate `Core/MatusConfig.qml` to nested `JsonObject` domain hierarchy.
+### Phase 1: Core Primitives (`Components/`)
+- [ ] **`Components/Buttons/`**:
+  - `MatusButton.qml`: Replace inline scale/opacity animations with `MatusAnim { type: MatusAnim.FastSpatial }` and `MatusColorAnim`.
+  - `MatusIconButton.qml`: Standardize hover/press transitions with `MatusAnim { type: MatusAnim.FastEffects }`.
+  - `MatusConnectedButton.qml`: Replace segmented button state transitions with `MatusAnim { type: MatusAnim.EmphasizedSmall }`.
+  - `MatusToggleSwitch.qml`: Use `MatusAnim { type: MatusAnim.FastEffects }` for handle slide & track recolor.
+- [ ] **`Components/Rows/` & `Components/Sliders/`**:
+  - `MatusConnectedRow.qml` & `MatusConnectedRect.qml`: Migrate card connection bounds animations to `MatusAnim`.
+  - `MatusSlider.qml` & `MatusWaveSlider.qml`: Use `MatusAnim { type: MatusAnim.StandardSmall }` for track & thumb width morphing.
 
-### Phase B: Shared UI Components Migration (FUTURE)
-Migrate components in `Components/` to use declarative wrappers:
-1. **`Components/Buttons/`**:
-   - Replace manual `NumberAnimation` on button radius, scale, and width with `MatusAnim { type: MatusAnim.FastSpatial }`.
-   - Replace `ColorAnimation` on hover/active states with `MatusColorAnim {}`.
-2. **`Components/Sliders/`**:
-   - Migrate knob slide and track height transitions in `MatusSlider.qml` to `MatusAnim`.
-3. **`Components/Animations/` Entrance Presets**:
-   - Refactor `PopAnim.qml`, `SlideAnim.qml`, `ShapeSettleAnim.qml`, and `FadeAnim.qml` to use `MatusAnim` internally instead of configuring inline `NumberAnimation` blocks.
+### Phase 2: Bar & Widgets (`Modules/Bar/`)
+- [ ] **`MaterialWorkspaces.qml` & `Workspaces.qml`**:
+  - **CRITICAL M3 UPDATE**: Migrate active workspace indicator pill width & X-position from `FastSpatial` to `MatusAnim { type: MatusAnim.Emphasized }` (400ms M3 Emphasized spline). This eliminates spring jitter on narrow bar tracks while matching Caelestia's `ActiveIndicator.qml`.
+- [ ] **`Clock.qml` & `SystemTray.qml`**:
+  - Migrate date/time expansion animations to `MatusAnim { type: MatusAnim.StandardSmall }`.
+- [ ] **`BarPopout.qml` & Control Center**:
+  - Retain `DefaultSpatial` for curtain reveal, ensure overlay tab switches use `MatusAnim { type: MatusAnim.Emphasized }`.
 
-### Phase C: Status Bar & Popouts Migration (FUTURE)
-1. **`Modules/Bar/Popout/`**:
-   - Replace inline `NumberAnimation` in `BarPopout.qml` and `BarBackground.qml` with `MatusAnim.DefaultSpatial`.
-2. **Control Center & System Monitor**:
-   - Migrate device list row expand/collapse and metric card entrance animations to `MatusAnim`.
-3. **Notifications**:
-   - Migrate toast swipe-to-dismiss and exit animations in `NotificationPopupCard.qml` to use `MatusAnim`.
-
-### Phase D: Drawers & System Surfaces Migration (FUTURE)
-1. **`Modules/Drawers/`**:
-   - Migrate dock pin/unpin resize transitions and app launcher reveal geometry in `DrawersContent.qml` to `MatusAnim.SlowSpatial`.
-2. **Lockscreen & Snip**:
-   - Migrate unlock dismiss and screen snip overlay zoom transitions to M3 Emphasized curves.
-
-### Phase E: Deprecate Legacy Aliases (FUTURE)
-- Remove backward-compatibility motion aliases (`MatusMotion.*`, `MatusMotion.*`) in `Core/Theming.qml` once all components resolve directly from `MatusMotion` or declarative wrappers.
+### Phase 3: Drawers & System Surfaces (`Modules/Drawers/`, `Modules/Hub/`, `Modules/Lockscreen/`)
+- [ ] **`DrawersContent.qml` & `DrawerBackground.qml`**:
+  - Retain curtain reveal progress with `DefaultSpatial`.
+  - Migrate search filtering list reordering and view mode toggles to `MatusAnim { type: MatusAnim.Emphasized }`.
+- [ ] **`HubPages.qml` & `HubStackPage.qml`**:
+  - Navigation tab highlights & page crossfade transitions: Migrate to `MatusAnim { type: MatusAnim.Emphasized }`.
+- [ ] **`LockscreenSurface.qml` & `Osd.qml`**:
+  - Volume/Brightness bar expansion: Use `MatusAnim { type: MatusAnim.StandardSmall }`.
 
 ---
 
