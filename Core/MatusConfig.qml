@@ -145,6 +145,7 @@ Item {
     property alias visualizerColor: adapter.visualizerColor
     property alias visualizerRounding: adapter.visualizerRounding
     property alias visualizerSpacing: adapter.visualizerSpacing
+    property alias visualizerBlur: adapter.visualizerBlur
 
     // Bar widget visualizer only
     property alias visualizerOpensMediaPlayer: adapter.visualizerOpensMediaPlayer
@@ -271,6 +272,7 @@ Item {
         readonly property string visualizerColor: "primary"
         readonly property int visualizerRounding: 6
         readonly property int visualizerSpacing: 4
+        readonly property bool visualizerBlur: false
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -285,7 +287,13 @@ Item {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
         }
         luaScript += "hl.layer_rule({ name = 'matushell-screencorners', match = { namespace = '^matushell:screencorners$' }, blur = false });";
-        luaScript += "hl.layer_rule({ name = 'matushell-visualizer', match = { namespace = '^matushell:visualizer$' }, blur = false });";
+        var visBlur = blurEnabled && visualizerBlur;
+        var visLua = "hl.layer_rule({ name = 'matushell-visualizer', match = { namespace = '^matushell:visualizer$' }, blur = " + (visBlur ? "true" : "false");
+        if (visBlur) {
+            visLua += ", ignore_alpha = 0.5";
+        }
+        visLua += " });";
+        luaScript += visLua;
         luaScript += "hl.layer_rule({ name = 'matushell-snip', match = { namespace = '^matushell:snip$' }, blur = false });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
@@ -293,6 +301,8 @@ Item {
     onBaseTransparencyChanged: if (configLoaded)
         _updateHyprlandIgnoreAlpha()
     onBlurEnabledChanged: if (configLoaded)
+        _updateHyprlandIgnoreAlpha()
+    onVisualizerBlurChanged: if (configLoaded)
         _updateHyprlandIgnoreAlpha()
     onConfigLoadedChanged: if (configLoaded) {
         _updateHyprlandIgnoreAlpha();
@@ -489,6 +499,7 @@ Item {
             property string visualizerColor: root.defaults.visualizerColor
             property int visualizerRounding: root.defaults.visualizerRounding
             property int visualizerSpacing: root.defaults.visualizerSpacing
+            property bool visualizerBlur: root.defaults.visualizerBlur
         }
     }
 }

@@ -238,6 +238,21 @@ HubPageBase {
         visible: MatusConfig.visualizerEnabled
         first: false
         last: false
+        iconName: "blur_on"
+        title: "Background blur"
+        subtitle: "Blur the desktop background behind the visualizer"
+        active: MatusConfig.visualizerBlur
+        checked: MatusConfig.visualizerBlur
+        onToggled: {
+            MatusConfig.visualizerBlur = !MatusConfig.visualizerBlur;
+            MatusLogger.log("Set", "Visualizer blur: " + MatusConfig.visualizerBlur);
+        }
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.visualizerEnabled
+        first: false
+        last: false
         iconName: "layers_clear"
         title: "Auto-hide dock"
         subtitle: "Hide the dock while the visualizer is active"
