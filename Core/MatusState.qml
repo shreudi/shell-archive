@@ -19,8 +19,6 @@ Item {
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
     property alias disableShellOnFullscreen: adapter.disableShellOnFullscreen
 
-    readonly property bool stateLoaded: stateFile._fileLoaded
-
     // --- Local State & Synchronization ---
 
     Timer {

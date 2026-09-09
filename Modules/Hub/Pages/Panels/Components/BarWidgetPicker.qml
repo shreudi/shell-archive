@@ -128,7 +128,7 @@ MatusConnectedRect {
                                 implicitWidth: placedRow.implicitWidth + root.pillHPad * 2
                                 implicitHeight: placedRow.implicitHeight + root.pillVPad * 2
                                 radius: Theming.radiusPill
-                                color: isDragging ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+                                color: isDragging ? Theming.surfaceContainerHighest : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
 
                                 // Primary overlay for hover/press feedback
                                 Rectangle {

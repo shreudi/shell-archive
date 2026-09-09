@@ -223,7 +223,6 @@ Item {
             property JsonObject wallpaper: JsonObject {
                 property bool enabled: true
                 property string path: ""
-                property string directory: ""
                 property var directories: []
                 property string transition: "random"
                 property bool parallaxEnabled: true

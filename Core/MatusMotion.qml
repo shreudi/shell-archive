@@ -7,12 +7,6 @@ import qs.Core
 Item {
     id: root
 
-    // --- Configuration State ---
-
-    readonly property bool _overshootEnabled: MatusConfig.animation.overshootEnabled
-    readonly property int _speedScale: MatusConfig.animation.speedScale
-    readonly property int _overshootStrength: MatusConfig.animation.overshootStrength
-
     // --- Public API: Duration Tokens ---
 
     readonly property int durationShort1: scaledMs(50)
@@ -44,7 +38,7 @@ Item {
 
     readonly property int durationFastSpatial: durationMedium3
     readonly property int durationDefaultSpatial: durationLong2
-    readonly property int durationSlowSpatial: scaledMs(_overshootEnabled ? 650 : 750)
+    readonly property int durationSlowSpatial: scaledMs(MatusConfig.animation.overshootEnabled ? 650 : 750)
 
     readonly property int durationFastEffects: durationShort3
     readonly property int durationDefaultEffects: durationShort4
@@ -53,9 +47,9 @@ Item {
     // --- Public API: Easing Curves (BezierSpline) ---
 
     // Spatial curves (scheme-aware: expressive bounce vs standard clean)
-    readonly property var curveFastSpatial: _overshootEnabled ? [0.42, 1.67, 0.21, 0.9, 1, 1] : [0.27, 1.06, 0.18, 1, 1, 1]
-    readonly property var curveDefaultSpatial: _overshootEnabled ? [0.38, 1.21, 0.22, 1, 1, 1] : [0.27, 1.06, 0.18, 1, 1, 1]
-    readonly property var curveSlowSpatial: _overshootEnabled ? [0.39, 1.29, 0.35, 0.98, 1, 1] : [0.27, 1.06, 0.18, 1, 1, 1]
+    readonly property var curveFastSpatial: MatusConfig.animation.overshootEnabled ? [0.42, 1.67, 0.21, 0.9, 1, 1] : [0.27, 1.06, 0.18, 1, 1, 1]
+    readonly property var curveDefaultSpatial: MatusConfig.animation.overshootEnabled ? [0.38, 1.21, 0.22, 1, 1, 1] : [0.27, 1.06, 0.18, 1, 1, 1]
+    readonly property var curveSlowSpatial: MatusConfig.animation.overshootEnabled ? [0.39, 1.29, 0.35, 0.98, 1, 1] : [0.27, 1.06, 0.18, 1, 1, 1]
 
     // Effects curves (strictly non-overshooting for alpha/color/blur)
     readonly property var curveFastEffects: [0.31, 0.94, 0.34, 1, 1, 1]
@@ -74,7 +68,7 @@ Item {
 
     // --- Public API: Overshoot Geometry Tokens ---
 
-    readonly property real overshootMultiplier: _overshootStrength / 100.0
+    readonly property real overshootMultiplier: MatusConfig.animation.overshootStrength / 100.0
     readonly property real panelOvershootScale: 0.88 * overshootMultiplier
     readonly property real panelOvershootOffset: 44 * overshootMultiplier
     readonly property int panelOvershootBuffer: Math.round(33 * overshootMultiplier)
@@ -82,6 +76,6 @@ Item {
     // --- Public API: Scaling Functions ---
 
     function scaledMs(base: int): int {
-        return Math.max(1, Math.round(base * (_speedScale / 100.0)));
+        return Math.max(1, Math.round(base * (MatusConfig.animation.speedScale / 100.0)));
     }
 }
