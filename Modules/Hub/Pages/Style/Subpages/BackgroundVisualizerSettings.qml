@@ -35,8 +35,12 @@ HubPageBase {
     // — main fills the visualizer, alt tops the wave gradient.
     readonly property var styleModel: [
         {
-            "text": "Wave",
+            "text": "Pure Wave",
             "value": "wave"
+        },
+        {
+            "text": "Wave Outlined",
+            "value": "wave_outlined"
         },
         {
             "text": "Bars",

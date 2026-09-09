@@ -204,7 +204,7 @@ Variants {
                         property real itemWidth: width
                         property real itemHeight: height
                         property int barCount: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusCavaService.effectiveBars)
-                        property int styleMode: MatusConfig.visualizerStyle === "wave" ? 1 : 0
+                        property int styleMode: MatusConfig.visualizerStyle === "wave_outlined" ? 1 : MatusConfig.visualizerStyle === "wave" ? 2 : 0
                         property real inset: vis.frameInset
                         property real amplitudeScale: 0.8
                         property real gapRatio: 0.5
