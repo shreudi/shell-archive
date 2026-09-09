@@ -16,6 +16,15 @@ ColumnLayout {
     signal settingsRequested
     signal snipRequested
 
+    // --- Local Functions ---
+    // Returns true when Game Mode owns the shell-state toggles, showing why.
+    function lockedByGamemode(): bool {
+        if (!MatusGamemodeService.active)
+            return false;
+        MatusOverlays.showTextOsd("sports_esports", "Locked by Game Mode");
+        return true;
+    }
+
     width: parent.width
     spacing: Theming.spacingSm
 
@@ -45,7 +54,11 @@ ColumnLayout {
             Layout.preferredWidth: 1
             iconName: "coffee"
             active: MatusIdleService.idleInhibited
-            onClicked: MatusIdleService.toggle()
+            onClicked: {
+                if (root.lockedByGamemode())
+                    return;
+                MatusIdleService.toggle();
+            }
         }
 
         QuickActionButton {
@@ -53,7 +66,11 @@ ColumnLayout {
             Layout.preferredWidth: 1
             iconName: "notifications_paused"
             active: MatusNotificationService.dndEnabled
-            onClicked: MatusNotificationService.toggleDnd()
+            onClicked: {
+                if (root.lockedByGamemode())
+                    return;
+                MatusNotificationService.toggleDnd();
+            }
         }
     }
 

@@ -302,9 +302,8 @@ Item {
     // - Direct Scanout depends on Hardware Cursor + Disable Shell on Fullscreen;
     //   it cannot turn on while either is off (UI gates the row, this guards
     //   programmatic/legacy changes).
-    // - notifFullscreenPopups is a consumption-time override: while enabled,
-    //   Direct Scanout and Disable Shell on Fullscreen read as off (GamemodeSettings,
-    //   MatusGamemodeService), but the persisted prefs are never rewritten.
+    // notifFullscreenPopups is fully decoupled from Game Mode — it only gates
+    // notification popups (MatusNotificationService).
     onGamemodeHyprDirectScanoutChanged: {
         if (!configLoaded)
             return;

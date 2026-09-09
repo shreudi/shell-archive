@@ -100,7 +100,7 @@ Item {
         // Direct Scanout needs Hardware Cursor and Disable Shell on Fullscreen.
         if (MatusConfig.gamemodeHyprHwCursor)
             parts.push("cursor = { no_hardware_cursors = false }");
-        if (MatusConfig.gamemodeHyprDirectScanout && MatusConfig.gamemodeHyprHwCursor && MatusConfig.gamemodeDisableShellOnFullscreen && !MatusConfig.notifFullscreenPopups)
+        if (MatusConfig.gamemodeHyprDirectScanout && MatusConfig.gamemodeHyprHwCursor && MatusConfig.gamemodeDisableShellOnFullscreen)
             parts.push("render = { direct_scanout = true }");
 
         if (parts.length > 0) {
@@ -127,7 +127,7 @@ Item {
                 MatusNotificationService.setDnd(true);
             if (MatusConfig.gamemodeKeepAwake)
                 MatusConfig.idleInhibited = true;
-            if (MatusConfig.gamemodeDisableShellOnFullscreen && !MatusConfig.notifFullscreenPopups)
+            if (MatusConfig.gamemodeDisableShellOnFullscreen)
                 MatusConfig.disableShellOnFullscreen = true;
             if (MatusConfig.gamemodeCavaDisable)
                 MatusCavaService.enabled = false;

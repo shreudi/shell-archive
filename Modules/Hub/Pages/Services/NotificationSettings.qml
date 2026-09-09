@@ -20,8 +20,7 @@ Column {
         last: true
         iconName: "fullscreen"
         title: "Show in fullscreen"
-        // Overrides both Direct Scanout and Disable Shell on Fullscreen
-        subtitle: checked ? "Popups appear in fullscreen (forces Direct Scanout and Disable Shell on Fullscreen off)" : "Popups hidden while in fullscreen"
+        subtitle: checked ? "Popups appear in fullscreen" : "Popups hidden while in fullscreen"
         active: checked
         checked: MatusConfig.notifFullscreenPopups
         onToggled: {
