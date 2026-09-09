@@ -37,7 +37,7 @@ Item {
 
     // Lerp factor for additional client-side smoothing on top of cava's
     // built-in monstercat + gravity smoothing. Lower = gentler glide.
-    readonly property real smoothFactor: 0.15
+    readonly property real smoothFactor: 0.10
 
     // Amplitude gain applied after cava normalization (cava's autosens can leave
     // peaks well below 1.0). >1 = more reactive bars; values clamped to 1.0.
