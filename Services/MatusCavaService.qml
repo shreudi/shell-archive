@@ -43,10 +43,17 @@ Item {
     // peaks well below 1.0). >1 = more reactive bars; values clamped to 1.0.
     readonly property real gain: MatusConfig.visualizerGain
 
+    // Effective bar count sent to CAVA (clamped >= 2 and guaranteed even for stereo mode).
+    readonly property int effectiveBars: {
+        const raw = Math.max(2, Math.round(MatusConfig.visualizerBars));
+        return raw % 2 === 0 ? raw : raw + 1;
+    }
+
     // --- Internal State ---
     property int refCount: 0
     property int failCount: 0
     property int silenceCounter: 0
+    property bool isRestarting: false
 
     readonly property string configDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/matushell"
 
@@ -54,7 +61,7 @@ Item {
     property var scratch: []
 
     function configText() {
-        return ["[general]", "bars = " + MatusConfig.visualizerBars, "framerate = " + MatusConfig.visualizerFps, "autosens = 1", "", "[input]", "method = pipewire", "source = " + (MatusConfig.visualizerSource === "auto" ? "auto" : MatusConfig.visualizerSource + ".monitor"), "", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 1000", "bar_delimiter = 59", "", "[smoothing]", "monstercat = 1.5", "waves = 0", "gravity = 110", "noise_reduction = 0.30", ""].join("\n");
+        return ["[general]", "bars = " + root.effectiveBars, "framerate = " + MatusConfig.visualizerFps, "autosens = 1", "", "[input]", "method = pipewire", "source = " + (MatusConfig.visualizerSource === "auto" ? "auto" : MatusConfig.visualizerSource + ".monitor"), "", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 1000", "bar_delimiter = 59", "", "[smoothing]", "monstercat = 1.5", "waves = 0", "gravity = 110", "noise_reduction = 0.30", ""].join("\n");
     }
 
     function framesEqual(a, b) {
@@ -94,6 +101,7 @@ Item {
     }
 
     function onFrame(line) {
+        root.failCount = 0;
         const s = root.scratch;
         const total = root.parseInto(line, s);
         if (total === 0)
@@ -148,6 +156,7 @@ Item {
         if (root.refCount > 0)
             root.refCount--;
         if (root.refCount === 0) {
+            configRestartTimer.stop();
             crashBackoff.stop();
             silenceHoldTimer.stop();
             cavaProc.running = false;
@@ -160,18 +169,27 @@ Item {
     }
 
     function startCava() {
-        if (!root.enabled)
+        restartCava();
+    }
+
+    function restartCava() {
+        if (!root.enabled || root.refCount <= 0)
             return;
-        root.failCount = 0;
+        crashBackoff.stop();
         configRestartTimer.stop();
+        root.failCount = 0;
         configFile.setText(root.configText());
-        // setText() is async (thread-pool write) — wait so cava never reads a stale config
         configFile.waitForJob();
+        if (cavaProc.running) {
+            root.isRestarting = true;
+            cavaProc.running = false;
+        }
         cavaProc.running = true;
     }
 
     onEnabledChanged: {
         if (!enabled) {
+            configRestartTimer.stop();
             crashBackoff.stop();
             silenceHoldTimer.stop();
             cavaProc.running = false;
@@ -207,14 +225,7 @@ Item {
         id: configRestartTimer
 
         interval: 200
-        onTriggered: {
-            if (root.refCount > 0 && cavaProc.running) {
-                cavaProc.running = false;
-                configFile.setText(root.configText());
-                configFile.waitForJob();
-                cavaProc.running = true;
-            }
-        }
+        onTriggered: root.restartCava()
     }
 
     Connections {
@@ -259,16 +270,30 @@ Item {
             onRead: data => root.onFrame(data)
         }
 
+        stderr: SplitParser {
+            onRead: data => {
+                const msg = data.trim();
+                if (msg.length > 0)
+                    MatusLogger.warn("Cav", msg);
+            }
+        }
+
         onStarted: {
-            root.failCount = 0;
-            MatusLogger.log("Cav", "cava started (bars=" + MatusConfig.visualizerBars + ")");
+            MatusLogger.log("Cav", "cava started (bars=" + root.effectiveBars + ")");
         }
 
         onExited: function (exitCode) {
+            if (root.isRestarting || !root.enabled || root.refCount === 0)
+                return;
             MatusLogger.warn("Cav", "cava exited (code=" + exitCode + ")");
         }
 
         onRunningChanged: {
+            if (root.isRestarting) {
+                if (!running)
+                    root.isRestarting = false;
+                return;
+            }
             // Only treat exit as a crash when the service actually wants cava running —
             // an IPC disable stops the process on purpose (refCount may still be > 0).
             if (!running && root.enabled && root.refCount > 0) {
