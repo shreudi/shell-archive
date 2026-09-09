@@ -162,12 +162,13 @@ Variants {
                             const bars = MatusCavaService.cavaData;
                             const n = bars.length;
                             const g = dataCanvas.greys;
+                            const gain = MatusConfig.visualizerGain;
                             if (n === 0) {
                                 ctx.fillStyle = g[0];
                                 ctx.fillRect(0, 0, width, 1);
                             } else {
                                 for (let i = 0; i < n; i++) {
-                                    const b = bars[i];
+                                    const b = bars[i] * gain;
                                     const v = b <= 0 ? 0 : b >= 1 ? 255 : (b * 255) | 0;
                                     ctx.fillStyle = g[v];
                                     ctx.fillRect(i, 0, 1, 1);

@@ -39,6 +39,22 @@ HubPageBase {
         }
     }
 
+    MatusStepperRow {
+        first: false
+        last: false
+        iconName: "bar_chart"
+        title: "Gain"
+        subtitle: "Amplitude gain of the bar visualizer"
+        value: MatusConfig.visualizerPillGain
+        from: 0.2
+        to: 3.0
+        stepSize: 0.10
+        onValueModified: function (newValue) {
+            MatusConfig.visualizerPillGain = Math.max(0.2, Math.min(3.0, newValue));
+            MatusLogger.log("Set", "Visualizer pill gain: " + newValue);
+        }
+    }
+
     MatusToggleRow {
         first: false
         last: true

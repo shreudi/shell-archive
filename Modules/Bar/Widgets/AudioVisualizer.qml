@@ -66,8 +66,15 @@ MatusBarPillWidget {
                     const data = MatusCavaService.cavaData;
                     if (data.length === 0)
                         return root.dotSize;
-                    const srcIdx = Math.floor(slot.index * data.length / root.barCount);
-                    return Math.max(root.dotSize, data[Math.min(srcIdx, data.length - 1)] * root.maxBarHeight);
+                    const binSize = data.length / root.barCount;
+                    const start = Math.floor(slot.index * binSize);
+                    const end = Math.min(data.length, Math.max(start + 1, Math.floor((slot.index + 1) * binSize)));
+                    let sum = 0;
+                    for (let j = start; j < end; j++)
+                        sum += data[j];
+                    const avg = sum / (end - start);
+                    const val = Math.min(1.0, avg * MatusConfig.visualizerPillGain);
+                    return Math.max(root.dotSize, val * root.maxBarHeight);
                 }
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter

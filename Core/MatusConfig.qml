@@ -148,6 +148,7 @@ Item {
     property alias visualizerOpensMediaPlayer: adapter.visualizerOpensMediaPlayer
     property alias visualizerPillEnabled: adapter.visualizerPillEnabled
     property alias visualizerPillWidth: adapter.visualizerPillWidth
+    property alias visualizerPillGain: adapter.visualizerPillGain
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -261,6 +262,7 @@ Item {
         readonly property bool visualizerOpensMediaPlayer: false
         readonly property int visualizerPillWidth: 104
         readonly property bool visualizerPillEnabled: true
+        readonly property real visualizerPillGain: 1.0
         readonly property string visualizerStyle: "wave"
         readonly property int visualizerFps: 60
         readonly property real visualizerGain: 2.0
@@ -476,6 +478,7 @@ Item {
             property bool visualizerOpensMediaPlayer: root.defaults.visualizerOpensMediaPlayer
             property int visualizerPillWidth: root.defaults.visualizerPillWidth
             property bool visualizerPillEnabled: root.defaults.visualizerPillEnabled
+            property real visualizerPillGain: root.defaults.visualizerPillGain
             property string visualizerStyle: root.defaults.visualizerStyle
             property int visualizerFps: root.defaults.visualizerFps
             property real visualizerGain: root.defaults.visualizerGain

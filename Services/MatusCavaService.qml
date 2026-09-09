@@ -108,7 +108,7 @@ Item {
 
         for (let i = 0; i < total; i++) {
             const raw = s[i];
-            let v = (raw / 1000) * g;
+            let v = raw / 1000;
             if (v > 1.0)
                 v = 1.0;
             else if (v < 0.0)
