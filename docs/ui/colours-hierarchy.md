@@ -61,13 +61,13 @@ Desktop / Wallpaper
 ### Tier 1: Base Shell Canvas (`Theming.surface`)
 All root windows, edge frame rings, bar background surfaces, dock/drawer backgrounds, popout extrusion card bodies, and OSD surfaces sit directly on `Theming.surface` (Tone 6).
 - **Tone Contrast:** 6 full tone levels below `surfaceContainer` (Tone 12).
-- **Transparency:** Scaled by `MatusConfig.baseTransparency`.
-- **Detached surfaces stay on the base canvas:** Standalone floating windows (Settings Hub via `MatusFloatingWindow`, Polkit, Centered Confirm popups / Power Menu via `MatusCenteredModal`) intentionally use the same `Theming.surface` + `MatusConfig.baseTransparency` instead of Caelestia's raised `surfaceContainerLow` — this is a deliberate deviation from Caelestia so detached modals don't read as a brighter, elevated tier.
+- **Transparency:** Scaled by `MatusConfig.appearance.baseTransparency`.
+- **Detached surfaces stay on the base canvas:** Standalone floating windows (Settings Hub via `MatusFloatingWindow`, Polkit, Centered Confirm popups / Power Menu via `MatusCenteredModal`) intentionally use the same `Theming.surface` + `MatusConfig.appearance.baseTransparency` instead of Caelestia's raised `surfaceContainerLow` — this is a deliberate deviation from Caelestia so detached modals don't read as a brighter, elevated tier.
 
 ### Tier 2: Primary Cards, Inset Trays & Widget Pills (`Theming.surfaceContainer`)
 Interactive pills, section containers, search fields, and metric cards resting on a `Theming.surface` base step up to `Theming.surfaceContainer` (Tone 12).
 - **Settings Hub Containers:** The navigation sidebar (`HubSidebar.qml`) and page canvas cards (`HubPageBase.qml` Header & Body cards) sit at this tier resting on the Hub's `Theming.surface` window base.
-- **Transparency:** Scaled by `MatusConfig.layerTransparency`.
+- **Transparency:** Scaled by `MatusConfig.appearance.layerTransparency`.
 
 ### Tier 3: Nested Inset Rows & Cards (`Theming.surface`)
 Elements nested inside a `surfaceContainer` section (Tone 12) drop to `Theming.surface` (Tone 6) to create a carved, recessed cut-out effect matching the base canvas. This avoids translucent wallpaper wash-out and boosts text legibility.

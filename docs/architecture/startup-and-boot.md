@@ -51,10 +51,10 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 
 `Theming.config` starts pre-populated with the bundled dark/light M3 palettes from `matushell.json` (`Theming.qml:20`) so every color token resolves from frame 1, before the matugen cache loads. `_parseColors()` overwrites it on `colorFile` load (dark→dark delta, imperceptible). On parse failure, `config` retains the baked defaults — the shell stays styled.
 
-### 3.1 Wallpaper manager disable (`wallpaperEnabled`)
+### 3.1 Wallpaper manager disable (`wallpaper.enabled`)
 
-`MatusConfig.wallpaperEnabled` (default `true`) is the master switch for the wallpaper manager. When `false`:
-- `Wallpaper {}` is instantiated unconditionally in `shell.qml` (`shell.qml:24`). A `LazyLoader` gated by `activeAsync: MatusConfig.configLoaded && MatusConfig.wallpaperEnabled` lives inside `Modules/Background/Wallpaper/Wallpaper.qml:10` — so no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated when disabled (its boot anchor, `wpServiceAnchor`, lives in `WallpaperContent.qml:17`). Setting `wallpaperEnabled` to `false` at runtime destroys the loaded component and reclaims its RAM.
+`MatusConfig.wallpaper.enabled` (default `true`) is the master switch for the wallpaper manager. When `false`:
+- `Wallpaper {}` is instantiated unconditionally in `shell.qml` (`shell.qml:24`). A `LazyLoader` gated by `activeAsync: MatusConfig.configLoaded && MatusConfig.wallpaper.enabled` lives inside `Modules/Background/Wallpaper/Wallpaper.qml:10` — so no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated when disabled (its boot anchor, `wpServiceAnchor`, lives in `WallpaperContent.qml:17`). Setting `wallpaper.enabled` to `false` at runtime destroys the loaded component and reclaims its RAM.
 - `MatusWallpaperService.maybeStartupMatugen()` / `recolor()` / `runMatugen()` early-return — Matushell never spawns `matugen image`.
 - The bar widget (`isWidgetVisible` case in `BarContent.qml`), the picker `GlobalShortcut` (Loader-gated), and dependent `ThemeSettings` rows are hidden.
 

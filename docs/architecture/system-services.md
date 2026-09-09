@@ -66,10 +66,10 @@ Matushell integrates with system services using a strict priority ladder. Native
 
 ### 2.7 Wallpaper Management (`MatusWallpaperService`)
 *   **Backend:** `Quickshell.execDetached()` for the thumbnail script (`scripts/internal/wallthumb.sh` → `magick`) and the resilience-symlink write; `MatusYadService.pick({ directory: true })` (one-shot `Process` wrapper around `yad --file`) for the wallpaper-folder picker, also used by `MatusFaceService.pickImage()` for the profile-picture picker. Color generation is delegated to `MatusMatugenService` (§2.11) — `applyWallpaper` persists the path, updates the symlink, then calls its `recolor()`.
-*   **Multi-directory model:** `MatusConfig.wallpaperDirectories` (array) is the source of truth; `selectedDirectoryIndex` is ephemeral. `directoryModel` exposes `[{text, value}]` for `MatusSplitButton` (labels use the last two path segments). `addDirectory`/`removeDirectory`/`selectDirectory` mutate and persist.
+*   **Multi-directory model:** `MatusConfig.wallpaper.directories` (array) is the source of truth; `selectedDirectoryIndex` is ephemeral. `directoryModel` exposes `[{text, value}]` for `MatusSplitButton` (labels use the last two path segments). `addDirectory`/`removeDirectory`/`selectDirectory` mutate and persist.
 *   **Rule:** Do not spawn `matugen` on a timer or poll wallpaper files. Recoloring is event-driven: `applyWallpaper`, `Theming.recolorRequested` (handled in §2.11), or the startup hook (§2.11's `maybeStartupRecolor`).
 *   **Write Pattern (thumbnails):** djb2 hash of the absolute path (pure JS, zero spawns) keys the cache at `~/.cache/matushell/wallthumbs`. `ensureThumb` is fire-and-forget; `scripts/internal/wallthumb.sh` does an atomic `tmp → mv`. Wallpapers are write-once — `rm -rf` the dir to force regen.
-*   **Resilience symlink:** `~/.config/matushell/current` (config artifact, not cache) lets external tools grab the last-used wallpaper without parsing `settings.json`.
+*   **Resilience symlink:** `~/.config/matushell/current` (config artifact, not cache) lets external tools grab the last-used wallpaper without parsing `config.json`.
 *   **Shared helpers:** `hashPath` (djb2 → base36), `shq` (POSIX single-quote escape), `resolvedPath`/`defaultPath`/`cleanPath`, and `cacheDir` live here; `MatusMatugenService` consumes them — do not duplicate them.
 
 ### 2.8 Resources (`MatusResourceService`)
@@ -83,7 +83,7 @@ Matushell integrates with system services using a strict priority ladder. Native
 ### 2.9 GPU (`MatusGpuService`)
 *   **Backend:** Pure-QML port of caelestia's C++ `Gpu` plugin service (`plugin/src/Caelestia/Services/gpu.cpp`), extended with multi-GPU enumeration:
     *   **Detection (once at boot):** `nvidia-smi --query-gpu=index,name` answers → NVIDIA (one entry per GPU, key = nvidia-smi index); otherwise `/sys/class/drm/card*/device/gpu_busy_percent` files exist → generic (amdgpu/i915, one entry per DRM card, key = card name; names resolved per-card via one `lspci` spawn matched on the sysfs PCI slot); otherwise unavailable (warn once).
-    *   **Selection:** `gpuList` (`[{key, name, slot}]`) feeds the Hub's "Monitored GPU" split-button row; the choice persists as `MatusConfig.barMonitorGpuSelection` (clamped read-side against the list). Switching flushes histories and re-polls immediately.
+    *   **Selection:** `gpuList` (`[{key, name, slot}]`) feeds the Hub's "Monitored GPU" split-button row; the choice persists as `MatusConfig.bar.monitors.gpuSelection` (clamped read-side against the list). Switching flushes histories and re-polls immediately.
     *   **NVIDIA tick:** ONE `nvidia-smi --id=<key> --query-gpu=utilization.gpu,temperature.gpu` spawn.
     *   **Generic tick:** ONE merged `sh -c` spawn — the selected card's busy percent, a `---` marker, then the full `sensors` dump; GPU temp is parsed in JS with caelestia's label semantics (PCI-bus chips only; primary labels `temp<N>`/`GPU core`/`edge`; fallback `junction`/`mem`), scoped to the selected card's PCI slot via the libsensors `bus+device` chip suffix (e.g. `amdgpu-pci-0300`) with an all-PCI average as fallback.
 *   **Polling:** 5s, kicked off after a 2500ms one-shot stagger so the spawn cycle stays phase-offset from the resource slow path (performance.md §3). A re-entrancy guard skips ticks while the previous query is still in flight (no process pileup).
@@ -149,6 +149,6 @@ To prevent duplicate keypresses on laptop media keys (where `XF86Audio*` is hand
 | Pick Screen Color | **Process (One-shot)** | `Process { command: ["hyprpicker", "-a"] }` |
 | Pick Wallpaper Folder | **Process (One-shot)** | `MatusYadService.pick({ directory: true }, cb)` (forces `workingDirectory: $HOME`, `--center --on-top`) |
 | Pick Profile Picture | **Process (One-shot)** | `MatusFaceService.pickImage()` → `MatusYadService.pick({ preview: true }, cb)` then `cp` to `~/.face` and bump cache-bust ts |
-| Pick OS Icon | **Process (One-shot)** | `MatusYadService.pick({ preview: true, fileFilter: "Images | *.png *.svg ..." }, cb)` → writes `MatusConfig.osIconPath` |
+| Pick OS Icon | **Process (One-shot)** | `MatusYadService.pick({ preview: true, fileFilter: "Images | *.png *.svg ..." }, cb)` → writes `MatusConfig.appearance.osIconPath` |
 | Generate Wallpaper Thumbnail | **Process (One-shot)** | `Quickshell.execDetached([wallthumbScript, src, dest, size])` (atomic write, fire-and-forget) |
 | Generate Color Scheme | **Process (One-shot)** | `Process { command: ["matugen", "image", path, "--json", "true"] }` (singleton, last-wins serial via `onExited`) |
