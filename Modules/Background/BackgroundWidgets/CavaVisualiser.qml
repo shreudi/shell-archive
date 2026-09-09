@@ -9,19 +9,12 @@ import qs.Services
 
 // Per-screen audio frequency visualizer rendered entirely on the GPU via ShaderEffect.
 // Sits at WlrLayer.Bottom above wallpaper but below shell surfaces.
-//
-// Performance:
-// 1. GPU ShaderEffect with Catmull-Rom spline wave and antialiased pill bars.
-// 2. 1-pixel-high data texture (Canvas 1xN) uploads frequency levels in <0.02ms.
-// 3. Auto-sleep: fades out and unloads GPU pipeline after 3s of silence.
-// 4. Destroyed on fullscreen monitors to save GPU/CPU during gaming/video.
 Variants {
     id: root
 
     model: Quickshell.screens
 
     // --- Per-Screen Variant ---
-
     Loader {
         id: loader
 
@@ -79,7 +72,6 @@ Variants {
             }
             Component.onDestruction: MatusCavaService.release()
 
-            // Click-through mask item
             Rectangle {
                 id: maskRect
 
@@ -98,7 +90,6 @@ Variants {
                 target: MatusCavaService
             }
 
-            // Content item with opacity support (PanelWindow does not support opacity)
             Item {
                 id: contentRoot
 
@@ -119,7 +110,7 @@ Variants {
                     }
                 }
 
-                // GPU visualizer content loader — destroyed while sleeping to free GPU resources
+                // GPU visualizer content loader destroyed while sleeping to free GPU resources
                 Loader {
                     id: gpuLoader
 
@@ -130,14 +121,12 @@ Variants {
             }
 
             // --- GPU Visualizer Pipeline ---
-
             Component {
                 id: gpuVisualizerComp
 
                 Item {
                     anchors.fill: parent
 
-                    // 1-pixel-high data texture canvas: renders bar levels as grayscale pixels into FBO
                     Canvas {
                         id: dataCanvas
 

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell.Services.Pipewire
 import qs.Core
@@ -9,9 +11,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // Build device model from PipeWire sinks. "auto" follows the default sink;
-    // selecting a specific device captures that sink's monitor (useful to bypass
-    // EasyEffects — select the EE sink to see pre-effects audio).
+    // Build device model from PipeWire sinks. "auto" follows the default sink
     readonly property var deviceModel: {
         var auto = [
             {
@@ -22,7 +22,7 @@ HubPageBase {
         var nodes = Pipewire.nodes.values.filter(function (n) {
             return n.audio !== null && n.isSink === true && !n.isStream;
         });
-        for (var i = 0; i < nodes.length; i++) {
+        for (let i = 0; i < nodes.length; i++) {
             auto.push({
                 text: nodes[i].description || nodes[i].name,
                 value: nodes[i].name
@@ -31,8 +31,7 @@ HubPageBase {
         return auto;
     }
 
-    // Render styles and theme-color palettes. Swatch trio = [main, alt, accent]
-    // — main fills the visualizer, alt tops the wave gradient.
+    // Render styles and theme-color palettes.
     readonly property var styleModel: [
         {
             "text": "Pure Wave",
@@ -71,13 +70,12 @@ HubPageBase {
         }
     ]
 
-    // Swatch picker model — derived from the shared Theming.visualizerPalettes
-    // preset table (key/label/main/alt) so renderer and picker never drift.
+    // Swatch picker model — colour is from Theming.visualizerPalettes
     readonly property var colorModel: Theming.visualizerPalettes
 
     function sourceIndex() {
         var src = MatusConfig.visualizerSource;
-        for (var i = 0; i < deviceModel.length; i++) {
+        for (let i = 0; i < deviceModel.length; i++) {
             if (deviceModel[i].value === src)
                 return i;
         }
@@ -85,7 +83,7 @@ HubPageBase {
     }
 
     function styleIndex() {
-        for (var i = 0; i < styleModel.length; i++) {
+        for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === MatusConfig.visualizerStyle)
                 return i;
         }
@@ -93,7 +91,7 @@ HubPageBase {
     }
 
     function fpsIndex() {
-        for (var i = 0; i < fpsModel.length; i++) {
+        for (let i = 0; i < fpsModel.length; i++) {
             if (fpsModel[i].value === MatusConfig.visualizerFps)
                 return i;
         }
@@ -183,7 +181,6 @@ HubPageBase {
         }
     }
 
-    // Color palette picker — one swatch tile per theme color trio.
     MatusConnectedRect {
         visible: MatusConfig.visualizerEnabled
         implicitWidth: parent.width

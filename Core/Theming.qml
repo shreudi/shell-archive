@@ -423,10 +423,6 @@ Item {
     readonly property int panelOvershootBuffer: Math.round(33 * _overshootMul)
 
     // --- Visualizer Palettes ---
-    // Single source for the audio visualizer color presets, shared by the
-    // background renderer (CavaVisualiser) and the Hub swatch picker. `key`
-    // matches the MatusConfig.visualizerColor values; main fills bars /
-    // gradient bottom, alt tops the wave gradient.
     readonly property var visualizerPalettes: [
         {
             "key": "primary",
@@ -453,8 +449,8 @@ Item {
             "alt": tertiary
         },
         {
-            "key": "deep",
-            "label": "Deep",
+            "key": "inverse",
+            "label": "Inverse",
             "main": primaryContainer,
             "alt": primary
         }

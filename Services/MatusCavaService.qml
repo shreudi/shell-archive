@@ -9,38 +9,15 @@ import qs.Core
 // Audio frequency visualizer data source.
 // Spawns cava (https://github.com/karlstav/cava) via pipewire and exposes
 // normalized bar data (0.0–1.0) to any consumer.
-//
-// Lifecycle: refcount-based. Call retain() in Component.onCompleted and
-// release() in Component.onDestruction. cava only runs while refCount > 0
-// — zero consumers → process stops, arrays clear.
-//
-// Performance optimizations:
-// 1. Zero-allocation in-place character parser (parseInto) into a scratch array.
-// 2. Change suppression: framesEqual skips property updates if cava output is unchanged.
-// 3. Native silence detection with hysteresis, avoiding Math.max.apply across consumers.
 Item {
     id: root
 
     // --- Public API ---
-
-    // Normalized bar array matching MatusConfig.visualizerBars, values 0.0–1.0.
     property var cavaData: []
-
-    // True when audio levels across all bars are below the silence threshold (<0.02).
     property bool isSilent: true
-
-    // True when audio is actively playing (holds true for 5s after audio stops).
     property bool active: false
-
-    // Service-level enable toggle. Set false by CavaIpc to fully shut down CAVA.
-    property bool enabled: true
-
-    // Lerp factor for additional client-side smoothing on top of cava's
-    // built-in monstercat + gravity smoothing. Lower = gentler glide.
-    readonly property real smoothFactor: 0.10
-
-    // Amplitude gain applied after cava normalization (cava's autosens can leave
-    // peaks well below 1.0). >1 = more reactive bars; values clamped to 1.0.
+    property bool cavaEnabled: true
+    readonly property real smoothFactor: 0.10  // Lower = gentler glide.
     readonly property real gain: MatusConfig.visualizerGain
 
     // Effective bar count sent to CAVA (clamped >= 2 and guaranteed even for stereo mode).
@@ -173,7 +150,7 @@ Item {
     }
 
     function restartCava() {
-        if (!root.enabled || root.refCount <= 0)
+        if (!root.cavaEnabled || root.refCount <= 0)
             return;
         crashBackoff.stop();
         configRestartTimer.stop();
@@ -248,7 +225,7 @@ Item {
 
         interval: 1000
         onTriggered: {
-            if (root.enabled && root.refCount > 0)
+            if (root.cavaEnabled && root.refCount > 0)
                 cavaProc.running = true;
         }
     }
@@ -283,7 +260,7 @@ Item {
         }
 
         onExited: function (exitCode) {
-            if (root.isRestarting || !root.enabled || root.refCount === 0)
+            if (root.isRestarting || !root.cavaEnabled || root.refCount === 0)
                 return;
             MatusLogger.warn("Cav", "cava exited (code=" + exitCode + ")");
         }
@@ -296,7 +273,7 @@ Item {
             }
             // Only treat exit as a crash when the service actually wants cava running —
             // an IPC disable stops the process on purpose (refCount may still be > 0).
-            if (!running && root.enabled && root.refCount > 0) {
+            if (!running && root.cavaEnabled && root.refCount > 0) {
                 root.failCount++;
                 if (root.failCount >= 5) {
                     MatusLogger.error("Cav", "cava failed " + root.failCount + " times — giving up. Is cava installed?");
