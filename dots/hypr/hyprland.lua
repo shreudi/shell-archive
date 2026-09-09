@@ -29,24 +29,6 @@ maybe_copy(hypr .. "/scheme/default.lua", hypr .. "/scheme/current.lua")
 -- Load base variables
 local vars = require("variables")
 
--- Apply gamemode overrides (if gamemode.lua exists and is non-empty).
--- Merged into vars before core modules load so every module picks up overrides.
-do
-	local f = io.open(hypr .. "/state/gamemode.lua")
-	if f then
-		local content = f:read("*a")
-		f:close()
-		if content and content:match("%S") then
-			local overrides = require("state.gamemode")
-			if type(overrides) == "table" then
-				for k, v in pairs(overrides) do
-					vars[k] = v
-				end
-			end
-		end
-	end
-end
-
 -- Monitor
 hl.monitor({
 	output = "",

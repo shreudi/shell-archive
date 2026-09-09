@@ -45,7 +45,12 @@ ColumnLayout {
             Layout.preferredWidth: 1
             iconName: "coffee"
             active: MatusIdleService.idleInhibited
-            onClicked: MatusIdleService.toggle()
+            opacity: MatusGamemodeService.isLocked("keepawake") ? Theming.opacityDisabled : 1.0
+            onClicked: {
+                if (MatusGamemodeService.checkOsdLock("keepawake"))
+                    return;
+                MatusIdleService.toggle();
+            }
         }
 
         QuickActionButton {
@@ -53,7 +58,12 @@ ColumnLayout {
             Layout.preferredWidth: 1
             iconName: "notifications_paused"
             active: MatusNotificationService.dndEnabled
-            onClicked: MatusNotificationService.toggleDnd()
+            opacity: MatusGamemodeService.isLocked("dnd") ? Theming.opacityDisabled : 1.0
+            onClicked: {
+                if (MatusGamemodeService.checkOsdLock("dnd"))
+                    return;
+                MatusNotificationService.toggleDnd();
+            }
         }
     }
 

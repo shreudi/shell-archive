@@ -9,12 +9,8 @@ HubPageBase {
     title: "Services"
     titleIconName: "settings"
 
-    NotificationSettings {
-        width: parent.width
-    }
-
     HubSectionHeader {
-        first: false
+        first: true
         text: "System Services"
     }
 
@@ -33,10 +29,23 @@ HubPageBase {
         id: idleRow
 
         first: false
-        last: true
+        last: false
         iconName: "schedule"
         title: "Idle Settings"
         subtitle: "Configure auto lock timer, screen off timeout, and auto suspend settings"
         onClicked: root.hubState.openSubPage(2)
     }
+
+    HubNavRow {
+        id: gamemodeRow
+
+        first: false
+        last: true
+        iconName: "sports_esports"
+        title: "Game Mode Settings"
+        subtitle: "Configure shell features, direct scanout, and Hyprland performance overrides"
+        onClicked: root.hubState.openSubPage(3)
+    }
+
+    NotificationSettings {}
 }

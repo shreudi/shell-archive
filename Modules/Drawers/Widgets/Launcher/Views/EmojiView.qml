@@ -16,6 +16,7 @@ Item {
     property int maxVisibleItems: 8
 
     // --- Local State ---
+    property point lastCursorPos: Qt.point(-1, -1)
     readonly property int maxResults: 50
     property var filteredEmojis: []
 
@@ -200,7 +201,14 @@ Item {
                     emojiList.currentIndex = emojiDelegate.index;
                     root.activateCurrent();
                 }
-                onEntered: emojiList.currentIndex = emojiDelegate.index
+                onPositionChanged: function (mouse) {
+                    var globalPos = mapToGlobal(mouse.x, mouse.y);
+                    if (globalPos.x === root.lastCursorPos.x && globalPos.y === root.lastCursorPos.y)
+                        return;
+                    root.lastCursorPos = globalPos;
+                    if (emojiList.currentIndex !== emojiDelegate.index)
+                        emojiList.currentIndex = emojiDelegate.index;
+                }
             }
         }
     }

@@ -19,6 +19,7 @@ PanelWindow {
 
     // --- Local State ---
     property bool isHiding: false
+    readonly property bool active: root.previewOpen || root.isHiding
     readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editMa.containsMouse || deleteMa.containsMouse
 
     // --- Layout & Geometry ---
@@ -45,7 +46,7 @@ PanelWindow {
     signal dismissRequested
 
     // --- Window Settings ---
-    visible: root.previewOpen || root.isHiding
+    visible: root.active
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0

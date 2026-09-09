@@ -23,6 +23,7 @@ PanelWindow {
     // The popup move aware with the bar position
     readonly property real hiddenTopMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0)
     readonly property real shownTopMargin: bar ? bar.barBottomY + Theming.barPadding : 0
+    readonly property bool hasPopups: MatusNotificationService.popups.length > 0
 
     WlrLayershell.namespace: "matushell:notifpopup"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -31,7 +32,7 @@ PanelWindow {
     color: "transparent"
     // Surface stays alive (preloaded via LazyLoader in ShellOverlays); only visibility
     // flips with popup count. Avoids Wayland surface create/destroy thrash on frequent notifies.
-    visible: MatusNotificationService.popups.length > 0
+    visible: root.hasPopups
     screen: bar ? bar.screen : null
     implicitWidth: popupWidth + leftSwipeBuffer + rightSwipeBuffer
     implicitHeight: screen ? Math.round(screen.height - root.hiddenTopMargin + root.topSwipeBuffer) : 800

@@ -36,10 +36,10 @@ dispatch "themeToggle"
 sleep 0.5
 
 echo ""
-echo "--- DND toggle ---"
-dispatch "toggleDnd"
+echo "--- Game Mode toggle ---"
+dispatch "toggleGamemode"
 sleep 1
-dispatch "toggleDnd"
+dispatch "toggleGamemode"
 sleep 0.5
 
 echo ""

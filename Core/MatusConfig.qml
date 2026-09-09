@@ -43,6 +43,21 @@ Item {
     property alias blurEnabled: adapter.blurEnabled
     property alias shadowsEnabled: adapter.shadowsEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
+    property bool disableShellOnFullscreen: false
+    readonly property bool gamemodeEffectiveDirectScanout: gamemodeHyprDirectScanout && gamemodeHyprHwCursor && gamemodeDisableShellOnFullscreen
+    property alias gamemodeDnd: adapter.gamemodeDnd
+    property alias gamemodeKeepAwake: adapter.gamemodeKeepAwake
+    property alias gamemodeDisableShellOnFullscreen: adapter.gamemodeDisableShellOnFullscreen
+    property alias gamemodeCavaDisable: adapter.gamemodeCavaDisable
+    property alias gamemodeWallpaperDisable: adapter.gamemodeWallpaperDisable
+    property alias gamemodeHyprAnimations: adapter.gamemodeHyprAnimations
+    property alias gamemodeHyprBlur: adapter.gamemodeHyprBlur
+    property alias gamemodeHyprShadows: adapter.gamemodeHyprShadows
+    property alias gamemodeHyprOpaque: adapter.gamemodeHyprOpaque
+    property alias gamemodeHyprTearing: adapter.gamemodeHyprTearing
+    property alias gamemodeHyprDirectScanout: adapter.gamemodeHyprDirectScanout
+    property alias gamemodeHyprHwCursor: adapter.gamemodeHyprHwCursor
+    property alias gamemodeHyprGapsRounding: adapter.gamemodeHyprGapsRounding
     property alias popoutMode: adapter.popoutMode
     property alias wsMinCount: adapter.wsMinCount
     property alias wsStyle: adapter.wsStyle
@@ -155,6 +170,19 @@ Item {
         readonly property bool blurEnabled: true
         readonly property bool shadowsEnabled: true
         readonly property bool notifFullscreenPopups: false
+        readonly property bool gamemodeDnd: true
+        readonly property bool gamemodeKeepAwake: true
+        readonly property bool gamemodeDisableShellOnFullscreen: true
+        readonly property bool gamemodeCavaDisable: true
+        readonly property bool gamemodeWallpaperDisable: true
+        readonly property bool gamemodeHyprAnimations: true
+        readonly property bool gamemodeHyprBlur: true
+        readonly property bool gamemodeHyprShadows: true
+        readonly property bool gamemodeHyprOpaque: true
+        readonly property bool gamemodeHyprTearing: true
+        readonly property bool gamemodeHyprDirectScanout: true
+        readonly property bool gamemodeHyprHwCursor: true
+        readonly property bool gamemodeHyprGapsRounding: true
         readonly property bool connectedOverlay: true
         readonly property string popoutMode: "connected"
         readonly property int wsMinCount: 3
@@ -256,8 +284,9 @@ Item {
         _updateHyprlandIgnoreAlpha()
     onBlurEnabledChanged: if (configLoaded)
         _updateHyprlandIgnoreAlpha()
-    onConfigLoadedChanged: if (configLoaded)
-        _updateHyprlandIgnoreAlpha()
+    onConfigLoadedChanged: if (configLoaded) {
+        _updateHyprlandIgnoreAlpha();
+    }
 
     // restore dynamic layer rules instantly when hyprctl reload drops them
     Connections {
@@ -358,6 +387,19 @@ Item {
             property bool blurEnabled: root.defaults.blurEnabled
             property bool shadowsEnabled: root.defaults.shadowsEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
+            property bool gamemodeDnd: root.defaults.gamemodeDnd
+            property bool gamemodeKeepAwake: root.defaults.gamemodeKeepAwake
+            property bool gamemodeDisableShellOnFullscreen: root.defaults.gamemodeDisableShellOnFullscreen
+            property bool gamemodeCavaDisable: root.defaults.gamemodeCavaDisable
+            property bool gamemodeWallpaperDisable: root.defaults.gamemodeWallpaperDisable
+            property bool gamemodeHyprAnimations: root.defaults.gamemodeHyprAnimations
+            property bool gamemodeHyprBlur: root.defaults.gamemodeHyprBlur
+            property bool gamemodeHyprShadows: root.defaults.gamemodeHyprShadows
+            property bool gamemodeHyprOpaque: root.defaults.gamemodeHyprOpaque
+            property bool gamemodeHyprTearing: root.defaults.gamemodeHyprTearing
+            property bool gamemodeHyprDirectScanout: root.defaults.gamemodeHyprDirectScanout
+            property bool gamemodeHyprHwCursor: root.defaults.gamemodeHyprHwCursor
+            property bool gamemodeHyprGapsRounding: root.defaults.gamemodeHyprGapsRounding
             property bool connectedOverlay: root.defaults.connectedOverlay
             property string popoutMode: root.defaults.popoutMode
             property int wsMinCount: root.defaults.wsMinCount

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
@@ -20,13 +21,19 @@ PanelWindow {
     // Content beyond backgrounds exists only on the primary screen.
     readonly property bool isPrimary: shellScreen === barScreen
 
+    // Direct scanout handling: when disableShellOnFullscreen is enabled and this monitor has a fullscreen window,
+    // switch layer to Top and hide the surface so Hyprland's solitary direct scanout can engage.
+    readonly property HyprlandMonitor monitor: Hyprland.monitorFor(shellScreen)
+    readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
+    readonly property bool fullscreenDisabled: MatusConfig.disableShellOnFullscreen && fullscreen
+
     // gate content reveal on shellReady, content is opacity-0 until config and
     // both content modules are ready, then fades in once, so clean startup without flicker.
-    property real revealOpacity: MatusOverlays.shellReady ? 1.0 : 0.0
+    property real revealOpacity: (MatusOverlays.shellReady && !fullscreenDisabled) ? 1.0 : 0.0
 
     visible: true
     WlrLayershell.namespace: "matushell:shell"
-    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.layer: fullscreenDisabled ? WlrLayer.Top : WlrLayer.Overlay
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
 
@@ -56,7 +63,7 @@ PanelWindow {
 
     // Input mask: capture only the interactive hitboxes from bar + drawers
     // everything else passes through to windows below.
-    mask: MatusOverlays.activePopups > 0 ? null : shellMask
+    mask: fullscreenDisabled ? emptyMask : (MatusOverlays.activePopups > 0 ? null : shellMask)
 
     Behavior on revealOpacity {
         NumberAnimation {
@@ -64,6 +71,12 @@ PanelWindow {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.plainEasingEmphasizedDecel
         }
+    }
+
+    Region {
+        id: emptyMask
+
+        item: null
     }
 
     ShellMask {

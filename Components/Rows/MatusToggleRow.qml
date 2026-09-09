@@ -10,8 +10,10 @@ MatusConnectedRow {
     signal toggled
 
     // --- Actions ---
+    // Controlled row: `checked` is owned by the caller's binding (e.g. MatusConfig).
+    // Never write it here — an imperative write breaks the caller's binding and
+    // the row stops following programmatic config changes.
     function toggle() {
-        root.checked = !root.checked;
         root.toggled();
     }
 

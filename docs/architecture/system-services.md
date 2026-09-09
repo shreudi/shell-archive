@@ -106,6 +106,13 @@ Matushell integrates with system services using a strict priority ladder. Native
 *   **Index overrides:** one map file `~/.cache/matushell/source-indexes.json` (`{"version":1,"indexes":{"<hash>":0-4}}`). Absent key = default 0, so an unmodified wallpaper always generates at index 0 while an explicit pick survives wallpaper switches (switching back restores it) and reboots. Selecting index 0 deletes the override. `setSourceIndex` writes the map (async `FileView.setText`) then recolors through the normal `Theming.recolorRequested` path. Clamped 0–4 at read.
 *   **Gating:** both batches off when `wallpaperEnabled` is false or `useCustomGenerator` is on (custom commands bypass matugen types and own their flags).
 
+### 2.12 Game Mode (`MatusGamemodeService`)
+*   **Backend:** Coordinates shell states (DND, idle inhibit, shell-on-fullscreen, CAVA, wallpaper) plus one-shot `hyprctl eval` spawns that apply Hyprland overrides via `hl.config({...})` (Lua, per Hyprland's official example). Restore is a single `hyprctl reload` (eval'd overrides never survive a reload anyway).
+*   **Dependency map:** Hardware Cursor is fully independent. Direct Scanout depends on Hardware Cursor + Disable Shell on Fullscreen.
+*   **Decoupling:** `notifFullscreenPopups` and Game Mode share zero logic — popups follow the notification setting alone; fullscreen popup visibility may be affected by Disable Shell on Fullscreen hiding the shell (accepted tradeoff).
+*   **Lock-and-restore architecture:** To prevent mid-game configuration inconsistencies and state desync, managed features (DND, keep awake, CAVA, wallpaper) are strictly locked while Game Mode is active. Direct modification surfaces (IPC calls via `checkIpcLock`, CC quick-action tiles via `checkOsdLock`, and Hub settings rows) are gated and rejected with descriptive warnings or OSD feedback. On disable, all stashed pre-gamemode states (`prevDnd`, `prevKeepAwake`, `prevCava`, `prevWallpaper`) are cleanly restored.
+*   **Restart safety:** Stashed states + active flag live in a sidecar JSON (`gamemode-state.json` via `FileView` with `blockLoading: true`, restored on `onLoaded`); `configreloaded` re-applies Hyprland overrides while active. Preference rows in `GamemodeSettings` are locked while Game Mode is active (master toggle stays live) to prevent runtime conflicts with applied compositor overrides.
+
 ---
 
 ## 3. Keyboard & OSD Architecture

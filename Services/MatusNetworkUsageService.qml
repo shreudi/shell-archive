@@ -112,7 +112,7 @@ Item {
 
     Timer {
         interval: root.pollIntervalMs
-        running: true
+        running: false
         repeat: true
         onTriggered: netDevFile.reload()
     }

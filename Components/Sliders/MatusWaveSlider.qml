@@ -6,7 +6,7 @@ import qs.Core
 // Material 3 Expressive Wave Slider (Figma Spec Geometry)
 // Features: 16px thick track, 4x44 pill handle, 6px track gaps,
 // asymmetric track radii (8px outer, 2px inner), flatten-on-pause.
-// Rendering: Canvas with bezier wave + native round lineCap on both ends.
+// Rendering: GPU fragment shader (Shaders/waveslider.frag), single draw call.
 Item {
     id: root
 
@@ -47,7 +47,6 @@ Item {
     property bool _dragging: false
     property real _dragPos: 0
     property real _waveProgress: 0
-    property real dpr: root.window ? root.window.devicePixelRatio : 1
 
     // --- Reveal animation ---
     // On every window show, animate _pos from 0 to its current value with the
@@ -78,11 +77,12 @@ Item {
     readonly property real wavelength: Math.max(1e-6, root._effectiveWidth / Math.max(1, root.frequency))
     readonly property real _k: (2 * Math.PI) / Math.max(1e-6, wavelength)
 
-    signal seekRequested(real position)
+    readonly property real _capX: root._filledWidth <= 0 ? 0 : Math.min(root._trackOuterRadius, root._filledWidth)
+    readonly property real _flatness: 1 - Math.min(1, Math.max(0, root.currentAmp / Math.max(1e-6, root.amplitude)))
+    readonly property real _tcR: root._trackInnerRadius + (root.activeLineWidth / 2 - root._trackInnerRadius) * (1 - root._flatness)
+    readonly property real _endX: Math.max(root._capX, root._filledWidth - root._tcR)
 
-    function snap(v) {
-        return Math.round(v * dpr) / dpr;
-    }
+    signal seekRequested(real position)
 
     implicitHeight: Math.max(amplitude * 2 + lineWidth, _handleBaseHeight)
 
@@ -105,13 +105,6 @@ Item {
             _revealAnimation.start();
         }
     }
-
-    // Repaint the wave canvas whenever any painted root property changes
-    on_WaveProgressChanged: waveCanvas.requestPaint()
-    on_FilledWidthChanged: waveCanvas.requestPaint()
-    onCurrentAmpChanged: waveCanvas.requestPaint()
-    onActiveLineWidthChanged: waveCanvas.requestPaint()
-    onFillColorChanged: waveCanvas.requestPaint()
 
     Behavior on currentAmp {
         NumberAnimation {
@@ -199,109 +192,27 @@ Item {
     }
 
     // --- Active Wave Track ---
-    // Canvas: bezier wave band (butt-capped) + manual caps. The left cap is a full
-    // disk (angle-independent round cap). The right cap is a half-rounded-rect whose
-    // radius morphs w/2 (round, playing) → inner radius (corner, paused), rotated to
-    // the wave tangent so it stays seamless during the flatten-on-pause.
-    Canvas {
-        id: waveCanvas
+    // Procedural GPU fragment shader (sine SDF + analytical anti-aliasing)
+    // replacing 60 FPS CPU 2D Canvas software rasterization.
+    ShaderEffect {
+        id: waveShader
+
+        property real itemWidth: width
+        property real itemHeight: height
+        property real capX: root._capX
+        property real endX: root._endX
+        property real filledWidth: root._filledWidth
+        property real lineWidth: root.activeLineWidth
+        property real amplitude: root.currentAmp
+        property real k: root._k
+        property real phase: root._phase
+        property real tcR: root._tcR
+        property color fillColor: root.fillColor
 
         anchors.fill: parent
-        // Render at physical pixel resolution for HiDPI crispness (matches snap() convention)
-        canvasSize: Qt.size(Math.max(1, width * root.dpr), Math.max(1, height * root.dpr))
         z: 1
-
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        Component.onCompleted: requestPaint()
-
-        onPaint: {
-            const ctx = getContext("2d");
-            ctx.reset();
-            ctx.scale(root.dpr, root.dpr);
-
-            const w = snap(root.activeLineWidth);
-            const midY = root.height / 2;
-            const k = root._k;
-            const amp = root.currentAmp;
-            const ph = root._phase;
-
-            // capX: stroke start. When fill is zero show the dot at the left edge.
-            // Once fill grows past _trackOuterRadius the left cap pins there.
-            const capX = root._filledWidth <= 0 ? 0 : Math.min(root._trackOuterRadius, root._filledWidth);
-
-            // Trailing cap morph (single interpolated shape — no overlay, no crossfade).
-            // tcR goes round (w/2) while playing → inner radius when flat. flatness tracks
-            // currentAmp so the cap radius morphs in lockstep with the flatten animation.
-            const flatness = 1 - Math.min(1, Math.max(0, amp / Math.max(1e-6, root.amplitude)));
-            const tcR = root._trackInnerRadius + (w / 2 - root._trackInnerRadius) * (1 - flatness);
-
-            // endX recedes by tcR so the cap tip always lands at _filledWidth (same handle
-            // gap as the inactive track) regardless of the current cap radius.
-            const endX = Math.max(capX, root._filledWidth - tcR);
-
-            const waveY = x => midY + amp * Math.sin(k * x + ph);
-            const slope = x => amp * Math.cos(k * x + ph) * k;
-
-            ctx.strokeStyle = root.fillColor;
-            ctx.fillStyle = root.fillColor;
-            ctx.lineWidth = w;
-            ctx.lineCap = "butt"; // both ends owned manually so the trailing cap can morph
-            ctx.lineJoin = "round";
-
-            // Band (butt-capped).
-            ctx.beginPath();
-            ctx.moveTo(capX, waveY(capX));
-            if (endX > capX) {
-                // Half-period cubic bezier segments — derivative-matched for perfect sine
-                // smoothness, identical quality to the original Shape/CurveRenderer path.
-                const halfPeriod = root.wavelength / 2;
-                let x0 = capX;
-                while (x0 < endX) {
-                    const x1 = Math.min(x0 + halfPeriod, endX);
-                    const dx = x1 - x0;
-                    const dyA = slope(x0);
-                    const dyB = slope(x1);
-                    ctx.bezierCurveTo(x0 + dx / 3, waveY(x0) + dyA * dx / 3, x1 - dx / 3, waveY(x1) - dyB * dx / 3, x1, waveY(x1));
-                    x0 = x1;
-                }
-            }
-            ctx.stroke();
-
-            // Left cap: full disk = a round cap (a circle is angle-independent, so it
-            // matches the old round lineCap at any wave slope). Only paint once the
-            // band itself is being stroked (endX > capX), so no stray dot appears at
-            // the left edge when the handle is pinned at zero.
-            if (root._filledWidth > 0 && endX > capX) {
-                ctx.beginPath();
-                ctx.arc(capX, waveY(capX), w / 2, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Right (trailing) cap: a half-rounded-rect of radius tcR, rotated to the
-            // wave tangent at endX so it stays glued to the wave during the flatten.
-            // tcR = w/2 => semicircle (identical to a round cap); tcR = innerRadius =>
-            // the paused corner mirroring the inactive track's handle-facing radius.
-            if (root._filledWidth > 0 && endX > capX) {
-                ctx.save();
-                ctx.translate(endX, waveY(endX));
-                ctx.rotate(Math.atan(slope(endX)));
-                const w2 = w / 2;
-                // Left edge overlaps into the band by `ov` so the cap's AA edge pixels
-                // land over opaque stroke (same color) — kills the butt/cap hairline.
-                const ov = 1.5;
-                ctx.beginPath();
-                ctx.moveTo(-ov, -w2);
-                ctx.lineTo(0, -w2);
-                ctx.quadraticCurveTo(tcR, -w2, tcR, -w2 + tcR);
-                ctx.lineTo(tcR, w2 - tcR);
-                ctx.quadraticCurveTo(tcR, w2, 0, w2);
-                ctx.lineTo(-ov, w2);
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
-            }
-        }
+        blending: true
+        fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/waveslider.frag.qsb")
     }
 
     // --- Handle ---

@@ -44,6 +44,10 @@ Item {
     readonly property var lspciQuery: ["sh", "-c", "lspci 2>/dev/null"]
 
     // --- Local State ---
+    readonly property bool isPopoutOpen: MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.toggleWidgetId === "systemMonitor"
+    readonly property bool screenIsOff: MatusIdleService.screenIsOff
+    property bool staggered: false
+
     // Generic entries between the enumeration pass and the lspci name pass.
     property var pendingGeneric: []
 
@@ -166,6 +170,7 @@ Item {
     // Kick off the poll cycle: one immediate sample after the half-interval
     // stagger, then the repeating 5s timer.
     function beginPolling() {
+        root.staggered = false;
         staggerTimer.restart();
     }
 
@@ -177,6 +182,15 @@ Item {
     }
 
     // --- Bindings ---
+    onIsPopoutOpenChanged: {
+        if (isPopoutOpen)
+            root.poll();
+    }
+    onScreenIsOffChanged: {
+        if (!screenIsOff && gpuAvailable)
+            beginPolling();
+    }
+
     Component.onCompleted: nvidiaProbe.running = true
 
     // NVIDIA probe: one line per GPU ("0, NVIDIA GeForce RTX 3070"); a
@@ -296,22 +310,23 @@ Item {
 
     // Half-interval delay keeps this 5s spawn cycle off MatusResourceService's
     // slow-path phase (performance.md §3 timer convergence).
+    // Gated via reactive root.staggered property to preserve screenIsOff/gpuAvailable binding.
     Timer {
         id: staggerTimer
 
         interval: 2500
         onTriggered: {
+            root.staggered = true;
             root.poll();
-            pollTimer.running = true;
         }
     }
 
     Timer {
         id: pollTimer
 
-        interval: 5000
+        interval: root.isPopoutOpen ? 3000 : 10000
         repeat: true
-        running: false
+        running: !root.screenIsOff && root.gpuAvailable && root.staggered
         onTriggered: root.poll()
     }
 

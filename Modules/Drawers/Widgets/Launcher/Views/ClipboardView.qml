@@ -35,6 +35,7 @@ Item {
     signal closeRequested
 
     // --- Local State ---
+    property point lastCursorPos: Qt.point(-1, -1)
     property var entries: []
     property var filteredEntries: []
     // Reads transparently from the shared cache when available, falling back
@@ -524,7 +525,14 @@ Item {
                     clipList.currentIndex = clipDelegate.index;
                     root.activateCurrent();
                 }
-                onEntered: clipList.currentIndex = clipDelegate.index
+                onPositionChanged: function (mouse) {
+                    var globalPos = mapToGlobal(mouse.x, mouse.y);
+                    if (globalPos.x === root.lastCursorPos.x && globalPos.y === root.lastCursorPos.y)
+                        return;
+                    root.lastCursorPos = globalPos;
+                    if (clipList.currentIndex !== clipDelegate.index)
+                        clipList.currentIndex = clipDelegate.index;
+                }
             }
 
             // Per-entry delete button — removes a single entry from history.

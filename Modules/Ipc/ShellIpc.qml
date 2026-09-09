@@ -9,4 +9,7 @@ Item {
 
     CavaIpc {}
     DndIpc {}
+    GamemodeIpc {}
+    KeepAwakeIpc {}
+    WallpaperIpc {}
 }

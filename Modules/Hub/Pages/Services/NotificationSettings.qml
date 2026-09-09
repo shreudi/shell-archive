@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
@@ -11,7 +12,7 @@ Column {
     spacing: 0
 
     HubSectionHeader {
-        first: true
+        first: false
         text: "Notifications"
     }
 
@@ -20,9 +21,10 @@ Column {
         last: true
         iconName: "fullscreen"
         title: "Show in fullscreen"
-        subtitle: checked ? "Notification popups appear while in fullscreen" : "Notification popups hidden while in fullscreen"
+        subtitle: !enabled ? "Unavailable while Game Mode hides shell on fullscreen" : (checked ? "Popups appear in fullscreen" : "Popups hidden while in fullscreen")
         active: checked
         checked: MatusConfig.notifFullscreenPopups
+        enabled: !MatusGamemodeService.isLocked("fullscreen")
         onToggled: {
             MatusConfig.notifFullscreenPopups = !MatusConfig.notifFullscreenPopups;
             MatusLogger.log("Set", "Fullscreen popups " + (MatusConfig.notifFullscreenPopups ? "enabled" : "disabled"));

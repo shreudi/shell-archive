@@ -50,7 +50,7 @@ QtObject {
                 return false;
 
             return workspace.toplevels.values.some(function (toplevel) {
-                return toplevel.wayland && toplevel.wayland.fullscreen;
+                return (toplevel.wayland && toplevel.wayland.fullscreen) || (toplevel.lastIpcObject && toplevel.lastIpcObject.fullscreen > 0);
             });
         });
     }

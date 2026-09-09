@@ -45,15 +45,14 @@ float catmullRom(float u) {
 // Signed distance to capped vertical pill bar
 float barSDF(float posInSlot, float yFromBase, float margin, float barWidth, float barH) {
     float r = barWidth * 0.5;
+    // Position relative to the center of the bar
     vec2 p = vec2(posInSlot - (margin + r), yFromBase);
+    // The vertical straight part of the bar goes from y=0 to y=capY
     float capY = max(0.0, barH - r);
-    if (p.y > capY) {
-        return length(vec2(p.x, p.y - capY)) - r;
-    } else if (p.y < 0.0) {
-        return -p.y;
-    } else {
-        return abs(p.x) - r;
-    }
+    // Snap the reference point to the closest spot on that central vertical line segment
+    p.y -= clamp(p.y, 0.0, capY);
+    // Euclidean distance to that line segment, minus radius
+    return length(p) - r;
 }
 
 void main() {
@@ -121,7 +120,11 @@ void main() {
         float barH = max(barWidth, barLevel * drawHeight);
 
         float d = barSDF(posInSlot, yFromBase, margin, barWidth, barH);
-        float aa = max(fwidth(d), 0.001);
+
+        // Hardcode AA to ~1.0 pixels instead of using fwidth(d).
+        // Because 'd' is already mapped 1:1 with screen pixels, this provides perfect
+        // antialiasing without spiking at the slot boundaries.
+        float aa = 1.0;
         float barMask = 1.0 - smoothstep(-aa, aa, d);
 
         float intensity = clamp(barH / max(drawHeight, 0.001), 0.0, 1.0);

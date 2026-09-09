@@ -53,14 +53,19 @@ Item {
 
         required property int corner
         required property bool fullscreen
+        readonly property bool fullscreenDisabled: fullscreen && MatusConfig.disableShellOnFullscreen
 
-        visible: MatusConfig.screenCornerMode === 1 || (MatusConfig.screenCornerMode === 2 && !fullscreen)
+        visible: !fullscreenDisabled && (MatusConfig.screenCornerMode === 1 || (MatusConfig.screenCornerMode === 2 && !fullscreen))
         WlrLayershell.namespace: "matushell:screencorners"
-        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.layer: fullscreenDisabled ? WlrLayer.Top : WlrLayer.Overlay
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         implicitWidth: cornerWidget.implicitWidth
         implicitHeight: cornerWidget.implicitHeight
+
+        mask: Region {
+            item: null
+        }
 
         anchors {
             top: cornerWidget._isTop

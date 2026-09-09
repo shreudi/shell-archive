@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Services.Pipewire
 import qs.Core
+import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
@@ -108,7 +109,8 @@ HubPageBase {
         last: !MatusConfig.visualizerEnabled
         iconName: "graphic_eq"
         title: "Audio visualizer"
-        subtitle: "Mountain-wave behind the desktop"
+        subtitle: !enabled ? "Unavailable while Game Mode disables CAVA" : "Mountain-wave behind the desktop"
+        enabled: !MatusGamemodeService.isLocked("cava")
         active: MatusConfig.visualizerEnabled
         checked: MatusConfig.visualizerEnabled
         onToggled: {
