@@ -7,7 +7,7 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 
-// Per-screen audio frequency visualizer rendered entirely on the GPU via ShaderEffect.
+// Per-screen audio frequency visualiser rendered entirely on the GPU via ShaderEffect.
 // Sits at WlrLayer.Bottom above wallpaper but below shell surfaces.
 Variants {
     id: root
@@ -29,7 +29,7 @@ Variants {
 
             // --- Layout & Geometry ---
             readonly property real frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
-            readonly property var palette: Theming.visualizerPalette(MatusConfig.visualizerColor)
+            readonly property var palette: Theming.visualiserPalette(MatusConfig.visualiserColor)
 
             // --- Local State ---
             property bool sleeping: !MatusCavaService.active
@@ -47,7 +47,7 @@ Variants {
 
             screen: loader.modelData
             WlrLayershell.layer: WlrLayer.Bottom
-            WlrLayershell.namespace: "matushell:visualizer"
+            WlrLayershell.namespace: "matushell:visualiser"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
@@ -110,19 +110,19 @@ Variants {
                     }
                 }
 
-                // GPU visualizer content loader destroyed while sleeping to free GPU resources
+                // GPU visualiser content loader destroyed while sleeping to free GPU resources
                 Loader {
                     id: gpuLoader
 
                     anchors.fill: parent
                     active: !vis.sleeping
-                    sourceComponent: gpuVisualizerComp
+                    sourceComponent: gpuVisualiserComp
                 }
             }
 
-            // --- GPU Visualizer Pipeline ---
+            // --- GPU Visualiser Pipeline ---
             Component {
-                id: gpuVisualizerComp
+                id: gpuVisualiserComp
 
                 Item {
                     anchors.fill: parent
@@ -151,7 +151,7 @@ Variants {
                             const bars = MatusCavaService.cavaData;
                             const n = bars.length;
                             const g = dataCanvas.greys;
-                            const gain = MatusConfig.visualizerGain;
+                            const gain = MatusConfig.visualiserGain;
                             if (n === 0) {
                                 ctx.fillStyle = g[0];
                                 ctx.fillRect(0, 0, width, 1);
@@ -193,11 +193,11 @@ Variants {
                         property real itemWidth: width
                         property real itemHeight: height
                         property int barCount: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusCavaService.effectiveBars)
-                        property int styleMode: MatusConfig.visualizerStyle === "wave_outlined" ? 1 : MatusConfig.visualizerStyle === "wave" ? 2 : 0
+                        property int styleMode: MatusConfig.visualiserStyle === "wave_outlined" ? 1 : MatusConfig.visualiserStyle === "wave" ? 2 : 0
                         property real inset: vis.frameInset
                         property real amplitudeScale: 0.8
-                        property real rounding: MatusConfig.visualizerRounding * Theming.radiusMultiplier
-                        property real spacing: MatusConfig.visualizerSpacing * Theming.spacingMultiplier
+                        property real rounding: MatusConfig.visualiserRounding * Theming.radiusMultiplier
+                        property real spacing: MatusConfig.visualiserSpacing * Theming.spacingMultiplier
                         property color colorMain: Theming.withAlpha(vis.palette.main, 0.7)
                         property color colorAlt: Theming.withAlpha(vis.palette.alt, 0.7)
 

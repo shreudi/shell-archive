@@ -92,8 +92,8 @@ Column {
             "icon": "dvr"
         },
         {
-            "id": "audioVisualizer",
-            "name": "Audio Visualizer",
+            "id": "audioVisualiser",
+            "name": "Audio Visualiser",
             "icon": "graphic_eq",
             "repeatable": true
         },

@@ -11,10 +11,10 @@ This document records the architectural patterns, GPU techniques, and performanc
 ## 1. Zero-Bandwidth 1D Texture & GPU Shaders
 
 ### The Problem
-Rendering high-frequency procedural graphics (e.g. 60 FPS audio visualizers or wave graphs) using QML's HTML5-style `<Canvas>` executes software rasterization on the single-threaded QML GUI thread. Complex path math (`quadraticCurveTo`, `arc`, `fill`, `createLinearGradient`) on high-resolution screens (1440p / 4K) easily takes 10–25ms+ per frame, exhausting the 8ms budget and causing shell-wide visual stutter.
+Rendering high-frequency procedural graphics (e.g. 60 FPS audio visualisers or wave graphs) using QML's HTML5-style `<Canvas>` executes software rasterization on the single-threaded QML GUI thread. Complex path math (`quadraticCurveTo`, `arc`, `fill`, `createLinearGradient`) on high-resolution screens (1440p / 4K) easily takes 10–25ms+ per frame, exhausting the 8ms budget and causing shell-wide visual stutter.
 
 ### The Zesis Architecture (`widgets/cava/`)
-Instead of drawing shapes on the CPU, Zesis uploads raw numeric levels to the GPU as a 1-pixel-high grayscale texture and renders the visualizer entirely via a compiled GLSL fragment shader (`ShaderEffect` + `.qsb`).
+Instead of drawing shapes on the CPU, Zesis uploads raw numeric levels to the GPU as a 1-pixel-high grayscale texture and renders the visualiser entirely via a compiled GLSL fragment shader (`ShaderEffect` + `.qsb`).
 
 #### 1.1 Zero-Allocation Stream Parser (`CavaService.qml`)
 Raw stream data (e.g., CAVA semicolon-separated ASCII numbers: `"12;0;340;...;5;"`) arrives 60 times per second. Standard JavaScript `line.split(';').map(Number)` generates hundreds of transient heap objects per second, thrashing the V4 engine garbage collector.
@@ -60,7 +60,7 @@ if (!framesEqual(root.cavaData, next)) {
 }
 ```
 
-#### 1.3 1-Pixel Texture Upload (`CavaGpuVisualizer.qml`)
+#### 1.3 1-Pixel Texture Upload (`CavaGpuVisualiser.qml`)
 A tiny 1-pixel-high Canvas renders the bar values into an offscreen FramebufferObject. CPU cost is `<0.02ms` for 60–100 bars:
 
 ```qml
@@ -123,11 +123,11 @@ ShaderEffect {
 ### The Problem
 On Wayland, every active `PanelWindow` retains GPU swapchain framebuffers matching its allocated dimensions (e.g. 1920×200 or 2560×1440). Even when the surface has `opacity: 0` or its content is hidden, the compositor and GPU maintain the full-sized surface texture buffers in VRAM, consuming memory and compositor damage-tracking cycles.
 
-### The Zesis Solution (`widgets/desktop/DesktopWidget.qml` & `widgets/cava/CavaVisualizer.qml`)
+### The Zesis Solution (`widgets/desktop/DesktopWidget.qml` & `widgets/cava/CavaVisualiser.qml`)
 When a widget auto-hides or goes silent, it reports `wantsMinimalSize: true` once its fade-out animation stops. The parent `PanelWindow` immediately shrinks its size to `1×1`:
 
 ```qml
-// Child widget (e.g. CavaVisualizer.qml)
+// Child widget (e.g. CavaVisualiser.qml)
 property bool autoHidden: true
 property bool loadersActive: false
 readonly property bool wantsMinimalSize: autoHidden && !loadersActive
@@ -206,7 +206,7 @@ When the panel is closed, polling is suspended entirely. When open, only the vis
 ## 5. Native Wayland Circular Input Clipping (`RegionShape.Ellipse`)
 
 ### The Problem
-Non-rectangular floating widgets (such as circular radial dials, disc media visualizers, or round popups) usually require rectangular bounding boxes. Transparent corner pixels remain clickable, creating invisible dead zones that capture clicks meant for windows underneath.
+Non-rectangular floating widgets (such as circular radial dials, disc media visualisers, or round popups) usually require rectangular bounding boxes. Transparent corner pixels remain clickable, creating invisible dead zones that capture clicks meant for windows underneath.
 
 ### The Zesis Solution (`widgets/workspaceindicator/WorkspaceIndicator.qml`)
 Quickshell Wayland supports `RegionShape.Ellipse` on `Region`. Instead of calculating complicated polygon masks or relying on XOR tricks, circular panels configure their input mask natively:

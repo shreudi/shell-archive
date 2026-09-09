@@ -70,11 +70,11 @@ HubPageBase {
         }
     ]
 
-    // Swatch picker model — colour is from Theming.visualizerPalettes
-    readonly property var colorModel: Theming.visualizerPalettes
+    // Swatch picker model — colour is from Theming.visualiserPalettes
+    readonly property var colorModel: Theming.visualiserPalettes
 
     function sourceIndex() {
-        var src = MatusConfig.visualizerSource;
+        var src = MatusConfig.visualiserSource;
         for (let i = 0; i < deviceModel.length; i++) {
             if (deviceModel[i].value === src)
                 return i;
@@ -84,7 +84,7 @@ HubPageBase {
 
     function styleIndex() {
         for (let i = 0; i < styleModel.length; i++) {
-            if (styleModel[i].value === MatusConfig.visualizerStyle)
+            if (styleModel[i].value === MatusConfig.visualiserStyle)
                 return i;
         }
         return 0;
@@ -92,7 +92,7 @@ HubPageBase {
 
     function fpsIndex() {
         for (let i = 0; i < fpsModel.length; i++) {
-            if (fpsModel[i].value === MatusConfig.visualizerFps)
+            if (fpsModel[i].value === MatusConfig.visualiserFps)
                 return i;
         }
         return 2;
@@ -103,41 +103,41 @@ HubPageBase {
 
     HubSectionHeader {
         first: true
-        text: "Audio Visualizer"
+        text: "Audio Visualiser"
     }
 
     MatusToggleRow {
         first: true
-        last: !MatusConfig.visualizerEnabled
+        last: !MatusConfig.visualiserEnabled
         iconName: "graphic_eq"
-        title: "Audio visualizer"
+        title: "Audio visualiser"
         subtitle: !enabled ? "Unavailable while Game Mode disables CAVA" : "Mountain-wave behind the desktop"
         enabled: !MatusGamemodeService.isLocked("cava")
-        active: MatusConfig.visualizerEnabled
-        checked: MatusConfig.visualizerEnabled
+        active: MatusConfig.visualiserEnabled
+        checked: MatusConfig.visualiserEnabled
         onToggled: {
-            MatusConfig.visualizerEnabled = !MatusConfig.visualizerEnabled;
-            MatusLogger.log("Set", "Visualizer enabled: " + MatusConfig.visualizerEnabled);
+            MatusConfig.visualiserEnabled = !MatusConfig.visualiserEnabled;
+            MatusLogger.log("Set", "Visualiser enabled: " + MatusConfig.visualiserEnabled);
         }
     }
 
     MatusToggleRow {
-        visible: MatusConfig.visualizerEnabled
+        visible: MatusConfig.visualiserEnabled
         first: false
         last: false
         iconName: "layers_clear"
         title: "Auto-hide dock"
-        subtitle: "Hide the dock while the visualizer is active"
-        active: MatusConfig.visualizerAutoHideDock
-        checked: MatusConfig.visualizerAutoHideDock
+        subtitle: "Hide the dock while the visualiser is active"
+        active: MatusConfig.visualiserAutoHideDock
+        checked: MatusConfig.visualiserAutoHideDock
         onToggled: {
-            MatusConfig.visualizerAutoHideDock = !MatusConfig.visualizerAutoHideDock;
-            MatusLogger.log("Set", "Visualizer auto-hide dock: " + MatusConfig.visualizerAutoHideDock);
+            MatusConfig.visualiserAutoHideDock = !MatusConfig.visualiserAutoHideDock;
+            MatusLogger.log("Set", "Visualiser auto-hide dock: " + MatusConfig.visualiserAutoHideDock);
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.visualizerEnabled
+        visible: MatusConfig.visualiserEnabled
         first: false
         last: false
         interactive: false
@@ -151,64 +151,64 @@ HubPageBase {
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.visualizerStyle = root.styleModel[index].value;
-                    MatusLogger.log("Set", "Visualizer style: " + root.styleModel[index].value);
+                    MatusConfig.visualiserStyle = root.styleModel[index].value;
+                    MatusLogger.log("Set", "Visualiser style: " + root.styleModel[index].value);
                 }
             }
         ]
     }
 
     MatusStepperRow {
-        visible: MatusConfig.visualizerEnabled && MatusConfig.visualizerStyle === "bars"
+        visible: MatusConfig.visualiserEnabled && MatusConfig.visualiserStyle === "bars"
         first: false
         last: false
         title: "Corner rounding"
         subtitle: "Rounding of bar top corners"
         iconName: "rounded_corner"
         suffix: "px"
-        value: MatusConfig.visualizerRounding
+        value: MatusConfig.visualiserRounding
         from: 0
         to: 24
         stepSize: 1
         onValueModified: function (newValue) {
             var val = Math.max(0, Math.min(24, Math.round(newValue)));
-            MatusConfig.visualizerRounding = val;
-            MatusLogger.log("Set", "Visualizer rounding: " + val + "px");
+            MatusConfig.visualiserRounding = val;
+            MatusLogger.log("Set", "Visualiser rounding: " + val + "px");
         }
     }
 
     MatusStepperRow {
-        visible: MatusConfig.visualizerEnabled && MatusConfig.visualizerStyle === "bars"
+        visible: MatusConfig.visualiserEnabled && MatusConfig.visualiserStyle === "bars"
         first: false
         last: false
         title: "Bar spacing"
         subtitle: "Gap between individual frequency bars"
         iconName: "space_bar"
         suffix: "px"
-        value: MatusConfig.visualizerSpacing
+        value: MatusConfig.visualiserSpacing
         from: 0
         to: 20
         stepSize: 1
         onValueModified: function (newValue) {
             var val = Math.max(0, Math.min(20, Math.round(newValue)));
-            MatusConfig.visualizerSpacing = val;
-            MatusLogger.log("Set", "Visualizer spacing: " + val + "px");
+            MatusConfig.visualiserSpacing = val;
+            MatusLogger.log("Set", "Visualiser spacing: " + val + "px");
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.visualizerEnabled
+        visible: MatusConfig.visualiserEnabled
         first: false
         last: false
         interactive: false
         iconName: "palette"
         title: "Color palette"
-        subtitle: "Theme color palette for the visualizer"
+        subtitle: "Theme color palette for the visualiser"
         active: true
     }
 
     MatusConnectedRect {
-        visible: MatusConfig.visualizerEnabled
+        visible: MatusConfig.visualiserEnabled
         implicitWidth: parent.width
         implicitHeight: Math.round(110 * Theming.paddingMultiplier)
         first: false
@@ -231,10 +231,10 @@ HubPageBase {
 
                     width: (colorRow.width - 4 * colorRow.spacing) / 5
                     height: colorRow.height
-                    active: MatusConfig.visualizerColor === modelData.key
+                    active: MatusConfig.visualiserColor === modelData.key
                     onClicked: {
-                        MatusConfig.visualizerColor = modelData.key;
-                        MatusLogger.log("Set", "Visualizer color: " + modelData.key);
+                        MatusConfig.visualiserColor = modelData.key;
+                        MatusLogger.log("Set", "Visualiser color: " + modelData.key);
                     }
 
                     Column {
@@ -261,22 +261,22 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        visible: MatusConfig.visualizerEnabled
+        visible: MatusConfig.visualiserEnabled
         first: false
         last: false
         iconName: "blur_on"
         title: "Background blur"
-        subtitle: "Blur the desktop background behind the visualizer"
-        active: MatusConfig.visualizerBlur
-        checked: MatusConfig.visualizerBlur
+        subtitle: "Blur the desktop background behind the visualiser"
+        active: MatusConfig.visualiserBlur
+        checked: MatusConfig.visualiserBlur
         onToggled: {
-            MatusConfig.visualizerBlur = !MatusConfig.visualizerBlur;
-            MatusLogger.log("Set", "Visualizer blur: " + MatusConfig.visualizerBlur);
+            MatusConfig.visualiserBlur = !MatusConfig.visualiserBlur;
+            MatusLogger.log("Set", "Visualiser blur: " + MatusConfig.visualiserBlur);
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.visualizerEnabled
+        visible: MatusConfig.visualiserEnabled
         first: false
         last: false
         interactive: false
@@ -291,56 +291,56 @@ HubPageBase {
                 model: root.fpsModel
                 currentIndex: root.fpsIndex()
                 onSelected: function (index) {
-                    MatusConfig.visualizerFps = root.fpsModel[index].value;
-                    MatusLogger.log("Set", "Visualizer fps: " + root.fpsModel[index].value);
+                    MatusConfig.visualiserFps = root.fpsModel[index].value;
+                    MatusLogger.log("Set", "Visualiser fps: " + root.fpsModel[index].value);
                 }
             }
         ]
     }
 
     MatusStepperRow {
-        visible: MatusConfig.visualizerEnabled
+        visible: MatusConfig.visualiserEnabled
         first: false
         last: false
         title: "Frequency bars"
         subtitle: "Number of FFT bars sent by cava"
         iconName: "bar_chart"
-        value: MatusConfig.visualizerBars
+        value: MatusConfig.visualiserBars
         from: 20
         to: 120
         stepSize: 10
         onValueModified: function (newValue) {
             var val = Math.max(20, Math.min(120, Math.round(newValue / 10) * 10));
-            MatusConfig.visualizerBars = val;
-            MatusLogger.log("Set", "Visualizer bars: " + val);
+            MatusConfig.visualiserBars = val;
+            MatusLogger.log("Set", "Visualiser bars: " + val);
         }
     }
 
     MatusStepperRow {
-        visible: MatusConfig.visualizerEnabled
+        visible: MatusConfig.visualiserEnabled
         first: false
         last: false
         title: "Gain"
         subtitle: "Amplitude gain of the visualiser"
         iconName: "bar_chart"
-        value: MatusConfig.visualizerGain
+        value: MatusConfig.visualiserGain
         from: 0.0
         to: 2.0
         stepSize: 0.10
         onValueModified: function (newValue) {
-            MatusConfig.visualizerGain = Math.max(0.0, Math.min(2.0, newValue));
-            MatusLogger.log("Set", "Visualizer gain: " + newValue);
+            MatusConfig.visualiserGain = Math.max(0.0, Math.min(2.0, newValue));
+            MatusLogger.log("Set", "Visualiser gain: " + newValue);
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.visualizerEnabled
+        visible: MatusConfig.visualiserEnabled
         first: false
         last: true
         interactive: false
         iconName: "speaker"
         title: "Input device"
-        subtitle: "Audio source for the visualizer"
+        subtitle: "Audio source for the visualiser"
         active: true
 
         rightChildren: [
@@ -349,8 +349,8 @@ HubPageBase {
                 model: root.deviceModel
                 currentIndex: root.sourceIndex()
                 onSelected: function (index) {
-                    MatusConfig.visualizerSource = root.deviceModel[index].value;
-                    MatusLogger.log("Set", "Visualizer source: " + root.deviceModel[index].value);
+                    MatusConfig.visualiserSource = root.deviceModel[index].value;
+                    MatusLogger.log("Set", "Visualiser source: " + root.deviceModel[index].value);
                 }
             }
         ]

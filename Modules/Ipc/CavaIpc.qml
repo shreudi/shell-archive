@@ -5,8 +5,8 @@ import Quickshell.Io
 import qs.Core
 import qs.Services
 
-// IPC handler for Cava service and all visualizer consumers (target: "cava").
-// Completely disables the Cava audio process and unloads both background and bar visualizers.
+// IPC handler for Cava service and all visualiser consumers (target: "cava").
+// Completely disables the Cava audio process and unloads both background and bar visualisers.
 IpcHandler {
     id: root
 
@@ -15,7 +15,7 @@ IpcHandler {
         if (err !== "")
             return err;
         MatusCavaService.enabled = false;
-        MatusLogger.log("Ipc", "Cava and all visualizers disabled via IPC");
+        MatusLogger.log("Ipc", "Cava and all visualisers disabled via IPC");
         return "disabled";
     }
 
@@ -24,7 +24,7 @@ IpcHandler {
         if (err !== "")
             return err;
         MatusCavaService.enabled = true;
-        MatusLogger.log("Ipc", "Cava and all visualizers enabled via IPC");
+        MatusLogger.log("Ipc", "Cava and all visualisers enabled via IPC");
         return "enabled";
     }
 

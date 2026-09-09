@@ -74,7 +74,7 @@ HubPageBase {
         last: false
         iconName: "graphic_eq"
         title: "Disable CAVA"
-        subtitle: MatusConfig.gamemodeCavaDisable ? "Shut down visualizers and audio capture process to free CPU" : "Disabled"
+        subtitle: MatusConfig.gamemodeCavaDisable ? "Shut down visualisers and audio capture process to free CPU" : "Disabled"
         active: MatusConfig.gamemodeCavaDisable
         checked: MatusConfig.gamemodeCavaDisable
         enabled: !MatusGamemodeService.active

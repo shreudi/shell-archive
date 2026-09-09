@@ -422,8 +422,8 @@ Item {
     readonly property real panelOvershootOffset: 44 * _overshootMul
     readonly property int panelOvershootBuffer: Math.round(33 * _overshootMul)
 
-    // --- Visualizer Palettes ---
-    readonly property var visualizerPalettes: [
+    // --- Visualiser Palettes ---
+    readonly property var visualiserPalettes: [
         {
             "key": "primary",
             "label": "Primary",
@@ -529,15 +529,15 @@ Item {
         return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
     }
 
-    // Palette preset for a MatusConfig.visualizerColor key — unknown/stale
+    // Palette preset for a MatusConfig.visualiserColor key — unknown/stale
     // persisted values fall back to the default primary preset.
-    function visualizerPalette(key) {
-        for (let i = 0; i < visualizerPalettes.length; i++) {
-            if (visualizerPalettes[i].key === key)
-                return visualizerPalettes[i];
+    function visualiserPalette(key) {
+        for (let i = 0; i < visualiserPalettes.length; i++) {
+            if (visualiserPalettes[i].key === key)
+                return visualiserPalettes[i];
         }
 
-        return visualizerPalettes[0];
+        return visualiserPalettes[0];
     }
 
     // Scales RGB channels uniformly to darken/saturate container colors in light theme
