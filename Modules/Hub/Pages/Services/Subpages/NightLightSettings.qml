@@ -39,7 +39,7 @@ HubPageBase {
         last: false
         title: "Night Temperature"
         iconName: "bedtime"
-        value: MatusConfig.nightLightNightTemp
+        value: MatusConfig.services.nightLight.nightTemp
         from: 2500
         to: 6500
         stepSize: 100
@@ -47,7 +47,7 @@ HubPageBase {
         enabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         active: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         onValueModified: function (v) {
-            MatusConfig.nightLightNightTemp = v;
+            MatusConfig.services.nightLight.nightTemp = v;
             MatusNightLightService.applySettings();
         }
     }
@@ -57,7 +57,7 @@ HubPageBase {
         last: false
         title: "Day Temperature"
         iconName: "light_mode"
-        value: MatusConfig.nightLightDayTemp
+        value: MatusConfig.services.nightLight.dayTemp
         from: 2500
         to: 6500
         stepSize: 100
@@ -65,7 +65,7 @@ HubPageBase {
         enabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         active: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         onValueModified: function (v) {
-            MatusConfig.nightLightDayTemp = v;
+            MatusConfig.services.nightLight.dayTemp = v;
             MatusNightLightService.applySettings();
         }
     }
@@ -77,17 +77,17 @@ HubPageBase {
         title: "Night Starts At"
         showIconCircle: false
         enabled: MatusNightLightService.nightLightEnabled
-        inputText: MatusConfig.nightLightNightTime
+        inputText: MatusConfig.services.nightLight.nightTime
         inputEnabled: MatusNightLightService.nightLightEnabled
-        isModified: MatusConfig.nightLightNightTime !== MatusConfig.defaults.nightLightNightTime
+        isModified: MatusConfig.services.nightLight.nightTime !== "18:00"
         onTextSubmitted: function (text) {
-            MatusConfig.nightLightNightTime = text;
+            MatusConfig.services.nightLight.nightTime = text;
             MatusNightLightService.applySettings();
         }
         onResetClicked: {
-            MatusConfig.nightLightNightTime = MatusConfig.defaults.nightLightNightTime;
+            MatusConfig.services.nightLight.nightTime = "18:00";
             MatusNightLightService.applySettings();
-            MatusLogger.log("Set", "Reset night time to " + MatusConfig.defaults.nightLightNightTime);
+            MatusLogger.log("Set", "Reset night time to 18:00");
         }
 
         inputValidator: RegularExpressionValidator {
@@ -101,17 +101,17 @@ HubPageBase {
         title: "Day Starts At"
         showIconCircle: false
         enabled: MatusNightLightService.nightLightEnabled
-        inputText: MatusConfig.nightLightDayTime
+        inputText: MatusConfig.services.nightLight.dayTime
         inputEnabled: MatusNightLightService.nightLightEnabled
-        isModified: MatusConfig.nightLightDayTime !== MatusConfig.defaults.nightLightDayTime
+        isModified: MatusConfig.services.nightLight.dayTime !== "06:00"
         onTextSubmitted: function (text) {
-            MatusConfig.nightLightDayTime = text;
+            MatusConfig.services.nightLight.dayTime = text;
             MatusNightLightService.applySettings();
         }
         onResetClicked: {
-            MatusConfig.nightLightDayTime = MatusConfig.defaults.nightLightDayTime;
+            MatusConfig.services.nightLight.dayTime = "06:00";
             MatusNightLightService.applySettings();
-            MatusLogger.log("Set", "Reset day time to " + MatusConfig.defaults.nightLightDayTime);
+            MatusLogger.log("Set", "Reset day time to 06:00");
         }
 
         inputValidator: RegularExpressionValidator {

@@ -35,7 +35,7 @@ Rectangle {
     implicitWidth: Math.round(200 * Theming.paddingMultiplier)
     implicitHeight: Theming.rowHeightSlim
     radius: root.inputRadius
-    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
     border.color: inputField.activeFocus ? Theming.primary : Theming.outlineVariant
     border.width: inputField.activeFocus ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : (root.showUnfocusedBorder ? Math.max(1, Math.round(1 * Theming.paddingMultiplier)) : 0)
 

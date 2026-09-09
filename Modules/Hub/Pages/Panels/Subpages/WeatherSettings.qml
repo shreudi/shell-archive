@@ -17,16 +17,16 @@ HubPageBase {
         subtitle: "Leave empty to auto-detect, or enter a city name"
         active: isModified
         inputWidth: 140
-        inputText: MatusConfig.weatherLocation
+        inputText: MatusConfig.services.weather.location
         commitOnFocusLoss: true
-        isModified: MatusConfig.weatherLocation !== MatusConfig.defaults.weatherLocation
+        isModified: MatusConfig.services.weather.location !== ""
         onTextSubmitted: function (text) {
-            MatusConfig.weatherLocation = text;
+            MatusConfig.services.weather.location = text;
             MatusWeatherService.fetchWeather();
-            MatusLogger.log("Set", "Weather location: " + MatusConfig.weatherLocation);
+            MatusLogger.log("Set", "Weather location: " + MatusConfig.services.weather.location);
         }
         onResetClicked: {
-            MatusConfig.weatherLocation = MatusConfig.defaults.weatherLocation;
+            MatusConfig.services.weather.location = "";
             MatusWeatherService.fetchWeather();
             MatusLogger.log("Set", "Reset weather location");
         }
@@ -39,16 +39,16 @@ HubPageBase {
         iconName: "swap_horiz"
         title: "Icon side"
         active: true
-        subtitle: MatusConfig.weatherIconSide === "right" ? "Icon on the right of the temperature" : "Icon on the left of the temperature"
+        subtitle: MatusConfig.services.weather.iconSide === "right" ? "Icon on the right of the temperature" : "Icon on the left of the temperature"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Left", "Right"]
-                currentIndex: MatusConfig.weatherIconSide === "right" ? 1 : 0
+                currentIndex: MatusConfig.services.weather.iconSide === "right" ? 1 : 0
                 onSelected: function (index) {
                     const side = index === 1 ? "right" : "left";
-                    MatusConfig.weatherIconSide = side;
+                    MatusConfig.services.weather.iconSide = side;
                     MatusLogger.log("Set", "Weather icon side: " + side);
                 }
             }

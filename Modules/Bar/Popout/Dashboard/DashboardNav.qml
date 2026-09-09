@@ -23,7 +23,7 @@ Rectangle {
     implicitWidth: itemSize + Math.round(12 * Theming.paddingMultiplier) * 2
     implicitHeight: icons.length * itemSize + (icons.length - 1) * Theming.spacingMd
     radius: Theming.radiusLg
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
     // Destination icons
     Column {

@@ -28,7 +28,7 @@ Item {
     readonly property real targetHeight: layout.implicitHeight + Theming.panelPaddingLg * 2 + (root.hasTimeout ? Theming.spacingLg : 0)
 
     // --- Swipe Geometry ---
-    readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? Theming.panelOvershootBuffer : 0
     readonly property int leftSwipeBuffer: Math.max(overshootBuffer * 4, cardWidth)
     readonly property int rightSwipeBuffer: overshootBuffer
 
@@ -87,7 +87,7 @@ Item {
             width: root.cardWidth
             height: root.targetHeight
             radius: Theming.radiusLg
-            color: Theming.withAlpha(Theming.surface, MatusConfig.baseTransparency)
+            color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency)
             layer.enabled: swipeHandler.active || root.exiting || root.snapping || entryAnim.running
             layer.smooth: true
 

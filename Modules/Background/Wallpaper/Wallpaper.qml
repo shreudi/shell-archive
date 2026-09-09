@@ -10,7 +10,7 @@ Item {
 
     LazyLoader {
         // Only load if wallpaper enabled in config and service is enabled
-        activeAsync: MatusConfig.configLoaded && MatusConfig.wallpaperEnabled && MatusWallpaperService.enabled
+        activeAsync: MatusConfig.configLoaded && MatusConfig.wallpaper.enabled && MatusWallpaperService.enabled
 
         WallpaperContent {}
     }

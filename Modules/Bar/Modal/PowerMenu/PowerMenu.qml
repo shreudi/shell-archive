@@ -76,7 +76,7 @@ Item {
         case "suspend":
             MatusLogger.log("PM", "Executing: suspend");
             MatusIdleService.sleepRequested();
-            if (MatusConfig.idleLockBeforeSleep) {
+            if (MatusConfig.services.idle.lockBeforeSleep) {
                 Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 root.pendingSleepAction = "suspend";
                 pmSuspendDelayTimer.start();
@@ -87,7 +87,7 @@ Item {
         case "hibernate":
             MatusLogger.log("PM", "Executing: hibernate");
             MatusIdleService.sleepRequested();
-            if (MatusConfig.idleLockBeforeSleep) {
+            if (MatusConfig.services.idle.lockBeforeSleep) {
                 Hyprland.dispatch("hl.dsp.global('matushell:lock')");
                 root.pendingSleepAction = "hibernate";
                 pmSuspendDelayTimer.start();

@@ -25,7 +25,7 @@ Item {
 
     // --- Local State ---
     // Meridian split out of the formatted time, bar-clock style
-    readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.clockFormat)
+    readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.bar.clock.format)
     readonly property var timeParts: timeString.split(/[: ]/)
     readonly property string meridian: {
         for (const part of timeParts)

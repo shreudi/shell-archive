@@ -20,7 +20,7 @@ Item {
 
     // Effective bar count sent to CAVA (clamped >= 2 and guaranteed even for stereo mode).
     readonly property int effectiveBars: {
-        const raw = Math.max(2, Math.round(MatusConfig.visualiserBars));
+        const raw = Math.max(2, Math.round(MatusConfig.visualiser.bars));
         return raw % 2 === 0 ? raw : raw + 1;
     }
 
@@ -36,7 +36,7 @@ Item {
     property var scratch: []
 
     function configText() {
-        return ["[general]", "bars = " + root.effectiveBars, "framerate = " + MatusConfig.visualiserFps, "autosens = 1", "", "[input]", "method = pipewire", "source = " + (MatusConfig.visualiserSource === "auto" ? "auto" : MatusConfig.visualiserSource + ".monitor"), "", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 1000", "bar_delimiter = 59", "", "[smoothing]", "monstercat = 1.5", "waves = 0", "gravity = 110", "noise_reduction = 0.30", ""].join("\n");
+        return ["[general]", "bars = " + root.effectiveBars, "framerate = " + MatusConfig.visualiser.fps, "autosens = 1", "", "[input]", "method = pipewire", "source = " + (MatusConfig.visualiser.source === "auto" ? "auto" : MatusConfig.visualiser.source + ".monitor"), "", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 1000", "bar_delimiter = 59", "", "[smoothing]", "monstercat = 1.5", "waves = 0", "gravity = 110", "noise_reduction = 0.30", ""].join("\n");
     }
 
     function framesEqual(a, b) {

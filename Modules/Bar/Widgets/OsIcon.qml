@@ -14,7 +14,7 @@ MatusBarWidget {
     readonly property int iconSize: Theming.iconSizeLg
 
     readonly property string resolvedIconPath: {
-        const p = MatusConfig.osIconPath;
+        const p = MatusConfig.appearance.osIconPath;
         return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p;
     }
 
@@ -31,7 +31,7 @@ MatusBarWidget {
             anchors.fill: parent
             anchors.topMargin: -0.3
 
-            visible: MatusConfig.osIconMode === "auto" && MatusSystemService.osLogoResolved
+            visible: MatusConfig.appearance.osIconMode === "auto" && MatusSystemService.osLogoResolved
 
             IconImage {
                 anchors.fill: parent
@@ -48,11 +48,11 @@ MatusBarWidget {
             anchors.fill: parent
             anchors.topMargin: -0.3
 
-            visible: MatusConfig.osIconMode === "custom" && MatusConfig.osIconPath !== ""
+            visible: MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== ""
             source: root.resolvedIconPath
             fillMode: Image.PreserveAspectFit
             sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
-            layer.enabled: MatusConfig.osIconTint
+            layer.enabled: MatusConfig.appearance.osIconTint
             layer.effect: TintEffect {}
         }
 

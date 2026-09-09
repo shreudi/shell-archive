@@ -13,12 +13,12 @@ Item {
 
     property bool idleInhibited: MatusState.idleInhibited
 
-    readonly property bool _lockEnabled: MatusConfig.idleLockEnabled
-    readonly property int _lockTimeout: MatusConfig.idleLockTimeout
-    readonly property bool _screenOffEnabled: MatusConfig.idleScreenOffEnabled
-    readonly property int _screenOffTimeout: MatusConfig.idleScreenOffTimeout
-    readonly property bool _suspendEnabled: MatusConfig.idleSuspendEnabled
-    readonly property int _suspendTimeout: MatusConfig.idleSuspendTimeout
+    readonly property bool _lockEnabled: MatusConfig.services.idle.lockEnabled
+    readonly property int _lockTimeout: MatusConfig.services.idle.lockTimeout
+    readonly property bool _screenOffEnabled: MatusConfig.services.idle.screenOffEnabled
+    readonly property int _screenOffTimeout: MatusConfig.services.idle.screenOffTimeout
+    readonly property bool _suspendEnabled: MatusConfig.services.idle.suspendEnabled
+    readonly property int _suspendTimeout: MatusConfig.services.idle.suspendTimeout
 
     // Tracks whether the screen is currently off via dpms, so the wakeMonitor
     // can be enabled only when needed and dpms on is issued on real activity.
@@ -127,7 +127,7 @@ Item {
                 enabled: root._screenOffEnabled && root._screenOffTimeout > 0 && !root.idleInhibited
                 onIsIdleChanged: {
                     if (isIdle) {
-                        if (MatusConfig.idleLockBeforeSleep) {
+                        if (MatusConfig.services.idle.lockBeforeSleep) {
                             MatusLogger.log("Idle", "Screen off timeout reached, locking before dpms off");
                             root.lockRequested();
                             dpmsOffTimer.start();
@@ -169,7 +169,7 @@ Item {
                     if (isIdle) {
                         MatusLogger.log("Idle", "Suspend timeout reached, suspending");
                         root.sleepRequested();
-                        if (MatusConfig.idleLockBeforeSleep) {
+                        if (MatusConfig.services.idle.lockBeforeSleep) {
                             root.lockRequested();
                             suspendDelayTimer.start();
                         } else {

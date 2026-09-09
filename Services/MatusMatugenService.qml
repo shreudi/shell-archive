@@ -40,7 +40,7 @@ Item {
     readonly property string sourceColorsCachePath: MatusWallpaperService.cacheDir + "/source-colors/" + root.wallpaperKey + ".json"
 
     // Trios are tied to the scheme type (invalidated on change).
-    readonly property string trioKey: MatusConfig.matugenType
+    readonly property string trioKey: MatusConfig.wallpaper.matugenType
     readonly property string quickshellColorsPath: MatusWallpaperService.cacheBase + "/matugen/quickshell.json"
 
     property bool schemeCacheSettled: false
@@ -110,7 +110,7 @@ Item {
     }
 
     function recolor() {
-        if (!MatusConfig.wallpaperEnabled)
+        if (!MatusConfig.wallpaper.enabled)
             return;
         var p = MatusWallpaperService.resolvedPath();
         MatusLogger.log("Mat", "Recoloring mode " + Theming.effectiveMode + ": " + p);
@@ -123,7 +123,7 @@ Item {
         if (!root.schemeEnsurePending || !root.schemeCacheSettled || schemeBatch.running)
             return;
         root.schemeEnsurePending = false;
-        if (!MatusConfig.wallpaperEnabled || MatusConfig.useCustomGenerator)
+        if (!MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
             return;
         schemeBatch.start(root.missingSchemeTypes());
     }
@@ -132,7 +132,7 @@ Item {
         if (!root.sourceEnsurePending || !root.sourceColorsSettled || sourceBatch.running)
             return;
         root.sourceEnsurePending = false;
-        if (!MatusConfig.wallpaperEnabled || MatusConfig.useCustomGenerator)
+        if (!MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
             return;
         sourceBatch.start(root.missingSourceRuns());
     }
@@ -154,7 +154,7 @@ Item {
         if (root.sourceColors.length === 0)
             return ["-1"];
         var runs = [];
-        var stale = root.sourceTriosType !== MatusConfig.matugenType;
+        var stale = root.sourceTriosType !== MatusConfig.wallpaper.matugenType;
         for (let i = 0; i < root.sourceColors.length; i++) {
             if (stale || !root.sourceTrios[String(i)])
                 runs.push(String(i));
@@ -228,7 +228,7 @@ Item {
             }
         };
         root.sourceTrios = next;
-        root.sourceTriosType = MatusConfig.matugenType;
+        root.sourceTriosType = MatusConfig.wallpaper.matugenType;
         sourceBatch.dirty = true;
     }
 
@@ -299,7 +299,7 @@ Item {
                 if (parsed.version === 1) {
                     if (parsed.colors && parsed.colors.length > 0)
                         root.sourceColors = parsed.colors;
-                    if (parsed.trios && typeof parsed.trios === "object" && parsed.type === MatusConfig.matugenType) {
+                    if (parsed.trios && typeof parsed.trios === "object" && parsed.type === MatusConfig.wallpaper.matugenType) {
                         const next = {};
                         for (let k in parsed.trios)
                             next[k] = parsed.trios[k];
@@ -337,7 +337,7 @@ Item {
     // displayed image. Waits on the source index overrides map — the startup
     // run must already apply a persisted override (re-kicked from loadIndexes).
     function maybeStartupRecolor() {
-        if (root.startupRecolorDone || !MatusConfig.configLoaded || !MatusConfig.wallpaperEnabled || !root.indexesSettled)
+        if (root.startupRecolorDone || !MatusConfig.configLoaded || !MatusConfig.wallpaper.enabled || !root.indexesSettled)
             return;
         root.startupRecolorDone = true;
         var p = MatusWallpaperService.resolvedPath();
@@ -354,7 +354,7 @@ Item {
     // until the next recolor. Cover type in the onExited re-run check, or
     // better, queue requests when the Go service migration replaces this.
     function runRecolor(clean) {
-        if (!MatusConfig.wallpaperEnabled)
+        if (!MatusConfig.wallpaper.enabled)
             return;
         matugenProc.imagePath = clean;
         if (!matugenProc.running)
@@ -363,10 +363,10 @@ Item {
 
     // Substitutes $wallpaper, $mode, $output into the user template; defaults to matugen.
     function buildGeneratorCommand() {
-        var custom = MatusConfig.useCustomGenerator;
-        var gen = MatusConfig.wallpaperGenerator;
+        var custom = MatusConfig.wallpaper.useCustomGenerator;
+        var gen = MatusConfig.wallpaper.generator;
         if (!custom || gen.length === 0)
-            return cachedMatugenCommand(matugenProc.imagePath, "matugen image " + MatusWallpaperService.shq(matugenProc.imagePath) + " --source-color-index " + String(root.sourceIndex) + " -m " + Theming.effectiveMode + " -t " + MatusConfig.matugenType);
+            return cachedMatugenCommand(matugenProc.imagePath, "matugen image " + MatusWallpaperService.shq(matugenProc.imagePath) + " --source-color-index " + String(root.sourceIndex) + " -m " + Theming.effectiveMode + " -t " + MatusConfig.wallpaper.matugenType);
         var cmd = gen.replace(/\$wallpaper/g, MatusWallpaperService.shq(matugenProc.imagePath)).replace(/\$mode/g, Theming.effectiveMode).replace(/\$output/g, MatusWallpaperService.shq(root.quickshellColorsPath));
         return ["sh", "-c", cmd];
     }
@@ -487,7 +487,7 @@ Item {
 
         tag: "Src"
         liveKey: root.wallpaperKey + "|" + root.trioKey
-        buildCommand: item => item === "-1" ? ["matugen", "image", MatusWallpaperService.resolvedPath(), "--show-source-colors", "-q"] : root.dryRunCommand(MatusConfig.matugenType, item)
+        buildCommand: item => item === "-1" ? ["matugen", "image", MatusWallpaperService.resolvedPath(), "--show-source-colors", "-q"] : root.dryRunCommand(MatusConfig.wallpaper.matugenType, item)
         onResult: (item, stdoutText) => {
             if (item === "-1") {
                 root.applySourceColors(stdoutText);
@@ -522,7 +522,7 @@ Item {
         stdout: SplitParser {
             onRead: line => {
                 if (MatusLogger.debug)
-                    MatusLogger.log("Mat", (MatusConfig.useCustomGenerator && MatusConfig.wallpaperGenerator.length > 0 ? "custom: " : "matugen: ") + line.trim());
+                    MatusLogger.log("Mat", (MatusConfig.wallpaper.useCustomGenerator && MatusConfig.wallpaper.generator.length > 0 ? "custom: " : "matugen: ") + line.trim());
             }
         }
 

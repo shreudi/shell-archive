@@ -28,8 +28,8 @@ Variants {
             id: vis
 
             // --- Layout & Geometry ---
-            readonly property real frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
-            readonly property var palette: Theming.visualiserPalette(MatusConfig.visualiserColor)
+            readonly property real frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.screenFrameThickness : 0
+            readonly property var palette: Theming.visualiserPalette(MatusConfig.visualiser.color)
 
             // --- Local State ---
             property bool sleeping: !MatusCavaService.active
@@ -151,7 +151,7 @@ Variants {
                             const bars = MatusCavaService.cavaData;
                             const n = bars.length;
                             const g = dataCanvas.greys;
-                            const gain = MatusConfig.visualiserGain;
+                            const gain = MatusConfig.visualiser.gain;
                             if (n === 0) {
                                 ctx.fillStyle = g[0];
                                 ctx.fillRect(0, 0, width, 1);
@@ -193,11 +193,11 @@ Variants {
                         property real itemWidth: width
                         property real itemHeight: height
                         property int barCount: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusCavaService.effectiveBars)
-                        property int styleMode: MatusConfig.visualiserStyle === "wave_outlined" ? 1 : MatusConfig.visualiserStyle === "wave" ? 2 : 0
+                        property int styleMode: MatusConfig.visualiser.style === "wave_outlined" ? 1 : MatusConfig.visualiser.style === "wave" ? 2 : 0
                         property real inset: vis.frameInset
                         property real amplitudeScale: 0.8
-                        property real rounding: MatusConfig.visualiserRounding * Theming.radiusMultiplier
-                        property real spacing: MatusConfig.visualiserSpacing * Theming.spacingMultiplier
+                        property real rounding: MatusConfig.visualiser.rounding * Theming.radiusMultiplier
+                        property real spacing: MatusConfig.visualiser.spacing * Theming.spacingMultiplier
                         property color colorMain: Theming.withAlpha(vis.palette.main, 0.7)
                         property color colorAlt: Theming.withAlpha(vis.palette.alt, 0.7)
 

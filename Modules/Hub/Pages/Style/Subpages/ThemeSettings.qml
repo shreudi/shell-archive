@@ -81,21 +81,21 @@ HubPageBase {
     isSubPage: true
 
     MatusConnectedRow {
-        enabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
-        active: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
+        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        active: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
         first: true
         last: false
         interactive: false
         iconName: "palette"
         title: "Theme mode"
-        subtitle: MatusConfig.colorScheme === "smart" ? "Smart · " + (Theming.currentTheme === "dark" ? "Dark" : "Light") : MatusConfig.colorScheme === "light" ? "Light" : "Dark"
+        subtitle: MatusConfig.wallpaper.colorScheme === "smart" ? "Smart · " + (Theming.currentTheme === "dark" ? "Dark" : "Light") : MatusConfig.wallpaper.colorScheme === "light" ? "Light" : "Dark"
     }
 
     // Theme Mode Selector — clickable mode preview tiles
     MatusConnectedRect {
         implicitWidth: parent.width
         implicitHeight: Math.round(150 * Theming.paddingMultiplier)
-        enabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
+        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
         first: false
         last: false
 
@@ -110,7 +110,7 @@ HubPageBase {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                active: MatusConfig.colorScheme === "dark"
+                active: MatusConfig.wallpaper.colorScheme === "dark"
                 onClicked: Theming.setThemeMode("dark")
 
                 // State icon + label — filled glyph on the primary tile when active
@@ -156,7 +156,7 @@ HubPageBase {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                active: MatusConfig.colorScheme === "light"
+                active: MatusConfig.wallpaper.colorScheme === "light"
                 onClicked: Theming.setThemeMode("light")
 
                 Row {
@@ -201,7 +201,7 @@ HubPageBase {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                active: MatusConfig.colorScheme === "smart"
+                active: MatusConfig.wallpaper.colorScheme === "smart"
                 onClicked: Theming.setThemeMode("smart")
 
                 Row {
@@ -244,21 +244,21 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        enabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
-        active: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
+        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        active: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
         first: false
         last: false
         interactive: false
         iconName: "invert_colors"
         title: "Scheme type"
-        subtitle: root.typeLabel(MatusConfig.matugenType)
+        subtitle: root.typeLabel(MatusConfig.wallpaper.matugenType)
     }
 
     // Scheme Type Preview
     MatusConnectedRect {
         implicitWidth: parent.width
         implicitHeight: Math.round(250 * Theming.paddingMultiplier)
-        enabled: MatusConfig.wallpaperEnabled && !MatusConfig.useCustomGenerator
+        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
         first: false
         last: false
 
@@ -287,9 +287,9 @@ HubPageBase {
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    active: MatusConfig.matugenType === modelData.value
+                    active: MatusConfig.wallpaper.matugenType === modelData.value
                     onClicked: {
-                        MatusConfig.matugenType = modelData.value;
+                        MatusConfig.wallpaper.matugenType = modelData.value;
                         MatusLogger.log("Set", "Scheme type: " + modelData.value);
                         Theming.recolorRequested();
                     }
@@ -325,39 +325,39 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        enabled: MatusConfig.wallpaperEnabled
+        enabled: MatusConfig.wallpaper.enabled
         first: false
         last: false
         iconName: "settings"
         title: "Use custom generator"
         subtitle: "Use a custom command instead of matugen"
-        active: MatusConfig.useCustomGenerator
-        checked: MatusConfig.useCustomGenerator
+        active: MatusConfig.wallpaper.useCustomGenerator
+        checked: MatusConfig.wallpaper.useCustomGenerator
         onToggled: {
-            MatusConfig.useCustomGenerator = !MatusConfig.useCustomGenerator;
-            MatusLogger.log("Set", "Use custom generator: " + MatusConfig.useCustomGenerator);
+            MatusConfig.wallpaper.useCustomGenerator = !MatusConfig.wallpaper.useCustomGenerator;
+            MatusLogger.log("Set", "Use custom generator: " + MatusConfig.wallpaper.useCustomGenerator);
             Theming.recolorRequested();
         }
     }
 
     MatusTextInputRow {
-        enabled: MatusConfig.wallpaperEnabled && MatusConfig.useCustomGenerator
+        enabled: MatusConfig.wallpaper.enabled && MatusConfig.wallpaper.useCustomGenerator
         first: false
         last: true
         title: "Color generator"
         subtitle: "Placeholders: $wallpaper, $mode, $output"
         iconName: "terminal"
-        active: MatusConfig.useCustomGenerator
-        inputText: MatusConfig.wallpaperGenerator
+        active: MatusConfig.wallpaper.useCustomGenerator
+        inputText: MatusConfig.wallpaper.generator
         inputWidth: 240
-        isModified: MatusConfig.wallpaperGenerator.length > 0
+        isModified: MatusConfig.wallpaper.generator.length > 0
         onTextSubmitted: function (text) {
-            MatusConfig.wallpaperGenerator = text;
+            MatusConfig.wallpaper.generator = text;
             MatusLogger.log("Set", "Custom color generator: " + text);
             Theming.recolorRequested();
         }
         onResetClicked: {
-            MatusConfig.wallpaperGenerator = "";
+            MatusConfig.wallpaper.generator = "";
             MatusLogger.log("Set", "Color generator reverted to default (matugen)");
         }
     }

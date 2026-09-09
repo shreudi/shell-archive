@@ -21,16 +21,16 @@ HubPageBase {
         iconName: "palette"
         title: "Ring style"
         active: true
-        subtitle: MatusConfig.barMonitorRingStyle === "filled" ? "Solid disc with a pie-slice fill" : "Gapped progress arcs with round caps"
+        subtitle: MatusConfig.bar.monitors.ringStyle === "filled" ? "Solid disc with a pie-slice fill" : "Gapped progress arcs with round caps"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Filled", "Outline"]
-                currentIndex: MatusConfig.barMonitorRingStyle === "outline" ? 1 : 0
+                currentIndex: MatusConfig.bar.monitors.ringStyle === "outline" ? 1 : 0
                 onSelected: function (index) {
                     const style = index === 0 ? "filled" : "outline";
-                    MatusConfig.barMonitorRingStyle = style;
+                    MatusConfig.bar.monitors.ringStyle = style;
                     MatusLogger.log("Set", "Monitor ring style: " + style);
                 }
             }
@@ -42,12 +42,12 @@ HubPageBase {
         last: false
         iconName: "pill"
         title: "Pill background"
-        active: MatusConfig.barMonitorPill
-        subtitle: MatusConfig.barMonitorPill ? "Wrap the monitor in a compact pill" : "Show the monitor without a background"
-        checked: MatusConfig.barMonitorPill
+        active: MatusConfig.bar.monitors.pill
+        subtitle: MatusConfig.bar.monitors.pill ? "Wrap the monitor in a compact pill" : "Show the monitor without a background"
+        checked: MatusConfig.bar.monitors.pill
         onToggled: {
-            MatusConfig.barMonitorPill = !MatusConfig.barMonitorPill;
-            MatusLogger.log("Set", "Monitor pill background: " + MatusConfig.barMonitorPill);
+            MatusConfig.bar.monitors.pill = !MatusConfig.bar.monitors.pill;
+            MatusLogger.log("Set", "Monitor pill background: " + MatusConfig.bar.monitors.pill);
         }
     }
 
@@ -56,12 +56,12 @@ HubPageBase {
         last: true
         iconName: "percent"
         title: "Show percentage"
-        active: MatusConfig.barMonitorShowValue
-        subtitle: MatusConfig.barMonitorShowValue ? "Display usage % next to each ring" : "Show rings only"
-        checked: MatusConfig.barMonitorShowValue
+        active: MatusConfig.bar.monitors.showValue
+        subtitle: MatusConfig.bar.monitors.showValue ? "Display usage % next to each ring" : "Show rings only"
+        checked: MatusConfig.bar.monitors.showValue
         onToggled: {
-            MatusConfig.barMonitorShowValue = !MatusConfig.barMonitorShowValue;
-            MatusLogger.log("Set", "Monitor show percentage: " + MatusConfig.barMonitorShowValue);
+            MatusConfig.bar.monitors.showValue = !MatusConfig.bar.monitors.showValue;
+            MatusLogger.log("Set", "Monitor show percentage: " + MatusConfig.bar.monitors.showValue);
         }
     }
 
@@ -75,12 +75,12 @@ HubPageBase {
         last: false
         iconName: "memory"
         title: "CPU Usage ring"
-        active: MatusConfig.barMonitorShowCpu
-        subtitle: MatusConfig.barMonitorShowCpu ? "Show the CPU usage ring on the bar" : "Hide the CPU usage ring"
-        checked: MatusConfig.barMonitorShowCpu
+        active: MatusConfig.bar.monitors.showCpu
+        subtitle: MatusConfig.bar.monitors.showCpu ? "Show the CPU usage ring on the bar" : "Hide the CPU usage ring"
+        checked: MatusConfig.bar.monitors.showCpu
         onToggled: {
-            MatusConfig.barMonitorShowCpu = !MatusConfig.barMonitorShowCpu;
-            MatusLogger.log("Set", "Monitor show CPU: " + MatusConfig.barMonitorShowCpu);
+            MatusConfig.bar.monitors.showCpu = !MatusConfig.bar.monitors.showCpu;
+            MatusLogger.log("Set", "Monitor show CPU: " + MatusConfig.bar.monitors.showCpu);
         }
     }
 
@@ -89,12 +89,12 @@ HubPageBase {
         last: false
         iconName: "thermostat"
         title: "CPU Temperature ring"
-        active: MatusConfig.barMonitorShowTemp
-        subtitle: MatusConfig.barMonitorShowTemp ? "Show the CPU temperature ring on the bar" : "Hide the CPU temperature ring"
-        checked: MatusConfig.barMonitorShowTemp
+        active: MatusConfig.bar.monitors.showTemp
+        subtitle: MatusConfig.bar.monitors.showTemp ? "Show the CPU temperature ring on the bar" : "Hide the CPU temperature ring"
+        checked: MatusConfig.bar.monitors.showTemp
         onToggled: {
-            MatusConfig.barMonitorShowTemp = !MatusConfig.barMonitorShowTemp;
-            MatusLogger.log("Set", "Monitor show temperature: " + MatusConfig.barMonitorShowTemp);
+            MatusConfig.bar.monitors.showTemp = !MatusConfig.bar.monitors.showTemp;
+            MatusLogger.log("Set", "Monitor show temperature: " + MatusConfig.bar.monitors.showTemp);
         }
     }
 
@@ -103,12 +103,12 @@ HubPageBase {
         last: false
         iconName: "memory_alt"
         title: "Memory ring"
-        active: MatusConfig.barMonitorShowMemory
-        subtitle: MatusConfig.barMonitorShowMemory ? "Show the memory usage ring on the bar" : "Hide the memory usage ring"
-        checked: MatusConfig.barMonitorShowMemory
+        active: MatusConfig.bar.monitors.showMemory
+        subtitle: MatusConfig.bar.monitors.showMemory ? "Show the memory usage ring on the bar" : "Hide the memory usage ring"
+        checked: MatusConfig.bar.monitors.showMemory
         onToggled: {
-            MatusConfig.barMonitorShowMemory = !MatusConfig.barMonitorShowMemory;
-            MatusLogger.log("Set", "Monitor show memory: " + MatusConfig.barMonitorShowMemory);
+            MatusConfig.bar.monitors.showMemory = !MatusConfig.bar.monitors.showMemory;
+            MatusLogger.log("Set", "Monitor show memory: " + MatusConfig.bar.monitors.showMemory);
         }
     }
 
@@ -138,7 +138,7 @@ HubPageBase {
                 }
                 currentIndex: MatusGpuService.selectedIndex
                 onSelected: function (index) {
-                    MatusConfig.barMonitorGpuSelection = index;
+                    MatusConfig.bar.monitors.gpuSelection = index;
                     MatusLogger.log("Set", "Monitored GPU: " + MatusGpuService.gpuList[index].name);
                 }
             }
@@ -150,12 +150,12 @@ HubPageBase {
         last: false
         iconName: "developer_board"
         title: "GPU Usage ring"
-        active: MatusConfig.barMonitorShowGpu
-        subtitle: MatusConfig.barMonitorShowGpu ? "Show the GPU usage ring on the bar" : "Hide the GPU usage ring"
-        checked: MatusConfig.barMonitorShowGpu
+        active: MatusConfig.bar.monitors.showGpu
+        subtitle: MatusConfig.bar.monitors.showGpu ? "Show the GPU usage ring on the bar" : "Hide the GPU usage ring"
+        checked: MatusConfig.bar.monitors.showGpu
         onToggled: {
-            MatusConfig.barMonitorShowGpu = !MatusConfig.barMonitorShowGpu;
-            MatusLogger.log("Set", "Monitor show GPU: " + MatusConfig.barMonitorShowGpu);
+            MatusConfig.bar.monitors.showGpu = !MatusConfig.bar.monitors.showGpu;
+            MatusLogger.log("Set", "Monitor show GPU: " + MatusConfig.bar.monitors.showGpu);
         }
     }
 
@@ -164,12 +164,12 @@ HubPageBase {
         last: true
         iconName: "device_thermostat"
         title: "GPU Temperature ring"
-        active: MatusConfig.barMonitorShowGpuTemp
-        subtitle: MatusConfig.barMonitorShowGpuTemp ? "Show the GPU temperature ring on the bar" : "Hide the GPU temperature ring"
-        checked: MatusConfig.barMonitorShowGpuTemp
+        active: MatusConfig.bar.monitors.showGpuTemp
+        subtitle: MatusConfig.bar.monitors.showGpuTemp ? "Show the GPU temperature ring on the bar" : "Hide the GPU temperature ring"
+        checked: MatusConfig.bar.monitors.showGpuTemp
         onToggled: {
-            MatusConfig.barMonitorShowGpuTemp = !MatusConfig.barMonitorShowGpuTemp;
-            MatusLogger.log("Set", "Monitor show GPU temperature: " + MatusConfig.barMonitorShowGpuTemp);
+            MatusConfig.bar.monitors.showGpuTemp = !MatusConfig.bar.monitors.showGpuTemp;
+            MatusLogger.log("Set", "Monitor show GPU temperature: " + MatusConfig.bar.monitors.showGpuTemp);
         }
     }
 
@@ -184,13 +184,13 @@ HubPageBase {
         title: "CPU warning threshold"
         subtitle: "CPU ring turns red above this usage"
         iconName: "warning"
-        value: MatusConfig.barMonitorCpuWarningThreshold
+        value: MatusConfig.bar.monitors.cpuWarningThreshold
         from: 50
         to: 100
         stepSize: 5
         suffix: "%"
         onValueModified: function (newValue) {
-            MatusConfig.barMonitorCpuWarningThreshold = newValue;
+            MatusConfig.bar.monitors.cpuWarningThreshold = newValue;
             MatusLogger.log("Set", "CPU warning threshold: " + newValue + "%");
         }
     }
@@ -201,13 +201,13 @@ HubPageBase {
         title: "Memory warning threshold"
         subtitle: "Memory ring turns red above this usage"
         iconName: "warning"
-        value: MatusConfig.barMonitorMemoryWarningThreshold
+        value: MatusConfig.bar.monitors.memoryWarningThreshold
         from: 50
         to: 100
         stepSize: 5
         suffix: "%"
         onValueModified: function (newValue) {
-            MatusConfig.barMonitorMemoryWarningThreshold = newValue;
+            MatusConfig.bar.monitors.memoryWarningThreshold = newValue;
             MatusLogger.log("Set", "Memory warning threshold: " + newValue + "%");
         }
     }
@@ -218,13 +218,13 @@ HubPageBase {
         title: "Temperature warning threshold"
         subtitle: "Temperature ring turns red above this CPU temp"
         iconName: "warning"
-        value: MatusConfig.barMonitorTempWarningThreshold
+        value: MatusConfig.bar.monitors.tempWarningThreshold
         from: 50
         to: 110
         stepSize: 5
         suffix: "°"
         onValueModified: function (newValue) {
-            MatusConfig.barMonitorTempWarningThreshold = newValue;
+            MatusConfig.bar.monitors.tempWarningThreshold = newValue;
             MatusLogger.log("Set", "Temperature warning threshold: " + newValue + "°");
         }
     }
@@ -235,13 +235,13 @@ HubPageBase {
         title: "GPU warning threshold"
         subtitle: "GPU ring turns red above this usage"
         iconName: "warning"
-        value: MatusConfig.barMonitorGpuWarningThreshold
+        value: MatusConfig.bar.monitors.gpuWarningThreshold
         from: 50
         to: 100
         stepSize: 5
         suffix: "%"
         onValueModified: function (newValue) {
-            MatusConfig.barMonitorGpuWarningThreshold = newValue;
+            MatusConfig.bar.monitors.gpuWarningThreshold = newValue;
             MatusLogger.log("Set", "GPU warning threshold: " + newValue + "%");
         }
     }
@@ -252,13 +252,13 @@ HubPageBase {
         title: "GPU temperature warning threshold"
         subtitle: "GPU temperature ring turns red above this temp"
         iconName: "warning"
-        value: MatusConfig.barMonitorGpuTempWarningThreshold
+        value: MatusConfig.bar.monitors.gpuTempWarningThreshold
         from: 50
         to: 110
         stepSize: 5
         suffix: "°"
         onValueModified: function (newValue) {
-            MatusConfig.barMonitorGpuTempWarningThreshold = newValue;
+            MatusConfig.bar.monitors.gpuTempWarningThreshold = newValue;
             MatusLogger.log("Set", "GPU temperature warning threshold: " + newValue + "°");
         }
     }

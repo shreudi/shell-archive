@@ -156,7 +156,7 @@ PanelWindow {
             anchors.fill: parent
             radius: Theming.radiusPill
             color: Theming.surfaceContainer
-            opacity: MatusConfig.baseTransparency
+            opacity: MatusConfig.appearance.baseTransparency
         }
 
         // Hover trailing layer

@@ -16,7 +16,7 @@ Item {
     property int popupWidth: 380
     property int popupHeight: 500
     property int contentHeight: 400
-    property bool connectedMode: MatusConfig.popoutMode === "connected"
+    property bool connectedMode: MatusConfig.appearance.popoutMode === "connected"
     property bool fastOpen: false
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data
@@ -30,7 +30,7 @@ Item {
     readonly property int roundedCornerRadius: Theming.bulgeSize
     readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (bar && !bar.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
-    readonly property bool isBarHugging: MatusConfig.barMode === "connected" && MatusConfig.barConnectedShape === "hugging"
+    readonly property bool isBarHugging: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "hugging"
     readonly property bool hasBottomCorner: isBarHugging && isConnected && (isRight || isLeft)
     readonly property int bottomCornerSize: hasBottomCorner ? roundedCornerRadius : 0
 
@@ -38,7 +38,7 @@ Item {
     // So we tuck the popout 1px into the frame to avoid a 1px gap
     readonly property bool tuckLeft: hasBottomCorner && isLeft
     readonly property bool tuckRight: hasBottomCorner && isRight
-    readonly property int overshootBuffer: (root.isConnected && MatusConfig.animOvershootEnabled) ? Theming.panelOvershootBuffer : 0
+    readonly property int overshootBuffer: (root.isConnected && MatusConfig.animation.overshootEnabled) ? Theming.panelOvershootBuffer : 0
     readonly property int shadowMargin: 20
 
     // --- Animation State ---
@@ -97,7 +97,7 @@ Item {
         // to give more space as they now have two rounded corners next to the ClippingRectangle
         const barLeft = !bar.isHugging ? ((bar.width - bar.barWidth) / 2) : bar.frameInset;
         const sideMargin = barLeft + Theming.barPadding;
-        const safeFloatMargin = barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.barFloatRadius);
+        const safeFloatMargin = barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.bar.floatRadius);
 
         const targetMargin = root.isConnected ? (bar.isHugging ? barLeft : safeFloatMargin) : (sideMargin - root.overshootBuffer);
 

@@ -46,7 +46,7 @@ Rectangle {
     height: layoutCol.implicitHeight
     implicitHeight: height
     radius: Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
     // Main layout container
     Column {

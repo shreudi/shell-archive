@@ -23,7 +23,7 @@ Item {
 
     // --- Frame Ring Geometry ---
     readonly property int baseThickness: MatusConfig.screenFrameThickness
-    readonly property bool frameRingVisible: MatusConfig.barMode === "connected" && !fullscreen
+    readonly property bool frameRingVisible: MatusConfig.bar.mode === "connected" && !fullscreen
 
     // In fullscreen: fade in only when bar or drawer is hovered; otherwise full opacity.
     readonly property real hoverProgress: {
@@ -54,9 +54,9 @@ Item {
             if (!barHovered && !drawerHovered)
                 return 0;
 
-            return MatusConfig.screenCornerRadius * Math.max(barRevealProgress, drawerRevealProgress);
+            return MatusConfig.appearance.screenCornerRadius * Math.max(barRevealProgress, drawerRevealProgress);
         }
-        return MatusConfig.screenCornerRadius;
+        return MatusConfig.appearance.screenCornerRadius;
     }
 
     // --- Bar Geometry Mappings ---
@@ -71,7 +71,7 @@ Item {
 
         return bar.screen === targetScreen;
     }
-    readonly property int barInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
+    readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.screenFrameThickness : 0
     readonly property real barContentHeight: bar ? bar.contentHeight : 0
     readonly property bool isWaterdrop: bar && bar.isWaterdrop
     readonly property bool isHugging: bar && bar.isHugging
@@ -84,14 +84,14 @@ Item {
     Item {
         id: shellBackground
 
-        opacity: MatusConfig.baseTransparency
+        opacity: MatusConfig.appearance.baseTransparency
         anchors.fill: parent
         layer.enabled: true
         layer.smooth: true
         layer.effect: MultiEffect {
             autoPaddingEnabled: false
             paddingRect: Qt.rect(0, 0, shellBackground.width, shellBackground.height)
-            shadowEnabled: MatusConfig.shadowsEnabled
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
             blurMax: Theming.shellShadowBlurMax
             shadowColor: Theming.shellShadowColor
             shadowOpacity: Theming.shellShadowOpacity
@@ -135,7 +135,7 @@ Item {
             // Waterdrop notch mask: replaces the top frame behind the pill so there is no visual overlap.
             // Hidden by setting width/height to 0 instead of `visible: false` so on startup the mask updates properly.
             Rectangle {
-                readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.barWidth / 100)
+                readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.bar.width / 100)
                 readonly property bool active: root.hasBar && root.isWaterdrop && root.frameRingVisible
                 readonly property real notchW: active ? pillWidth : 0
 

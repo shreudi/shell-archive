@@ -35,7 +35,7 @@ Item {
         visible: root.chromeVisible
         anchors.fill: parent
         radius: Theming.radiusPill
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     }
 
     // Hover / press colour overlay

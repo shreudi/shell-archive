@@ -105,13 +105,13 @@ Button {
                 fillMode: Image.PreserveAspectFit
                 mipmap: true
                 asynchronous: true
-                layer.enabled: MatusConfig.dockIconStyle !== 0
+                layer.enabled: MatusConfig.dock.iconStyle !== 0
                 layer.effect: MultiEffect {
                     colorization: 0.9
                     colorizationColor: Theming.primary
-                    saturation: MatusConfig.dockIconStyle === 2 ? -1.0 : 0
-                    contrast: MatusConfig.dockIconStyle === 2 ? 0.25 : 0.0
-                    brightness: MatusConfig.dockIconStyle === 2 ? -0.25 : 0.25
+                    saturation: MatusConfig.dock.iconStyle === 2 ? -1.0 : 0
+                    contrast: MatusConfig.dock.iconStyle === 2 ? 0.25 : 0.0
+                    brightness: MatusConfig.dock.iconStyle === 2 ? -0.25 : 0.25
                 }
             }
 

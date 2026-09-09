@@ -13,7 +13,7 @@ PanelWindow {
     readonly property int popupWidth: 380
 
     // --- Swipe Geometry ---
-    readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? Theming.panelOvershootBuffer : 0
     readonly property int leftSwipeBuffer: Math.max(overshootBuffer * 4, popupWidth)
     readonly property int rightSwipeBuffer: overshootBuffer
     readonly property int topSwipeBuffer: overshootBuffer

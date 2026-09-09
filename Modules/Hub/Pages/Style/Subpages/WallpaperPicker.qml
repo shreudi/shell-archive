@@ -200,7 +200,7 @@ HubPageBase {
                         // Disabled placeholder — wallpaper manager is off
                         ColumnLayout {
                             anchors.centerIn: parent
-                            visible: !MatusConfig.wallpaperEnabled
+                            visible: !MatusConfig.wallpaper.enabled
                             spacing: Theming.spacingMd
 
                             MaterialWatermark {
@@ -229,7 +229,7 @@ HubPageBase {
                         GridView {
                             id: grid
 
-                            visible: MatusConfig.wallpaperEnabled
+                            visible: MatusConfig.wallpaper.enabled
                             anchors.fill: parent
                             clip: true
                             flickableDirection: Flickable.VerticalFlick
@@ -426,7 +426,7 @@ HubPageBase {
                                         width: Math.min(nameText.implicitWidth + 2 * Theming.spacing, wpDelegate.width - 2 * Theming.spacing)
                                         implicitHeight: nameText.implicitHeight + 2 * Theming.spacingSm
                                         radius: height / 2
-                                        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+                                        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
                                         opacity: 0.0
                                         visible: opacity > 0.01
 
@@ -468,7 +468,7 @@ HubPageBase {
                                         implicitWidth: swatchRow.implicitWidth + 2 * Theming.spacingSm
                                         implicitHeight: swatchRow.implicitHeight + 2 * Theming.spacingSm
                                         radius: height / 2
-                                        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.layerTransparency)
+                                        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
                                         opacity: 0.0
                                         visible: opacity > 0.01
 
@@ -547,7 +547,7 @@ HubPageBase {
                         // Empty-state label when no images found
                         Text {
                             anchors.centerIn: parent
-                            visible: grid.count === 0 && MatusConfig.wallpaperEnabled
+                            visible: grid.count === 0 && MatusConfig.wallpaper.enabled
                             text: root.searchQuery.trim() !== "" ? "No wallpapers match \"" + root.searchQuery + "\"" : "No images found in\n" + MatusWallpaperService.effectiveDirectory
                             color: Theming.surfaceVariantOn
                             horizontalAlignment: Text.AlignHCenter

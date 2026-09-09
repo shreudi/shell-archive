@@ -280,7 +280,7 @@ Item {
                     iconName: "clear_all"
                     iconSize: Theming.iconSizeLg
                     showIcon: true
-                    customColor: Theming.withAlpha(Theming.primaryContainer, MatusConfig.layerTransparency)
+                    customColor: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
                     onClicked: {
                         if (root.activeTab === 1) {
                             MatusNotificationService.clearHistory();
@@ -293,7 +293,7 @@ Item {
                 Rectangle {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.fillWidth: true
-                    color: Theming.withAlpha(Theming.primaryContainer, MatusConfig.layerTransparency)
+                    color: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
                     radius: Theming.radiusLg
                     implicitHeight: Math.round(36 * Theming.paddingMultiplier)
 
@@ -351,7 +351,7 @@ Item {
                     size: MatusButton.Size.S
                     iconName: root.activeTab === 0 ? "history" : "arrow_back"
                     iconSize: Theming.iconSizeLg
-                    customColor: Theming.withAlpha(Theming.primaryContainer, MatusConfig.layerTransparency)
+                    customColor: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
                     onClicked: root.setTab(root.activeTab === 0 ? 1 : 0)
                 }
             }

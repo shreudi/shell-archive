@@ -161,10 +161,10 @@ Item {
 
                     anchors.fill: parent
                     color: root.surfaceColor
-                    opacity: MatusConfig.baseTransparency
+                    opacity: MatusConfig.appearance.baseTransparency
                     radius: Theming.radiusLg
                     // Layer exists only for the shadow — skip the FBO pass entirely when shadows are off.
-                    layer.enabled: MatusConfig.shadowsEnabled
+                    layer.enabled: MatusConfig.appearance.shadowsEnabled
                     layer.smooth: true
 
                     layer.effect: MultiEffect {

@@ -112,7 +112,7 @@ Rectangle {
     topRightRadius: root._targetRadius
     bottomLeftRadius: root._targetRadius
     bottomRightRadius: root._targetRadius
-    color: root.customColor !== null ? root.customColor : (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.layerTransparency))
+    color: root.customColor !== null ? root.customColor : (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
     opacity: root.enabled ? 1 : Theming.opacityDisabled
 
     Rectangle {

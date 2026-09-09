@@ -9,9 +9,9 @@ Item {
 
     // --- Configuration State ---
 
-    readonly property bool _overshootEnabled: MatusConfig.animation ? MatusConfig.animation.overshootEnabled : MatusConfig.animOvershootEnabled
-    readonly property int _speedScale: MatusConfig.animation ? MatusConfig.animation.speedScale : MatusConfig.animSpeedScale
-    readonly property int _overshootStrength: MatusConfig.animation ? MatusConfig.animation.overshootStrength : MatusConfig.animOvershootStrength
+    readonly property bool _overshootEnabled: MatusConfig.animation.overshootEnabled
+    readonly property int _speedScale: MatusConfig.animation.speedScale
+    readonly property int _overshootStrength: MatusConfig.animation.overshootStrength
 
     // --- Public API: Duration Tokens ---
 

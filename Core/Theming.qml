@@ -19,7 +19,7 @@ Item {
     property string _overrideMode: ""
 
     // The mode matugen actually runs with: override if active, else persisted colorScheme.
-    readonly property string effectiveMode: _overrideMode.length > 0 ? _overrideMode : MatusConfig.colorScheme
+    readonly property string effectiveMode: _overrideMode.length > 0 ? _overrideMode : MatusConfig.wallpaper.colorScheme
 
     readonly property var _defaultConfig: ({
             "current": "#1a1110",
@@ -260,10 +260,10 @@ Item {
 
     // --- Scale Multipliers ---
 
-    readonly property real fontMultiplier: 0.6 + (MatusConfig.fontScale * 0.08)
-    readonly property real paddingMultiplier: 0.6 + (MatusConfig.paddingScale * 0.08)
-    readonly property real spacingMultiplier: 0.6 + (MatusConfig.spacingScale * 0.08)
-    readonly property real radiusMultiplier: MatusConfig.radiusScale / 5.0
+    readonly property real fontMultiplier: 0.6 + (MatusConfig.appearance.fontScale * 0.08)
+    readonly property real paddingMultiplier: 0.6 + (MatusConfig.appearance.paddingScale * 0.08)
+    readonly property real spacingMultiplier: 0.6 + (MatusConfig.appearance.spacingScale * 0.08)
+    readonly property real radiusMultiplier: MatusConfig.appearance.radiusScale / 5.0
 
     // --- Font Size Tokens (scaled by fontMultiplier) ---
 
@@ -321,7 +321,7 @@ Item {
     readonly property int toggleWidth: Math.round(47 * paddingMultiplier)
     readonly property int toggleHeight: Math.round(29 * paddingMultiplier)
     readonly property int toggleOutlineWidth: 2
-    readonly property int barHeight: Math.round(MatusConfig.barHeight * paddingMultiplier)
+    readonly property int barHeight: Math.round(MatusConfig.bar.height * paddingMultiplier)
     readonly property int barPillHeight: Math.round(30 * paddingMultiplier)
     readonly property int barPadding: Math.round(8 * paddingMultiplier)
     readonly property int barMargin: Math.round(10 * paddingMultiplier)
@@ -335,10 +335,10 @@ Item {
     // --- Dock Dimension Tokens (scaled by paddingMultiplier) ---
 
     readonly property int dockIconSize: Math.round(35 * paddingMultiplier)
-    readonly property int dockHeight: Math.round((MatusConfig.barMode === "connected" ? 52 : 58) * paddingMultiplier)
+    readonly property int dockHeight: Math.round((MatusConfig.bar.mode === "connected" ? 52 : 58) * paddingMultiplier)
     readonly property int dockPanelWidth: Math.round(520 * paddingMultiplier)
     readonly property int dockMinWidth: Math.round(160 * paddingMultiplier)
-    readonly property int dockConnectedYOffset: MatusConfig.barMode === "connected" ? Math.round(4 * paddingMultiplier) : 0
+    readonly property int dockConnectedYOffset: MatusConfig.bar.mode === "connected" ? Math.round(4 * paddingMultiplier) : 0
 
     // --- Opacity Tokens (unscaled) ---
 
@@ -457,22 +457,22 @@ Item {
             currentTheme = detected;
             MatusLogger.log("Theme", "Synced to " + detected + " (from matugen output)");
         }
-        if (MatusConfig.colorScheme !== "smart" && MatusConfig.colorScheme !== detected)
-            MatusConfig.colorScheme = detected;
+        if (MatusConfig.wallpaper.colorScheme !== "smart" && MatusConfig.wallpaper.colorScheme !== detected)
+            MatusConfig.wallpaper.colorScheme = detected;
     }
 
     // User-requested mode change: persist + flip currentTheme immediately + trigger a
     // matugen recolor. "smart" skips the instant flip (currentTheme is set later by
     // updateAutoTheme when matugen completes) and the OSD signal (which says Dark/Light).
     function setThemeMode(mode) {
-        if (MatusConfig.colorScheme === mode && _overrideMode.length === 0)
+        if (MatusConfig.wallpaper.colorScheme === mode && _overrideMode.length === 0)
             return;
         _overrideMode = "";
-        MatusConfig.colorScheme = mode;
+        MatusConfig.wallpaper.colorScheme = mode;
         if (mode !== "smart")
             currentTheme = mode;
         MatusLogger.log("Theme", "Recoloring to " + mode);
-        if (MatusConfig.wallpaperEnabled)
+        if (MatusConfig.wallpaper.enabled)
             recolorRequested();
         if (mode !== "smart")
             themeModeChanged();
@@ -486,7 +486,7 @@ Item {
         _overrideMode = mode;
         currentTheme = mode;
         MatusLogger.log("Theme", "Session override: " + mode);
-        if (MatusConfig.wallpaperEnabled)
+        if (MatusConfig.wallpaper.enabled)
             recolorRequested();
         themeModeChanged();
     }
@@ -507,7 +507,7 @@ Item {
         return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
     }
 
-    // Palette preset for a MatusConfig.visualiserColor key — unknown/stale
+    // Palette preset for a MatusConfig.visualiser.color key — unknown/stale
     // persisted values fall back to the default primary preset.
     function visualiserPalette(key) {
         for (let i = 0; i < visualiserPalettes.length; i++) {
@@ -577,7 +577,7 @@ Item {
             _parseColors();
             updateAutoTheme();
             // ponytail: re-apply dynamic alpha/blur rules wiped by Hyprland's matugen-triggered config reload
-            MatusConfig._updateHyprlandIgnoreAlpha();
+            MatusConfig.updateHyprlandIgnoreAlpha();
         }
     }
 

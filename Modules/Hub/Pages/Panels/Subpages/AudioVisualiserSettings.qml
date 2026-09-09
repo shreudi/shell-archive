@@ -13,28 +13,28 @@ HubPageBase {
         iconName: "crop_square"
         title: "Pill background"
         subtitle: "Show the rounded pill behind the bars (off: taller bare bars)"
-        active: MatusConfig.visualiserPillEnabled
-        checked: MatusConfig.visualiserPillEnabled
+        active: MatusConfig.visualiser.pillEnabled
+        checked: MatusConfig.visualiser.pillEnabled
         onToggled: {
-            MatusConfig.visualiserPillEnabled = !MatusConfig.visualiserPillEnabled;
-            MatusLogger.log("Set", "Visualiser pill: " + MatusConfig.visualiserPillEnabled);
+            MatusConfig.visualiser.pillEnabled = !MatusConfig.visualiser.pillEnabled;
+            MatusLogger.log("Set", "Visualiser pill: " + MatusConfig.visualiser.pillEnabled);
         }
     }
 
     MatusStepperRow {
-        visible: MatusConfig.visualiserPillEnabled
+        visible: MatusConfig.visualiser.pillEnabled
         first: false
         last: false
         iconName: "width"
         title: "Pill width"
         subtitle: "Width of the bar audio visualiser pill"
-        value: MatusConfig.visualiserPillWidth
+        value: MatusConfig.visualiser.pillWidth
         from: 60
         to: 300
         stepSize: 4
         suffix: "px"
         onValueModified: function (newValue) {
-            MatusConfig.visualiserPillWidth = newValue;
+            MatusConfig.visualiser.pillWidth = newValue;
             MatusLogger.log("Set", "Visualiser pill width: " + newValue + "px");
         }
     }
@@ -45,12 +45,12 @@ HubPageBase {
         iconName: "bar_chart"
         title: "Gain"
         subtitle: "Amplitude gain of the bar visualiser"
-        value: MatusConfig.visualiserPillGain
+        value: MatusConfig.visualiser.pillGain
         from: 0.2
         to: 3.0
         stepSize: 0.10
         onValueModified: function (newValue) {
-            MatusConfig.visualiserPillGain = Math.max(0.2, Math.min(3.0, newValue));
+            MatusConfig.visualiser.pillGain = Math.max(0.2, Math.min(3.0, newValue));
             MatusLogger.log("Set", "Visualiser pill gain: " + newValue);
         }
     }
@@ -60,12 +60,12 @@ HubPageBase {
         last: true
         iconName: "graphic_eq"
         title: "Visualiser opens media player"
-        active: MatusConfig.visualiserOpensMediaPlayer
-        subtitle: MatusConfig.visualiserOpensMediaPlayer ? "Clicking the visualiser toggles the media player" : "Visualiser is purely visual"
-        checked: MatusConfig.visualiserOpensMediaPlayer
+        active: MatusConfig.visualiser.opensMediaPlayer
+        subtitle: MatusConfig.visualiser.opensMediaPlayer ? "Clicking the visualiser toggles the media player" : "Visualiser is purely visual"
+        checked: MatusConfig.visualiser.opensMediaPlayer
         onToggled: {
-            MatusConfig.visualiserOpensMediaPlayer = !MatusConfig.visualiserOpensMediaPlayer;
-            MatusLogger.log("Set", "Visualiser opens media player: " + MatusConfig.visualiserOpensMediaPlayer);
+            MatusConfig.visualiser.opensMediaPlayer = !MatusConfig.visualiser.opensMediaPlayer;
+            MatusLogger.log("Set", "Visualiser opens media player: " + MatusConfig.visualiser.opensMediaPlayer);
         }
     }
 }

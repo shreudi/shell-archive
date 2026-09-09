@@ -198,7 +198,7 @@ WlSessionLockSurface {
 
             anchors.fill: parent
             radius: Theming.radiusLockCard
-            color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
+            color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.lockTransparency)
             layer.enabled: true
 
             layer.effect: MultiEffect {
@@ -265,7 +265,7 @@ WlSessionLockSurface {
                         ClippingRectangle {
                             anchors.fill: parent
                             radius: width / 2
-                            color: Theming.withAlpha(Theming.surface, MatusConfig.lockTransparency)
+                            color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.lockTransparency)
 
                             Image {
                                 id: avatarImage

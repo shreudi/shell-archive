@@ -44,13 +44,13 @@ HubPageBase {
         last: false
         iconName: "notifications_paused"
         title: "Do Not Disturb"
-        subtitle: MatusConfig.gamemodeDnd ? "Silence notification popups during Game Mode" : "Disabled"
-        active: MatusConfig.gamemodeDnd
-        checked: MatusConfig.gamemodeDnd
+        subtitle: MatusConfig.services.gamemode.dnd ? "Silence notification popups during Game Mode" : "Disabled"
+        active: MatusConfig.services.gamemode.dnd
+        checked: MatusConfig.services.gamemode.dnd
         enabled: !MatusGamemodeService.active
         onToggled: {
-            MatusConfig.gamemodeDnd = !MatusConfig.gamemodeDnd;
-            MatusLogger.log("Set", "Game Mode DND " + (MatusConfig.gamemodeDnd ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.dnd = !MatusConfig.services.gamemode.dnd;
+            MatusLogger.log("Set", "Game Mode DND " + (MatusConfig.services.gamemode.dnd ? "enabled" : "disabled"));
         }
     }
 
@@ -59,13 +59,13 @@ HubPageBase {
         last: false
         iconName: "coffee"
         title: "Keep Awake"
-        subtitle: MatusConfig.gamemodeKeepAwake ? "Inhibit screen lock, sleep, and suspend during Game Mode" : "Disabled"
-        active: MatusConfig.gamemodeKeepAwake
-        checked: MatusConfig.gamemodeKeepAwake
+        subtitle: MatusConfig.services.gamemode.keepAwake ? "Inhibit screen lock, sleep, and suspend during Game Mode" : "Disabled"
+        active: MatusConfig.services.gamemode.keepAwake
+        checked: MatusConfig.services.gamemode.keepAwake
         enabled: !MatusGamemodeService.active
         onToggled: {
-            MatusConfig.gamemodeKeepAwake = !MatusConfig.gamemodeKeepAwake;
-            MatusLogger.log("Set", "Game Mode Keep Awake " + (MatusConfig.gamemodeKeepAwake ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.keepAwake = !MatusConfig.services.gamemode.keepAwake;
+            MatusLogger.log("Set", "Game Mode Keep Awake " + (MatusConfig.services.gamemode.keepAwake ? "enabled" : "disabled"));
         }
     }
 
@@ -74,13 +74,13 @@ HubPageBase {
         last: false
         iconName: "graphic_eq"
         title: "Disable CAVA"
-        subtitle: MatusConfig.gamemodeCavaDisable ? "Shut down visualisers and audio capture process to free CPU" : "Disabled"
-        active: MatusConfig.gamemodeCavaDisable
-        checked: MatusConfig.gamemodeCavaDisable
+        subtitle: MatusConfig.services.gamemode.cavaDisable ? "Shut down visualisers and audio capture process to free CPU" : "Disabled"
+        active: MatusConfig.services.gamemode.cavaDisable
+        checked: MatusConfig.services.gamemode.cavaDisable
         enabled: !MatusGamemodeService.active
         onToggled: {
-            MatusConfig.gamemodeCavaDisable = !MatusConfig.gamemodeCavaDisable;
-            MatusLogger.log("Set", "Game Mode CAVA disable " + (MatusConfig.gamemodeCavaDisable ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.cavaDisable = !MatusConfig.services.gamemode.cavaDisable;
+            MatusLogger.log("Set", "Game Mode CAVA disable " + (MatusConfig.services.gamemode.cavaDisable ? "enabled" : "disabled"));
         }
     }
 
@@ -89,13 +89,13 @@ HubPageBase {
         last: false
         iconName: "wallpaper"
         title: "Disable Wallpaper"
-        subtitle: MatusConfig.gamemodeWallpaperDisable ? "Unload wallpaper to free memory and GPU resources" : "Disabled"
-        active: MatusConfig.gamemodeWallpaperDisable
-        checked: MatusConfig.gamemodeWallpaperDisable
+        subtitle: MatusConfig.services.gamemode.wallpaperDisable ? "Unload wallpaper to free memory and GPU resources" : "Disabled"
+        active: MatusConfig.services.gamemode.wallpaperDisable
+        checked: MatusConfig.services.gamemode.wallpaperDisable
         enabled: !MatusGamemodeService.active
         onToggled: {
-            MatusConfig.gamemodeWallpaperDisable = !MatusConfig.gamemodeWallpaperDisable;
-            MatusLogger.log("Set", "Game Mode wallpaper disable " + (MatusConfig.gamemodeWallpaperDisable ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.wallpaperDisable = !MatusConfig.services.gamemode.wallpaperDisable;
+            MatusLogger.log("Set", "Game Mode wallpaper disable " + (MatusConfig.services.gamemode.wallpaperDisable ? "enabled" : "disabled"));
         }
     }
 
@@ -105,13 +105,13 @@ HubPageBase {
         iconName: "fullscreen"
         title: "Disable Shell on Fullscreen"
         // Independent — but Direct Scanout depends on it
-        subtitle: MatusConfig.gamemodeDisableShellOnFullscreen ? "Hide the bar, dock, and popouts while a window is fullscreen" : "Disabled"
-        active: MatusConfig.gamemodeDisableShellOnFullscreen
-        checked: MatusConfig.gamemodeDisableShellOnFullscreen
+        subtitle: MatusConfig.services.gamemode.disableShellOnFullscreen ? "Hide the bar, dock, and popouts while a window is fullscreen" : "Disabled"
+        active: MatusConfig.services.gamemode.disableShellOnFullscreen
+        checked: MatusConfig.services.gamemode.disableShellOnFullscreen
         enabled: !MatusGamemodeService.active
         onToggled: {
-            MatusConfig.gamemodeDisableShellOnFullscreen = !MatusConfig.gamemodeDisableShellOnFullscreen;
-            MatusLogger.log("Set", "Game Mode fullscreen shell disable " + (MatusConfig.gamemodeDisableShellOnFullscreen ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.disableShellOnFullscreen = !MatusConfig.services.gamemode.disableShellOnFullscreen;
+            MatusLogger.log("Set", "Game Mode fullscreen shell disable " + (MatusConfig.services.gamemode.disableShellOnFullscreen ? "enabled" : "disabled"));
         }
     }
 
@@ -129,20 +129,20 @@ HubPageBase {
         // Gated: needs both dependencies on
         subtitle: {
             var missing = [];
-            if (!MatusConfig.gamemodeHyprHwCursor)
+            if (!MatusConfig.services.gamemode.hyprHwCursor)
                 missing.push("Hardware Cursor");
-            if (!MatusConfig.gamemodeDisableShellOnFullscreen)
+            if (!MatusConfig.services.gamemode.disableShellOnFullscreen)
                 missing.push("Disable Shell on Fullscreen");
             if (missing.length > 0)
                 return "Requires " + missing.join(" and ") + " — enable " + (missing.length > 1 ? "them" : "it") + " first";
-            return MatusConfig.gamemodeHyprDirectScanout ? "Bypass compositor to scan out fullscreen buffers directly" : "Disabled";
+            return MatusConfig.services.gamemode.hyprDirectScanout ? "Bypass compositor to scan out fullscreen buffers directly" : "Disabled";
         }
-        active: MatusConfig.gamemodeHyprDirectScanout
-        checked: MatusConfig.gamemodeHyprDirectScanout
-        enabled: !MatusGamemodeService.active && MatusConfig.gamemodeHyprHwCursor && MatusConfig.gamemodeDisableShellOnFullscreen
+        active: MatusConfig.services.gamemode.hyprDirectScanout
+        checked: MatusConfig.services.gamemode.hyprDirectScanout
+        enabled: !MatusGamemodeService.active && MatusConfig.services.gamemode.hyprHwCursor && MatusConfig.services.gamemode.disableShellOnFullscreen
         onToggled: {
-            MatusConfig.gamemodeHyprDirectScanout = !MatusConfig.gamemodeHyprDirectScanout;
-            MatusLogger.log("Set", "Game Mode Hyprland direct scanout " + (MatusConfig.gamemodeHyprDirectScanout ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.hyprDirectScanout = !MatusConfig.services.gamemode.hyprDirectScanout;
+            MatusLogger.log("Set", "Game Mode Hyprland direct scanout " + (MatusConfig.services.gamemode.hyprDirectScanout ? "enabled" : "disabled"));
         }
     }
 
@@ -152,13 +152,13 @@ HubPageBase {
         iconName: "mouse"
         title: "Hardware Cursor"
         // Fully independent — only gates Direct Scanout when turned off
-        subtitle: MatusConfig.gamemodeHyprHwCursor ? "Render the cursor on a hardware plane for lower latency" : "Disabled"
-        active: MatusConfig.gamemodeHyprHwCursor
-        checked: MatusConfig.gamemodeHyprHwCursor
+        subtitle: MatusConfig.services.gamemode.hyprHwCursor ? "Render the cursor on a hardware plane for lower latency" : "Disabled"
+        active: MatusConfig.services.gamemode.hyprHwCursor
+        checked: MatusConfig.services.gamemode.hyprHwCursor
         enabled: !MatusGamemodeService.active
         onToggled: {
-            MatusConfig.gamemodeHyprHwCursor = !MatusConfig.gamemodeHyprHwCursor;
-            MatusLogger.log("Set", "Game Mode Hyprland hardware cursor " + (MatusConfig.gamemodeHyprHwCursor ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.hyprHwCursor = !MatusConfig.services.gamemode.hyprHwCursor;
+            MatusLogger.log("Set", "Game Mode Hyprland hardware cursor " + (MatusConfig.services.gamemode.hyprHwCursor ? "enabled" : "disabled"));
         }
     }
 
@@ -167,13 +167,13 @@ HubPageBase {
         last: false
         iconName: "speed"
         title: "Allow Tearing"
-        subtitle: MatusConfig.gamemodeHyprTearing ? "Enable asynchronous page flipping for lowest input latency" : "Disabled"
-        active: MatusConfig.gamemodeHyprTearing
-        checked: MatusConfig.gamemodeHyprTearing
+        subtitle: MatusConfig.services.gamemode.hyprTearing ? "Enable asynchronous page flipping for lowest input latency" : "Disabled"
+        active: MatusConfig.services.gamemode.hyprTearing
+        checked: MatusConfig.services.gamemode.hyprTearing
         enabled: !MatusGamemodeService.active
         onToggled: {
-            MatusConfig.gamemodeHyprTearing = !MatusConfig.gamemodeHyprTearing;
-            MatusLogger.log("Set", "Game Mode Hyprland tearing " + (MatusConfig.gamemodeHyprTearing ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.hyprTearing = !MatusConfig.services.gamemode.hyprTearing;
+            MatusLogger.log("Set", "Game Mode Hyprland tearing " + (MatusConfig.services.gamemode.hyprTearing ? "enabled" : "disabled"));
         }
     }
 
@@ -182,13 +182,13 @@ HubPageBase {
         last: false
         iconName: "animation"
         title: "Disable Animations"
-        subtitle: MatusConfig.gamemodeHyprAnimations ? "Turn off Hyprland window and layer animations" : "Disabled"
-        active: MatusConfig.gamemodeHyprAnimations
-        checked: MatusConfig.gamemodeHyprAnimations
+        subtitle: MatusConfig.services.gamemode.hyprAnimations ? "Turn off Hyprland window and layer animations" : "Disabled"
+        active: MatusConfig.services.gamemode.hyprAnimations
+        checked: MatusConfig.services.gamemode.hyprAnimations
         enabled: !MatusGamemodeService.active
         onToggled: {
-            MatusConfig.gamemodeHyprAnimations = !MatusConfig.gamemodeHyprAnimations;
-            MatusLogger.log("Set", "Game Mode Hyprland animations " + (MatusConfig.gamemodeHyprAnimations ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.hyprAnimations = !MatusConfig.services.gamemode.hyprAnimations;
+            MatusLogger.log("Set", "Game Mode Hyprland animations " + (MatusConfig.services.gamemode.hyprAnimations ? "enabled" : "disabled"));
         }
     }
 
@@ -197,13 +197,13 @@ HubPageBase {
         last: false
         iconName: "blur_off"
         title: "Disable Blur"
-        subtitle: MatusConfig.gamemodeHyprBlur ? "Turn off Hyprland background and window blur" : "Disabled"
-        active: MatusConfig.gamemodeHyprBlur
-        checked: MatusConfig.gamemodeHyprBlur
+        subtitle: MatusConfig.services.gamemode.hyprBlur ? "Turn off Hyprland background and window blur" : "Disabled"
+        active: MatusConfig.services.gamemode.hyprBlur
+        checked: MatusConfig.services.gamemode.hyprBlur
         enabled: !MatusGamemodeService.active
         onToggled: {
-            MatusConfig.gamemodeHyprBlur = !MatusConfig.gamemodeHyprBlur;
-            MatusLogger.log("Set", "Game Mode Hyprland blur " + (MatusConfig.gamemodeHyprBlur ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.hyprBlur = !MatusConfig.services.gamemode.hyprBlur;
+            MatusLogger.log("Set", "Game Mode Hyprland blur " + (MatusConfig.services.gamemode.hyprBlur ? "enabled" : "disabled"));
         }
     }
 
@@ -212,13 +212,13 @@ HubPageBase {
         last: false
         iconName: "ev_shadow_minus"
         title: "Disable Shadows"
-        subtitle: MatusConfig.gamemodeHyprShadows ? "Turn off drop shadows on windows" : "Disabled"
-        active: MatusConfig.gamemodeHyprShadows
-        checked: MatusConfig.gamemodeHyprShadows
+        subtitle: MatusConfig.services.gamemode.hyprShadows ? "Turn off drop shadows on windows" : "Disabled"
+        active: MatusConfig.services.gamemode.hyprShadows
+        checked: MatusConfig.services.gamemode.hyprShadows
         enabled: !MatusGamemodeService.active
         onToggled: {
-            MatusConfig.gamemodeHyprShadows = !MatusConfig.gamemodeHyprShadows;
-            MatusLogger.log("Set", "Game Mode Hyprland shadows " + (MatusConfig.gamemodeHyprShadows ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.hyprShadows = !MatusConfig.services.gamemode.hyprShadows;
+            MatusLogger.log("Set", "Game Mode Hyprland shadows " + (MatusConfig.services.gamemode.hyprShadows ? "enabled" : "disabled"));
         }
     }
 
@@ -227,13 +227,13 @@ HubPageBase {
         last: false
         iconName: "shadow"
         title: "Force Opaque Windows"
-        subtitle: MatusConfig.gamemodeHyprOpaque ? "Disable window transparency for full opacity rendering" : "Disabled"
-        active: MatusConfig.gamemodeHyprOpaque
-        checked: MatusConfig.gamemodeHyprOpaque
+        subtitle: MatusConfig.services.gamemode.hyprOpaque ? "Disable window transparency for full opacity rendering" : "Disabled"
+        active: MatusConfig.services.gamemode.hyprOpaque
+        checked: MatusConfig.services.gamemode.hyprOpaque
         enabled: !MatusGamemodeService.active
         onToggled: {
-            MatusConfig.gamemodeHyprOpaque = !MatusConfig.gamemodeHyprOpaque;
-            MatusLogger.log("Set", "Game Mode Hyprland opaque windows " + (MatusConfig.gamemodeHyprOpaque ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.hyprOpaque = !MatusConfig.services.gamemode.hyprOpaque;
+            MatusLogger.log("Set", "Game Mode Hyprland opaque windows " + (MatusConfig.services.gamemode.hyprOpaque ? "enabled" : "disabled"));
         }
     }
 
@@ -242,13 +242,13 @@ HubPageBase {
         last: true
         iconName: "crop_square"
         title: "Disable Gaps & Rounding"
-        subtitle: MatusConfig.gamemodeHyprGapsRounding ? "Zero window rounding and workspace gaps" : "Disabled"
-        active: MatusConfig.gamemodeHyprGapsRounding
-        checked: MatusConfig.gamemodeHyprGapsRounding
+        subtitle: MatusConfig.services.gamemode.hyprGapsRounding ? "Zero window rounding and workspace gaps" : "Disabled"
+        active: MatusConfig.services.gamemode.hyprGapsRounding
+        checked: MatusConfig.services.gamemode.hyprGapsRounding
         enabled: !MatusGamemodeService.active
         onToggled: {
-            MatusConfig.gamemodeHyprGapsRounding = !MatusConfig.gamemodeHyprGapsRounding;
-            MatusLogger.log("Set", "Game Mode Hyprland gaps & rounding " + (MatusConfig.gamemodeHyprGapsRounding ? "enabled" : "disabled"));
+            MatusConfig.services.gamemode.hyprGapsRounding = !MatusConfig.services.gamemode.hyprGapsRounding;
+            MatusLogger.log("Set", "Game Mode Hyprland gaps & rounding " + (MatusConfig.services.gamemode.hyprGapsRounding ? "enabled" : "disabled"));
         }
     }
 }

@@ -32,8 +32,8 @@ Variants {
         property string currentPath: {
             if (!MatusConfig.configLoaded)
                 return "";
-            if (MatusConfig.wallpaperPath.length > 0)
-                return MatusConfig.wallpaperPath;
+            if (MatusConfig.wallpaper.path.length > 0)
+                return MatusConfig.wallpaper.path;
             return defaultWallpaper;
         }
         readonly property url defaultWallpaper: Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
@@ -44,8 +44,8 @@ Variants {
 
         // workspace parallax: oversized container panned across the
         // overscan slack, each workspace maps to a fixed offset along the image.
-        readonly property bool parallaxActive: MatusConfig.wallpaperParallaxEnabled && MatusConfig.wallpaperParallaxZoom > 1.0
-        readonly property real parallaxZoom: parallaxActive ? MatusConfig.wallpaperParallaxZoom : 1.0
+        readonly property bool parallaxActive: MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
+        readonly property real parallaxZoom: parallaxActive ? MatusConfig.wallpaper.parallaxZoom : 1.0
         readonly property int parallaxChunkSize: 10
         readonly property real parallaxOpenNudge: 1 / (parallaxChunkSize - 1) / 2
 
@@ -82,14 +82,14 @@ Variants {
         property bool parallaxSettlingY: false
         property real parallaxPrevNudgeX: 0
         property real parallaxPrevNudgeY: 0
-        readonly property int parallaxSettleDuration: Math.max(1, Math.round(900 * MatusConfig.animSpeedScale / 100))
+        readonly property int parallaxSettleDuration: Math.max(1, Math.round(900 * MatusConfig.animation.speedScale / 100))
 
         function clamp01(value) {
             return Math.max(0, Math.min(1, value));
         }
 
         function resolveTransitionMode() {
-            const pref = MatusConfig.wallpaperTransition;
+            const pref = MatusConfig.wallpaper.transition;
             if (pref === "fade")
                 return "fade";
             if (pref === "zoom")

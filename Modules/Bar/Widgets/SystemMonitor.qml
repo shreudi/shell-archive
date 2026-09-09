@@ -12,17 +12,17 @@ MatusBarWidget {
     id: root
 
     // --- Local State ---
-    readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.barMonitorCpuWarningThreshold
-    readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold
-    readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.barMonitorTempWarningThreshold
-    readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.barMonitorGpuWarningThreshold
-    readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.barMonitorGpuTempWarningThreshold
+    readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.monitors.cpuWarningThreshold
+    readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.bar.monitors.memoryWarningThreshold
+    readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.bar.monitors.tempWarningThreshold
+    readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.bar.monitors.gpuWarningThreshold
+    readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.bar.monitors.gpuTempWarningThreshold
     readonly property color cpuAccent: cpuWarning ? Theming.error : Theming.primary
     readonly property color memoryAccent: memoryWarning ? Theming.error : Theming.surfaceOn
     readonly property color tempAccent: tempWarning ? Theming.error : Theming.primary
     readonly property color gpuAccent: gpuWarning ? Theming.error : Theming.surfaceOn
     readonly property color gpuTempAccent: gpuTempWarning ? Theming.error : Theming.primary
-    readonly property bool pill: MatusConfig.barMonitorPill
+    readonly property bool pill: MatusConfig.bar.monitors.pill
     readonly property real ringScale: pill ? 0.90 : 1
     readonly property int pillPadH: Math.round(10 * Theming.paddingMultiplier)
     readonly property int pillPadV: Math.round(5 * Theming.paddingMultiplier)
@@ -38,7 +38,7 @@ MatusBarWidget {
             anchors.fill: parent
             visible: root.pill
             radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
         }
 
         // Resource monitor slots — rings plus optional percentage readouts.
@@ -52,7 +52,7 @@ MatusBarWidget {
 
             MonitorSlot {
                 slotIndex: 0
-                shown: MatusConfig.barMonitorShowCpu
+                shown: MatusConfig.bar.monitors.showCpu
                 value: MatusResourceService.cpuUsage / 100
                 iconName: "memory"
                 accent: root.cpuAccent
@@ -60,7 +60,7 @@ MatusBarWidget {
 
             MonitorSlot {
                 slotIndex: 1
-                shown: MatusConfig.barMonitorShowMemory
+                shown: MatusConfig.bar.monitors.showMemory
                 value: MatusResourceService.memUsage / 100
                 iconName: "memory_alt"
                 accent: root.memoryAccent
@@ -68,7 +68,7 @@ MatusBarWidget {
 
             MonitorSlot {
                 slotIndex: 2
-                shown: MatusConfig.barMonitorShowTemp
+                shown: MatusConfig.bar.monitors.showTemp
                 value: MatusResourceService.cpuTemp / 100
                 iconName: "thermostat"
                 accent: root.tempAccent
@@ -77,7 +77,7 @@ MatusBarWidget {
 
             MonitorSlot {
                 slotIndex: 3
-                shown: MatusConfig.barMonitorShowGpu
+                shown: MatusConfig.bar.monitors.showGpu
                 value: MatusGpuService.gpuUsage / 100
                 iconName: "developer_board"
                 accent: root.gpuAccent
@@ -85,7 +85,7 @@ MatusBarWidget {
 
             MonitorSlot {
                 slotIndex: 4
-                shown: MatusConfig.barMonitorShowGpuTemp
+                shown: MatusConfig.bar.monitors.showGpuTemp
                 value: MatusGpuService.gpuTemp / 100
                 iconName: "device_thermostat"
                 accent: root.gpuTempAccent
@@ -142,11 +142,11 @@ MatusBarWidget {
 
         Loader {
             active: slot.shown
-            sourceComponent: MatusConfig.barMonitorRingStyle === "outline" ? outlineComp : filledComp
+            sourceComponent: MatusConfig.bar.monitors.ringStyle === "outline" ? outlineComp : filledComp
         }
 
         Text {
-            visible: MatusConfig.barMonitorShowValue
+            visible: MatusConfig.bar.monitors.showValue
             text: Math.round(slot.value * 100) + slot.labelSuffix
             color: slot.accent
             font.family: Theming.fontFamily

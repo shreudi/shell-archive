@@ -40,7 +40,7 @@ Rectangle {
         return (MatusResourceService.memUsedMb / 1024).toFixed(1) + " / " + Math.round(MatusResourceService.memTotalMb / 1024) + " GB";
     }
 
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     radius: Theming.radiusLg
 
     Behavior on color {
@@ -79,7 +79,7 @@ Rectangle {
                         revealDelay: 160
                         size: Math.round(52 * Theming.paddingMultiplier)
                         thickness: Math.max(3, Math.round(4 * Theming.paddingMultiplier))
-                        indicatorColor: (MatusResourceService.memUsage >= MatusConfig.barMonitorMemoryWarningThreshold) ? Theming.error : Theming.primary
+                        indicatorColor: (MatusResourceService.memUsage >= MatusConfig.bar.monitors.memoryWarningThreshold) ? Theming.error : Theming.primary
                         trackColor: Theming.withAlpha(Theming.primaryContainer, 0.75)
                         showStopIndicator: true
                         iconName: "memory_alt"

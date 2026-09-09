@@ -26,7 +26,7 @@ T.Slider {
     property string icon: ""
     property int iconMode: MatusSlider.IconMode.None
     property bool iconClickable: false
-    property color inactiveColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.layerTransparency)
+    property color inactiveColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
 
     readonly property real _trackHeight: {
         switch (variant) {

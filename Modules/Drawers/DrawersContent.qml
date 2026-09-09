@@ -37,15 +37,15 @@ Item {
 
     // --- Layout & Reveal State ---
     // Lifts the drawer off the screen edge in connected mode so it clears the frame ring.
-    readonly property int frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
+    readonly property int frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.screenFrameThickness : 0
     // Hidden travel below the visible drawer so overshoot animations never clip.
-    readonly property int overshootBuffer: MatusConfig.animOvershootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? Theming.panelOvershootBuffer : 0
     // Bottom paint headroom so connected-mode running dots can overhang the
     // dock's bottom edge without being clipped by the viewport.
-    readonly property int dotOverhangBuffer: MatusConfig.barMode === "connected" ? 4 * Theming.paddingMultiplier : 0
+    readonly property int dotOverhangBuffer: MatusConfig.bar.mode === "connected" ? 4 * Theming.paddingMultiplier : 0
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
     readonly property bool showDock: !launcherActive && dockInstance.isActive
-    readonly property bool dockHoverZoneActive: MatusConfig.dockEnabled && (!MatusConfig.dockPinned || dockInstance.visHideDock)
+    readonly property bool dockHoverZoneActive: MatusConfig.dock.enabled && (!MatusConfig.dock.pinned || dockInstance.visHideDock)
     readonly property real roundedCornerRadius: Theming.bulgeSizeSm
 
     // Instant reveal target — DrawerBackground binds an animated mirror to this

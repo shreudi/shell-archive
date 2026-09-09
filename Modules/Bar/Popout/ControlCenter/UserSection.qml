@@ -57,7 +57,7 @@ Rectangle {
     width: parent.width
     height: Theming.rowHeightTall
     radius: Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
     // Main layout container
     RowLayout {
