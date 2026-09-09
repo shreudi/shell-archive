@@ -133,20 +133,6 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
-        name: "toggleDnd"
-        description: "Toggle Do Not Disturb"
-        onPressed: MatusNotificationService.toggleDnd()
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
-        name: "toggleKeepAwake"
-        description: "Toggle Keep Awake (idle inhibitor)"
-        onPressed: MatusIdleService.toggle()
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
         name: "toggleGamemode"
         description: "Toggle Game Mode"
         onPressed: MatusGamemodeService.toggle()
@@ -179,14 +165,5 @@ Item {
         name: "emoji"
         description: "Toggle emoji picker"
         onPressed: toggleDrawers(drawers => drawers.toggleCommand("emoji"))
-    }
-
-    // -- Misc shortcuts --
-    // technically not part of bar widget and unified shell, might need to be moved later
-    GlobalShortcut {
-        appid: "matushell"
-        name: "toggleBackgroundVisualizer"
-        description: "Toggle background visualizer"
-        onPressed: MatusConfig.visualizerEnabled = !MatusConfig.visualizerEnabled
     }
 }
