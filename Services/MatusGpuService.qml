@@ -333,7 +333,7 @@ Item {
     // A GPU switch flushes the other card's samples so histories and rings
     // only ever describe the monitored GPU.
     Connections {
-        function onBarMonitorGpuSelectionChanged() {
+        function onGpuSelectionChanged() {
             if (root.gpuCount < 2)
                 return;
             root.gpuUsage = 0;
@@ -344,6 +344,6 @@ Item {
             MatusLogger.log("Gpu", "Monitored GPU switched to: " + root.gpuName);
         }
 
-        target: MatusConfig
+        target: MatusConfig.bar.monitors
     }
 }

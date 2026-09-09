@@ -203,17 +203,17 @@ Item {
     }
 
     Connections {
-        function onVisualiserBarsChanged() {
+        function onBarsChanged() {
             configRestartTimer.restart();
         }
-        function onVisualiserSourceChanged() {
+        function onSourceChanged() {
             configRestartTimer.restart();
         }
-        function onVisualiserFpsChanged() {
+        function onFpsChanged() {
             configRestartTimer.restart();
         }
 
-        target: MatusConfig
+        target: MatusConfig.visualiser
     }
 
     // Crash recovery with backoff

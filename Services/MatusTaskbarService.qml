@@ -191,11 +191,11 @@ Item {
     }
 
     Connections {
-        function onDockPinnedAppsChanged() {
+        function onPinnedAppsChanged() {
             updateTimer.restart();
         }
 
-        target: MatusConfig
+        target: MatusConfig.dock
     }
 
     Component {
