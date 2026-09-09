@@ -16,9 +16,7 @@ Item {
     property var cavaData: []
     property bool isSilent: true
     property bool active: false
-    property bool cavaEnabled: true
     readonly property real smoothFactor: 0.10  // Lower = gentler glide.
-    readonly property real gain: MatusConfig.visualizerGain
 
     // Effective bar count sent to CAVA (clamped >= 2 and guaranteed even for stereo mode).
     readonly property int effectiveBars: {
@@ -89,7 +87,6 @@ Item {
         const prev = root.cavaData;
         const hasPrev = prev.length === total;
         const factor = root.smoothFactor;
-        const g = root.gain;
 
         for (let i = 0; i < total; i++) {
             const raw = s[i];
@@ -150,7 +147,7 @@ Item {
     }
 
     function restartCava() {
-        if (!root.cavaEnabled || root.refCount <= 0)
+        if (!root.enabled || root.refCount <= 0)
             return;
         crashBackoff.stop();
         configRestartTimer.stop();
@@ -225,7 +222,7 @@ Item {
 
         interval: 1000
         onTriggered: {
-            if (root.cavaEnabled && root.refCount > 0)
+            if (root.enabled && root.refCount > 0)
                 cavaProc.running = true;
         }
     }
@@ -260,7 +257,7 @@ Item {
         }
 
         onExited: function (exitCode) {
-            if (root.isRestarting || !root.cavaEnabled || root.refCount === 0)
+            if (root.isRestarting || !root.enabled || root.refCount === 0)
                 return;
             MatusLogger.warn("Cav", "cava exited (code=" + exitCode + ")");
         }
@@ -273,11 +270,10 @@ Item {
             }
             // Only treat exit as a crash when the service actually wants cava running —
             // an IPC disable stops the process on purpose (refCount may still be > 0).
-            if (!running && root.cavaEnabled && root.refCount > 0) {
+            if (!running && root.enabled && root.refCount > 0) {
                 root.failCount++;
                 if (root.failCount >= 5) {
                     MatusLogger.error("Cav", "cava failed " + root.failCount + " times — giving up. Is cava installed?");
-                    root.refCount = 0;
                     root.cavaData = [];
                     root.isSilent = true;
                     return;

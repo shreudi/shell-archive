@@ -32,7 +32,7 @@ HubPageBase {
         from: 60
         to: 300
         stepSize: 4
-        suffix: " px"
+        suffix: "px"
         onValueModified: function (newValue) {
             MatusConfig.visualizerPillWidth = newValue;
             MatusLogger.log("Set", "Visualizer pill width: " + newValue + "px");

@@ -153,13 +153,15 @@ void main() {
         float fillMask = (1.0 - smoothstep(-aa, aa, dist)) * smoothstep(-aa, aa, yFromBase);
 
         float gradT = clamp(yFromBase / max(drawHeight, 0.001), 0.0, 1.0);
-        vec4 waveColor = mix(ubuf.colorMain, ubuf.colorAlt, gradT) * 0.7;
+        vec4 waveColor = mix(ubuf.colorMain, ubuf.colorAlt, gradT);
 
         float strokeMask = 1.0 - smoothstep(0.0, aa * 2.0, abs(dist) - 1.0);
         vec4 strokeColor = ubuf.colorAlt;
 
-        float alpha = max(fillMask * waveColor.a, strokeMask * strokeColor.a * 0.9) * ubuf.qt_Opacity;
-        vec3 rgb = mix(waveColor.rgb, strokeColor.rgb, strokeMask * 0.5);
+        float fillAlpha = fillMask * waveColor.a * 0.7;
+        float strokeAlpha = strokeMask * strokeColor.a * 0.9;
+        float alpha = max(fillAlpha, strokeAlpha) * ubuf.qt_Opacity;
+        vec3 rgb = mix(waveColor.rgb, strokeColor.rgb, strokeMask);
         fragColor = vec4(rgb * alpha, alpha);
 
     } else {
@@ -172,15 +174,15 @@ void main() {
         float aa = 1.0;
         float maskMain = (1.0 - smoothstep(-aa, aa, distMain)) * smoothstep(-aa, aa, yFromBase);
 
-        float xShadow = xInDraw / 1.02;
+        float xShadow = max(0.0, xInDraw - 12.0);
         float uShadow = step > 0.0 ? clamp(xShadow / step, 0.0, float(n - 1)) : 0.0;
         float rawShadow = clamp(quadraticSpline(uShadow), 0.0, 1.0);
         float hShadow = (rawShadow * drawHeight * 1.05) + min(10.0, rawShadow * 20.0);
         float distShadow = yFromBase - hShadow;
         float maskShadow = (1.0 - smoothstep(-aa, aa, distShadow)) * smoothstep(-aa, aa, yFromBase);
 
-        vec4 colShadow = vec4(ubuf.colorAlt.rgb, ubuf.colorAlt.a * 0.4) * maskShadow;
-        vec4 colMain = ubuf.colorMain * maskMain;
+        vec4 colMain = vec4(ubuf.colorMain.rgb * ubuf.colorMain.a, ubuf.colorMain.a) * maskMain;
+        vec4 colShadow = vec4(ubuf.colorAlt.rgb * (ubuf.colorAlt.a * 0.4), ubuf.colorAlt.a * 0.4) * maskShadow;
 
         vec4 color = colMain + colShadow * (1.0 - colMain.a);
         fragColor = color * ubuf.qt_Opacity;
