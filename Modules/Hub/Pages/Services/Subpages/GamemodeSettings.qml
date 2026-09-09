@@ -66,7 +66,7 @@ HubPageBase {
 
     MatusToggleRow {
         first: false
-        last: true
+        last: false
         iconName: "graphic_eq"
         title: "Disable CAVA"
         subtitle: MatusConfig.gamemodeCavaDisable ? "Shut down visualizers and audio capture process to free CPU" : "Disabled"
@@ -81,6 +81,20 @@ HubPageBase {
     MatusToggleRow {
         first: false
         last: false
+        iconName: "wallpaper"
+        title: "Disable Wallpaper"
+        subtitle: MatusConfig.gamemodeWallpaperDisable ? "Unload wallpaper to free memory and GPU resources" : "Disabled"
+        active: MatusConfig.gamemodeWallpaperDisable
+        checked: MatusConfig.gamemodeWallpaperDisable
+        onToggled: {
+            MatusConfig.gamemodeWallpaperDisable = !MatusConfig.gamemodeWallpaperDisable;
+            MatusLogger.log("Set", "Game Mode wallpaper disable " + (MatusConfig.gamemodeWallpaperDisable ? "enabled" : "disabled"));
+        }
+    }
+
+    MatusToggleRow {
+        first: false
+        last: true
         iconName: "fullscreen"
         title: "Disable Shell on Fullscreen"
         // Independent — but Direct Scanout depends on it

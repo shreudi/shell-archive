@@ -6,7 +6,7 @@ import qs.Core
 import qs.Services
 
 // IPC handler for Game Mode (target: "gamemode").
-// Coordinates shell states (DND, keep awake, direct scanout fullscreen disable, CAVA)
+// Coordinates shell states (DND, keep awake, disable shell on fullscreen, CAVA, wallpaper)
 // and applies Hyprland performance overrides via hypreval.
 IpcHandler {
     id: root

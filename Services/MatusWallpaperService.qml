@@ -11,6 +11,9 @@ Item {
 
     // --- Public API ---
 
+    // Service-level enable toggle. Set false by WallpaperIpc or Game Mode to unload wallpaper surfaces.
+    property bool enabled: true
+
     // file:// URL, or "" when unset.
     readonly property string currentPath: MatusConfig.wallpaperPath
 

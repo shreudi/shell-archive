@@ -10,7 +10,7 @@ import qs.Core
 import qs.Services
 
 // Game Mode management service.
-// Coordinates shell states (DND, keep awake, direct scanout fullscreen disable, CAVA)
+// Coordinates shell states (DND, keep awake, direct scanout fullscreen disable, CAVA, wallpaper)
 // and applies Hyprland performance overrides via hypreval (`hl.config`).
 // Restores all pre-gamemode shell and compositor states when disabled.
 Item {
@@ -24,6 +24,7 @@ Item {
     property bool prevKeepAwake: false
     property bool prevDisableShellOnFullscreen: false
     property bool prevCava: true
+    property bool prevWallpaper: true
 
     // True during startup restore — skips the pre-state stash (current values
     // are already gamemode-modified) and the boot OSD.
@@ -65,6 +66,7 @@ Item {
             adapter.prevKeepAwake = root.prevKeepAwake;
             adapter.prevDisableShellOnFullscreen = root.prevDisableShellOnFullscreen;
             adapter.prevCava = root.prevCava;
+            adapter.prevWallpaper = root.prevWallpaper;
         }
     }
 
@@ -116,6 +118,7 @@ Item {
                 root.prevKeepAwake = MatusConfig.idleInhibited;
                 root.prevDisableShellOnFullscreen = MatusConfig.disableShellOnFullscreen;
                 root.prevCava = MatusCavaService.enabled;
+                root.prevWallpaper = MatusWallpaperService.enabled;
             }
 
             if (MatusConfig.gamemodeDnd)
@@ -126,6 +129,8 @@ Item {
                 MatusConfig.disableShellOnFullscreen = true;
             if (MatusConfig.gamemodeCavaDisable)
                 MatusCavaService.enabled = false;
+            if (MatusConfig.gamemodeWallpaperDisable)
+                MatusWallpaperService.enabled = false;
 
             root.applyHyprlandOverrides();
             if (!root.restoring)
@@ -140,6 +145,8 @@ Item {
                 MatusConfig.disableShellOnFullscreen = root.prevDisableShellOnFullscreen;
             if (MatusConfig.gamemodeCavaDisable)
                 MatusCavaService.enabled = root.prevCava;
+            if (MatusConfig.gamemodeWallpaperDisable)
+                MatusWallpaperService.enabled = root.prevWallpaper;
 
             root.restoreHyprlandOverrides();
             MatusOverlays.showTextOsd("sports_esports", "Game Mode OFF");
@@ -158,6 +165,7 @@ Item {
         root.prevKeepAwake = adapter.prevKeepAwake;
         root.prevDisableShellOnFullscreen = adapter.prevDisableShellOnFullscreen;
         root.prevCava = adapter.prevCava;
+        root.prevWallpaper = adapter.prevWallpaper;
         root.restoring = true;
         root.enable();
         root.restoring = false;
@@ -208,6 +216,7 @@ Item {
             property bool prevKeepAwake: false
             property bool prevDisableShellOnFullscreen: false
             property bool prevCava: true
+            property bool prevWallpaper: true
         }
     }
 }

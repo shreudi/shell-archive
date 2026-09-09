@@ -48,6 +48,7 @@ Item {
     property alias gamemodeKeepAwake: adapter.gamemodeKeepAwake
     property alias gamemodeDisableShellOnFullscreen: adapter.gamemodeDisableShellOnFullscreen
     property alias gamemodeCavaDisable: adapter.gamemodeCavaDisable
+    property alias gamemodeWallpaperDisable: adapter.gamemodeWallpaperDisable
     property alias gamemodeHyprAnimations: adapter.gamemodeHyprAnimations
     property alias gamemodeHyprBlur: adapter.gamemodeHyprBlur
     property alias gamemodeHyprShadows: adapter.gamemodeHyprShadows
@@ -173,6 +174,7 @@ Item {
         readonly property bool gamemodeKeepAwake: true
         readonly property bool gamemodeDisableShellOnFullscreen: true
         readonly property bool gamemodeCavaDisable: true
+        readonly property bool gamemodeWallpaperDisable: true
         readonly property bool gamemodeHyprAnimations: true
         readonly property bool gamemodeHyprBlur: true
         readonly property bool gamemodeHyprShadows: true
@@ -446,6 +448,7 @@ Item {
             property bool gamemodeKeepAwake: root.defaults.gamemodeKeepAwake
             property bool gamemodeDisableShellOnFullscreen: root.defaults.gamemodeDisableShellOnFullscreen
             property bool gamemodeCavaDisable: root.defaults.gamemodeCavaDisable
+            property bool gamemodeWallpaperDisable: root.defaults.gamemodeWallpaperDisable
             property bool gamemodeHyprAnimations: root.defaults.gamemodeHyprAnimations
             property bool gamemodeHyprBlur: root.defaults.gamemodeHyprBlur
             property bool gamemodeHyprShadows: root.defaults.gamemodeHyprShadows
