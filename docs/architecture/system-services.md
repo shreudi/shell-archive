@@ -69,7 +69,7 @@ Matushell integrates with system services using a strict priority ladder. Native
 *   **Multi-directory model:** `MatusConfig.wallpaperDirectories` (array) is the source of truth; `selectedDirectoryIndex` is ephemeral. `directoryModel` exposes `[{text, value}]` for `MatusSplitButton` (labels use the last two path segments). `addDirectory`/`removeDirectory`/`selectDirectory` mutate and persist.
 *   **Rule:** Do not spawn `matugen` on a timer or poll wallpaper files. Recoloring is event-driven: `applyWallpaper`, `Theming.recolorRequested` (handled in §2.11), or the startup hook (§2.11's `maybeStartupRecolor`).
 *   **Write Pattern (thumbnails):** djb2 hash of the absolute path (pure JS, zero spawns) keys the cache at `~/.cache/matushell/wallthumbs`. `ensureThumb` is fire-and-forget; `scripts/internal/wallthumb.sh` does an atomic `tmp → mv`. Wallpapers are write-once — `rm -rf` the dir to force regen.
-*   **Resilience symlink:** `~/.config/Matushell/current` (config artifact, not cache) lets external tools grab the last-used wallpaper without parsing `settings.json`.
+*   **Resilience symlink:** `~/.config/matushell/current` (config artifact, not cache) lets external tools grab the last-used wallpaper without parsing `settings.json`.
 *   **Shared helpers:** `hashPath` (djb2 → base36), `shq` (POSIX single-quote escape), `resolvedPath`/`defaultPath`/`cleanPath`, and `cacheDir` live here; `MatusMatugenService` consumes them — do not duplicate them.
 
 ### 2.8 Resources (`MatusResourceService`)

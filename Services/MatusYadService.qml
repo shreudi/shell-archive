@@ -9,7 +9,7 @@ import qs.Core
 // Centralized yad (Yet Another Dialog) picker frontend.
 // All yad spawns go through pick() so flags, styling, and the CWD are consistent.
 // workingDirectory is forced to $HOME — yad would otherwise inherit the shell's
-// CWD (~/.config/quickshell/Matushell) and open there.
+// CWD (~/.config/quickshell/matushell) and open there.
 Item {
     id: root
 

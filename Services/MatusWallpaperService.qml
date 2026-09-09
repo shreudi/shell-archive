@@ -61,7 +61,7 @@ Item {
     readonly property string thumbDir: cacheDir + "/wallthumbs"
 
     // Resilience pointer so other tools can grab the last-used wallpaper without parsing config.
-    readonly property string currentLinkPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation).toString().replace(/^file:\/\//, "") + "/Matushell/current"
+    readonly property string currentLinkPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation).toString().replace(/^file:\/\//, "") + "/matushell/current"
 
     // --- Local State ---
 
