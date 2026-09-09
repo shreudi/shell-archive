@@ -93,7 +93,7 @@ Item {
 
     // Resolve which bar section a widget Item belongs to by walking its parent
     // chain — layout-config lookup can't distinguish repeatable widgets (e.g.
-    // multiple visualizers placed across sections).
+    // multiple visualisers placed across sections).
     function getSectionForWidgetItem(item) {
         let node = item;
         while (node) {
@@ -122,7 +122,7 @@ Item {
             return MatusBatteryService.isPresent || MatusPowerProfileService.available;
         case "themeToggle":
             return !MatusConfig.useCustomGenerator;
-        case "audioVisualizer":
+        case "audioVisualiser":
             return MatusAudioService.hasOutput && MatusCavaService.enabled;
         default:
             return true;

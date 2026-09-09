@@ -20,15 +20,17 @@ Rectangle {
 
     // --- Actions ---
     function increment() {
-        if (root.value + root.stepSize <= root.to) {
-            root.value = root.value + root.stepSize;
+        var next = Math.min(root.to, Math.round((root.value + root.stepSize) * 100000) / 100000);
+        if (next > root.value) {
+            root.value = next;
             root.valueModified(root.value);
         }
     }
 
     function decrement() {
-        if (root.value - root.stepSize >= root.from) {
-            root.value = root.value - root.stepSize;
+        var next = Math.max(root.from, Math.round((root.value - root.stepSize) * 100000) / 100000);
+        if (next < root.value) {
+            root.value = next;
             root.valueModified(root.value);
         }
     }
@@ -57,7 +59,7 @@ Rectangle {
         }
 
         Text {
-            text: root.value + (root.suffix !== "" ? " " + root.suffix : "")
+            text: (Math.round(root.value * 100000) / 100000) + (root.suffix.trim() !== "" ? " " + root.suffix.trim() : "")
             color: Theming.secondaryContainerOn
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal

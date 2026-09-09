@@ -26,8 +26,8 @@ Item {
     readonly property int exclusiveZoneHeight: (MatusConfig.dockEnabled && MatusConfig.dockPinned && !visHideDock && !fullscreenActive) ? Theming.dockHeight : 0
 
     // --- Local State ---
-    // When the visualizer is active and auto-hide-dock is on, treat the dock as hover reveal only
-    readonly property bool visHideDock: MatusConfig.visualizerEnabled && MatusConfig.visualizerAutoHideDock && MatusCavaService.active
+    // When the visualiser is active and auto-hide-dock is on, treat the dock as hover reveal only
+    readonly property bool visHideDock: MatusConfig.visualiserEnabled && MatusConfig.visualiserAutoHideDock && MatusCavaService.active
     property string pendingUnpinAppId: ""
 
     // --- Preview State ---

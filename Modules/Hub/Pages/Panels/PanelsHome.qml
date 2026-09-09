@@ -82,13 +82,13 @@ HubPageBase {
     }
 
     HubNavRow {
-        id: visualizerRow
+        id: visualiserRow
 
         first: false
         last: true
         iconName: "graphic_eq"
-        title: "Visualizer Settings"
-        subtitle: "Configure bar audio visualizer pill width"
+        title: "Visualiser Settings"
+        subtitle: "Configure bar audio visualiser pill width"
         onClicked: root.hubState.openSubPage(8)
     }
 

@@ -7,21 +7,14 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 
-// Per-screen audio frequency visualizer rendered entirely on the GPU via ShaderEffect.
+// Per-screen audio frequency visualiser rendered entirely on the GPU via ShaderEffect.
 // Sits at WlrLayer.Bottom above wallpaper but below shell surfaces.
-//
-// Performance:
-// 1. GPU ShaderEffect with Catmull-Rom spline wave and antialiased pill bars.
-// 2. 1-pixel-high data texture (Canvas 1xN) uploads frequency levels in <0.02ms.
-// 3. Auto-sleep: fades out and unloads GPU pipeline after 3s of silence.
-// 4. Destroyed on fullscreen monitors to save GPU/CPU during gaming/video.
 Variants {
     id: root
 
     model: Quickshell.screens
 
     // --- Per-Screen Variant ---
-
     Loader {
         id: loader
 
@@ -36,7 +29,7 @@ Variants {
 
             // --- Layout & Geometry ---
             readonly property real frameInset: MatusConfig.barMode === "connected" ? MatusConfig.screenFrameThickness : 0
-            readonly property var palette: Theming.visualizerPalette(MatusConfig.visualizerColor)
+            readonly property var palette: Theming.visualiserPalette(MatusConfig.visualiserColor)
 
             // --- Local State ---
             property bool sleeping: !MatusCavaService.active
@@ -54,7 +47,7 @@ Variants {
 
             screen: loader.modelData
             WlrLayershell.layer: WlrLayer.Bottom
-            WlrLayershell.namespace: "matushell:visualizer"
+            WlrLayershell.namespace: "matushell:visualiser"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
@@ -79,7 +72,6 @@ Variants {
             }
             Component.onDestruction: MatusCavaService.release()
 
-            // Click-through mask item
             Rectangle {
                 id: maskRect
 
@@ -98,7 +90,6 @@ Variants {
                 target: MatusCavaService
             }
 
-            // Content item with opacity support (PanelWindow does not support opacity)
             Item {
                 id: contentRoot
 
@@ -119,25 +110,23 @@ Variants {
                     }
                 }
 
-                // GPU visualizer content loader — destroyed while sleeping to free GPU resources
+                // GPU visualiser content loader destroyed while sleeping to free GPU resources
                 Loader {
                     id: gpuLoader
 
                     anchors.fill: parent
                     active: !vis.sleeping
-                    sourceComponent: gpuVisualizerComp
+                    sourceComponent: gpuVisualiserComp
                 }
             }
 
-            // --- GPU Visualizer Pipeline ---
-
+            // --- GPU Visualiser Pipeline ---
             Component {
-                id: gpuVisualizerComp
+                id: gpuVisualiserComp
 
                 Item {
                     anchors.fill: parent
 
-                    // 1-pixel-high data texture canvas: renders bar levels as grayscale pixels into FBO
                     Canvas {
                         id: dataCanvas
 
@@ -150,7 +139,7 @@ Variants {
                             return g;
                         }
 
-                        width: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusConfig.visualizerBars)
+                        width: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusCavaService.effectiveBars)
                         height: 1
                         visible: false
 
@@ -162,12 +151,13 @@ Variants {
                             const bars = MatusCavaService.cavaData;
                             const n = bars.length;
                             const g = dataCanvas.greys;
+                            const gain = MatusConfig.visualiserGain;
                             if (n === 0) {
                                 ctx.fillStyle = g[0];
                                 ctx.fillRect(0, 0, width, 1);
                             } else {
                                 for (let i = 0; i < n; i++) {
-                                    const b = bars[i];
+                                    const b = bars[i] * gain;
                                     const v = b <= 0 ? 0 : b >= 1 ? 255 : (b * 255) | 0;
                                     ctx.fillStyle = g[v];
                                     ctx.fillRect(i, 0, 1, 1);
@@ -202,11 +192,12 @@ Variants {
                         property variant dataTex: dataTexSource
                         property real itemWidth: width
                         property real itemHeight: height
-                        property int barCount: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusConfig.visualizerBars)
-                        property int styleMode: MatusConfig.visualizerStyle === "wave" ? 1 : 0
+                        property int barCount: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusCavaService.effectiveBars)
+                        property int styleMode: MatusConfig.visualiserStyle === "wave_outlined" ? 1 : MatusConfig.visualiserStyle === "wave" ? 2 : 0
                         property real inset: vis.frameInset
                         property real amplitudeScale: 0.8
-                        property real gapRatio: 0.5
+                        property real rounding: MatusConfig.visualiserRounding * Theming.radiusMultiplier
+                        property real spacing: MatusConfig.visualiserSpacing * Theming.spacingMultiplier
                         property color colorMain: Theming.withAlpha(vis.palette.main, 0.7)
                         property color colorAlt: Theming.withAlpha(vis.palette.alt, 0.7)
 

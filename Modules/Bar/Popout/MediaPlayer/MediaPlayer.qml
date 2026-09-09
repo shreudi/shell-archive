@@ -45,7 +45,7 @@ Item {
         overlay.toggle();
     }
 
-    // Visualizer entry: resolve the section from the clicked widget's actual
+    // Visualiser entry: resolve the section from the clicked widget's actual
     // position (repeatable widgets can't be resolved from the layout config).
     function toggleWithAnchor(widget) {
         overlay.anchorSection = bar && widget ? bar.getSectionForWidgetItem(widget) : "right";

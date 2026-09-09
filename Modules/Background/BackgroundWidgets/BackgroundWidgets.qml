@@ -5,11 +5,12 @@ import qs.Services
 
 // BackgroundWidgets — container for all WlrLayer.Bottom background surfaces.
 Item {
-    // Cava audio frequency mountain-wave visualiser.
+
+    // Background visualiser for the bottom layer.
     LazyLoader {
         // Only load if visualiser enabled in config and Cava service is enabled
-        activeAsync: MatusConfig.configLoaded && MatusConfig.visualizerEnabled && MatusCavaService.enabled
+        activeAsync: MatusConfig.configLoaded && MatusConfig.visualiserEnabled && MatusCavaService.enabled
 
-        CavaVisualiser {}
+        BackgroundVisualiser {}
     }
 }

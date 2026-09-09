@@ -20,6 +20,7 @@ MatusConnectedRow {
         MatusStepper {
             id: stepper
 
+            enabled: root.enabled
             from: root.from
             to: root.to
             stepSize: root.stepSize

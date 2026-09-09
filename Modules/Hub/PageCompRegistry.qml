@@ -43,7 +43,7 @@ Singleton {
 
                 // id: 4
                 Component {
-                    BackgroundVisualizerSettings {}
+                    BackgroundVisualiserSettings {}
                 }
             }
         },
@@ -108,7 +108,7 @@ Singleton {
 
                 // id: 8
                 Component {
-                    AudioVisualizerSettings {}
+                    AudioVisualiserSettings {}
                 }
             }
         },

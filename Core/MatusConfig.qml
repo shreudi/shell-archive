@@ -132,16 +132,26 @@ Item {
     property alias colorScheme: adapter.colorScheme
     property alias matugenType: adapter.matugenType
 
-    property alias visualizerEnabled: adapter.visualizerEnabled
-    property alias visualizerBars: adapter.visualizerBars
-    property alias visualizerAutoHideDock: adapter.visualizerAutoHideDock
-    property alias visualizerSource: adapter.visualizerSource
-    property alias visualizerOpensMediaPlayer: adapter.visualizerOpensMediaPlayer
-    property alias visualizerPillWidth: adapter.visualizerPillWidth
-    property alias visualizerPillEnabled: adapter.visualizerPillEnabled
-    property alias visualizerStyle: adapter.visualizerStyle
-    property alias visualizerFps: adapter.visualizerFps
-    property alias visualizerColor: adapter.visualizerColor
+    // Shared visualiser config
+    property alias visualiserEnabled: adapter.visualiserEnabled
+    property alias visualiserSource: adapter.visualiserSource
+    property alias visualiserBars: adapter.visualiserBars
+    property alias visualiserFps: adapter.visualiserFps
+    property alias visualiserGain: adapter.visualiserGain
+
+    // Background visualiser only
+    property alias visualiserAutoHideDock: adapter.visualiserAutoHideDock
+    property alias visualiserStyle: adapter.visualiserStyle
+    property alias visualiserColor: adapter.visualiserColor
+    property alias visualiserRounding: adapter.visualiserRounding
+    property alias visualiserSpacing: adapter.visualiserSpacing
+    property alias visualiserBlur: adapter.visualiserBlur
+
+    // Bar widget visualiser only
+    property alias visualiserOpensMediaPlayer: adapter.visualiserOpensMediaPlayer
+    property alias visualiserPillEnabled: adapter.visualiserPillEnabled
+    property alias visualiserPillWidth: adapter.visualiserPillWidth
+    property alias visualiserPillGain: adapter.visualiserPillGain
 
     readonly property var defaults: QtObject {
         readonly property string weatherLocation: ""
@@ -221,7 +231,7 @@ Item {
         readonly property int barMonitorGpuWarningThreshold: 90
         readonly property int barMonitorGpuTempWarningThreshold: 80
         readonly property var barLeftLayout: ["osIcon", "workspaces", "verticalSpacer", "mediaPlayer", "settingsToggle", "wallpaperToggle", "colorPicker"]
-        readonly property var barMiddleLayout: ["audioVisualizer", "clock", "audioVisualizer"]
+        readonly property var barMiddleLayout: ["audioVisualiser", "clock", "audioVisualiser"]
         readonly property var barRightLayout: ["systemTray", "dotSpacer", "systemMonitor", "dotSpacer", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
@@ -248,19 +258,21 @@ Item {
         readonly property string matugenType: "scheme-smart"
         readonly property string wallpaperGenerator: ""
         readonly property bool useCustomGenerator: false
-        readonly property bool visualizerEnabled: true
-        readonly property int visualizerBars: 60
-        readonly property bool visualizerAutoHideDock: false
-        readonly property string visualizerSource: "auto"
-        readonly property bool visualizerOpensMediaPlayer: false
-        // Base px for the bar pill visualizer width (scaled by paddingMultiplier)
-        readonly property int visualizerPillWidth: 104
-        readonly property bool visualizerPillEnabled: true
-        // "wave" (smooth mountain) or "bars" (segmented columns)
-        readonly property string visualizerStyle: "wave"
-        readonly property int visualizerFps: 60
-        // Theme color role key used by the visualizer palette
-        readonly property string visualizerColor: "primary"
+        readonly property bool visualiserEnabled: true
+        readonly property int visualiserBars: 60
+        readonly property bool visualiserAutoHideDock: false
+        readonly property string visualiserSource: "auto"
+        readonly property bool visualiserOpensMediaPlayer: false
+        readonly property int visualiserPillWidth: 104
+        readonly property bool visualiserPillEnabled: true
+        readonly property real visualiserPillGain: 2.0
+        readonly property string visualiserStyle: "wave"
+        readonly property int visualiserFps: 60
+        readonly property real visualiserGain: 2.0
+        readonly property string visualiserColor: "primary"
+        readonly property int visualiserRounding: 6
+        readonly property int visualiserSpacing: 4
+        readonly property bool visualiserBlur: false
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -275,7 +287,13 @@ Item {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
         }
         luaScript += "hl.layer_rule({ name = 'matushell-screencorners', match = { namespace = '^matushell:screencorners$' }, blur = false });";
-        luaScript += "hl.layer_rule({ name = 'matushell-visualizer', match = { namespace = '^matushell:visualizer$' }, blur = false });";
+        var visBlur = blurEnabled && visualiserBlur;
+        var visLua = "hl.layer_rule({ name = 'matushell-visualiser', match = { namespace = '^matushell:visualiser$' }, blur = " + (visBlur ? "true" : "false");
+        if (visBlur) {
+            visLua += ", ignore_alpha = 0.5";
+        }
+        visLua += " });";
+        luaScript += visLua;
         luaScript += "hl.layer_rule({ name = 'matushell-snip', match = { namespace = '^matushell:snip$' }, blur = false });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
@@ -283,6 +301,8 @@ Item {
     onBaseTransparencyChanged: if (configLoaded)
         _updateHyprlandIgnoreAlpha()
     onBlurEnabledChanged: if (configLoaded)
+        _updateHyprlandIgnoreAlpha()
+    onVisualiserBlurChanged: if (configLoaded)
         _updateHyprlandIgnoreAlpha()
     onConfigLoadedChanged: if (configLoaded) {
         _updateHyprlandIgnoreAlpha();
@@ -465,16 +485,21 @@ Item {
             property string matugenType: root.defaults.matugenType
             property string wallpaperGenerator: root.defaults.wallpaperGenerator
             property bool useCustomGenerator: root.defaults.useCustomGenerator
-            property bool visualizerEnabled: root.defaults.visualizerEnabled
-            property int visualizerBars: root.defaults.visualizerBars
-            property bool visualizerAutoHideDock: root.defaults.visualizerAutoHideDock
-            property string visualizerSource: root.defaults.visualizerSource
-            property bool visualizerOpensMediaPlayer: root.defaults.visualizerOpensMediaPlayer
-            property int visualizerPillWidth: root.defaults.visualizerPillWidth
-            property bool visualizerPillEnabled: root.defaults.visualizerPillEnabled
-            property string visualizerStyle: root.defaults.visualizerStyle
-            property int visualizerFps: root.defaults.visualizerFps
-            property string visualizerColor: root.defaults.visualizerColor
+            property bool visualiserEnabled: root.defaults.visualiserEnabled
+            property int visualiserBars: root.defaults.visualiserBars
+            property bool visualiserAutoHideDock: root.defaults.visualiserAutoHideDock
+            property string visualiserSource: root.defaults.visualiserSource
+            property bool visualiserOpensMediaPlayer: root.defaults.visualiserOpensMediaPlayer
+            property int visualiserPillWidth: root.defaults.visualiserPillWidth
+            property bool visualiserPillEnabled: root.defaults.visualiserPillEnabled
+            property real visualiserPillGain: root.defaults.visualiserPillGain
+            property string visualiserStyle: root.defaults.visualiserStyle
+            property int visualiserFps: root.defaults.visualiserFps
+            property real visualiserGain: root.defaults.visualiserGain
+            property string visualiserColor: root.defaults.visualiserColor
+            property int visualiserRounding: root.defaults.visualiserRounding
+            property int visualiserSpacing: root.defaults.visualiserSpacing
+            property bool visualiserBlur: root.defaults.visualiserBlur
         }
     }
 }

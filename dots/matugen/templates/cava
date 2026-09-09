@@ -1,5 +1,5 @@
-# Cava Audio Visualizer Configuration Template
-# Optimized for smooth and responsive visualization
+# Cava Audio Visualiser Configuration Template
+# Optimized for smooth and responsive visualisation
 
 [general]
 # Number of bars (20-200) - fewer bars = better performance
@@ -39,7 +39,7 @@ horizontal_gradient_color_5 = '{{colors.primary_container.default.hex}}'
 
 [smoothing]
 # Noise reduction (0-100) - higher = smoother but less responsive
-# 77 is default, 85 provides good balance for smooth visualization
+# 77 is default, 85 provides good balance for smooth visualisation
 noise_reduction = 85
 
 # Monstercat smoothing (0 or 1) - adds smoothing between adjacent bars
