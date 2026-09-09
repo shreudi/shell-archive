@@ -149,7 +149,7 @@ Item {
         if (root.active) {
             if (!root.restoring) {
                 root.prevDnd = MatusConfig.dndEnabled;
-                root.prevKeepAwake = MatusConfig.idleInhibited;
+                root.prevKeepAwake = MatusState.idleInhibited;
                 root.prevCava = MatusCavaService.enabled;
                 root.prevWallpaper = MatusWallpaperService.enabled;
             }
@@ -157,9 +157,9 @@ Item {
             if (MatusConfig.gamemodeDnd)
                 MatusNotificationService.setDnd(true);
             if (MatusConfig.gamemodeKeepAwake)
-                MatusConfig.idleInhibited = true;
+                MatusState.idleInhibited = true;
             if (MatusConfig.gamemodeDisableShellOnFullscreen)
-                MatusConfig.disableShellOnFullscreen = true;
+                MatusState.disableShellOnFullscreen = true;
             if (MatusConfig.gamemodeCavaDisable)
                 MatusCavaService.enabled = false;
             if (MatusConfig.gamemodeWallpaperDisable)
@@ -173,8 +173,8 @@ Item {
             if (MatusConfig.gamemodeDnd)
                 MatusNotificationService.setDnd(root.prevDnd);
             if (MatusConfig.gamemodeKeepAwake)
-                MatusConfig.idleInhibited = root.prevKeepAwake;
-            MatusConfig.disableShellOnFullscreen = false;
+                MatusState.idleInhibited = root.prevKeepAwake;
+            MatusState.disableShellOnFullscreen = false;
             if (MatusConfig.gamemodeCavaDisable)
                 MatusCavaService.enabled = root.prevCava;
             if (MatusConfig.gamemodeWallpaperDisable)

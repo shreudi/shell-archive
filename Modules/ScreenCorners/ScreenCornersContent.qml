@@ -53,7 +53,7 @@ Item {
 
         required property int corner
         required property bool fullscreen
-        readonly property bool fullscreenDisabled: fullscreen && MatusConfig.disableShellOnFullscreen
+        readonly property bool fullscreenDisabled: fullscreen && MatusState.disableShellOnFullscreen
 
         visible: !fullscreenDisabled && (MatusConfig.screenCornerMode === 1 || (MatusConfig.screenCornerMode === 2 && !fullscreen))
         WlrLayershell.namespace: "matushell:screencorners"

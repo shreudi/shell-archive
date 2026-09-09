@@ -21,7 +21,6 @@ Item {
     property alias nightLightNightTime: adapter.nightLightNightTime
     property alias nightLightDayTime: adapter.nightLightDayTime
 
-    property alias idleInhibited: adapter.idleInhibited
     property alias idleLockEnabled: adapter.idleLockEnabled
     property alias idleLockTimeout: adapter.idleLockTimeout
     property alias idleScreenOffEnabled: adapter.idleScreenOffEnabled
@@ -44,7 +43,6 @@ Item {
     property alias shadowsEnabled: adapter.shadowsEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
     property alias showCriticalAlways: adapter.showCriticalAlways
-    property bool disableShellOnFullscreen: false
     readonly property bool gamemodeEffectiveDirectScanout: gamemodeHyprDirectScanout && gamemodeHyprHwCursor && gamemodeDisableShellOnFullscreen
     property alias gamemodeDnd: adapter.gamemodeDnd
     property alias gamemodeKeepAwake: adapter.gamemodeKeepAwake
@@ -107,8 +105,6 @@ Item {
     property alias screenCornerRadius: adapter.screenCornerRadius
     readonly property int screenFrameThickness: 10
 
-    property alias lastPlayerIdentity: adapter.lastPlayerIdentity
-    property alias lyricsVisible: adapter.lyricsVisible
     property alias dockPinned: adapter.dockPinned
     property alias dockPinnedApps: adapter.dockPinnedApps
     property alias dockEnabled: adapter.dockEnabled
@@ -162,7 +158,6 @@ Item {
         readonly property int nightLightDayTemp: 6500
         readonly property string nightLightNightTime: "18:00"
         readonly property string nightLightDayTime: "06:00"
-        readonly property bool idleInhibited: false
         readonly property bool idleLockEnabled: true
         readonly property int idleLockTimeout: 180
         readonly property bool idleScreenOffEnabled: true
@@ -237,8 +232,6 @@ Item {
         readonly property var barRightLayout: ["systemTray", "dotSpacer", "systemMonitor", "dotSpacer", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]
         readonly property int screenCornerMode: 2
         readonly property int screenCornerRadius: 23
-        readonly property string lastPlayerIdentity: ""
-        readonly property bool lyricsVisible: false
         readonly property bool dockPinned: false
         readonly property var dockPinnedApps: ["firefox", "kitty", "org.gnome.Nautilus"]
         readonly property bool dockEnabled: true
@@ -387,8 +380,6 @@ Item {
             property string nightLightNightTime: root.defaults.nightLightNightTime
             property string nightLightDayTime: root.defaults.nightLightDayTime
 
-            property bool idleInhibited: false
-
             property bool idleLockEnabled: root.defaults.idleLockEnabled
             property int idleLockTimeout: root.defaults.idleLockTimeout
             property bool idleScreenOffEnabled: root.defaults.idleScreenOffEnabled
@@ -465,8 +456,6 @@ Item {
             property var barRightLayout: root.defaults.barRightLayout
             property int screenCornerMode: root.defaults.screenCornerMode
             property int screenCornerRadius: root.defaults.screenCornerRadius
-            property string lastPlayerIdentity: root.defaults.lastPlayerIdentity
-            property bool lyricsVisible: root.defaults.lyricsVisible
             property bool dockPinned: root.defaults.dockPinned
             property var dockPinnedApps: root.defaults.dockPinnedApps
             property bool dockEnabled: root.defaults.dockEnabled

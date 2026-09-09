@@ -5,7 +5,6 @@ import qs.Services
 
 // BackgroundWidgets — container for all WlrLayer.Bottom background surfaces.
 Item {
-
     // Background visualiser for the bottom layer.
     LazyLoader {
         // Only load if visualiser enabled in config and Cava service is enabled

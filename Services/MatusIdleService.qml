@@ -11,7 +11,7 @@ import qs.Core
 Item {
     id: root
 
-    property bool idleInhibited: MatusConfig.idleInhibited
+    property bool idleInhibited: MatusState.idleInhibited
 
     readonly property bool _lockEnabled: MatusConfig.idleLockEnabled
     readonly property int _lockTimeout: MatusConfig.idleLockTimeout
@@ -28,7 +28,7 @@ Item {
     signal sleepRequested
 
     function toggle() {
-        MatusConfig.idleInhibited = !MatusConfig.idleInhibited;
+        MatusState.idleInhibited = !MatusState.idleInhibited;
         MatusLogger.log("Idle", root.idleInhibited ? "Idle inhibitor enabled" : "Idle inhibitor disabled");
     }
 
