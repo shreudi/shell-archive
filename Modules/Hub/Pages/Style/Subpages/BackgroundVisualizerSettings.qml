@@ -121,6 +121,21 @@ HubPageBase {
         }
     }
 
+    MatusToggleRow {
+        visible: MatusConfig.visualizerEnabled
+        first: false
+        last: false
+        iconName: "layers_clear"
+        title: "Auto-hide dock"
+        subtitle: "Hide the dock while the visualizer is active"
+        active: MatusConfig.visualizerAutoHideDock
+        checked: MatusConfig.visualizerAutoHideDock
+        onToggled: {
+            MatusConfig.visualizerAutoHideDock = !MatusConfig.visualizerAutoHideDock;
+            MatusLogger.log("Set", "Visualizer auto-hide dock: " + MatusConfig.visualizerAutoHideDock);
+        }
+    }
+
     MatusConnectedRow {
         visible: MatusConfig.visualizerEnabled
         first: false
@@ -179,6 +194,17 @@ HubPageBase {
             MatusConfig.visualizerSpacing = val;
             MatusLogger.log("Set", "Visualizer spacing: " + val + "px");
         }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.visualizerEnabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "palette"
+        title: "Color palette"
+        subtitle: "Theme color palette for the visualizer"
+        active: true
     }
 
     MatusConnectedRect {
@@ -246,21 +272,6 @@ HubPageBase {
         onToggled: {
             MatusConfig.visualizerBlur = !MatusConfig.visualizerBlur;
             MatusLogger.log("Set", "Visualizer blur: " + MatusConfig.visualizerBlur);
-        }
-    }
-
-    MatusToggleRow {
-        visible: MatusConfig.visualizerEnabled
-        first: false
-        last: false
-        iconName: "layers_clear"
-        title: "Auto-hide dock"
-        subtitle: "Hide the dock while the visualizer is active"
-        active: MatusConfig.visualizerAutoHideDock
-        checked: MatusConfig.visualizerAutoHideDock
-        onToggled: {
-            MatusConfig.visualizerAutoHideDock = !MatusConfig.visualizerAutoHideDock;
-            MatusLogger.log("Set", "Visualizer auto-hide dock: " + MatusConfig.visualizerAutoHideDock);
         }
     }
 
