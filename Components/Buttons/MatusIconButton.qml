@@ -85,7 +85,7 @@ Rectangle {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.plainDurationShort4
+                duration: MatusMotion.durationShort4
             }
         }
 
@@ -133,7 +133,7 @@ Rectangle {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.plainDurationShort3
+                duration: MatusMotion.durationShort3
             }
         }
 
@@ -142,7 +142,7 @@ Rectangle {
             loops: Animation.Infinite
             from: 0
             to: 360
-            duration: Theming.plainDurationExtraLong4
+            duration: MatusMotion.durationExtraLong4
             onRunningChanged: {
                 if (!running)
                     iconText.rotation = 0;

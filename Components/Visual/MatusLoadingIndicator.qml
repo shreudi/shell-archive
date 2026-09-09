@@ -77,7 +77,7 @@ Item {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: Theming.plainDurationShort4
+                duration: MatusMotion.durationShort4
             }
         }
 

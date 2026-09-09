@@ -140,7 +140,7 @@ Migrate components in `Components/` to use declarative wrappers:
    - Migrate unlock dismiss and screen snip overlay zoom transitions to M3 Emphasized curves.
 
 ### Phase E: Deprecate Legacy Aliases (FUTURE)
-- Remove backward-compatibility motion aliases (`Theming.motionCurve*`, `Theming.motionDuration*`) in `Core/Theming.qml` once all components resolve directly from `MatusMotion` or declarative wrappers.
+- Remove backward-compatibility motion aliases (`MatusMotion.*`, `MatusMotion.*`) in `Core/Theming.qml` once all components resolve directly from `MatusMotion` or declarative wrappers.
 
 ---
 

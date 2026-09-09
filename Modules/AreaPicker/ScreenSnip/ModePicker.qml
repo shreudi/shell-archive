@@ -140,9 +140,9 @@ PanelWindow {
             NumberAnimation {
                 id: slideAnim
 
-                duration: Theming.motionDurationFastSpatial
+                duration: MatusMotion.durationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
+                easing.bezierCurve: MatusMotion.curveFastSpatial
                 onRunningChanged: {
                     if (!running && !root.shown) {
                         root.mapGate = false;
@@ -173,9 +173,9 @@ PanelWindow {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Theming.motionDurationFastEffects
+                    duration: MatusMotion.durationFastEffects
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
         }
@@ -288,15 +288,15 @@ PanelWindow {
 
                     Behavior on scale {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastSpatial
+                            duration: MatusMotion.durationFastSpatial
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                            easing.bezierCurve: MatusMotion.curveFastSpatial
                         }
                     }
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
+                            duration: MatusMotion.durationFastEffects
                         }
                     }
                 }
@@ -309,7 +309,7 @@ PanelWindow {
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: Theming.plainDurationShort2
+                            duration: MatusMotion.durationShort2
                         }
                     }
                 }
@@ -325,7 +325,7 @@ PanelWindow {
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: Theming.plainDurationShort2
+                        duration: MatusMotion.durationShort2
                     }
                 }
             }
@@ -340,7 +340,7 @@ PanelWindow {
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: Theming.plainDurationShort2
+                        duration: MatusMotion.durationShort2
                     }
                 }
 

@@ -33,7 +33,7 @@ ListView {
     preferredHighlightEnd: height / 2 + delegateHeight / 2
     highlightRangeMode: centerCurrent ? ListView.StrictlyEnforceRange : ListView.NoHighlightRange
     highlightFollowsCurrentItem: true
-    highlightMoveDuration: MatusLyricsService.isManualSeeking ? 0 : Theming.plainDurationMedium2
+    highlightMoveDuration: MatusLyricsService.isManualSeeking ? 0 : MatusMotion.durationMedium2
     spacing: Theming.spacing
     topMargin: Theming.spacingLg
     bottomMargin: Theming.spacingLg
@@ -87,25 +87,25 @@ ListView {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
+                    duration: MatusMotion.durationDefaultSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
 
             Behavior on scale {
                 NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
+                    duration: MatusMotion.durationDefaultSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
 
             Behavior on effectScale {
                 NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
+                    duration: MatusMotion.durationDefaultSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
         }

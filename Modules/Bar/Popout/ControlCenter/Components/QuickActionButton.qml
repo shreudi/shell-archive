@@ -37,7 +37,7 @@ Rectangle {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.plainDurationShort3
+                duration: MatusMotion.durationShort3
             }
         }
     }
@@ -60,7 +60,7 @@ Rectangle {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.plainDurationShort3
+                duration: MatusMotion.durationShort3
             }
         }
     }
@@ -79,15 +79,15 @@ Rectangle {
 
     Behavior on radius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on color {
         ColorAnimation {
-            duration: Theming.plainDurationShort3
+            duration: MatusMotion.durationShort3
         }
     }
 }

@@ -80,7 +80,7 @@ PanelWindow {
     Timer {
         id: hideTimer
 
-        interval: Theming.motionDurationFastSpatial + 50
+        interval: MatusMotion.durationFastSpatial + 50
         onTriggered: root.isHiding = false
     }
 
@@ -104,9 +104,9 @@ PanelWindow {
 
         Behavior on x {
             NumberAnimation {
-                duration: Theming.motionDurationFastSpatial
+                duration: MatusMotion.durationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
+                easing.bezierCurve: MatusMotion.curveFastSpatial
             }
         }
 
@@ -226,7 +226,7 @@ PanelWindow {
 
                         Behavior on color {
                             ColorAnimation {
-                                duration: Theming.plainDurationShort2
+                                duration: MatusMotion.durationShort2
                             }
                         }
 

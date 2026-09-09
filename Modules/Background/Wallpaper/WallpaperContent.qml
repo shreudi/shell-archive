@@ -193,9 +193,9 @@ Variants {
                 enabled: bgRoot.parallaxActive
 
                 NumberAnimation {
-                    duration: bgRoot.parallaxSettlingX ? bgRoot.parallaxSettleDuration : Theming.plainDurationLong4
+                    duration: bgRoot.parallaxSettlingX ? bgRoot.parallaxSettleDuration : MatusMotion.durationLong4
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.plainEasingStandardDecel
+                    easing.bezierCurve: MatusMotion.curveStandardDecel
                 }
             }
 
@@ -203,9 +203,9 @@ Variants {
                 enabled: bgRoot.parallaxActive
 
                 NumberAnimation {
-                    duration: bgRoot.parallaxSettlingY ? bgRoot.parallaxSettleDuration : Theming.plainDurationLong4
+                    duration: bgRoot.parallaxSettlingY ? bgRoot.parallaxSettleDuration : MatusMotion.durationLong4
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.plainEasingStandardDecel
+                    easing.bezierCurve: MatusMotion.curveStandardDecel
                 }
             }
 
@@ -213,9 +213,9 @@ Variants {
                 enabled: bgRoot.parallaxActive
 
                 NumberAnimation {
-                    duration: Theming.plainDurationLong4
+                    duration: MatusMotion.durationLong4
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.plainEasingStandardDecel
+                    easing.bezierCurve: MatusMotion.curveStandardDecel
                 }
             }
 
@@ -223,9 +223,9 @@ Variants {
                 enabled: bgRoot.parallaxActive
 
                 NumberAnimation {
-                    duration: Theming.plainDurationLong4
+                    duration: MatusMotion.durationLong4
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.plainEasingStandardDecel
+                    easing.bezierCurve: MatusMotion.curveStandardDecel
                 }
             }
 

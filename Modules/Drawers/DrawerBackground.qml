@@ -28,27 +28,27 @@ Item {
     // --- Animations ---
     Behavior on drawerWidth {
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
             // Suppress spring when the launcher expands into a wide panel — avoids width bounce at pill→panel threshold.
-            easing.bezierCurve: (root.drawers && root.drawers.launcherActive && root.drawers.dockWidget && root.drawers.dockWidget.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: (root.drawers && root.drawers.launcherActive && root.drawers.dockWidget && root.drawers.dockWidget.desiredWidth > Theming.dockPanelWidth) ? MatusMotion.curveDefaultEffects : MatusMotion.curveDefaultSpatial
         }
     }
 
     Behavior on drawerHeight {
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
             // Suppress spring during the initial reveal slide (revealProgress < 1) to avoid a height/Y fight.
-            easing.bezierCurve: (root.drawers && root.drawers.reveal && root.drawers.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: (root.drawers && root.drawers.reveal && root.drawers.revealProgress < 1.0) ? MatusMotion.curveDefaultEffects : MatusMotion.curveDefaultSpatial
         }
     }
 
     Behavior on drawerRevealProgress {
         NumberAnimation {
-            duration: root.drawerRevealProgress > (root.drawers ? root.drawers.targetRevealProgress : 0) ? Theming.motionDurationFastEffects : Theming.motionDurationFastSpatial
+            duration: root.drawerRevealProgress > (root.drawers ? root.drawers.targetRevealProgress : 0) ? MatusMotion.durationFastEffects : MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: (root.drawers && root.drawers.launcherActive) ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
+            easing.bezierCurve: (root.drawers && root.drawers.launcherActive) ? MatusMotion.curveDefaultSpatial : MatusMotion.curveDefaultEffects
         }
     }
 

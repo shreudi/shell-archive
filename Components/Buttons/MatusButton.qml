@@ -125,7 +125,7 @@ Rectangle {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.plainDurationShort3
+                duration: MatusMotion.durationShort3
             }
         }
     }
@@ -193,39 +193,39 @@ Rectangle {
 
     Behavior on topLeftRadius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on topRightRadius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on bottomLeftRadius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on bottomRightRadius {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on implicitWidth {
         NumberAnimation {
-            duration: Theming.plainDurationShort4
+            duration: MatusMotion.durationShort4
             easing.type: Easing.OutQuad
         }
     }

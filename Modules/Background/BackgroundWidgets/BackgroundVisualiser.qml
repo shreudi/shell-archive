@@ -101,7 +101,7 @@ Variants {
 
                     target: contentRoot
                     property: "opacity"
-                    duration: Theming.motionDurationSlowEffects
+                    duration: MatusMotion.durationSlowEffects
                     easing.type: Easing.OutQuad
 
                     onStopped: {

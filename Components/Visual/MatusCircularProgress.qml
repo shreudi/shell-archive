@@ -144,7 +144,7 @@ Item {
             running: root.indeterminate
             from: 0
             to: 360
-            duration: Theming.plainDurationExtraLong2
+            duration: MatusMotion.durationExtraLong2
             loops: Animation.Infinite
         }
     }
@@ -173,16 +173,16 @@ Item {
         enabled: !indeterminate
 
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Timer {
         id: revealTimer
 
-        interval: Theming.scaledMs(root.revealDelay)
+        interval: MatusMotion.scaledMs(root.revealDelay)
         onTriggered: root.revealed = true
     }
 }

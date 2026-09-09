@@ -66,17 +66,17 @@ MultiEffect {
 
     Behavior on topFadeOpacity {
         NumberAnimation {
-            duration: Theming.motionDurationSlowEffects
+            duration: MatusMotion.durationSlowEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveSlowEffects
+            easing.bezierCurve: MatusMotion.curveSlowEffects
         }
     }
 
     Behavior on bottomFadeOpacity {
         NumberAnimation {
-            duration: Theming.motionDurationSlowEffects
+            duration: MatusMotion.durationSlowEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveSlowEffects
+            easing.bezierCurve: MatusMotion.curveSlowEffects
         }
     }
 }

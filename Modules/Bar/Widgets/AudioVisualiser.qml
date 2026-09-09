@@ -84,7 +84,7 @@ MatusBarPillWidget {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: Theming.motionDurationSlowEffects
+                        duration: MatusMotion.durationSlowEffects
                     }
                 }
             }

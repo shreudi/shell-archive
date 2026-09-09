@@ -74,7 +74,7 @@ HubPageBase {
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
+                            duration: MatusMotion.durationFastEffects
                         }
                     }
                 }
@@ -90,7 +90,7 @@ HubPageBase {
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
+                            duration: MatusMotion.durationFastEffects
                         }
                     }
                 }

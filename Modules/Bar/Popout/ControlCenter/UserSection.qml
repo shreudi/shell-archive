@@ -196,14 +196,14 @@ Rectangle {
     Timer {
         id: lockIconRevealTimer
 
-        interval: Theming.scaledMs(260)
+        interval: MatusMotion.scaledMs(260)
         onTriggered: lockButton.triggerLeap()
     }
 
     Timer {
         id: powerIconRevealTimer
 
-        interval: Theming.scaledMs(320)
+        interval: MatusMotion.scaledMs(320)
         onTriggered: powerButton.triggerLeap()
     }
 }

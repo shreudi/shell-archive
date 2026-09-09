@@ -170,9 +170,9 @@ MatusBarWidget {
             id: sweepBehavior
 
             NumberAnimation {
-                duration: Theming.motionDurationFastSpatial
+                duration: MatusMotion.durationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
+                easing.bezierCurve: MatusMotion.curveFastSpatial
             }
         }
 
@@ -268,9 +268,9 @@ MatusBarWidget {
 
             Behavior on fill {
                 NumberAnimation {
-                    duration: Theming.motionDurationFastSpatial
+                    duration: MatusMotion.durationFastSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastSpatial
+                    easing.bezierCurve: MatusMotion.curveFastSpatial
                 }
             }
         }
@@ -349,9 +349,9 @@ MatusBarWidget {
 
             Behavior on fill {
                 NumberAnimation {
-                    duration: Theming.motionDurationFastSpatial
+                    duration: MatusMotion.durationFastSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastSpatial
+                    easing.bezierCurve: MatusMotion.curveFastSpatial
                 }
             }
         }

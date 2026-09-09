@@ -248,9 +248,9 @@ HubPageBase {
                                 NumberAnimation {
                                     properties: "opacity,scale"
                                     from: 0.0
-                                    duration: Theming.motionDurationFastEffects
+                                    duration: MatusMotion.durationFastEffects
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.motionCurveFastEffects
+                                    easing.bezierCurve: MatusMotion.curveFastEffects
                                 }
                             }
 
@@ -258,18 +258,18 @@ HubPageBase {
                                 NumberAnimation {
                                     properties: "opacity,scale"
                                     to: 0.0
-                                    duration: Theming.motionDurationFastEffects
+                                    duration: MatusMotion.durationFastEffects
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.motionCurveFastEffects
+                                    easing.bezierCurve: MatusMotion.curveFastEffects
                                 }
                             }
 
                             displaced: Transition {
                                 NumberAnimation {
                                     properties: "x,y"
-                                    duration: Theming.motionDurationFastSpatial
+                                    duration: MatusMotion.durationFastSpatial
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theming.motionCurveFastSpatial
+                                    easing.bezierCurve: MatusMotion.curveFastSpatial
                                 }
                             }
 
@@ -314,8 +314,8 @@ HubPageBase {
 
                                     Behavior on scale {
                                         NumberAnimation {
-                                            duration: Theming.motionDurationFastEffects
-                                            easing.bezierCurve: Theming.motionCurveFastEffects
+                                            duration: MatusMotion.durationFastEffects
+                                            easing.bezierCurve: MatusMotion.curveFastEffects
                                         }
                                     }
 
@@ -349,8 +349,8 @@ HubPageBase {
 
                                             Behavior on brightness {
                                                 NumberAnimation {
-                                                    duration: Theming.motionDurationFastEffects
-                                                    easing.bezierCurve: Theming.motionCurveFastEffects
+                                                    duration: MatusMotion.durationFastEffects
+                                                    easing.bezierCurve: MatusMotion.curveFastEffects
                                                 }
                                             }
                                         }
@@ -509,9 +509,9 @@ HubPageBase {
 
                                                         Behavior on scale {
                                                             NumberAnimation {
-                                                                duration: Theming.motionDurationFastEffects
+                                                                duration: MatusMotion.durationFastEffects
                                                                 easing.type: Easing.BezierSpline
-                                                                easing.bezierCurve: Theming.motionCurveFastEffects
+                                                                easing.bezierCurve: MatusMotion.curveFastEffects
                                                             }
                                                         }
                                                     }

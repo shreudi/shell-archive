@@ -115,7 +115,7 @@ Rectangle {
 
                     Behavior on rotation {
                         NumberAnimation {
-                            duration: Theming.plainDurationShort3
+                            duration: MatusMotion.durationShort3
                         }
                     }
                 }

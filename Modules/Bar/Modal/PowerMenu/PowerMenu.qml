@@ -401,7 +401,7 @@ Item {
 
                                 Behavior on color {
                                     ColorAnimation {
-                                        duration: Theming.plainDurationShort3
+                                        duration: MatusMotion.durationShort3
                                     }
                                 }
                             }
@@ -415,7 +415,7 @@ Item {
 
                                 Behavior on color {
                                     ColorAnimation {
-                                        duration: Theming.plainDurationShort3
+                                        duration: MatusMotion.durationShort3
                                     }
                                 }
                             }
@@ -482,7 +482,7 @@ Item {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: Theming.plainDurationShort3
+                        duration: MatusMotion.durationShort3
                     }
                 }
             }

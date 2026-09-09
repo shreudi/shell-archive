@@ -39,7 +39,7 @@ Item {
     // Lifts the drawer off the screen edge in connected mode so it clears the frame ring.
     readonly property int frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.screenFrameThickness : 0
     // Hidden travel below the visible drawer so overshoot animations never clip.
-    readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? Theming.panelOvershootBuffer : 0
+    readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
     // Bottom paint headroom so connected-mode running dots can overhang the
     // dock's bottom edge without being clipped by the viewport.
     readonly property int dotOverhangBuffer: MatusConfig.bar.mode === "connected" ? 4 * Theming.paddingMultiplier : 0
@@ -196,9 +196,9 @@ Item {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: Theming.motionDurationFastEffects
+                        duration: MatusMotion.durationFastEffects
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
+                        easing.bezierCurve: MatusMotion.curveFastEffects
                     }
                 }
             }
@@ -216,27 +216,27 @@ Item {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: Theming.motionDurationFastEffects
+                        duration: MatusMotion.durationFastEffects
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
+                        easing.bezierCurve: MatusMotion.curveFastEffects
                     }
                 }
             }
 
             Behavior on height {
                 NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
+                    duration: MatusMotion.durationDefaultSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: (root.reveal && root.revealProgress < 1.0) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+                    easing.bezierCurve: (root.reveal && root.revealProgress < 1.0) ? MatusMotion.curveDefaultEffects : MatusMotion.curveDefaultSpatial
                 }
             }
         }
 
         Behavior on width {
             NumberAnimation {
-                duration: Theming.motionDurationDefaultSpatial
+                duration: MatusMotion.durationDefaultSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: (root.launcherActive && dockInstance.desiredWidth > Theming.dockPanelWidth) ? Theming.motionCurveDefaultEffects : Theming.motionCurveDefaultSpatial
+                easing.bezierCurve: (root.launcherActive && dockInstance.desiredWidth > Theming.dockPanelWidth) ? MatusMotion.curveDefaultEffects : MatusMotion.curveDefaultSpatial
             }
         }
     }
@@ -295,9 +295,9 @@ Item {
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: root.revealProgress > root.targetRevealProgress ? Theming.motionDurationFastEffects : Theming.motionDurationFastSpatial
+            duration: root.revealProgress > root.targetRevealProgress ? MatusMotion.durationFastEffects : MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root.launcherActive ? Theming.motionCurveDefaultSpatial : Theming.motionCurveDefaultEffects
+            easing.bezierCurve: root.launcherActive ? MatusMotion.curveDefaultSpatial : MatusMotion.curveDefaultEffects
         }
     }
 }

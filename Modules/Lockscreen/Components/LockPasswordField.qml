@@ -65,7 +65,7 @@ Rectangle {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Theming.plainDurationShort4
+                    duration: MatusMotion.durationShort4
                 }
             }
         }
@@ -106,7 +106,7 @@ Rectangle {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: Theming.plainDurationShort4
+                        duration: MatusMotion.durationShort4
                     }
                 }
             }
@@ -138,7 +138,7 @@ Rectangle {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.plainDurationShort4
+                duration: MatusMotion.durationShort4
             }
         }
     }
@@ -188,7 +188,7 @@ Rectangle {
 
     Behavior on border.color {
         ColorAnimation {
-            duration: Theming.plainDurationShort4
+            duration: MatusMotion.durationShort4
         }
     }
 

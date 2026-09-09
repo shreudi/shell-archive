@@ -38,12 +38,12 @@ Item {
     // So we tuck the popout 1px into the frame to avoid a 1px gap
     readonly property bool tuckLeft: hasBottomCorner && isLeft
     readonly property bool tuckRight: hasBottomCorner && isRight
-    readonly property int overshootBuffer: (root.isConnected && MatusConfig.animation.overshootEnabled) ? Theming.panelOvershootBuffer : 0
+    readonly property int overshootBuffer: (root.isConnected && MatusConfig.animation.overshootEnabled) ? MatusMotion.panelOvershootBuffer : 0
     readonly property int shadowMargin: 20
 
     // --- Animation State ---
     property real contentSpatialProgress: 0
-    property var contentDuration: Theming.motionDurationDefaultSpatial
+    property var contentDuration: MatusMotion.durationDefaultSpatial
 
     // --- Local State ---
     property bool isPendingBarReveal: false
@@ -208,7 +208,7 @@ Item {
     onIsOpenChanged: {
         if (isOpen) {
             // Small panels (tray popup, power profile) use faster duration open
-            root.contentDuration = root.fastOpen ? Theming.motionDurationFastSpatial : Theming.motionDurationDefaultSpatial;
+            root.contentDuration = root.fastOpen ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
             root.contentSpatialProgress = 1;
             // Mutual exclusion: only one overlay open at a time. The outgoing
             // overlay animates closed while this one opens.
@@ -217,7 +217,7 @@ Item {
             MatusOverlays.activeOverlay = root;
         } else {
             // Close is faster
-            root.contentDuration = Theming.motionDurationFastSpatial;
+            root.contentDuration = MatusMotion.durationFastSpatial;
             root.contentSpatialProgress = 0;
         }
     }
@@ -355,9 +355,9 @@ Item {
         enabled: root.isOpen || root.contentSpatialProgress > 0
 
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveSlowSpatial
+            easing.bezierCurve: MatusMotion.curveSlowSpatial
         }
     }
 
@@ -365,9 +365,9 @@ Item {
         enabled: root.isOpen || root.contentSpatialProgress > 0
 
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveSlowSpatial
+            easing.bezierCurve: MatusMotion.curveSlowSpatial
         }
     }
 
@@ -375,7 +375,7 @@ Item {
         NumberAnimation {
             duration: root.contentDuration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
             onRunningChanged: {
                 if (!running) {
                     root.finishSlide();

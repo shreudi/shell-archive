@@ -35,7 +35,12 @@ Item {
     readonly property int durationExtraLong3: scaledMs(900)
     readonly property int durationExtraLong4: scaledMs(1000)
 
-    // --- Public API: Expressive Motion Duration Pairs ---
+    // --- Public API: Expressive & Standard Duration Tokens ---
+
+    readonly property int durationSmall: durationShort4
+    readonly property int durationNormal: durationMedium4
+    readonly property int durationLarge: durationLong4
+    readonly property int durationExtraLarge: durationExtraLong4
 
     readonly property int durationFastSpatial: durationMedium3
     readonly property int durationDefaultSpatial: durationLong2
@@ -62,8 +67,8 @@ Item {
     readonly property var curveStandardDecel: [0, 0, 0, 1, 1, 1]
     readonly property var curveStandardAccel: [0.3, 0, 1, 1, 1, 1]
 
-    // Emphasized easing family (asymmetric enter / exit)
-    readonly property var curveEmphasized: [0.2, 0.6, 0, 1, 1, 1]
+    // Emphasized easing family (asymmetric enter / exit; true M3 2-segment cubic spline)
+    readonly property var curveEmphasized: [0.05, 0, 0.133, 0.06, 0.166, 0.4, 0.208, 0.82, 0.25, 1, 1, 1]
     readonly property var curveEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
     readonly property var curveEmphasizedAccel: [0.3, 0, 0.8, 0.15, 1, 1]
 

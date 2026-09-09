@@ -39,16 +39,16 @@ NumberAnimation {
             return MatusMotion.durationSlowEffects;
         case MatusAnim.StandardSmall:
         case MatusAnim.EmphasizedSmall:
-            return MatusMotion.durationShort4;
+            return MatusMotion.durationSmall;
         case MatusAnim.Standard:
         case MatusAnim.Emphasized:
-            return MatusMotion.durationMedium4;
+            return MatusMotion.durationNormal;
         case MatusAnim.StandardLarge:
         case MatusAnim.EmphasizedLarge:
-            return MatusMotion.durationLong4;
+            return MatusMotion.durationLarge;
         case MatusAnim.StandardExtraLarge:
         case MatusAnim.EmphasizedExtraLarge:
-            return MatusMotion.durationExtraLong4;
+            return MatusMotion.durationExtraLarge;
         default:
             return MatusMotion.durationDefaultSpatial;
         }

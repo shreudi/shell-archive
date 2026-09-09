@@ -138,7 +138,7 @@ MatusConnectedRect {
 
                                     Behavior on color {
                                         ColorAnimation {
-                                            duration: Theming.plainDurationShort3
+                                            duration: MatusMotion.durationShort3
                                         }
                                     }
                                 }
@@ -274,7 +274,7 @@ MatusConnectedRect {
 
                                 Behavior on color {
                                     ColorAnimation {
-                                        duration: Theming.plainDurationShort3
+                                        duration: MatusMotion.durationShort3
                                     }
                                 }
                             }
@@ -319,14 +319,14 @@ MatusConnectedRect {
 
                         Behavior on x {
                             NumberAnimation {
-                                duration: Theming.plainDurationShort3
+                                duration: MatusMotion.durationShort3
                                 easing.type: Easing.OutCubic
                             }
                         }
 
                         Behavior on y {
                             NumberAnimation {
-                                duration: Theming.plainDurationShort3
+                                duration: MatusMotion.durationShort3
                                 easing.type: Easing.OutCubic
                             }
                         }

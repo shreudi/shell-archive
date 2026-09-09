@@ -53,7 +53,7 @@ Rectangle {
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: Theming.plainDurationShort3
+                            duration: MatusMotion.durationShort3
                         }
                     }
                 }
@@ -68,7 +68,7 @@ Rectangle {
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: Theming.plainDurationShort3
+                            duration: MatusMotion.durationShort3
                         }
                     }
                 }

@@ -108,14 +108,14 @@ Item {
 
     Behavior on currentAmp {
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.OutCubic
         }
     }
 
     Behavior on activeLineWidth {
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.OutCubic
         }
     }
@@ -127,9 +127,9 @@ Item {
         enabled: !root._dragging && root._revealComplete
 
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
     }
 
@@ -143,9 +143,9 @@ Item {
         property: "_revealFactor"
         from: 0
         to: 1
-        duration: Theming.motionDurationDefaultSpatial
+        duration: MatusMotion.durationDefaultSpatial
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.motionCurveDefaultSpatial
+        easing.bezierCurve: MatusMotion.curveDefaultSpatial
 
         onRunningChanged: if (!running)
             root._revealComplete = true
@@ -172,9 +172,9 @@ Item {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.motionDurationDefaultEffects
+                duration: MatusMotion.durationDefaultEffects
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveDefaultEffects
+                easing.bezierCurve: MatusMotion.curveDefaultEffects
             }
         }
 
@@ -236,16 +236,16 @@ Item {
 
         Behavior on height {
             NumberAnimation {
-                duration: Theming.motionDurationFastSpatial
+                duration: MatusMotion.durationFastSpatial
                 easing.type: Easing.OutBack
             }
         }
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.motionDurationDefaultEffects
+                duration: MatusMotion.durationDefaultEffects
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveDefaultEffects
+                easing.bezierCurve: MatusMotion.curveDefaultEffects
             }
         }
     }

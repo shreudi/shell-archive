@@ -47,7 +47,7 @@ WlSessionLockSurface {
         running: true
 
         PauseAnimation {
-            duration: Theming.plainDurationShort4
+            duration: MatusMotion.durationShort4
         }
 
         ParallelAnimation {
@@ -55,9 +55,9 @@ WlSessionLockSurface {
                 target: background
                 property: "opacity"
                 to: 1
-                duration: Theming.plainDurationMedium4
+                duration: MatusMotion.durationMedium4
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveDefaultEffects
+                easing.bezierCurve: MatusMotion.curveDefaultEffects
             }
 
             NumberAnimation {
@@ -65,9 +65,9 @@ WlSessionLockSurface {
                 property: "opacity"
                 from: 0
                 to: 1
-                duration: Theming.motionDurationFastEffects
+                duration: MatusMotion.durationFastEffects
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveDefaultEffects
+                easing.bezierCurve: MatusMotion.curveDefaultEffects
             }
 
             NumberAnimation {
@@ -75,9 +75,9 @@ WlSessionLockSurface {
                 property: "scale"
                 from: 0.85
                 to: 1
-                duration: Theming.motionDurationFastSpatial
+                duration: MatusMotion.durationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastSpatial
+                easing.bezierCurve: MatusMotion.curveFastSpatial
             }
         }
     }
@@ -93,27 +93,27 @@ WlSessionLockSurface {
                 target: root
                 property: "bgBlur"
                 to: 0
-                duration: Theming.plainDurationMedium4
+                duration: MatusMotion.durationMedium4
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.plainEasingStandardDecel
+                easing.bezierCurve: MatusMotion.curveStandardDecel
             }
 
             NumberAnimation {
                 target: cardWrapper
                 property: "opacity"
                 to: 0
-                duration: Theming.motionDurationFastEffects
+                duration: MatusMotion.durationFastEffects
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveDefaultEffects
+                easing.bezierCurve: MatusMotion.curveDefaultEffects
             }
 
             NumberAnimation {
                 target: cardWrapper
                 property: "scale"
                 to: 0.95
-                duration: Theming.motionDurationFastSpatial
+                duration: MatusMotion.durationFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveDefaultSpatial
+                easing.bezierCurve: MatusMotion.curveDefaultSpatial
             }
         }
     }
@@ -393,7 +393,7 @@ WlSessionLockSurface {
 
                         Behavior on opacity {
                             NumberAnimation {
-                                duration: Theming.plainDurationShort3
+                                duration: MatusMotion.durationShort3
                             }
                         }
                     }

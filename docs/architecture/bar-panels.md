@@ -80,7 +80,7 @@ When a panel is in `connectedMode` and anchored to a float bar (which does not t
 *   **Forced Double Rounded Corners:** Because this safe margin forces the panel inward and away from the screen edge, float bar connected panels *always* render concave rounded corners on both their left and right sides (acting like `middle` anchored panels geometrically) to smoothly bridge the bar and the panel.
 
 ### 3.3 Overshoot Direction Adjustment
-Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `BarPopout` using `overshootBuffer` (sourced from `Theming.panelOvershootBuffer`):
+Panels adjust their visual layouts to prevent bounce animations from clipping off-screen. This is handled internally by `BarPopout` using `overshootBuffer` (sourced from `MatusMotion.panelOvershootBuffer`):
 
 | Section | `transformOrigin` | Bounce Direction | Overshoot Buffer |
 |---|---|---|---|

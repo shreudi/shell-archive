@@ -117,7 +117,7 @@ Item {
         }
         MatusConfig.wallpaper.path = "file://" + clean;
         MatusMatugenService.startupRecolorDone = true; // an apply counts as the startup recolor
-        Theming._overrideMode = ""; // clear session override so persisted preference applies
+        Theming.clearModeOverride(); // clear session override so persisted preference applies
         updateCurrentLink(clean);
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
         MatusMatugenService.recolor();

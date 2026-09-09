@@ -49,7 +49,7 @@ Item {
         NumberAnimation {
             duration: root.scaleDuration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
@@ -92,13 +92,13 @@ Item {
         // Morph timing — plugin-native override of the 350ms default
         animationDuration: root.morphDuration
         animationEasing.type: Easing.BezierSpline
-        animationEasing.bezierCurve: Theming.motionCurveFastSpatial
+        animationEasing.bezierCurve: MatusMotion.curveFastSpatial
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.motionDurationFastEffects
+                duration: MatusMotion.durationFastEffects
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+                easing.bezierCurve: MatusMotion.curveFastEffects
             }
         }
     }
@@ -131,9 +131,9 @@ Item {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.motionDurationFastEffects
+                duration: MatusMotion.durationFastEffects
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theming.motionCurveFastEffects
+                easing.bezierCurve: MatusMotion.curveFastEffects
             }
         }
     }

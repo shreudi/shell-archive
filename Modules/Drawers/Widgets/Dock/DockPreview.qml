@@ -39,27 +39,27 @@ Item {
 
     Behavior on opacity {
         NumberAnimation {
-            duration: Theming.motionDurationSlowEffects
+            duration: MatusMotion.durationSlowEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveSlowEffects
+            easing.bezierCurve: MatusMotion.curveSlowEffects
         }
     }
 
     // Blob morph: animate the implicit size changes of the preview on open
     Behavior on implicitWidth {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     // slower
     Behavior on implicitHeight {
         NumberAnimation {
-            duration: Theming.motionDurationDefaultEffects
+            duration: MatusMotion.durationDefaultEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultEffects // no need for overshoot
+            easing.bezierCurve: MatusMotion.curveDefaultEffects // no need for overshoot
         }
     }
 
@@ -124,7 +124,7 @@ Item {
 
                         Behavior on color {
                             ColorAnimation {
-                                duration: Theming.motionDurationFastEffects
+                                duration: MatusMotion.durationFastEffects
                             }
                         }
                     }

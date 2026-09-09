@@ -75,17 +75,17 @@ Rectangle {
 
     Behavior on border.width {
         NumberAnimation {
-            duration: Theming.motionDurationFastEffects
+            duration: MatusMotion.durationFastEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: MatusMotion.curveFastEffects
         }
     }
 
     Behavior on _progress {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 }

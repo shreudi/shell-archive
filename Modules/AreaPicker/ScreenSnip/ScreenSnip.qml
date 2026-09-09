@@ -144,7 +144,7 @@ Item {
     Timer {
         id: closeFadeTimer
 
-        interval: Theming.motionDurationFastEffects + 50
+        interval: MatusMotion.durationFastEffects + 50
         onTriggered: {
             root.closing = false;
             root.snipOpen = false;

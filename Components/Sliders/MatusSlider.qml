@@ -232,14 +232,14 @@ T.Slider {
 
         Behavior on width {
             NumberAnimation {
-                duration: Theming.plainDurationShort3
+                duration: MatusMotion.durationShort3
                 easing.type: Easing.OutQuad
             }
         }
 
         Behavior on height {
             NumberAnimation {
-                duration: Theming.plainDurationShort3
+                duration: MatusMotion.durationShort3
                 easing.type: Easing.OutQuad
             }
         }
@@ -249,9 +249,9 @@ T.Slider {
         enabled: !pressed
 
         NumberAnimation {
-            duration: Theming.motionDurationDefaultSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveDefaultSpatial
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
     }
 

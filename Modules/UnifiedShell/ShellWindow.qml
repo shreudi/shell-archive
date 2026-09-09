@@ -67,9 +67,9 @@ PanelWindow {
 
     Behavior on revealOpacity {
         NumberAnimation {
-            duration: Theming.plainDurationMedium1
+            duration: MatusMotion.durationMedium1
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.plainEasingEmphasizedDecel
+            easing.bezierCurve: MatusMotion.curveEmphasizedDecel
         }
     }
 

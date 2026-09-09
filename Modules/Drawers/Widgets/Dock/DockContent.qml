@@ -57,7 +57,7 @@ Button {
 
         Behavior on color {
             ColorAnimation {
-                duration: Theming.motionDurationFastEffects
+                duration: MatusMotion.durationFastEffects
             }
         }
     }
@@ -86,9 +86,9 @@ Button {
 
             Behavior on scale {
                 NumberAnimation {
-                    duration: Theming.motionDurationDefaultSpatial
+                    duration: MatusMotion.durationDefaultSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveDefaultSpatial
+                    easing.bezierCurve: MatusMotion.curveDefaultSpatial
                 }
             }
 
@@ -138,7 +138,7 @@ Button {
 
                         Behavior on color {
                             ColorAnimation {
-                                duration: Theming.motionDurationFastEffects
+                                duration: MatusMotion.durationFastEffects
                             }
                         }
                     }

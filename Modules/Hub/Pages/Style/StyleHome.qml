@@ -76,17 +76,17 @@ HubPageBase {
 
                         Behavior on scale {
                             NumberAnimation {
-                                duration: Theming.motionDurationFastSpatial
+                                duration: MatusMotion.durationFastSpatial
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.motionCurveFastSpatial
+                                easing.bezierCurve: MatusMotion.curveFastSpatial
                             }
                         }
 
                         Behavior on opacity {
                             NumberAnimation {
-                                duration: Theming.motionDurationDefaultEffects
+                                duration: MatusMotion.durationDefaultEffects
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theming.motionCurveDefaultEffects
+                                easing.bezierCurve: MatusMotion.curveDefaultEffects
                             }
                         }
                     }
@@ -101,9 +101,9 @@ HubPageBase {
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Theming.motionDurationDefaultEffects
+                            duration: MatusMotion.durationDefaultEffects
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveDefaultEffects
+                            easing.bezierCurve: MatusMotion.curveDefaultEffects
                         }
                     }
 
@@ -130,7 +130,7 @@ HubPageBase {
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
+                            duration: MatusMotion.durationFastEffects
                         }
                     }
                 }
@@ -151,15 +151,15 @@ HubPageBase {
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastEffects
+                            duration: MatusMotion.durationFastEffects
                         }
                     }
 
                     Behavior on scale {
                         NumberAnimation {
-                            duration: Theming.motionDurationFastSpatial
+                            duration: MatusMotion.durationFastSpatial
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theming.motionCurveFastSpatial
+                            easing.bezierCurve: MatusMotion.curveFastSpatial
                         }
                     }
                 }

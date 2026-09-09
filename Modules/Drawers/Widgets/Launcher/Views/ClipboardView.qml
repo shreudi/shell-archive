@@ -459,7 +459,7 @@ Item {
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: Theming.plainDurationShort2
+                        duration: MatusMotion.durationShort2
                     }
                 }
             }
@@ -555,7 +555,7 @@ Item {
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: Theming.plainDurationShort2
+                            duration: MatusMotion.durationShort2
                         }
                     }
                 }

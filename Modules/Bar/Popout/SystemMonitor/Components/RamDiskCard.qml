@@ -45,9 +45,9 @@ Rectangle {
 
     Behavior on color {
         ColorAnimation {
-            duration: Theming.motionDurationFastEffects
+            duration: MatusMotion.durationFastEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastEffects
+            easing.bezierCurve: MatusMotion.curveFastEffects
         }
     }
 

@@ -107,7 +107,7 @@ Item {
     Timer {
         id: debounceTimer
 
-        interval: Theming.plainDurationMedium2
+        interval: MatusMotion.durationMedium2
         repeat: false
         onTriggered: root.queueEvaluation(root.expression)
     }
@@ -232,7 +232,7 @@ Item {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: Theming.plainDurationShort2
+                    duration: MatusMotion.durationShort2
                 }
             }
         }

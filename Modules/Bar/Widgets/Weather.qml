@@ -71,24 +71,24 @@ MatusBarWidget {
                 implicitHeight: Math.round(26 * Theming.paddingMultiplier)
                 shape: root.containsMouse ? root.hoverShape : MaterialShape.Shape.Pill
                 color: Theming.primary
-                animationDuration: Theming.motionDurationSlowEffects
+                animationDuration: MatusMotion.durationSlowEffects
                 // Ghost flips 180° so its scalloped edge reads as cloud bumps
                 rotation: root.containsMouse && root.hoverShape === MaterialShape.Shape.Ghostish ? 180 : 0
                 scale: root.containsMouse ? 1.06 : 1
 
                 Behavior on scale {
                     NumberAnimation {
-                        duration: Theming.motionDurationSlowEffects
+                        duration: MatusMotion.durationSlowEffects
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveSlowEffects
+                        easing.bezierCurve: MatusMotion.curveSlowEffects
                     }
                 }
 
                 Behavior on rotation {
                     NumberAnimation {
-                        duration: Theming.motionDurationSlowEffects
+                        duration: MatusMotion.durationSlowEffects
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveSlowEffects
+                        easing.bezierCurve: MatusMotion.curveSlowEffects
                     }
                 }
 

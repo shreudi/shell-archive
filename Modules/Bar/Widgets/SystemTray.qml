@@ -167,7 +167,7 @@ Item {
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: Theming.plainDurationShort3
+                        duration: MatusMotion.durationShort3
                     }
                 }
             }
@@ -192,9 +192,9 @@ Item {
 
                 Behavior on rotation {
                     NumberAnimation {
-                        duration: Theming.motionDurationFastEffects
+                        duration: MatusMotion.durationFastEffects
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theming.motionCurveFastEffects
+                        easing.bezierCurve: MatusMotion.curveFastEffects
                     }
                 }
             }
@@ -252,17 +252,17 @@ Item {
 
             Behavior on width {
                 NumberAnimation {
-                    duration: Theming.motionDurationFastSpatial
+                    duration: MatusMotion.durationFastSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastSpatial
+                    easing.bezierCurve: MatusMotion.curveFastSpatial
                 }
             }
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Theming.motionDurationFastEffects
+                    duration: MatusMotion.durationFastEffects
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theming.motionCurveFastEffects
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
         }
@@ -270,25 +270,25 @@ Item {
 
     Behavior on implicitWidth {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on currentLeftMargin {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
     Behavior on arrowContainerWidth {
         NumberAnimation {
-            duration: Theming.motionDurationFastSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theming.motionCurveFastSpatial
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 }

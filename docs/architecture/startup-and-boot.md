@@ -1,7 +1,7 @@
 # Startup & Graceful Loading Architecture
 `Keywords: boot, startup, shellReady, configLoaded, reveal, fade-in, baked defaults, pre-registration, MatusOverlays, visibility gate, opacity gate, exclusive zone`
 
-The shell boots into a single graceful fade-in from a true black frame. Every visible `PanelWindow` gates its reveal on one readiness flag so nothing paints with stale/default config. Sequence: black frame → config + content load → `shellReady` flips → content fades in over `plainDurationMedium1` (250ms).
+The shell boots into a single graceful fade-in from a true black frame. Every visible `PanelWindow` gates its reveal on one readiness flag so nothing paints with stale/default config. Sequence: black frame → config + content load → `shellReady` flips → content fades in over `MatusMotion.durationMedium1` (250ms).
 
 ---
 
@@ -27,9 +27,9 @@ Use when the `PanelWindow` must stay mapped so the first user toggle is lag-free
 property real revealOpacity: MatusOverlays.shellReady ? 1.0 : 0.0
 Behavior on revealOpacity {
     NumberAnimation {
-        duration: Theming.plainDurationMedium1
+        duration: MatusMotion.durationMedium1
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theming.plainEasingEmphasizedDecel
+        easing.bezierCurve: MatusMotion.curveEmphasizedDecel
     }
 }
 // each content child: opacity: <panel>.revealOpacity
