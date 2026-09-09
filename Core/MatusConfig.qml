@@ -43,7 +43,8 @@ Item {
     property alias blurEnabled: adapter.blurEnabled
     property alias shadowsEnabled: adapter.shadowsEnabled
     property alias notifFullscreenPopups: adapter.notifFullscreenPopups
-    property alias disableShellOnFullscreen: adapter.disableShellOnFullscreen
+    property bool disableShellOnFullscreen: false
+    readonly property bool gamemodeEffectiveDirectScanout: gamemodeHyprDirectScanout && gamemodeHyprHwCursor && gamemodeDisableShellOnFullscreen
     property alias gamemodeDnd: adapter.gamemodeDnd
     property alias gamemodeKeepAwake: adapter.gamemodeKeepAwake
     property alias gamemodeDisableShellOnFullscreen: adapter.gamemodeDisableShellOnFullscreen
@@ -169,7 +170,6 @@ Item {
         readonly property bool blurEnabled: true
         readonly property bool shadowsEnabled: true
         readonly property bool notifFullscreenPopups: false
-        readonly property bool disableShellOnFullscreen: false
         readonly property bool gamemodeDnd: true
         readonly property bool gamemodeKeepAwake: true
         readonly property bool gamemodeDisableShellOnFullscreen: true
@@ -280,51 +280,12 @@ Item {
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 
-    // Enforce persisted rules for gamemode
-    // Note notification on fullscreen is runtime override so not persisted
-    function _enforceGamemodeRules() {
-        if ((!gamemodeHyprHwCursor || !gamemodeDisableShellOnFullscreen) && gamemodeHyprDirectScanout)
-            gamemodeHyprDirectScanout = false;
-    }
-
     onBaseTransparencyChanged: if (configLoaded)
         _updateHyprlandIgnoreAlpha()
     onBlurEnabledChanged: if (configLoaded)
         _updateHyprlandIgnoreAlpha()
     onConfigLoadedChanged: if (configLoaded) {
         _updateHyprlandIgnoreAlpha();
-        _enforceGamemodeRules();
-    }
-
-    // Dependency map:
-    // - Hardware Cursor is fully independent — it gates Direct Scanout when off,
-    //   never the reverse.
-    // - Direct Scanout depends on Hardware Cursor + Disable Shell on Fullscreen;
-    //   it cannot turn on while either is off (UI gates the row, this guards
-    //   programmatic/legacy changes).
-    // notifFullscreenPopups is fully decoupled from Game Mode — it only gates
-    // notification popups (MatusNotificationService).
-    onGamemodeHyprDirectScanoutChanged: {
-        if (!configLoaded)
-            return;
-        if (!gamemodeHyprDirectScanout)
-            return;
-        if (!gamemodeHyprHwCursor || !gamemodeDisableShellOnFullscreen)
-            gamemodeHyprDirectScanout = false;
-    }
-
-    onGamemodeHyprHwCursorChanged: {
-        if (!configLoaded)
-            return;
-        if (!gamemodeHyprHwCursor && gamemodeHyprDirectScanout)
-            gamemodeHyprDirectScanout = false;
-    }
-
-    onGamemodeDisableShellOnFullscreenChanged: {
-        if (!configLoaded)
-            return;
-        if (!gamemodeDisableShellOnFullscreen && gamemodeHyprDirectScanout)
-            gamemodeHyprDirectScanout = false;
     }
 
     // restore dynamic layer rules instantly when hyprctl reload drops them
@@ -426,7 +387,6 @@ Item {
             property bool blurEnabled: root.defaults.blurEnabled
             property bool shadowsEnabled: root.defaults.shadowsEnabled
             property bool notifFullscreenPopups: root.defaults.notifFullscreenPopups
-            property bool disableShellOnFullscreen: root.defaults.disableShellOnFullscreen
             property bool gamemodeDnd: root.defaults.gamemodeDnd
             property bool gamemodeKeepAwake: root.defaults.gamemodeKeepAwake
             property bool gamemodeDisableShellOnFullscreen: root.defaults.gamemodeDisableShellOnFullscreen

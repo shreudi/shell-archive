@@ -142,7 +142,7 @@ HubPageBase {
                     text: "Change wallpaper"
                     iconName: "wallpaper"
                     active: true
-                    enabled: MatusConfig.wallpaperEnabled
+                    enabled: MatusConfig.wallpaperEnabled && !MatusGamemodeService.isLocked("wallpaper")
                     opacity: (previewHover.hovered && enabled) ? 1.0 : 0.0
                     visible: opacity > 0.01
                     // Pop-in settle paired with the fade (PopAnim-style fade + scale)
@@ -287,7 +287,8 @@ HubPageBase {
         last: false
         iconName: "wallpaper"
         title: "Wallpaper manager"
-        subtitle: "Manage wallpapers from Matushell"
+        subtitle: !enabled ? "Unavailable while Game Mode disables wallpaper" : "Manage wallpapers from Matushell"
+        enabled: !MatusGamemodeService.isLocked("wallpaper")
         active: MatusConfig.wallpaperEnabled
         checked: MatusConfig.wallpaperEnabled
         onToggled: {

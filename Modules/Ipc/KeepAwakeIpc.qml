@@ -10,24 +10,40 @@ import qs.Services
 IpcHandler {
     id: root
 
-    function disable(): void {
+    function disable(): string {
+        var err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake");
+        if (err !== "")
+            return err;
         MatusConfig.idleInhibited = false;
         MatusLogger.log("Ipc", "Keep awake disabled via IPC");
+        return "disabled";
     }
 
-    function enable(): void {
+    function enable(): string {
+        var err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake");
+        if (err !== "")
+            return err;
         MatusConfig.idleInhibited = true;
         MatusLogger.log("Ipc", "Keep awake enabled via IPC");
+        return "enabled";
     }
 
-    function toggle(): void {
+    function toggle(): string {
+        var err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake");
+        if (err !== "")
+            return err;
         MatusIdleService.toggle();
         MatusLogger.log("Ipc", "Keep awake toggled to " + MatusConfig.idleInhibited + " via IPC");
+        return status();
     }
 
-    function setEnabled(enabled: bool): void {
+    function setEnabled(enabled: bool): string {
+        var err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake");
+        if (err !== "")
+            return err;
         MatusConfig.idleInhibited = enabled;
         MatusLogger.log("Ipc", "Keep awake set to " + enabled + " via IPC");
+        return status();
     }
 
     function isEnabled(): bool {
