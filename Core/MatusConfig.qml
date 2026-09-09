@@ -143,6 +143,8 @@ Item {
     property alias visualizerAutoHideDock: adapter.visualizerAutoHideDock
     property alias visualizerStyle: adapter.visualizerStyle
     property alias visualizerColor: adapter.visualizerColor
+    property alias visualizerRounding: adapter.visualizerRounding
+    property alias visualizerSpacing: adapter.visualizerSpacing
 
     // Bar widget visualizer only
     property alias visualizerOpensMediaPlayer: adapter.visualizerOpensMediaPlayer
@@ -267,6 +269,8 @@ Item {
         readonly property int visualizerFps: 60
         readonly property real visualizerGain: 2.0
         readonly property string visualizerColor: "primary"
+        readonly property int visualizerRounding: 6
+        readonly property int visualizerSpacing: 4
     }
 
     readonly property bool configLoaded: configFile._fileLoaded
@@ -483,6 +487,8 @@ Item {
             property int visualizerFps: root.defaults.visualizerFps
             property real visualizerGain: root.defaults.visualizerGain
             property string visualizerColor: root.defaults.visualizerColor
+            property int visualizerRounding: root.defaults.visualizerRounding
+            property int visualizerSpacing: root.defaults.visualizerSpacing
         }
     }
 }

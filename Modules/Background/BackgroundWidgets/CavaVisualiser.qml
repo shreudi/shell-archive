@@ -207,7 +207,8 @@ Variants {
                         property int styleMode: MatusConfig.visualizerStyle === "wave_outlined" ? 1 : MatusConfig.visualizerStyle === "wave" ? 2 : 0
                         property real inset: vis.frameInset
                         property real amplitudeScale: 0.8
-                        property real gapRatio: 0.5
+                        property real rounding: MatusConfig.visualizerRounding * Theming.radiusMultiplier
+                        property real spacing: MatusConfig.visualizerSpacing * Theming.spacingMultiplier
                         property color colorMain: Theming.withAlpha(vis.palette.main, 0.7)
                         property color colorAlt: Theming.withAlpha(vis.palette.alt, 0.7)
 

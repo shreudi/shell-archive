@@ -145,6 +145,44 @@ HubPageBase {
         ]
     }
 
+    MatusStepperRow {
+        visible: MatusConfig.visualizerEnabled && MatusConfig.visualizerStyle === "bars"
+        first: false
+        last: false
+        title: "Corner rounding"
+        subtitle: "Rounding of bar top corners"
+        iconName: "rounded_corner"
+        suffix: "px"
+        value: MatusConfig.visualizerRounding
+        from: 0
+        to: 24
+        stepSize: 1
+        onValueModified: function (newValue) {
+            var val = Math.max(0, Math.min(24, Math.round(newValue)));
+            MatusConfig.visualizerRounding = val;
+            MatusLogger.log("Set", "Visualizer rounding: " + val + "px");
+        }
+    }
+
+    MatusStepperRow {
+        visible: MatusConfig.visualizerEnabled && MatusConfig.visualizerStyle === "bars"
+        first: false
+        last: false
+        title: "Bar spacing"
+        subtitle: "Gap between individual frequency bars"
+        iconName: "space_bar"
+        suffix: "px"
+        value: MatusConfig.visualizerSpacing
+        from: 0
+        to: 20
+        stepSize: 1
+        onValueModified: function (newValue) {
+            var val = Math.max(0, Math.min(20, Math.round(newValue)));
+            MatusConfig.visualizerSpacing = val;
+            MatusLogger.log("Set", "Visualizer spacing: " + val + "px");
+        }
+    }
+
     // Color palette picker — one swatch tile per theme color trio.
     MatusConnectedRect {
         visible: MatusConfig.visualizerEnabled

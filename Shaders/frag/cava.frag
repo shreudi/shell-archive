@@ -12,7 +12,8 @@ layout(std140, binding = 0) uniform buf {
     int styleMode;
     float inset;
     float amplitudeScale;
-    float gapRatio;
+    float rounding;
+    float spacing;
     vec4 colorMain;
     vec4 colorAlt;
 } ubuf;
@@ -69,14 +70,6 @@ float quadraticSpline(float u) {
     return 0.5 * (1.0 - t) * (1.0 - t) * p0 + (0.5 + t - t * t) * p1 + 0.5 * t * t * p2;
 }
 
-float barSDF(float posInSlot, float yFromBase, float margin, float barWidth, float barH) {
-    float r = barWidth * 0.5;
-    vec2 p = vec2(posInSlot - (margin + r), yFromBase);
-    float capY = max(0.0, barH - r);
-    p.y -= clamp(p.y, 0.0, capY);
-    return length(p) - r;
-}
-
 void main() {
     int n = ubuf.barCount;
     if (n < 1) {
@@ -101,26 +94,50 @@ void main() {
     float yFromBase = baseY - py;
 
     if (ubuf.styleMode == 0) {
-        // Style 0: Bars
+        // Style 0: Bars with configurable corner rounding, spacing, and vertical gradient
         float slotWidth = drawWidth / float(n);
-        float barWidth = slotWidth * (1.0 - ubuf.gapRatio);
-        float margin = (slotWidth - barWidth) * 0.5;
+        float barWidth = max(1.0, slotWidth - ubuf.spacing);
+        float halfW = barWidth * 0.5;
 
         float slotIdxF = floor(xInDraw / slotWidth);
         int barIdx = int(slotIdxF);
         if (barIdx < 0) barIdx = 0;
         else if (barIdx >= n) barIdx = n - 1;
 
-        float posInSlot = xInDraw - slotIdxF * slotWidth;
+        float cx = slotIdxF * slotWidth + slotWidth * 0.5;
         float barLevel = sampleBar(barIdx);
-        float barH = max(barWidth, barLevel * drawHeight);
+        float barH = clamp(barLevel, 0.0, 1.0) * drawHeight;
 
-        float d = barSDF(posInSlot, yFromBase, margin, barWidth, barH);
+        if (barH <= 0.001) {
+            fragColor = vec4(0.0);
+            return;
+        }
+
+        float r = min(min(ubuf.rounding, halfW), barH);
+
+        vec2 p = vec2(abs(xInDraw - cx), yFromBase);
+
+        float qx = p.x - halfW;
+        float qyTop = p.y - barH;
+        float qyBot = -p.y;
+
+        float dist = max(qx, max(qyTop, qyBot));
+
+        if (r > 0.0 && p.x > (halfW - r) && p.y > (barH - r)) {
+            vec2 cornerCenter = vec2(halfW - r, barH - r);
+            dist = length(p - cornerCenter) - r;
+        }
+
         float aa = 1.0;
-        float barMask = 1.0 - smoothstep(-aa, aa, d);
+        float barMask = 1.0 - smoothstep(-0.5, 0.5, dist);
 
-        float intensity = clamp(barH / max(drawHeight, 0.001), 0.0, 1.0);
-        vec4 barColor = mix(ubuf.colorAlt, ubuf.colorMain, intensity);
+        if (barMask <= 0.0) {
+            fragColor = vec4(0.0);
+            return;
+        }
+
+        float gradT = clamp(yFromBase / max(drawHeight, 0.001), 0.0, 1.0);
+        vec4 barColor = mix(ubuf.colorAlt, ubuf.colorMain, gradT);
 
         float alpha = barMask * barColor.a * ubuf.qt_Opacity;
         fragColor = vec4(barColor.rgb * alpha, alpha);
