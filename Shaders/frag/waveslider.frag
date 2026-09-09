@@ -56,35 +56,29 @@ void main() {
     float tcR = clamp(ubuf.tcR, 1.0, r);
     float d_right = length(vec2(u2, max(abs(v2) - (r - tcR), 0.0))) - tcR;
 
-    // Main Wave Band
+    // Main Wave Band clipped to [capX, endX]
     float yCurve = waveY(px);
     float s = waveSlope(px);
     float dy = py - yCurve;
     float d_band = abs(dy) / sqrt(1.0 + s * s) - r;
+    float d_band_clipped = max(d_band, max(capX - px, u2));
 
-    // Combine Shapes with a spatial partition
+    // Combine Shapes continuously (union = min)
     float d;
     if (endX <= capX) {
         // Track is too short for a band, just draw the left dot
         d = d_left;
-    } else if (u2 > 0.0) {
-        // We are strictly PAST the end point. Render only the right cap.
-        // This stops the right cap from projecting a straight line backwards.
-        d = d_right;
     } else {
-        // We are BEHIND the end point. Render the wave and left cap.
-        // Clip the wave at capX so it doesn't poke out the left side.
-        float d_band_clipped = max(d_band, capX - px);
-        d = min(d_band_clipped, d_left);
+        d = min(min(d_band_clipped, d_right), d_left);
     }
 
     // Anti-aliasing and fill
-    float aa = max(fwidth(d), 0.75);
-    float alpha = (1.0 - smoothstep(-aa, aa, d)) * ubuf.fillColor.a * ubuf.qt_Opacity;
+    float aa = max(fwidth(d), 0.001);
+    float cov = (1.0 - smoothstep(-aa, aa, d)) * ubuf.qt_Opacity;
 
-    if (alpha <= 0.0) {
+    if (cov <= 0.0) {
         fragColor = vec4(0.0);
     } else {
-        fragColor = vec4(ubuf.fillColor.rgb * alpha, alpha);
+        fragColor = ubuf.fillColor * cov;
     }
 }

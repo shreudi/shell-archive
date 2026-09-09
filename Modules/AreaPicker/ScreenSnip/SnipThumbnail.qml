@@ -59,8 +59,8 @@ PanelWindow {
     margins.left: 0
     margins.bottom: root.edgeMargin
 
-    implicitWidth: root.active ? (card.implicitWidth + root.edgeMargin + root.overshootBuffer) : 1
-    implicitHeight: root.active ? card.implicitHeight : 1
+    implicitWidth: card.implicitWidth + root.edgeMargin + root.overshootBuffer
+    implicitHeight: card.implicitHeight
 
     mask: Region {
         item: card

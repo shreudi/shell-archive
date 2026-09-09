@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Core
 import qs.Services
@@ -22,7 +24,7 @@ HubPageBase {
         last: true
         iconName: "sports_esports"
         title: "Game Mode Active"
-        subtitle: MatusGamemodeService.active ? "Performance overrides and direct scanout active" : "Disabled"
+        subtitle: MatusGamemodeService.active ? "Active — turn off Game Mode to edit preferences below" : "Disabled"
         active: MatusGamemodeService.active
         checked: MatusGamemodeService.active
         onToggled: {
@@ -34,7 +36,7 @@ HubPageBase {
     // Shell Overrides Section
     HubSectionHeader {
         first: false
-        text: "Shell Overrides"
+        text: MatusGamemodeService.active ? "Shell Overrides (Locked)" : "Shell Overrides"
     }
 
     MatusToggleRow {
@@ -116,7 +118,7 @@ HubPageBase {
     // Hyprland Performance Overrides Section
     HubSectionHeader {
         first: false
-        text: "Hyprland Performance Overrides"
+        text: MatusGamemodeService.active ? "Hyprland Performance Overrides (Locked)" : "Hyprland Performance Overrides"
     }
 
     MatusToggleRow {

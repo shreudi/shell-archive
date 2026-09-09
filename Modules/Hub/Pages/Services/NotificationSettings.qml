@@ -12,7 +12,7 @@ Column {
     spacing: 0
 
     HubSectionHeader {
-        first: true
+        first: false
         text: "Notifications"
     }
 

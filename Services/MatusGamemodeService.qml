@@ -187,22 +187,6 @@ Item {
         root.persistState();
     }
 
-    // Startup restore — re-activates Game Mode if the shell restarted while it
-    // was on. Re-applies shell overrides (idleInhibited is transient and resets
-    // on boot) and idempotently re-applies the Hyprland overrides.
-    Component.onCompleted: {
-        if (!adapter.active)
-            return;
-        root.prevDnd = adapter.prevDnd;
-        root.prevKeepAwake = adapter.prevKeepAwake;
-        root.prevCava = adapter.prevCava;
-        root.prevWallpaper = adapter.prevWallpaper;
-        root.restoring = true;
-        root.enable();
-        root.restoring = false;
-        MatusLogger.log("Game", "Game Mode restored after shell restart");
-    }
-
     // hyprctl reload wipes eval'd config overrides — re-apply while active
     // (same pattern as MatusConfig's layer-rule restore).
     Connections {
@@ -218,23 +202,31 @@ Item {
     FileView {
         id: stateFile
 
-        property bool _fileLoaded: false
+        property bool fileLoaded: false
 
-        path: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/gamemode-state.json"
-        // preload would start an async read at path-set, defeating the blocking
-        // read that must populate the adapter before Component.onCompleted.
         preload: false
         blockLoading: true
+        path: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Matushell/gamemode-state.json"
         onLoaded: {
-            _fileLoaded = true;
+            fileLoaded = true;
+            if (adapter.active && !root.active) {
+                root.prevDnd = adapter.prevDnd;
+                root.prevKeepAwake = adapter.prevKeepAwake;
+                root.prevCava = adapter.prevCava;
+                root.prevWallpaper = adapter.prevWallpaper;
+                root.restoring = true;
+                root.enable();
+                root.restoring = false;
+                MatusLogger.log("Game", "Game Mode restored after shell restart");
+            }
         }
         onAdapterUpdated: {
-            if (_fileLoaded)
+            if (fileLoaded)
                 writeAdapter();
         }
         onLoadFailed: function (error) {
             if (error === FileViewError.FileNotFound) {
-                _fileLoaded = true;
+                fileLoaded = true;
                 writeAdapter();
             }
         }

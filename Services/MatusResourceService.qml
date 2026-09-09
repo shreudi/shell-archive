@@ -78,9 +78,10 @@ Item {
             var total = p.slice(1, 8).reduce((a, b) => {
                 return a + parseInt(b);
             }, 0);
-            if (root.lastTotal > 0)
+            if (root.lastTotal > 0 && total > root.lastTotal)
                 root.cpuUsage = Math.round(100 * (1 - (idle - root.lastIdle) / (total - root.lastTotal)));
-            root.cpuHistory = root.pushHistory(root.cpuHistory, root.cpuUsage);
+            if (root.lastTotal > 0)
+                root.cpuHistory = root.pushHistory(root.cpuHistory, root.cpuUsage);
 
             root.lastTotal = total;
             root.lastIdle = idle;

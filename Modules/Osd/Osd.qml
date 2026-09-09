@@ -391,8 +391,8 @@ Item {
 
         sourceComponent: OsdPanelWindow {
             barRef: root.barRef
-            implicitWidth: (root.shouldShow || osdBar.showProgress > 0) ? osdBar.implicitWidth : 1
-            implicitHeight: (root.shouldShow || osdBar.showProgress > 0) ? (osdBar.implicitHeight + Theming.spacingMd) : 1
+            implicitWidth: osdBar.implicitWidth
+            implicitHeight: osdBar.implicitHeight + Theming.spacingMd
             visible: root.shouldShow || osdBar.showProgress > 0
 
             OsdProgress {
@@ -434,8 +434,8 @@ Item {
 
         sourceComponent: OsdPanelWindow {
             barRef: root.barRef
-            implicitWidth: (root.shouldShowText || textOsdInner.showProgress > 0) ? textOsdInner.implicitWidth : 1
-            implicitHeight: (root.shouldShowText || textOsdInner.showProgress > 0) ? (textOsdInner.implicitHeight + Theming.spacingMd) : 1
+            implicitWidth: textOsdInner.implicitWidth
+            implicitHeight: textOsdInner.implicitHeight + Theming.spacingMd
             visible: root.shouldShowText || textOsdInner.showProgress > 0
 
             OsdText {

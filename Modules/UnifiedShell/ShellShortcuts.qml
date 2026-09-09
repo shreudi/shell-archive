@@ -68,8 +68,7 @@ Item {
         appid: "matushell"
         name: "powerMenu"
         description: "Toggle power menu"
-        onPressed: if (!popoutsDisabled)
-            MatusOverlays.togglePowerMenu()
+        onPressed: MatusOverlays.togglePowerMenu()
     }
 
     GlobalShortcut {

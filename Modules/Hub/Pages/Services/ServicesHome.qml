@@ -10,7 +10,7 @@ HubPageBase {
     titleIconName: "settings"
 
     HubSectionHeader {
-        first: false
+        first: true
         text: "System Services"
     }
 
@@ -47,7 +47,5 @@ HubPageBase {
         onClicked: root.hubState.openSubPage(3)
     }
 
-    NotificationSettings {
-        width: parent.width
-    }
+    NotificationSettings {}
 }

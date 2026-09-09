@@ -62,8 +62,8 @@ PanelWindow {
 
     anchors.bottom: true
 
-    implicitWidth: root.active ? (pill.implicitWidth + Theming.spacingLg * 2) : 1
-    implicitHeight: root.active ? (pill.implicitHeight + Theming.spacingLg * 2) : 1
+    implicitWidth: pill.implicitWidth + Theming.spacingLg * 2
+    implicitHeight: pill.implicitHeight + Theming.spacingLg * 2
 
     mask: Region {
         item: pill

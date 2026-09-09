@@ -29,9 +29,9 @@ PanelWindow {
 
     // gate content reveal on shellReady, content is opacity-0 until config and
     // both content modules are ready, then fades in once, so clean startup without flicker.
-    property real revealOpacity: MatusOverlays.shellReady ? 1.0 : 0.0
+    property real revealOpacity: (MatusOverlays.shellReady && !fullscreenDisabled) ? 1.0 : 0.0
 
-    visible: !fullscreenDisabled
+    visible: true
     WlrLayershell.namespace: "matushell:shell"
     WlrLayershell.layer: fullscreenDisabled ? WlrLayer.Top : WlrLayer.Overlay
     color: "transparent"
@@ -63,7 +63,7 @@ PanelWindow {
 
     // Input mask: capture only the interactive hitboxes from bar + drawers
     // everything else passes through to windows below.
-    mask: MatusOverlays.activePopups > 0 ? null : shellMask
+    mask: fullscreenDisabled ? emptyMask : (MatusOverlays.activePopups > 0 ? null : shellMask)
 
     Behavior on revealOpacity {
         NumberAnimation {
@@ -71,6 +71,12 @@ PanelWindow {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theming.plainEasingEmphasizedDecel
         }
+    }
+
+    Region {
+        id: emptyMask
+
+        item: null
     }
 
     ShellMask {

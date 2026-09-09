@@ -34,8 +34,8 @@ PanelWindow {
     // flips with popup count. Avoids Wayland surface create/destroy thrash on frequent notifies.
     visible: root.hasPopups
     screen: bar ? bar.screen : null
-    implicitWidth: root.hasPopups ? (popupWidth + leftSwipeBuffer + rightSwipeBuffer) : 1
-    implicitHeight: root.hasPopups ? (screen ? Math.round(screen.height - root.hiddenTopMargin + root.topSwipeBuffer) : 800) : 1
+    implicitWidth: popupWidth + leftSwipeBuffer + rightSwipeBuffer
+    implicitHeight: screen ? Math.round(screen.height - root.hiddenTopMargin + root.topSwipeBuffer) : 800
     mask: Region {
         x: root.leftSwipeBuffer
         y: Math.round(popupListView.y)
