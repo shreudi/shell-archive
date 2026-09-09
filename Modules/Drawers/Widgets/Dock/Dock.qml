@@ -226,10 +226,6 @@ Item {
 
         target: MatusConfig.dock
     }
-        }
-
-        target: MatusConfig
-    }
 
     MatusDebounce {
         id: workspaceRefreshDebounce
