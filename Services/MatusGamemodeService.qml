@@ -96,10 +96,12 @@ Item {
         if (gen.length > 0)
             parts.push("general = { " + gen.join(", ") + " }");
 
-        if (MatusConfig.gamemodeHyprDirectScanout && MatusConfig.gamemodeHyprHwCursor && MatusConfig.gamemodeDisableShellOnFullscreen) {
-            parts.push("render = { direct_scanout = true }");
+        // Hardware Cursor is independent
+        // Direct Scanout needs Hardware Cursor and Disable Shell on Fullscreen.
+        if (MatusConfig.gamemodeHyprHwCursor)
             parts.push("cursor = { no_hardware_cursors = false }");
-        }
+        if (MatusConfig.gamemodeHyprDirectScanout && MatusConfig.gamemodeHyprHwCursor && MatusConfig.gamemodeDisableShellOnFullscreen && !MatusConfig.notifFullscreenPopups)
+            parts.push("render = { direct_scanout = true }");
 
         if (parts.length > 0) {
             var luaScript = "hl.config({ " + parts.join(", ") + " })";
@@ -125,7 +127,7 @@ Item {
                 MatusNotificationService.setDnd(true);
             if (MatusConfig.gamemodeKeepAwake)
                 MatusConfig.idleInhibited = true;
-            if (MatusConfig.gamemodeDisableShellOnFullscreen)
+            if (MatusConfig.gamemodeDisableShellOnFullscreen && !MatusConfig.notifFullscreenPopups)
                 MatusConfig.disableShellOnFullscreen = true;
             if (MatusConfig.gamemodeCavaDisable)
                 MatusCavaService.enabled = false;
@@ -137,15 +139,18 @@ Item {
                 MatusOverlays.showTextOsd("sports_esports", "Game Mode ON");
             MatusLogger.log("Game", "Game Mode enabled (shell + Hyprland overrides applied)");
         } else {
-            if (MatusConfig.gamemodeDnd)
+            // User-wins restore, only write the stashed value back when the
+            // current value still equals what Game Mode forced
+            // A change made mid-game mode (e.g. DND off via IPC) is kept.
+            if (MatusConfig.gamemodeDnd && MatusNotificationService.dndEnabled)
                 MatusNotificationService.setDnd(root.prevDnd);
-            if (MatusConfig.gamemodeKeepAwake)
+            if (MatusConfig.gamemodeKeepAwake && MatusConfig.idleInhibited)
                 MatusConfig.idleInhibited = root.prevKeepAwake;
-            if (MatusConfig.gamemodeDisableShellOnFullscreen)
+            if (MatusConfig.gamemodeDisableShellOnFullscreen && MatusConfig.disableShellOnFullscreen)
                 MatusConfig.disableShellOnFullscreen = root.prevDisableShellOnFullscreen;
-            if (MatusConfig.gamemodeCavaDisable)
+            if (MatusConfig.gamemodeCavaDisable && !MatusCavaService.enabled)
                 MatusCavaService.enabled = root.prevCava;
-            if (MatusConfig.gamemodeWallpaperDisable)
+            if (MatusConfig.gamemodeWallpaperDisable && !MatusWallpaperService.enabled)
                 MatusWallpaperService.enabled = root.prevWallpaper;
 
             root.restoreHyprlandOverrides();

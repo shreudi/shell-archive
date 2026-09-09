@@ -93,18 +93,23 @@ HubPageBase {
     }
 
     MatusToggleRow {
+        id: shellFullscreenRow
+
+        // Independent but Direct Scanout depends on it.
+        // Notif on fullscreen overrides and force disable it.
+        readonly property bool effective: !MatusConfig.notifFullscreenPopups && MatusConfig.gamemodeDisableShellOnFullscreen
+
         first: false
         last: true
         iconName: "fullscreen"
         title: "Disable Shell on Fullscreen"
-        // Independent — but Direct Scanout depends on it
         subtitle: {
             if (MatusConfig.notifFullscreenPopups)
-                return "Forced off (Notifications on fullscreen takes priority)";
+                return MatusConfig.gamemodeDisableShellOnFullscreen ? "Overridden by Notifications on fullscreen — preference kept" : "Disabled";
             return MatusConfig.gamemodeDisableShellOnFullscreen ? "Hide the bar, dock, and popouts while a window is fullscreen" : "Disabled";
         }
-        active: MatusConfig.gamemodeDisableShellOnFullscreen
-        checked: MatusConfig.gamemodeDisableShellOnFullscreen
+        active: shellFullscreenRow.effective
+        checked: shellFullscreenRow.effective
         enabled: !MatusConfig.notifFullscreenPopups
         onToggled: {
             MatusConfig.gamemodeDisableShellOnFullscreen = !MatusConfig.gamemodeDisableShellOnFullscreen;
@@ -119,14 +124,19 @@ HubPageBase {
     }
 
     MatusToggleRow {
+        id: scanoutRow
+
+        // Needs hardware cursor and shell disable on fullscreen to be enabled
+        // Notif on fullscreen overrides and force disable it.
+        readonly property bool effective: !MatusConfig.notifFullscreenPopups && MatusConfig.gamemodeHyprDirectScanout
+
         first: true
         last: false
         iconName: "desktop_windows"
         title: "Direct Scanout"
-        // Gated: needs both dependencies on; notif override outranks everything
         subtitle: {
             if (MatusConfig.notifFullscreenPopups)
-                return "Forced off (Notifications on fullscreen takes priority)";
+                return MatusConfig.gamemodeHyprDirectScanout ? "Overridden by Notifications on fullscreen — preference kept" : "Disabled";
             var missing = [];
             if (!MatusConfig.gamemodeHyprHwCursor)
                 missing.push("Hardware Cursor");
@@ -136,8 +146,8 @@ HubPageBase {
                 return "Requires " + missing.join(" and ") + " — enable " + (missing.length > 1 ? "them" : "it") + " first";
             return MatusConfig.gamemodeHyprDirectScanout ? "Bypass compositor to scan out fullscreen buffers directly" : "Disabled";
         }
-        active: MatusConfig.gamemodeHyprDirectScanout
-        checked: MatusConfig.gamemodeHyprDirectScanout
+        active: scanoutRow.effective
+        checked: scanoutRow.effective
         enabled: MatusConfig.gamemodeHyprHwCursor && MatusConfig.gamemodeDisableShellOnFullscreen && !MatusConfig.notifFullscreenPopups
         onToggled: {
             MatusConfig.gamemodeHyprDirectScanout = !MatusConfig.gamemodeHyprDirectScanout;

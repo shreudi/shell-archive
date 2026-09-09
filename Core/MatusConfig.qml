@@ -280,15 +280,9 @@ Item {
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 
-    // Reconcile persisted state against the dependency map (covers configs saved
-    // before the override existed).
+    // Enforce persisted rules for gamemode
+    // Note notification on fullscreen is runtime override so not persisted
     function _enforceGamemodeRules() {
-        if (notifFullscreenPopups) {
-            if (gamemodeHyprDirectScanout)
-                gamemodeHyprDirectScanout = false;
-            if (gamemodeDisableShellOnFullscreen)
-                gamemodeDisableShellOnFullscreen = false;
-        }
         if ((!gamemodeHyprHwCursor || !gamemodeDisableShellOnFullscreen) && gamemodeHyprDirectScanout)
             gamemodeHyprDirectScanout = false;
     }
@@ -303,19 +297,20 @@ Item {
     }
 
     // Dependency map:
+    // - Hardware Cursor is fully independent — it gates Direct Scanout when off,
+    //   never the reverse.
     // - Direct Scanout depends on Hardware Cursor + Disable Shell on Fullscreen;
     //   it cannot turn on while either is off (UI gates the row, this guards
     //   programmatic/legacy changes).
-    // - Hardware Cursor and Disable Shell on Fullscreen are independent —
-    //   disabling either one disables Direct Scanout (never the reverse).
-    // - notifFullscreenPopups outranks both: while enabled, Direct Scanout and
-    //   Disable Shell on Fullscreen are forced off.
+    // - notifFullscreenPopups is a consumption-time override: while enabled,
+    //   Direct Scanout and Disable Shell on Fullscreen read as off (GamemodeSettings,
+    //   MatusGamemodeService), but the persisted prefs are never rewritten.
     onGamemodeHyprDirectScanoutChanged: {
         if (!configLoaded)
             return;
         if (!gamemodeHyprDirectScanout)
             return;
-        if (notifFullscreenPopups || !gamemodeHyprHwCursor || !gamemodeDisableShellOnFullscreen)
+        if (!gamemodeHyprHwCursor || !gamemodeDisableShellOnFullscreen)
             gamemodeHyprDirectScanout = false;
     }
 
@@ -331,17 +326,6 @@ Item {
             return;
         if (!gamemodeDisableShellOnFullscreen && gamemodeHyprDirectScanout)
             gamemodeHyprDirectScanout = false;
-    }
-
-    onNotifFullscreenPopupsChanged: {
-        if (!configLoaded)
-            return;
-        if (notifFullscreenPopups) {
-            if (gamemodeHyprDirectScanout)
-                gamemodeHyprDirectScanout = false;
-            if (gamemodeDisableShellOnFullscreen)
-                gamemodeDisableShellOnFullscreen = false;
-        }
     }
 
     // restore dynamic layer rules instantly when hyprctl reload drops them

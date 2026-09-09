@@ -106,6 +106,13 @@ Matushell integrates with system services using a strict priority ladder. Native
 *   **Index overrides:** one map file `~/.cache/matushell/source-indexes.json` (`{"version":1,"indexes":{"<hash>":0-4}}`). Absent key = default 0, so an unmodified wallpaper always generates at index 0 while an explicit pick survives wallpaper switches (switching back restores it) and reboots. Selecting index 0 deletes the override. `setSourceIndex` writes the map (async `FileView.setText`) then recolors through the normal `Theming.recolorRequested` path. Clamped 0–4 at read.
 *   **Gating:** both batches off when `wallpaperEnabled` is false or `useCustomGenerator` is on (custom commands bypass matugen types and own their flags).
 
+### 2.12 Game Mode (`MatusGamemodeService`)
+*   **Backend:** Coordinates shell states (DND, idle inhibit, shell-on-fullscreen, CAVA, wallpaper) plus one-shot `hyprctl eval` spawns that apply Hyprland overrides via `hl.config({...})` (Lua, per Hyprland's official example). Restore is a single `hyprctl reload` (eval'd overrides never survive a reload anyway).
+*   **Dependency map:** Hardware Cursor is fully independent. Direct Scanout depends on Hardware Cursor + Disable Shell on Fullscreen, and additionally yields to `notifFullscreenPopups` (see below).
+*   **Consumption-time override:** `notifFullscreenPopups` NEVER rewrites the persisted gamemode prefs — gating happens only where the values are consumed (`applyHyprlandOverrides`, the enable-time `disableShellOnFullscreen` force, and the GamemodeSettings rows, which show the effective value with an "Overridden — preference kept" subtitle). Turning the popup setting back off transparently restores the user's On prefs.
+*   **User-wins restore:** on disable, a stashed pre-game value is only written back when the current runtime value still equals what Game Mode forced (reads runtime state — `MatusNotificationService.dndEnabled`, `MatusCavaService.enabled` — not the persisted mirrors). Anything the user changed mid-game (e.g. DND off via IPC) is kept.
+*   **Restart safety:** stashed states + active flag live in a sidecar JSON (`blockLoading` populates the adapter before `Component.onCompleted`, enabling the startup restore); `configreloaded` re-applies Hyprland overrides while active. Known limitation: mid-game changes to gamemode prefs or the popup override take effect on next enable or `configreloaded` — no live re-apply wiring.
+
 ---
 
 ## 3. Keyboard & OSD Architecture
