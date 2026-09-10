@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Components.Visual
 
@@ -400,8 +401,8 @@ Item {
                                 font.pixelSize: Theming.iconSizeLg
 
                                 Behavior on color {
-                                    ColorAnimation {
-                                        duration: MatusMotion.durationShort3
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
                                     }
                                 }
                             }
@@ -414,8 +415,8 @@ Item {
                                 font.pixelSize: Theming.fontSizeSmallie
 
                                 Behavior on color {
-                                    ColorAnimation {
-                                        duration: MatusMotion.durationShort3
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
                                     }
                                 }
                             }
@@ -481,8 +482,8 @@ Item {
                 }
 
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: MatusMotion.durationShort3
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }

@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Pill-top list header for CC device lists ("Wi-Fi Networks", "Bluetooth
@@ -57,8 +58,8 @@ ClippingRectangle {
         visible: root.interactive && headerMa.containsMouse
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort3
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }

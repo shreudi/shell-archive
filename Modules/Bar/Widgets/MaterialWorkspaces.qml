@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Hyprland
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Modules.Bar.Components
 
@@ -73,41 +74,39 @@ Item {
     // Same pill height as the clock's material background pill
     implicitHeight: Math.round(34 * root.s)
 
-    // Trailing index glides — lead races (100ms), follow lags (300ms); both
-    // stay frozen until the bar reveal animation finishes.
+    // Trailing index glides — lead races (FastEffects) while the follow settles
+    // on the M3 Emphasized spline (no spring jitter on narrow bar tracks), so a
+    // pill anchored between the two stretches across the gap and contracts onto
+    // the target cell. Both stay frozen until the bar reveal animation finishes.
     Behavior on activeLead {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
-        NumberAnimation {
-            duration: 100
-            easing.type: Easing.OutSine
+        MatusAnim {
+            type: MatusAnim.FastEffects
         }
     }
 
     Behavior on activeFollow {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
-        NumberAnimation {
-            duration: 300
-            easing.type: Easing.OutSine
+        MatusAnim {
+            type: MatusAnim.Emphasized
         }
     }
 
     Behavior on hoverLead {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
-        NumberAnimation {
-            duration: 100
-            easing.type: Easing.OutSine
+        MatusAnim {
+            type: MatusAnim.FastEffects
         }
     }
 
     Behavior on hoverFollow {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
-        NumberAnimation {
-            duration: 300
-            easing.type: Easing.OutSine
+        MatusAnim {
+            type: MatusAnim.Emphasized
         }
     }
 
@@ -146,10 +145,8 @@ Item {
             Behavior on opacity {
                 enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
-                NumberAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
         }
@@ -229,10 +226,8 @@ Item {
                     Behavior on scale {
                         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
-                        NumberAnimation {
-                            duration: MatusMotion.durationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastSpatial
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
                         }
                     }
                 }

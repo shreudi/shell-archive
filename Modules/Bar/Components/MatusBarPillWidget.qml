@@ -46,9 +46,7 @@ Item {
         color: Theming.withAlpha(Theming.surfaceOn, root.stateOpacity)
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort3
-            }
+            MatusBarColorAnimation {}
         }
     }
 

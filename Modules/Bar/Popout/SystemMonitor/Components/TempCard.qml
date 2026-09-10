@@ -28,10 +28,8 @@ Rectangle {
     radius: Theming.radiusLg
 
     Behavior on color {
-        ColorAnimation {
-            duration: MatusMotion.durationFastEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastEffects
+        MatusColorAnim {
+            type: MatusAnim.FastEffects
         }
     }
 

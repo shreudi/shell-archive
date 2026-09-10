@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Components.Sliders
 import qs.Components.Visual
@@ -114,8 +115,8 @@ Rectangle {
                     rotation: root.expanded ? 180 : 0
 
                     Behavior on rotation {
-                        NumberAnimation {
-                            duration: MatusMotion.durationShort3
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
                 }

@@ -45,8 +45,8 @@ MaterialShape {
     color: isToday ? Theming.primary : Theming.withAlpha(Theming.primary, isFaded ? 0 : stateOpacity)
 
     Behavior on color {
-        ColorAnimation {
-            duration: MatusMotion.durationShort3
+        MatusColorAnim {
+            type: MatusAnim.FastEffects
         }
     }
 
@@ -70,8 +70,8 @@ MaterialShape {
         renderType: Text.NativeRendering
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort3
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }

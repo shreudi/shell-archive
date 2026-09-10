@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Overlays
 
 // Dashboard content shell: navigation rail on the left, active view to its
@@ -159,9 +160,8 @@ RowLayout {
         }
     }
 
-    component ViewFade: NumberAnimation {
-        duration: MatusMotion.durationFastEffects
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: MatusMotion.curveFastEffects
+    // Dashboard view crossfade — tab switches ride the M3 Emphasized spline
+    component ViewFade: MatusAnim {
+        type: MatusAnim.Emphasized
     }
 }

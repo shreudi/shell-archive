@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Services.SystemTray
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.SystemTray
@@ -166,8 +167,8 @@ Item {
                 visible: color.a > 0
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: MatusMotion.durationShort3
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }
@@ -191,10 +192,8 @@ Item {
                 z: 1
 
                 Behavior on rotation {
-                    NumberAnimation {
-                        duration: MatusMotion.durationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }
@@ -251,44 +250,36 @@ Item {
             }
 
             Behavior on width {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastSpatial
+                // Standard utilitarian family — never overshoots, so the collapse
+                // to zero width can't hit the QML negative-clamp freeze (gotchas §3.2).
+                MatusAnim {
+                    type: MatusAnim.StandardSmall
                 }
             }
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
         }
     }
 
     Behavior on implicitWidth {
-        NumberAnimation {
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastSpatial
+        MatusAnim {
+            type: MatusAnim.StandardSmall
         }
     }
 
     Behavior on currentLeftMargin {
-        NumberAnimation {
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastSpatial
+        MatusAnim {
+            type: MatusAnim.StandardSmall
         }
     }
 
     Behavior on arrowContainerWidth {
-        NumberAnimation {
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastSpatial
+        MatusAnim {
+            type: MatusAnim.StandardSmall
         }
     }
 }

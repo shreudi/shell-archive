@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 Rectangle {
@@ -46,8 +47,8 @@ Rectangle {
     }
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: MatusMotion.durationMedium1
+        MatusAnim {
+            type: MatusAnim.DefaultEffects
         }
     }
 }

@@ -264,10 +264,8 @@ MatusBarWidget {
                 scale: root.containsMouse ? 1.03 : 1
 
                 Behavior on scale {
-                    NumberAnimation {
-                        duration: MatusMotion.durationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastSpatial
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
                     }
                 }
 

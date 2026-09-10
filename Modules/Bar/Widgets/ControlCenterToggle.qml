@@ -223,9 +223,7 @@ Item {
             color: Theming.withAlpha(Theming.surfaceOn, pill.stateOpacity)
 
             Behavior on color {
-                ColorAnimation {
-                    duration: MatusMotion.durationShort3
-                }
+                MatusBarColorAnimation {}
             }
         }
 

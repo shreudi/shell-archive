@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 
 // Right-anchored popup toast container with swipe-buffer geometry and input-masked ListView
 PanelWindow {
@@ -85,11 +86,10 @@ PanelWindow {
         }
 
         displaced: Transition {
-            NumberAnimation {
+            // Standard utilitarian family — list item shift, no spring jitter
+            MatusAnim {
                 property: "y"
-                duration: MatusMotion.durationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastSpatial
+                type: MatusAnim.Standard
             }
         }
     }

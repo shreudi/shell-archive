@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Shapes
 
 ListView {
@@ -86,10 +87,8 @@ ListView {
             }
 
             Behavior on color {
-                ColorAnimation {
-                    duration: MatusMotion.durationDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusColorAnim {
+                    type: MatusAnim.SlowEffects
                 }
             }
 

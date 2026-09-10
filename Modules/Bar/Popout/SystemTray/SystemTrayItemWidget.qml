@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 MouseArea {
@@ -55,8 +56,8 @@ MouseArea {
         visible: root.stateOpacity > 0
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort3
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }

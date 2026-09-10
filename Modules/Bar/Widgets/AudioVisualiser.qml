@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Modules.Bar.Components
 
 // Bar audio visualiser — pill of frequency bars driven by MatusCavaService.
@@ -83,8 +84,8 @@ MatusBarPillWidget {
                 opacity: root.isSilent ? 0.3 : 0.85
 
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: MatusMotion.durationSlowEffects
+                    MatusAnim {
+                        type: MatusAnim.SlowEffects
                     }
                 }
             }

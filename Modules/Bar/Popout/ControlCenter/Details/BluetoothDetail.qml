@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -275,8 +276,8 @@ Rectangle {
                         verticalCenterOffset: -Theming.spacingMd // move slightly up
 
                         Behavior on opacity {
-                            NumberAnimation {
-                                duration: MatusMotion.durationMedium3
+                            MatusAnim {
+                                type: MatusAnim.SlowEffects
                             }
                         }
                     }

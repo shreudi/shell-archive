@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
 import qs.Core
+import qs.Components.Animations
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets
 
@@ -95,10 +96,8 @@ Item {
                         // Suppress animation while bar is not yet fully revealed to avoid stuttering on startup.
                         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
-                        NumberAnimation {
-                            duration: MatusMotion.durationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastSpatial
+                        MatusAnim {
+                            type: MatusAnim.Emphasized
                         }
                     }
 

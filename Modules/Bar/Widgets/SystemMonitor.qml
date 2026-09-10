@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
@@ -169,10 +170,8 @@ MatusBarWidget {
         Behavior on sweep {
             id: sweepBehavior
 
-            NumberAnimation {
-                duration: MatusMotion.durationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastSpatial
+            MatusAnim {
+                type: MatusAnim.FastSpatial
             }
         }
 
@@ -267,10 +266,8 @@ MatusBarWidget {
             verticalAlignment: Text.AlignVCenter
 
             Behavior on fill {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastSpatial
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }
@@ -348,10 +345,8 @@ MatusBarWidget {
             verticalAlignment: Text.AlignVCenter
 
             Behavior on fill {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastSpatial
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }

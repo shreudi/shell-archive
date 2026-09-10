@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Notifications
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Modules.Bar.Popout.Notifications.Components
@@ -143,10 +144,8 @@ Item {
                         onClicked: root.expanded = !root.expanded
 
                         Behavior on rotation {
-                            NumberAnimation {
-                                duration: MatusMotion.durationFastEffects
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: MatusMotion.curveFastEffects
+                            MatusAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }
@@ -161,10 +160,9 @@ Item {
                 clip: true
 
                 Behavior on height {
-                    NumberAnimation {
-                        duration: root.expanding ? MatusMotion.durationFastSpatial : MatusMotion.durationShort4
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: root.expanding ? MatusMotion.curveFastSpatial : MatusMotion.curveFastEffects
+                    // Directional curve split (gotchas §3.2) — collapse must never overshoot.
+                    MatusAnim {
+                        type: root.expanding ? MatusAnim.FastSpatial : MatusAnim.FastEffects
                     }
                 }
 

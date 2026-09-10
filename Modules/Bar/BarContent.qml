@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing (IGNORE UNUSED IMPORTS)
 
@@ -237,11 +238,10 @@ Item {
 
     BarAutoHideEvents {}
 
+    // Standard decel / accel (no overshoot)
     Behavior on revealProgress {
-        NumberAnimation {
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultEffects
+        MatusAnim {
+            type: MatusAnim.Standard
         }
     }
 }

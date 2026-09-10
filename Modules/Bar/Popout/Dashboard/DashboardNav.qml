@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Vertical navigation rail for the dashboard: single-select icon list with a
@@ -52,8 +53,8 @@ Rectangle {
                     color: navItem.isActive ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceOn, navItem.stateOpacity)
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: MatusMotion.durationShort3
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
                 }
@@ -67,8 +68,8 @@ Rectangle {
                     font.pixelSize: Theming.iconSizeLg
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: MatusMotion.durationShort3
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
                 }

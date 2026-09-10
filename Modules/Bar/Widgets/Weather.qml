@@ -77,18 +77,14 @@ MatusBarWidget {
                 scale: root.containsMouse ? 1.06 : 1
 
                 Behavior on scale {
-                    NumberAnimation {
-                        duration: MatusMotion.durationSlowEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveSlowEffects
+                    MatusAnim {
+                        type: MatusAnim.SlowEffects
                     }
                 }
 
                 Behavior on rotation {
-                    NumberAnimation {
-                        duration: MatusMotion.durationSlowEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveSlowEffects
+                    MatusAnim {
+                        type: MatusAnim.SlowEffects
                     }
                 }
 

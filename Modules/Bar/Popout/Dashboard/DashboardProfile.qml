@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
@@ -120,8 +121,8 @@ Item {
             opacity: (avatarMA.containsMouse && faceImage.status === Image.Ready) ? 0.35 : 0.0
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastEffects
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
         }
@@ -148,8 +149,8 @@ Item {
         visible: opacity > 0.01
 
         Behavior on opacity {
-            NumberAnimation {
-                duration: MatusMotion.durationFastEffects
+            MatusAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }

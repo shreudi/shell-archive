@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
@@ -46,8 +47,8 @@ Rectangle {
         color: Theming.withAlpha(root.active ? Theming.primaryContainerOn : Theming.primary, Theming.opacityHover)
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort3
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }

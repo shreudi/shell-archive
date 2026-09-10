@@ -351,6 +351,8 @@ Item {
     // still running (contentSpatialProgress > 0) so a mid-morph close settles
     // under the fade instead of snapping; fully-closed changes snap and
     // performOpen anchors against a settled width.
+
+    // These uses MatusMotion directly because of conditional
     Behavior on popupWidth {
         enabled: root.isOpen || root.contentSpatialProgress > 0
 
@@ -372,6 +374,7 @@ Item {
     }
 
     Behavior on contentSpatialProgress {
+        // dont use MatusAnim here
         NumberAnimation {
             duration: root.contentDuration
             easing.type: Easing.BezierSpline

@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
@@ -157,10 +158,8 @@ Item {
             verticalAlignment: Text.AlignVCenter
 
             Behavior on color {
-                ColorAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
         }
@@ -189,10 +188,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: MatusMotion.durationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }

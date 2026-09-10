@@ -6,6 +6,7 @@
 import QtQuick
 import QtQuick.Effects
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
@@ -95,10 +96,8 @@ Item {
         animationEasing.bezierCurve: MatusMotion.curveFastSpatial
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastEffects
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }
@@ -130,10 +129,8 @@ Item {
         z: 2
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastEffects
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }
