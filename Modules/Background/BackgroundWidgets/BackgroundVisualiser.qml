@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 
 // Per-screen audio frequency visualiser rendered entirely on the GPU via ShaderEffect.
 // Sits at WlrLayer.Bottom above wallpaper but below shell surfaces.
@@ -96,13 +97,12 @@ Variants {
                 anchors.fill: parent
                 opacity: 1
 
-                NumberAnimation {
+                MatusAnim {
                     id: fadeAnim
 
+                    type: MatusAnim.SlowEffects
                     target: contentRoot
                     property: "opacity"
-                    duration: MatusMotion.durationSlowEffects
-                    easing.type: Easing.OutQuad
 
                     onStopped: {
                         if (contentRoot.opacity === 0)

@@ -79,12 +79,14 @@ Item {
             height: (root.barContentHeight + Theming.bulgeSizeSm) * root.barRevealProgress
             x: (parent.width - width) / 2
             y: 0
+            // standard hardware clipping handles the slicing smoothly
+            // without integer-snapping jitter from layer textures
             clip: true
-            layer.enabled: true
-            layer.smooth: true
 
-            // Full-height content layer inside the animated clip — children keep
-            // bar height while the clip above retracts
+            // Content pinned at full height inside the animated clip — the
+            // shapes never move. The retracting clip edge is the only animated
+            // geometry: it flattens the pill first and slices the bottom
+            // rounding only in the final stretch (jelly flattening).
             Item {
                 id: waterdropBarContent
 
@@ -92,37 +94,60 @@ Item {
                 height: root.barContentHeight
                 y: 0
 
+                // Left concave fillet (pinned to native left anchor)
+                Item {
+                    id: leftFillet
+
+                    anchors.left: parent.left
+                    width: Theming.bulgeSizeSm
+                    height: Theming.bulgeSizeSm
+                    y: root.topThickness - 1
+                    clip: true
+
+                    RoundCorner {
+                        corner: RoundCorner.CornerEnum.TopRight
+                        implicitSize: Theming.bulgeSizeSm
+                        color: root.barColor
+                        anchors.top: parent.top
+                    }
+                }
+
+                // Right concave fillet (pinned natively to the moving right edge!)
+                Item {
+                    id: rightFillet
+
+                    anchors.right: parent.right
+                    width: Theming.bulgeSizeSm
+                    height: Theming.bulgeSizeSm
+                    y: root.topThickness - 1
+                    clip: true
+
+                    RoundCorner {
+                        corner: RoundCorner.CornerEnum.TopLeft
+                        implicitSize: Theming.bulgeSizeSm
+                        color: root.barColor
+                        anchors.top: parent.top
+                    }
+                }
+
+                // Main body (stretches implicitly between the two fillets)
                 // Flat top (flush with screen edge / hidden behind frame ring), rounded bottom forms the drop.
                 ClippingRectangle {
                     id: waterdropMainBody
 
-                    x: Theming.bulgeSizeSm - 1
+                    // The -1 margins maintain the 1px overlap to prevent rendering seams.
+                    anchors.left: leftFillet.right
+                    anchors.leftMargin: -1
+                    anchors.right: rightFillet.left
+                    anchors.rightMargin: -1
+
                     y: 0
-                    width: waterdropBarClip.pillWidth + 2
                     height: parent.height
                     color: root.barColor
                     topLeftRadius: 0
                     topRightRadius: 0
                     bottomLeftRadius: root.barContentHeight / 2
                     bottomRightRadius: root.barContentHeight / 2
-                }
-
-                // Left concave rounded corner bridging pill to frame ring
-                RoundCorner {
-                    x: 0
-                    y: root.topThickness - 1
-                    implicitSize: Theming.bulgeSizeSm
-                    corner: RoundCorner.CornerEnum.TopRight
-                    color: root.barColor
-                }
-
-                // Right concave rounded corner bridging pill to frame ring
-                RoundCorner {
-                    x: parent.width - Theming.bulgeSizeSm
-                    y: root.topThickness - 1
-                    implicitSize: Theming.bulgeSizeSm
-                    corner: RoundCorner.CornerEnum.TopLeft
-                    color: root.barColor
                 }
             }
         }

@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Components
 
@@ -458,8 +459,8 @@ Item {
                 }
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: MatusMotion.durationShort2
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }
@@ -554,8 +555,8 @@ Item {
                     font.pixelSize: Theming.iconSize
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: MatusMotion.durationShort2
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
                 }

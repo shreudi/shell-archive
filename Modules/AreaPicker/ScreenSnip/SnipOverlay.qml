@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Core
+import qs.Components.Animations
 
 // Per-screen snip overlay: a grim capture of the monitor runs BEFORE this
 // window maps (two-phase open) so the dim layer never bakes into the shot.
@@ -232,40 +233,32 @@ PanelWindow {
     Behavior on selX {
         enabled: !root.dragging && root.windowMode
 
-        NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
         }
     }
 
     Behavior on selY {
         enabled: !root.dragging && root.windowMode
 
-        NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
         }
     }
 
     Behavior on selWidth {
         enabled: !root.dragging && root.windowMode
 
-        NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
         }
     }
 
     Behavior on selHeight {
         enabled: !root.dragging && root.windowMode
 
-        NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
         }
     }
 
@@ -344,10 +337,8 @@ PanelWindow {
         opacity: root.host !== null && root.host.closing ? 0 : 1
 
         Behavior on opacity {
-            NumberAnimation {
-                duration: MatusMotion.durationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastEffects
+            MatusAnim {
+                type: MatusAnim.FastEffects
             }
         }
 

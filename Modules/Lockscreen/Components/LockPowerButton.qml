@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Circular power button with hold-to-confirm progress fill (from SDDM PowerButton).
@@ -38,8 +39,8 @@ Rectangle {
         color: hoverMA.containsMouse ? root.hoverColor : root.normalColor
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort4
+            MatusColorAnim {
+                type: MatusAnim.DefaultEffects
             }
         }
     }
@@ -146,14 +147,14 @@ Rectangle {
     }
 
     Behavior on color {
-        ColorAnimation {
-            duration: MatusMotion.durationShort4
+        MatusColorAnim {
+            type: MatusAnim.DefaultEffects
         }
     }
 
     Behavior on border.color {
-        ColorAnimation {
-            duration: MatusMotion.durationShort4
+        MatusColorAnim {
+            type: MatusAnim.DefaultEffects
         }
     }
 }

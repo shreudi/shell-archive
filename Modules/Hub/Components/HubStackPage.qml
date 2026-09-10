@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import qs.Core
+import qs.Components.Animations
 import qs.Modules.Hub
 
 // Nexus StackPage: a StackView driven by HubState signals. The sub-page index
@@ -49,72 +50,59 @@ StackView {
     // --- Bindings ---
     clip: busy
 
-    // Forward/backward navigation: horizontal slide + fade. Effects curves on
-    // the x animation too — spatial tokens overshoot in Expressive mode and
-    // a sliding page must not overshoot
+    // Forward/backward navigation: horizontal slide + fade on the Emphasized
+    // spline — it is non-overshooting, so a sliding page never overshoots
     pushEnter: Transition {
         ParallelAnimation {
-            NumberAnimation {
+            MatusAnim {
                 property: "opacity"
                 from: 0
                 to: 1
-                duration: MatusMotion.durationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastEffects
+                type: MatusAnim.Emphasized
             }
 
-            NumberAnimation {
+            MatusAnim {
                 property: "x"
                 from: Theming.spacingXl * 2
                 to: 0
-                duration: MatusMotion.durationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastEffects
+                type: MatusAnim.Emphasized
             }
         }
     }
 
     pushExit: Transition {
-        NumberAnimation {
+        MatusAnim {
             property: "opacity"
             from: 1
             to: 0
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastEffects
+            type: MatusAnim.Emphasized
         }
     }
 
     popEnter: Transition {
         ParallelAnimation {
-            NumberAnimation {
+            MatusAnim {
                 property: "opacity"
                 from: 0
                 to: 1
-                duration: MatusMotion.durationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastEffects
+                type: MatusAnim.Emphasized
             }
 
-            NumberAnimation {
+            MatusAnim {
                 property: "x"
                 from: -(Theming.spacingXl * 2)
                 to: 0
-                duration: MatusMotion.durationDefaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultEffects
+                type: MatusAnim.Emphasized
             }
         }
     }
 
     popExit: Transition {
-        NumberAnimation {
+        MatusAnim {
             property: "opacity"
             from: 1
             to: 0
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastEffects
+            type: MatusAnim.Emphasized
         }
     }
 

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Background card of the dock hover preview
@@ -26,10 +27,8 @@ Item {
     opacity: previewVisible ? 1 : 0
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: MatusMotion.durationSlowEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveSlowEffects
+        MatusAnim {
+            type: MatusAnim.SlowEffects
         }
     }
 

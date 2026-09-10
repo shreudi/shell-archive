@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Rows
 import qs.Components.Visual
 import qs.Modules.Hub.Components
@@ -127,8 +128,8 @@ HubPageBase {
                         font.pixelSize: Theming.iconSizeXXl
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: MatusMotion.durationShort3
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }
@@ -143,8 +144,8 @@ HubPageBase {
                         font.variableAxes: Theming.fontAxesDemiBold
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: MatusMotion.durationShort3
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }
@@ -172,8 +173,8 @@ HubPageBase {
                         font.pixelSize: Theming.iconSizeXXl
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: MatusMotion.durationShort3
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }
@@ -188,8 +189,8 @@ HubPageBase {
                         font.variableAxes: Theming.fontAxesDemiBold
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: MatusMotion.durationShort3
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }
@@ -217,8 +218,8 @@ HubPageBase {
                         font.pixelSize: Theming.iconSizeXXl
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: MatusMotion.durationShort3
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }
@@ -233,8 +234,8 @@ HubPageBase {
                         font.variableAxes: Theming.fontAxesDemiBold
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: MatusMotion.durationShort3
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }
@@ -313,8 +314,8 @@ HubPageBase {
                             font.variableAxes: Theming.fontAxesMedium
 
                             Behavior on color {
-                                ColorAnimation {
-                                    duration: MatusMotion.durationShort3
+                                MatusColorAnim {
+                                    type: MatusAnim.FastEffects
                                 }
                             }
                         }

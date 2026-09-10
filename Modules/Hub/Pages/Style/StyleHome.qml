@@ -5,6 +5,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Shapes
@@ -75,18 +76,14 @@ HubPageBase {
                         scale: previewHover.hovered && visible ? 1.04 : 1.0
 
                         Behavior on scale {
-                            NumberAnimation {
-                                duration: MatusMotion.durationFastSpatial
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: MatusMotion.curveFastSpatial
+                            MatusAnim {
+                                type: MatusAnim.FastSpatial
                             }
                         }
 
                         Behavior on opacity {
-                            NumberAnimation {
-                                duration: MatusMotion.durationDefaultEffects
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: MatusMotion.curveDefaultEffects
+                            MatusAnim {
+                                type: MatusAnim.DefaultEffects
                             }
                         }
                     }
@@ -100,10 +97,8 @@ HubPageBase {
                     spacing: Theming.spacingMd
 
                     Behavior on opacity {
-                        NumberAnimation {
-                            duration: MatusMotion.durationDefaultEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveDefaultEffects
+                        MatusAnim {
+                            type: MatusAnim.DefaultEffects
                         }
                     }
 
@@ -129,8 +124,8 @@ HubPageBase {
                     radius: previewMask.radius
 
                     Behavior on opacity {
-                        NumberAnimation {
-                            duration: MatusMotion.durationFastEffects
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
                 }
@@ -150,16 +145,14 @@ HubPageBase {
                     onClicked: root.hubState.openSubPage(1)
 
                     Behavior on opacity {
-                        NumberAnimation {
-                            duration: MatusMotion.durationFastEffects
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
 
                     Behavior on scale {
-                        NumberAnimation {
-                            duration: MatusMotion.durationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastSpatial
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
                         }
                     }
                 }

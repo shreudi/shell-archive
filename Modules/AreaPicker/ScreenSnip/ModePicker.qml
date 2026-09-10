@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
@@ -137,12 +138,10 @@ PanelWindow {
         implicitHeight: root.pillPadding * 2 + root.tabHeight
 
         Behavior on anchors.bottomMargin {
-            NumberAnimation {
+            MatusAnim {
                 id: slideAnim
 
-                duration: MatusMotion.durationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastSpatial
+                type: MatusAnim.FastSpatial
                 onRunningChanged: {
                     if (!running && !root.shown) {
                         root.mapGate = false;
@@ -172,10 +171,8 @@ PanelWindow {
             opacity: root.hoveredIndex >= 0 ? 1 : 0
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
         }
@@ -287,16 +284,14 @@ PanelWindow {
                     opacity: tab.activeTab ? 0.18 : 0.0
 
                     Behavior on scale {
-                        NumberAnimation {
-                            duration: MatusMotion.durationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastSpatial
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
                         }
                     }
 
                     Behavior on opacity {
-                        NumberAnimation {
-                            duration: MatusMotion.durationFastEffects
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
                 }
@@ -308,8 +303,8 @@ PanelWindow {
                     font.pixelSize: Theming.iconSizeMd
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: MatusMotion.durationShort2
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
                 }
@@ -324,8 +319,8 @@ PanelWindow {
                 font.variableAxes: tab.activeTab ? Theming.fontAxesDemiBold : Theming.fontAxesMedium
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: MatusMotion.durationShort2
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }
@@ -339,8 +334,8 @@ PanelWindow {
                 color: tab.activeTab ? Theming.mix(Theming.primaryContainerOn, Theming.primaryContainer, 0.82) : Theming.surfaceContainerHighest
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: MatusMotion.durationShort2
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
 

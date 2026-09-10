@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Wayland
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Dock hover preview content
@@ -38,28 +39,22 @@ Item {
     visible: opacity > 0.01
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: MatusMotion.durationSlowEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveSlowEffects
+        MatusAnim {
+            type: MatusAnim.SlowEffects
         }
     }
 
     // Blob morph: animate the implicit size changes of the preview on open
     Behavior on implicitWidth {
-        NumberAnimation {
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastSpatial
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 
     // slower
     Behavior on implicitHeight {
-        NumberAnimation {
-            duration: MatusMotion.durationDefaultEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultEffects // no need for overshoot
+        MatusAnim {
+            type: MatusAnim.DefaultEffects // no need for overshoot
         }
     }
 
@@ -123,8 +118,8 @@ Item {
                         color: card.cardHovered ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: MatusMotion.durationFastEffects
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }
