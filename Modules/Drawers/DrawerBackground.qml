@@ -26,15 +26,17 @@ Item {
     // --- Animations ---
     Behavior on drawerWidth {
         MatusAnim {
+            type: MatusAnim.SlowEffects
             // Suppress spring when the launcher expands into a wide panel — avoids width bounce at pill→panel threshold.
-            type: (root.drawers && root.drawers.launcherActive && root.drawers.dockWidget && root.drawers.dockWidget.desiredWidth > Theming.dockPanelWidth) ? MatusAnim.DefaultEffects : MatusAnim.DefaultSpatial
+            //type: (root.drawers && root.drawers.launcherActive && root.drawers.dockWidget && root.drawers.dockWidget.desiredWidth > Theming.dockPanelWidth) ? MatusAnim.DefaultEffects : MatusAnim.DefaultSpatial
         }
     }
 
     Behavior on drawerHeight {
         MatusAnim {
+            type: MatusAnim.DefaultSpatial
             // Suppress spring during the initial reveal slide (revealProgress < 1) to avoid a height/Y fight.
-            type: (root.drawers && root.drawers.reveal && root.drawers.revealProgress < 1.0) ? MatusAnim.DefaultEffects : MatusAnim.DefaultSpatial
+            //type: (root.drawers && root.drawers.reveal && root.drawers.revealProgress < 1.0) ? MatusAnim.DefaultEffects : MatusAnim.DefaultSpatial
         }
     }
 

@@ -201,16 +201,18 @@ Item {
 
             Behavior on height {
                 MatusAnim {
+                    type: MatusAnim.DefaultSpatial
                     // Effects (no overshoot) while the reveal slide is in flight to avoid a height/Y fight.
-                    type: (root.reveal && root.revealProgress < 1.0) ? MatusAnim.DefaultEffects : MatusAnim.DefaultSpatial
+                    // type: (root.reveal && root.revealProgress < 1.0) ? MatusAnim.DefaultEffects : MatusAnim.DefaultSpatial
                 }
             }
         }
 
         Behavior on width {
             MatusAnim {
+                type: MatusAnim.SlowEffects
                 // Suppress spring when the launcher expands into a wide panel — avoids width bounce at pill→panel threshold.
-                type: (root.launcherActive && dockInstance.desiredWidth > Theming.dockPanelWidth) ? MatusAnim.DefaultEffects : MatusAnim.DefaultSpatial
+                //type: (root.launcherActive && dockInstance.desiredWidth > Theming.dockPanelWidth) ? MatusAnim.DefaultEffects : MatusAnim.DefaultSpatial
             }
         }
     }
