@@ -21,7 +21,7 @@ PanelWindow {
     // --- Local State ---
     property bool isHiding: false
     readonly property bool active: root.previewOpen || root.isHiding
-    readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editMa.containsMouse || deleteMa.containsMouse
+    readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editMa.containsMouse || dismissMa.containsMouse
 
     // --- Layout & Geometry ---
     readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
@@ -29,11 +29,12 @@ PanelWindow {
     readonly property int maxPreviewWidth: Math.round(320 * Theming.paddingMultiplier)
     readonly property int maxPreviewHeight: Math.round(220 * Theming.paddingMultiplier)
     readonly property int cardSpacing: Math.round(8 * Theming.spacingMultiplier)
-    readonly property int borderWidth: Math.round(6 * Theming.paddingMultiplier)
+    readonly property int borderWidth: Math.round(2 * Theming.paddingMultiplier)
 
     readonly property real previewAspect: (thumbImage.implicitWidth > 0 && thumbImage.implicitHeight > 0) ? (thumbImage.implicitWidth / thumbImage.implicitHeight) : (16 / 9)
-    readonly property real previewW: Math.min(maxPreviewWidth, maxPreviewHeight * previewAspect)
-    readonly property real previewH: previewW / previewAspect
+
+    readonly property int previewW: Math.round(Math.min(maxPreviewWidth, maxPreviewHeight * previewAspect))
+    readonly property int previewH: Math.round(previewW / previewAspect)
 
     readonly property int toolbarBtnHeight: Math.round(44 * Theming.paddingMultiplier)
     readonly property int toolbarPadding: Math.round(6 * Theming.paddingMultiplier)
@@ -43,7 +44,6 @@ PanelWindow {
     // --- Signals ---
     signal saveRequested
     signal editRequested
-    signal deleteRequested
     signal dismissRequested
 
     // --- Window Settings ---
@@ -157,6 +157,7 @@ PanelWindow {
                     anchors.fill: parent
                     anchors.margins: root.borderWidth
                     radius: Math.max(0, Theming.radiusLg - root.borderWidth)
+                    color: "black"
                     visible: false
                     layer.enabled: true
                 }
@@ -286,29 +287,29 @@ PanelWindow {
                         }
                     }
 
-                    // Delete button
+                    // Dismiss button
                     Rectangle {
-                        id: deleteBtn
+                        id: dismissBtn
 
                         Layout.preferredWidth: root.toolbarBtnHeight
                         Layout.preferredHeight: root.toolbarBtnHeight
                         radius: root.toolbarBtnHeight / 2
-                        color: deleteMa.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                        color: dismissMa.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
 
                         MatusIcon {
                             anchors.centerIn: parent
-                            text: "delete"
+                            text: "close"
                             font.pixelSize: Theming.iconSize
-                            color: deleteMa.containsMouse ? Theming.error : Theming.surfaceOn
+                            color: dismissMa.containsMouse ? Theming.error : Theming.surfaceOn
                         }
 
                         MouseArea {
-                            id: deleteMa
+                            id: dismissMa
 
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: root.deleteRequested()
+                            onClicked: root.dismissRequested()
                         }
                     }
                 }

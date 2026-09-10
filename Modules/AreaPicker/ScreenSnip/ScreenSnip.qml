@@ -183,7 +183,6 @@ Item {
         screen: root.lastSnipScreen
         onSaveRequested: root.saveSnip()
         onEditRequested: root.editSnip()
-        onDeleteRequested: root.deleteSnip()
         onDismissRequested: root.dismissPreview()
     }
 
