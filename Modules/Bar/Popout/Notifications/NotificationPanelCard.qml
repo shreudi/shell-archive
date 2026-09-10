@@ -201,30 +201,16 @@ Item {
                         height: Theming.spacing
                     }
 
-                    RowLayout {
+                    // Action buttons with integrated dismiss button
+                    NotificationActions {
+                        id: notifActions
+
                         width: parent.width
-                        spacing: Theming.spacing
-                        visible: root.notifData && root.notifData.actions && root.notifData.actions.length > 0
-                        height: visible ? implicitHeight : 0
-
-                        NotificationActions {
-                            id: notifActions
-
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            notifData: root.notifData
-                            onInvoked: root.actionInvoked()
-                        }
-
-                        MatusButton {
-                            Layout.alignment: Qt.AlignVCenter
-                            size: MatusButton.Size.XS
-                            showText: false
-                            iconName: "close"
-                            customColor: notifActions.btnColor
-                            customTextColor: notifActions.labelColor
-                            onClicked: exitAnim.start()
-                        }
+                        visible: root.hasActions
+                        showDismiss: true
+                        notifData: root.notifData
+                        onInvoked: root.actionInvoked()
+                        onDismissRequested: exitAnim.start()
                     }
 
                     // bottom spacer

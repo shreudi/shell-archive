@@ -4,10 +4,12 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 
-// Squircle-styled popup toast card supporting deck-stack peeking, hover expansion, smart icon symbols, and swipe-to-dismiss
+// Squircle-styled popup toast card supporting deck-stack peeking, smooth body & action expansion,
+// rich markdown preview, inline actions, and swipe-to-dismiss.
 Item {
     id: root
 
@@ -19,6 +21,15 @@ Item {
     readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
+
+    // --- Expand & Body Sizing State ---
+    property bool expanded: false
+    property bool expanding: false
+    readonly property bool hasBody: !!(root.notifData && root.notifData.body && root.notifData.body !== "")
+    readonly property bool hasActions: !!(root.notifData && root.notifData.actions && root.notifData.actions.length > 0)
+    readonly property real singleLineHeight: Math.ceil(singleLineMetrics.height)
+    readonly property real collapsedBodyHeight: Math.min(singleLineHeight, bodyText.implicitHeight)
+    readonly property bool hasExpandableContent: (root.hasBody && bodyText.implicitHeight > (root.collapsedBodyHeight + 2)) || root.hasActions
 
     // --- Stack Geometry & State ---
     readonly property real fanProgress: ListView.view ? ListView.view.fanProgress : 0.0
@@ -35,7 +46,7 @@ Item {
 
     property real collapseFactor: 1.0
 
-    // --- Visual Config ---
+    // --- Visual Config & Heights ---
     readonly property bool showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
     readonly property bool hasTimeout: root.notifData && root.notifData.effectiveTimeout > 0
     readonly property real targetCardHeight: Math.max(70, layout.implicitHeight + Theming.panelPadding * 2 + (root.hasTimeout ? Theming.spacingLg : 0))
@@ -50,7 +61,7 @@ Item {
     readonly property int leftSwipeBuffer: Math.max(overshootBuffer * 4, cardWidth)
     readonly property int rightSwipeBuffer: overshootBuffer
 
-    // --- State ---
+    // --- Drag & Exit State ---
     readonly property bool exiting: ListView.view ? ListView.view.isExiting(root.notifData) : false
     property real dragX: 0
     property bool snapping: false
@@ -99,9 +110,26 @@ Item {
             root.startExit();
     }
 
+    onExpandedChanged: {
+        root.expanding = root.expanded;
+        if (root.expanded && root.notifData) {
+            root.notifData.pauseTimer();
+        } else if (!root.expanded && !root.dragActive && (!ListView.view || !ListView.view.interacted) && root.notifData) {
+            root.notifData.resumeTimer();
+        }
+    }
+
     Component.onCompleted: {
         root.lastDepth = root.depth;
         entryAnim.start();
+    }
+
+    TextMetrics {
+        id: singleLineMetrics
+
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSizeSmall
+        text: "Ag"
     }
 
     Timer {
@@ -221,7 +249,7 @@ Item {
         width: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
         height: contentCard.height
 
-        // Card background rectangle with elevation and opacity
+        // Card background rectangle with elevation, and interaction handlers
         Rectangle {
             id: contentCard
 
@@ -230,14 +258,26 @@ Item {
             height: root.targetCardHeight
             radius: Theming.radiusLg
             color: Theming.surfaceContainer
-            border.width: root.isCritical ? 1 : 0
-            border.color: root.isCritical ? Theming.error : "transparent"
             opacity: 1.0 - 0.15 * root.depth * (1.0 - root.fanProgress)
-            layer.enabled: swipeHandler.active || root.removing || root.snapping || entryAnim.running
-            layer.smooth: true
 
-            // Card content: header row, body text, and inline actions
-            ColumnLayout {
+            // Mouse interaction: Right-click toggles expand, Middle-click dismisses
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton | Qt.MiddleButton
+                z: 0
+
+                onClicked: function (mouse) {
+                    if (mouse.button === Qt.RightButton) {
+                        if (root.hasExpandableContent)
+                            root.expanded = !root.expanded;
+                    } else if (mouse.button === Qt.MiddleButton) {
+                        root.dismissRequested();
+                    }
+                }
+            }
+
+            // Card content: header and expandable content column
+            Column {
                 id: layout
 
                 anchors.left: parent.left
@@ -246,9 +286,11 @@ Item {
                 anchors.margins: Theming.panelPadding
                 spacing: Theming.spacingSm
 
-                // Header row: icon on left, text details in middle
+                // Header row: icon, metadata/summary column, and expand chevron
                 RowLayout {
-                    Layout.fillWidth: true
+                    id: headerRow
+
+                    width: parent.width
                     spacing: Theming.spacing
 
                     NotificationIcon {
@@ -258,10 +300,10 @@ Item {
                         squircle: true
                     }
 
-                    // Text column: app name meta row + summary + body
+                    // Text column: App metadata and summary
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: Theming.spacingSm
+                        spacing: 2
 
                         // Meta row: App Name in primary color, relative timestamp on the right
                         RowLayout {
@@ -269,7 +311,6 @@ Item {
                             spacing: Theming.spacing
 
                             Text {
-                                Layout.fillWidth: true
                                 text: root.notifData ? root.notifData.displayAppName : ""
                                 color: root.isCritical ? Theming.error : Theming.primary
                                 font.family: Theming.fontFamily
@@ -289,7 +330,7 @@ Item {
                                 text: root.relativeTime
                                 color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmallie
+                                font.pixelSize: Theming.fontSizeSmall
                             }
                         }
 
@@ -304,17 +345,61 @@ Item {
                             elide: Text.ElideRight
                             maximumLineCount: 1
                         }
+                    }
 
-                        // Body text with markdown auto-detection and URL link activation
+                    // Expand / collapse chevron button
+                    MatusIconButton {
+                        Layout.alignment: Qt.AlignTop
+                        visible: root.hasExpandableContent && root.isInteractive
+                        iconName: "expand_more"
+                        iconColor: root.isCritical ? Theming.error : root.contentColor
+                        customBgColor: root.isCritical ? Theming.withAlpha(Theming.error, 0.18) : Theming.surfaceContainerHighest
+                        rotation: root.expanded ? 180 : 0
+                        restShape: MaterialShape.Shape.Circle
+                        morphShape: MaterialShape.Shape.Circle
+                        onClicked: root.expanded = !root.expanded
+
+                        Behavior on rotation {
+                            MatusAnim {
+                                type: MatusAnim.Standard
+                            }
+                        }
+                    }
+                }
+
+                // Expandable content container: clips to 1 line of body when collapsed, unrolls body + actions on expand
+                Item {
+                    id: bodyContainer
+
+                    x: Theming.iconCircleSize + Theming.spacing
+                    width: parent.width - (Theming.iconCircleSize + Theming.spacing)
+                    height: root.expanded ? expandedContent.implicitHeight : (root.hasBody ? root.collapsedBodyHeight : 0)
+                    visible: root.hasBody || root.hasActions
+                    clip: true
+
+                    Behavior on height {
+                        MatusAnim {
+                            type: root.expanding ? MatusAnim.Emphasized : MatusAnim.Standard
+                        }
+                    }
+
+                    Column {
+                        id: expandedContent
+
+                        width: parent.width
+                        spacing: Theming.spacingSm
+
                         Text {
-                            Layout.fillWidth: true
+                            id: bodyText
+
+                            width: parent.width
+                            visible: root.hasBody
                             text: root.notifData ? root.notifData.body : ""
-                            visible: text !== ""
                             color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSmall
                             wrapMode: Text.WordWrap
-                            maximumLineCount: 2
+                            maximumLineCount: 10
                             elide: Text.ElideRight
                             textFormat: (root.notifData && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
                             onLinkActivated: function (link) {
@@ -322,35 +407,18 @@ Item {
                                     Qt.openUrlExternally(link);
                             }
                         }
-                    }
-                }
 
-                // Inline notification action buttons + dismiss button on the right
-                RowLayout {
-                    visible: notifActions.visible && root.isInteractive
-                    Layout.fillWidth: true
-                    Layout.topMargin: Theming.spacingSm
-                    spacing: Theming.spacingSm
+                        // Notification action buttons + integrated dismiss button
+                        NotificationActions {
+                            id: notifActions
 
-                    NotificationActions {
-                        id: notifActions
-
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignVCenter
-                        notifData: root.notifData
-                        enabled: root.isInteractive
-                    }
-
-                    MatusButton {
-                        Layout.alignment: Qt.AlignVCenter
-                        Layout.preferredWidth: height
-                        size: MatusButton.Size.XXS
-                        showText: false
-                        iconName: "close"
-                        customColor: notifActions.btnColor
-                        customTextColor: notifActions.labelColor
-                        enabled: root.isInteractive
-                        onClicked: root.dismissRequested()
+                            width: parent.width
+                            visible: root.hasActions && root.isInteractive
+                            showDismiss: true
+                            notifData: root.notifData
+                            enabled: root.isInteractive
+                            onDismissRequested: root.dismissRequested()
+                        }
                     }
                 }
             }

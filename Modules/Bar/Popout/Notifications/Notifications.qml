@@ -199,6 +199,7 @@ PanelWindow {
             property int fanGap: root.fanGap
             property int activeDrags: 0
             readonly property bool dragActive: activeDrags > 0
+            readonly property bool interacted: root.interacted
 
             function isExiting(item) {
                 return root.isExiting(item);
