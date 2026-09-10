@@ -25,6 +25,7 @@ Rectangle {
     property int size: MatusButton.Size.M
     property var customColor: null
     property var customTextColor: null
+    readonly property alias hovered: ma.containsMouse
 
     readonly property real _heightXxs: Math.round(28 * Theming.paddingMultiplier)
     readonly property real _heightXs: Math.round(32 * Theming.paddingMultiplier)

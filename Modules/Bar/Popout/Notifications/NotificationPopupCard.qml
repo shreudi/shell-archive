@@ -21,6 +21,8 @@ Item {
     readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
+    // Cursor is anywhere interactive on the card: body fill, chevron, or action buttons
+    readonly property bool hovered: hoverArea.containsMouse || chevronBtn.hovered || notifActions.hovered
 
     // --- Expand & Body Sizing State ---
     property bool expanded: false
@@ -260,9 +262,13 @@ Item {
             color: Theming.surfaceContainer
             opacity: 1.0 - 0.15 * root.depth * (1.0 - root.fanProgress)
 
-            // Mouse interaction: Right-click toggles expand, Middle-click dismisses
+            // Mouse interaction: body hover (deepest-wins lets buttons keep their own),
+            // right-click toggles expand, middle-click dismisses
             MouseArea {
+                id: hoverArea
+
                 anchors.fill: parent
+                hoverEnabled: true
                 acceptedButtons: Qt.RightButton | Qt.MiddleButton
                 z: 0
 
@@ -349,6 +355,8 @@ Item {
 
                     // Expand / collapse chevron button
                     MatusIconButton {
+                        id: chevronBtn
+
                         Layout.alignment: Qt.AlignTop
                         visible: root.hasExpandableContent && root.isInteractive
                         iconName: "expand_more"

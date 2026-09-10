@@ -57,7 +57,7 @@ PanelWindow {
     readonly property real stackTopY: Math.max(0, root.height - root.bottomSwipeBuffer - popupListView.contentHeight)
 
     // --- Fan & Hover State ---
-    readonly property bool interacted: (hoverArea.containsMouse || popupListView.dragActive) && root.hasPopups
+    readonly property bool interacted: (hoverArea.containsMouse || popupListView.cardsHovered || popupListView.dragActive) && root.hasPopups
     readonly property bool expanded: root.interacted || fanHoldTimer.running
     property real fanProgress: root.expanded ? 1.0 : 0.0
     property bool lastInteractionWasDrag: false // to track interaction was swipe/drag
@@ -176,7 +176,9 @@ PanelWindow {
         target: MatusNotificationService
     }
 
-    // Hover detection over popup stack: expands stack and pauses dismiss timers
+    // Empty-space hover over the popup stack (cards cover it and take priority;
+    // card + button hover is aggregated separately via cardsHovered, since a
+    // hover-enabled MouseArea leaf blocks all other hover delivery)
     MouseArea {
         id: hoverArea
 
@@ -186,7 +188,6 @@ PanelWindow {
         height: Math.round(root.height - root.stackTopY)
         hoverEnabled: true
         acceptedButtons: Qt.NoButton
-        z: 200
     }
 
     // Bottom-to-top popup deck ListView container anchored to bottom
@@ -203,7 +204,9 @@ PanelWindow {
             property int peek: root.peek
             property int fanGap: root.fanGap
             property int activeDrags: 0
+            property int hoveredCards: 0
             readonly property bool dragActive: activeDrags > 0
+            readonly property bool cardsHovered: hoveredCards > 0
             readonly property bool interacted: root.interacted
 
             function isExiting(item) {
@@ -229,6 +232,8 @@ PanelWindow {
             }
 
             delegate: NotificationPopupCard {
+                id: card
+
                 onDismissRequested: {
                     if (notifData)
                         MatusNotificationService.dismissPopup(notifData);
@@ -239,9 +244,13 @@ PanelWindow {
                     fanHoldTimer.restart();
                 }
 
+                onHoveredChanged: popupListView.hoveredCards += card.hovered ? 1 : -1
+
                 Component.onDestruction: {
                     if (dragActive)
                         popupListView.activeDrags -= 1;
+                    if (card.hovered)
+                        popupListView.hoveredCards -= 1;
                 }
             }
         }
