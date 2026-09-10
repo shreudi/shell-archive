@@ -6,8 +6,6 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Drawer background shape: mirrors DrawersContent's animated geometry.
-// Hide/reveal uses clipping
 Item {
     id: root
 
@@ -15,7 +13,6 @@ Item {
     property var drawers: null
 
     // --- Drawer Geometry Mappings ---
-    // Mirrors sourced from the content host so the geometry formulas live once.
     readonly property int frameInset: drawers ? drawers.frameInset : 0
     readonly property real roundedCornerRadius: drawers ? drawers.roundedCornerRadius : Theming.bulgeSizeSm
     readonly property real drawerRadius: Theming.radiusLg
@@ -41,7 +38,6 @@ Item {
         }
     }
 
-    // Mirror of DrawersContent's revealProgress
     Behavior on drawerRevealProgress {
         MatusAnim {
             type: MatusAnim.Standard
@@ -57,47 +53,26 @@ Item {
         width: pillWidth + 2 * Theming.bulgeSizeSm
         height: (root.drawerShapeHeight + Theming.bulgeSizeSm) * root.drawerRevealProgress
         anchors.bottom: parent.bottom
-        // Overlap with the frame ring by 1px so the dock's bottom edge properly connects
-        // this is because of the ring's AA-softened inner edge which is 1px wide
         anchors.bottomMargin: root.frameInset - 1
         anchors.horizontalCenter: parent.horizontalCenter
+
+        // standard hardware clipping handles the slicing smoothly
+        // without integer-snapping jitter from layer textures
         clip: true
-        layer.enabled: true
-        layer.smooth: true
 
         Item {
             id: drawerShapes
 
             width: parent.width
-            // Pinned at full height — the top rounding never moves. The
-            // retracting clip edge flattens the body first and slices the
-            // rounding only in the final stretch (jelly flattening).
             height: root.drawerShapeHeight
             anchors.bottom: parent.bottom
 
-            // Main body
-            ClippingRectangle {
-                id: drawerBody
-
-                x: Theming.bulgeSizeSm - 1
-                width: drawerVisuals.pillWidth + 2
-                height: parent.height
-                anchors.bottom: parent.bottom
-                antialiasing: true
-                color: Theming.surface
-                topLeftRadius: root.drawerRadius
-                topRightRadius: root.drawerRadius
-                bottomLeftRadius: 0
-                bottomRightRadius: 0
-            }
-
-            // Left concave fillet bridging body to frame ring — pinned.
-            // Sliced strictly by the traveling clip edge; the fillet sits at
-            // the clip anchor, so visible height is just the edge distance.
+            // Left concave fillet (pinned to native left anchor)
             Item {
-                x: 0
+                id: leftFillet
+                anchors.left: parent.left
                 width: root.roundedCornerRadius
-                height: Math.max(0, Math.min(root.roundedCornerRadius, drawerVisuals.height))
+                height: root.roundedCornerRadius
                 anchors.bottom: parent.bottom
                 clip: true
 
@@ -109,11 +84,12 @@ Item {
                 }
             }
 
-            // Right concave fillet
+            // Right concave fillet (pinned natively to the moving right edge!)
             Item {
-                x: parent.width - root.roundedCornerRadius
+                id: rightFillet
+                anchors.right: parent.right
                 width: root.roundedCornerRadius
-                height: Math.max(0, Math.min(root.roundedCornerRadius, drawerVisuals.height))
+                height: root.roundedCornerRadius
                 anchors.bottom: parent.bottom
                 clip: true
 
@@ -123,6 +99,27 @@ Item {
                     color: Theming.surface
                     anchors.bottom: parent.bottom
                 }
+            }
+
+            // Main body (stretches implicitly between the two fillets)
+            ClippingRectangle {
+                id: drawerBody
+
+                // This replaces the manual `x` and `width` calculations.
+                // The -1 margins maintain your 1px overlap to prevent rendering seams.
+                anchors.left: leftFillet.right
+                anchors.leftMargin: -1
+                anchors.right: rightFillet.left
+                anchors.rightMargin: -1
+
+                height: parent.height
+                anchors.bottom: parent.bottom
+                antialiasing: true
+                color: Theming.surface
+                topLeftRadius: root.drawerRadius
+                topRightRadius: root.drawerRadius
+                bottomLeftRadius: 0
+                bottomRightRadius: 0
             }
         }
     }
