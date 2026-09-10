@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Clickable swatch tile chrome shared by the Style page pickers — scrim,
@@ -35,8 +36,8 @@ Rectangle {
         color: Theming.withAlpha(tile.active ? Theming.primaryOn : Theming.primary, tile.stateOpacity)
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort3
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }
@@ -71,24 +72,20 @@ Rectangle {
     }
 
     Behavior on radius {
-        NumberAnimation {
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastSpatial
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 
     Behavior on color {
-        ColorAnimation {
-            duration: MatusMotion.durationShort3
+        MatusColorAnim {
+            type: MatusAnim.FastEffects
         }
     }
 
     Behavior on scale {
-        NumberAnimation {
-            duration: MatusMotion.durationFastEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastEffects
+        MatusAnim {
+            type: MatusAnim.FastEffects
         }
     }
 }

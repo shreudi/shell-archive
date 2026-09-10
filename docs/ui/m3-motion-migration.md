@@ -111,15 +111,19 @@ Behavior on color {
 
 ## 4. Phased Migration Roadmap
 
-### Phase 1: Core Primitives (`Components/`)
-- [ ] **`Components/Buttons/`**:
-  - `MatusButton.qml`: Replace inline scale/opacity animations with `MatusAnim { type: MatusAnim.FastSpatial }` and `MatusColorAnim`.
-  - `MatusIconButton.qml`: Standardize hover/press transitions with `MatusAnim { type: MatusAnim.FastEffects }`.
-  - `MatusConnectedButton.qml`: Replace segmented button state transitions with `MatusAnim { type: MatusAnim.EmphasizedSmall }`.
-  - `MatusToggleSwitch.qml`: Use `MatusAnim { type: MatusAnim.FastEffects }` for handle slide & track recolor.
-- [ ] **`Components/Rows/` & `Components/Sliders/`**:
-  - `MatusConnectedRow.qml` & `MatusConnectedRect.qml`: Migrate card connection bounds animations to `MatusAnim`.
-  - `MatusSlider.qml` & `MatusWaveSlider.qml`: Use `MatusAnim { type: MatusAnim.StandardSmall }` for track & thumb width morphing.
+### Phase 1: Core Primitives (`Components/`) — DONE
+- [x] **Prerequisite**: `MatusColorAnim.qml` gained a `type` property (reuses `MatusAnim.Type`, effects family only — color never overshoots; unknown values fall back to `SlowEffects`).
+- [x] **`Components/Buttons/`**:
+  - `MatusButton.qml`: Corner radius morphs → `MatusAnim { type: MatusAnim.FastSpatial }`, hover state overlay → `MatusColorAnim { type: MatusAnim.FastEffects }`, width morph → `MatusAnim { type: MatusAnim.StandardSmall }` (utilitarian layout shift).
+  - `MatusIconButton.qml`: Background + icon hover/press recolors → `MatusColorAnim { type: MatusAnim.FastEffects }`.
+  - `MatusConnectedButton.qml`: Segment color transitions → `MatusColorAnim { type: MatusAnim.FastEffects }`, selection radius morphs → `MatusAnim { type: MatusAnim.EmphasizedSmall }`.
+  - `MatusToggleSwitch.qml`: Track recolor (new `Behavior on color`) + outline fade → FastEffects family. **DEVIATION**: handle slide stays `MatusAnim { type: MatusAnim.FastSpatial }`, not FastEffects — the thumb's overshoot amplification (`_amplifiedX`) needs the spline to pass 1.0; an effects curve would neutralize it and kill the expressive bounce.
+- [x] **`Components/Rows/` & `Components/Sliders/`**:
+  - `MatusConnectedRow.qml` & `MatusConnectedRect.qml`: Hover recolor → `MatusColorAnim { type: MatusAnim.FastEffects }`; card connection bounds → `MatusAnim { type: MatusAnim.FastSpatial }`.
+  - `MatusSlider.qml` & `MatusWaveSlider.qml`: Track/thumb morphs → `MatusAnim { type: MatusAnim.StandardSmall }` (slider handle size, `_animPosition` value settle, wave handle height, wave amplitude/line-width flatten). Wave track colors → `MatusColorAnim { type: MatusAnim.DefaultEffects }`. Wave `_pos` value-tracking and the bouncy `_revealAnimation` deliberately retain `DefaultSpatial`.
+  - Not in scope / deliberate skips: `MatusProgressIndicator.qml` (caller-controlled `animationDuration` Linear smoothing — a token wrapper would break its public API), `MaterialLoadingIndicator.qml` (pure spring/cycle physics, no token Behaviors).
+  - Follow-up sweep beyond the original spec: `MatusSplitButton.qml` (colors → FastEffects, chevron rotation → DefaultSpatial, flyout yScale/opacity → FastSpatial/FastEffects, corner morphs → EmphasizedSmall), `MatusCircularProgress.qml` (sweep → FastSpatial), `MatusLoadingIndicator.qml` (idle fade → DefaultEffects), `MatusResetButton.qml` (opacity → FastEffects), `MatusScrollBar.qml` (opacity → FastEffects), `MatusFadeEffect.qml` (edge fades → SlowEffects), `MatusDetailHost.qml` (height → single `MatusAnim` with a directional `type:` binding — the gotchas curve-split rule expressed through the wrapper), `ControlCenter/QuickActionButton.qml` and `Hub/GridTile.qml` (mirror MatusButton).
+  - Final deliberate keeps in `Components/` (raw animation blocks are correct here): `MatusRipple.qml` (imperative one-shot choreography with hand-tuned pause/fade), `MatusProgressIndicator.qml` (caller-controlled `animationDuration` API), `MatusCenteredModal.qml` (animation-config public API with raw enter/exit curves + close-finish lifecycle on the Behavior), `MatusWaveSlider.qml` (`_pos` value-tracking, bouncy `_revealAnimation`, wave phase cycle), and the `Animations/` preset primitives themselves. Remaining inline blocks in `Modules/` are Phase 2/3 scope.
 
 ### Phase 2: Bar & Widgets (`Modules/Bar/`)
 - [ ] **`MaterialWorkspaces.qml` & `Workspaces.qml`**:

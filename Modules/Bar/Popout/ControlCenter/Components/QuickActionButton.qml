@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // CC quick-action tile: pill-to-square radius morph paired with
@@ -36,8 +37,8 @@ Rectangle {
         color: Theming.withAlpha(root.active ? Theming.primaryOn : Theming.primary, root.stateOpacity)
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort3
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }
@@ -59,8 +60,8 @@ Rectangle {
         font.pixelSize: root.iconSize
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort3
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }
@@ -78,16 +79,14 @@ Rectangle {
     }
 
     Behavior on radius {
-        NumberAnimation {
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastSpatial
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 
     Behavior on color {
-        ColorAnimation {
-            duration: MatusMotion.durationShort3
+        MatusColorAnim {
+            type: MatusAnim.FastEffects
         }
     }
 }

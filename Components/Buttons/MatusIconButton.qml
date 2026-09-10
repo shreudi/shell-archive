@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
@@ -84,8 +85,8 @@ Rectangle {
         rotation: leapRotation
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort4
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
 
@@ -132,8 +133,8 @@ Rectangle {
         z: 1
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort3
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
 

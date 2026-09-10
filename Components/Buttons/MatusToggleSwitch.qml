@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 Rectangle {
@@ -73,19 +74,25 @@ Rectangle {
         onClicked: root.toggled()
     }
 
-    Behavior on border.width {
-        NumberAnimation {
-            duration: MatusMotion.durationFastEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastEffects
+    // Track recolor (FastEffects: colors never overshoot).
+    Behavior on color {
+        MatusColorAnim {
+            type: MatusAnim.FastEffects
         }
     }
 
+    Behavior on border.width {
+        MatusAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
+
+    // FastSpatial, not FastEffects: the thumb's overshoot amplification in
+    // _amplifiedX needs the spline to pass 1.0 — an effects curve would
+    // neutralize it and kill the expressive bounce.
     Behavior on _progress {
-        NumberAnimation {
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastSpatial
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 }

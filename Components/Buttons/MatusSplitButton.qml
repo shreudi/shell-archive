@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 Item {
@@ -126,10 +127,8 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: MatusMotion.durationFastEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastEffects
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
                 }
@@ -147,10 +146,8 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
 
                     Behavior on color {
-                        ColorAnimation {
-                            duration: MatusMotion.durationFastEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastEffects
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
                 }
@@ -171,10 +168,8 @@ Item {
             }
 
             Behavior on color {
-                ColorAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
         }
@@ -210,18 +205,14 @@ Item {
                 rotation: root.expanded ? 180 : 0
 
                 Behavior on rotation {
-                    NumberAnimation {
-                        duration: MatusMotion.durationDefaultSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveDefaultSpatial
+                    MatusAnim {
+                        type: MatusAnim.DefaultSpatial
                     }
                 }
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: MatusMotion.durationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }
@@ -237,26 +228,20 @@ Item {
             }
 
             Behavior on color {
-                ColorAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
 
             Behavior on topLeftRadius {
-                NumberAnimation {
-                    duration: MatusMotion.durationShort3
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveStandardDecel
+                MatusAnim {
+                    type: MatusAnim.EmphasizedSmall
                 }
             }
 
             Behavior on bottomLeftRadius {
-                NumberAnimation {
-                    duration: MatusMotion.durationShort3
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveStandardDecel
+                MatusAnim {
+                    type: MatusAnim.EmphasizedSmall
                 }
             }
         }
@@ -337,10 +322,8 @@ Item {
                         yScale: 0.1
 
                         Behavior on yScale {
-                            NumberAnimation {
-                                duration: MatusMotion.durationFastSpatial
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: MatusMotion.curveFastSpatial
+                            MatusAnim {
+                                type: MatusAnim.FastSpatial
                             }
                         }
                     }
@@ -450,18 +433,14 @@ Item {
                                 }
 
                                 Behavior on color {
-                                    ColorAnimation {
-                                        duration: MatusMotion.durationFastEffects
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: MatusMotion.curveFastEffects
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
                                     }
                                 }
 
                                 Behavior on radius {
-                                    NumberAnimation {
-                                        duration: MatusMotion.durationShort3
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: MatusMotion.curveStandardDecel
+                                    MatusAnim {
+                                        type: MatusAnim.EmphasizedSmall
                                     }
                                 }
                             }
@@ -469,10 +448,8 @@ Item {
                     }
 
                     Behavior on opacity {
-                        NumberAnimation {
-                            duration: MatusMotion.durationFastEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastEffects
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
                 }

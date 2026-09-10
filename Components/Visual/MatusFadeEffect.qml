@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.Core
+import qs.Components.Animations
 
 // Shared edge-fade mask for any Flickable-derived view (Flickable, ListView,
 // GridView). Assign as the view's layer.effect and pass the view back-reference:
@@ -65,18 +66,14 @@ MultiEffect {
     }
 
     Behavior on topFadeOpacity {
-        NumberAnimation {
-            duration: MatusMotion.durationSlowEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveSlowEffects
+        MatusAnim {
+            type: MatusAnim.SlowEffects
         }
     }
 
     Behavior on bottomFadeOpacity {
-        NumberAnimation {
-            duration: MatusMotion.durationSlowEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveSlowEffects
+        MatusAnim {
+            type: MatusAnim.SlowEffects
         }
     }
 }

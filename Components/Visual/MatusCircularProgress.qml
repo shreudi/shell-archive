@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.Core
+import qs.Components.Animations
 
 Item {
     id: root
@@ -172,10 +173,8 @@ Item {
     Behavior on _sweepAngle {
         enabled: !indeterminate
 
-        NumberAnimation {
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastSpatial
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 

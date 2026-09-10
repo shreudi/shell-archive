@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 
 // Material Android linear indeterminate progress bar (the "disjoint" variant).
 // Two primary segments sweep left→right with staggered timing over a 1800ms
@@ -76,8 +77,8 @@ Item {
         opacity: root.running ? 1 : 0
 
         Behavior on opacity {
-            NumberAnimation {
-                duration: MatusMotion.durationShort4
+            MatusAnim {
+                type: MatusAnim.DefaultEffects
             }
         }
 

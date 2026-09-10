@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 
 // Material 3 Expressive Wave Slider (Figma Spec Geometry)
 // Features: 16px thick track, 4x44 pill handle, 6px track gaps,
@@ -171,10 +172,8 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationDefaultEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultEffects
+            MatusColorAnim {
+                type: MatusAnim.DefaultEffects
             }
         }
 

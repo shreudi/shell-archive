@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Templates as T
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 T.Slider {
@@ -231,16 +232,14 @@ T.Slider {
         radius: width / 2
 
         Behavior on width {
-            NumberAnimation {
-                duration: MatusMotion.durationShort3
-                easing.type: Easing.OutQuad
+            MatusAnim {
+                type: MatusAnim.StandardSmall
             }
         }
 
         Behavior on height {
-            NumberAnimation {
-                duration: MatusMotion.durationShort3
-                easing.type: Easing.OutQuad
+            MatusAnim {
+                type: MatusAnim.StandardSmall
             }
         }
     }
@@ -248,10 +247,8 @@ T.Slider {
     Behavior on _animPosition {
         enabled: !pressed
 
-        NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        MatusAnim {
+            type: MatusAnim.StandardSmall
         }
     }
 

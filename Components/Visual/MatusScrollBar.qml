@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import qs.Core
+import qs.Components.Animations
 
 // M3-style progress-indicator scrollbar with disconnected capsule tracks & handle and active-scroll fade.
 // Pattern: latched active flag set on flickable motion, cleared by a hide
@@ -121,8 +122,8 @@ ScrollBar {
     }
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: MatusMotion.durationShort3
+        MatusAnim {
+            type: MatusAnim.FastEffects
         }
     }
 }

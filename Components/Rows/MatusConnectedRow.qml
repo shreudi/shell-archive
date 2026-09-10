@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Rows
 import qs.Components.Visual
 
@@ -44,8 +45,8 @@ MatusConnectedRect {
         visible: root.interactive && ma.containsMouse
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort3
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }

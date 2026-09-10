@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 Item {
@@ -94,10 +95,8 @@ Item {
                         Layout.alignment: Qt.AlignVCenter
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: MatusMotion.durationFastEffects
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: MatusMotion.curveFastEffects
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }
@@ -116,10 +115,8 @@ Item {
                         Layout.alignment: Qt.AlignVCenter
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: MatusMotion.durationFastEffects
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: MatusMotion.curveFastEffects
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }
@@ -146,42 +143,32 @@ Item {
                 }
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: MatusMotion.durationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
 
                 Behavior on topLeftRadius {
-                    NumberAnimation {
-                        duration: MatusMotion.durationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastSpatial
+                    MatusAnim {
+                        type: MatusAnim.EmphasizedSmall
                     }
                 }
 
                 Behavior on topRightRadius {
-                    NumberAnimation {
-                        duration: MatusMotion.durationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastSpatial
+                    MatusAnim {
+                        type: MatusAnim.EmphasizedSmall
                     }
                 }
 
                 Behavior on bottomLeftRadius {
-                    NumberAnimation {
-                        duration: MatusMotion.durationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastSpatial
+                    MatusAnim {
+                        type: MatusAnim.EmphasizedSmall
                     }
                 }
 
                 Behavior on bottomRightRadius {
-                    NumberAnimation {
-                        duration: MatusMotion.durationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastSpatial
+                    MatusAnim {
+                        type: MatusAnim.EmphasizedSmall
                     }
                 }
             }

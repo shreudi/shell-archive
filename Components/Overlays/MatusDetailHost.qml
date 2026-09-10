@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Overlays
 
 // Warm detail viewport: animates its height open/closed and keeps the detail
@@ -76,11 +77,11 @@ Item {
         sourceComponent: root.sourceComponent
     }
 
+    // Directional curve split (gotchas: collapse must never overshoot) —
+    // expressed by swapping the wrapper's type instead of raw curves.
     Behavior on height {
-        NumberAnimation {
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: root.expanding ? MatusMotion.curveFastSpatial : MatusMotion.curveFastEffects
+        MatusAnim {
+            type: root.expanding ? MatusAnim.FastSpatial : MatusAnim.SlowEffects // slow on close
         }
     }
 

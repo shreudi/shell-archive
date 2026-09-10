@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 
 // Thin wrapper around MatusIconButton sized for settings reset use.
 MatusIconButton {
@@ -18,8 +19,8 @@ MatusIconButton {
     opacity: visible ? (hovered ? 1 : Theming.opacityHint) : 0
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: MatusMotion.durationShort3
+        MatusAnim {
+            type: MatusAnim.FastEffects
         }
     }
 }
