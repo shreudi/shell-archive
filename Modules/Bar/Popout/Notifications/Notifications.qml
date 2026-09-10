@@ -60,6 +60,7 @@ PanelWindow {
     readonly property bool interacted: (hoverArea.containsMouse || popupListView.dragActive) && root.hasPopups
     readonly property bool expanded: root.interacted || fanHoldTimer.running
     property real fanProgress: root.expanded ? 1.0 : 0.0
+    property bool lastInteractionWasDrag: false // to track interaction was swipe/drag
 
     function isExiting(item) {
         if (!item)
@@ -99,12 +100,16 @@ PanelWindow {
     }
 
     onInteractedChanged: {
+        if (root.interacted) {
+            root.lastInteractionWasDrag = false;
+        } else if (!root.lastInteractionWasDrag) {
+            // Hover-only leave: no hold wait, countdown resumes right away
+            MatusNotificationService.setPopupsPaused(false);
+        }
         fanHoldTimer.restart();
     }
 
-    // Pausing happens the moment the deck expands; resuming is deferred to the
-    // collapse landing frame (onFanProgressChanged) so an expiring card can
-    // never start its exit while the deck is still folding
+    // When dragged or swiped set the pause timer
     onExpandedChanged: {
         if (root.expanded)
             MatusNotificationService.setPopupsPaused(true);
@@ -203,6 +208,11 @@ PanelWindow {
 
             function isExiting(item) {
                 return root.isExiting(item);
+            }
+
+            onDragActiveChanged: {
+                if (dragActive)
+                    root.lastInteractionWasDrag = true;
             }
 
             anchors.fill: parent
