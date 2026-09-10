@@ -361,7 +361,7 @@ Item {
                         visible: root.hasExpandableContent && root.isInteractive
                         iconName: "expand_more"
                         iconColor: root.isCritical ? Theming.error : root.contentColor
-                        customBgColor: root.isCritical ? Theming.withAlpha(Theming.error, 0.18) : Theming.surfaceContainerHighest
+                        customBgColor: root.isCritical ? Theming.withAlpha(Theming.error, 0.18) : Theming.surfaceContainerHigh
                         rotation: root.expanded ? 180 : 0
                         restShape: MaterialShape.Shape.Circle
                         morphShape: MaterialShape.Shape.Circle
