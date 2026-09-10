@@ -119,12 +119,14 @@ Item {
     function saveSnip() {
         const saveDir = Quickshell.env("HOME") + "/Pictures/Screenshots";
         const fileName = "screenshot-" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH.mm.ss") + ".png";
+        const savedPath = saveDir + "/" + fileName;
         root.previewOpen = false;
-        Quickshell.execDetached(["bash", "-c", "mkdir -p '" + saveDir + "' && cp '" + root.cropPath + "' '" + saveDir + "/" + fileName + "' && notify-send -a 'ScreenSnip' -i 'file://" + saveDir + "/" + fileName + "' -h 'string:image-path:file://" + saveDir + "/" + fileName + "' -t 4000 'Screenshot saved' 'Saved to: " + saveDir + "/" + fileName + "'"]);
+        // Actionable toast: View opens the image, Folder opens its directory.
+        Quickshell.execDetached(["bash", "-c", "mkdir -p '" + saveDir + "' && cp '" + root.cropPath + "' '" + savedPath + "' && choice=$(notify-send -a 'ScreenSnip' -i 'file://" + savedPath + "' -h 'string:image-path:file://" + savedPath + "' -A 'view=View' -A 'folder=Folder' -t 6000 'Screenshot saved' '" + fileName + "'); case \"$choice\" in view) xdg-open '" + savedPath + "' ;; folder) xdg-open '" + saveDir + "' ;; esac"]);
     }
 
     function editSnip() {
-        // swappy reads the crop directly — keep the file alive, skip cleanup.
+        // swappy reads the crop directly keep the file alive, skip cleanup.
         root.previewOpen = false;
         Quickshell.execDetached(["swappy", "-f", root.cropPath]);
     }
@@ -171,8 +173,6 @@ Item {
                 MatusLogger.error("Snip", "capture chain failed (exit " + code + ")");
                 return;
             }
-            // Toast is fire-and-forget don't make the thumbnail wait on its spawn
-            Quickshell.execDetached(["notify-send", "-a", "ScreenSnip", "-i", "file://" + root.cropPath, "-h", "string:image-path:file://" + root.cropPath, "-t", "4000", "Screenshot copied", "Copied to clipboard"]);
             root.snipEpoch++;
             root.previewOpen = true;
         }
