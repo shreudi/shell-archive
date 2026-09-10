@@ -40,7 +40,7 @@ Item {
 
     Behavior on drawerRevealProgress {
         MatusAnim {
-            type: MatusAnim.Standard
+            type: MatusAnim.SlowEffects
         }
     }
 

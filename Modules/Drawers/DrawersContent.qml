@@ -270,7 +270,7 @@ Item {
     // Matches the bar reveal (BarContent) so bar and drawer rise with one curve/duration.
     Behavior on revealProgress {
         MatusAnim {
-            type: MatusAnim.Standard
+            type: MatusAnim.SlowEffects
         }
     }
 }
