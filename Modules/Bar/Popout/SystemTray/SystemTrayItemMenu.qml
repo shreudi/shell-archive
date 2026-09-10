@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 StackView {
@@ -41,6 +42,15 @@ StackView {
     popExit: SlideTransition {
         fromX: 0
         toX: root.width
+    }
+
+    // Submenu views differ in height: animate here (motion doc §3.1 — single
+    // animation source) so the morph bubbles up through SystemTrayPopup's
+    // plain contentHeight binding into the popout curtain and background.
+    Behavior on implicitHeight {
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
+        }
     }
 
     Component {
@@ -298,6 +308,16 @@ StackView {
                                     }
                                 }
                             }
+
+                            // Preheat submenu children (DBus fetch is async): without
+                            // this the pushed view starts at ~0 height and crawls up,
+                            // restarting the stack's height Behavior every frame — the
+                            // morph reads as a snap. With children cached on the handle,
+                            // currentItem.implicitHeight is settled at push time and the
+                            // Behavior sees one clean write (same as pop).
+                            QsMenuOpener {
+                                menu: itemBg.modelData.hasChildren ? itemBg.modelData : null
+                            }
                         }
                     }
                 }
@@ -311,13 +331,11 @@ StackView {
         property real fromX
         property real toX
 
-        PropertyAnimation {
+        MatusAnim {
             property: "x"
             from: slideTransition.fromX
             to: slideTransition.toX
-            duration: MatusMotion.durationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+            type: MatusAnim.DefaultSpatial
         }
     }
 
