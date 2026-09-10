@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Available-widget pill grid, loaded via source URL inside BarWidgetPicker's
@@ -88,8 +89,8 @@ Rectangle {
                 }
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: MatusMotion.durationShort3
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }

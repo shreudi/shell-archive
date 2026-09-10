@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Components
@@ -73,8 +74,8 @@ HubPageBase {
                     opacity: (pfpMA.containsMouse && faceImage.status === Image.Ready) ? 0.35 : 0.0
 
                     Behavior on opacity {
-                        NumberAnimation {
-                            duration: MatusMotion.durationFastEffects
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
                 }
@@ -89,8 +90,8 @@ HubPageBase {
                     visible: opacity > 0.01
 
                     Behavior on opacity {
-                        NumberAnimation {
-                            duration: MatusMotion.durationFastEffects
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
                         }
                     }
                 }

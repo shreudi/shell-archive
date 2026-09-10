@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Modules.Drawers.Widgets.Dock
 import qs.Modules.Drawers.Widgets.Launcher
@@ -195,10 +196,8 @@ Item {
                 onLauncherRequested: root.toggleLauncher()
 
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: MatusMotion.durationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }
@@ -215,28 +214,24 @@ Item {
                 sourceComponent: Launcher {}
 
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: MatusMotion.durationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }
 
             Behavior on height {
-                NumberAnimation {
-                    duration: MatusMotion.durationDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: (root.reveal && root.revealProgress < 1.0) ? MatusMotion.curveDefaultEffects : MatusMotion.curveDefaultSpatial
+                MatusAnim {
+                    // Effects (no overshoot) while the reveal slide is in flight to avoid a height/Y fight.
+                    type: (root.reveal && root.revealProgress < 1.0) ? MatusAnim.DefaultEffects : MatusAnim.DefaultSpatial
                 }
             }
         }
 
         Behavior on width {
-            NumberAnimation {
-                duration: MatusMotion.durationDefaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: (root.launcherActive && dockInstance.desiredWidth > Theming.dockPanelWidth) ? MatusMotion.curveDefaultEffects : MatusMotion.curveDefaultSpatial
+            MatusAnim {
+                // Suppress spring when the launcher expands into a wide panel — avoids width bounce at pill→panel threshold.
+                type: (root.launcherActive && dockInstance.desiredWidth > Theming.dockPanelWidth) ? MatusAnim.DefaultEffects : MatusAnim.DefaultSpatial
             }
         }
     }
@@ -293,11 +288,10 @@ Item {
         target: MatusOverlays
     }
 
+    // Matches the bar reveal (BarContent) so bar and drawer rise with one curve/duration.
     Behavior on revealProgress {
-        NumberAnimation {
-            duration: root.revealProgress > root.targetRevealProgress ? MatusMotion.durationFastEffects : MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: root.launcherActive ? MatusMotion.curveDefaultSpatial : MatusMotion.curveDefaultEffects
+        MatusAnim {
+            type: MatusAnim.Standard
         }
     }
 }

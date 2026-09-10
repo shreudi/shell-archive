@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 import qs.Core
+import qs.Components.Animations
 import qs.Modules.Drawers.Widgets.Launcher.Components
 
 // Emoji/symbol search view — copies the selected entry with wl-copy.
@@ -127,8 +128,8 @@ Item {
                 }
 
                 Behavior on color {
-                    ColorAnimation {
-                        duration: MatusMotion.durationShort2
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }

@@ -6,6 +6,7 @@ import QtQuick.Effects
 import Quickshell
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 
 // Dock content entry
 Button {
@@ -56,8 +57,8 @@ Button {
         }
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationFastEffects
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }
@@ -85,10 +86,8 @@ Button {
             transformOrigin: Item.Bottom
 
             Behavior on scale {
-                NumberAnimation {
-                    duration: MatusMotion.durationDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveDefaultSpatial
+                MatusAnim {
+                    type: MatusAnim.DefaultSpatial
                 }
             }
 
@@ -137,8 +136,8 @@ Button {
                         color: root.appIsActive ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.4)
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: MatusMotion.durationFastEffects
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }

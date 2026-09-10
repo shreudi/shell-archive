@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Modules.Hub
 
 // Nexus Pages equivalent: hosts exactly one incubated top-level Hub page.
@@ -86,7 +87,7 @@ Item {
 
     // Top-level navigation: fade out, swap page, fade in with a directional
     // vertical slide — later tabs enter from below, earlier from above.
-    // Effects curves throughout
+    // Enter leg rides the Emphasized family; the exit fade stays effects.
     SequentialAnimation {
         id: switchAnim
 
@@ -94,13 +95,11 @@ Item {
         // (e.g. deep links calling openSubPage right after a tab change).
         onStarted: root.hubState.pageTransitioning = true
 
-        NumberAnimation {
+        MatusAnim {
             target: container
             property: "opacity"
             to: 0
-            duration: MatusMotion.durationFastEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastEffects
+            type: MatusAnim.FastEffects
         }
 
         ScriptAction {
@@ -117,22 +116,18 @@ Item {
         }
 
         ParallelAnimation {
-            NumberAnimation {
+            MatusAnim {
                 target: container
                 property: "opacity"
                 to: 1
-                duration: MatusMotion.durationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastEffects
+                type: MatusAnim.Emphasized
             }
 
-            NumberAnimation {
+            MatusAnim {
                 target: slide
                 property: "y"
                 to: 0
-                duration: MatusMotion.durationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastEffects
+                type: MatusAnim.Emphasized
             }
         }
     }

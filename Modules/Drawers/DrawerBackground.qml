@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Drawer background shape: mirrors DrawersContent's animated geometry.
@@ -27,28 +28,23 @@ Item {
 
     // --- Animations ---
     Behavior on drawerWidth {
-        NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
-            easing.type: Easing.BezierSpline
+        MatusAnim {
             // Suppress spring when the launcher expands into a wide panel — avoids width bounce at pill→panel threshold.
-            easing.bezierCurve: (root.drawers && root.drawers.launcherActive && root.drawers.dockWidget && root.drawers.dockWidget.desiredWidth > Theming.dockPanelWidth) ? MatusMotion.curveDefaultEffects : MatusMotion.curveDefaultSpatial
+            type: (root.drawers && root.drawers.launcherActive && root.drawers.dockWidget && root.drawers.dockWidget.desiredWidth > Theming.dockPanelWidth) ? MatusAnim.DefaultEffects : MatusAnim.DefaultSpatial
         }
     }
 
     Behavior on drawerHeight {
-        NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
-            easing.type: Easing.BezierSpline
+        MatusAnim {
             // Suppress spring during the initial reveal slide (revealProgress < 1) to avoid a height/Y fight.
-            easing.bezierCurve: (root.drawers && root.drawers.reveal && root.drawers.revealProgress < 1.0) ? MatusMotion.curveDefaultEffects : MatusMotion.curveDefaultSpatial
+            type: (root.drawers && root.drawers.reveal && root.drawers.revealProgress < 1.0) ? MatusAnim.DefaultEffects : MatusAnim.DefaultSpatial
         }
     }
 
+    // Mirror of DrawersContent's revealProgress
     Behavior on drawerRevealProgress {
-        NumberAnimation {
-            duration: root.drawerRevealProgress > (root.drawers ? root.drawers.targetRevealProgress : 0) ? MatusMotion.durationFastEffects : MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: (root.drawers && root.drawers.launcherActive) ? MatusMotion.curveDefaultSpatial : MatusMotion.curveDefaultEffects
+        MatusAnim {
+            type: MatusAnim.Standard
         }
     }
 

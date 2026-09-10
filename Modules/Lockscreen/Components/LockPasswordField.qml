@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Password entry field with dots, blinking cursor, submit button, error shake and
@@ -64,8 +65,8 @@ Rectangle {
             opacity: root.buffer === "" ? 1 : 0
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: MatusMotion.durationShort4
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
                 }
             }
         }
@@ -105,8 +106,8 @@ Rectangle {
                 }
 
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: MatusMotion.durationShort4
+                    MatusAnim {
+                        type: MatusAnim.DefaultEffects
                     }
                 }
             }
@@ -137,8 +138,8 @@ Rectangle {
         }
 
         Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationShort4
+            MatusColorAnim {
+                type: MatusAnim.DefaultEffects
             }
         }
     }
@@ -187,8 +188,8 @@ Rectangle {
     }
 
     Behavior on border.color {
-        ColorAnimation {
-            duration: MatusMotion.durationShort4
+        MatusColorAnim {
+            type: MatusAnim.DefaultEffects
         }
     }
 

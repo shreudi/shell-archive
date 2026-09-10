@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Calculator command view: evaluates expressions via qalc and copies results
@@ -231,8 +232,8 @@ Item {
             color: resultMouse.pressed ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
 
             Behavior on color {
-                ColorAnimation {
-                    duration: MatusMotion.durationShort2
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
         }

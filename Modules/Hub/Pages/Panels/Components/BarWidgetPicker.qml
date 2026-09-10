@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Rows
@@ -137,8 +138,8 @@ MatusConnectedRect {
                                     color: Theming.withAlpha(Theming.primary, chip.stateOpacity)
 
                                     Behavior on color {
-                                        ColorAnimation {
-                                            duration: MatusMotion.durationShort3
+                                        MatusColorAnim {
+                                            type: MatusAnim.FastEffects
                                         }
                                     }
                                 }
@@ -273,8 +274,8 @@ MatusConnectedRect {
                                 }
 
                                 Behavior on color {
-                                    ColorAnimation {
-                                        duration: MatusMotion.durationShort3
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
                                     }
                                 }
                             }
@@ -318,16 +319,14 @@ MatusConnectedRect {
                         }
 
                         Behavior on x {
-                            NumberAnimation {
-                                duration: MatusMotion.durationShort3
-                                easing.type: Easing.OutCubic
+                            MatusAnim {
+                                type: MatusAnim.StandardSmall
                             }
                         }
 
                         Behavior on y {
-                            NumberAnimation {
-                                duration: MatusMotion.durationShort3
-                                easing.type: Easing.OutCubic
+                            MatusAnim {
+                                type: MatusAnim.StandardSmall
                             }
                         }
                     }

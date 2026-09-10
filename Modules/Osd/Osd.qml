@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Modules.Osd.Components
 
@@ -413,10 +414,8 @@ Item {
                 Component.onCompleted: ready = true
 
                 Behavior on showProgress {
-                    NumberAnimation {
-                        duration: MatusMotion.durationShort4
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
+                    MatusAnim {
+                        type: MatusAnim.StandardSmall
                     }
                 }
             }
@@ -455,10 +454,8 @@ Item {
                 Component.onCompleted: ready = true
 
                 Behavior on showProgress {
-                    NumberAnimation {
-                        duration: MatusMotion.durationShort4
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
+                    MatusAnim {
+                        type: MatusAnim.StandardSmall
                     }
                 }
             }

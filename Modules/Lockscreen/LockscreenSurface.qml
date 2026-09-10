@@ -8,6 +8,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Lockscreen.Components
 
@@ -392,8 +393,8 @@ WlSessionLockSurface {
                         }
 
                         Behavior on opacity {
-                            NumberAnimation {
-                                duration: MatusMotion.durationShort3
+                            MatusAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }

@@ -245,31 +245,27 @@ HubPageBase {
                             cellHeight: Math.floor(cellWidth * 0.6)
 
                             add: Transition {
-                                NumberAnimation {
+                                MatusAnim {
                                     properties: "opacity,scale"
                                     from: 0.0
-                                    duration: MatusMotion.durationFastEffects
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: MatusMotion.curveFastEffects
+                                    type: MatusAnim.FastEffects
                                 }
                             }
 
                             remove: Transition {
-                                NumberAnimation {
+                                MatusAnim {
                                     properties: "opacity,scale"
                                     to: 0.0
-                                    duration: MatusMotion.durationFastEffects
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: MatusMotion.curveFastEffects
+                                    type: MatusAnim.FastEffects
                                 }
                             }
 
                             displaced: Transition {
-                                NumberAnimation {
+                                // Grid reflow is the utilitarian list-shift family (§1),
+                                // matching the Phase 2 notifications displaced call.
+                                MatusAnim {
                                     properties: "x,y"
-                                    duration: MatusMotion.durationFastSpatial
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: MatusMotion.curveFastSpatial
+                                    type: MatusAnim.Standard
                                 }
                             }
 
@@ -313,9 +309,8 @@ HubPageBase {
                                     z: thumbHover.hovered ? 1 : 0
 
                                     Behavior on scale {
-                                        NumberAnimation {
-                                            duration: MatusMotion.durationFastEffects
-                                            easing.bezierCurve: MatusMotion.curveFastEffects
+                                        MatusAnim {
+                                            type: MatusAnim.FastEffects
                                         }
                                     }
 
@@ -348,9 +343,8 @@ HubPageBase {
                                             brightness: thumbHover.hovered ? 0.10 : 0.0
 
                                             Behavior on brightness {
-                                                NumberAnimation {
-                                                    duration: MatusMotion.durationFastEffects
-                                                    easing.bezierCurve: MatusMotion.curveFastEffects
+                                                MatusAnim {
+                                                    type: MatusAnim.FastEffects
                                                 }
                                             }
                                         }
@@ -508,10 +502,8 @@ HubPageBase {
                                                         scale: swatchMa.containsMouse ? 1.15 : 1.0
 
                                                         Behavior on scale {
-                                                            NumberAnimation {
-                                                                duration: MatusMotion.durationFastEffects
-                                                                easing.type: Easing.BezierSpline
-                                                                easing.bezierCurve: MatusMotion.curveFastEffects
+                                                            MatusAnim {
+                                                                type: MatusAnim.FastEffects
                                                             }
                                                         }
                                                     }

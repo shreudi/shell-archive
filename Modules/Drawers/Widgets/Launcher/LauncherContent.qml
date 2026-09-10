@@ -218,8 +218,8 @@ Item {
             color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
             Behavior on color {
-                ColorAnimation {
-                    duration: MatusMotion.durationShort3
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
         }
