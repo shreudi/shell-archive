@@ -73,15 +73,13 @@ Rectangle {
     color: root.isCritical ? Theming.withAlpha(Theming.error, 0.18) : (usesSymbol ? Theming.withAlpha(Theming.primary, 0.18) : Theming.withAlpha(Theming.primary, 0.12))
 
     // Notification image preview (highest priority)
-    Image {
+    MatusMaskedImage {
         anchors.fill: parent
         anchors.margins: 2
         visible: root.hasImage
         source: root.iconSource
         sourceSize: Qt.size(Math.round(64 * Theming.paddingMultiplier), Math.round(64 * Theming.paddingMultiplier))
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        smooth: true
+        radius: root.radius
     }
 
     // Smart symbol icon

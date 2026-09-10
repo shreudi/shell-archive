@@ -1,251 +1,266 @@
+pragma ComponentBehavior: Bound
+
 import "MarkdownDetect.js" as MarkdownDetect
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Services.Notifications
 import qs.Core
 import qs.Components.Animations
-import qs.Components.Buttons
-import qs.Components.Shapes
+import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 
+// Grouped notification card: hosts one or more notifications for a single app,
+// supporting group-level clear/swipe and individual card actions/swipe.
 Item {
     id: root
 
     // --- Public API ---
     required property var modelData
-    readonly property var notifData: modelData || null
+    readonly property var groupData: modelData || null
+    readonly property var notifications: (groupData && groupData.notifications) ? groupData.notifications : []
+    readonly property int notificationCount: notifications.length
+    readonly property var latestNotif: notificationCount > 0 ? notifications[0] : null
+    readonly property bool isCritical: groupData ? !!groupData.isCritical : false
+    readonly property color contentColor: isCritical ? Theming.errorContainerOn : Theming.surfaceOn
+    readonly property real latestTime: groupData ? (groupData.latestTime ?? 0) : 0
 
-    // Urgency-based so plain history snapshots (no NotifData helpers) style correctly
-    readonly property bool isCritical: notifData ? notifData.urgency === NotificationUrgency.Critical : false
-    readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
     // Bumped by the panel every 30s so relative timestamps re-render
     property real timeTick: 0
-    property bool expanded: false
     property bool panelOpen: true
-    readonly property real swipeThreshold: width * 0.3
-    // History snapshots store `timestamp`, live NotifData carries `createdAt`
-    readonly property real notifTime: root.notifData ? (root.notifData.timestamp ?? root.notifData.createdAt) : 0
-    readonly property bool hasActions: notifData && notifData.actions && notifData.actions.length > 0
+    property bool isHistory: false
+    property bool expanded: false
 
-    // --- Expand & Swipe State ---
-    property bool expanding: false
-    property real swipeX: 0
+    // --- Group Swipe State ---
+    property real groupSwipeX: 0
+    readonly property real groupSwipeThreshold: width * 0.35
+    readonly property var visibleNotifications: (expanded || notificationCount <= 2) ? notifications : notifications.slice(0, 2)
 
-    signal dismissClicked
+    signal dismissGroupClicked(var notifications)
+    signal dismissNotificationClicked(var notifData)
     signal actionInvoked
     signal linkClicked
 
-    // "now" / "5m ago" / "3h ago" / weekday-clock for older entries
+    // --- Functions ---
     function formatTimeAgo(ts) {
-        var diff = Date.now() - ts;
-        if (diff < 60000)
+        if (!ts)
             return "now";
-        if (diff < 3600000)
-            return Math.floor(diff / 60000) + "m ago";
-        if (diff < 86400000)
-            return Math.floor(diff / 3600000) + "h ago";
-        return Qt.formatDateTime(new Date(ts), "ddd, hh:mm");
+        var diff = Date.now() - ts;
+        var mins = Math.floor(diff / 60000);
+        if (mins < 1)
+            return "now";
+        if (mins < 60)
+            return mins + "m ago";
+        var hrs = Math.floor(mins / 60);
+        if (hrs < 24)
+            return hrs + "h ago";
+        return Math.floor(hrs / 24) + "d ago";
     }
 
+    function startGroupExit(left) {
+        if (left === undefined)
+            left = groupSwipeX < 0;
+        groupExitAnim.leftExit = left;
+        groupExitAnim.start();
+    }
+
+    width: parent ? parent.width : 0
     height: contentCard.height
     clip: true
-    onExpandedChanged: expanding = expanded
-    onPanelOpenChanged: if (!panelOpen)
-        expanded = false
 
-    // Card background — slides on swipe, fades on exit
+    onPanelOpenChanged: {
+        if (!panelOpen)
+            expanded = false;
+    }
+
+    // Group background card — slides on group swipe, fades on exit
     Rectangle {
         id: contentCard
 
-        x: root.swipeX
+        x: root.groupSwipeX
         width: root.width
-        height: layoutColumn.implicitHeight + Theming.panelPaddingSm
-        radius: Theming.radiusMd
+        height: groupColumn.implicitHeight + Theming.panelPaddingSm * 2
+        radius: Theming.radiusLg
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+        //border.width: root.isCritical ? 1 : 0
+        //border.color: Theming.withAlpha(Theming.error, 0.3)
 
-        // Header + expandable detail stacked with zero spacing (seamless card stretch)
-        Column {
-            id: layoutColumn
-
-            y: Theming.panelPaddingSm / 2
-            width: parent.width
-            spacing: 0
-
-            // --- Header (fixed height, identical in both states) ---
-            Item {
-                width: parent.width
-                height: Theming.rowHeight
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.expanded = !root.expanded
-                }
-
-                // Header content: icon, title/subtitle, timestamp, expand chevron, dismiss
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Theming.panelPaddingSm
-                    anchors.rightMargin: Theming.panelPaddingSm
-                    spacing: Theming.spacingMd
-
-                    NotificationIcon {
-                        Layout.alignment: Qt.AlignVCenter
-                        notifData: root.notifData
-                        isCritical: root.isCritical
-                    }
-
-                    // Summary + app name
-                    Column {
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Text {
-                            width: parent.width
-                            text: root.notifData ? root.notifData.summary : ""
-                            color: root.contentColor
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            font.variableAxes: Theming.fontAxesDemiBold
-                            elide: Text.ElideRight
-                            maximumLineCount: 1
-                        }
-
-                        Text {
-                            width: parent.width
-                            text: root.notifData ? (root.notifData.appName || "") : ""
-                            color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            elide: Text.ElideRight
-                            maximumLineCount: 1
-                        }
-                    }
-
-                    // Relative timestamp — re-evaluates on the panel's 30s tick
-                    Text {
-                        Layout.alignment: Qt.AlignVCenter
-                        text: {
-                            root.timeTick;
-                            return root.notifData ? root.formatTimeAgo(root.notifTime) : "";
-                        }
-                        color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmaller
-                    }
-
-                    MatusIconButton {
-                        Layout.alignment: Qt.AlignVCenter
-                        iconName: "expand_more"
-                        iconColor: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                        rotation: root.expanded ? 180 : 0
-                        restShape: MaterialShape.Shape.Circle
-                        morphShape: MaterialShape.Shape.Cookie7Sided
-                        onClicked: root.expanded = !root.expanded
-
-                        Behavior on rotation {
-                            MatusAnim {
-                                type: MatusAnim.FastEffects
-                            }
-                        }
-                    }
-                }
-            }
-
-            // --- Expandable detail wrapper ---
-            Item {
-                width: parent.width
-                height: root.expanded ? detailLayout.implicitHeight : 0
-                visible: root.expanded || height > 0.5
-                clip: true
-
-                Behavior on height {
-                    // Directional curve split (gotchas §3.2) — collapse must never overshoot.
-                    MatusAnim {
-                        type: root.expanding ? MatusAnim.FastSpatial : MatusAnim.FastEffects
-                    }
-                }
-
-                // Detail content: body text, action buttons, bottom spacer
-                Column {
-                    id: detailLayout
-
-                    x: Theming.panelPaddingSm
-                    width: parent.width - Theming.panelPaddingSm * 2
-
-                    Text {
-                        x: Theming.iconCircleSize + Theming.spacingMd
-                        width: parent.width - x
-                        topPadding: Theming.spacingSm
-                        text: root.notifData ? root.notifData.body : ""
-                        visible: text !== ""
-                        color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        wrapMode: Text.WordWrap
-                        maximumLineCount: 5
-                        elide: Text.ElideRight
-                        textFormat: (root.notifData && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
-                        onLinkActivated: function (link) {
-                            if (link.startsWith("http://") || link.startsWith("https://"))
-                                Qt.openUrlExternally(link);
-
-                            root.linkClicked();
-                        }
-                    }
-
-                    // spacing between body text and action buttons (only if both exist)
-                    Item {
-                        visible: root.hasActions
-                        width: parent.width
-                        height: Theming.spacing
-                    }
-
-                    // Action buttons with integrated dismiss button
-                    NotificationActions {
-                        id: notifActions
-
-                        width: parent.width
-                        visible: root.hasActions
-                        showDismiss: true
-                        notifData: root.notifData
-                        onInvoked: root.actionInvoked()
-                        onDismissRequested: exitAnim.start()
-                    }
-
-                    // bottom spacer
-                    Item {
-                        width: parent.width
-                        height: Theming.spacing
-                    }
-                }
+        Behavior on height {
+            // Directional curve split — collapse must never overshoot
+            MatusAnim {
+                type: root.expanded ? MatusAnim.FastSpatial : MatusAnim.FastEffects
             }
         }
 
-        // --- Gesture Handling ---
-        DragHandler {
-            id: swipeHandler
+        // Lowest-z hover sink to prevent stationary cursor velocity poisoning
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+        }
 
-            target: null
-            xAxis.enabled: true
-            yAxis.enabled: false
-            onActiveChanged: {
-                if (!active) {
-                    if (Math.abs(root.swipeX) > root.swipeThreshold)
-                        exitAnim.start();
-                    else
-                        snapBackAnim.start();
+        Column {
+            id: groupColumn
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: Theming.panelPaddingSm
+            spacing: Theming.spacingSm
+
+            // --- Group Header (matches NotificationPopupCard header) ---
+            Item {
+                id: groupHeader
+
+                width: parent.width
+                implicitHeight: headerLayout.implicitHeight
+
+                DragHandler {
+                    id: groupSwipeHandler
+
+                    target: null
+                    xAxis.enabled: true
+                    yAxis.enabled: false
+                    onActiveChanged: {
+                        if (!active) {
+                            if (Math.abs(root.groupSwipeX) > root.groupSwipeThreshold)
+                                root.startGroupExit(root.groupSwipeX < 0);
+                            else
+                                groupSnapBackAnim.start();
+                        }
+                    }
+                    onTranslationChanged: root.groupSwipeX = translation.x
+                }
+
+                RowLayout {
+                    id: headerLayout
+
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theming.spacing
+
+                    NotificationIcon {
+                        Layout.alignment: Qt.AlignVCenter
+                        notifData: root.latestNotif
+                        isCritical: root.isCritical
+                        squircle: true
+                    }
+
+                    // Metadata text column: App name + relative timestamp
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 2
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Theming.spacingSm
+
+                            Text {
+                                text: root.groupData ? root.groupData.appName : ""
+                                color: root.isCritical ? Theming.error : Theming.primary
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeNormal
+                                font.variableAxes: Theming.fontAxesDemiBold
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                text: "\u00B7"
+                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSmall
+                            }
+
+                            Text {
+                                text: {
+                                    root.timeTick;
+                                    return root.formatTimeAgo(root.latestTime);
+                                }
+                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeSmall
+                            }
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    // Count badge
+                    NotificationGroupButton {
+                        id: countBadge
+
+                        visible: root.notificationCount > 1
+                        Layout.alignment: Qt.AlignVCenter
+                        iconName: "expand_more"
+                        text: root.notificationCount.toString()
+                        rotated: root.expanded
+                        onClicked: root.expanded = !root.expanded
+                    }
+
+                    // Clear group / dismiss button
+                    NotificationGroupButton {
+                        Layout.alignment: Qt.AlignVCenter
+                        iconName: "close"
+                        onClicked: root.startGroupExit(false)
+                    }
                 }
             }
-            onTranslationChanged: root.swipeX = translation.x
+
+            // --- Notifications List (Column of inner rectangles) ---
+            Column {
+                id: itemsColumn
+
+                width: parent.width
+                spacing: Theming.spacingSm
+
+                Repeater {
+                    model: root.visibleNotifications
+
+                    delegate: NotificationItemDelegate {
+                        required property var modelData
+                        required property int index
+
+                        width: itemsColumn.width
+                        notifData: modelData
+                        itemIndex: index
+                        isSingle: root.notificationCount === 1
+                        isLast: index === root.visibleNotifications.length - 1
+                        isDimmed: !root.expanded && index === 1 && root.notificationCount > 2
+                        contentColor: root.contentColor
+                        timeTick: root.timeTick
+                        onDismissClicked: function (data) {
+                            root.dismissNotificationClicked(data);
+                        }
+                        onActionInvoked: root.actionInvoked()
+                        onLinkClicked: root.linkClicked()
+                    }
+                }
+            }
+
+            // --- Expand / Collapse Footer Pill (when 3+ notifications exist) ---
+            Item {
+                width: parent.width
+                height: Math.round(28 * Theming.paddingMultiplier)
+                visible: root.notificationCount > 2
+
+                NotificationGroupButton {
+                    anchors.centerIn: parent
+                    text: root.expanded ? "Show less" : ("+ " + (root.notificationCount - 2) + " more")
+                    iconName: "expand_more"
+                    rotated: root.expanded
+                    contentColor: root.contentColor
+                    onClicked: root.expanded = !root.expanded
+                }
+            }
         }
 
         // --- Animations ---
         NumberAnimation {
-            id: snapBackAnim
+            id: groupSnapBackAnim
 
             target: root
-            property: "swipeX"
+            property: "groupSwipeX"
             to: 0
             duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
@@ -253,14 +268,16 @@ Item {
         }
 
         ParallelAnimation {
-            id: exitAnim
+            id: groupExitAnim
 
-            onStopped: root.dismissClicked()
+            property bool leftExit: true
+
+            onStopped: root.dismissGroupClicked(root.notifications)
 
             NumberAnimation {
                 target: root
-                property: "swipeX"
-                to: root.swipeX < 0 ? -root.width * 1.5 : root.width * 1.5
+                property: "groupSwipeX"
+                to: groupExitAnim.leftExit ? -root.width * 1.5 : root.width * 1.5
                 duration: MatusMotion.durationMedium1
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: MatusMotion.curveStandardAccel
@@ -273,12 +290,227 @@ Item {
                 duration: MatusMotion.durationMedium1
             }
         }
+    }
 
-        Binding {
-            target: contentCard
-            property: "opacity"
-            when: swipeHandler.active
-            value: 1 - Math.min(1, Math.abs(root.swipeX) / root.width)
+    // --- Inline Delegate for Child Notifications ---
+    component NotificationItemDelegate: Item {
+        id: itemRoot
+
+        // --- Public API ---
+        required property var notifData
+        required property int itemIndex
+        property bool isSingle: false
+        property bool isLast: false
+        property bool isDimmed: false
+        property color contentColor: Theming.surfaceOn
+        property real timeTick: 0
+
+        readonly property real notifTime: notifData ? (notifData.timestamp ?? notifData.createdAt ?? 0) : 0
+        readonly property bool isCritical: notifData ? !!(notifData.isCritical || notifData.urgency === 2) : false
+        readonly property bool hasActions: !!(notifData && notifData.actions && notifData.actions.length > 0)
+        readonly property bool hasSummary: !!(notifData && notifData.summary && notifData.summary.length > 0)
+        readonly property bool hasBody: !!(notifData && notifData.body && notifData.body.length > 0)
+        readonly property string imageSrc: {
+            if (!notifData)
+                return "";
+            var raw = notifData.resolvedImage || notifData.cachedImagePath || notifData.image || "";
+            if (raw.startsWith("/") && !raw.startsWith("file://"))
+                return "file://" + raw;
+            return raw;
+        }
+        readonly property bool hasPreviewImage: !!(notifData && notifData.image && notifData.image !== "" && notifData.image !== notifData.appIcon && imageSrc !== "")
+
+        // --- Local State ---
+        property real itemSwipeX: 0
+        readonly property real itemSwipeThreshold: width * 0.35
+
+        signal dismissClicked(var data)
+        signal actionInvoked
+        signal linkClicked
+
+        // --- Functions ---
+        function startItemExit(left) {
+            if (left === undefined)
+                left = itemSwipeX < 0;
+            itemExitAnim.leftExit = left;
+            itemExitAnim.start();
+        }
+
+        width: parent ? parent.width : 0
+        implicitHeight: innerCard.implicitHeight
+        clip: true
+        opacity: isDimmed ? 0.65 : 1.0
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: MatusMotion.durationFastEffects
+            }
+        }
+
+        DragHandler {
+            id: itemSwipeHandler
+
+            target: null
+            xAxis.enabled: true
+            yAxis.enabled: false
+            onActiveChanged: {
+                if (!active) {
+                    if (Math.abs(itemRoot.itemSwipeX) > itemRoot.itemSwipeThreshold)
+                        itemRoot.startItemExit(itemRoot.itemSwipeX < 0);
+                    else
+                        itemSnapBackAnim.start();
+                }
+            }
+            onTranslationChanged: itemRoot.itemSwipeX = translation.x
+        }
+
+        NumberAnimation {
+            id: itemSnapBackAnim
+
+            target: itemRoot
+            property: "itemSwipeX"
+            to: 0
+            duration: MatusMotion.durationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
+        }
+
+        ParallelAnimation {
+            id: itemExitAnim
+
+            property bool leftExit: true
+
+            onStopped: itemRoot.dismissClicked(itemRoot.notifData)
+
+            NumberAnimation {
+                target: itemRoot
+                property: "itemSwipeX"
+                to: itemExitAnim.leftExit ? -itemRoot.width * 1.5 : itemRoot.width * 1.5
+                duration: MatusMotion.durationMedium1
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveStandardAccel
+            }
+
+            NumberAnimation {
+                target: innerCard
+                property: "opacity"
+                to: 0
+                duration: MatusMotion.durationMedium1
+            }
+        }
+
+        // Inner Rectangle card
+        Rectangle {
+            id: innerCard
+
+            x: itemRoot.itemSwipeX
+            width: itemRoot.width
+            implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
+            radius: Theming.radiusMd
+            color: itemRoot.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
+            //border.width: itemRoot.isCritical ? 1 : 0
+            //border.color: Theming.withAlpha(Theming.error, 0.35)
+
+            ColumnLayout {
+                id: itemColumn
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Theming.panelPaddingSm
+                spacing: Theming.spacingSm
+
+                // Summary and relative timestamp row + item dismiss
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theming.spacingSm
+                    visible: itemRoot.hasSummary
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: itemRoot.notifData ? itemRoot.notifData.summary : ""
+                        color: itemRoot.contentColor
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmall
+                        font.variableAxes: Theming.fontAxesDemiBold
+                        elide: Text.ElideRight
+                        maximumLineCount: 1
+                    }
+
+                    Text {
+                        visible: !itemRoot.isSingle && itemRoot.notifTime > 0
+                        text: {
+                            itemRoot.timeTick;
+                            return root.formatTimeAgo(itemRoot.notifTime);
+                        }
+                        color: Theming.withAlpha(itemRoot.contentColor, Theming.opacityHint)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmaller
+                    }
+
+                    // Item dismiss button (shown on multi-item groups)
+                    NotificationGroupButton {
+                        visible: !itemRoot.isSingle
+                        Layout.alignment: Qt.AlignVCenter
+                        buttonHeight: Math.round(24 * Theming.paddingMultiplier)
+                        iconName: "close"
+                        contentColor: itemRoot.contentColor
+                        onClicked: itemRoot.startItemExit(false)
+                    }
+                }
+
+                // Content row: Body text on the left, compact image circle on the right
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theming.spacingSm
+                    visible: itemRoot.hasBody || itemRoot.hasPreviewImage
+
+                    Text {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignTop
+                        text: itemRoot.notifData ? itemRoot.notifData.body : ""
+                        visible: itemRoot.hasBody
+                        color: Theming.withAlpha(itemRoot.contentColor, Theming.opacitySecondary)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmall
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: root.expanded ? 10 : 3
+                        elide: Text.ElideRight
+                        textFormat: (itemRoot.notifData && MarkdownDetect.isMarkdown(itemRoot.notifData.body)) ? Text.MarkdownText : Text.RichText
+                        onLinkActivated: function (link) {
+                            if (link.startsWith("http://") || link.startsWith("https://"))
+                                Qt.openUrlExternally(link);
+                            itemRoot.linkClicked();
+                        }
+                    }
+
+                    // Compact image thumbnail circle
+                    Rectangle {
+                        visible: itemRoot.hasPreviewImage
+                        Layout.alignment: Qt.AlignTop
+                        implicitWidth: Theming.iconCircleSize
+                        implicitHeight: Theming.iconCircleSize
+                        radius: Math.round(width / 2)
+                        color: Theming.surfaceContainerHighest
+
+                        MatusMaskedImage {
+                            anchors.fill: parent
+                            source: itemRoot.imageSrc
+                            radius: parent.radius
+                        }
+                    }
+                }
+
+                // Action buttons
+                NotificationActions {
+                    Layout.fillWidth: true
+                    visible: itemRoot.hasActions
+                    showDismiss: false
+                    notifData: itemRoot.notifData
+                    onInvoked: itemRoot.actionInvoked()
+                    onDismissRequested: itemRoot.startItemExit()
+                }
+            }
         }
     }
 }
