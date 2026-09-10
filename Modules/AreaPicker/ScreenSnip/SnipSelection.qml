@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 import qs.Core
+import qs.Components.Animations
 
 // Selection visuals for the snip overlay.
 Item {
@@ -29,10 +30,8 @@ Item {
         opacity: root.dimActive ? Theming.opacityScrim : 0
 
         Behavior on opacity {
-            NumberAnimation {
-                duration: MatusMotion.durationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastEffects
+            MatusAnim {
+                type: MatusAnim.FastEffects
             }
         }
 

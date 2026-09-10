@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Bottom-left post-snip preview
@@ -103,10 +104,8 @@ PanelWindow {
         x: root.previewOpen && thumbImage.status === Image.Ready ? root.edgeMargin : -width - Theming.spacingLg
 
         Behavior on x {
-            NumberAnimation {
-                duration: MatusMotion.durationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastSpatial
+            MatusAnim {
+                type: MatusAnim.FastSpatial
             }
         }
 
@@ -225,8 +224,8 @@ PanelWindow {
                         color: saveMa.pressed ? Theming.mix(Theming.primaryContainer, Theming.primaryContainerOn, 0.75) : (saveMa.containsMouse ? Theming.mix(Theming.primaryContainer, Theming.primaryContainerOn, 0.88) : Theming.primaryContainer)
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: MatusMotion.durationShort2
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
 
