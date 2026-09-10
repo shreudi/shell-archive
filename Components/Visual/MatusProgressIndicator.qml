@@ -8,7 +8,7 @@ Item {
     // --- Public API ---
     property real progress: 0.0
     property color progressColor: Theming.primary
-    property color trackColor: Theming.withAlpha(progressColor, 0.2)
+    property color trackColor: Theming.secondaryContainer
     property real thickness: Theming.spacingSm
     property bool showStopIndicator: true
     property real gapSize: 4

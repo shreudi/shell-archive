@@ -8,6 +8,7 @@ Rectangle {
     id: root
 
     enum Size {
+        XXS,
         XS,
         S,
         M,
@@ -25,13 +26,17 @@ Rectangle {
     property var customColor: null
     property var customTextColor: null
 
+    readonly property real _heightXxs: Math.round(28 * Theming.paddingMultiplier)
     readonly property real _heightXs: Math.round(32 * Theming.paddingMultiplier)
     readonly property real _heightS: Math.round(36 * Theming.paddingMultiplier)
     readonly property real _heightM: Math.round(40 * Theming.paddingMultiplier)
     readonly property real _heightL: Math.round(48 * Theming.paddingMultiplier)
     readonly property real _heightXl: Math.round(56 * Theming.paddingMultiplier)
+
     readonly property real _sizeHeight: {
         switch (root.size) {
+        case MatusButton.Size.XXS:
+            return root._heightXxs;
         case MatusButton.Size.XS:
             return root._heightXs;
         case MatusButton.Size.S:
@@ -44,8 +49,11 @@ Rectangle {
             return root._heightM;
         }
     }
+
     readonly property real _sizeIconSize: {
         switch (root.size) {
+        case MatusButton.Size.XXS:
+            return Math.round(14 * Theming.fontMultiplier);
         case MatusButton.Size.L:
             return Theming.iconSize;
         case MatusButton.Size.XL:
@@ -54,8 +62,10 @@ Rectangle {
             return Theming.iconSizeSm;
         }
     }
+
     readonly property real _sizeFontSize: {
         switch (root.size) {
+        case MatusButton.Size.XXS:
         case MatusButton.Size.XS:
             return Theming.fontSizeSmallie;
         case MatusButton.Size.L:
@@ -66,8 +76,10 @@ Rectangle {
             return Theming.fontSizeSmall;
         }
     }
+
     readonly property real _pressedRadius: {
         switch (root.size) {
+        case MatusButton.Size.XXS:
         case MatusButton.Size.XS:
         case MatusButton.Size.S:
             return Math.round(4 * Theming.radiusMultiplier);
@@ -78,8 +90,10 @@ Rectangle {
             return Math.round(6 * Theming.radiusMultiplier);
         }
     }
+
     readonly property real _squareRadius: {
         switch (root.size) {
+        case MatusButton.Size.XXS:
         case MatusButton.Size.XS:
         case MatusButton.Size.S:
             return Math.round(8 * Theming.radiusMultiplier);

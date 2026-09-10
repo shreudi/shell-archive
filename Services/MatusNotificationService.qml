@@ -15,6 +15,10 @@ Item {
     // --- Public API ---
     property var notifications: []
     property var popups: []
+    property bool popupsPaused: false
+    // Deck cap shared with the popup UI: popups beyond this index have no
+    // card, so their expiry must be handled here instead of by the card
+    readonly property int maxPopupCount: 3
     property int notificationCount: 0
     readonly property int unreadCount: notificationCount
     readonly property alias dndEnabled: _internal.dndEnabled
@@ -92,12 +96,14 @@ Item {
         historyList = newList;
         MatusLogger.log("Notif", "History entry removed: " + notifId);
         _saveHistory();
+        cleanupOrphanImages();
     }
 
     function clearHistory() {
         MatusLogger.log("Notif", "Clearing notification history");
         historyList = [];
         _saveHistory();
+        cleanupOrphanImages();
     }
 
     function dismissPopup(notifData) {
@@ -107,6 +113,26 @@ Item {
         notifData.popup = false;
         _removeFromPopups(notifData);
         popupRemoved(notifData);
+    }
+
+    function setPopupsPaused(paused) {
+        popupsPaused = paused;
+        _updatePopupTimers();
+    }
+
+    function _updatePopupTimers() {
+        for (var i = 0; i < popups.length; i++) {
+            if (!popups[i])
+                continue;
+            if (i < maxPopupCount) {
+                if (!popupsPaused)
+                    popups[i].resumeTimer();
+                else
+                    popups[i].pauseTimer();
+            } else {
+                popups[i].pauseTimer();
+            }
+        }
     }
 
     function _notifDedupKey(nd) {
@@ -140,7 +166,7 @@ Item {
         var duplicate = _findDuplicatePopup(notifData);
         if (duplicate) {
             MatusLogger.log("Notif", "Duplicate popup, restarting timer for " + notifData.displayAppName);
-            duplicate.resumeTimer();
+            duplicate.restartTimer();
             notifData.dismiss();
             return;
         }
@@ -151,8 +177,15 @@ Item {
         }
 
         notifData.popup = true;
+        notifData.popupExpired.connect(function () {
+            root.dismissPopup(notifData);
+        });
+        notifData.closeRequested.connect(function () {
+            root.dismissPopup(notifData);
+        });
         popups = [notifData].concat(popups);
         popupAdded(notifData);
+        _updatePopupTimers();
 
         _addGateBusy = true;
         addGateTimer.start();
@@ -177,6 +210,7 @@ Item {
             var newPopups = popups.slice();
             newPopups.splice(idx, 1);
             popups = newPopups;
+            _updatePopupTimers();
         }
     }
 
@@ -241,8 +275,11 @@ Item {
             _pendingHistory = [snap].concat(_pendingHistory);
             return;
         }
+        var pruned = historyList.length >= historyMaxEntries;
         historyList = [snap].concat(historyList).slice(0, historyMaxEntries);
         _saveHistory();
+        if (pruned)
+            cleanupOrphanImages();
     }
 
     function _flushPendingHistory() {
@@ -262,21 +299,35 @@ Item {
         historyLoaded = true;
         MatusLogger.log("Notif", "History loaded: " + historyList.length + " entries");
         _flushPendingHistory();
-        _cleanupOrphanImages();
+        cleanupOrphanImages();
     }
 
     // Cache files exist only to back history image previews — anything not
     // mapped in notification_history.json is garbage. Runs after every history
     // write (prune/remove/clear) and once after boot load.
-    function _cleanupOrphanImages() {
-        var keep = [];
-        for (var i = 0; i < historyList.length; i++) {
-            var img = (historyList[i].image || "").toString();
-            if (img.startsWith("file://"))
-                img = img.substring(7);
-            if (img.startsWith(imageCacheDir + "/"))
-                keep.push(img.substring(imageCacheDir.length + 1));
+    // The keep list extends past history: transient notifications show image
+    // previews but never enter history, and boot-buffered entries only land
+    // in historyList after the flush that follows this cleanup.
+    function cleanupOrphanImages() {
+        var keepMap = {};
+        var sources = [historyList, _pendingHistory, popups, notifications];
+        for (var s = 0; s < sources.length; s++) {
+            var list = sources[s] || [];
+            for (var i = 0; i < list.length; i++) {
+                var entry = list[i];
+                if (!entry)
+                    continue;
+                var img = (entry.cachedImagePath || entry.image || "").toString();
+                if (img.startsWith("file://"))
+                    img = img.substring(7);
+                if (img.startsWith(imageCacheDir + "/")) {
+                    var filename = img.substring(imageCacheDir.length + 1);
+                    if (filename)
+                        keepMap[filename] = true;
+                }
+            }
         }
+        var keep = Object.keys(keepMap);
         var args = ["find", imageCacheDir, "-type", "f"];
         for (var j = 0; j < keep.length; j++)
             args.push("!", "-name", keep[j]);
@@ -332,7 +383,6 @@ Item {
         onTriggered: {
             historyAdapter.notifications = root.historyList;
             historyFileView.writeAdapter();
-            root._cleanupOrphanImages();
             MatusLogger.log("Notif", "History saved: " + root.historyList.length + " entries");
         }
     }

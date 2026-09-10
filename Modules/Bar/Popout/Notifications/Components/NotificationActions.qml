@@ -31,7 +31,7 @@ RowLayout {
             required property var modelData
 
             Layout.fillWidth: true
-            size: MatusButton.Size.XS
+            size: MatusButton.Size.XXS
             showIcon: false
             text: modelData ? modelData.text : ""
             textAlignment: Text.AlignHCenter
