@@ -30,6 +30,7 @@ Item {
     property var historyList: []
     readonly property int historyCount: historyList.length
     readonly property int historyMaxEntries: 50
+    readonly property string imageCacheDir: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images"
     property bool historyLoaded: false
     property var _pendingHistory: []
     property int _historySeq: 0
@@ -261,6 +262,26 @@ Item {
         historyLoaded = true;
         MatusLogger.log("Notif", "History loaded: " + historyList.length + " entries");
         _flushPendingHistory();
+        _cleanupOrphanImages();
+    }
+
+    // Cache files exist only to back history image previews — anything not
+    // mapped in notification_history.json is garbage. Runs after every history
+    // write (prune/remove/clear) and once after boot load.
+    function _cleanupOrphanImages() {
+        var keep = [];
+        for (var i = 0; i < historyList.length; i++) {
+            var img = (historyList[i].image || "").toString();
+            if (img.startsWith("file://"))
+                img = img.substring(7);
+            if (img.startsWith(imageCacheDir + "/"))
+                keep.push(img.substring(imageCacheDir.length + 1));
+        }
+        var args = ["find", imageCacheDir, "-type", "f"];
+        for (var j = 0; j < keep.length; j++)
+            args.push("!", "-name", keep[j]);
+        args.push("-delete");
+        Quickshell.execDetached(args);
     }
 
     function _dedupInList(notifData) {
@@ -292,7 +313,7 @@ Item {
     }
 
     Component.onCompleted: {
-        Quickshell.execDetached(["bash", "-c", "mkdir -p '" + StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images' && find '" + StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images' -type f -mtime +7 -delete"]);
+        Quickshell.execDetached(["mkdir", "-p", imageCacheDir]);
         MatusLogger.log("Notif", "Notification service started");
     }
 
@@ -311,6 +332,7 @@ Item {
         onTriggered: {
             historyAdapter.notifications = root.historyList;
             historyFileView.writeAdapter();
+            root._cleanupOrphanImages();
             MatusLogger.log("Notif", "History saved: " + root.historyList.length + " entries");
         }
     }
