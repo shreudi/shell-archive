@@ -69,6 +69,9 @@ Item {
             id: drawerShapes
 
             width: parent.width
+            // Pinned at full height — the top rounding never moves. The
+            // retracting clip edge flattens the body first and slices the
+            // rounding only in the final stretch (jelly flattening).
             height: root.drawerShapeHeight
             anchors.bottom: parent.bottom
 
@@ -88,22 +91,38 @@ Item {
                 bottomRightRadius: 0
             }
 
-            // Left concave corner
-            RoundCorner {
-                corner: RoundCorner.CornerEnum.BottomRight
-                implicitSize: root.roundedCornerRadius
-                color: Theming.surface
+            // Left concave fillet bridging body to frame ring — pinned.
+            // Sliced strictly by the traveling clip edge; the fillet sits at
+            // the clip anchor, so visible height is just the edge distance.
+            Item {
                 x: 0
+                width: root.roundedCornerRadius
+                height: Math.max(0, Math.min(root.roundedCornerRadius, drawerVisuals.height))
                 anchors.bottom: parent.bottom
+                clip: true
+
+                RoundCorner {
+                    corner: RoundCorner.CornerEnum.BottomRight
+                    implicitSize: root.roundedCornerRadius
+                    color: Theming.surface
+                    anchors.bottom: parent.bottom
+                }
             }
 
-            // Right concave corner
-            RoundCorner {
-                corner: RoundCorner.CornerEnum.BottomLeft
-                implicitSize: root.roundedCornerRadius
-                color: Theming.surface
-                x: parent.width - Theming.bulgeSizeSm
+            // Right concave fillet
+            Item {
+                x: parent.width - root.roundedCornerRadius
+                width: root.roundedCornerRadius
+                height: Math.max(0, Math.min(root.roundedCornerRadius, drawerVisuals.height))
                 anchors.bottom: parent.bottom
+                clip: true
+
+                RoundCorner {
+                    corner: RoundCorner.CornerEnum.BottomLeft
+                    implicitSize: root.roundedCornerRadius
+                    color: Theming.surface
+                    anchors.bottom: parent.bottom
+                }
             }
         }
     }

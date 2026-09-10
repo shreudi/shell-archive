@@ -83,8 +83,10 @@ Item {
             layer.enabled: true
             layer.smooth: true
 
-            // Full-height content layer inside the animated clip — children keep
-            // bar height while the clip above retracts
+            // Content pinned at full height inside the animated clip — the
+            // shapes never move. The retracting clip edge is the only animated
+            // geometry: it flattens the pill first and slices the bottom
+            // rounding only in the final stretch (jelly flattening).
             Item {
                 id: waterdropBarContent
 
@@ -107,22 +109,38 @@ Item {
                     bottomRightRadius: root.barContentHeight / 2
                 }
 
-                // Left concave rounded corner bridging pill to frame ring
-                RoundCorner {
+                // Left concave fillet bridging pill to frame ring — pinned.
+                // Sliced strictly by the traveling clip edge once it passes the
+                // fillet's own position: visible = clamp(edge − offset, 0, size).
+                Item {
                     x: 0
                     y: root.topThickness - 1
-                    implicitSize: Theming.bulgeSizeSm
-                    corner: RoundCorner.CornerEnum.TopRight
-                    color: root.barColor
+                    width: Theming.bulgeSizeSm
+                    height: Math.max(0, Math.min(Theming.bulgeSizeSm, waterdropBarClip.height - root.topThickness + 1))
+                    clip: true
+
+                    RoundCorner {
+                        corner: RoundCorner.CornerEnum.TopRight
+                        implicitSize: Theming.bulgeSizeSm
+                        color: root.barColor
+                        anchors.top: parent.top
+                    }
                 }
 
-                // Right concave rounded corner bridging pill to frame ring
-                RoundCorner {
+                // Right concave fillet bridging pill to frame ring
+                Item {
                     x: parent.width - Theming.bulgeSizeSm
                     y: root.topThickness - 1
-                    implicitSize: Theming.bulgeSizeSm
-                    corner: RoundCorner.CornerEnum.TopLeft
-                    color: root.barColor
+                    width: Theming.bulgeSizeSm
+                    height: Math.max(0, Math.min(Theming.bulgeSizeSm, waterdropBarClip.height - root.topThickness + 1))
+                    clip: true
+
+                    RoundCorner {
+                        corner: RoundCorner.CornerEnum.TopLeft
+                        implicitSize: Theming.bulgeSizeSm
+                        color: root.barColor
+                        anchors.top: parent.top
+                    }
                 }
             }
         }

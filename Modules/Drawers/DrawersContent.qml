@@ -55,24 +55,10 @@ Item {
     property real revealProgress: 0
     readonly property real targetRevealProgress: reveal ? 1 : 0
     readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockInstance.desiredWidth
-    readonly property int targetHeight: {
-        if (launcherActive) {
-            return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
-        } else if (dockInstance.isActive) {
-            return Theming.dockHeight;
-        } else {
-            // Standalone close retention: keep the launcher height while the
-            // slide-down plays so the drawer doesn't snap to dock size mid-flight.
-            if (closingLauncher && revealProgress > 0)
-                return launcherLoader.item ? launcherLoader.item.implicitHeight : 400;
-
-            return Theming.dockHeight;
-        }
-    }
+    readonly property int targetHeight: launcherActive ? (launcherLoader.item ? launcherLoader.item.implicitHeight : 400) : Theming.dockHeight
 
     // --- Local State ---
     property bool pendingOpen: false
-    property bool closingLauncher: false
     readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered || dockPreview.hovered
 
     // --- Functions ---
@@ -86,21 +72,14 @@ Item {
     }
 
     // --- Event Handlers & Connections ---
-    onRevealProgressChanged: {
-        if (revealProgress === 0)
-            closingLauncher = false;
-    }
-
     onLauncherActiveChanged: {
         if (launcherActive) {
             pendingOpen = true;
-            closingLauncher = false;
             MatusFocusGrab.register(shellPanel);
             Qt.callLater(function () {
                 root.pendingOpen = false;
             });
         } else {
-            closingLauncher = !dockInstance.isActive;
             MatusFocusGrab.unregister(shellPanel);
         }
     }
