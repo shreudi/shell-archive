@@ -238,7 +238,6 @@ Item {
 
     BarAutoHideEvents {}
 
-    // Standard decel / accel (no overshoot)
     Behavior on revealProgress {
         MatusAnim {
             type: MatusAnim.SlowEffects
