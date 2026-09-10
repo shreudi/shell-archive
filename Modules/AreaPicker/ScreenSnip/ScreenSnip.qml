@@ -72,7 +72,7 @@ Item {
         root.closeInstant();
         MatusLogger.log("Snip", "Capturing " + monitorName + " " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY);
         Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
-        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && magick '" + ppm + "' -crop " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY + " +repage png:'" + root.cropPath + "' && wl-copy --type image/png < '" + root.cropPath + "' && notify-send -a 'ScreenSnip' -i 'file://" + root.cropPath + "' -h 'string:image-path:file://" + root.cropPath + "' -t 4000 'Screenshot copied' 'Copied to clipboard'"];
+        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && magick '" + ppm + "' -crop " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY + " +repage png:'" + root.cropPath + "' && wl-copy --type image/png < '" + root.cropPath + "'"];
         captureChain.running = true;
     }
 
@@ -112,7 +112,7 @@ Item {
         Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
 
         const grimCmd = monName !== "" ? ("grim -o '" + monName + "' '" + root.cropPath + "'") : ("grim '" + root.cropPath + "'");
-        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && " + grimCmd + " && wl-copy --type image/png < '" + root.cropPath + "' && notify-send -a 'ScreenSnip' -i 'file://" + root.cropPath + "' -h 'string:image-path:file://" + root.cropPath + "' -t 4000 'Screenshot copied' 'Copied to clipboard'"];
+        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && " + grimCmd + " && wl-copy --type image/png < '" + root.cropPath + "'"];
         captureChain.running = true;
     }
 
@@ -162,7 +162,7 @@ Item {
         target: MatusOverlays
     }
 
-    // Capture chain (crop -> clipboard -> toast)
+    // Capture chain (crop -> clipboard) the thumbnail opens the moment it exits
     Process {
         id: captureChain
 
@@ -171,6 +171,8 @@ Item {
                 MatusLogger.error("Snip", "capture chain failed (exit " + code + ")");
                 return;
             }
+            // Toast is fire-and-forget don't make the thumbnail wait on its spawn
+            Quickshell.execDetached(["notify-send", "-a", "ScreenSnip", "-i", "file://" + root.cropPath, "-h", "string:image-path:file://" + root.cropPath, "-t", "4000", "Screenshot copied", "Copied to clipboard"]);
             root.snipEpoch++;
             root.previewOpen = true;
         }
