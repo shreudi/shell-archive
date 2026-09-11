@@ -30,7 +30,9 @@ PanelWindow {
     readonly property real baseRightMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
 
     // --- Live & Exit Queue Management ---
-    readonly property int exitDuration: MatusMotion.durationDefaultEffects + MatusMotion.durationFastEffects + 100
+    // Removal lands right after the slide-out finishes so the stack reflows
+    // immediately instead of holding a dead gap
+    readonly property int exitDuration: MatusMotion.durationSlowEffects + 100
     readonly property var allPopups: MatusNotificationService.popups || []
     readonly property var livePopups: allPopups.slice(0, root.maxVisible)
     property var exitQueue: []
@@ -163,7 +165,7 @@ PanelWindow {
     // Animation driver for card deck expansion
     Behavior on fanProgress {
         MatusAnim {
-            type: MatusAnim.Emphasized
+            type: MatusAnim.EmphasizedLarge
         }
     }
 
@@ -223,6 +225,18 @@ PanelWindow {
             clip: false
             interactive: false
             currentIndex: -1
+
+            // Remaining notifications glide when a card enters/leaves the model (exit-queue
+            // removal, new arrival) instead of jumping to their re-indexed slot.
+            // Effects curve: repositioning never uses spatial (no overshoot)
+            displaced: Transition {
+                NumberAnimation {
+                    property: "y"
+                    duration: MatusMotion.durationSlowEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveSlowEffects
+                }
+            }
 
             model: ScriptModel {
                 objectProp: "notifId"

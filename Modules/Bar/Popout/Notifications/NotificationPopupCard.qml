@@ -45,8 +45,6 @@ Item {
     readonly property int depth: (root.removing || root.dragActive) ? root.lastDepth : root.index
     readonly property bool front: root.depth === 0
     readonly property bool isInteractive: root.front || root.fanProgress > 0.3
-    readonly property bool shouldCollapseSlotOnExit: !root.front || root.fanProgress > 0.3
-    property real collapseFactor: 1.0
 
     // --- Visual Config & Heights ---
     readonly property bool showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
@@ -97,7 +95,9 @@ Item {
     z: 100 - root.depth
     clip: false
     implicitWidth: cardWidth + leftSwipeBuffer + rightSwipeBuffer
-    implicitHeight: root.baseSlotHeight * root.collapseFactor
+    // Slot height only ever steps at model events; the ListView displaced
+    // transition animates the reflow, so it must never be animated here
+    implicitHeight: root.baseSlotHeight
 
     onDepthChanged: {
         if (!root.removing)
@@ -175,7 +175,8 @@ Item {
         }
     }
 
-    // Exit and slot repositioning uses effects curves (no overshoot)
+    // Exit is slide+fade only; the slot closes at model removal and the
+    // ListView displaced transition animates the stack reflow (effects curve)
     ParallelAnimation {
         id: exitAnim
 
@@ -192,19 +193,6 @@ Item {
             property: "opacity"
             to: 0
             type: MatusAnim.DefaultEffects
-        }
-
-        SequentialAnimation {
-            PauseAnimation {
-                duration: MatusMotion.durationFastEffects
-            }
-
-            MatusAnim {
-                target: root
-                property: "collapseFactor"
-                to: root.shouldCollapseSlotOnExit ? 0.0 : 1.0
-                type: MatusAnim.DefaultEffects
-            }
         }
     }
 
