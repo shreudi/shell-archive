@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import "MarkdownDetect.js" as MarkdownDetect
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Rows
@@ -217,8 +218,23 @@ Item {
                 width: parent.width
                 spacing: Theming.spacingSm
 
+                // Slide remaining cards into place when a sibling leaves
+                move: Transition {
+                    NumberAnimation {
+                        property: "y"
+                        duration: MatusMotion.durationMedium2
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveStandard
+                    }
+                }
+
                 Repeater {
-                    model: root.visibleNotifications
+                    // ScriptModel diffs by notifId so removals emit granular row
+                    // changes instead of resetting, letting the move transition run
+                    model: ScriptModel {
+                        objectProp: "notifId"
+                        values: root.visibleNotifications
+                    }
 
                     delegate: NotificationItemDelegate {
                         required property var modelData
