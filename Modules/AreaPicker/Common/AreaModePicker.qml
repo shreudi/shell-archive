@@ -105,6 +105,9 @@ PanelWindow {
         }
     }
 
+    // Menu is transient: picking a mode tab dismisses it
+    onModeSelected: fabMenu.expanded = false
+
     Behavior on activeLead {
         NumberAnimation {
             duration: 100
@@ -150,7 +153,9 @@ PanelWindow {
         // to the FAB's right edge (fab-sized component), so the picker reserves
         // the stack's height above the row; the stack grows leftward over the
         // pill, staying inside the mask
-        implicitWidth: pill.implicitWidth + Theming.spacingLg + fabMenu.implicitWidth
+        // Width also covers the grown menu (right-pinned at the FAB, growing
+        // leftward over the pill) for extreme padding/font multiplier ratios
+        implicitWidth: Math.max(pill.implicitWidth + Theming.spacingLg + fabMenu.implicitWidth, fabMenu.menuWidth)
         implicitHeight: fabMenu.implicitHeight + Theming.spacingLg + fabMenu.menuHeight
 
         Behavior on anchors.bottomMargin {
@@ -268,8 +273,9 @@ PanelWindow {
                 }
             }
 
-            // Screenshot / Recording tool switcher (menu floats above, centered
-            // on the FAB; FAB sits directly next to the mode pill)
+            // Screenshot / Recording tool switcher (menu floats above,
+            // right-pinned to the FAB's right edge; FAB sits directly next to
+            // the mode pill)
             MatusFabMenu {
                 id: fabMenu
 
@@ -277,10 +283,10 @@ PanelWindow {
                 anchors.leftMargin: Theming.spacingLg
                 anchors.verticalCenter: parent.verticalCenter
                 fabSize: Math.round(56 * Theming.paddingMultiplier)
-                restShape: MaterialShape.Shape.Circle
-                morphShape: MaterialShape.Shape.Square
                 itemHeight: Math.round(46 * Theming.paddingMultiplier)
                 buttonSize: MatusButton.Size.L
+                restShape: MaterialShape.Shape.Circle // rest on circle to fit pill more
+                morphShape: MaterialShape.Shape.Square
 
                 model: [
                     {

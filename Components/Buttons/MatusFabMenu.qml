@@ -9,9 +9,9 @@ import qs.Components.Shapes
 
 // FAB menu: circular icon button that expands a vertical stack of pill action
 // items above it (M3 speed dial). The component's footprint stays fab-sized —
-// the menu floats as an overlay centered on the FAB, so consumers embedding it
-// in sized surfaces (e.g. a masked PanelWindow) must reserve menuWidth/menuHeight
-// space themselves.
+// the menu floats as an overlay right-pinned to the FAB's right edge (items
+// grow leftward), so consumers embedding it in sized surfaces (e.g. a masked
+// PanelWindow) must reserve menuWidth/menuHeight space themselves.
 Item {
     id: root
 
@@ -23,14 +23,6 @@ Item {
     property int morphShape: MaterialShape.Shape.Circle
     property int itemHeight: Math.round(38 * Theming.paddingMultiplier)
     property int buttonSize: MatusButton.Size.M
-
-    // Which edge of the component the FAB hugs
-    enum FabAlignment {
-        Left,
-        Right
-    }
-
-    property int fabAlignment: MatusFabMenu.FabAlignment.Right
 
     // Menu overlay extents — consumers must reserve this space themselves
     // (the implicit size ignores the column increase)
@@ -47,8 +39,7 @@ Item {
         id: fab
 
         anchors.bottom: parent.bottom
-        anchors.left: root.fabAlignment === MatusFabMenu.FabAlignment.Left ? parent.left : undefined
-        anchors.right: root.fabAlignment === MatusFabMenu.FabAlignment.Right ? parent.right : undefined
+        anchors.right: parent.right
         buttonSize: root.fabSize
         iconSize: Theming.iconSizeMd
         iconName: root.expanded ? "close" : "menu"
@@ -64,8 +55,7 @@ Item {
     }
 
     // Expanding action menu (right edge pinned directly above the FAB's right
-    // edge regardless of FabAlignment; items hug content and pin right so their
-    // pill ends stay flush)
+    // edge; items hug content and pin right so their pill ends stay flush)
     ColumnLayout {
         id: menuCol
 
@@ -97,7 +87,7 @@ Item {
         required property var modelData
         required property int index
 
-        property real offsetY: root.expanded ? 0 : 15
+        property real offsetY: root.expanded ? 0 : 15 * Theming.paddingMultiplier
 
         buttonHeight: root.itemHeight
         iconName: menuItem.modelData.icon
@@ -113,19 +103,20 @@ Item {
             y: menuItem.offsetY
         }
 
-        // Staggered fade animation (Bottom to Top on open, Top to Bottom on close)
+        // Staggered fade animation (Bottom to Top on open, Top to Bottom on close).
+        // Effects on fade always
         Behavior on opacity {
             SequentialAnimation {
                 PauseAnimation {
                     duration: root.expanded ? (menuRepeater.count - 1 - menuItem.index) * 40 : menuItem.index * 30
                 }
                 MatusAnim {
-                    type: MatusAnim.FastSpatial
+                    type: MatusAnim.FastEffects
                 }
             }
         }
 
-        // Staggered slide animation to accompany the fade
+        // Staggered slide animation per button
         Behavior on offsetY {
             SequentialAnimation {
                 PauseAnimation {

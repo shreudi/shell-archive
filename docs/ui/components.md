@@ -110,14 +110,14 @@ M3 split button — a pill segmented into a left "action/active display" half an
 *   **Morph:** Chevron rotates 180° on expand (`MatusMotion.durationDefaultSpatial`); the right half's inner corners morph from `radiusTrack` to full pill (`MatusMotion.durationShort3`, `MatusMotion.curveStandardDecel`) for the connected Caelestia detail.
 
 ### 2.7 `MatusFabMenu`
-Circular FAB that expands a vertical stack of pill action items above it (M3 speed dial). The component's footprint stays **fab-sized** — the menu floats as an overlay pinned to the FAB's right edge (items grow leftward, never shifting with `fabAlignment`), so consumers embedding it in sized surfaces (e.g. a masked `PanelWindow`) must reserve `menuWidth`/`menuHeight` space themselves. The FAB itself is a `MatusIconButton` (`Engage.Morph`, Square→Circle shape morph, M3 state-layer hover).
+Circular FAB that expands a vertical stack of pill action items above it (M3 speed dial). The component's footprint stays **fab-sized** — the menu floats as an overlay pinned to the FAB's right edge (items grow leftward), so consumers embedding it in sized surfaces (e.g. a masked `PanelWindow`) must reserve `menuWidth`/`menuHeight` space themselves. The FAB itself is a `MatusIconButton` (`Engage.Morph`, Circle→Square shape morph, M3 state-layer hover).
 *   **Properties:**
     *   `model` (`var`, Default: `[]`): Array of `{ icon, label }` objects.
     *   `expanded` (`bool`, Default: `false`): Open state (two-way) — the FAB toggles it; hosts write `false` to force-close (e.g. when a panel hides).
     *   `fabSize` (`int`, Default: `48 * paddingMultiplier`): FAB circle diameter.
     *   `itemHeight` (`int`, Default: `38 * paddingMultiplier`): Menu pill height.
     *   `buttonSize` (`enum`, Default: `MatusButton.Size.M`): Item `MatusButton` size preset.
-    *   `fabAlignment` (`enum`, Default: `MatusFabMenu.FabAlignment.Right`): Which edge of the component the FAB hugs (`Left` / `Right`).
+    *   `restShape` / `morphShape` (`enum`, Default: `Circle` / `Square`): FAB shape at rest and its morph target while engaged/expanded.
     *   `menuWidth` / `menuHeight` (`real`, readonly): Menu overlay extents for consumer-side reservation.
 *   **Signals:**
     *   `selected(int index)`: Emitted on item click; `expanded` resets to `false` automatically.
