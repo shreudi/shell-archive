@@ -1,9 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Wayland
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Shapes
@@ -11,17 +10,19 @@ import qs.Components.Visual
 
 // Bottom-center mode pill for the snip overlay: Region / Window / Fullscreen
 // tabs, each with its key letter, dedicated shape, and trailing active indicator.
-PanelWindow {
+// Rendered as an Item inside the snip overlay surface (not its own window).
+// The pill background blurs the frozen frame behind it — the frame is our own
+// texture, so the blur is done in-QML and recomputed only when the pill moves.
+Item {
     id: root
 
     // --- Public API ---
     property bool shown: false
     property int currentMode: 0
 
-    // --- Local State ---
-    property bool mapGate: false
-    readonly property bool pillShown: root.mapGate && root.shown
-    readonly property bool active: root.mapGate && (root.shown || slideAnim.running)
+    // Frozen frame (ScreencopyView) sampled for the blurred backdrop; null
+    // until the frame exists.
+    property Item blurSource: null
 
     // --- Hover & Trailing State ---
     property int hoveredIndex: -1
@@ -52,23 +53,8 @@ PanelWindow {
         return Math.abs(lead - follow) * (root.tabWidth + root.tabSpacing) + root.tabWidth;
     }
 
-    // --- Window Settings ---
-    visible: root.active
-    color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-    exclusiveZone: 0
-    WlrLayershell.namespace: "matushell:snippicker"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
-    anchors.bottom: true
-
     implicitWidth: pill.implicitWidth + Theming.spacingLg * 2
     implicitHeight: pill.implicitHeight + Theming.spacingLg * 2
-
-    mask: Region {
-        item: pill
-    }
 
     onCurrentModeChanged: {
         activeLead = root.currentMode;
@@ -78,14 +64,6 @@ PanelWindow {
     onHoverTargetIndexChanged: {
         hoverLead = root.hoverTargetIndex;
         hoverFollow = root.hoverTargetIndex;
-    }
-
-    onShownChanged: {
-        if (root.shown) {
-            mapGateTimer.restart();
-        } else {
-            mapGateTimer.stop();
-        }
     }
 
     // Trailing index transitions (lead races ahead at 100ms, follow lags at 300ms)
@@ -117,21 +95,19 @@ PanelWindow {
         }
     }
 
-    // Short 1-2 frame delay (~20ms) so SnipOverlay maps before ModePicker.
-    Timer {
-        id: mapGateTimer
-
-        interval: 20
-        onTriggered: root.mapGate = true
-    }
-
     // Mode pill container
     Item {
         id: pill
 
+        // Blurred backdrop: samples the frozen frame around the pill and blurs
+        // it — compositor blur cannot see through the opaque frame, so the pill
+        // blurs our own texture instead. Static content: regrabs only when the
+        // pill's position changes.
+        readonly property real blurPad: Math.round(32 * Theming.paddingMultiplier)
+
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.pillShown ? Theming.spacingLg : -pill.implicitHeight - Theming.spacingLg
+        anchors.bottomMargin: root.shown ? Theming.spacingLg : -pill.implicitHeight - Theming.spacingLg
         width: implicitWidth
         height: implicitHeight
         implicitWidth: root.pillPadding * 2 + root.tabWidth * 3 + root.tabSpacing * 2
@@ -142,12 +118,30 @@ PanelWindow {
                 id: slideAnim
 
                 type: MatusAnim.FastSpatial
-                onRunningChanged: {
-                    if (!running && !root.shown) {
-                        root.mapGate = false;
-                    }
-                }
             }
+        }
+
+        ShaderEffectSource {
+            id: blurSampler
+
+            sourceItem: root.blurSource
+            sourceRect: Qt.rect(root.x + pill.x - pill.blurPad, root.y + pill.y - pill.blurPad, pill.width + pill.blurPad * 2, pill.height + pill.blurPad * 2)
+            textureSize: Qt.size((pill.width + pill.blurPad * 2) / 2, (pill.height + pill.blurPad * 2) / 2)
+            live: false
+            visible: false
+            smooth: true
+            onSourceRectChanged: update()
+        }
+
+        MultiEffect {
+            x: -pill.blurPad
+            y: -pill.blurPad
+            width: pill.width + pill.blurPad * 2
+            height: pill.height + pill.blurPad * 2
+            source: blurSampler
+            blur: 1.0
+            blurMax: 32
+            visible: root.shown && root.blurSource !== null
         }
 
         // Dedicated background rectangle for base transparency

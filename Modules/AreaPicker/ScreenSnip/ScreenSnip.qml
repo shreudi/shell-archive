@@ -37,11 +37,8 @@ Item {
         closeFadeTimer.stop();
         root.closing = false;
         root.currentMode = mode;
-        if (root.snipOpen) {
-            if (mode === ScreenSnip.Mode.Window)
-                Hyprland.refreshToplevels();
+        if (root.snipOpen)
             return;
-        }
         root.snipOpen = true;
         if (mode === ScreenSnip.Mode.Window)
             Hyprland.refreshToplevels();
@@ -134,11 +131,6 @@ Item {
     function deleteSnip() {
         root.previewOpen = false;
         Quickshell.execDetached(["bash", "-c", "wl-copy --clear && rm -f '" + root.cropPath + "'"]);
-    }
-
-    onCurrentModeChanged: {
-        if (root.snipOpen && root.currentMode === ScreenSnip.Mode.Window)
-            Hyprland.refreshToplevels();
     }
 
     // Cancel fade: overlays animate over MatusMotion.durationFastEffects; the

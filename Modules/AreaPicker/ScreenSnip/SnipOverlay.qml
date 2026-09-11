@@ -8,9 +8,11 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Components.Animations
 
-// Per-screen snip overlay: a grim capture of the monitor runs BEFORE this
-// window maps (two-phase open) so the dim layer never bakes into the shot.
-// The ppm is then shown as a frozen picker surface with three modes:
+// Per-screen snip overlay. The frozen backdrop is a single-shot ScreencopyView
+// frame delivered while the surface still draws nothing, and the crop file is
+// a grim ppm taken in the same pre-content window — so neither the dim nor the
+// pill can bake into the shot (two-phase open). The ppm is never decoded for
+// display; it exists only as the capture-chain crop source. Three modes:
 //   Region     — cross-cursor drag carves an undimmed rectangle
 //   Window     — hover snaps to the Hyprland client under the cursor
 //   Fullscreen — the whole monitor, any click confirms
@@ -28,10 +30,15 @@ PanelWindow {
     readonly property bool windowMode: root.host !== null && root.host.currentMode === ScreenSnip.Mode.Window
     readonly property bool fullscreenMode: root.host !== null && root.host.currentMode === ScreenSnip.Mode.Fullscreen
 
+    // Two-phase open: content appears only once BOTH the frozen frame
+    // (screencopy) and the crop file (grim) are on disk/GPU.
+    readonly property bool screencopyReady: root.host !== null && root.host.snipOpen && freezeFrame.hasContent
+    property bool cropCaptureDone: false
+    readonly property bool preparationDone: root.screencopyReady && root.cropCaptureDone
+
     // Cached Hyprland toplevels for this monitor, sorted by z-order (tiled first, floating last)
     property var cachedWindows: []
 
-    property bool preparationDone: false
     property var hoveredWindow: null
     property bool dragging: false
     property real pressX: 0
@@ -82,6 +89,10 @@ PanelWindow {
                 continue;
             const obj = w.lastIpcObject;
             if (obj.mapped === false || obj.hidden === true)
+                continue;
+            // Freshly-created toplevels carry an empty IPC map until the next
+            // full refresh — no geometry to hit-test with.
+            if (!obj.at || !obj.size)
                 continue;
             if (!w.monitor || w.monitor.name !== root.monitor.name)
                 continue;
@@ -164,6 +175,8 @@ PanelWindow {
         } else if (root.windowMode) {
             root.refreshWindowCache();
             cursorPosProcess.running = true;
+            // Rebuild once the entry/mode-change refreshToplevels round-trip lands.
+            toplevelsRefreshTimer.restart();
         } else {
             root.hoveredWindow = null;
             root.cachedWindows = [];
@@ -208,7 +221,7 @@ PanelWindow {
 
     // --- Window ---
     // `screen` is bound by the per-screen delegate in ScreenSnip.qml.
-    visible: root.host !== null && root.host.snipOpen && root.preparationDone
+    visible: root.host !== null && root.host.snipOpen
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "matushell:snip"
@@ -225,16 +238,18 @@ PanelWindow {
 
     onVisibleChanged: {
         if (root.visible) {
-            freezeFrame.forceActiveFocus();
+            fadeRoot.forceActiveFocus();
             root.syncModeGeometry();
         }
     }
 
+    // Window-mode snap settles cleanly — effects family, no overshoot, and the
+    // animated values only drive shader uniforms + the border, not rects.
     Behavior on selX {
         enabled: !root.dragging && root.windowMode
 
         MatusAnim {
-            type: MatusAnim.DefaultSpatial
+            type: MatusAnim.FastEffects
         }
     }
 
@@ -242,7 +257,7 @@ PanelWindow {
         enabled: !root.dragging && root.windowMode
 
         MatusAnim {
-            type: MatusAnim.DefaultSpatial
+            type: MatusAnim.FastEffects
         }
     }
 
@@ -250,7 +265,7 @@ PanelWindow {
         enabled: !root.dragging && root.windowMode
 
         MatusAnim {
-            type: MatusAnim.DefaultSpatial
+            type: MatusAnim.FastEffects
         }
     }
 
@@ -258,7 +273,7 @@ PanelWindow {
         enabled: !root.dragging && root.windowMode
 
         MatusAnim {
-            type: MatusAnim.DefaultSpatial
+            type: MatusAnim.FastEffects
         }
     }
 
@@ -270,10 +285,10 @@ PanelWindow {
 
         function onSnipOpenChanged() {
             if (root.host && !root.host.snipOpen) {
-                root.preparationDone = false;
-                root.dragging = false;
+                root.cropCaptureDone = false;
                 root.hoveredWindow = null;
                 root.cachedWindows = [];
+                root.dragging = false;
                 root.pressX = 0;
                 root.pressY = 0;
                 root.curX = 0;
@@ -313,8 +328,9 @@ PanelWindow {
         }
     }
 
-    // Freeze-frame capture: spawns when the host opens a session; the window
-    // only maps once the ppm is fully on disk (onExited).
+    // Crop source for the capture chain: pre-content ppm, never decoded for
+    // display. Gates input alongside the screencopy frame so a commit can
+    // never race a half-written file.
     Process {
         running: root.host !== null && root.host.snipOpen
         command: ["bash", "-c", "mkdir -p '" + root.host.snipDir + "' && exec grim -o '" + root.monitorName + "' -t ppm '" + root.capturePath + "'"]
@@ -324,8 +340,34 @@ PanelWindow {
                 return;
             }
             if (root.host && root.host.snipOpen)
-                root.preparationDone = true;
+                root.cropCaptureDone = true;
         }
+    }
+
+    // Delayed cache/hover rebuild after refreshToplevels round-trips.
+    Timer {
+        id: toplevelsRefreshTimer
+
+        interval: 60
+        onTriggered: {
+            root.refreshWindowCache();
+            root.updateHoveredWindow(inputArea.mouseX, inputArea.mouseY);
+        }
+    }
+
+    // Keep window-mode geometry fresh while the session is open: Hyprland has
+    // no cursor event, but window open/close/move events do reach the socket.
+    Connections {
+        function onRawEvent(event) {
+            if (!root.visible || !root.windowMode)
+                return;
+            if (event.name === "openwindow" || event.name === "closewindow" || event.name === "movewindowv2" || event.name === "resizewindow" || event.name === "fullscreen" || event.name === "activewindowv2") {
+                Hyprland.refreshToplevels();
+                toplevelsRefreshTimer.restart();
+            }
+        }
+
+        target: Hyprland
     }
 
     // Fade wrapper — PanelWindow is a Window and has no opacity, so the
@@ -334,7 +376,24 @@ PanelWindow {
         id: fadeRoot
 
         anchors.fill: parent
+        focus: true
         opacity: root.host !== null && root.host.closing ? 0 : 1
+
+        Keys.onPressed: function (event) {
+            if (event.key === Qt.Key_Escape) {
+                root.cancelled();
+                event.accepted = true;
+                return;
+            }
+            if (root.dragging || !root.host || root.host.closing)
+                return;
+            if (event.key === Qt.Key_R)
+                root.host.currentMode = ScreenSnip.Mode.Region;
+            else if (event.key === Qt.Key_W)
+                root.host.currentMode = ScreenSnip.Mode.Window;
+            else if (event.key === Qt.Key_F)
+                root.host.currentMode = ScreenSnip.Mode.Fullscreen;
+        }
 
         Behavior on opacity {
             MatusAnim {
@@ -342,34 +401,20 @@ PanelWindow {
             }
         }
 
-        // Frozen frame — sync-decoded ppm (raw format, near-memcpy decode).
-        Image {
+        // Frozen frame — single-shot screencopy, connected only while a snip
+        // session is open (otherwise it would grab and keep a boot-time frame).
+        // The view draws nothing until the first frame arrives, and live:false
+        // stops after it, so showing content afterwards can never bake into
+        // the capture.
+        ScreencopyView {
             id: freezeFrame
 
             anchors.fill: parent
-            source: root.preparationDone ? "file://" + root.capturePath : ""
-            asynchronous: false
-            cache: false
-            focus: true
-
-            Keys.onPressed: function (event) {
-                if (event.key === Qt.Key_Escape) {
-                    root.cancelled();
-                    event.accepted = true;
-                    return;
-                }
-                if (root.dragging || !root.host || root.host.closing)
-                    return;
-                if (event.key === Qt.Key_R)
-                    root.host.currentMode = ScreenSnip.Mode.Region;
-                else if (event.key === Qt.Key_W)
-                    root.host.currentMode = ScreenSnip.Mode.Window;
-                else if (event.key === Qt.Key_F)
-                    root.host.currentMode = ScreenSnip.Mode.Fullscreen;
-            }
+            captureSource: root.host !== null && root.host.snipOpen ? root.screen : null
+            live: false
         }
 
-        // Dim, selection cutout, border, dimension badge, window class label.
+        // Dim shader, selection cutout, border, dimension badge, window class label.
         SnipSelection {
             dimActive: root.preparationDone
             borderVisible: root.fullscreenMode || (root.windowMode && root.hoveredWindow !== null) || (root.dragging && root.selWidth > 0 && root.selHeight > 0)
@@ -383,13 +428,13 @@ PanelWindow {
         // Selection input: left-drag carves a region, right-click cancels,
         // plain clicks confirm the targeted window (window mode).
         // hoverEnabled doubles as the surface-wide hover sink (gotchas §14).
-        // Input is dead while the host is fading the overlay out.
+        // Input is dead until the capture is prepared and while the host fades out.
         MouseArea {
             id: inputArea
 
             anchors.fill: parent
             hoverEnabled: true
-            enabled: root.host === null || !root.host.closing
+            enabled: root.host === null || (!root.host.closing && root.preparationDone)
             cursorShape: Qt.CrossCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onPressed: mouse => {
@@ -484,18 +529,20 @@ PanelWindow {
             iconName: root.cursorIcon
             visible: inputArea.containsMouse && !root.fullscreenMode && (root.host === null || !root.host.closing)
         }
-    }
 
-    // Mode picker — its own per-screen Overlay window (namespace falls under
-    // the shell blur catch-all; the snip surface itself stays no-blur). Sits
-    // above the input area so tab clicks don't start drags.
-    ModePicker {
-        screen: root.screen
-        shown: root.visible && !(root.host !== null && root.host.closing)
-        currentMode: root.host ? root.host.currentMode : 0
-        onModeSelected: mode => {
-            if (root.host)
-                root.host.currentMode = mode;
+        // Mode pill — merged into this surface (topmost, like the old separate
+        // window). Above the input area so tab clicks don't start drags.
+        ModePicker {
+            z: 10000
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            shown: root.visible && root.preparationDone && !(root.host !== null && root.host.closing)
+            currentMode: root.host ? root.host.currentMode : 0
+            blurSource: root.preparationDone ? freezeFrame : null
+            onModeSelected: mode => {
+                if (root.host)
+                    root.host.currentMode = mode;
+            }
         }
     }
 }
