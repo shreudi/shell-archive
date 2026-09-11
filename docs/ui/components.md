@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusMaskedImage, MatusCircularProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusMaskedImage, MatusCircularProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -302,8 +302,9 @@ Warm detail viewport: animates its height open/closed and manages the detail con
 *   **Expansion hook:** loaded content may define an optional `detailExpanded()` function — the host invokes it on *every* expand (cold and warm). Use it to re-run open-time visuals (e.g. the CC network/bluetooth scan progress bars) that `Component.onCompleted` can't cover once content stays warm; the dispatch is `typeof`-guarded, so content without the hook is unaffected.
 *   **Timing Pattern:** Expand uses the **spatial** curve (overshoots), collapse the **effects** curve (settles to zero without clamping dead zones).
 *   **Quickshell Caveat:** Prefer `source: "file.qml"` over `sourceComponent:` — component scopes break bindings inside delegate repeaters in Quickshell. `sourceComponent` is safe for self-contained detail files (own `id: root`, singletons, `required property` delegates — the CC row details) and for content with no delegate-repeater bindings into outer scope. When inline content references outer state through a Repeater (e.g. widget pill grids), extract it to a self-contained file loaded via `source` (see `AvailableWidgetFlow.qml`). Source-loaded content gets **no outer-scope bindings**: forward data in with `Binding { target: host.item; property: ...; value: ... }` (null-target safe while unloaded) and events out with `Connections { target: host.item }`.
-*   **Spacing Jump Gotcha:**
-    When `MatusDetailHost` is placed inside a `Column` with `spacing`, the parent Column instantly removes the spacing when `MatusDetailHost` becomes `visible: false` at the end of collapse, causing a layout jump.
+*   **Spacing Jump Gotcha (positioner slot drop):**
+    QML positioners skip children that are `visible: false` **or `height: 0`** — the child *and* its spacing slot vanish from the parent Column's layout and `implicitHeight` in a single frame (verified on Qt 6.11: a Column animating a child 56→0 with `spacing: 12` measures 160px before, 114px mid-animation, then **92px the frame the child reaches 0**). Since `MatusDetailHost` always ends its collapse at exactly 0, any placement where the host (or its zero-height wrapper) sits directly in a `spacing > 0` Column snaps the panel height by one spacing unit at the very end of every collapse — and again on the first frame of expand, when the slot and spacing instantly reappear. Whether this bites depends on the host's context; pick the matching fix:
+    *   **Safe by construction — card-embedded hosts (`ControlRow`, `SliderRow`):** the host sits inside the card's internal `Column { spacing: 0 }`, where dropping a zero-height child costs nothing, and the card itself never shrinks to 0 — so the outer Column never re-layouts. This is what the persisted row buys for free.
     *   **Pattern A — Outer Rectangle Bubble (custom expandable rows):** Replace the wrapper `Column` with a single `Rectangle` whose `height` tracks the inner `Column`'s `implicitHeight`. This gives one seamless rounded card that stretches as the detail animates. Set `color: "transparent"` on the row and detail content. (Rows embedding the host internally — CC's `ControlRow`/`SliderRow` — already provide this; use Pattern A only when composing custom rows.)
         ```qml
         Rectangle {
@@ -335,6 +336,24 @@ Warm detail viewport: animates its height open/closed and manages the detail con
             }
         }
         ```
+    *   **Pattern C — 1px floor + eased trailing slack (bare trailing host with zero collapsed footprint):** When the host is a direct Column child that must occupy *zero* net space when collapsed (no persisted row above it — a permanent spacer would leave a permanent gap), keep the wrapper's slot alive with a 1px floor and subtract the parked dead space from the binding that feeds the panel height, eased against the host's animated height:
+        ```qml
+        // Panel root — subtracted wherever the panel height is computed:
+        // MediaPlayer subtracts from its root implicitHeight, ControlCenter
+        // from its BarPopout.contentHeight binding.
+        readonly property real trailingSlack: 1 + Theming.spacingMd * (1 - detailHost.height / Math.max(1, detailHost.effectiveDetailHeight))
+
+        Item { // wrapper: the +1px floor keeps the Column slot (and its spacing) alive
+            width: parent.width
+            height: detailCol.implicitHeight + 1
+            Column {
+                id: detailCol
+                spacing: 0
+                MatusDetailHost { id: detailHost; ... }
+            }
+        }
+        ```
+        Collapsed, floor + spacing are exactly cancelled by the slack, so resting heights are identical to a host-free layout; mid-animation the eased subtraction glides with the host's `Behavior on height` — no discontinuity anywhere. `MediaPlayerContent` (lyrics, via a 1px spacer Item inside the wrapper Column + root-level `trailingSlack`) is the original; `ControlCenter`'s recording row (via `+1` on the wrapper height + `recordingTrailingSlack` in the `contentHeight` binding) is the transplanted version.
 
 ### 5.5 `MatusDestroyableLoader`
 Reusable panel loader with two modes, selected by `retainOnClose`. Extends `Loader` with the toggle/pending/timer pattern so callers don't duplicate it.

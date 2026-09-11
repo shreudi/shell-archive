@@ -40,11 +40,22 @@ HubPageBase {
         id: gamemodeRow
 
         first: false
-        last: true
+        last: false
         iconName: "sports_esports"
         title: "Game Mode Settings"
         subtitle: "Configure shell features, direct scanout, and Hyprland performance overrides"
         onClicked: root.hubState.openSubPage(3)
+    }
+
+    HubNavRow {
+        id: recordingsRow
+
+        first: false
+        last: true
+        iconName: "videocam"
+        title: "Recording Settings"
+        subtitle: "Configure recording framerate, quality, and encoder preset"
+        onClicked: root.hubState.openSubPage(4)
     }
 
     NotificationSettings {}

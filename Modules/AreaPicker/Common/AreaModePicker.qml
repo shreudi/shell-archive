@@ -9,14 +9,15 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Bottom-center mode pill for the snip overlay: Region / Window / Fullscreen
-// tabs, each with its key letter, dedicated shape, and trailing active indicator.
+// Bottom-center mode pill for the area picker: Region / Window / Fullscreen
+// tabs, each with its shortcut key, dedicated Material shape, and trailing active indicator.
 PanelWindow {
     id: root
 
     // --- Public API ---
     property bool shown: false
     property int currentMode: 0
+    property string windowNamespace: "matushell:snippicker"
 
     // --- Local State ---
     property bool mapGate: false
@@ -57,7 +58,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
-    WlrLayershell.namespace: "matushell:snippicker"
+    WlrLayershell.namespace: root.windowNamespace
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
@@ -81,11 +82,10 @@ PanelWindow {
     }
 
     onShownChanged: {
-        if (root.shown) {
+        if (root.shown)
             mapGateTimer.restart();
-        } else {
+        else
             mapGateTimer.stop();
-        }
     }
 
     // Trailing index transitions (lead races ahead at 100ms, follow lags at 300ms)
@@ -117,7 +117,7 @@ PanelWindow {
         }
     }
 
-    // Short 1-2 frame delay (~20ms) so SnipOverlay maps before ModePicker.
+    // Short 1-2 frame delay (~20ms) so overlay maps before ModePicker.
     Timer {
         id: mapGateTimer
 
@@ -143,9 +143,8 @@ PanelWindow {
 
                 type: MatusAnim.FastSpatial
                 onRunningChanged: {
-                    if (!running && !root.shown) {
+                    if (!running && !root.shown)
                         root.mapGate = false;
-                    }
                 }
             }
         }

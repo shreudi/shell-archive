@@ -110,6 +110,26 @@ dispatch "screenshotFullscreenNow"
 sleep 3
 
 echo ""
+echo "--- Screen recorder - Region (interactive: drag a region, or press Esc to cancel) ---"
+dispatch "recordRegion"
+sleep 3
+
+echo ""
+echo "--- Screen recorder - Window (interactive: click a window, or press Esc to cancel) ---"
+dispatch "recordWindow"
+sleep 3
+
+echo ""
+echo "--- Screen recorder - Fullscreen (interactive: click anywhere, or press Esc to cancel) ---"
+dispatch "recordFullscreen"
+sleep 3
+
+echo ""
+echo "--- Screen recorder - Fullscreen Now (toggle recording) ---"
+dispatch "recordFullscreenNow"
+sleep 3
+
+echo ""
 echo "=== OSD shortcuts ==="
 echo ""
 echo "--- Volume up ---"

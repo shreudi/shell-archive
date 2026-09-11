@@ -163,7 +163,9 @@ Matushell/
 │   ├── Polkit/         # Polkit authentication dialog (wraps Quickshell PolkitAgent)
 │   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
 │   ├── AreaPicker/     # Area selection & capture tools
-│   │   └── ScreenSnip/ # Screen snipper (freeze-frame region/window/fullscreen picker + preview thumbnail)
+│   │   ├── Common/         # Shared area selection overlay, mode picker, and visual indicators
+│   │   ├── ScreenSnip/     # Screen snipper (freeze-frame region/window/fullscreen picker + preview thumbnail)
+│   │   └── ScreenRecorder/ # Screen recorder (live region/window/fullscreen picker + gpu-screen-recorder)
 │   └── UnifiedShell/   # Single matushell:shell surface (caelestia-style: one window, everything else is an Item)
 │       ├── UnifiedShell.qml       # Thin entry: Variants over screens → ShellWindow
 │       ├── ShellWindow.qml        # The ONE PanelWindow (namespace/layer/focus/mask + z-stack)
@@ -174,7 +176,7 @@ Matushell/
 │       └── ReservationWindows.qml # Invisible edge-space reservation windows
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
 ├── scripts/            # Shell backend & dev scripts
-│   ├── internal/             # Shell runtime backend scripts (clipwatch, wallthumb, compile-shaders)
+│   ├── internal/             # Shell runtime backend scripts (clipwatch, wallthumb, record, compile-shaders)
 │   └── dev/                  # Development & CI tooling (check, fix, qmlformat, qml-lint-conventions, test-shortcuts)
 └── shell.qml           # Entry point
 ```

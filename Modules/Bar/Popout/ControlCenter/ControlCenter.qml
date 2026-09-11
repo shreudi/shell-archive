@@ -1,6 +1,9 @@
 import QtQuick
 import Quickshell.Hyprland
 import qs.Core
+import qs.Services
+import qs.Components.Overlays
+import qs.Modules.AreaPicker.ScreenRecorder
 import qs.Modules.AreaPicker.ScreenSnip
 import qs.Modules.Bar.Popout
 import qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails // scanner anchor: detail panels loaded via row innerContent (IGNORE UNUSED IMPORTS)
@@ -25,6 +28,9 @@ Item {
     // Headroom for detail-host expand overshoot during rapid crossfade.
     // See docs/ui/motion-and-shapes.md section 3.5.
     readonly property real detailCrossOvershootBuffer: Theming.panelPaddingLg * 4
+    // Recording-row dead space parked in contentInner (1px floor + column gap above
+    // it), eased out of the panel height — docs/ui/components.md §5.4 Pattern C.
+    readonly property real recordingTrailingSlack: 1 + Theming.spacingMd * (1 - recordingHost.height / Math.max(1, recordingHost.effectiveDetailHeight))
     readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + getDetailHeightForSection("network") + detailCrossOvershootBuffer + overlay.overshootBuffer)
 
     // --- Local State ---
@@ -88,7 +94,7 @@ Item {
         toggleWidgetId: "controlCenterToggle"
         popupWidth: root.popupWidth
         popupHeight: root.sessionMaxHeight
-        contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
+        contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2 - root.recordingTrailingSlack
         onCloseRequested: root.close()
         // lock is called only after the CC is closed, because the lock surface uses screencopy
         // and snapshots the screen, and looks weird if cc is mid close
@@ -102,6 +108,11 @@ Item {
                 root.pendingAction = "";
                 Qt.callLater(function () {
                     MatusOverlays.snipRequested(ScreenSnip.Mode.Region);
+                });
+            } else if (root.pendingAction === "record") {
+                root.pendingAction = "";
+                Qt.callLater(function () {
+                    MatusOverlays.recordRequested(ScreenRecorder.Mode.Fullscreen);
                 });
             }
             root.closeFinished();
@@ -187,6 +198,35 @@ Item {
                     root.pendingAction = "snip";
                     root.close();
                 }
+                onRecordRequested: {
+                    root.pendingAction = "record";
+                    root.close();
+                }
+            }
+
+            // Recording controls
+            Item {
+                width: parent.width
+                // +1px anti-snap floor — docs/ui/components.md §5.4 Pattern C
+                height: recordingCol.implicitHeight + 1
+                implicitHeight: height
+
+                Column {
+                    id: recordingCol
+
+                    width: parent.width
+                    spacing: 0
+
+                    MatusDetailHost {
+                        id: recordingHost
+
+                        width: parent.width
+                        expanded: MatusRecorderService.isRecording
+                        detailHeight: Theming.rowHeightTall
+                        holderOpen: root.isOpen
+                        sourceComponent: RecordingSection {}
+                    }
+                }
             }
         }
     }
@@ -198,7 +238,7 @@ Item {
         repeat: false
         onTriggered: {
             if (root.expandedSection === "" && contentInner)
-                root.collapsedContentHeight = contentInner.implicitHeight;
+                root.collapsedContentHeight = contentInner.implicitHeight - root.recordingTrailingSlack;
         }
     }
 

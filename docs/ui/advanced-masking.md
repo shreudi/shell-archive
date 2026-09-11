@@ -95,7 +95,7 @@ Item {
 
 ### Application: dim-with-selection-cutout (the screen snipper)
 
-The snip overlay (`SnipSelection.qml`) dims everything outside the selection cutout with a **single custom fragment shader** (`Shaders/frag/snipdim.frag` → `snipdim.frag.qsb`): a fullscreen pass whose uniforms carry the selection rect + corner radius, with an SDF rounded-rect test and `fwidth` anti-aliasing.
+The snip overlay (`AreaSelection.qml`) dims everything outside the selection cutout with a **single custom fragment shader** (`Shaders/frag/snipdim.frag` → `snipdim.frag.qsb`): a fullscreen pass whose uniforms carry the selection rect + corner radius, with an SDF rounded-rect test and `fwidth` anti-aliasing.
 
 *   **Uniform-only hot path:** during a drag, every mouse-move updates scalar uniforms on one quad — no scene-graph geometry re-tessellation of four rects, and the rounded cutout falls out of the SDF for free. `MultiEffect`/OpacityMask remain rejected: their mask-source FBOs re-render every frame during high-frequency drags.
 *   **Idle state:** When no selection exists (`selW/selH <= 0`), the shader dims the entire surface uniformly.

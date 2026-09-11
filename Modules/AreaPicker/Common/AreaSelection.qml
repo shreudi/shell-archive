@@ -5,10 +5,9 @@ import QtQuick.Shapes
 import qs.Core
 import qs.Components.Animations
 
-// Selection visuals for the snip overlay: one fragment shader dims everything
-// outside a rounded cutout (a fullscreen pass whose uniforms — not geometry —
-// update while dragging), plus the dashed border, window class label, and
-// dimension badge.
+// Reusable selection visuals for the area picker: shader dims unselected
+// screen areas outside a rounded cutout, plus the dashed outline border,
+// window class / title badge, and dimension indicator.
 Item {
     id: root
 
@@ -21,12 +20,13 @@ Item {
     property real selHeight: 0
     property string highlightLabel: ""
 
+    // --- Local State ---
     readonly property bool hasSelection: root.borderVisible && root.selWidth > 0 && root.selHeight > 0
     readonly property real selRadius: Theming.radiusSm
 
     anchors.fill: parent
 
-    // Dim-everything-except-selection: single snipdim fragment pass
+    // Dim-everything-except-selection fragment shader pass
     ShaderEffect {
         property real widthPx: root.width
         property real heightPx: root.height
@@ -49,7 +49,7 @@ Item {
         }
     }
 
-    // Selection border dotted primary outline
+    // Dashed primary selection outline
     Shape {
         id: selectionBorder
 
@@ -65,10 +65,7 @@ Item {
             strokeWidth: selectionBorder.borderWidth
             strokeColor: Theming.primary
             fillColor: "transparent"
-
-            // Enable dashed/dotted lines
             strokeStyle: ShapePath.DashLine
-            // [dash length, space length] - tune these numbers for your ideal dotted look
             dashPattern: [2, 3]
 
             PathRectangle {

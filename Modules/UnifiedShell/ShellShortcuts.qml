@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
+import qs.Modules.AreaPicker.ScreenRecorder
 import qs.Modules.AreaPicker.ScreenSnip
 
 // Global shortcuts for everything in the unified shell:
@@ -120,6 +121,34 @@ Item {
         name: "screenshotFullscreenNow"
         description: "Take an immediate fullscreen screenshot"
         onPressed: MatusOverlays.snipRequested(ScreenSnip.Mode.FullscreenNow)
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "recordRegion"
+        description: "Open the screen recorder (region mode)"
+        onPressed: MatusOverlays.recordRequested(ScreenRecorder.Mode.Region)
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "recordWindow"
+        description: "Open the screen recorder (window mode)"
+        onPressed: MatusOverlays.recordRequested(ScreenRecorder.Mode.Window)
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "recordFullscreen"
+        description: "Open the screen recorder (fullscreen mode)"
+        onPressed: MatusOverlays.recordRequested(ScreenRecorder.Mode.Fullscreen)
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "recordFullscreenNow"
+        description: "Start or stop immediate fullscreen recording"
+        onPressed: MatusOverlays.recordFullscreenNow()
     }
 
     GlobalShortcut {

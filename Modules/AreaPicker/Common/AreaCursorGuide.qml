@@ -4,7 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Visual
 
-// Dynamic cursor indicator
+// Dynamic cursor guide indicator following the mouse cursor in the area picker
 Item {
     id: root
 

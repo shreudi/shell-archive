@@ -8,37 +8,39 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Components.Animations
 
-// Per-screen snip overlay. The frozen backdrop is a single-shot ScreencopyView
-// frame delivered while the surface still draws nothing, and the crop file is
-// a grim ppm taken in the same pre-content window — so neither the dim nor the
-// pill can bake into the shot (two-phase open). The ppm is never decoded for
-// display; it exists only as the capture-chain crop source. Three modes:
-//   Region     — cross-cursor drag carves an undimmed rectangle
-//   Window     — hover snaps to the Hyprland client under the cursor
-//   Fullscreen — the whole monitor, any click confirms
+// Reusable per-screen area picker overlay window.
+// Supports both freeze-frame snapshot capture (for ScreenSnip) and live transparent
+// overlay selection (for ScreenRecorder).
+// Three selection modes:
+//   Region (0)     — cross-cursor drag selects an undimmed rectangle
+//   Window (1)     — hover snaps to the Hyprland client under cursor
+//   Fullscreen (2) — whole monitor, click confirms
 PanelWindow {
     id: root
 
     // --- Public API ---
     property var host: null
+    property bool freezeFrame: false
+    property string windowNamespace: "matushell:snip"
+    property string pickerNamespace: "matushell:snippicker"
 
     // --- Local State ---
     readonly property var monitor: Hyprland.monitorFor(root.screen)
     readonly property string monitorName: root.monitor ? root.monitor.name : ""
     readonly property real monitorScale: root.monitor ? root.monitor.scale : 1
-    readonly property string capturePath: (root.host ? root.host.snipDir : "/tmp") + "/" + root.monitorName + ".ppm"
-    readonly property bool windowMode: root.host !== null && root.host.currentMode === ScreenSnip.Mode.Window
-    readonly property bool fullscreenMode: root.host !== null && root.host.currentMode === ScreenSnip.Mode.Fullscreen
+    readonly property string capturePath: (root.host && root.host.snipDir ? root.host.snipDir : "/tmp") + "/" + root.monitorName + ".ppm"
+    readonly property bool windowMode: root.host !== null && root.host.currentMode === 1
+    readonly property bool fullscreenMode: root.host !== null && root.host.currentMode === 2
 
-    // Two-phase open: content appears only once BOTH the frozen frame
-    // (screencopy) and the crop file (grim) are on disk/GPU.
-    readonly property bool screencopyReady: root.host !== null && root.host.snipOpen && freezeFrame.hasContent
-    property bool cropCaptureDone: false
+    // Preparation gating:
+    // If freezeFrame is true, wait for screencopy and grim ppm capture.
+    // If freezeFrame is false, preparation is immediately ready on open.
+    readonly property bool screencopyReady: !root.freezeFrame || (root.host !== null && root.host.isOpen && freezeFrameItem.hasContent)
+    property bool cropCaptureDone: !root.freezeFrame
     readonly property bool preparationDone: root.screencopyReady && root.cropCaptureDone
 
-    // Cached Hyprland toplevels for this monitor, sorted by z-order (tiled first, floating last)
+    // Cached Hyprland toplevels for this monitor, sorted by z-order
     property var cachedWindows: []
-
     property var hoveredWindow: null
     property bool dragging: false
     property real pressX: 0
@@ -60,7 +62,7 @@ PanelWindow {
     }
 
     // --- Signals ---
-    signal snipped(var screenItem, string monitorName, int cropX, int cropY, int cropWidth, int cropHeight)
+    signal confirmed(var screenItem, string monitorName, int cropX, int cropY, int cropWidth, int cropHeight, int globalX, int globalY, var win)
     signal cancelled
 
     // --- Functions ---
@@ -88,8 +90,6 @@ PanelWindow {
             const obj = w.lastIpcObject;
             if (obj.mapped === false || obj.hidden === true)
                 continue;
-            // Freshly-created toplevels carry an empty IPC map until the next
-            // full refresh — no geometry to hit-test with.
             if (!obj.at || !obj.size)
                 continue;
             if (!w.monitor || w.monitor.name !== root.monitor.name)
@@ -119,29 +119,25 @@ PanelWindow {
 
         list.sort(function (a, b) {
             if (a.floating !== b.floating)
-                return a.floating - b.floating;
-            return b.focusId - a.focusId;
+                return b.floating - a.floating;
+            return a.focusId - b.focusId;
         });
         root.cachedWindows = list;
     }
 
-    function hitWindow(localX, localY) {
-        const list = root.cachedWindows;
-        for (let i = list.length - 1; i >= 0; i--) {
-            const w = list[i];
-            if (localX >= w.x && localX <= w.x + w.w && localY >= w.y && localY <= w.y + w.h) {
+    function hitWindow(lx, ly) {
+        for (let i = 0; i < root.cachedWindows.length; i++) {
+            const w = root.cachedWindows[i];
+            if (lx >= w.x && lx < w.x + w.w && ly >= w.y && ly < w.y + w.h)
                 return w;
-            }
         }
         return null;
     }
 
-    function updateHoveredWindow(localX, localY) {
-        if (!root.windowMode || !root.monitor || !root.host) {
-            root.hoveredWindow = null;
+    function updateHoveredWindow(lx, ly) {
+        if (!root.windowMode || root.dragging)
             return;
-        }
-        const hit = root.hitWindow(localX, localY);
+        const hit = root.hitWindow(lx, ly);
         if (!hit) {
             root.hoveredWindow = null;
             root.selX = 0;
@@ -173,9 +169,6 @@ PanelWindow {
         } else if (root.windowMode) {
             root.refreshWindowCache();
             cursorPosProcess.running = true;
-            // at/size geometry only arrives via the refreshToplevels
-            // round-trip — issue it here so mode switches mid-session get
-            // fresh IPC data; the timer rebuilds once it lands.
             Hyprland.refreshToplevels();
             toplevelsRefreshTimer.restart();
         } else {
@@ -188,7 +181,7 @@ PanelWindow {
         }
     }
 
-    function snipWindowSelection(win) {
+    function confirmWindowSelection(win) {
         if (!win || !root.monitor || !root.monitor.lastIpcObject)
             return;
         const scale = root.monitorScale;
@@ -213,19 +206,22 @@ PanelWindow {
         cropHeight = Math.min(cropHeight, maxH - cropY);
 
         if (cropWidth > 0 && cropHeight > 0)
-            root.snipped(root.screen, root.monitorName, cropX, cropY, cropWidth, cropHeight);
+            root.confirmed(root.screen, root.monitorName, cropX, cropY, cropWidth, cropHeight, win.at[0], win.at[1], win);
     }
 
-    function snipFullscreenSelection() {
-        root.snipped(root.screen, root.monitorName, 0, 0, Math.round(root.width * root.monitorScale), Math.round(root.height * root.monitorScale));
+    function confirmFullscreenSelection() {
+        const mx0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.x : 0;
+        const my0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.y : 0;
+        const fullW = Math.round(root.width * root.monitorScale);
+        const fullH = Math.round(root.height * root.monitorScale);
+        root.confirmed(root.screen, root.monitorName, 0, 0, fullW, fullH, mx0, my0, null);
     }
 
-    // --- Window ---
-    // `screen` is bound by the per-screen delegate in ScreenSnip.qml.
-    visible: root.host !== null && root.host.snipOpen
+    // --- Window Settings ---
+    visible: root.host !== null && root.host.isOpen
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "matushell:snip"
+    WlrLayershell.namespace: root.windowNamespace
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: root.visible && !(root.host !== null && root.host.closing) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: root.host !== null && root.host.closing ? emptyRegion : null
@@ -244,9 +240,7 @@ PanelWindow {
         }
     }
 
-    // Window-mode snap: effects family, no overshoot — the cutout, border,
-    // class label and dimension badge all ride these values, so a spring
-    // would visibly overshoot them.
+    // Window-mode snap animation
     Behavior on selX {
         enabled: !root.dragging && root.windowMode
 
@@ -285,9 +279,9 @@ PanelWindow {
                 root.syncModeGeometry();
         }
 
-        function onSnipOpenChanged() {
-            if (root.host && !root.host.snipOpen) {
-                root.cropCaptureDone = false;
+        function onIsOpenChanged() {
+            if (root.host && !root.host.isOpen) {
+                root.cropCaptureDone = !root.freezeFrame;
                 root.hoveredWindow = null;
                 root.cachedWindows = [];
                 root.dragging = false;
@@ -328,26 +322,21 @@ PanelWindow {
         }
     }
 
-    // Crop source for the capture chain: pre-content ppm, never decoded for
-    // display. Gates input alongside the screencopy frame so a commit can
-    // never race a half-written file.
+    // Crop source for freeze-frame capture chain (grim ppm)
     Process {
-        running: root.host !== null && root.host.snipOpen
-        command: ["bash", "-c", "mkdir -p '" + root.host.snipDir + "' && exec grim -o '" + root.monitorName + "' -t ppm '" + root.capturePath + "'"]
+        running: root.freezeFrame && root.host !== null && root.host.isOpen
+        command: ["bash", "-c", "mkdir -p '" + (root.host && root.host.snipDir ? root.host.snipDir : "/tmp") + "' && exec grim -o '" + root.monitorName + "' -t ppm '" + root.capturePath + "'"]
         onExited: function (code) {
             if (code !== 0) {
                 MatusLogger.error("Snip", "grim capture failed on " + root.monitorName);
-                // The session can never arm without the ppm — self-heal instead
-                // of leaving an invisible fullscreen input sink on this monitor.
                 root.cancelled();
                 return;
             }
-            if (root.host && root.host.snipOpen)
+            if (root.host && root.host.isOpen)
                 root.cropCaptureDone = true;
         }
     }
 
-    // Delayed cache/hover rebuild after refreshToplevels round-trips.
     Timer {
         id: toplevelsRefreshTimer
 
@@ -358,8 +347,6 @@ PanelWindow {
         }
     }
 
-    // Keep window-mode geometry fresh while the session is open: Hyprland has
-    // no cursor event, but window open/close/move events do reach the socket.
     Connections {
         function onRawEvent(event) {
             if (!root.visible || !root.windowMode)
@@ -373,8 +360,7 @@ PanelWindow {
         target: Hyprland
     }
 
-    // Fade wrapper — PanelWindow is a Window and has no opacity, so the
-    // cancel fade (host.closing) targets this content Item instead.
+    // Fade wrapper for cancel fade
     Item {
         id: fadeRoot
 
@@ -391,11 +377,11 @@ PanelWindow {
             if (root.dragging || !root.host || root.host.closing)
                 return;
             if (event.key === Qt.Key_R)
-                root.host.currentMode = ScreenSnip.Mode.Region;
+                root.host.currentMode = 0;
             else if (event.key === Qt.Key_W)
-                root.host.currentMode = ScreenSnip.Mode.Window;
+                root.host.currentMode = 1;
             else if (event.key === Qt.Key_F)
-                root.host.currentMode = ScreenSnip.Mode.Fullscreen;
+                root.host.currentMode = 2;
         }
 
         Behavior on opacity {
@@ -404,21 +390,17 @@ PanelWindow {
             }
         }
 
-        // Frozen frame — single-shot screencopy, connected only while a snip
-        // session is open (otherwise it would grab and keep a boot-time frame).
-        // The view draws nothing until the first frame arrives, and live:false
-        // stops after it, so showing content afterwards can never bake into
-        // the capture.
+        // Frozen frame ScreencopyView (used only when freezeFrame is true)
         ScreencopyView {
-            id: freezeFrame
+            id: freezeFrameItem
 
             anchors.fill: parent
-            captureSource: root.host !== null && root.host.snipOpen ? root.screen : null
+            captureSource: (root.freezeFrame && root.host !== null && root.host.isOpen) ? root.screen : null
             live: false
         }
 
-        // Dim shader, selection cutout, border, dimension badge, window class label.
-        SnipSelection {
+        // Dim shader, selection cutout, border, dimension badge, window class label
+        AreaSelection {
             dimActive: root.preparationDone
             borderVisible: root.fullscreenMode || (root.windowMode && root.hoveredWindow !== null) || (root.dragging && root.selWidth > 0 && root.selHeight > 0)
             selX: root.selX
@@ -428,10 +410,7 @@ PanelWindow {
             highlightLabel: root.windowMode && root.hoveredWindow ? (root.hoveredWindow.clientClass || root.hoveredWindow.title) : ""
         }
 
-        // Selection input: left-drag carves a region, right-click cancels,
-        // plain clicks confirm the targeted window (window mode).
-        // hoverEnabled doubles as the surface-wide hover sink (gotchas §14).
-        // Input is dead until the capture is prepared and while the host fades out.
+        // Selection input
         MouseArea {
             id: inputArea
 
@@ -440,7 +419,7 @@ PanelWindow {
             enabled: root.host === null || (!root.host.closing && root.preparationDone)
             cursorShape: Qt.CrossCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onPressed: mouse => {
+            onPressed: function (mouse) {
                 if (mouse.button === Qt.RightButton) {
                     root.cancelled();
                     return;
@@ -457,7 +436,7 @@ PanelWindow {
                     root.selHeight = 0;
                 }
             }
-            onPositionChanged: mouse => {
+            onPositionChanged: function (mouse) {
                 if (root.windowMode) {
                     root.updateHoveredWindow(mouse.x, mouse.y);
                 } else if (root.dragging) {
@@ -467,14 +446,14 @@ PanelWindow {
                     root.selHeight = Math.abs(mouse.y - root.pressY);
                 }
             }
-            onReleased: mouse => {
+            onReleased: function (mouse) {
                 if (root.windowMode) {
                     if (root.hoveredWindow)
-                        root.snipWindowSelection(root.hoveredWindow);
+                        root.confirmWindowSelection(root.hoveredWindow);
                     return;
                 }
                 if (root.fullscreenMode) {
-                    root.snipFullscreenSelection();
+                    root.confirmFullscreenSelection();
                     return;
                 }
                 if (!root.dragging)
@@ -487,10 +466,16 @@ PanelWindow {
                 let cropY = Math.max(0, Math.round(root.selY * scale));
                 let cropWidth = Math.min(Math.round(root.selWidth * scale), maxW - cropX);
                 let cropHeight = Math.min(Math.round(root.selHeight * scale), maxH - cropY);
-                // Tiny rect = a click, not a drag — ignore it.
+
                 if (cropWidth < 16 || cropHeight < 16)
                     return;
-                root.snipped(root.screen, root.monitorName, cropX, cropY, cropWidth, cropHeight);
+
+                const mx0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.x : 0;
+                const my0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.y : 0;
+                const globalX = Math.round(mx0 + root.selX);
+                const globalY = Math.round(my0 + root.selY);
+
+                root.confirmed(root.screen, root.monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, null);
             }
         }
 
@@ -519,7 +504,7 @@ PanelWindow {
         }
 
         // Dynamic Mode Cursor Indicator
-        CursorGuide {
+        AreaCursorGuide {
             id: cursorGuide
 
             z: 9999
@@ -530,15 +515,13 @@ PanelWindow {
         }
     }
 
-    // Mode picker — its own per-screen Overlay window so the compositor can
-    // blur it via the matushell:snippicker namespace (the snip surface itself
-    // stays no-blur: it is an opaque frozen frame). preparationDone keeps the
-    // pill from mapping over the live screen before the frame arrives.
-    ModePicker {
+    // Bottom Mode Picker
+    AreaModePicker {
         screen: root.screen
+        windowNamespace: root.pickerNamespace
         shown: root.visible && root.preparationDone && !(root.host !== null && root.host.closing)
         currentMode: root.host ? root.host.currentMode : 0
-        onModeSelected: mode => {
+        onModeSelected: function (mode) {
             if (root.host)
                 root.host.currentMode = mode;
         }
