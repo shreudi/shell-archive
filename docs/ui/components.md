@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusMaskedImage, MatusCircularProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusMaskedImage, MatusCircularProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -64,6 +64,7 @@ Compact, icon-only circle button. Inherits standard hover overlays and ripple ef
     *   `active` (`bool`, Default: `false`): Toggles between active (`primaryContainer` background) and inactive styling.
     *   `restShape` (`enum`, Default: `MaterialShape.Shape.Circle`): Shape at rest.
     *   `morphShape` (`enum`, Default: `MaterialShape.Shape.Cookie9Sided`): Shape shown when hover/active (`showCookie`). Behavior is derived from the pair: differing shapes play the plugin's shape morph + spring leap on engage; equal shapes keep one steady shape and spring-leap on every `showCookie` engage (e.g. hover while inactive). Any of the 35 `MaterialShape.Shape` values composes freely (e.g. `Sunny`, `Clover8Leaf`).
+    *   `engage` (`enum`, Default: `MatusIconButton.Engage.Leap`): `Leap` plays the spring-leap rotation on every showCookie engage; `Morph` skips the rotation and keeps only the plugin's 350ms shape morph — for surfaces where the spin reads as noise (FAB menus).
     *   `leapOnActiveHover` (`bool`, Default: `false`): Active buttons never see a `showCookie` edge on hover, so hovering them is silent by default (rows, CC). Opt in to replay the spring leap on hover-enter while active (bar icon widgets).
     *   Leap coalescing: `triggerLeap()` is a no-op while a previous leap is still settling (~550ms) — backend properties that bounce their enabled-state (NM's rfkill-coupled `wifiEnabled`, see [gotchas §15](../constraints/gotchas.md)) produce echo rising edges that must not double-spin the button. The shape morph itself still plays independently (plugin-driven), so state stays honest.
     *   `buttonSize` (`int`, Default: `Theming.iconCircleSize`): Circle background diameter.
@@ -108,19 +109,34 @@ M3 split button — a pill segmented into a left "action/active display" half an
 *   **Auto-width:** A hidden `Text` (the "widest measurer") scans `model` once and contributes `_measuredContentWidth`; the effective card width is `max(implicitWidth, _measuredContentWidth, 200)`. This avoids a per-item hidden Repeater (a deliberate v1 simplification — proper text-metric measurement would need one; switch if the floor becomes limiting).
 *   **Morph:** Chevron rotates 180° on expand (`MatusMotion.durationDefaultSpatial`); the right half's inner corners morph from `radiusTrack` to full pill (`MatusMotion.durationShort3`, `MatusMotion.curveStandardDecel`) for the connected Caelestia detail.
 
-### 2.7 `QuickActionButton` (CC-local — `Modules/Bar/Popout/ControlCenter/Components/`)
+### 2.7 `MatusFabMenu`
+Circular FAB that expands a vertical stack of pill action items above it (M3 speed dial). The component's footprint stays **fab-sized** — the menu floats as an overlay pinned to the FAB's right edge (items grow leftward, never shifting with `fabAlignment`), so consumers embedding it in sized surfaces (e.g. a masked `PanelWindow`) must reserve `menuWidth`/`menuHeight` space themselves. The FAB itself is a `MatusIconButton` (`Engage.Morph`, Square→Circle shape morph, M3 state-layer hover).
+*   **Properties:**
+    *   `model` (`var`, Default: `[]`): Array of `{ icon, label }` objects.
+    *   `expanded` (`bool`, Default: `false`): Open state (two-way) — the FAB toggles it; hosts write `false` to force-close (e.g. when a panel hides).
+    *   `fabSize` (`int`, Default: `48 * paddingMultiplier`): FAB circle diameter.
+    *   `itemHeight` (`int`, Default: `38 * paddingMultiplier`): Menu pill height.
+    *   `buttonSize` (`enum`, Default: `MatusButton.Size.M`): Item `MatusButton` size preset.
+    *   `fabAlignment` (`enum`, Default: `MatusFabMenu.FabAlignment.Right`): Which edge of the component the FAB hugs (`Left` / `Right`).
+    *   `menuWidth` / `menuHeight` (`real`, readonly): Menu overlay extents for consumer-side reservation.
+*   **Signals:**
+    *   `selected(int index)`: Emitted on item click; `expanded` resets to `false` automatically.
+*   **Items:** Each entry is a `MatusButton` (filled: `primary` / `primaryOn`, content-hugging, right-pinned within the column) with the standard state-layer hover/press and ripple feedback. Staggered fade + slide plays on expand/collapse.
+*   **Menu gating:** The menu column is opacity/translate-gated with `enabled: expanded` for input — never `visible`-gated. Positioners/Layouts drop invisible children, which would collapse the reserved height mid-animation.
+
+### 2.8 `QuickActionButton` (CC-local — `Modules/Bar/Popout/ControlCenter/Components/`)
 quick-action button tile for the CC quick-actions grid: a 56px tile whose radius morphs pill → squarish (`16 * radiusMultiplier`) on active → tighter on press (fast-spatial curve), paired with a `MatusIcon` FILL-axis flip — filled glyph on the `primary` tile when active, outlined glyph on the neutral `surfaceContainerHigh` tile when off. Icon is `anchors.centerIn` anchored (no `MatusButton` reuse — that component's icon container hugs the left when text is hidden).
 *   **Properties:** `iconName` (`string`, active-state glyph), `offIconName` (`string`, Default: `""` — distinct inactive glyph like `volume_off`; falls back to `iconName` so single-glyph toggles like `coffee` flip fill only), `active` (`bool`), `buttonHeight` (`real`, Default: `56 * paddingMultiplier`), `iconSize` (`real`, Default: `Theming.iconSizeXl`).
 *   **Signals:** `clicked()`.
 *   **Feedback:** hover/press scrim (MatusButton's `stateOpacity` pattern) + `MatusRipple` (`primaryOn` ripple on active tiles).
 
-### 2.8 `ColorSwatch` (Hub-local — `Modules/Hub/Components/`)
+### 2.9 `ColorSwatch` (Hub-local — `Modules/Hub/Components/`)
 3-segment color swatch circle shared by the Style page's color pickers: top = first color, bottom-left = second, bottom-right = third (scheme tiles: primary / primaryContainer / surfaceContainer; source-color tiles: raw source / primaryContainer / surfaceContainer for that index). While the trio is still generating (background dry runs) it falls back to a full circle of the first color; an empty array paints nothing.
 *   **Properties:** `colors` (`var`, hex color array — `[]` paints nothing, `<3` entries render a full circle of the first entry, `3` entries render the segments).
 *   **Size:** `56 * paddingMultiplier` square by default; override `width` at the use site.
-*   **Tile chrome:** provided by `GridTile` (§2.9) — consumers inject the swatch as content.
+*   **Tile chrome:** provided by `GridTile` (§2.10) — consumers inject the swatch as content.
 
-### 2.9 `GridTile` (Hub-local — `Modules/Hub/Components/`)
+### 2.10 `GridTile` (Hub-local — `Modules/Hub/Components/`)
 Clickable tile chrome shared by the Style page pickers (theme-mode tiles, scheme-type tiles, source-color tiles): press radius morph to `8 * radiusMultiplier`, hover 1.02 scale lift, state scrim over the active/inactive tile color, `MatusRipple`, hover cursor. Content renders above the scrim/ripple, below click handling.
 *   **Properties:** `active` (switches tile to `primary`/`primaryOn`), `clickEnabled` (source-color tiles disable while `swatchFor(index)` is still empty — loading/failed run).
 *   **Content:** default property aliased into a full-bleed content `Item`; consumers lay out their own content (`anchors.centerIn: parent` targets the content item). Emit `clicked()` on tap.

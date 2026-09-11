@@ -13,6 +13,14 @@ Rectangle {
     property bool active: false
     property int restShape: MaterialShape.Shape.Circle
     property int morphShape: MaterialShape.Shape.Cookie9Sided
+
+    // Type of engage for the morph
+    enum Engage {
+        Leap,
+        Morph
+    }
+
+    property int engage: MatusIconButton.Engage.Leap
     property int buttonSize: Theming.iconCircleSize
     property int iconSize: Theming.iconSizeSm
     property bool spinning: false
@@ -29,9 +37,11 @@ Rectangle {
 
     signal clicked
 
-    // Plays the spring leap (enter rotation). A re-engage mid-spin is
-    // ignored, not new state, and would double-spin the button.
+    // Plays the leap animation if in Leap mode
     function triggerLeap() {
+        if (root.engage === MatusIconButton.Engage.Morph)
+            return;
+
         if (!materialBg.springSettled)
             return;
 

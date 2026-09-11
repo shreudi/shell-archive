@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
@@ -43,12 +44,10 @@ PanelWindow {
     // --- Signals ---
     signal modeSelected(int mode)
 
-    // Calculate trailing pill x position
     function pillX(lead, follow) {
         return root.pillPadding + Math.min(lead, follow) * (root.tabWidth + root.tabSpacing);
     }
 
-    // Calculate trailing pill width
     function pillWidth(lead, follow) {
         return Math.abs(lead - follow) * (root.tabWidth + root.tabSpacing) + root.tabWidth;
     }
@@ -64,11 +63,13 @@ PanelWindow {
 
     anchors.bottom: true
 
-    implicitWidth: pill.implicitWidth + Theming.spacingLg * 2
-    implicitHeight: pill.implicitHeight + Theming.spacingLg * 2
+    // Expand implicit bounds to ensure the Wayland surface has enough room
+    implicitWidth: mainContent.implicitWidth + Theming.spacingLg * 2
+    implicitHeight: mainContent.implicitHeight + Theming.spacingLg * 2
 
+    // Pass the single unified wrapper item to the mask
     mask: Region {
-        item: pill
+        item: mainContent
     }
 
     onCurrentModeChanged: {
@@ -84,32 +85,30 @@ PanelWindow {
     onShownChanged: {
         if (root.shown)
             mapGateTimer.restart();
-        else
+        else {
             mapGateTimer.stop();
+            fabMenu.expanded = false; // Auto-close menu when hiding
+        }
     }
 
-    // Trailing index transitions (lead races ahead at 100ms, follow lags at 300ms)
     Behavior on activeLead {
         NumberAnimation {
             duration: 100
             easing.type: Easing.OutSine
         }
     }
-
     Behavior on activeFollow {
         NumberAnimation {
             duration: 300
             easing.type: Easing.OutSine
         }
     }
-
     Behavior on hoverLead {
         NumberAnimation {
             duration: 100
             easing.type: Easing.OutSine
         }
     }
-
     Behavior on hoverFollow {
         NumberAnimation {
             duration: 300
@@ -117,7 +116,6 @@ PanelWindow {
         }
     }
 
-    // Short 1-2 frame delay (~20ms) so overlay maps before ModePicker.
     Timer {
         id: mapGateTimer
 
@@ -125,17 +123,21 @@ PanelWindow {
         onTriggered: root.mapGate = true
     }
 
-    // Mode pill container
+    // --- Unified Content Wrapper ---
     Item {
-        id: pill
+        id: mainContent
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.pillShown ? Theming.spacingLg : -pill.implicitHeight - Theming.spacingLg
-        width: implicitWidth
-        height: implicitHeight
-        implicitWidth: root.pillPadding * 2 + root.tabWidth * 3 + root.tabSpacing * 2
-        implicitHeight: root.pillPadding * 2 + root.tabHeight
+        // Animate the entire wrapper up and down
+        anchors.bottomMargin: root.pillShown ? Theming.spacingLg : -implicitHeight - Theming.spacingLg
+
+        // Pill row + FAB next to it. The FAB menu floats as an overlay pinned
+        // to the FAB's right edge (fab-sized component), so the picker reserves
+        // the stack's height above the row; the stack grows leftward over the
+        // pill, staying inside the mask
+        implicitWidth: pill.implicitWidth + Theming.spacingLg + fabMenu.implicitWidth
+        implicitHeight: fabMenu.implicitHeight + Theming.spacingLg + fabMenu.menuHeight
 
         Behavior on anchors.bottomMargin {
             MatusAnim {
@@ -149,103 +151,145 @@ PanelWindow {
             }
         }
 
-        // Dedicated background rectangle for base transparency
-        Rectangle {
-            anchors.fill: parent
-            radius: Theming.radiusPill
-            color: Theming.surfaceContainer
-            opacity: MatusConfig.appearance.baseTransparency
-        }
+        // --- Main Layout (Mode Pill + FAB Menu) ---
+        // Row sizes to the tallest child; pill and FAB center against it
+        Item {
+            id: layoutContainer
 
-        // Hover trailing layer
-        Rectangle {
-            id: hoverPill
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            implicitHeight: Math.max(pill.implicitHeight, fabMenu.implicitHeight)
 
-            x: Math.round(root.pillX(root.hoverLead, root.hoverFollow))
-            y: root.pillPadding
-            width: Math.round(root.pillWidth(root.hoverLead, root.hoverFollow))
-            height: root.tabHeight
-            radius: height / 2
-            color: Theming.withAlpha(Theming.primary, 0.12)
-            opacity: root.hoveredIndex >= 0 ? 1 : 0
+            // Picker Mode Pill
+            Item {
+                id: pill
 
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                width: implicitWidth
+                height: implicitHeight
+                implicitWidth: root.pillPadding * 2 + root.tabWidth * 3 + root.tabSpacing * 2
+                implicitHeight: root.pillPadding * 2 + root.tabHeight
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Theming.radiusPill
+                    color: Theming.surfaceContainer
+                    opacity: MatusConfig.appearance.baseTransparency
+                }
+
+                Rectangle {
+                    id: hoverPill
+
+                    x: Math.round(root.pillX(root.hoverLead, root.hoverFollow))
+                    y: root.pillPadding
+                    width: Math.round(root.pillWidth(root.hoverLead, root.hoverFollow))
+                    height: root.tabHeight
+                    radius: height / 2
+                    color: Theming.withAlpha(Theming.primary, 0.12)
+                    opacity: root.hoveredIndex >= 0 ? 1 : 0
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: activePill
+
+                    x: Math.round(root.pillX(root.activeLead, root.activeFollow))
+                    y: root.pillPadding
+                    width: Math.round(root.pillWidth(root.activeLead, root.activeFollow))
+                    height: root.tabHeight
+                    radius: height / 2
+                    color: Theming.primaryContainer
+                }
+
+                Row {
+                    id: tabRow
+
+                    x: root.pillPadding
+                    y: root.pillPadding
+                    spacing: root.tabSpacing
+
+                    ModeTab {
+                        mode: 0
+                        iconName: "crop"
+                        label: "Region"
+                        key: "R"
+                        shape: MaterialShape.Shape.Cookie4Sided
+                        activeTab: root.currentMode === 0
+                        onActivated: root.modeSelected(mode)
+                        onHoverChanged: function (isHov) {
+                            root.hoveredIndex = isHov ? 0 : (root.hoveredIndex === 0 ? -1 : root.hoveredIndex);
+                        }
+                    }
+                    ModeTab {
+                        mode: 1
+                        iconName: "select_window"
+                        label: "Window"
+                        key: "W"
+                        shape: MaterialShape.Shape.Arch
+                        activeTab: root.currentMode === 1
+                        onActivated: root.modeSelected(mode)
+                        onHoverChanged: function (isHov) {
+                            root.hoveredIndex = isHov ? 1 : (root.hoveredIndex === 1 ? -1 : root.hoveredIndex);
+                        }
+                    }
+                    ModeTab {
+                        mode: 2
+                        iconName: "fullscreen"
+                        label: "Fullscreen"
+                        key: "F"
+                        shape: MaterialShape.Shape.VerySunny
+                        activeTab: root.currentMode === 2
+                        onActivated: root.modeSelected(mode)
+                        onHoverChanged: function (isHov) {
+                            root.hoveredIndex = isHov ? 2 : (root.hoveredIndex === 2 ? -1 : root.hoveredIndex);
+                        }
+                    }
                 }
             }
-        }
 
-        // Active trailing highlight indicator
-        Rectangle {
-            id: activePill
+            // Screenshot / Recording tool switcher (menu floats above, centered
+            // on the FAB; FAB sits directly next to the mode pill)
+            MatusFabMenu {
+                id: fabMenu
 
-            x: Math.round(root.pillX(root.activeLead, root.activeFollow))
-            y: root.pillPadding
-            width: Math.round(root.pillWidth(root.activeLead, root.activeFollow))
-            height: root.tabHeight
-            radius: height / 2
-            color: Theming.primaryContainer
-        }
+                anchors.left: pill.right
+                anchors.leftMargin: Theming.spacingLg
+                anchors.verticalCenter: parent.verticalCenter
+                fabSize: Math.round(56 * Theming.paddingMultiplier)
+                restShape: MaterialShape.Shape.Circle
+                morphShape: MaterialShape.Shape.Square
+                itemHeight: Math.round(46 * Theming.paddingMultiplier)
+                buttonSize: MatusButton.Size.L
 
-        // Mode tabs row
-        Row {
-            id: tabRow
+                model: [
+                    {
+                        icon: "photo_camera",
+                        label: "Screenshot"
+                    },
+                    {
+                        icon: "videocam",
+                        label: "Screen Recording"
+                    }
+                ]
 
-            x: root.pillPadding
-            y: root.pillPadding
-            spacing: root.tabSpacing
-
-            ModeTab {
-                mode: 0
-                iconName: "crop"
-                label: "Region"
-                key: "R"
-                shape: MaterialShape.Shape.Cookie4Sided
-                activeTab: root.currentMode === 0
-                onActivated: root.modeSelected(mode)
-                onHoverChanged: function (isHov) {
-                    if (isHov)
-                        root.hoveredIndex = 0;
-                    else if (root.hoveredIndex === 0)
-                        root.hoveredIndex = -1;
-                }
-            }
-
-            ModeTab {
-                mode: 1
-                iconName: "select_window"
-                label: "Window"
-                key: "W"
-                shape: MaterialShape.Shape.Arch
-                activeTab: root.currentMode === 1
-                onActivated: root.modeSelected(mode)
-                onHoverChanged: function (isHov) {
-                    if (isHov)
-                        root.hoveredIndex = 1;
-                    else if (root.hoveredIndex === 1)
-                        root.hoveredIndex = -1;
-                }
-            }
-
-            ModeTab {
-                mode: 2
-                iconName: "fullscreen"
-                label: "Fullscreen"
-                key: "F"
-                shape: MaterialShape.Shape.VerySunny
-                activeTab: root.currentMode === 2
-                onActivated: root.modeSelected(mode)
-                onHoverChanged: function (isHov) {
-                    if (isHov)
-                        root.hoveredIndex = 2;
-                    else if (root.hoveredIndex === 2)
-                        root.hoveredIndex = -1;
+                onSelected: function (index) {
+                    if (index === 0)
+                        MatusOverlays.snipRequested(root.currentMode);
+                    else
+                        MatusOverlays.recordRequested(root.currentMode);
                 }
             }
         }
     }
 
+    // --- Components ---
     component ModeTab: Item {
         id: tab
 
@@ -269,7 +313,6 @@ PanelWindow {
             anchors.centerIn: parent
             spacing: Theming.spacingSm
 
-            // Dedicated shape cookie behind icon
             Item {
                 implicitWidth: Math.round(24 * Theming.paddingMultiplier)
                 implicitHeight: Math.round(24 * Theming.paddingMultiplier)
@@ -287,7 +330,6 @@ PanelWindow {
                             type: MatusAnim.FastSpatial
                         }
                     }
-
                     Behavior on opacity {
                         MatusAnim {
                             type: MatusAnim.FastEffects
@@ -324,7 +366,6 @@ PanelWindow {
                 }
             }
 
-            // Key shortcut chip
             Rectangle {
                 Layout.leftMargin: Math.round(2 * Theming.spacingMultiplier)
                 implicitWidth: Math.round(20 * Theming.paddingMultiplier)

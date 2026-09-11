@@ -86,6 +86,12 @@ Item {
             root.openMode(mode);
         }
 
+        // Tool switch from the shared mode picker: dismiss when the snipper opens
+        function onSnipRequested(mode) {
+            if (root.isOpen)
+                root.closeInstant();
+        }
+
         function onRecordFullscreenNow() {
             MatusRecorderService.startFullscreenNow();
         }

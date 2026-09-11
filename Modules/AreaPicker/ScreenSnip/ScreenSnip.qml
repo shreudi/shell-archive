@@ -165,6 +165,12 @@ Item {
                 root.openMode(mode);
         }
 
+        // Tool switch from the shared mode picker: dismiss when the recorder opens
+        function onRecordRequested(mode) {
+            if (root.snipOpen)
+                root.closeInstant();
+        }
+
         target: MatusOverlays
     }
 
