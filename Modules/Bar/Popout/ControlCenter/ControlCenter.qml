@@ -107,7 +107,7 @@ Item {
             } else if (root.pendingAction === "record") {
                 root.pendingAction = "";
                 Qt.callLater(function () {
-                    MatusOverlays.recordRequested(ScreenRecorder.Mode.Region);
+                    MatusOverlays.recordRequested(ScreenRecorder.Mode.Fullscreen);
                 });
             }
             root.closeFinished();
@@ -197,6 +197,11 @@ Item {
                     root.pendingAction = "record";
                     root.close();
                 }
+            }
+
+            // Recording controls — only rendered while a recording is active
+            RecordingSection {
+                width: parent.width
             }
         }
     }

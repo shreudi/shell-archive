@@ -15,6 +15,7 @@ Rectangle {
     property bool active: false
     property real buttonHeight: Math.round(48 * Theming.paddingMultiplier)
     property real iconSize: Theming.iconSizeLg
+    property var iconColor: null
 
     // --- Local State ---
     readonly property real activeRadius: Math.round(16 * Theming.radiusMultiplier)
@@ -56,7 +57,7 @@ Rectangle {
         anchors.centerIn: parent
         text: root.active || root.offIconName === "" ? root.iconName : root.offIconName
         fill: root.active ? 1 : 0
-        color: root.active ? Theming.primaryOn : Theming.surfaceVariantOn
+        color: root.iconColor !== null ? root.iconColor : (root.active ? Theming.primaryOn : Theming.surfaceVariantOn)
         font.pixelSize: root.iconSize
 
         Behavior on color {

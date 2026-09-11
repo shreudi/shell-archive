@@ -160,8 +160,8 @@ Item {
                     visible: root.isRecording
                     Layout.alignment: Qt.AlignVCenter
                     font.pixelSize: Theming.iconSizeSm
-                    text: MatusRecorderService.isPaused ? "pause" : "fiber_manual_record"
-                    color: Theming.error
+                    text: MatusRecorderService.isPaused ? "pause" : "radio_button_checked"
+                    color: MatusRecorderService.isPaused ? Theming.primary : "red" // red is good and in light theme error color is too dark
 
                     SequentialAnimation on opacity {
                         running: root.isRecording && !MatusRecorderService.isPaused
@@ -186,9 +186,9 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                     text: MatusRecorderService.formattedElapsed
                     font.family: Theming.fontFamilyMono
-                    font.pixelSize: Theming.fontSizeSmallest
+                    font.pixelSize: Theming.fontSizeSmall
                     font.weight: Font.DemiBold
-                    color: Theming.error
+                    color: Theming.surfaceOn
                 }
 
                 // Night Light indicator
