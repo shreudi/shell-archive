@@ -185,14 +185,14 @@ Item {
             target: contentItem
             property: "x"
             to: root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer
-            type: MatusAnim.DefaultEffects
+            type: MatusAnim.SlowEffects
         }
 
         MatusAnim {
             target: contentCard
             property: "opacity"
             to: 0
-            type: MatusAnim.DefaultEffects
+            type: MatusAnim.SlowEffects
         }
     }
 
