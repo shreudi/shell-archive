@@ -33,18 +33,42 @@ Item {
     readonly property string recordScript: Qt.resolvedUrl("../scripts/internal/record.sh").toString().replace(/^file:\/\//, "")
 
     // --- Functions ---
-    function startRegion(x, y, width, height, fps) {
+    // Capture options shared by every start mode, resolved from user config.
+    // fps 0 = match the refresh rate of the given monitor (focused when empty);
+    // bitrate 0 = use the quality preset instead of a custom CBR rate.
+    function recordingArgs(monitorName) {
+        const settings = MatusConfig.services.recording;
+        const fps = settings.fps > 0 ? settings.fps : root.matchRefreshRate(monitorName);
+        MatusLogger.log("Rec", "Capture settings: " + fps + "fps, quality=" + settings.quality + ", bitrate=" + (settings.bitrate > 0 ? settings.bitrate + "Mbps cbr" : "preset"));
+        return ["--framerate", "" + fps, "--quality", settings.quality, "--bitrate", "" + settings.bitrate, "--tune", settings.tune];
+    }
+
+    // Refresh rate of the named monitor (or the focused one), rounded.
+    function matchRefreshRate(monitorName) {
+        let mon = Hyprland.focusedMonitor;
+        if (monitorName && monitorName.length > 0) {
+            for (const m of Hyprland.monitors.values) {
+                if (m.name === monitorName) {
+                    mon = m;
+                    break;
+                }
+            }
+        }
+        return (mon && mon.lastIpcObject && mon.lastIpcObject.refreshRate) ? Math.round(mon.lastIpcObject.refreshRate) : 60;
+    }
+
+    function startRegion(x, y, width, height) {
         if (root.isRecording)
             return;
 
         // Hardware encoders require even dimensions
         const evenW = Math.max(2, Math.floor(width / 2) * 2);
         const evenH = Math.max(2, Math.floor(height / 2) * 2);
-        const framerate = Math.min(60, fps || 60);
         const geom = evenW + "x" + evenH + "+" + x + "+" + y;
 
-        MatusLogger.log("Rec", "Starting region recording: " + geom + " @" + framerate + "fps");
-        Quickshell.execDetached([root.recordScript, "start", "--region", geom, "--framerate", "" + framerate]);
+        MatusLogger.log("Rec", "Starting region recording: " + geom);
+        // Empty monitor name = focused monitor, matching where the user picked
+        Quickshell.execDetached([root.recordScript, "start", ...root.recordingArgs(""), "--region", geom]);
         Quickshell.execDetached(["notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", "Recording..."]);
 
         root.isRecording = true;
@@ -53,18 +77,17 @@ Item {
         syncTimer.restart();
     }
 
-    function startWindow(x, y, width, height, fps) {
+    function startWindow(x, y, width, height) {
         // Window recording on Wayland records static window bounds snapped to even integers
-        root.startRegion(x, y, width, height, fps);
+        root.startRegion(x, y, width, height);
     }
 
-    function startFullscreen(monitorName, fps) {
+    function startFullscreen(monitorName) {
         if (root.isRecording)
             return;
 
-        const framerate = Math.min(60, fps || 60);
-        MatusLogger.log("Rec", "Starting fullscreen recording on " + (monitorName || "screen") + " @" + framerate + "fps");
-        const args = [root.recordScript, "start", "--framerate", "" + framerate];
+        MatusLogger.log("Rec", "Starting fullscreen recording on " + (monitorName || "screen"));
+        const args = [root.recordScript, "start", ...root.recordingArgs(monitorName)];
         if (monitorName && monitorName.length > 0) {
             args.push("--monitor");
             args.push(monitorName);
@@ -85,24 +108,17 @@ Item {
         }
 
         let monName = "";
-        let refreshRate = 60;
 
         const focusedMon = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.monitor : null;
         if (focusedMon) {
             monName = focusedMon.name;
-            if (focusedMon.lastIpcObject && focusedMon.lastIpcObject.refreshRate)
-                refreshRate = Math.min(60, Math.round(focusedMon.lastIpcObject.refreshRate));
         } else if (Quickshell.screens.length > 0) {
-            const first = Quickshell.screens[0];
-            const m = Hyprland.monitorFor(first);
-            if (m) {
+            const m = Hyprland.monitorFor(Quickshell.screens[0]);
+            if (m)
                 monName = m.name;
-                if (m.lastIpcObject && m.lastIpcObject.refreshRate)
-                    refreshRate = Math.min(60, Math.round(m.lastIpcObject.refreshRate));
-            }
         }
 
-        root.startFullscreen(monName, refreshRate);
+        root.startFullscreen(monName);
     }
 
     function stopRecording() {

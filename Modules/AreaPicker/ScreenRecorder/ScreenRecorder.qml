@@ -58,17 +58,12 @@ Item {
     function confirmSelection(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, win) {
         root.closeInstant();
 
-        let refreshRate = 60;
-        const mon = Hyprland.monitorFor(screenItem);
-        if (mon && mon.lastIpcObject && mon.lastIpcObject.refreshRate)
-            refreshRate = Math.min(60, Math.round(mon.lastIpcObject.refreshRate));
-
         if (root.currentMode === ScreenRecorder.Mode.Fullscreen) {
-            MatusRecorderService.startFullscreen(monitorName, refreshRate);
+            MatusRecorderService.startFullscreen(monitorName);
         } else if (root.currentMode === ScreenRecorder.Mode.Window && win) {
-            MatusRecorderService.startWindow(win.at[0], win.at[1], win.size[0], win.size[1], refreshRate);
+            MatusRecorderService.startWindow(win.at[0], win.at[1], win.size[0], win.size[1]);
         } else {
-            MatusRecorderService.startRegion(globalX, globalY, cropWidth, cropHeight, refreshRate);
+            MatusRecorderService.startRegion(globalX, globalY, cropWidth, cropHeight);
         }
     }
 

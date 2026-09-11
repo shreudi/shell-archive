@@ -130,6 +130,10 @@ Singleton {
                 Component {
                     GamemodeSettings {}
                 }
+
+                Component {
+                    RecordingsSettings {}
+                }
             }
         },
         // 6 — Plugins (WIP)

@@ -33,6 +33,9 @@ start_recording() {
     local region=""
     local monitor=""
     local fps="60"
+    local quality="very_high"
+    local bitrate="0"
+    local tune="quality"
     local audio="default_output"
 
     while [[ $# -gt 0 ]]; do
@@ -49,6 +52,18 @@ start_recording() {
                 ;;
             --framerate|--fps)
                 fps="$2"
+                shift 2
+                ;;
+            --quality)
+                quality="$2"
+                shift 2
+                ;;
+            --bitrate)
+                bitrate="$2"
+                shift 2
+                ;;
+            --tune)
+                tune="$2"
                 shift 2
                 ;;
             --audio)
@@ -75,6 +90,18 @@ start_recording() {
     fi
 
     cmd+=("-f" "$fps")
+
+    # Custom bitrate: CBR mode is the only mode where -q takes kbps; otherwise -q is a preset name
+    if ! [[ "$bitrate" =~ ^[0-9]+$ ]]; then
+        bitrate=0
+    fi
+    if (( bitrate > 0 )); then
+        cmd+=("-bm" "cbr" "-q" "$((bitrate * 1000))")
+    else
+        cmd+=("-q" "$quality")
+    fi
+
+    cmd+=("-tune" "$tune")
 
     if [[ -n "$audio" && "$audio" != "none" ]]; then
         cmd+=("-a" "$audio")

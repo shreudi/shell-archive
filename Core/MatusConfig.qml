@@ -279,6 +279,13 @@ Item {
                     property string dayTime: "06:00"
                 }
 
+                property JsonObject recording: JsonObject {
+                    property int fps: 0
+                    property string quality: "very_high"
+                    property int bitrate: 0
+                    property string tune: "quality"
+                }
+
                 property JsonObject weather: JsonObject {
                     property string location: ""
                     property string iconSide: "left"
