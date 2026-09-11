@@ -81,7 +81,7 @@ PanelWindow {
     Timer {
         id: hideTimer
 
-        interval: MatusMotion.durationFastSpatial + 50
+        interval: MatusMotion.durationDefaultSpatial + 50
         onTriggered: root.isHiding = false
     }
 
@@ -105,7 +105,7 @@ PanelWindow {
 
         Behavior on x {
             MatusAnim {
-                type: MatusAnim.FastSpatial
+                type: MatusAnim.DefaultSpatial
             }
         }
 
@@ -183,6 +183,7 @@ PanelWindow {
                         anchors.fill: parent
                         source: (root.cropPath !== "" && root.snipEpoch > 0 && (root.previewOpen || root.isHiding)) ? "file://" + root.cropPath + "?t=" + root.snipEpoch : ""
                         cache: false
+                        asynchronous: true // dont block UI thread
                         fillMode: Image.PreserveAspectCrop
                         smooth: true
                         visible: status === Image.Ready

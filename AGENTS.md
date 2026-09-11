@@ -122,6 +122,7 @@ Matushell/
 │       ├── MatusLoadingIndicator   # Indeterminate M3 disjoint linear loading
 │       ├── MatusProgressIndicator  # Determinate M3 linear progress (gap + stop dot)
 │       ├── MatusRipple             # Shared ripple overlay component
+│       ├── MatusMaskedImage        # Image clipped to a rounded shape (MultiEffect mask)
 │       ├── MatusScrollBar          # Styled scrollbar
 │       ├── MatusSpinner            # Rotating sync-icon spinner for loading/scanning states
 │       └── RoundCorner             # Quarter-circle corner decorator for panels

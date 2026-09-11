@@ -72,7 +72,7 @@ Item {
         root.closeInstant();
         MatusLogger.log("Snip", "Capturing " + monitorName + " " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY);
         Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
-        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && magick '" + ppm + "' -crop " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY + " +repage png:'" + root.cropPath + "' && wl-copy --type image/png < '" + root.cropPath + "' && notify-send -a 'ScreenSnip' -i 'file://" + root.cropPath + "' -h 'string:image-path:file://" + root.cropPath + "' -t 4000 'Screenshot copied' 'Copied to clipboard'"];
+        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && magick '" + ppm + "' -crop " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY + " +repage png:'" + root.cropPath + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && wl-copy --type image/png < '" + root.cropPath + "'"];
         captureChain.running = true;
     }
 
@@ -112,19 +112,21 @@ Item {
         Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
 
         const grimCmd = monName !== "" ? ("grim -o '" + monName + "' '" + root.cropPath + "'") : ("grim '" + root.cropPath + "'");
-        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && " + grimCmd + " && wl-copy --type image/png < '" + root.cropPath + "' && notify-send -a 'ScreenSnip' -i 'file://" + root.cropPath + "' -h 'string:image-path:file://" + root.cropPath + "' -t 4000 'Screenshot copied' 'Copied to clipboard'"];
+        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && " + grimCmd + " && touch '" + root.snipDir + "/.suppress_clipboard_notif' && wl-copy --type image/png < '" + root.cropPath + "'"];
         captureChain.running = true;
     }
 
     function saveSnip() {
         const saveDir = Quickshell.env("HOME") + "/Pictures/Screenshots";
         const fileName = "screenshot-" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH.mm.ss") + ".png";
+        const savedPath = saveDir + "/" + fileName;
         root.previewOpen = false;
-        Quickshell.execDetached(["bash", "-c", "mkdir -p '" + saveDir + "' && cp '" + root.cropPath + "' '" + saveDir + "/" + fileName + "' && notify-send -a 'ScreenSnip' -i 'file://" + saveDir + "/" + fileName + "' -h 'string:image-path:file://" + saveDir + "/" + fileName + "' -t 4000 'Screenshot saved' 'Saved to: " + saveDir + "/" + fileName + "'"]);
+        // Actionable toast: View opens the image, Folder opens its directory.
+        Quickshell.execDetached(["bash", "-c", "mkdir -p '" + saveDir + "' && cp '" + root.cropPath + "' '" + savedPath + "' && choice=$(notify-send -a 'ScreenSnip' -i 'file://" + savedPath + "' -h 'string:image-path:file://" + savedPath + "' -A 'view=View' -A 'folder=Folder' -t 6000 'Screenshot saved' '" + fileName + "'); case \"$choice\" in view) xdg-open '" + savedPath + "' ;; folder) xdg-open '" + saveDir + "' ;; esac"]);
     }
 
     function editSnip() {
-        // swappy reads the crop directly — keep the file alive, skip cleanup.
+        // swappy reads the crop directly keep the file alive, skip cleanup.
         root.previewOpen = false;
         Quickshell.execDetached(["swappy", "-f", root.cropPath]);
     }
@@ -162,7 +164,7 @@ Item {
         target: MatusOverlays
     }
 
-    // Capture chain (crop -> clipboard -> toast)
+    // Capture chain (crop -> clipboard) the thumbnail opens the moment it exits
     Process {
         id: captureChain
 

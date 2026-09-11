@@ -127,6 +127,11 @@ Item {
             }
         }
 
+        function onNotificationsChanged() {
+            if (MatusNotificationService.notifications.length === 0)
+                root.notifModel = [];
+        }
+
         target: MatusNotificationService
     }
 
@@ -285,6 +290,7 @@ Item {
                         if (root.activeTab === 1) {
                             MatusNotificationService.clearHistory();
                         } else {
+                            root.notifModel = [];
                             MatusNotificationService.clearAll();
                         }
                     }
@@ -370,9 +376,52 @@ Item {
         readonly property alias slideTransform: tabSlide
 
         // --- Local State ---
-        readonly property bool empty: tab.listModel.length === 0
+        readonly property var groupedModel: tab.groupList(tab.listModel)
+        readonly property bool empty: tab.groupedModel.length === 0
 
         // --- Functions ---
+        function groupList(items) {
+            if (!items || items.length === 0)
+                return [];
+
+            var map = new Map();
+            var order = [];
+
+            for (var i = 0; i < items.length; i++) {
+                var n = items[i];
+                if (!n || n.closed)
+                    continue;
+
+                var key = (n.appName || n.desktopEntry || n.displayAppName || "System").trim();
+                if (!key)
+                    key = "System";
+
+                var grp = map.get(key);
+                if (!grp) {
+                    grp = {
+                        "groupKey": key,
+                        "appName": (n.displayAppName || n.appName || key),
+                        "appIcon": n.appIcon || "",
+                        "latestTime": n.timestamp ?? n.createdAt ?? 0,
+                        "isCritical": n.urgency === 2 || n.isCritical,
+                        "notifications": []
+                    };
+                    map.set(key, grp);
+                    order.push(grp);
+                }
+
+                grp.notifications.push(n);
+                if (n.urgency === 2 || n.isCritical)
+                    grp.isCritical = true;
+
+                var t = n.timestamp ?? n.createdAt ?? 0;
+                if (t > grp.latestTime)
+                    grp.latestTime = t;
+            }
+
+            return order;
+        }
+
         // Reset the empty-state texts on open so it replays the anim
         function resetEntrance() {
             emptyTitleAnim.reset();
@@ -428,7 +477,6 @@ Item {
                 id: notifListView
 
                 anchors.fill: parent
-                anchors.margins: Theming.panelPaddingSm
                 spacing: Theming.spacing
                 clip: true
                 layer.enabled: true
@@ -436,19 +484,31 @@ Item {
                     view: notifListView
                 }
                 model: ScriptModel {
-                    objectProp: "notifId"
-                    values: tab.listModel
+                    objectProp: "groupKey"
+                    values: tab.groupedModel
                 }
 
                 delegate: NotificationPanelCard {
                     width: ListView.view.width
                     panelOpen: tab.panelOpen
                     timeTick: tab.timeTick
-                    onDismissClicked: {
+                    isHistory: tab.isHistory
+                    onDismissGroupClicked: function (notifs) {
+                        if (tab.isHistory) {
+                            var ids = [];
+                            for (var i = 0; i < notifs.length; i++)
+                                ids.push(notifs[i].notifId);
+                            MatusNotificationService.removeFromHistoryBatch(ids);
+                        } else {
+                            for (var j = 0; j < notifs.length; j++)
+                                MatusNotificationService.dismissNotification(notifs[j]);
+                        }
+                    }
+                    onDismissNotificationClicked: function (notif) {
                         if (tab.isHistory)
-                            MatusNotificationService.removeFromHistory(notifData.notifId);
+                            MatusNotificationService.removeFromHistory(notif.notifId);
                         else
-                            MatusNotificationService.dismissNotification(notifData);
+                            MatusNotificationService.dismissNotification(notif);
                     }
                     onActionInvoked: {
                         MatusNotificationService.closeListRequested();

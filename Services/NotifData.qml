@@ -151,6 +151,14 @@ Item {
         root._lastTick = 0;
     }
 
+    // Full reset unlike resumeTimer — restarts the countdown from the full timeout
+    function restartTimer() {
+        root.popup = true;
+        root.remainingTime = root.effectiveTimeout;
+        if (!root.timerPaused)
+            root.resumeTimer();
+    }
+
     onPopupChanged: {
         if (popup) {
             remainingTime = effectiveTimeout;
