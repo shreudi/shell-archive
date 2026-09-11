@@ -57,6 +57,7 @@ PanelWindow {
 
     readonly property bool hasPopups: root.visiblePopups.length > 0 || root.allPopups.length > 0
     readonly property real stackTopY: Math.max(0, root.height - root.bottomSwipeBuffer - popupListView.contentHeight)
+    property real settledStackTopY: root.stackTopY
 
     // --- Fan & Hover State ---
     readonly property bool interacted: (hoverArea.containsMouse || popupListView.cardsHovered || popupListView.dragActive) && root.hasPopups
@@ -123,11 +124,13 @@ PanelWindow {
             MatusNotificationService.setPopupsPaused(false);
     }
 
+    onStackTopYChanged: maskSettleTimer.restart()
+
     mask: Region {
         x: popupListView.dragActive ? 0 : root.leftSwipeBuffer
-        y: Math.round(root.stackTopY)
+        y: Math.round(root.settledStackTopY)
         width: popupListView.dragActive ? root.width : root.popupWidth
-        height: Math.round(Math.max(0, root.height - root.bottomSwipeBuffer - root.stackTopY))
+        height: Math.round(Math.max(0, root.height - root.bottomSwipeBuffer - root.settledStackTopY))
     }
 
     anchors {
@@ -160,6 +163,14 @@ PanelWindow {
         id: fanHoldTimer
 
         interval: 1000
+    }
+
+    // Debounces input-mask updates until stack geometry stops changing
+    Timer {
+        id: maskSettleTimer
+
+        interval: 150
+        onTriggered: root.settledStackTopY = root.stackTopY
     }
 
     // Animation driver for card deck expansion
