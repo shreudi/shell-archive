@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import "MarkdownDetect.js" as MarkdownDetect
 import QtQuick
 import QtQuick.Layouts

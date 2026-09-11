@@ -186,6 +186,13 @@ Item {
         if (duplicate) {
             MatusLogger.log("Notif", "Duplicate popup, restarting timer for " + notifData.displayAppName);
             duplicate.restartTimer();
+            var dupIdx = popups.indexOf(duplicate);
+            if (dupIdx > 0) {
+                var newP = popups.slice();
+                newP.splice(dupIdx, 1);
+                popups = [duplicate].concat(newP);
+                _updatePopupTimers();
+            }
             notifData.dismiss();
             return;
         }

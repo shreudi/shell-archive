@@ -72,7 +72,7 @@ Item {
         root.closeInstant();
         MatusLogger.log("Snip", "Capturing " + monitorName + " " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY);
         Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
-        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && magick '" + ppm + "' -crop " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY + " +repage png:'" + root.cropPath + "' && wl-copy --type image/png < '" + root.cropPath + "'"];
+        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && magick '" + ppm + "' -crop " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY + " +repage png:'" + root.cropPath + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && wl-copy --type image/png < '" + root.cropPath + "'"];
         captureChain.running = true;
     }
 
@@ -112,7 +112,7 @@ Item {
         Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
 
         const grimCmd = monName !== "" ? ("grim -o '" + monName + "' '" + root.cropPath + "'") : ("grim '" + root.cropPath + "'");
-        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && " + grimCmd + " && wl-copy --type image/png < '" + root.cropPath + "'"];
+        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && " + grimCmd + " && touch '" + root.snipDir + "/.suppress_clipboard_notif' && wl-copy --type image/png < '" + root.cropPath + "'"];
         captureChain.running = true;
     }
 

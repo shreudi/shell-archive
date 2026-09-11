@@ -34,8 +34,8 @@ Rectangle {
     }
 
     Behavior on color {
-        ColorAnimation {
-            duration: MatusMotion.durationFastEffects
+        MatusColorAnim {
+            type: MatusAnim.FastEffects
         }
     }
 
@@ -61,10 +61,8 @@ Rectangle {
             rotation: root.rotated ? 180 : 0
 
             Behavior on rotation {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastSpatial
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }
