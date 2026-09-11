@@ -512,8 +512,29 @@ PanelWindow {
         }
     }
 
+    // Tool-switch handoff: the picker closes the open host instantly, then the
+    // deferred emission is the only opener, so the other tool's capture starts
+    // on a clean screen after our overlays unmap (50ms unmap guess; bump if a
+    // capture ever bakes in the closing picker's dim)
+    Timer {
+        id: handoffTimer
+
+        property bool toRecord: false
+        property int mode: 0
+
+        interval: 50
+        onTriggered: {
+            if (toRecord)
+                MatusOverlays.recordRequested(mode);
+            else
+                MatusOverlays.snipRequested(mode);
+        }
+    }
+
     // Bottom Mode Picker
     AreaModePicker {
+        id: modePicker
+
         screen: root.screen
         windowNamespace: root.pickerNamespace
         shown: root.visible && root.preparationDone && !(root.host !== null && root.host.closing)
@@ -522,6 +543,15 @@ PanelWindow {
         onModeSelected: function (mode) {
             if (root.host)
                 root.host.currentMode = mode;
+        }
+        onSwitchRequested: function (toRecord, mode) {
+            if (root.host === null)
+                return;
+            root.host.closeInstant();
+            modePicker.closeInstant();
+            handoffTimer.toRecord = toRecord;
+            handoffTimer.mode = mode;
+            handoffTimer.restart();
         }
     }
 }

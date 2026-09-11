@@ -46,6 +46,9 @@ PanelWindow {
 
     // --- Signals ---
     signal modeSelected(int mode)
+    // A different tool was picked in the FAB menu; the host overlay owns the
+    // close-then-deferred-reopen handoff
+    signal switchRequested(bool toRecord, int mode)
 
     function pillX(lead, follow) {
         return root.pillPadding + Math.min(lead, follow) * (root.tabWidth + root.tabSpacing);
@@ -53,6 +56,14 @@ PanelWindow {
 
     function pillWidth(lead, follow) {
         return Math.abs(lead - follow) * (root.tabWidth + root.tabSpacing) + root.tabWidth;
+    }
+
+    // Unmap immediately, skipping the slide-out — used on tool switch so the
+    // closing picker (and its fading FAB menu) never bakes into the other
+    // tool's capture
+    function closeInstant() {
+        root.mapGate = false;
+        fabMenu.expanded = false;
     }
 
     // --- Window Settings ---
@@ -284,15 +295,9 @@ PanelWindow {
 
                 onSelected: function (index) {
                     const wantsRecord = index === 1;
-                    // Session already open in this tool: switching is a no-op,
-                    // otherwise hand off to the other host (fresh capture is
-                    // inherent for snip, its freeze-frame needs it)
-                    if (wantsRecord === root.recording)
-                        return;
-                    if (wantsRecord)
-                        MatusOverlays.recordRequested(root.currentMode);
-                    else
-                        MatusOverlays.snipRequested(root.currentMode);
+                    // Session already open in this tool: switching is a no-op
+                    if (wantsRecord !== root.recording)
+                        root.switchRequested(wantsRecord, root.currentMode);
                 }
             }
         }
