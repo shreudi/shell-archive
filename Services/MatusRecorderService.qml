@@ -45,6 +45,7 @@ Item {
 
         MatusLogger.log("Rec", "Starting region recording: " + geom + " @" + framerate + "fps");
         Quickshell.execDetached([root.recordScript, "start", "--region", geom, "--framerate", "" + framerate]);
+        Quickshell.execDetached(["notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", "Recording..."]);
 
         root.isRecording = true;
         root.isPaused = false;
@@ -70,6 +71,7 @@ Item {
         }
 
         Quickshell.execDetached(args);
+        Quickshell.execDetached(["notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", "Recording..."]);
         root.isRecording = true;
         root.isPaused = false;
         root.elapsedSeconds = 0;

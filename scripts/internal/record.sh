@@ -129,7 +129,6 @@ stop_recording() {
         # Actionable toast: View opens video playback, Folder opens destination directory
         local choice
         choice=$(notify-send -a 'ScreenRecorder' \
-            -i 'video-x-generic' \
             -A 'view=View' \
             -A 'folder=Folder' \
             -t 6000 \
