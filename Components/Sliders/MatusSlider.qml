@@ -233,13 +233,13 @@ T.Slider {
 
         Behavior on width {
             MatusAnim {
-                type: MatusAnim.StandardSmall
+                type: MatusAnim.DefaultSpatial
             }
         }
 
         Behavior on height {
             MatusAnim {
-                type: MatusAnim.StandardSmall
+                type: MatusAnim.DefaultSpatial
             }
         }
     }
@@ -248,7 +248,7 @@ T.Slider {
         enabled: !pressed
 
         MatusAnim {
-            type: MatusAnim.StandardSmall
+            type: MatusAnim.DefaultSpatial
         }
     }
 
