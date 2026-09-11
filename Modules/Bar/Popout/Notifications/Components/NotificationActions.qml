@@ -12,7 +12,6 @@ RowLayout {
     // --- Public API ---
     property var notifData: null
     property bool showDismiss: false
-    // True while the cursor is over any action button or the dismiss button
     readonly property bool hovered: actionHoverHandler.hovered || dismissButton.hovered
 
     // !!: history snapshots carry no isCritical (undefined must not hit the bool property)
@@ -30,7 +29,7 @@ RowLayout {
         id: actionHoverHandler
     }
 
-    // Action buttons, one per notification action — dynamic width based on text content
+    // Action buttons, one per notification action, dynamic width based on text content
     Repeater {
         id: actionRepeater
 
@@ -55,7 +54,7 @@ RowLayout {
         }
     }
 
-    // Dismiss button — always expands to fill maximum remaining width (icon-only)
+    // Dismiss button, always full width
     MatusButton {
         id: dismissButton
 

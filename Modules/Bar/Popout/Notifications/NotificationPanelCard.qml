@@ -85,17 +85,14 @@ Item {
         height: groupColumn.implicitHeight + Theming.panelPaddingSm * 2
         radius: Theming.radiusLg
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-        //border.width: root.isCritical ? 1 : 0
-        //border.color: Theming.withAlpha(Theming.error, 0.3)
 
         Behavior on height {
-            // Directional curve split — collapse must never overshoot
+            // Directional curve split collpase detail should never overshoot
             MatusAnim {
                 type: root.expanded ? MatusAnim.FastSpatial : MatusAnim.FastEffects
             }
         }
 
-        // Lowest-z hover sink to prevent stationary cursor velocity poisoning
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
@@ -110,7 +107,7 @@ Item {
             anchors.margins: Theming.panelPaddingSm
             spacing: Theming.spacingSm
 
-            // --- Group Header (matches NotificationPopupCard header) ---
+            // --- Group Header  ---
             Item {
                 id: groupHeader
 
@@ -418,8 +415,6 @@ Item {
             implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
             radius: Theming.radiusMd
             color: itemRoot.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
-            //border.width: itemRoot.isCritical ? 1 : 0
-            //border.color: Theming.withAlpha(Theming.error, 0.35)
 
             ColumnLayout {
                 id: itemColumn

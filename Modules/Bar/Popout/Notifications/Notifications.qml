@@ -39,8 +39,8 @@ PanelWindow {
     // Combined list of live and smoothly exiting popups, sorted newest-first
     readonly property var visiblePopups: {
         var out = root.livePopups.slice();
-        for (var i = 0; i < root.exitQueue.length; i++) {
-            var it = root.exitQueue[i].item;
+        for (let i = 0; i < root.exitQueue.length; i++) {
+            const it = root.exitQueue[i].item;
             if (out.indexOf(it) < 0)
                 out.push(it);
         }
@@ -84,8 +84,8 @@ PanelWindow {
         var all = root.allPopups;
         var now = Date.now();
         var add = [];
-        for (var i = 0; i < root.prevAll.length; i++) {
-            var it = root.prevAll[i];
+        for (let i = 0; i < root.prevAll.length; i++) {
+            const it = root.prevAll[i];
             if (all.indexOf(it) < 0 && !root.exitQueue.some(function (e) {
                 return e.item === it;
             }))
@@ -104,7 +104,7 @@ PanelWindow {
             root.lastInteractionWasDrag = false;
             MatusNotificationService.setPopupsPaused(true);
         } else if (!root.lastInteractionWasDrag) {
-            // Hover-only leave: no hold wait, countdown resumes right away
+            // if only hovered dont set timer
             MatusNotificationService.setPopupsPaused(false);
         }
         fanHoldTimer.restart();
@@ -160,7 +160,7 @@ PanelWindow {
         interval: 400
     }
 
-    // Single motion driver for card deck expansion
+    // Animation driver for card deck expansion
     Behavior on fanProgress {
         MatusAnim {
             type: MatusAnim.Emphasized
@@ -169,7 +169,7 @@ PanelWindow {
 
     Connections {
         function onPopupAdded(notifData) {
-            // Pause during fan AND during collapse; the collapse landing frame resumes
+            // Pause during fan AND during collapse the collapse landing frame resumes
             if ((root.expanded || root.fanProgress > 0) && notifData)
                 notifData.pauseTimer();
         }
@@ -177,9 +177,6 @@ PanelWindow {
         target: MatusNotificationService
     }
 
-    // Empty-space hover over the popup stack (cards cover it and take priority;
-    // card + button hover is aggregated separately via cardsHovered, since a
-    // hover-enabled MouseArea leaf blocks all other hover delivery)
     MouseArea {
         id: hoverArea
 
