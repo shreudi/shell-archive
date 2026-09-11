@@ -34,7 +34,7 @@ Item {
     // --- Group Swipe State ---
     property real groupSwipeX: 0
     readonly property real groupSwipeThreshold: width * 0.35
-    readonly property var visibleNotifications: (expanded || notificationCount <= 2) ? notifications : notifications.slice(0, 2)
+    readonly property int visibleCount: expanded || notificationCount <= 2 ? notificationCount : 2
 
     signal dismissGroupClicked(var notifications)
     signal dismissNotificationClicked(var notifData)
@@ -89,9 +89,8 @@ Item {
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
         Behavior on height {
-            // Directional curve split collpase detail should never overshoot
             MatusAnim {
-                type: root.expanded ? MatusAnim.FastSpatial : MatusAnim.FastEffects
+                type: MatusAnim.FastEffects
             }
         }
 
@@ -108,6 +107,16 @@ Item {
             anchors.top: parent.top
             anchors.margins: Theming.panelPaddingSm
             spacing: Theming.spacingSm
+
+            // Keep the footer pill glued to the list while it reflows
+            move: Transition {
+                NumberAnimation {
+                    property: "y"
+                    duration: MatusMotion.durationMedium2
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveStandard
+                }
+            }
 
             // --- Group Header  ---
             Item {
@@ -233,7 +242,7 @@ Item {
                     // changes instead of resetting, letting the move transition run
                     model: ScriptModel {
                         objectProp: "notifId"
-                        values: root.visibleNotifications
+                        values: root.notifications
                     }
 
                     delegate: NotificationItemDelegate {
@@ -244,7 +253,7 @@ Item {
                         notifData: modelData
                         itemIndex: index
                         isSingle: root.notificationCount === 1
-                        isLast: index === root.visibleNotifications.length - 1
+                        isLast: index === root.visibleCount - 1
                         isDimmed: !root.expanded && index === 1 && root.notificationCount > 2
                         contentColor: root.contentColor
                         timeTick: root.timeTick
@@ -343,6 +352,7 @@ Item {
         // --- Local State ---
         property real itemSwipeX: 0
         readonly property real itemSwipeThreshold: width * 0.35
+        readonly property bool isHidden: !root.expanded && itemIndex >= root.visibleCount
 
         signal dismissClicked(var data)
         signal actionInvoked
@@ -362,9 +372,15 @@ Item {
         }
 
         width: parent ? parent.width : 0
-        implicitHeight: innerCard.implicitHeight
+        height: isHidden ? 0 : innerCard.implicitHeight
         clip: true
-        opacity: isDimmed ? 0.65 : 1.0
+        opacity: isHidden ? 0 : isDimmed ? 0.65 : 1.0
+
+        Behavior on height {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
 
         Behavior on opacity {
             NumberAnimation {
