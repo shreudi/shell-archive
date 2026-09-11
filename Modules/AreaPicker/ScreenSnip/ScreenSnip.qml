@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Core
+import qs.Modules.AreaPicker.Common
 
 // Screen snipper host: coordinates the per-screen freeze-frame overlays and
 // the post-capture chain (crop -> clipboard -> notify -> thumbnail).
@@ -24,6 +25,7 @@ Item {
 
     readonly property string snipDir: "/tmp/matushell-snip"
     readonly property string cropPath: root.snipDir + "/crop.png"
+    readonly property alias isOpen: root.snipOpen
     property int currentMode: ScreenSnip.Mode.Region
     property bool snipOpen: false
     property bool closing: false
@@ -194,13 +196,16 @@ Item {
     Variants {
         model: Quickshell.screens
 
-        SnipOverlay {
+        AreaPickerOverlay {
             required property var modelData
 
             screen: modelData
             host: root
+            freezeFrame: true
+            windowNamespace: "matushell:snip"
+            pickerNamespace: "matushell:snippicker"
             onCancelled: root.close()
-            onSnipped: function (screenItem, monitorName, cropX, cropY, cropWidth, cropHeight) {
+            onConfirmed: function (screenItem, monitorName, cropX, cropY, cropWidth, cropHeight) {
                 root.confirmSnip(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight);
             }
         }

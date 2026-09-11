@@ -41,7 +41,8 @@ Item {
     readonly property real padOuter: Math.round(Theming.spacingMd * Theming.paddingMultiplier)
     readonly property real padInner: Math.round(6 * Theming.paddingMultiplier)
     readonly property int pillGap: Math.round(4 * Theming.spacingMultiplier)
-    readonly property bool hasActiveActions: MatusNightLightService.nightLightEnabled || MatusIdleService.idleInhibited || MatusNotificationService.dndEnabled
+    readonly property bool isRecording: MatusRecorderService.isRecording
+    readonly property bool hasActiveActions: isRecording || MatusNightLightService.nightLightEnabled || MatusIdleService.idleInhibited || MatusNotificationService.dndEnabled
 
     // Shared interaction state so hovering/pressing either pill highlights both.
     property bool pillHovered: false
@@ -154,9 +155,45 @@ Item {
                 anchors.horizontalCenterOffset: -1.5
                 spacing: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
 
+                // Recording dynamic status (pulsing dot + elapsed time)
+                MatusIcon {
+                    visible: root.isRecording
+                    Layout.alignment: Qt.AlignVCenter
+                    font.pixelSize: Theming.iconSizeSm
+                    text: MatusRecorderService.isPaused ? "pause" : "fiber_manual_record"
+                    color: Theming.error
+
+                    SequentialAnimation on opacity {
+                        running: root.isRecording && !MatusRecorderService.isPaused
+                        loops: Animation.Infinite
+
+                        NumberAnimation {
+                            to: 0.3
+                            duration: 600
+                            easing.type: Easing.InOutSine
+                        }
+
+                        NumberAnimation {
+                            to: 1.0
+                            duration: 600
+                            easing.type: Easing.InOutSine
+                        }
+                    }
+                }
+
+                Text {
+                    visible: root.isRecording
+                    Layout.alignment: Qt.AlignVCenter
+                    text: MatusRecorderService.formattedElapsed
+                    font.family: Theming.fontFamilyMono
+                    font.pixelSize: Theming.fontSizeSmallest
+                    font.weight: Font.DemiBold
+                    color: Theming.error
+                }
+
                 // Night Light indicator
                 MatusIcon {
-                    visible: MatusNightLightService.nightLightEnabled
+                    visible: !root.isRecording && MatusNightLightService.nightLightEnabled
                     Layout.alignment: Qt.AlignVCenter
                     font.pixelSize: Theming.iconSizeSm
                     text: "bedtime"
@@ -165,7 +202,7 @@ Item {
 
                 // Keep Awake indicator
                 MatusIcon {
-                    visible: MatusIdleService.idleInhibited
+                    visible: !root.isRecording && MatusIdleService.idleInhibited
                     Layout.alignment: Qt.AlignVCenter
                     font.pixelSize: Theming.iconSizeSm
                     text: "coffee"
@@ -174,7 +211,7 @@ Item {
 
                 // DND indicator
                 MatusIcon {
-                    visible: MatusNotificationService.dndEnabled
+                    visible: !root.isRecording && MatusNotificationService.dndEnabled
                     Layout.alignment: Qt.AlignVCenter
                     font.pixelSize: Theming.iconSizeSm
                     text: "notifications_paused"

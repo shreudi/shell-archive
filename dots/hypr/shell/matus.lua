@@ -56,6 +56,7 @@ hl.bind("Num_Lock", hl.dsp.global("matushell:numlock"))
 hl.bind("ALT + SHIFT + W", hl.dsp.global("matushell:wallpaperPicker"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.global("matushell:screenshotRegion"))
 hl.bind("Print", hl.dsp.global("matushell:screenshotFullscreenNow"), { locked = true })
+hl.bind("SUPER + ALT + R", hl.dsp.global("matushell:recordFullscreenNow"))
 
 -----------------------------
 ---- Gestures (shell-specific) ----

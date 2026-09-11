@@ -341,6 +341,7 @@ PACMAN_PACKAGES=(
   hyprsunset
   hyprpicker
   grim
+  gpu-screen-recorder
   swappy
   ddcutil
   libnotify

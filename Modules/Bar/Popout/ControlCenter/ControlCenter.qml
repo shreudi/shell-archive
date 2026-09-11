@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Hyprland
 import qs.Core
+import qs.Modules.AreaPicker.ScreenRecorder
 import qs.Modules.AreaPicker.ScreenSnip
 import qs.Modules.Bar.Popout
 import qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails // scanner anchor: detail panels loaded via row innerContent (IGNORE UNUSED IMPORTS)
@@ -103,6 +104,11 @@ Item {
                 Qt.callLater(function () {
                     MatusOverlays.snipRequested(ScreenSnip.Mode.Region);
                 });
+            } else if (root.pendingAction === "record") {
+                root.pendingAction = "";
+                Qt.callLater(function () {
+                    MatusOverlays.recordRequested(ScreenRecorder.Mode.Region);
+                });
             }
             root.closeFinished();
         }
@@ -185,6 +191,10 @@ Item {
                 }
                 onSnipRequested: {
                     root.pendingAction = "snip";
+                    root.close();
+                }
+                onRecordRequested: {
+                    root.pendingAction = "record";
                     root.close();
                 }
             }

@@ -20,4 +20,5 @@ QtObject {
     readonly property var clipboard: MatusClipboardService
     readonly property var gamemode: MatusGamemodeService
     readonly property var wallpaper: MatusWallpaperService
+    readonly property var recorder: MatusRecorderService
 }

@@ -38,6 +38,8 @@ QtObject {
     signal toggleHub
     signal pickColor
     signal snipRequested(int mode)
+    signal recordRequested(int mode)
+    signal recordFullscreenNow
     signal showTextOsd(string icon, string text)
 
     // --- Helpers ---

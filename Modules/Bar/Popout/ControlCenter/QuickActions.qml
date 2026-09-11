@@ -15,6 +15,7 @@ ColumnLayout {
     // --- Signals ---
     signal settingsRequested
     signal snipRequested
+    signal recordRequested
 
     width: parent.width
     spacing: Theming.spacingSm
@@ -83,6 +84,14 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
             iconName: "screen_record"
+            active: MatusRecorderService.isRecording
+            onClicked: {
+                if (MatusRecorderService.isRecording) {
+                    MatusRecorderService.stopRecording();
+                } else {
+                    root.recordRequested();
+                }
+            }
         }
 
         QuickActionButton {
