@@ -529,20 +529,19 @@ PanelWindow {
             iconName: root.cursorIcon
             visible: inputArea.containsMouse && !root.fullscreenMode && (root.host === null || !root.host.closing)
         }
+    }
 
-        // Mode pill — merged into this surface (topmost, like the old separate
-        // window). Above the input area so tab clicks don't start drags.
-        ModePicker {
-            z: 10000
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            shown: root.visible && root.preparationDone && !(root.host !== null && root.host.closing)
-            currentMode: root.host ? root.host.currentMode : 0
-            blurSource: root.preparationDone ? freezeFrame : null
-            onModeSelected: mode => {
-                if (root.host)
-                    root.host.currentMode = mode;
-            }
+    // Mode picker — its own per-screen Overlay window so the compositor can
+    // blur it via the matushell:snippicker namespace (the snip surface itself
+    // stays no-blur: it is an opaque frozen frame). preparationDone keeps the
+    // pill from mapping over the live screen before the frame arrives.
+    ModePicker {
+        screen: root.screen
+        shown: root.visible && root.preparationDone && !(root.host !== null && root.host.closing)
+        currentMode: root.host ? root.host.currentMode : 0
+        onModeSelected: mode => {
+            if (root.host)
+                root.host.currentMode = mode;
         }
     }
 }
