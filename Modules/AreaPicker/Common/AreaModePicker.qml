@@ -117,91 +117,83 @@ PanelWindow {
         }
     }
 
+    // Short 1-2 frame delay (~20ms) so overlay maps before ModePicker.
     Timer {
         id: mapGateTimer
 
-        interval: 35
+        interval: 20
         onTriggered: root.mapGate = true
     }
 
-    // Main Floating Pill
-    Rectangle {
+    // Mode pill container
+    Item {
         id: pill
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theming.spacingLg
+        anchors.bottomMargin: root.pillShown ? Theming.spacingLg : -pill.implicitHeight - Theming.spacingLg
+        width: implicitWidth
+        height: implicitHeight
+        implicitWidth: root.pillPadding * 2 + root.tabWidth * 3 + root.tabSpacing * 2
+        implicitHeight: root.pillPadding * 2 + root.tabHeight
 
-        implicitWidth: tabsRow.implicitWidth + root.pillPadding * 2
-        implicitHeight: root.tabHeight + root.pillPadding * 2
-        radius: implicitHeight / 2
+        Behavior on anchors.bottomMargin {
+            MatusAnim {
+                id: slideAnim
 
-        color: Theming.withAlpha(Theming.surfaceContainer, Theming.opacitySurfaceHigh)
-        border.color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityBorder)
-        border.width: 1
-
-        opacity: root.pillShown ? 1 : 0
-        scale: root.pillShown ? 1 : 0.85
-        // Slide animation on open/close
-        transform: Translate {
-            id: slideAnim
-
-            y: root.pillShown ? 0 : 30
-
-            Behavior on y {
-                MatusAnim {
-                    type: MatusAnim.DefaultSpatial
+                type: MatusAnim.FastSpatial
+                onRunningChanged: {
+                    if (!running && !root.shown)
+                        root.mapGate = false;
                 }
             }
         }
 
-        Behavior on opacity {
-            MatusAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        Behavior on scale {
-            MatusAnim {
-                type: MatusAnim.FastSpatial
-            }
-        }
-
-        // Trailing Hover Indicator
+        // Dedicated background rectangle for base transparency
         Rectangle {
-            visible: root.hoveredIndex >= 0 && root.hoveredIndex !== root.currentMode
-            x: root.pillX(root.hoverLead, root.hoverFollow)
+            anchors.fill: parent
+            radius: Theming.radiusPill
+            color: Theming.surfaceContainer
+            opacity: MatusConfig.appearance.baseTransparency
+        }
+
+        // Hover trailing layer
+        Rectangle {
+            id: hoverPill
+
+            x: Math.round(root.pillX(root.hoverLead, root.hoverFollow))
             y: root.pillPadding
-            width: root.pillWidth(root.hoverLead, root.hoverFollow)
+            width: Math.round(root.pillWidth(root.hoverLead, root.hoverFollow))
             height: root.tabHeight
             radius: height / 2
-            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
+            color: Theming.withAlpha(Theming.primary, 0.12)
+            opacity: root.hoveredIndex >= 0 ? 1 : 0
 
-            Behavior on visible {
+            Behavior on opacity {
                 MatusAnim {
                     type: MatusAnim.FastEffects
                 }
             }
         }
 
-        // Trailing Active Indicator
+        // Active trailing highlight indicator
         Rectangle {
-            x: root.pillX(root.activeLead, root.activeFollow)
+            id: activePill
+
+            x: Math.round(root.pillX(root.activeLead, root.activeFollow))
             y: root.pillPadding
-            width: root.pillWidth(root.activeLead, root.activeFollow)
+            width: Math.round(root.pillWidth(root.activeLead, root.activeFollow))
             height: root.tabHeight
             radius: height / 2
             color: Theming.primaryContainer
-
-            Behavior on color {
-                MatusColorAnim {}
-            }
         }
 
-        RowLayout {
-            id: tabsRow
+        // Mode tabs row
+        Row {
+            id: tabRow
 
-            anchors.centerIn: parent
+            x: root.pillPadding
+            y: root.pillPadding
             spacing: root.tabSpacing
 
             ModeTab {
@@ -277,6 +269,7 @@ PanelWindow {
             anchors.centerIn: parent
             spacing: Theming.spacingSm
 
+            // Dedicated shape cookie behind icon
             Item {
                 implicitWidth: Math.round(24 * Theming.paddingMultiplier)
                 implicitHeight: Math.round(24 * Theming.paddingMultiplier)
@@ -305,40 +298,53 @@ PanelWindow {
                 MatusIcon {
                     anchors.centerIn: parent
                     text: tab.iconName
-                    font.pixelSize: Theming.iconSizeSm
-                    color: tab.activeTab ? Theming.primaryContainerOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityMedium)
+                    color: tab.activeTab ? Theming.primaryContainerOn : (tab.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
+                    font.pixelSize: Theming.iconSizeMd
 
                     Behavior on color {
-                        MatusColorAnim {}
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
                     }
                 }
             }
 
             Text {
                 text: tab.label
+                color: tab.activeTab ? Theming.primaryContainerOn : (tab.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
-                font.weight: tab.activeTab ? Font.DemiBold : Font.Normal
-                color: tab.activeTab ? Theming.primaryContainerOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityMedium)
+                font.pixelSize: Theming.fontSizeNormal
+                font.weight: tab.activeTab ? Font.DemiBold : Font.Medium
+                font.variableAxes: tab.activeTab ? Theming.fontAxesDemiBold : Theming.fontAxesMedium
 
                 Behavior on color {
-                    MatusColorAnim {}
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
                 }
             }
 
+            // Key shortcut chip
             Rectangle {
-                implicitWidth: Math.round(18 * Theming.paddingMultiplier)
-                implicitHeight: Math.round(18 * Theming.paddingMultiplier)
-                radius: Math.round(4 * Theming.radiusMultiplier)
-                color: tab.activeTab ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : Theming.withAlpha(Theming.surfaceOn, 0.08)
+                Layout.leftMargin: Math.round(2 * Theming.spacingMultiplier)
+                implicitWidth: Math.round(20 * Theming.paddingMultiplier)
+                implicitHeight: Math.round(20 * Theming.paddingMultiplier)
+                radius: Theming.radiusSm
+                color: tab.activeTab ? Theming.mix(Theming.primaryContainerOn, Theming.primaryContainer, 0.82) : Theming.surfaceContainerHighest
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
 
                 Text {
                     anchors.centerIn: parent
                     text: tab.key
+                    color: tab.activeTab ? Theming.primaryContainer : Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyMono
-                    font.pixelSize: Theming.fontSizeSmallest
-                    font.weight: Font.DemiBold
-                    color: tab.activeTab ? Theming.primaryContainerOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityMedium)
+                    font.pixelSize: Theming.fontSizeSmaller
+                    font.weight: Font.Bold
                 }
             }
         }
