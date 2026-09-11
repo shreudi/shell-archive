@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Rows
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 
@@ -407,14 +408,16 @@ Item {
             }
         }
 
-        // Inner Rectangle card
-        Rectangle {
+        // Inner card Connected-group segment
+        MatusConnectedRect {
             id: innerCard
 
             x: itemRoot.itemSwipeX
             width: itemRoot.width
             implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
-            radius: Theming.radiusMd
+            first: itemRoot.itemIndex === 0
+            last: itemRoot.isLast
+            connected: !itemRoot.isSingle
             color: itemRoot.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
 
             ColumnLayout {
