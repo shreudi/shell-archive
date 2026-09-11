@@ -5,7 +5,10 @@ import QtQuick.Shapes
 import qs.Core
 import qs.Components.Animations
 
-// Selection visuals for the snip overlay.
+// Selection visuals for the snip overlay: one fragment shader dims everything
+// outside a rounded cutout (a fullscreen pass whose uniforms — not geometry —
+// update while dragging), plus the dashed border, window class label, and
+// dimension badge.
 Item {
     id: root
 
@@ -19,59 +22,30 @@ Item {
     property string highlightLabel: ""
 
     readonly property bool hasSelection: root.borderVisible && root.selWidth > 0 && root.selHeight > 0
+    readonly property real selRadius: Theming.radiusSm
 
     anchors.fill: parent
 
-    // Dim-everything-except-selection
-    Item {
-        id: scrimLayer
+    // Dim-everything-except-selection: single snipdim fragment pass
+    ShaderEffect {
+        property real widthPx: root.width
+        property real heightPx: root.height
+        property real selX: root.selX
+        property real selY: root.selY
+        property real selW: root.selWidth
+        property real selH: root.selHeight
+        property real selRadius: root.selRadius
+        property vector4d dimCol: Qt.vector4d(Theming.scrim.r, Theming.scrim.g, Theming.scrim.b, Theming.opacityScrim)
 
         anchors.fill: parent
-        opacity: root.dimActive ? Theming.opacityScrim : 0
+        fragmentShader: Qt.resolvedUrl("../../../Shaders/qsb/snipdim.frag.qsb")
+        blending: true
+        opacity: root.dimActive ? 1 : 0
 
         Behavior on opacity {
             MatusAnim {
                 type: MatusAnim.FastEffects
             }
-        }
-
-        // Top scrim: covers whole screen if no selection, or down to selY
-        Rectangle {
-            x: 0
-            y: 0
-            width: parent.width
-            height: root.hasSelection ? Math.max(0, root.selY) : parent.height
-            color: Theming.scrim
-        }
-
-        // Bottom scrim
-        Rectangle {
-            x: 0
-            y: root.selY + root.selHeight
-            width: parent.width
-            height: Math.max(0, parent.height - (root.selY + root.selHeight))
-            color: Theming.scrim
-            visible: root.hasSelection
-        }
-
-        // Left scrim
-        Rectangle {
-            x: 0
-            y: root.selY
-            width: Math.max(0, root.selX)
-            height: root.selHeight
-            color: Theming.scrim
-            visible: root.hasSelection
-        }
-
-        // Right scrim
-        Rectangle {
-            x: root.selX + root.selWidth
-            y: root.selY
-            width: Math.max(0, parent.width - (root.selX + root.selWidth))
-            height: root.selHeight
-            color: Theming.scrim
-            visible: root.hasSelection
         }
     }
 
@@ -102,6 +76,7 @@ Item {
                 y: selectionBorder.borderWidth / 2
                 width: root.selWidth + selectionBorder.borderWidth
                 height: root.selHeight + selectionBorder.borderWidth
+                radius: root.selRadius
             }
         }
     }

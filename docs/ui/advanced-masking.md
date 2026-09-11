@@ -95,11 +95,11 @@ Item {
 
 ### Application: dim-with-selection-cutout (the screen snipper)
 
-The snip overlay (`SnipSelection.qml`) uses a **4-rectangle matte** around the selection cutout (top, bottom, left, right `Rectangle`s filled with `Theming.scrim` inside an `opacity: Theming.opacityScrim` parent wrapper) to reveal the freeze-frame at full brightness.
+The snip overlay (`SnipSelection.qml`) dims everything outside the selection cutout with a **single custom fragment shader** (`Shaders/frag/snipdim.frag` → `snipdim.frag.qsb`): a fullscreen pass whose uniforms carry the selection rect + corner radius, with an SDF rounded-rect test and `fwidth` anti-aliasing.
 
-*   **Zero GPU memory bandwidth overhead:** Unlike `MultiEffect` mask FBOs which re-allocate and re-render every frame during high-frequency mouse drags, the 4-rectangle matte uses native scene-graph geometry with zero shader passes and 0-latency tracking.
-*   **Idle state:** When no selection exists, the top rectangle covers the entire screen, giving a uniform scrim.
-*   **Active selection:** The 4 rectangles dynamically size around `(selX, selY, selWidth, selHeight)`, leaving the cutout region completely unrendered by the scrim layer.
+*   **Uniform-only hot path:** during a drag, every mouse-move updates scalar uniforms on one quad — no scene-graph geometry re-tessellation of four rects, and the rounded cutout falls out of the SDF for free. `MultiEffect`/OpacityMask remain rejected: their mask-source FBOs re-render every frame during high-frequency drags.
+*   **Idle state:** When no selection exists (`selW/selH <= 0`), the shader dims the entire surface uniformly.
+*   **Precedent:** same pipeline as `MatusRipple`/`MatusWaveSlider` — hand-written `.frag`, compiled by `scripts/internal/compile-shaders.sh`, consumed via `ShaderEffect` with `blending: true` and premultiplied output.
 
 ---
 
