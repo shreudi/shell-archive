@@ -22,7 +22,7 @@ Item {
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
     // Cursor is anywhere interactive on the card: body fill, chevron, or action buttons
-    readonly property bool hovered: hoverArea.containsMouse || chevronBtn.hovered || notifActions.hovered
+    readonly property bool hovered: hoverArea.containsMouse || chevronBtn.hovered || (root.expanded && notifActions.hovered)
 
     // --- Expand & Body Sizing State ---
     property bool expanded: false
@@ -182,10 +182,12 @@ Item {
     ParallelAnimation {
         id: exitAnim
 
+        property bool leftExit: root.dragX <= 0
+
         MatusAnim {
             target: contentItem
             property: "x"
-            to: root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer
+            to: exitAnim.leftExit ? (-root.cardWidth - root.leftSwipeBuffer) : (root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer)
             type: MatusAnim.DefaultEffects
         }
 
@@ -240,7 +242,7 @@ Item {
     Binding {
         target: contentItem
         property: "opacity"
-        value: 1 - Math.min(1, Math.max(0, -root.dragX) / root.cardWidth)
+        value: 1 - Math.min(1, Math.abs(root.dragX) / root.cardWidth)
         when: !root.snapping && !root.removing
     }
 
@@ -421,10 +423,10 @@ Item {
                             id: notifActions
 
                             width: parent.width
-                            visible: root.hasActions && root.isInteractive
+                            visible: root.hasActions && root.isInteractive && root.expanded
                             showDismiss: true
                             notifData: root.notifData
-                            enabled: root.isInteractive
+                            enabled: root.isInteractive && root.expanded
                             onDismissRequested: root.dismissRequested()
                         }
                     }

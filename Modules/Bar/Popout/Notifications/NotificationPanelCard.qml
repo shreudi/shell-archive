@@ -71,6 +71,11 @@ Item {
             expanded = false;
     }
 
+    onGroupDataChanged: {
+        groupSwipeX = 0;
+        contentCard.opacity = 1.0;
+    }
+
     // Group background card — slides on group swipe, fades on exit
     Rectangle {
         id: contentCard
@@ -336,6 +341,11 @@ Item {
             itemExitAnim.start();
         }
 
+        onNotifDataChanged: {
+            itemSwipeX = 0;
+            innerCard.opacity = 1.0;
+        }
+
         width: parent ? parent.width : 0
         implicitHeight: innerCard.implicitHeight
         clip: true
@@ -496,6 +506,7 @@ Item {
                         MatusMaskedImage {
                             anchors.fill: parent
                             source: itemRoot.imageSrc
+                            sourceSize: Qt.size(Theming.iconCircleSize * 2, Theming.iconCircleSize * 2)
                             radius: parent.radius
                         }
                     }

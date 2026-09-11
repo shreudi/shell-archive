@@ -13,14 +13,7 @@ RowLayout {
     property var notifData: null
     property bool showDismiss: false
     // True while the cursor is over any action button or the dismiss button
-    readonly property bool hovered: {
-        for (var i = 0; i < actionRepeater.count; i++) {
-            var btn = actionRepeater.itemAt(i);
-            if (btn && btn.hovered)
-                return true;
-        }
-        return dismissButton.hovered;
-    }
+    readonly property bool hovered: actionHoverHandler.hovered || dismissButton.hovered
 
     // !!: history snapshots carry no isCritical (undefined must not hit the bool property)
     readonly property bool isCritical: !!(root.notifData && root.notifData.isCritical)
@@ -32,6 +25,10 @@ RowLayout {
 
     visible: (notifData && notifData.actions && notifData.actions.length > 0) || showDismiss
     spacing: Theming.spacingSm
+
+    HoverHandler {
+        id: actionHoverHandler
+    }
 
     // Action buttons, one per notification action — dynamic width based on text content
     Repeater {

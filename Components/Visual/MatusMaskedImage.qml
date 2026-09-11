@@ -22,12 +22,12 @@ Item {
         anchors.fill: parent
         radius: root.radius
         visible: false
-        layer.enabled: true
+        layer.enabled: root.visible && image.status === Image.Ready
     }
 
     Item {
         anchors.fill: parent
-        layer.enabled: true
+        layer.enabled: root.visible && image.status === Image.Ready
         layer.smooth: true
 
         layer.effect: MultiEffect {

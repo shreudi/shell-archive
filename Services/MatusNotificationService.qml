@@ -99,6 +99,25 @@ Item {
         cleanupOrphanImages();
     }
 
+    function removeFromHistoryBatch(notifIds) {
+        if (!notifIds || notifIds.length === 0)
+            return;
+        var idMap = {};
+        for (var i = 0; i < notifIds.length; i++)
+            idMap[notifIds[i]] = true;
+        var newList = [];
+        for (var j = 0; j < historyList.length; j++) {
+            if (!idMap[historyList[j].notifId])
+                newList.push(historyList[j]);
+        }
+        if (newList.length === historyList.length)
+            return;
+        historyList = newList;
+        MatusLogger.log("Notif", "History entries removed in batch: " + notifIds.length);
+        _saveHistory();
+        cleanupOrphanImages();
+    }
+
     function clearHistory() {
         MatusLogger.log("Notif", "Clearing notification history");
         historyList = [];

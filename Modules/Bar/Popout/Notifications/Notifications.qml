@@ -102,6 +102,7 @@ PanelWindow {
     onInteractedChanged: {
         if (root.interacted) {
             root.lastInteractionWasDrag = false;
+            MatusNotificationService.setPopupsPaused(true);
         } else if (!root.lastInteractionWasDrag) {
             // Hover-only leave: no hold wait, countdown resumes right away
             MatusNotificationService.setPopupsPaused(false);
@@ -124,7 +125,7 @@ PanelWindow {
         x: popupListView.dragActive ? 0 : root.leftSwipeBuffer
         y: Math.round(root.stackTopY)
         width: popupListView.dragActive ? root.width : root.popupWidth
-        height: Math.round(root.height - root.stackTopY)
+        height: Math.round(Math.max(0, root.height - root.bottomSwipeBuffer - root.stackTopY))
     }
 
     anchors {
@@ -234,23 +235,34 @@ PanelWindow {
             delegate: NotificationPopupCard {
                 id: card
 
+                property bool wasHovered: false
+                property bool wasDragging: false
+
                 onDismissRequested: {
                     if (notifData)
                         MatusNotificationService.dismissPopup(notifData);
                 }
 
                 onDragActiveChanged: {
-                    popupListView.activeDrags += dragActive ? 1 : -1;
-                    fanHoldTimer.restart();
+                    if (dragActive !== wasDragging) {
+                        wasDragging = dragActive;
+                        popupListView.activeDrags = Math.max(0, popupListView.activeDrags + (dragActive ? 1 : -1));
+                        fanHoldTimer.restart();
+                    }
                 }
 
-                onHoveredChanged: popupListView.hoveredCards += card.hovered ? 1 : -1
+                onHoveredChanged: {
+                    if (card.hovered !== wasHovered) {
+                        wasHovered = card.hovered;
+                        popupListView.hoveredCards = Math.max(0, popupListView.hoveredCards + (card.hovered ? 1 : -1));
+                    }
+                }
 
                 Component.onDestruction: {
-                    if (dragActive)
-                        popupListView.activeDrags -= 1;
-                    if (card.hovered)
-                        popupListView.hoveredCards -= 1;
+                    if (wasDragging)
+                        popupListView.activeDrags = Math.max(0, popupListView.activeDrags - 1);
+                    if (wasHovered)
+                        popupListView.hoveredCards = Math.max(0, popupListView.hoveredCards - 1);
                 }
             }
         }

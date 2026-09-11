@@ -127,6 +127,11 @@ Item {
             }
         }
 
+        function onNotificationsChanged() {
+            if (MatusNotificationService.notifications.length === 0)
+                root.notifModel = [];
+        }
+
         target: MatusNotificationService
     }
 
@@ -285,6 +290,7 @@ Item {
                         if (root.activeTab === 1) {
                             MatusNotificationService.clearHistory();
                         } else {
+                            root.notifModel = [];
                             MatusNotificationService.clearAll();
                         }
                     }
@@ -489,8 +495,10 @@ Item {
                     isHistory: tab.isHistory
                     onDismissGroupClicked: function (notifs) {
                         if (tab.isHistory) {
+                            var ids = [];
                             for (var i = 0; i < notifs.length; i++)
-                                MatusNotificationService.removeFromHistory(notifs[i].notifId);
+                                ids.push(notifs[i].notifId);
+                            MatusNotificationService.removeFromHistoryBatch(ids);
                         } else {
                             for (var j = 0; j < notifs.length; j++)
                                 MatusNotificationService.dismissNotification(notifs[j]);
