@@ -1,6 +1,8 @@
 import QtQuick
 import Quickshell.Hyprland
 import qs.Core
+import qs.Services
+import qs.Components.Overlays
 import qs.Modules.AreaPicker.ScreenRecorder
 import qs.Modules.AreaPicker.ScreenSnip
 import qs.Modules.Bar.Popout
@@ -199,9 +201,26 @@ Item {
                 }
             }
 
-            // Recording controls — only rendered while a recording is active
-            RecordingSection {
+            // Recording controls
+            Item {
                 width: parent.width
+                height: recordingCol.implicitHeight
+                implicitHeight: height
+
+                Column {
+                    id: recordingCol
+
+                    width: parent.width
+                    spacing: 0
+
+                    MatusDetailHost {
+                        width: parent.width
+                        expanded: MatusRecorderService.isRecording
+                        detailHeight: Theming.rowHeightTall
+                        holderOpen: root.isOpen
+                        sourceComponent: RecordingSection {}
+                    }
+                }
             }
         }
     }

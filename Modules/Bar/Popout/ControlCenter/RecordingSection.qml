@@ -22,7 +22,6 @@ Rectangle {
     readonly property color recordWhite: "#ffffff"
     readonly property color recordDotOverlay: Theming.withAlpha(recordWhite, 0.2)
 
-    visible: MatusRecorderService.isRecording
     width: parent.width
     height: Theming.rowHeightTall
     implicitHeight: height
