@@ -159,7 +159,7 @@ PanelWindow {
     Timer {
         id: fanHoldTimer
 
-        interval: 400
+        interval: 1000
     }
 
     // Animation driver for card deck expansion
