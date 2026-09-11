@@ -121,20 +121,18 @@ Item {
         const saveDir = Quickshell.env("HOME") + "/Pictures/Screenshots";
         const fileName = "screenshot-" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH.mm.ss") + ".png";
         const savedPath = saveDir + "/" + fileName;
-        root.previewOpen = false;
         // Actionable toast: View opens the image, Folder opens its directory.
+        // Spawn first: execDetached forks on the QML thread to not block UI
         Quickshell.execDetached(["bash", "-c", "mkdir -p '" + saveDir + "' && cp '" + root.cropPath + "' '" + savedPath + "' && choice=$(notify-send -a 'ScreenSnip' -i 'file://" + savedPath + "' -h 'string:image-path:file://" + savedPath + "' -A 'view=View' -A 'folder=Folder' -t 6000 'Screenshot saved' '" + fileName + "'); case \"$choice\" in view) xdg-open '" + savedPath + "' ;; folder) xdg-open '" + saveDir + "' ;; esac"]);
+        // Linger a beat so the save visibly completes before the slide-out.
+        saveDismissTimer.restart();
     }
 
     function editSnip() {
         // swappy reads the crop directly keep the file alive, skip cleanup.
-        root.previewOpen = false;
+        // Spawn before dismissing: same fork-stall reasoning as saveSnip.
         Quickshell.execDetached(["swappy", "-f", root.cropPath]);
-    }
-
-    function deleteSnip() {
         root.previewOpen = false;
-        Quickshell.execDetached(["bash", "-c", "wl-copy --clear && rm -f '" + root.cropPath + "'"]);
     }
 
     // Cancel fade: overlays animate over MatusMotion.durationFastEffects; the
@@ -147,6 +145,14 @@ Item {
             root.closing = false;
             root.snipOpen = false;
         }
+    }
+
+    // Post-save linger: the thumbnail stays up a beat after the save spawns.
+    Timer {
+        id: saveDismissTimer
+
+        interval: MatusMotion.durationDefaultSpatial + 50
+        onTriggered: root.previewOpen = false
     }
 
     Connections {
