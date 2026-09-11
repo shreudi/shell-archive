@@ -11,16 +11,26 @@ STAGE_DIR="/tmp/matushell-record"
 STAGE_FILE="$STAGE_DIR/recording.mp4"
 LOG_FILE="$STAGE_DIR/recorder.log"
 PID_FILE="$STAGE_DIR/recorder.pid"
+PAUSE_FILE="$STAGE_DIR/recording.paused"
 SAVE_DIR="${RECORDINGS_DIR:-$HOME/Videos/Recordings}"
 
 action="${1:-status}"
 shift || true
 
+# Only OUR recorder counts: the pid file scopes signaling and status to
+# recordings this script started, so a user-launched gpu-screen-recorder is
+# never hijacked or mistaken for a shell recording.
 is_running() {
-    if pidof gpu-screen-recorder >/dev/null 2>&1; then
-        return 0
-    fi
-    return 1
+    [[ -f "$PID_FILE" ]] || return 1
+    local pid
+    pid="$(cat "$PID_FILE" 2>/dev/null)" || return 1
+    [[ -n "$pid" ]] || return 1
+    # comm is truncated to 15 chars by the kernel, hence the glob
+    [[ "$(cat "/proc/$pid/comm" 2>/dev/null)" == gpu-screen-reco* ]]
+}
+
+recorder_pid() {
+    cat "$PID_FILE" 2>/dev/null
 }
 
 start_recording() {
@@ -77,7 +87,7 @@ start_recording() {
     done
 
     mkdir -p "$STAGE_DIR"
-    rm -f "$STAGE_FILE" "$PID_FILE"
+    rm -f "$STAGE_FILE" "$PID_FILE" "$PAUSE_FILE"
 
     local -a cmd=("gpu-screen-recorder")
 
@@ -121,6 +131,10 @@ start_recording() {
         rm -f "$PID_FILE"
         exit 1
     fi
+
+    # Only toast success once the encoder is verified alive — a failure here is
+    # silent for the shell (detached), so the script owns the start notification
+    notify-send -a 'ScreenRecorder' -t 4000 'Recording started' 'Recording...' || true
 }
 
 stop_recording() {
@@ -129,22 +143,34 @@ stop_recording() {
         exit 0
     fi
 
+    local pid
+    pid="$(recorder_pid)"
+
     # gpu-screen-recorder saves cleanly on SIGINT
-    killall -SIGINT gpu-screen-recorder 2>/dev/null || pkill -SIGINT -f "^gpu-screen-recorder" || true
+    kill -SIGINT "$pid" 2>/dev/null || true
 
     # Wait for process to flush video buffers and finalize mp4 container
     local elapsed=0
+    local killed=0
     while is_running; do
         sleep 0.1
         elapsed=$((elapsed + 1))
         if [[ $elapsed -ge 100 ]]; then
-            # 10 second timeout safety net
-            killall -SIGKILL gpu-screen-recorder 2>/dev/null || pkill -SIGKILL -f "^gpu-screen-recorder" || true
+            # 10 second timeout safety net — hard kill means no moov flush,
+            # so the staged file is corrupt and must not be published
+            kill -SIGKILL "$pid" 2>/dev/null || true
+            killed=1
             break
         fi
     done
 
-    rm -f "$PID_FILE"
+    rm -f "$PID_FILE" "$PAUSE_FILE"
+
+    if [[ $killed -eq 1 ]]; then
+        rm -f "$STAGE_FILE"
+        notify-send -a 'ScreenRecorder' 'Recording failed' 'Encoder did not exit cleanly, recording was discarded' || true
+        return
+    fi
 
     # Move staged recording to user recordings directory
     if [[ -f "$STAGE_FILE" ]]; then
@@ -174,15 +200,27 @@ stop_recording() {
 }
 
 pause_recording() {
-    if is_running; then
-        # SIGUSR2 toggles pause in gpu-screen-recorder
-        killall -SIGUSR2 gpu-screen-recorder 2>/dev/null || pkill -SIGUSR2 -f "^gpu-screen-recorder" || true
+    is_running || return 0
+    local pid
+    pid="$(recorder_pid)"
+    # SIGUSR2 toggles pause in gpu-screen-recorder; the flag file mirrors the
+    # toggled state so `status` (and the shell's poll) can converge on it
+    if kill -SIGUSR2 "$pid" 2>/dev/null; then
+        if [[ -f "$PAUSE_FILE" ]]; then
+            rm -f "$PAUSE_FILE"
+        else
+            touch "$PAUSE_FILE"
+        fi
     fi
 }
 
 status_recording() {
     if is_running; then
-        echo "running"
+        if [[ -f "$PAUSE_FILE" ]]; then
+            echo "paused"
+        else
+            echo "recording"
+        fi
         exit 0
     else
         echo "stopped"

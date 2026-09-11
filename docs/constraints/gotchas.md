@@ -278,17 +278,18 @@ FileView {
 ---
 
 ## 19. `Variants` Delegates: Never Redeclare `required property modelData` Inside the Component File
-*   **Problem:** A `Variants` delegate whose root component *also* declares `required property var modelData` in its own file fails creation with `Required property modelData was not initialized` followed by `failed to create variant` — even though `Variants` passes `modelData` in `createWithInitialProperties` (verified in `src/core/variants.cpp`: the initial-property map is `{modelData: variant}`). Quickshell reports the failure as a bare qWarning at boot; the affected per-screen surface silently never exists (hit in `Modules/AreaPicker/ScreenSnip/SnipOverlay.qml` — no overlay mapped, no shortcut feedback).
+*   **Problem:** A `Variants` delegate whose root component *also* declares `required property var modelData` in its own file fails creation with `Required property modelData was not initialized` followed by `failed to create variant` — even though `Variants` passes `modelData` in `createWithInitialProperties` (verified in `src/core/variants.cpp`: the initial-property map is `{modelData: variant}`). Quickshell reports the failure as a bare qWarning at boot; the affected per-screen surface silently never exists (hit in the ScreenSnip overlay, since refactored into `Modules/AreaPicker/Common/AreaPickerOverlay.qml` — no overlay mapped, no shortcut feedback).
 *   **Root Cause:** `modelData` must be declared exactly once. The outer delegate instance (in the host file, e.g. `ShellWindow { required property var modelData ... }`) is the declaration site; redeclaring it in the component's own root is a duplicate property, and Qt reports it as an unsatisfied required property instead of the real error.
 *   **Rule:** For per-screen/`Quickshell.screens` modules, declare `required property var modelData` ONLY in the host file's delegate. The component file binds nothing to it directly — the host passes what the component needs (`screen: modelData`, `host: root`) as ordinary bindings.
 *   **Pattern (`ScreenSnip.qml`):**
 ```qml
 Variants {
     model: Quickshell.screens
-    SnipOverlay {
+    AreaPickerOverlay {
         required property var modelData  // the ONLY declaration
         screen: modelData
         host: root
+        freezeFrame: true
     }
 }
 ```

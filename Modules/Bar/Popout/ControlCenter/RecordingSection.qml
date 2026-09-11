@@ -18,6 +18,7 @@ Rectangle {
 
     // --- Local State ---
     readonly property bool paused: MatusRecorderService.isPaused
+    // Purposely hardcoded
     readonly property color recordRed: "#e53935"
     readonly property color recordWhite: "#ffffff"
     readonly property color recordDotOverlay: Theming.withAlpha(recordWhite, 0.2)
@@ -154,6 +155,7 @@ Rectangle {
             Layout.fillWidth: true
             buttonHeight: root.buttonHeight
             color: !root.paused ? Theming.primaryContainer : Theming.primary
+            iconColor: !root.paused ? Theming.primaryContainerOn : Theming.primaryOn
             iconName: !root.paused ? "pause" : "play_arrow"
             active: root.paused
             onClicked: MatusRecorderService.togglePause()

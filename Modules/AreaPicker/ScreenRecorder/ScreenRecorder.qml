@@ -16,8 +16,7 @@ Item {
     enum Mode {
         Region,
         Window,
-        Fullscreen,
-        FullscreenNow
+        Fullscreen
     }
 
     property int currentMode: ScreenRecorder.Mode.Region
@@ -61,9 +60,14 @@ Item {
         if (root.currentMode === ScreenRecorder.Mode.Fullscreen) {
             MatusRecorderService.startFullscreen(monitorName);
         } else if (root.currentMode === ScreenRecorder.Mode.Window && win) {
-            MatusRecorderService.startWindow(win.at[0], win.at[1], win.size[0], win.size[1]);
+            MatusRecorderService.startWindow(monitorName, win.at[0], win.at[1], win.size[0], win.size[1]);
         } else {
-            MatusRecorderService.startRegion(globalX, globalY, cropWidth, cropHeight);
+            // cropWidth/cropHeight arrive scaled to device pixels (the snip crop
+            // convention); gsr's -region is slurp-compatible, i.e. logical layout
+            // units — so divide the scale back out before handing them over
+            const mon = Hyprland.monitorFor(screenItem);
+            const scale = (mon && mon.scale) ? mon.scale : 1;
+            MatusRecorderService.startRegion(monitorName, globalX, globalY, cropWidth / scale, cropHeight / scale);
         }
     }
 
@@ -79,10 +83,7 @@ Item {
 
     Connections {
         function onRecordRequested(mode) {
-            if (mode === ScreenRecorder.Mode.FullscreenNow)
-                MatusRecorderService.startFullscreenNow();
-            else
-                root.openMode(mode);
+            root.openMode(mode);
         }
 
         function onRecordFullscreenNow() {

@@ -31,6 +31,10 @@ Item {
 
     // --- Local State ---
     readonly property string recordScript: Qt.resolvedUrl("../scripts/internal/record.sh").toString().replace(/^file:\/\//, "")
+    // True between stopRecording() and the first status poll that reports the
+    // recorder gone. gsr stays alive up to 10s after SIGINT while flushing the
+    // mp4 — without this latch the poll would flip isRecording back on mid-flush.
+    property bool stopPending: false
 
     // --- Functions ---
     // Capture options shared by every start mode, resolved from user config.
@@ -57,19 +61,20 @@ Item {
         return (mon && mon.lastIpcObject && mon.lastIpcObject.refreshRate) ? Math.round(mon.lastIpcObject.refreshRate) : 60;
     }
 
-    function startRegion(x, y, width, height) {
+    // x/y/width/height are global logical (layout) coordinates, matching gsr's
+    // slurp-compatible -region and the window path. The picked monitor drives
+    // fps matching and logging; gsr itself resolves the monitor from the region.
+    function startRegion(monitorName, x, y, width, height) {
         if (root.isRecording)
             return;
 
         // Hardware encoders require even dimensions
         const evenW = Math.max(2, Math.floor(width / 2) * 2);
         const evenH = Math.max(2, Math.floor(height / 2) * 2);
-        const geom = evenW + "x" + evenH + "+" + x + "+" + y;
+        const geom = evenW + "x" + evenH + "+" + Math.round(x) + "+" + Math.round(y);
 
-        MatusLogger.log("Rec", "Starting region recording: " + geom);
-        // Empty monitor name = focused monitor, matching where the user picked
-        Quickshell.execDetached([root.recordScript, "start", ...root.recordingArgs(""), "--region", geom]);
-        Quickshell.execDetached(["notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", "Recording..."]);
+        MatusLogger.log("Rec", "Starting region recording on " + (monitorName || "focused") + ": " + geom);
+        Quickshell.execDetached([root.recordScript, "start", ...root.recordingArgs(monitorName), "--region", geom]);
 
         root.isRecording = true;
         root.isPaused = false;
@@ -77,9 +82,9 @@ Item {
         syncTimer.restart();
     }
 
-    function startWindow(x, y, width, height) {
+    function startWindow(monitorName, x, y, width, height) {
         // Window recording on Wayland records static window bounds snapped to even integers
-        root.startRegion(x, y, width, height);
+        root.startRegion(monitorName, x, y, width, height);
     }
 
     function startFullscreen(monitorName) {
@@ -94,7 +99,6 @@ Item {
         }
 
         Quickshell.execDetached(args);
-        Quickshell.execDetached(["notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", "Recording..."]);
         root.isRecording = true;
         root.isPaused = false;
         root.elapsedSeconds = 0;
@@ -126,6 +130,7 @@ Item {
             return;
 
         MatusLogger.log("Rec", "Stopping recording");
+        root.stopPending = true;
         Quickshell.execDetached([root.recordScript, "stop"]);
         root.isRecording = false;
         root.isPaused = false;
@@ -157,19 +162,39 @@ Item {
     }
 
     // --- Process State Sync ---
-    // Checks if gpu-screen-recorder is alive in the background.
+    // Polls record.sh status: exit 0 + "recording"|"paused" while our recorder
+    // is alive (pid-file scoped, so foreign gsr processes are ignored), exit 1
+    // otherwise. Stdout arrives before onExited fires.
     Process {
         id: statusChecker
 
-        command: ["pidof", "gpu-screen-recorder"]
+        property string statusText: ""
+
+        command: [root.recordScript, "status"]
+        stdout: StdioCollector {
+            onStreamFinished: statusChecker.statusText = this.text.trim()
+        }
         onExited: function (code) {
-            const running = (code === 0);
-            if (root.isRecording !== running) {
-                root.isRecording = running;
-                if (!running) {
+            const out = statusChecker.statusText;
+            statusChecker.statusText = "";
+            // During a stop, ignore the flush window entirely: only a report of
+            // "gone" may clear the latch and the UI state.
+            if (root.stopPending) {
+                if (code !== 0) {
+                    root.stopPending = false;
+                    root.isRecording = false;
                     root.isPaused = false;
                     root.elapsedSeconds = 0;
                 }
+                return;
+            }
+            if (code === 0) {
+                root.isRecording = true;
+                root.isPaused = (out === "paused");
+            } else {
+                root.isRecording = false;
+                root.isPaused = false;
+                root.elapsedSeconds = 0;
             }
         }
     }

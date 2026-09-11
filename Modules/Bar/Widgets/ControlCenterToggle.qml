@@ -161,22 +161,23 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                     font.pixelSize: Theming.iconSizeSm
                     text: MatusRecorderService.isPaused ? "pause" : "radio_button_checked"
-                    color: MatusRecorderService.isPaused ? Theming.primary : "red" // red is good and in light theme error color is too dark
+                    // purposely hardcoded
+                    color: MatusRecorderService.isPaused ? Theming.primary : "red"
 
                     SequentialAnimation on opacity {
                         running: root.isRecording && !MatusRecorderService.isPaused
                         loops: Animation.Infinite
 
                         NumberAnimation {
-                            to: 0.3
-                            duration: 600
-                            easing.type: Easing.InOutSine
+                            to: Theming.opacityDisabled
+                            duration: MatusMotion.durationLong2
+                            easing.type: Easing.InOutQuad
                         }
 
                         NumberAnimation {
                             to: 1.0
-                            duration: 600
-                            easing.type: Easing.InOutSine
+                            duration: MatusMotion.durationLong2
+                            easing.type: Easing.InOutQuad
                         }
                     }
                 }
