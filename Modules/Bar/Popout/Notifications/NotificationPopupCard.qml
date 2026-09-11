@@ -184,12 +184,11 @@ Item {
     ParallelAnimation {
         id: exitAnim
 
-        property bool leftExit: root.dragX <= 0
-
+        // Purposely always move to the right so doesnt look weird and overlap with drawer
         MatusAnim {
             target: contentItem
             property: "x"
-            to: exitAnim.leftExit ? (-root.cardWidth - root.leftSwipeBuffer) : (root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer)
+            to: root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer
             type: MatusAnim.DefaultEffects
         }
 
