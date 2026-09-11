@@ -165,6 +165,14 @@ Item {
                 root.openMode(mode);
         }
 
+        // Tool switch (FAB / CC / shortcut): get out of the way instantly; the
+        // switch owner re-requests the other tool after our overlays unmap
+        function onRecordRequested(mode) {
+            if (!root.snipOpen)
+                return;
+            root.closeInstant();
+        }
+
         target: MatusOverlays
     }
 

@@ -52,14 +52,9 @@ PanelWindow {
     property real selWidth: 0
     property real selHeight: 0
 
-    // Dynamic mode cursor icon
-    readonly property string cursorIcon: {
-        if (root.fullscreenMode)
-            return "fullscreen";
-        if (root.windowMode)
-            return "content_cut";
-        return "crop";
-    }
+    // Cursor icon follows the task, not the selection mode:
+    // snipper (freeze-frame) = cutout scissors, recorder = camera
+    readonly property string cursorIcon: root.freezeFrame ? "content_cut" : "videocam"
 
     // --- Signals ---
     signal confirmed(var screenItem, string monitorName, int cropX, int cropY, int cropWidth, int cropHeight, int globalX, int globalY, var win)
@@ -399,9 +394,11 @@ PanelWindow {
             live: false
         }
 
-        // Dim shader, selection cutout, border, dimension badge, window class label
+        // Selection cutout, border, dimension badge, window class label.
+        // Dim holds from open (not gated on preparationDone) so tool switches
+        // don't flash the screen undimmed during the capture gap
         AreaSelection {
-            dimActive: root.preparationDone
+            dimActive: root.visible
             borderVisible: root.fullscreenMode || (root.windowMode && root.hoveredWindow !== null) || (root.dragging && root.selWidth > 0 && root.selHeight > 0)
             selX: root.selX
             selY: root.selY
@@ -482,7 +479,7 @@ PanelWindow {
         // Vertical crosshair aim line
         Rectangle {
             z: 9998
-            visible: inputArea.containsMouse && !root.dragging && !root.fullscreenMode && (root.host === null || !root.host.closing)
+            visible: inputArea.containsMouse && !root.windowMode && !root.fullscreenMode && (root.host === null || !root.host.closing)
             opacity: 0.25
             x: inputArea.mouseX
             width: 1
@@ -494,7 +491,7 @@ PanelWindow {
         // Horizontal crosshair aim line
         Rectangle {
             z: 9998
-            visible: inputArea.containsMouse && !root.dragging && !root.fullscreenMode && (root.host === null || !root.host.closing)
+            visible: inputArea.containsMouse && !root.windowMode && !root.fullscreenMode && (root.host === null || !root.host.closing)
             opacity: 0.25
             y: inputArea.mouseY
             height: 1
@@ -511,19 +508,50 @@ PanelWindow {
             x: Math.min(root.width - cursorGuide.width - 2, root.dragging ? (root.selX + root.selWidth + 2) : (inputArea.mouseX + 4))
             y: Math.min(root.height - cursorGuide.height - 2, root.dragging ? (root.selY + root.selHeight + 2) : (inputArea.mouseY + 4))
             iconName: root.cursorIcon
-            visible: inputArea.containsMouse && !root.fullscreenMode && (root.host === null || !root.host.closing)
+            visible: inputArea.containsMouse && (root.host === null || !root.host.closing)
+        }
+    }
+
+    // Tool-switch handoff: the picker closes the open host instantly, then the
+    // deferred emission is the only opener, so the other tool's capture starts
+    // on a clean screen after our overlays unmap (50ms unmap guess; bump if a
+    // capture ever bakes in the closing picker's dim)
+    Timer {
+        id: handoffTimer
+
+        property bool toRecord: false
+        property int mode: 0
+
+        interval: 50
+        onTriggered: {
+            if (toRecord)
+                MatusOverlays.recordRequested(mode);
+            else
+                MatusOverlays.snipRequested(mode);
         }
     }
 
     // Bottom Mode Picker
     AreaModePicker {
+        id: modePicker
+
         screen: root.screen
         windowNamespace: root.pickerNamespace
         shown: root.visible && root.preparationDone && !(root.host !== null && root.host.closing)
         currentMode: root.host ? root.host.currentMode : 0
+        recording: !root.freezeFrame
         onModeSelected: function (mode) {
             if (root.host)
                 root.host.currentMode = mode;
+        }
+        onSwitchRequested: function (toRecord, mode) {
+            if (root.host === null)
+                return;
+            root.host.closeInstant();
+            modePicker.closeInstant();
+            handoffTimer.toRecord = toRecord;
+            handoffTimer.mode = mode;
+            handoffTimer.restart();
         }
     }
 }

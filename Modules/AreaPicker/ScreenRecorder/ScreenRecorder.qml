@@ -86,6 +86,14 @@ Item {
             root.openMode(mode);
         }
 
+        // Tool switch (FAB / CC / shortcut): get out of the way instantly; the
+        // switch owner re-requests the other tool after our overlays unmap
+        function onSnipRequested(mode) {
+            if (!root.isOpen)
+                return;
+            root.closeInstant();
+        }
+
         function onRecordFullscreenNow() {
             MatusRecorderService.startFullscreenNow();
         }
