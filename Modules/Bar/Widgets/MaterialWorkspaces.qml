@@ -74,10 +74,8 @@ Item {
     // Same pill height as the clock's material background pill
     implicitHeight: Math.round(34 * root.s)
 
-    // Trailing index glides — lead races (FastEffects) while the follow settles
-    // on the M3 Emphasized spline (no spring jitter on narrow bar tracks), so a
-    // pill anchored between the two stretches across the gap and contracts onto
-    // the target cell. Both stay frozen until the bar reveal animation finishes.
+    // Trailing index glides, follow lags, both
+    // stay frozen until the bar reveal animation finishes.
     Behavior on activeLead {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
@@ -90,7 +88,7 @@ Item {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
         MatusAnim {
-            type: MatusAnim.Emphasized
+            type: MatusAnim.StandardLarge
         }
     }
 
@@ -106,7 +104,7 @@ Item {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
         MatusAnim {
-            type: MatusAnim.Emphasized
+            type: MatusAnim.StandardLarge
         }
     }
 
