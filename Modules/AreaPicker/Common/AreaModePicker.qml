@@ -18,6 +18,9 @@ PanelWindow {
     // --- Public API ---
     property bool shown: false
     property int currentMode: 0
+    // True when the host session is the screen recorder (false = snipper);
+    // selecting the already-active tool from the FAB menu is a no-op
+    property bool recording: false
     property string windowNamespace: "matushell:snippicker"
 
     // --- Local State ---
@@ -280,10 +283,16 @@ PanelWindow {
                 ]
 
                 onSelected: function (index) {
-                    if (index === 0)
-                        MatusOverlays.snipRequested(root.currentMode);
-                    else
+                    const wantsRecord = index === 1;
+                    // Session already open in this tool: switching is a no-op,
+                    // otherwise hand off to the other host (fresh capture is
+                    // inherent for snip, its freeze-frame needs it)
+                    if (wantsRecord === root.recording)
+                        return;
+                    if (wantsRecord)
                         MatusOverlays.recordRequested(root.currentMode);
+                    else
+                        MatusOverlays.snipRequested(root.currentMode);
                 }
             }
         }

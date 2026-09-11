@@ -165,13 +165,28 @@ Item {
                 root.openMode(mode);
         }
 
-        // Tool switch from the shared mode picker: dismiss when the recorder opens
+        // Tool switch (FAB / CC / shortcut): close first, then re-request after
+        // our overlays unmap so the other tool's capture starts on a clean screen
         function onRecordRequested(mode) {
-            if (root.snipOpen)
-                root.closeInstant();
+            if (!root.snipOpen)
+                return;
+            root.closeInstant();
+            handoffTimer.mode = mode;
+            handoffTimer.restart();
         }
 
         target: MatusOverlays
+    }
+
+    // Fixed 50ms unmap guess before handing off; bump if a capture ever
+    // bakes in the closing picker's dim
+    Timer {
+        id: handoffTimer
+
+        property int mode: 0
+
+        interval: 50
+        onTriggered: MatusOverlays.recordRequested(handoffTimer.mode)
     }
 
     // Capture chain (crop -> clipboard) the thumbnail opens the moment it exits

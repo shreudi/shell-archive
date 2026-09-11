@@ -399,9 +399,11 @@ PanelWindow {
             live: false
         }
 
-        // Dim shader, selection cutout, border, dimension badge, window class label
+        // Selection cutout, border, dimension badge, window class label.
+        // Dim holds from open (not gated on preparationDone) so tool switches
+        // don't flash the screen undimmed during the capture gap
         AreaSelection {
-            dimActive: root.preparationDone
+            dimActive: root.visible
             borderVisible: root.fullscreenMode || (root.windowMode && root.hoveredWindow !== null) || (root.dragging && root.selWidth > 0 && root.selHeight > 0)
             selX: root.selX
             selY: root.selY
@@ -521,6 +523,7 @@ PanelWindow {
         windowNamespace: root.pickerNamespace
         shown: root.visible && root.preparationDone && !(root.host !== null && root.host.closing)
         currentMode: root.host ? root.host.currentMode : 0
+        recording: !root.freezeFrame
         onModeSelected: function (mode) {
             if (root.host)
                 root.host.currentMode = mode;
