@@ -52,14 +52,9 @@ PanelWindow {
     property real selWidth: 0
     property real selHeight: 0
 
-    // Dynamic mode cursor icon
-    readonly property string cursorIcon: {
-        if (root.fullscreenMode)
-            return "fullscreen";
-        if (root.windowMode)
-            return "content_cut";
-        return "crop";
-    }
+    // Cursor icon follows the task, not the selection mode:
+    // snipper (freeze-frame) = cutout scissors, recorder = camera
+    readonly property string cursorIcon: root.freezeFrame ? "content_cut" : "videocam"
 
     // --- Signals ---
     signal confirmed(var screenItem, string monitorName, int cropX, int cropY, int cropWidth, int cropHeight, int globalX, int globalY, var win)
@@ -513,7 +508,7 @@ PanelWindow {
             x: Math.min(root.width - cursorGuide.width - 2, root.dragging ? (root.selX + root.selWidth + 2) : (inputArea.mouseX + 4))
             y: Math.min(root.height - cursorGuide.height - 2, root.dragging ? (root.selY + root.selHeight + 2) : (inputArea.mouseY + 4))
             iconName: root.cursorIcon
-            visible: inputArea.containsMouse && !root.fullscreenMode && (root.host === null || !root.host.closing)
+            visible: inputArea.containsMouse && (root.host === null || !root.host.closing)
         }
     }
 
