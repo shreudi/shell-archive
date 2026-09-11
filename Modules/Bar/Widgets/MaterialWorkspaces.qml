@@ -76,35 +76,40 @@ Item {
 
     // Trailing index glides, follow lags, both
     // stay frozen until the bar reveal animation finishes.
+    // These uses custom anim not in tokens
     Behavior on activeLead {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
-        MatusAnim {
-            type: MatusAnim.FastEffects
+        NumberAnimation {
+            duration: 100
+            easing.type: Easing.OutSine
         }
     }
 
     Behavior on activeFollow {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
-        MatusAnim {
-            type: MatusAnim.StandardLarge
+        NumberAnimation {
+            duration: 300
+            easing.type: Easing.OutSine
         }
     }
 
     Behavior on hoverLead {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
-        MatusAnim {
-            type: MatusAnim.FastEffects
+        NumberAnimation {
+            duration: 100
+            easing.type: Easing.OutSine
         }
     }
 
     Behavior on hoverFollow {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
-        MatusAnim {
-            type: MatusAnim.StandardLarge
+        NumberAnimation {
+            duration: 300
+            easing.type: Easing.OutSine
         }
     }
 
