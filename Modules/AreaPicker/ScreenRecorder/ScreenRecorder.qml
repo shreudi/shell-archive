@@ -61,7 +61,7 @@ Item {
         let refreshRate = 60;
         const mon = Hyprland.monitorFor(screenItem);
         if (mon && mon.lastIpcObject && mon.lastIpcObject.refreshRate)
-            refreshRate = Math.round(mon.lastIpcObject.refreshRate);
+            refreshRate = Math.min(60, Math.round(mon.lastIpcObject.refreshRate));
 
         if (root.currentMode === ScreenRecorder.Mode.Fullscreen) {
             MatusRecorderService.startFullscreen(monitorName, refreshRate);

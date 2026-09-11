@@ -40,7 +40,7 @@ Item {
         // Hardware encoders require even dimensions
         const evenW = Math.max(2, Math.floor(width / 2) * 2);
         const evenH = Math.max(2, Math.floor(height / 2) * 2);
-        const framerate = fps || 60;
+        const framerate = Math.min(60, fps || 60);
         const geom = evenW + "x" + evenH + "+" + x + "+" + y;
 
         MatusLogger.log("Rec", "Starting region recording: " + geom + " @" + framerate + "fps");
@@ -61,7 +61,7 @@ Item {
         if (root.isRecording)
             return;
 
-        const framerate = fps || 60;
+        const framerate = Math.min(60, fps || 60);
         MatusLogger.log("Rec", "Starting fullscreen recording on " + (monitorName || "screen") + " @" + framerate + "fps");
         const args = [root.recordScript, "start", "--framerate", "" + framerate];
         if (monitorName && monitorName.length > 0) {
@@ -89,14 +89,14 @@ Item {
         if (focusedMon) {
             monName = focusedMon.name;
             if (focusedMon.lastIpcObject && focusedMon.lastIpcObject.refreshRate)
-                refreshRate = Math.round(focusedMon.lastIpcObject.refreshRate);
+                refreshRate = Math.min(60, Math.round(focusedMon.lastIpcObject.refreshRate));
         } else if (Quickshell.screens.length > 0) {
             const first = Quickshell.screens[0];
             const m = Hyprland.monitorFor(first);
             if (m) {
                 monName = m.name;
                 if (m.lastIpcObject && m.lastIpcObject.refreshRate)
-                    refreshRate = Math.round(m.lastIpcObject.refreshRate);
+                    refreshRate = Math.min(60, Math.round(m.lastIpcObject.refreshRate));
             }
         }
 
@@ -143,7 +143,7 @@ Item {
     Process {
         id: statusChecker
 
-        command: ["pgrep", "-x", "gpu-screen-recorder"]
+        command: ["pidof", "gpu-screen-recorder"]
         onExited: function (code) {
             const running = (code === 0);
             if (root.isRecording !== running) {

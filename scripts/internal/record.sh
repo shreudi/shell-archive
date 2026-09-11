@@ -9,6 +9,7 @@ set -euo pipefail
 
 STAGE_DIR="/tmp/matushell-record"
 STAGE_FILE="$STAGE_DIR/recording.mp4"
+LOG_FILE="$STAGE_DIR/recorder.log"
 PID_FILE="$STAGE_DIR/recorder.pid"
 SAVE_DIR="${RECORDINGS_DIR:-$HOME/Videos/Recordings}"
 
@@ -16,7 +17,7 @@ action="${1:-status}"
 shift || true
 
 is_running() {
-    if pgrep -x "gpu-screen-recorder" >/dev/null 2>&1; then
+    if pidof gpu-screen-recorder >/dev/null 2>&1; then
         return 0
     fi
     return 1
@@ -81,14 +82,15 @@ start_recording() {
 
     cmd+=("-c" "mp4" "-o" "$STAGE_FILE")
 
-    "${cmd[@]}" >/dev/null 2>&1 &
+    "${cmd[@]}" > "$LOG_FILE" 2>&1 &
     local pid=$!
     echo "$pid" > "$PID_FILE"
 
     # Give the process a moment to initialize or fail immediately
-    sleep 0.3
+    sleep 0.4
     if ! kill -0 "$pid" >/dev/null 2>&1; then
-        echo "gpu-screen-recorder failed to start" >&2
+        echo "gpu-screen-recorder failed to start:" >&2
+        cat "$LOG_FILE" >&2 || true
         rm -f "$PID_FILE"
         exit 1
     fi
@@ -101,7 +103,7 @@ stop_recording() {
     fi
 
     # gpu-screen-recorder saves cleanly on SIGINT
-    pkill -SIGINT -x "gpu-screen-recorder" || true
+    killall -SIGINT gpu-screen-recorder 2>/dev/null || pkill -SIGINT -f "^gpu-screen-recorder" || true
 
     # Wait for process to flush video buffers and finalize mp4 container
     local elapsed=0
@@ -110,7 +112,7 @@ stop_recording() {
         elapsed=$((elapsed + 1))
         if [[ $elapsed -ge 100 ]]; then
             # 10 second timeout safety net
-            pkill -SIGKILL -x "gpu-screen-recorder" || true
+            killall -SIGKILL gpu-screen-recorder 2>/dev/null || pkill -SIGKILL -f "^gpu-screen-recorder" || true
             break
         fi
     done
@@ -148,7 +150,7 @@ stop_recording() {
 pause_recording() {
     if is_running; then
         # SIGUSR2 toggles pause in gpu-screen-recorder
-        pkill -SIGUSR2 -x "gpu-screen-recorder" || true
+        killall -SIGUSR2 gpu-screen-recorder 2>/dev/null || pkill -SIGUSR2 -f "^gpu-screen-recorder" || true
     fi
 }
 
