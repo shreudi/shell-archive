@@ -164,7 +164,7 @@ Item {
             // Audio and screen brightness controls
             MediaSection {
                 width: parent.width
-                revealActive: root.isOpen
+                revealActive: overlay.contentSpatialProgress >= 0.5 // start playing half way through open
                 detailHeightForSection: root.getDetailHeightForSection
                 expandedSection: root.expandedSection
                 holderOpen: root.isOpen
