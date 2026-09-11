@@ -43,8 +43,6 @@ PanelWindow {
     property bool dragging: false
     property real pressX: 0
     property real pressY: 0
-    property real curX: 0
-    property real curY: 0
 
     // Selection rect in local logical coordinates
     property real selX: 0
@@ -138,7 +136,7 @@ PanelWindow {
         return null;
     }
 
-    function updateHoveredWindow(localX, localY, immediate) {
+    function updateHoveredWindow(localX, localY) {
         if (!root.windowMode || !root.monitor || !root.host) {
             root.hoveredWindow = null;
             return;
@@ -246,8 +244,9 @@ PanelWindow {
         }
     }
 
-    // Window-mode snap settles cleanly — effects family, no overshoot, and the
-    // animated values only drive shader uniforms + the border, not rects.
+    // Window-mode snap: effects family, no overshoot — the cutout, border,
+    // class label and dimension badge all ride these values, so a spring
+    // would visibly overshoot them.
     Behavior on selX {
         enabled: !root.dragging && root.windowMode
 
@@ -294,8 +293,6 @@ PanelWindow {
                 root.dragging = false;
                 root.pressX = 0;
                 root.pressY = 0;
-                root.curX = 0;
-                root.curY = 0;
                 root.selX = 0;
                 root.selY = 0;
                 root.selWidth = 0;
@@ -324,7 +321,7 @@ PanelWindow {
                         const localX = pos.x - root.monitor.lastIpcObject.x;
                         const localY = pos.y - root.monitor.lastIpcObject.y;
                         if (localX >= 0 && localX <= root.width && localY >= 0 && localY <= root.height)
-                            root.updateHoveredWindow(localX, localY, true);
+                            root.updateHoveredWindow(localX, localY);
                     }
                 } catch (e) {}
             }
@@ -340,6 +337,9 @@ PanelWindow {
         onExited: function (code) {
             if (code !== 0) {
                 MatusLogger.error("Snip", "grim capture failed on " + root.monitorName);
+                // The session can never arm without the ppm — self-heal instead
+                // of leaving an invisible fullscreen input sink on this monitor.
+                root.cancelled();
                 return;
             }
             if (root.host && root.host.snipOpen)
@@ -364,7 +364,7 @@ PanelWindow {
         function onRawEvent(event) {
             if (!root.visible || !root.windowMode)
                 return;
-            if (event.name === "openwindow" || event.name === "closewindow" || event.name === "movewindowv2" || event.name === "resizewindow" || event.name === "fullscreen" || event.name === "activewindowv2") {
+            if (event.name === "openwindow" || event.name === "closewindow" || event.name === "movewindowv2" || event.name === "fullscreen" || event.name === "activewindowv2") {
                 Hyprland.refreshToplevels();
                 toplevelsRefreshTimer.restart();
             }
@@ -446,13 +446,11 @@ PanelWindow {
                     return;
                 }
                 if (root.windowMode) {
-                    root.updateHoveredWindow(mouse.x, mouse.y, false);
+                    root.updateHoveredWindow(mouse.x, mouse.y);
                 } else {
                     root.dragging = true;
                     root.pressX = mouse.x;
                     root.pressY = mouse.y;
-                    root.curX = mouse.x;
-                    root.curY = mouse.y;
                     root.selX = mouse.x;
                     root.selY = mouse.y;
                     root.selWidth = 0;
@@ -461,10 +459,8 @@ PanelWindow {
             }
             onPositionChanged: mouse => {
                 if (root.windowMode) {
-                    root.updateHoveredWindow(mouse.x, mouse.y, false);
+                    root.updateHoveredWindow(mouse.x, mouse.y);
                 } else if (root.dragging) {
-                    root.curX = mouse.x;
-                    root.curY = mouse.y;
                     root.selX = Math.min(root.pressX, mouse.x);
                     root.selY = Math.min(root.pressY, mouse.y);
                     root.selWidth = Math.abs(mouse.x - root.pressX);

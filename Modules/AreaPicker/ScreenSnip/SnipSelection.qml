@@ -22,7 +22,7 @@ Item {
     property string highlightLabel: ""
 
     readonly property bool hasSelection: root.borderVisible && root.selWidth > 0 && root.selHeight > 0
-    readonly property real selRadius: Math.round(8 * Theming.radiusMultiplier)
+    readonly property real selRadius: Theming.radiusSm
 
     anchors.fill: parent
 
