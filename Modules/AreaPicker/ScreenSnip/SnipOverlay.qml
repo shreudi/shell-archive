@@ -175,7 +175,10 @@ PanelWindow {
         } else if (root.windowMode) {
             root.refreshWindowCache();
             cursorPosProcess.running = true;
-            // Rebuild once the entry/mode-change refreshToplevels round-trip lands.
+            // at/size geometry only arrives via the refreshToplevels
+            // round-trip — issue it here so mode switches mid-session get
+            // fresh IPC data; the timer rebuilds once it lands.
+            Hyprland.refreshToplevels();
             toplevelsRefreshTimer.restart();
         } else {
             root.hoveredWindow = null;

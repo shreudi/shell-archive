@@ -37,8 +37,12 @@ Item {
         closeFadeTimer.stop();
         root.closing = false;
         root.currentMode = mode;
-        if (root.snipOpen)
-            return;
+        if (root.snipOpen) {
+            // Reopen during the close fade (snipOpen is still true while the
+            // fade runs): force a full re-arm so the reset + fresh capture
+            // happens instead of early-returning on the stale session.
+            root.snipOpen = false;
+        }
         root.snipOpen = true;
         if (mode === ScreenSnip.Mode.Window)
             Hyprland.refreshToplevels();
