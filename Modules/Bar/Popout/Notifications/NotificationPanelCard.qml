@@ -248,6 +248,7 @@ Item {
 
                 NotificationGroupButton {
                     anchors.centerIn: parent
+                    implicitWidth: parent.width
                     text: root.expanded ? "Show less" : ("+ " + (root.notificationCount - 2) + " more")
                     iconName: "expand_more"
                     rotated: root.expanded
