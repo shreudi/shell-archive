@@ -486,6 +486,18 @@ Item {
         return visualiserPalettes[0];
     }
 
+    // Matugen color role by config key for user-pickable palettes (background
+    // widgets etc.) — unknown/stale persisted values fall back to primary.
+    function roleColor(key) {
+        if (key === "primaryContainer")
+            return primaryContainer;
+        if (key === "surface")
+            return surface;
+        if (key === "inverseSurface")
+            return inverseSurface;
+        return primary;
+    }
+
     // --- Internal Functions ---
 
     // Scales RGB channels uniformly to darken/saturate container colors in light theme

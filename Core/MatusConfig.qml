@@ -267,6 +267,17 @@ Item {
                         property bool timeIndicators: false
                         property bool constantlyRotate: false
                     }
+                    property JsonObject stacked: JsonObject {
+                        property bool hour12: false
+                        property bool showDate: true
+                        property string timeColor: "primary"
+                        property string labelColor: "surface"
+                        property string alignment: "left"
+                        property string fontWeight: "medium"
+                        property string labelFontWeight: "light"
+                        property int fontSize: 84
+                        property int labelFontSize: 42
+                    }
                 }
             }
 

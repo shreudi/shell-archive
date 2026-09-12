@@ -6,6 +6,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
+import qs.Components.Sliders
 import qs.Modules.Hub.Components
 
 HubPageBase {
@@ -196,6 +197,10 @@ HubPageBase {
         {
             "text": "Pixel",
             "value": "pixel"
+        },
+        {
+            "text": "Stacked",
+            "value": "stacked"
         }
     ]
 
@@ -232,6 +237,59 @@ HubPageBase {
         }
     ]
 
+    readonly property var stackedColorModel: [
+        {
+            "text": "Primary",
+            "value": "primary"
+        },
+        {
+            "text": "Primary Container",
+            "value": "primaryContainer"
+        },
+        {
+            "text": "Surface",
+            "value": "surface"
+        },
+        {
+            "text": "Inverse Surface",
+            "value": "inverseSurface"
+        }
+    ]
+
+    readonly property var stackedAlignModel: [
+        {
+            "text": "Left",
+            "value": "left"
+        },
+        {
+            "text": "Center",
+            "value": "center"
+        },
+        {
+            "text": "Right",
+            "value": "right"
+        }
+    ]
+
+    readonly property var stackedWeightModel: [
+        {
+            "text": "Light",
+            "value": "light"
+        },
+        {
+            "text": "Regular",
+            "value": "regular"
+        },
+        {
+            "text": "Medium",
+            "value": "medium"
+        },
+        {
+            "text": "Bold",
+            "value": "bold"
+        }
+    ]
+
     readonly property var dateStyleModel: [
         {
             "text": "Bubble",
@@ -250,6 +308,14 @@ HubPageBase {
             "value": "hide"
         }
     ]
+
+    function keyIndex(model, key) {
+        for (let i = 0; i < model.length; i++) {
+            if (model[i].value === key)
+                return i;
+        }
+        return 0;
+    }
 
     function sourceIndex() {
         var src = MatusConfig.visualiser.source;
@@ -654,6 +720,295 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    // --- Stacked Clock Section ---
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        first: false
+        last: false
+        interactive: false
+        iconName: "schedule"
+        title: "Hour format"
+        subtitle: "24-hour time or 12-hour with meridian tag"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.hourFormatModel
+                currentIndex: root.keyIndex(root.hourFormatModel, MatusConfig.backgroundWidgets.clock.stacked.hour12)
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.stacked.hour12 = root.hourFormatModel[index].value;
+                    MatusLogger.log("Set", "Stacked clock hour format: " + (root.hourFormatModel[index].value ? "12-hour" : "24-hour"));
+                }
+            }
+        ]
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        first: false
+        last: false
+        iconName: "calendar_today"
+        title: "Date stack"
+        subtitle: "Weekday and ordinal day above the time"
+        active: MatusConfig.backgroundWidgets.clock.stacked.showDate
+        checked: MatusConfig.backgroundWidgets.clock.stacked.showDate
+        onToggled: {
+            MatusConfig.backgroundWidgets.clock.stacked.showDate = !MatusConfig.backgroundWidgets.clock.stacked.showDate;
+            MatusLogger.log("Set", "Stacked clock show date: " + MatusConfig.backgroundWidgets.clock.stacked.showDate);
+        }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        first: false
+        last: false
+        interactive: false
+        iconName: "palette"
+        title: "Time color"
+        subtitle: "Matugen role for the time line"
+        active: true
+    }
+
+    MatusConnectedRect {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        implicitWidth: parent.width
+        implicitHeight: Math.round(110 * Theming.paddingMultiplier)
+        first: false
+        last: false
+
+        Row {
+            id: timeColorRow
+
+            anchors.fill: parent
+            anchors.margins: 10 * Theming.paddingMultiplier
+            spacing: 8 * Theming.spacingMultiplier
+
+            Repeater {
+                model: root.stackedColorModel
+
+                delegate: GridTile {
+                    id: timeColorTile
+
+                    required property var modelData
+
+                    width: (timeColorRow.width - 3 * timeColorRow.spacing) / 4
+                    height: timeColorRow.height
+                    active: MatusConfig.backgroundWidgets.clock.stacked.timeColor === modelData.value
+                    onClicked: {
+                        MatusConfig.backgroundWidgets.clock.stacked.timeColor = modelData.value;
+                        MatusLogger.log("Set", "Stacked clock time color: " + modelData.value);
+                    }
+
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: Theming.spacingSm
+
+                        ColorSwatch {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            colors: [Theming.roleColor(timeColorTile.modelData.value)]
+                        }
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: timeColorTile.modelData.text
+                            color: timeColorTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmallest
+                            font.variableAxes: Theming.fontAxesMedium
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        first: false
+        last: false
+        interactive: false
+        iconName: "palette"
+        title: "Label color"
+        subtitle: "Matugen role for date and meridian text"
+        active: true
+    }
+
+    MatusConnectedRect {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        implicitWidth: parent.width
+        implicitHeight: Math.round(110 * Theming.paddingMultiplier)
+        first: false
+        last: false
+
+        Row {
+            id: labelColorRow
+
+            anchors.fill: parent
+            anchors.margins: 10 * Theming.paddingMultiplier
+            spacing: 8 * Theming.spacingMultiplier
+
+            Repeater {
+                model: root.stackedColorModel
+
+                delegate: GridTile {
+                    id: labelColorTile
+
+                    required property var modelData
+
+                    width: (labelColorRow.width - 3 * labelColorRow.spacing) / 4
+                    height: labelColorRow.height
+                    active: MatusConfig.backgroundWidgets.clock.stacked.labelColor === modelData.value
+                    onClicked: {
+                        MatusConfig.backgroundWidgets.clock.stacked.labelColor = modelData.value;
+                        MatusLogger.log("Set", "Stacked clock label color: " + modelData.value);
+                    }
+
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: Theming.spacingSm
+
+                        ColorSwatch {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            colors: [Theming.roleColor(labelColorTile.modelData.value)]
+                        }
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: labelColorTile.modelData.text
+                            color: labelColorTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmallest
+                            font.variableAxes: Theming.fontAxesMedium
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        first: false
+        last: false
+        interactive: false
+        iconName: "format_align_left"
+        title: "Alignment"
+        subtitle: "Horizontal alignment of the text stack"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.stackedAlignModel
+                currentIndex: root.keyIndex(root.stackedAlignModel, MatusConfig.backgroundWidgets.clock.stacked.alignment)
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.stacked.alignment = root.stackedAlignModel[index].value;
+                    MatusLogger.log("Set", "Stacked clock alignment: " + root.stackedAlignModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        first: false
+        last: false
+        interactive: false
+        iconName: "text_fields"
+        title: "Time weight"
+        subtitle: "Variable axis weight of the time digits"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.stackedWeightModel
+                currentIndex: root.keyIndex(root.stackedWeightModel, MatusConfig.backgroundWidgets.clock.stacked.fontWeight)
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.stacked.fontWeight = root.stackedWeightModel[index].value;
+                    MatusLogger.log("Set", "Stacked clock time weight: " + root.stackedWeightModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        first: false
+        last: false
+        interactive: false
+        iconName: "notes"
+        title: "Label weight"
+        subtitle: "Variable axis weight of date and meridian text"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.stackedWeightModel
+                currentIndex: root.keyIndex(root.stackedWeightModel, MatusConfig.backgroundWidgets.clock.stacked.labelFontWeight)
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.stacked.labelFontWeight = root.stackedWeightModel[index].value;
+                    MatusLogger.log("Set", "Stacked clock label weight: " + root.stackedWeightModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusSliderRow {
+        id: timeSizeSlider
+
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        first: false
+        last: false
+        title: "Time size"
+        subtitle: "Pixel size of the time digits"
+        iconName: "format_size"
+        sliderVariant: MatusSlider.Variant.XXS
+        value: MatusConfig.backgroundWidgets.clock.stacked.fontSize
+        minValue: 40
+        maxValue: 200
+        unit: " px"
+        defaultValue: 84
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.clock.stacked.fontSize = newValue;
+            MatusLogger.log("Set", "Stacked clock time size: " + newValue + "px");
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.clock.stacked.fontSize = 84;
+            timeSizeSlider.value = Qt.binding(function () {
+                return MatusConfig.backgroundWidgets.clock.stacked.fontSize;
+            });
+            MatusLogger.log("Set", "Stacked clock time size reset to 84px");
+        }
+    }
+
+    MatusSliderRow {
+        id: labelSizeSlider
+
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        first: false
+        last: true
+        title: "Label size"
+        subtitle: "Pixel size of date and meridian text"
+        iconName: "format_size"
+        sliderVariant: MatusSlider.Variant.XXS
+        value: MatusConfig.backgroundWidgets.clock.stacked.labelFontSize
+        minValue: 20
+        maxValue: 100
+        unit: " px"
+        defaultValue: 42
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.clock.stacked.labelFontSize = newValue;
+            MatusLogger.log("Set", "Stacked clock label size: " + newValue + "px");
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.clock.stacked.labelFontSize = 42;
+            labelSizeSlider.value = Qt.binding(function () {
+                return MatusConfig.backgroundWidgets.clock.stacked.labelFontSize;
+            });
+            MatusLogger.log("Set", "Stacked clock label size reset to 42px");
+        }
     }
 
     // --- Audio Visualiser Section ---

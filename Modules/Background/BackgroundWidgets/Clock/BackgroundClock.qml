@@ -34,7 +34,7 @@ Item {
         id: styleLoader
 
         anchors.centerIn: parent
-        sourceComponent: MatusConfig.backgroundWidgets.clock.style === "pixel" ? pixelClock : cookieClock
+        sourceComponent: MatusConfig.backgroundWidgets.clock.style === "pixel" ? pixelClock : MatusConfig.backgroundWidgets.clock.style === "stacked" ? stackedClock : cookieClock
     }
 
     Component {
@@ -47,5 +47,11 @@ Item {
         id: pixelClock
 
         PixelClock {}
+    }
+
+    Component {
+        id: stackedClock
+
+        StackedClock {}
     }
 }
